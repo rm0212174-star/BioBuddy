@@ -1,0 +1,1955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BioBuddy - AI Biotechnology Learning &amp; Examination Platform</title>
+  <meta name="description" content="AI-powered biotechnology learning, research, and examination platform. Master laboratory equipment with verified diagrams, search peer-reviewed research papers, consult an AI science tutor, and practice subject-wise questions.">
+  
+  <!-- Google Fonts: Plus Jakarta Sans for a clean, academic & modern SaaS feel -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- BioBuddy Stylesheet -->
+  <link rel="stylesheet" href="css/style.css?v=2.1.0">
+
+  <!-- PWA Manifest & Theme Color -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#4caf50">
+</head>
+<body>
+  <!-- App Container -->
+  <div class="app-container">
+    
+    <!-- Mobile Sidebar Backdrop Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
+    <!-- =======================================================================
+         1. SIDEBAR NAVIGATION (Desktop Fixed & Mobile Drawer)
+         ======================================================================= -->
+    <aside class="sidebar" id="sidebar" aria-label="Main Navigation">
+      <!-- Sidebar Header / Brand Identity -->
+      <div class="sidebar-header">
+        <div class="brand-wrapper" id="brandWrapper" style="cursor:pointer;" title="Go to Dashboard">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 15c6.667-6 13.333 0 20-6"></path>
+              <path d="M9 22c1.798-1.998 2.518-3.995 2.807-5.993"></path>
+              <path d="M15 2c-1.798 1.998-2.518 3.995-2.807 5.993"></path>
+              <path d="M17 6l-2.5-2.5"></path>
+              <path d="M14 8l-1-1"></path>
+              <path d="M7 18l2.5 2.5"></path>
+              <path d="M3.5 14.5l3-3"></path>
+              <path d="M20.5 9.5l-3 3"></path>
+              <circle cx="6" cy="18" r="1"></circle>
+              <circle cx="18" cy="6" r="1"></circle>
+            </svg>
+          </div>
+          <div class="brand-meta">
+            <span class="brand-name">BioBuddy</span>
+            <span class="brand-tagline">Academic Biotech Portal</span>
+          </div>
+        </div>
+        <button class="mobile-close-btn" id="mobileCloseBtn" aria-label="Close navigation sidebar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Navigation Links Container -->
+      <nav class="sidebar-nav-container">
+        <!-- Main Core Section -->
+        <div class="nav-section">
+          <div class="nav-section-label">Core Modules</div>
+          <ul class="nav-list">
+            <li class="nav-item">
+              <a href="#dashboard" class="nav-link active" data-nav="dashboard">
+                <span class="nav-icon" aria-hidden="true">🏠</span>
+                <span class="nav-label">Dashboard</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="#equipment" class="nav-link" data-nav="equipment">
+                <span class="nav-icon" aria-hidden="true">🔬</span>
+                <span class="nav-label">Lab Equipment</span>
+                <span class="nav-badge nav-badge-amber">22 Items</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="#diagrams" class="nav-link" data-nav="diagrams" id="sidebarDiagramsLink">
+                <span class="nav-icon" aria-hidden="true">🧬</span>
+                <span class="nav-label">Scientific Diagrams</span>
+                <span class="nav-badge nav-badge-cyan">30 Diagrams</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="#question-bank" class="nav-link" data-nav="question-bank">
+                <span class="nav-icon" aria-hidden="true">📝</span>
+                <span class="nav-label">Question Bank</span>
+                <span class="nav-badge nav-badge-cyan">24 Subjects</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="#research-finder" class="nav-link" data-nav="research-finder">
+                <span class="nav-icon" aria-hidden="true">🔎</span>
+                <span class="nav-label">Research Finder</span>
+                <span class="nav-badge" style="background:var(--color-accent-subtle); color:var(--color-accent);">Live</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="#arcade" class="nav-link" data-nav="arcade" id="sidebarArcadeLink">
+                <span class="nav-icon" aria-hidden="true">🎮</span>
+                <span class="nav-label">Puzzle Arcade</span>
+                <span class="nav-badge" style="background:#fef3c7; color:#b45309;">6 Games</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="#career" class="nav-link" data-nav="career" id="sidebarCareerLink">
+                <span class="nav-icon" aria-hidden="true">🎯</span>
+                <span class="nav-label">Career &amp; Opportunities</span>
+                <span class="nav-badge" style="background:#e0e7ff; color:#4338ca;">Hub</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="#ask-ai" class="nav-link" data-nav="ask-ai">
+                <span class="nav-icon" aria-hidden="true">🤖</span>
+                <span class="nav-label">Ask BioBuddy AI</span>
+                <span class="nav-badge" style="background:var(--color-primary-subtle); color:var(--color-primary);">AI</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Progress & Leaderboard Section -->
+        <div class="nav-section">
+          <div class="nav-section-label">Performance &amp; Rank</div>
+          <ul class="nav-list">
+            <li class="nav-item">
+              <a href="#leaderboard" class="nav-link" data-nav="leaderboard">
+                <span class="nav-icon" aria-hidden="true">🏆</span>
+                <span class="nav-label">Leaderboard</span>
+                <span class="nav-badge" style="background:#fef3c7; color:#b45309;">Top 10</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="#profile" class="nav-link" data-nav="profile">
+                <span class="nav-icon" aria-hidden="true">👤</span>
+                <span class="nav-label">Student Profile</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <!-- Sidebar Footer (Academic Status & Profile Preview) -->
+      <div class="sidebar-footer">
+        <div class="user-status-card">
+          <div class="status-avatar" aria-hidden="true">BB</div>
+          <div class="status-meta">
+            <span class="status-name">Biotechnology Portal</span>
+            <span class="status-role">
+              <span class="status-dot"></span> Academic Edition
+            </span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- =======================================================================
+         2. MAIN APPLICATION WORKSPACE
+         ======================================================================= -->
+    <div class="main-wrapper">
+      
+      <!-- Top Header Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-trigger" id="mobileMenuBtn" aria-label="Open sidebar menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          
+          <!-- Universal Topbar Back Navigation Button -->
+          <button type="button" class="universal-top-back-btn" id="universalTopBackBtn" aria-label="Go back to previous screen" style="display:none;" title="Go back">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            <span>Back</span>
+          </button>
+
+          <!-- Breadcrumb Path -->
+          <div class="breadcrumb" aria-label="Breadcrumb navigation">
+            <span class="breadcrumb-item">BioBuddy</span>
+            <span class="breadcrumb-separator" aria-hidden="true">/</span>
+            <span class="breadcrumb-item active" id="breadcrumbCurrent">Dashboard</span>
+          </div>
+        </div>
+
+        <!-- Topbar Right Control Area: Restored Modern Theme Pills & Student Chip -->
+        <div class="topbar-right">
+          <!-- Visual Theme Selector (Light, Study, Night) -->
+          <div class="theme-selector-wrap" id="themeSelector" role="group" aria-label="Visual theme selector">
+            <button class="theme-pill-btn active" data-set-theme="light" title="Light Biotech Mode">☀️ Light</button>
+            <button class="theme-pill-btn" data-set-theme="study" title="Study Mode (Warm Sepia)">📖 Study</button>
+            <button class="theme-pill-btn" data-set-theme="night" title="Night Mode (Dark Navy)">🌙 Night</button>
+          </div>
+
+          <!-- Student Profile Avatar & Quick Points Chip -->
+          <div class="topbar-student-chip" id="topbarStudentChip" style="cursor:pointer;" title="View Student Profile & Badges" role="button" tabindex="0">
+            <div class="topbar-avatar-circle" id="topbarAvatar">👩‍🔬</div>
+            <span class="topbar-points-text" id="topbarPoints">420 pts</span>
+            <span class="topbar-streak-chip" id="topbarStreak">🔥 4d</span>
+          </div>
+
+          <!-- University Badge Indicator -->
+          <div class="academic-badge">
+            <span class="dot"></span> University Edition
+          </div>
+
+          <!-- Notification Trigger Button -->
+          <button class="topbar-btn" id="notificationBtn" aria-label="View notifications">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            <span class="notification-indicator" aria-hidden="true"></span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Scrollable Content Canvas -->
+      <main class="content-canvas" id="contentCanvas">
+
+        <!-- ===================================================================
+             VIEW 1: HOME DASHBOARD
+             =================================================================== -->
+        <div id="view-dashboard" class="app-view">
+
+          <!-- Welcome Hero Section -->
+          <section class="welcome-hero" aria-labelledby="welcome-title">
+            <div class="hero-deco-bg" aria-hidden="true"></div>
+            
+            <svg class="hero-dna-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 15c6.667-6 13.333 0 20-6"></path>
+              <path d="M9 22c1.798-1.998 2.518-3.995 2.807-5.993"></path>
+              <path d="M15 2c-1.798 1.998-2.518 3.995-2.807 5.993"></path>
+              <path d="M17 6l-2.5-2.5"></path>
+              <path d="M14 8l-1-1"></path>
+              <path d="M7 18l2.5 2.5"></path>
+              <path d="M3.5 14.5l3-3"></path>
+              <path d="M20.5 9.5l-3 3"></path>
+              <circle cx="6" cy="18" r="1.5"></circle>
+              <circle cx="18" cy="6" r="1.5"></circle>
+            </svg>
+
+            <div class="hero-content">
+              <div class="hero-tag">
+                <span>🧬</span> Academic Biotechnology Hub
+              </div>
+              <h1 class="hero-title" id="welcome-title">Welcome to BioBuddy 🧬</h1>
+              <p class="hero-subtitle">Master Laboratory Equipment. Practice Exam Questions. Excel Smarter.</p>
+              <p class="hero-description">
+                BioBuddy is an academic suite dedicated to biotechnology undergraduates. Study verified laboratory instrumentation with high-resolution schematics, explore live peer-reviewed scientific research, consult the AI scientific tutor, and prepare for exams with extensive subject-wise question banks.
+              </p>
+              
+              <div class="hero-chips">
+                <span class="hero-chip" style="cursor:pointer;" data-nav="equipment">
+                  <span class="chip-icon">🔬</span> 22 Verified Instruments
+                </span>
+                <span class="hero-chip" style="cursor:pointer;" data-nav="diagrams">
+                  <span class="chip-icon">🧬</span> 30 Scientific Diagrams
+                </span>
+                <span class="hero-chip" style="cursor:pointer;" data-nav="question-bank">
+                  <span class="chip-icon">📝</span> 24 Subject Curricula
+                </span>
+                <span class="hero-chip" style="cursor:pointer;" data-nav="research-finder">
+                  <span class="chip-icon">🔎</span> Live Research Finder
+                </span>
+                <span class="hero-chip" style="cursor:pointer;" data-nav="career">
+                  <span class="chip-icon">🎯</span> Career &amp; Opportunities
+                </span>
+                <span class="hero-chip" style="cursor:pointer;" data-nav="ask-ai">
+                  <span class="chip-icon">🤖</span> AI Science Assistant
+                </span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Student Progression Metrics Grid -->
+          <div class="student-stats-grid" id="studentStatsGrid">
+            <div class="stat-metric-card">
+              <div class="stat-metric-icon stat-icon-gold">🏆</div>
+              <div class="stat-metric-info">
+                <span class="stat-metric-val" id="dbStudentRank">#4</span>
+                <span class="stat-metric-label">Weekly Rank</span>
+              </div>
+            </div>
+            <div class="stat-metric-card">
+              <div class="stat-metric-icon stat-icon-teal">⚡</div>
+              <div class="stat-metric-info">
+                <span class="stat-metric-val" id="dbStudentPoints">420</span>
+                <span class="stat-metric-label">Lifetime Points</span>
+              </div>
+            </div>
+            <div class="stat-metric-card">
+              <div class="stat-metric-icon stat-icon-emerald">🌟</div>
+              <div class="stat-metric-info">
+                <span class="stat-metric-val" id="dbStudentWeekly">180</span>
+                <span class="stat-metric-label">Weekly Competition</span>
+              </div>
+            </div>
+            <div class="stat-metric-card">
+              <div class="stat-metric-icon stat-icon-cyan">🎯</div>
+              <div class="stat-metric-info">
+                <span class="stat-metric-val" id="dbStudentAccuracy">85%</span>
+                <span class="stat-metric-label">Quiz Accuracy</span>
+              </div>
+            </div>
+            <div class="stat-metric-card">
+              <div class="stat-metric-icon stat-icon-flame">🔥</div>
+              <div class="stat-metric-info">
+                <span class="stat-metric-val" id="dbStudentStreak">4 Days</span>
+                <span class="stat-metric-label">Learning Streak</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Access Dock -->
+          <div class="quick-access-grid">
+            <button class="quick-hub-btn" id="dockEquipmentBtn" type="button" data-nav="equipment">
+              <span class="quick-hub-icon">🔬</span>
+              <span class="quick-hub-name">Lab Equipment</span>
+              <span class="quick-hub-sub">22 Verified Instruments</span>
+            </button>
+            <button class="quick-hub-btn" id="dockDiagramsBtn" type="button" data-nav="diagrams">
+              <span class="quick-hub-icon">🧬</span>
+              <span class="quick-hub-name">Scientific Diagrams</span>
+              <span class="quick-hub-sub">30 MSc Vector Diagrams</span>
+            </button>
+            <button class="quick-hub-btn" id="dockQuestionBankBtn" type="button" data-nav="question-bank">
+              <span class="quick-hub-icon">📝</span>
+              <span class="quick-hub-name">Question Bank</span>
+              <span class="quick-hub-sub">24 Subject Curricula</span>
+            </button>
+            <button class="quick-hub-btn" id="dockResearchBtn" type="button" data-nav="research-finder">
+              <span class="quick-hub-icon">🔎</span>
+              <span class="quick-hub-name">Research Finder</span>
+              <span class="quick-hub-sub">Europe PMC &amp; Crossref</span>
+            </button>
+            <button class="quick-hub-btn" id="dockArcadeBtn" type="button" data-nav="arcade">
+              <span class="quick-hub-icon">🎮</span>
+              <span class="quick-hub-name">Puzzle Arcade</span>
+              <span class="quick-hub-sub">6 Casual Science Games</span>
+            </button>
+            <button class="quick-hub-btn" id="dockCareerBtn" type="button" data-nav="career">
+              <span class="quick-hub-icon">🎯</span>
+              <span class="quick-hub-name">Career Hub</span>
+              <span class="quick-hub-sub">Jobs, PhD &amp; Internships</span>
+            </button>
+            <button class="quick-hub-btn" id="dockAiBtn" type="button" data-nav="ask-ai">
+              <span class="quick-hub-icon">🤖</span>
+              <span class="quick-hub-name">AI Assistant</span>
+              <span class="quick-hub-sub">Ask BioBuddy AI</span>
+            </button>
+            <button class="quick-hub-btn" id="dockLeaderboardBtn" type="button" data-nav="leaderboard">
+              <span class="quick-hub-icon">🏆</span>
+              <span class="quick-hub-name">Leaderboard</span>
+              <span class="quick-hub-sub">Top Scholars</span>
+            </button>
+          </div>
+
+          <!-- Prominent Quick Research Search Section -->
+          <section class="research-search-section" aria-labelledby="research-search-title">
+            <div class="section-header-compact">
+              <div class="section-title-wrap">
+                <span class="section-icon-badge" aria-hidden="true">🔎</span>
+                <h2 class="section-heading-sm" id="research-search-title">Universal Research Paper Search</h2>
+              </div>
+              <span class="section-tag-preview">Europe PMC &amp; PubMed Central</span>
+            </div>
+
+            <!-- Search Input Form -->
+            <form class="search-form" id="researchSearchForm">
+              <div class="search-input-wrapper">
+                <span class="search-input-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                </span>
+                <input 
+                  type="text" 
+                  class="search-input" 
+                  id="researchInput"
+                  placeholder="Search research papers, genes, proteins, diseases, techniques or scientific topics..."
+                  autocomplete="off"
+                >
+              </div>
+              <button type="submit" class="search-btn" id="searchBtn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <span>Search Papers</span>
+              </button>
+            </form>
+
+            <!-- Suggested Topic Chips -->
+            <div class="search-topics">
+              <span class="search-topics-label">Suggested Topics:</span>
+              <button type="button" class="topic-pill" data-query="CRISPR-Cas9 gene editing">CRISPR-Cas9</button>
+              <button type="button" class="topic-pill" data-query="mRNA vaccine synthesis and lipid nanoparticles">mRNA Vaccines</button>
+              <button type="button" class="topic-pill" data-query="Monoclonal antibodies hybridoma and therapeutics">Monoclonal Antibodies</button>
+              <button type="button" class="topic-pill" data-query="CAR-T cell immunotherapy oncology">CAR-T Therapy</button>
+              <button type="button" class="topic-pill" data-query="Single-cell RNA sequencing transcriptomics">Single-cell RNA-seq</button>
+              <button type="button" class="topic-pill" data-query="Bioreactor scale-up mass transfer kLa">Bioreactor Kinetics</button>
+            </div>
+          </section>
+
+          <!-- Two-Column Interactive Dashboard Widgets Row -->
+          <div class="dashboard-widgets-row">
+            <!-- Left Column: Daily Challenge -->
+            <div style="display:flex; flex-direction:column; gap:1.25rem;">
+              <div class="widget-card">
+                <div class="widget-header">
+                  <div class="widget-title-wrap">
+                    <span style="font-size:1.3rem;">🧠</span>
+                    <h3 class="widget-heading">Daily Scientific Challenge</h3>
+                  </div>
+                  <span class="widget-tag">+40 XP Today</span>
+                </div>
+                <div class="daily-challenge-body" id="dailyChallengeContainer">
+                  <div class="daily-topic-meta" id="dailyChallengeMeta">Molecular Biology &amp; Genetics</div>
+                  <div class="daily-q-text" id="dailyChallengeQuestion">Loading today's scientific challenge...</div>
+                  <div class="daily-options-grid" id="dailyChallengeOptions"></div>
+                  <div class="daily-explanation-alert" id="dailyChallengeExplanation"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Top Scholars Leaderboard & Activity Stream -->
+            <div style="display:flex; flex-direction:column; gap:1.25rem;">
+              <!-- Top 3 Leaderboard Podium Widget -->
+              <div class="widget-card">
+                <div class="widget-header">
+                  <div class="widget-title-wrap">
+                    <span style="font-size:1.3rem;">🏆</span>
+                    <h3 class="widget-heading">Top Scholars Leaderboard</h3>
+                    <span class="widget-tag-demo" style="font-size:0.68rem; font-weight:600; background:var(--bg-subtle); color:var(--text-muted); border:1px solid var(--border-color); padding:0.15rem 0.5rem; border-radius:var(--radius-full); margin-left:0.35rem;">Academic Preview</span>
+                  </div>
+                  <button type="button" id="viewFullLeaderboardBtn" style="background:none; border:none; font-size:0.78rem; font-weight:700; color:var(--color-primary); cursor:pointer;">View All &rarr;</button>
+                </div>
+                <div class="podium-mini-list" id="dashboardPodiumList"></div>
+              </div>
+
+              <!-- Recent Learning Activity Feed -->
+              <div class="widget-card">
+                <div class="widget-header">
+                  <div class="widget-title-wrap">
+                    <span style="font-size:1.3rem;">⏱️</span>
+                    <h3 class="widget-heading">Recent Learning Activity</h3>
+                  </div>
+                </div>
+                <div class="activity-stream-list" id="dashboardActivityList"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Career & Opportunities Hub Dashboard Feature Card -->
+          <div class="panel-card" style="margin-top:1.5rem; background:linear-gradient(135deg, rgba(79, 70, 229, 0.06) 0%, rgba(99, 102, 241, 0.02) 100%); border:1px solid rgba(99, 102, 241, 0.25);">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1.25rem;">
+              <div style="display:flex; align-items:center; gap:1rem;">
+                <div style="width:52px; height:52px; border-radius:14px; background:#4f46e5; color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.6rem; flex-shrink:0; box-shadow:0 4px 12px rgba(79, 70, 229, 0.3);">
+                  🎯
+                </div>
+                <div>
+                  <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.25rem;">
+                    <h3 style="margin:0; font-size:1.15rem; font-weight:800; color:var(--text-main);">Career &amp; Opportunities Hub</h3>
+                    <span style="font-size:0.72rem; font-weight:750; background:#e0e7ff; color:#4338ca; padding:0.15rem 0.55rem; border-radius:9999px;">MSc Guide</span>
+                  </div>
+                  <p style="margin:0; font-size:0.85rem; color:var(--text-secondary); max-width:680px; line-height:1.5;">
+                    Explore 14 industrial biotechnology roles with salary benchmarks, funded PhD paths in India &amp; abroad, an interactive mock interview simulator with scoring rubrics, and a verified directory of genuine organizations across Bengaluru, Delhi/NCR, Hyderabad, Pune, Chennai, and Goa.
+                  </p>
+                </div>
+              </div>
+              <button type="button" class="continue-resume-btn" style="background:#4f46e5; border-color:#4f46e5; padding:0.75rem 1.4rem;" data-nav="career">
+                Open Career Hub &rarr;
+              </button>
+            </div>
+          </div>
+
+        </div> <!-- /#view-dashboard -->
+
+        <!-- ===================================================================
+             VIEW 2: LAB EQUIPMENT LIBRARY (Exactly 22 Instruments)
+             =================================================================== -->
+        <div id="view-equipment" class="app-view" style="display: none;">
+          <div class="view-header-back-bar">
+            <button type="button" class="back-btn view-back-btn" data-back-to="dashboard">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              <span>Back to Dashboard</span>
+            </button>
+          </div>
+
+          <header class="equipment-catalog-header">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem;">
+              <div>
+                <h1 class="catalog-title">Laboratory Equipment &amp; Instrumentation Library 🔬</h1>
+                <p class="catalog-subtitle">
+                  Operational manuals for the EXACT 22 laboratory instruments matching the verified curriculum diagram grid. Study labeled anatomical components, operational principles, standard operating procedures (SOPs), safety guidelines, and viva questions.
+                </p>
+              </div>
+              <button type="button" class="btn-full-grid-view" id="btnOpenFullGridModal">
+                <span>📋</span> View Full 22-Instrument Board
+              </button>
+            </div>
+          </header>
+
+          <!-- Search & Category Filters -->
+          <div class="catalog-controls">
+            <div class="catalog-search-wrap">
+              <span class="catalog-search-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+              </span>
+              <input 
+                type="text" 
+                class="catalog-search-input" 
+                id="equipmentSearchInput" 
+                placeholder="Search instrument by name, working principle, or technique (e.g. Centrifuge, PCR, Biosafety)..."
+                autocomplete="off"
+              >
+            </div>
+
+            <div class="category-pills-row" id="equipmentCategoryTabs" role="tablist">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Equipment Grid of Cards -->
+          <div class="equipment-grid" id="equipmentGrid">
+            <!-- Populated dynamically via JS with exact 22 items -->
+          </div>
+        </div> <!-- /#view-equipment -->
+
+        <!-- ===================================================================
+             VIEW 3: LAB EQUIPMENT DETAIL VIEW
+             =================================================================== -->
+        <div id="view-equipment-detail" class="app-view" style="display: none;">
+          <div class="view-header-back-bar">
+            <button type="button" class="back-btn" id="equipmentBackBtn" data-back-to="equipment">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              <span>Back to Lab Equipment</span>
+            </button>
+          </div>
+
+          <div class="equipment-detail-container" id="equipmentDetailContainer">
+            <!-- Populated dynamically by app.js:renderEquipmentDetail -->
+          </div>
+        </div> <!-- /#view-equipment-detail -->
+
+        <!-- ===================================================================
+             VIEW: SCIENTIFIC DIAGRAM LIBRARY (30 MSc Biotechnology Diagrams)
+             =================================================================== -->
+        <div id="view-diagrams" class="app-view" style="display: none;">
+          <div class="view-header-back-bar">
+            <button type="button" class="back-btn view-back-btn" data-back-to="dashboard">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              <span>Back to Dashboard</span>
+            </button>
+          </div>
+
+          <header class="subjects-catalog-header">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+              <div>
+                <h1 class="catalog-title">Scientific Diagram Library 🧬</h1>
+                <p class="catalog-subtitle">
+                  Interactive, high-resolution vector diagrams with labeled molecular components, reaction mechanisms, key examination facts, common student mistakes, MCQs, and university viva voce questions for MSc Biotechnology students.
+                </p>
+              </div>
+              <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                <span class="catalog-cat-badge" style="background: var(--color-primary-light); color: var(--color-primary); font-size: 0.85rem; padding: 0.4rem 0.8rem;">30 Diagrams</span>
+                <span class="catalog-cat-badge" style="background: var(--color-accent-subtle); color: var(--color-accent); font-size: 0.85rem; padding: 0.4rem 0.8rem;">5 Domains</span>
+                <button type="button" class="studio-tool-btn" id="btnToggleBookmarkedDiagrams" style="cursor: pointer;">
+                  <span id="bookmarkFilterIcon">⭐</span> <span id="bookmarkFilterLabel">Bookmarks (0)</span>
+                </button>
+              </div>
+            </div>
+          </header>
+
+          <!-- Search & Category Filters -->
+          <div class="catalog-controls">
+            <div class="catalog-search-wrap">
+              <span class="catalog-search-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+              </span>
+              <input 
+                type="search" 
+                class="catalog-search-input" 
+                id="diagramsSearchInput" 
+                placeholder="Search diagrams by title, category, or scientific keyword (e.g. CRISPR, PCR, Glycolysis, Chemostat)..."
+                autocomplete="off"
+              >
+            </div>
+
+            <div class="category-pills-row" id="diagramCategoryTabs" role="tablist">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+
+          <!-- Diagrams Grid Container -->
+          <div class="diagrams-grid" id="diagramsGrid">
+            <!-- Populated dynamically via JS with all 30 diagrams -->
+          </div>
+        </div> <!-- /#view-diagrams -->
+
+        <!-- ===================================================================
+             VIEW: SCIENTIFIC DIAGRAM DETAIL VIEW
+             =================================================================== -->
+        <div id="view-diagram-detail" class="app-view" style="display: none;">
+          <div class="view-header-back-bar" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
+            <button type="button" class="back-btn" id="diagramDetailBackBtn" data-back-to="diagrams">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              <span>Back to Diagram Library</span>
+            </button>
+            <div id="diagramDetailTopActions" style="display: flex; gap: 0.6rem; align-items: center;">
+              <!-- Populated dynamically with bookmark toggle -->
+            </div>
+          </div>
+
+          <div class="diagram-detail-container" id="diagramDetailContainer">
+            <!-- Populated dynamically by app.js:renderDiagramDetail -->
+          </div>
+        </div> <!-- /#view-diagram-detail -->
+
+        <!-- ===================================================================
+             VIEW 4: QUESTION BANK (24 Subject Curricula)
+             =================================================================== -->
+        <div id="view-question-bank" class="app-view" style="display: none;">
+          <div class="view-header-back-bar">
+            <button type="button" class="back-btn view-back-btn" data-back-to="dashboard">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              <span>Back to Dashboard</span>
+            </button>
+          </div>
+
+          <header class="subjects-catalog-header">
+            <h1 class="catalog-title">Subject-Wise Examination Question Bank 📝</h1>
+            <p class="catalog-subtitle">
+              Comprehensive undergraduate examination question banks covering 24 distinct biotechnology domains. Practice with immediate diagnostic explanations, track mastery percentages, and retry missed questions.
+            </p>
+          </header>
+
+          <!-- Search & Domain Filter Bar -->
+          <div class="catalog-controls">
+            <div class="catalog-search-wrap">
+              <span class="catalog-search-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+              </span>
+              <input 
+                type="text" 
+                class="catalog-search-input" 
+                id="qbankSearchInput" 
+                placeholder="Search subject by curriculum name or domain (e.g. Molecular Biology, Genetics, Immunology)..."
+                autocomplete="off"
+              >
+            </div>
+
+            <div class="category-pills-row" id="qbankCategoryTabs" role="tablist">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Question Bank Subject Grid -->
+          <div class="qbank-grid" id="qbankGrid">
+            <!-- Populated dynamically via JS: 24 curricula cards -->
+          </div>
+        </div> <!-- /#view-question-bank -->
+
+        <!-- ===================================================================
+             VIEW 5: INTERACTIVE QUIZ & EXAM SIMULATOR
+             =================================================================== -->
+        <div id="view-quiz" class="app-view" style="display: none;">
+          <div class="view-header-back-bar">
+            <button type="button" class="back-btn" id="quizExitBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              <span>Exit Quiz Session</span>
+            </button>
+          </div>
+
+          <div class="quiz-workspace-card">
+            <!-- Quiz Session Header -->
+            <div class="quiz-header">
+              <div class="quiz-header-meta">
+                <span class="quiz-subject-badge" id="quizSubjectBadge">Molecular Biology</span>
+                <span class="quiz-difficulty-badge">University Exam Standard</span>
+              </div>
+              <div class="quiz-header-scores">
+                <span class="quiz-score-pill">Score: <strong id="quizLiveScore">0</strong></span>
+                <span class="quiz-progress-pill">Q <span id="quizCurrentNum">1</span> / <span id="quizTotalNum">10</span></span>
+              </div>
+            </div>
+
+            <!-- Visual Progress Bar -->
+            <div class="quiz-progress-track">
+              <div class="quiz-progress-fill" id="quizProgressFill" style="width: 10%;"></div>
+            </div>
+
+            <!-- Question Presentation Area -->
+            <div class="quiz-body">
+              <div class="quiz-q-topic-tag" id="quizTopicTag">Core Curriculum</div>
+              <h2 class="quiz-q-text" id="quizQuestionText">Loading question prompt...</h2>
+
+              <!-- Options Grid (A, B, C, D) -->
+              <div class="quiz-options-list" id="quizOptionsList"></div>
+
+              <!-- Instant Scientific Explanation & Rationale Alert -->
+              <div class="quiz-feedback-banner" id="quizFeedbackBanner" style="display: none;">
+                <div class="feedback-status-row">
+                  <span class="feedback-icon" id="feedbackIcon">✓</span>
+                  <strong class="feedback-status-title" id="feedbackTitle">Correct Answer!</strong>
+                </div>
+                <div class="feedback-explanation-body" id="feedbackExplanation">
+                  <!-- Detailed scientific explanation injected here -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Quiz Action Navigation Footer -->
+            <div class="quiz-footer">
+              <span class="quiz-helper-note" id="quizHelperNote">Select an answer choice to see the instant verified scientific explanation.</span>
+              <button type="button" class="btn-quiz-next" id="quizNextBtn" style="display: none;">
+                <span>Next Question</span>
+                <span>&rarr;</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Post-Quiz Summary & Missed Question Review (Appears when completed) -->
+          <div class="quiz-summary-card" id="quizSummaryCard" style="display: none;">
+            <div class="quiz-summary-header">
+              <div class="summary-trophy-icon" id="summaryTrophyIcon">🏆</div>
+              <h2 class="summary-title" id="summaryTitle">Quiz Completed!</h2>
+              <p class="summary-subtitle" id="summarySubtitle">You have completed this examination practice session.</p>
+            </div>
+
+            <div class="summary-stats-grid">
+              <div class="summary-stat-box">
+                <span class="sum-stat-val" id="sumFinalScore">8 / 10</span>
+                <span class="sum-stat-lbl">Final Score</span>
+              </div>
+              <div class="summary-stat-box">
+                <span class="sum-stat-val" id="sumAccuracyVal">80%</span>
+                <span class="sum-stat-lbl">Accuracy</span>
+              </div>
+              <div class="summary-stat-box">
+                <span class="sum-stat-val" id="sumPointsEarned">+80</span>
+                <span class="sum-stat-lbl">XP Earned</span>
+              </div>
+            </div>
+
+            <!-- Missed Questions Review Section -->
+            <div class="missed-review-section" id="missedReviewSection" style="display: none;">
+              <h3 class="missed-review-heading">Review Missed Questions &amp; Explanations</h3>
+              <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;">Study the scientific rationales for questions answered incorrectly before proceeding.</p>
+              <div class="missed-items-list" id="missedItemsList"></div>
+            </div>
+
+            <div class="summary-actions-row">
+              <button type="button" class="btn-summary-action primary" id="btnRetryMissed" style="display: none;">
+                <span>🔄</span> Retry Missed Questions Only
+              </button>
+              <button type="button" class="btn-summary-action secondary" id="btnRestartQuiz">
+                <span>🔁</span> Practice Again (10 New Questions)
+              </button>
+              <button type="button" class="btn-summary-action outline" id="btnBackToQbank">
+                <span>📚</span> Back to Question Bank
+              </button>
+            </div>
+          </div>
+        </div> <!-- /#view-quiz -->
+
+        <!-- ===================================================================
+             VIEW 6: UNIVERSAL RESEARCH FINDER (Europe PMC & PubMed Central)
+             =================================================================== -->
+        <div id="view-research-finder" class="app-view" style="display: none;">
+          <div class="view-header-back-bar">
+            <button type="button" class="back-btn view-back-btn" data-back-to="dashboard">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              <span>Back to Dashboard</span>
+            </button>
+          </div>
+
+          <section class="research-finder-hero">
+            <h1 class="catalog-title">Universal Scientific Research Finder 🔎</h1>
+            <p class="catalog-subtitle">
+              Query legitimate peer-reviewed scientific literature across Europe PMC and Crossref. Search by topic, title, author, keyword, or direct DOI with real citations, abstracts, and verified links.
+            </p>
+
+            <form class="rf-search-bar" id="universalSearchForm">
+              <div class="rf-input-wrap">
+                <span class="rf-input-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                </span>
+                <select id="rfSearchMode" class="rf-filter-select" style="max-width:140px; border:none; background:transparent; font-weight:700; color:var(--text-main); cursor:pointer;">
+                  <option value="all">🔍 All Fields</option>
+                  <option value="title">📄 Title</option>
+                  <option value="author">👤 Author</option>
+                  <option value="doi">🔗 DOI</option>
+                  <option value="keyword">🏷️ Keyword</option>
+                </select>
+                <input 
+                  type="text" 
+                  id="universalSearchInput" 
+                  placeholder="Search research papers, genes, proteins, diseases, techniques or DOI..."
+                  autocomplete="off"
+                >
+              </div>
+              <button type="submit" class="rf-search-btn" id="universalSearchBtn">
+                <span>Search Literature</span>
+                <span>&rarr;</span>
+              </button>
+            </form>
+
+            <!-- Suggested Topic Presets -->
+            <div class="rf-preset-chips">
+              <span class="rf-preset-label">Search Presets:</span>
+              <button type="button" class="rf-preset-btn" data-q="CRISPR-Cas9 in vivo delivery vectors">CRISPR Delivery</button>
+              <button type="button" class="rf-preset-btn" data-q="AlphaFold protein structure prediction">AlphaFold Modeling</button>
+              <button type="button" class="rf-preset-btn" data-q="CAR-T cell immunotherapy leukemia">CAR-T Immunotherapy</button>
+              <button type="button" class="rf-preset-btn" data-q="single-cell RNA-seq batch correction">Single-Cell RNA-seq</button>
+              <button type="button" class="rf-preset-btn" data-q="bioreactor kLa mass transfer kinetics">Bioreactor kLa</button>
+              <button type="button" class="rf-preset-btn" data-q="mRNA vaccine lipid nanoparticles">mRNA LNPs</button>
+            </div>
+          </section>
+
+          <!-- Search Filters Bar -->
+          <div class="rf-filters-bar">
+            <div class="rf-filter-group">
+              <span class="rf-filter-label">Database Source:</span>
+              <select class="rf-filter-select" id="rfFilterSource">
+                <option value="both">🌐 All Sources (Europe PMC + Crossref)</option>
+                <option value="europepmc">🔬 Europe PMC &amp; PMC</option>
+                <option value="crossref">🔗 Crossref DOI Registry</option>
+              </select>
+            </div>
+            <div class="rf-filter-group">
+              <span class="rf-filter-label">Publication Year:</span>
+              <select class="rf-filter-select" id="rfFilterYear">
+                <option value="all">All Recent Years</option>
+                <option value="2026">2026</option>
+                <option value="2025">2025</option>
+                <option value="2024">2024</option>
+                <option value="2023">2023</option>
+                <option value="2022">2022</option>
+              </select>
+            </div>
+            <div class="rf-filter-group">
+              <span class="rf-filter-label">Article Type:</span>
+              <select class="rf-filter-select" id="rfFilterType">
+                <option value="all">All Articles</option>
+                <option value="review">Reviews Only</option>
+                <option value="preprint">Preprints Included</option>
+              </select>
+            </div>
+            <div class="rf-filter-group">
+              <label style="font-size:0.82rem; font-weight:600; color:var(--text-main); display:inline-flex; align-items:center; gap:0.4rem; cursor:pointer;">
+                <input type="checkbox" id="rfFilterOpenAccess" checked>
+                <span>Open Access Only</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Direct Verified External Academic Links Hub -->
+          <div class="rf-external-hub-card">
+            <h3 style="font-size:1.05rem; font-weight:700; color:var(--text-main); margin-bottom:0.25rem;">Direct External Academic Search Hub</h3>
+            <p style="font-size:0.82rem; color:var(--text-muted);">Instantly launch your current query across premier scientific indexing databases:</p>
+            <div class="rf-external-links-grid" id="rfExternalLinksGrid">
+              <a href="https://pubmed.ncbi.nlm.nih.gov/" target="_blank" rel="noopener noreferrer" class="rf-ext-link-btn" id="rfLinkPubMed">
+                <span>📚 PubMed (NCBI)</span>
+                <span>&nearr;</span>
+              </a>
+              <a href="https://europepmc.org/" target="_blank" rel="noopener noreferrer" class="rf-ext-link-btn" id="rfLinkEuropePMC">
+                <span>🔬 Europe PMC</span>
+                <span>&nearr;</span>
+              </a>
+              <a href="https://scholar.google.com/" target="_blank" rel="noopener noreferrer" class="rf-ext-link-btn" id="rfLinkScholar">
+                <span>🎓 Google Scholar</span>
+                <span>&nearr;</span>
+              </a>
+              <a href="https://search.crossref.org/" target="_blank" rel="noopener noreferrer" class="rf-ext-link-btn" id="rfLinkCrossref">
+                <span>🔗 Crossref DOI Index</span>
+                <span>&nearr;</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Dynamic Search Results Stream -->
+          <div id="rfResultsStatus" style="font-size:0.88rem; font-weight:600; color:var(--text-muted); margin-bottom:1rem;"></div>
+          <div class="rf-results-list" id="rfResultsList"></div>
+          
+          <!-- Results Pagination Bar -->
+          <div id="rfPaginationControls" class="rf-pagination-bar" style="display: none;"></div>
+        </div> <!-- /#view-research-finder -->
+
+        <!-- ===================================================================
+             VIEW 6B: PUZZLE ARCADE (6 Playable Casual Scientific Games)
+             =================================================================== -->
+        <div id="view-arcade" class="app-view" style="display: none;">
+          <div class="view-header-back-bar">
+            <button type="button" class="back-btn view-back-btn" data-back-to="dashboard">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              <span>Back to Dashboard</span>
+            </button>
+          </div>
+
+          <!-- Arcade Lobby View Container -->
+          <div id="arcadeLobbyView">
+            <section class="arcade-hero">
+              <div class="arcade-hero-content">
+                <span class="arcade-badge-mode" style="margin-bottom:0.75rem;">🎮 Casual Science Arcade</span>
+                <h1 class="catalog-title">Biotechnology Puzzle Arcade</h1>
+                <p class="catalog-subtitle">
+                  Test your scientific deduction, vocabulary, and lab knowledge across 6 playable casual games. Explore fungi, microbes, laboratory instruments, reagents, elements, model organisms, and everyday science.
+                </p>
+
+                <!-- Arcade Profile Stats Strip -->
+                <div class="arcade-stats-bar">
+                  <div class="arcade-stat-item">
+                    <span class="arcade-stat-label">Total Arcade XP</span>
+                    <span class="arcade-stat-value" id="arcadeTotalXp">0 XP</span>
+                  </div>
+                  <div class="arcade-stat-item">
+                    <span class="arcade-stat-label">Daily Streak</span>
+                    <span class="arcade-stat-value" id="arcadeDailyStreak">🔥 0 Days</span>
+                  </div>
+                  <div class="arcade-stat-item">
+                    <span class="arcade-stat-label">Puzzles Solved</span>
+                    <span class="arcade-stat-value" id="arcadeTotalPlayed">0</span>
+                  </div>
+                  <div class="arcade-stat-item" style="border-right:none;">
+                    <button type="button" class="rf-preset-btn" id="arcadeSoundToggleBtn" style="padding:0.4rem 0.8rem;">
+                      🔊 Sound: On
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 6 Game Cards Grid -->
+            <div class="arcade-games-grid">
+              <!-- Game 1: Name Detective -->
+              <div class="arcade-game-card" data-arcade-launch="nameDetective">
+                <div class="arcade-card-top">
+                  <span class="arcade-card-icon">🕵️</span>
+                  <span class="arcade-card-badge" style="background:#e0f2fe; color:#0284c7;">Deduction</span>
+                </div>
+                <h3 class="arcade-card-title">Name Detective</h3>
+                <p class="arcade-card-desc">
+                  Identify mystery microbes, fungi, instruments, chemicals, and elements from 4 progressive scientific clues.
+                </p>
+                <div class="arcade-card-footer">
+                  <span class="arcade-card-meta">25+ Mysteries • 4 Clues</span>
+                  <button type="button" class="arcade-play-btn">Play Now &rarr;</button>
+                </div>
+              </div>
+
+              <!-- Game 2: Word Search -->
+              <div class="arcade-game-card" data-arcade-launch="wordSearch">
+                <div class="arcade-card-top">
+                  <span class="arcade-card-icon">🔠</span>
+                  <span class="arcade-card-badge" style="background:#ecfdf5; color:#059669;">Word Grid</span>
+                </div>
+                <h3 class="arcade-card-title">Word Search</h3>
+                <p class="arcade-card-desc">
+                  Locate hidden scientific terms across interactive letter grids. Explore microbes, lab gear, reagents, and genetics.
+                </p>
+                <div class="arcade-card-footer">
+                  <span class="arcade-card-meta">Themed Packs • Multi-Direction</span>
+                  <button type="button" class="arcade-play-btn">Play Now &rarr;</button>
+                </div>
+              </div>
+
+              <!-- Game 3: Unscramble the Word -->
+              <div class="arcade-game-card" data-arcade-launch="unscramble">
+                <div class="arcade-card-top">
+                  <span class="arcade-card-icon">🧩</span>
+                  <span class="arcade-card-badge" style="background:#fef3c7; color:#b45309;">Anagrams</span>
+                </div>
+                <h3 class="arcade-card-title">Unscramble the Word</h3>
+                <p class="arcade-card-desc">
+                  Rearrange scrambled scientific letter tiles using genuine curriculum definitions and hints.
+                </p>
+                <div class="arcade-card-footer">
+                  <span class="arcade-card-meta">30+ Terms • Tile Interface</span>
+                  <button type="button" class="arcade-play-btn">Play Now &rarr;</button>
+                </div>
+              </div>
+
+              <!-- Game 4: Match & Connect -->
+              <div class="arcade-game-card" data-arcade-launch="matchConnect">
+                <div class="arcade-card-top">
+                  <span class="arcade-card-icon">🔗</span>
+                  <span class="arcade-card-badge" style="background:#f5f3ff; color:#7c3aed;">Pairs</span>
+                </div>
+                <h3 class="arcade-card-title">Match &amp; Connect</h3>
+                <p class="arcade-card-desc">
+                  Connect instruments to operating principles, microbes to industrial uses, and reagents to lab functions.
+                </p>
+                <div class="arcade-card-footer">
+                  <span class="arcade-card-meta">6 Curricula Sets • Interactive</span>
+                  <button type="button" class="arcade-play-btn">Play Now &rarr;</button>
+                </div>
+              </div>
+
+              <!-- Game 5: Escape the Lab -->
+              <div class="arcade-game-card" data-arcade-launch="escapeLab">
+                <div class="arcade-card-top">
+                  <span class="arcade-card-icon">🚨</span>
+                  <span class="arcade-card-badge" style="background:#fee2e2; color:#ef4444;">Escape Room</span>
+                </div>
+                <h3 class="arcade-card-title">Escape the Lab</h3>
+                <p class="arcade-card-desc">
+                  Bio-containment airlock lockdown! Override 5 security stations: cold storage, PCR thermal calibration, rotor balance &amp; buffer pH.
+                </p>
+                <div class="arcade-card-footer">
+                  <span class="arcade-card-meta">5 Stations • Immersive</span>
+                  <button type="button" class="arcade-play-btn">Play Now &rarr;</button>
+                </div>
+              </div>
+
+              <!-- Game 6: Daily Puzzle Challenge -->
+              <div class="arcade-game-card" data-arcade-launch="dailyChallenge">
+                <div class="arcade-card-top">
+                  <span class="arcade-card-icon">🔥</span>
+                  <span class="arcade-card-badge" style="background:#fff7ed; color:#ea580c;">Daily Streak</span>
+                </div>
+                <h3 class="arcade-card-title">Daily Puzzle Challenge</h3>
+                <p class="arcade-card-desc">
+                  Unique daily rotating mystery and anagram seeded by calendar date. Build your continuous streak and earn bonus XP.
+                </p>
+                <div class="arcade-card-footer">
+                  <span class="arcade-card-meta">Calendar Seeded • +200 XP</span>
+                  <button type="button" class="arcade-play-btn">Play Now &rarr;</button>
+                </div>
+              </div>
+            </div>
+          </div> <!-- /#arcadeLobbyView -->
+
+          <!-- Dynamic Active Game Arena Container -->
+          <div id="arcadeGameArena" style="display: none;"></div>
+        </div> <!-- /#view-arcade -->
+
+        <!-- ===================================================================
+             VIEW: CAREER & OPPORTUNITIES HUB (Modules A, B, C)
+             =================================================================== -->
+        <div id="view-career" class="app-view" style="display: none;">
+          <div class="view-header-back-bar">
+            <button type="button" class="back-btn view-back-btn" data-back-to="dashboard">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              <span>Back to Dashboard</span>
+            </button>
+          </div>
+
+          <!-- Hero Banner -->
+          <div class="career-hero-banner">
+            <h1 class="career-hero-title">
+              <span>🎯</span> Career &amp; Opportunities Hub
+            </h1>
+            <p class="career-hero-sub">
+              Your comprehensive, evidence-based roadmap after MSc Biotechnology: Master 14 industrial career tracks, prepare for funded national and international PhD fellowships, simulate technical interview rounds, and explore genuine verified opportunities across Indian biotech clusters.
+            </p>
+          </div>
+
+          <!-- Module Selector Tabs -->
+          <div class="career-module-tabs" role="tablist">
+            <button type="button" class="career-module-tab active" data-career-module="guidance">
+              <span>📚</span> Module A: Career Guidance After MSc
+            </button>
+            <button type="button" class="career-module-tab" data-career-module="interview">
+              <span>🎙️</span> Module B: Industrial Interview Preparation
+            </button>
+            <button type="button" class="career-module-tab" data-career-module="internships">
+              <span>🔎</span> Module C: Internship &amp; Project Finder
+            </button>
+          </div>
+
+          <!-- ============================================================
+               MODULE A: CAREER GUIDANCE AFTER MSC
+               ============================================================ -->
+          <div id="careerPanelGuidance">
+            <!-- Sub-tabs -->
+            <div class="guidance-subtabs">
+              <button type="button" class="guidance-subtab-btn active" data-guidance-subtab="industry">🏭 14 Industrial Roles</button>
+              <button type="button" class="guidance-subtab-btn" data-guidance-subtab="phd_india">🇮🇳 PhD in India (CSIR / DBT / GATE)</button>
+              <button type="button" class="guidance-subtab-btn" data-guidance-subtab="phd_abroad">🌍 PhD Abroad (Europe &amp; USA)</button>
+              <button type="button" class="guidance-subtab-btn" data-guidance-subtab="comparison">⚖️ Comparison Matrix</button>
+              <button type="button" class="guidance-subtab-btn" data-guidance-subtab="quiz">🧭 Decision Questionnaire</button>
+            </div>
+
+            <!-- Sub-panel: Industry Roles -->
+            <div id="guidanceSubIndustry">
+              <div style="margin-bottom:1.25rem;">
+                <h3 style="font-size:1.2rem; font-weight:800; color:var(--text-main); margin-bottom:0.25rem;">14 Industrial Biotechnology Career Tracks</h3>
+                <p style="font-size:0.88rem; color:var(--text-secondary); margin:0;">
+                  Click any role card to view day-to-day laboratory responsibilities, essential skills, realistic entry and experienced salary benchmarks in India, and interview expectations.
+                </p>
+              </div>
+              <div class="industry-roles-grid" id="industryRolesGrid"></div>
+            </div>
+
+            <!-- Sub-panel: PhD India -->
+            <div id="guidanceSubPhdIndia" style="display:none;">
+              <div class="panel-card" style="margin-bottom:1.5rem;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
+                  <div>
+                    <h3 style="font-size:1.2rem; font-weight:800; color:var(--text-main); margin-bottom:0.25rem;">PhD in India: Fellowships, Stipends &amp; Premier Institutes</h3>
+                    <p style="font-size:0.88rem; color:var(--text-secondary); margin:0;">
+                      Doctoral research in India is fully funded via competitive national exams. Students receive a tax-exempt monthly fellowship plus house rent allowance (HRA) and annual contingency.
+                    </p>
+                  </div>
+                  <span style="background:#ecfdf5; color:#065f46; font-size:0.8rem; font-weight:700; padding:0.35rem 0.75rem; border-radius:9999px;">
+                    DST Revised Fellowship Scale
+                  </span>
+                </div>
+
+                <!-- Stipend Scale Card -->
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1rem; margin-bottom:1.5rem;">
+                  <div style="background:var(--bg-app); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1rem;">
+                    <span style="font-size:0.75rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Years 1 &amp; 2</span>
+                    <h4 style="font-size:1.1rem; font-weight:800; color:#2563eb; margin:0.25rem 0;">₹37,000 / month</h4>
+                    <span style="font-size:0.8rem; color:var(--text-secondary);">Junior Research Fellow (JRF) + HRA (8%–27%)</span>
+                  </div>
+                  <div style="background:var(--bg-app); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1rem;">
+                    <span style="font-size:0.75rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Years 3 to 5</span>
+                    <h4 style="font-size:1.1rem; font-weight:800; color:#059669; margin:0.25rem 0;">₹42,000 / month</h4>
+                    <span style="font-size:0.8rem; color:var(--text-secondary);">Senior Research Fellow (SRF upon assessment)</span>
+                  </div>
+                  <div style="background:var(--bg-app); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1rem;">
+                    <span style="font-size:0.75rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Annual Grant</span>
+                    <h4 style="font-size:1.1rem; font-weight:800; color:#7c3aed; margin:0.25rem 0;">₹20,000 – ₹30,000</h4>
+                    <span style="font-size:0.8rem; color:var(--text-secondary);">Contingency grant for books, reagents &amp; travel</span>
+                  </div>
+                </div>
+
+                <!-- Key National Examinations -->
+                <h4 style="font-size:1rem; font-weight:800; color:var(--text-main); margin-bottom:0.75rem;">Major National Fellowship Examinations</h4>
+                <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:1rem; margin-bottom:1.75rem;">
+                  <div style="border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1rem; background:var(--bg-surface);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
+                      <strong style="color:var(--text-main);">CSIR-UGC NET (Life Sciences)</strong>
+                      <span style="font-size:0.7rem; font-weight:700; background:#e0e7ff; color:#4338ca; padding:0.15rem 0.5rem; border-radius:9999px;">Biannual</span>
+                    </div>
+                    <p style="font-size:0.82rem; color:var(--text-secondary); margin:0 0 0.5rem; line-height:1.45;">
+                      Gold standard 3-part exam: Part A (General Aptitude), Part B (Core Life Sciences), Part C (Analytical Research Questions). Cutoff ~97–99 percentile.
+                    </p>
+                  </div>
+                  <div style="border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1rem; background:var(--bg-surface);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
+                      <strong style="color:var(--text-main);">DBT-BET (Biotechnology)</strong>
+                      <span style="font-size:0.7rem; font-weight:700; background:#ecfdf5; color:#065f46; padding:0.15rem 0.5rem; border-radius:9999px;">Category I &amp; II</span>
+                    </div>
+                    <p style="font-size:0.82rem; color:var(--text-secondary); margin:0 0 0.5rem; line-height:1.45;">
+                      Direct fellowship for biotech postgraduates conducted by RCB. Category-I awards DBT-JRF tenable at any Indian institute.
+                    </p>
+                  </div>
+                  <div style="border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1rem; background:var(--bg-surface);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
+                      <strong style="color:var(--text-main);">GATE (Biotechnology / XL)</strong>
+                      <span style="font-size:0.7rem; font-weight:700; background:#fef3c7; color:#92400e; padding:0.15rem 0.5rem; border-radius:9999px;">Annual</span>
+                    </div>
+                    <p style="font-size:0.82rem; color:var(--text-secondary); margin:0 0 0.5rem; line-height:1.45;">
+                      Enables PhD admission at IITs, IISc, and CSIR laboratories with Ministry of Education (MoE) fellowship.
+                    </p>
+                  </div>
+                  <div style="border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1rem; background:var(--bg-surface);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
+                      <strong style="color:var(--text-main);">ICMR-JRF &amp; JGEEBILS</strong>
+                      <span style="font-size:0.7rem; font-weight:700; background:#f3e8ff; color:#6b21a8; padding:0.15rem 0.5rem; border-radius:9999px;">Annual</span>
+                    </div>
+                    <p style="font-size:0.82rem; color:var(--text-secondary); margin:0 0 0.5rem; line-height:1.45;">
+                      ICMR focuses on biomedical sciences; JGEEBILS is the joint entrance for TIFR, NCBS, InStem, and IISERs.
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Top Indian Research Institutes -->
+                <h4 style="font-size:1rem; font-weight:800; color:var(--text-main); margin-bottom:0.75rem;">Top Indian Doctoral Institutes</h4>
+                <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:1rem; margin-bottom:1.75rem;">
+                  <div style="background:var(--bg-app); border-radius:var(--radius-md); padding:0.9rem; font-size:0.83rem;">
+                    <strong>🏛️ Autonomous Institutes &amp; TIFR:</strong><br>
+                    <span style="color:var(--text-secondary);">IISc Bangalore, NCBS Bangalore, InStem, TIFR Mumbai, NII New Delhi, RCB Faridabad, THSTI, NCCS Pune.</span>
+                  </div>
+                  <div style="background:var(--bg-app); border-radius:var(--radius-md); padding:0.9rem; font-size:0.83rem;">
+                    <strong>🔬 CSIR Laboratories:</strong><br>
+                    <span style="color:var(--text-secondary);">CCMB Hyderabad, IGIB Delhi, CDRI Lucknow, CFTRI Mysore, IMTECH Chandigarh, IICB Kolkata, NIO Goa.</span>
+                  </div>
+                  <div style="background:var(--bg-app); border-radius:var(--radius-md); padding:0.9rem; font-size:0.83rem;">
+                    <strong>🎓 IITs &amp; IISERs:</strong><br>
+                    <span style="color:var(--text-secondary);">IIT Bombay, IIT Delhi, IIT Madras, IIT Kharagpur, IISER Pune, IISER Mohali, IISER Kolkata, IISER Bhopal.</span>
+                  </div>
+                </div>
+
+                <!-- How to Evaluate a Supervisor Checklist -->
+                <h4 style="font-size:1rem; font-weight:800; color:var(--text-main); margin-bottom:0.5rem;">Critical Checklist: How to Choose a PhD Lab &amp; Supervisor</h4>
+                <ul style="padding-left:1.25rem; font-size:0.86rem; color:var(--text-secondary); line-height:1.6; margin:0;">
+                  <li><strong>Active Grant Funding:</strong> Verify that the PI holds active research grants (DBT, SERB, Wellcome Trust/DBT India Alliance) to ensure uninterrupted reagent supply.</li>
+                  <li><strong>Publication Cadence:</strong> Check PubMed to confirm the lab consistently publishes first-author papers with PhD students within a 4–5 year window.</li>
+                  <li><strong>Alumni Placement:</strong> Where did past PhD graduates go? (Reputable postdocs abroad, industry R&amp;D roles, or assistant professorships).</li>
+                  <li><strong>Lab Atmosphere:</strong> Speak confidentially with senior PhD scholars in the lab about mentorship accessibility and working culture.</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Sub-panel: PhD Abroad -->
+            <div id="guidanceSubPhdAbroad" style="display:none;">
+              <div class="panel-card" style="margin-bottom:1.5rem;">
+                <h3 style="font-size:1.2rem; font-weight:800; color:var(--text-main); margin-bottom:0.25rem;">PhD Abroad: Funded Models, Timelines &amp; Global Mobility</h3>
+                <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:1.5rem;">
+                  Unlike undergraduate study, legitimate doctoral programs in biological sciences across Europe, the USA, and Canada are fully funded with tuition waivers and livable employee salaries or stipends.
+                </p>
+
+                <!-- Comparison Cards: Europe vs USA -->
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:1.25rem; margin-bottom:1.75rem;">
+                  <div style="border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.25rem; background:var(--bg-surface);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                      <h4 style="margin:0; font-size:1.05rem; font-weight:800; color:#4f46e5;">🇩🇪 Germany &amp; Europe (Employee Model)</h4>
+                      <span style="font-size:0.75rem; font-weight:700; background:#e0e7ff; color:#4338ca; padding:0.2rem 0.6rem; border-radius:9999px;">TV-L E13 Scale</span>
+                    </div>
+                    <ul style="padding-left:1.2rem; font-size:0.84rem; color:var(--text-secondary); line-height:1.6; margin:0 0 1rem;">
+                      <li><strong>Duration:</strong> Exactly 3 to 4 years (structured research, zero mandatory coursework).</li>
+                      <li><strong>Tuition:</strong> Zero tuition fees at public universities; minor semester fee (~€150–€350).</li>
+                      <li><strong>Salary:</strong> PhD candidates are university employees earning TV-L E13 (~€1,800 to €2,400/month net after tax and public health insurance).</li>
+                      <li><strong>Eligibility:</strong> Direct entry requires a 2-year Master’s degree with experimental thesis.</li>
+                    </ul>
+                  </div>
+
+                  <div style="border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.25rem; background:var(--bg-surface);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+                      <h4 style="margin:0; font-size:1.05rem; font-weight:800; color:#059669;">🇺🇸 United States (Graduate School Model)</h4>
+                      <span style="font-size:0.75rem; font-weight:700; background:#ecfdf5; color:#065f46; padding:0.2rem 0.6rem; border-radius:9999px;">Full Tuition Waiver</span>
+                    </div>
+                    <ul style="padding-left:1.2rem; font-size:0.84rem; color:var(--text-secondary); line-height:1.6; margin:0 0 1rem;">
+                      <li><strong>Duration:</strong> 5 to 6 years (Year 1 includes coursework, teaching assistantship, and 3 lab rotations).</li>
+                      <li><strong>Tuition:</strong> 100% tuition waiver covered by graduate department.</li>
+                      <li><strong>Stipend:</strong> $30,000 to $44,000/year living stipend (via Teaching Assistantship or Research Assistantship).</li>
+                      <li><strong>Admission:</strong> Centralized graduate school applications, 3 strong letters of recommendation, and TOEFL/IELTS.</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <!-- 12-18 Month Timeline Stepper -->
+                <h4 style="font-size:1rem; font-weight:800; color:var(--text-main); margin-bottom:0.75rem;">Step-by-Step 12–18 Month Advance Application Timeline</h4>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.75rem; margin-bottom:1.5rem;">
+                  <div style="background:var(--bg-app); border-radius:var(--radius-md); padding:1rem;">
+                    <strong style="color:#2563eb; font-size:0.85rem;">Months 1 – 3:</strong>
+                    <p style="margin:0.25rem 0 0; font-size:0.8rem; color:var(--text-secondary); line-height:1.45;">
+                      Identify 15–20 research labs matching your MSc thesis. Build an ATS-friendly academic CV in Europass or international format.
+                    </p>
+                  </div>
+                  <div style="background:var(--bg-app); border-radius:var(--radius-md); padding:1rem;">
+                    <strong style="color:#2563eb; font-size:0.85rem;">Months 4 – 6:</strong>
+                    <p style="margin:0.25rem 0 0; font-size:0.8rem; color:var(--text-secondary); line-height:1.45;">
+                      Take English proficiency exam (IELTS 7.0+ or TOEFL 100+). Draft Statement of Purpose (SOP) tailored to each department.
+                    </p>
+                  </div>
+                  <div style="background:var(--bg-app); border-radius:var(--radius-md); padding:1rem;">
+                    <strong style="color:#2563eb; font-size:0.85rem;">Months 7 – 9:</strong>
+                    <p style="margin:0.25rem 0 0; font-size:0.8rem; color:var(--text-secondary); line-height:1.45;">
+                      Submit applications (US deadlines typically Dec 1 – Jan 15; European positions advertised continuously on DAAD/Euraxess).
+                    </p>
+                  </div>
+                  <div style="background:var(--bg-app); border-radius:var(--radius-md); padding:1rem;">
+                    <strong style="color:#2563eb; font-size:0.85rem;">Months 10 – 12:</strong>
+                    <p style="margin:0.25rem 0 0; font-size:0.8rem; color:var(--text-secondary); line-height:1.45;">
+                      Attend 30-minute virtual interviews, receive official admission and fellowship contracts, and submit student visa paperwork.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sub-panel: Comparison Matrix -->
+            <div id="guidanceSubComparison" style="display:none;">
+              <div style="margin-bottom:1.25rem;">
+                <h3 style="font-size:1.2rem; font-weight:800; color:var(--text-main); margin-bottom:0.25rem;">Direct Pathway Comparison Matrix</h3>
+                <p style="font-size:0.88rem; color:var(--text-secondary); margin:0;">
+                  Objective side-by-side evaluation across 7 key career dimensions: immediate income, financial return, work-life balance, career ceiling, stress levels, field flexibility, and global mobility.
+                </p>
+              </div>
+              <div id="comparisonMatrixContainer"></div>
+            </div>
+
+            <!-- Sub-panel: Questionnaire -->
+            <div id="guidanceSubQuiz" style="display:none;">
+              <div style="margin-bottom:1.25rem;">
+                <h3 style="font-size:1.2rem; font-weight:800; color:var(--text-main); margin-bottom:0.25rem;">Personalised Career Guidance Assessment</h3>
+                <p style="font-size:0.88rem; color:var(--text-secondary); margin:0;">
+                  Answer 5 targeted questions regarding your financial timeline, research passion, work environment preference, and mobility to receive an evidence-based roadmap.
+                </p>
+              </div>
+              <div id="careerQuizContainer"></div>
+            </div>
+          </div>
+
+          <!-- ============================================================
+               MODULE B: INDUSTRIAL INTERVIEW PREPARATION
+               ============================================================ -->
+          <div id="careerPanelInterview" style="display:none;">
+            <!-- Sub-tabs -->
+            <div class="interview-subtabs">
+              <button type="button" class="interview-subtab-btn active" data-interview-subtab="hr">🤝 HR &amp; Self-Introduction</button>
+              <button type="button" class="interview-subtab-btn" data-interview-subtab="technical">🔬 Technical Domain Q&amp;A</button>
+              <button type="button" class="interview-subtab-btn" data-interview-subtab="situational">⚠️ Situational &amp; ALCOA+</button>
+              <button type="button" class="interview-subtab-btn" data-interview-subtab="mock">🎙️ Mock Interview Simulator</button>
+              <button type="button" class="interview-subtab-btn" data-interview-subtab="formulas">📐 Formulas &amp; Acronyms</button>
+            </div>
+
+            <!-- Sub-panel: HR -->
+            <div id="interviewSubHr">
+              <div class="panel-card" style="margin-bottom:1.5rem;">
+                <h3 style="font-size:1.2rem; font-weight:800; color:var(--text-main); margin-bottom:0.5rem;">The 90-Second Scientific Pitch for Biotech Freshers</h3>
+                <p style="font-size:0.88rem; color:var(--text-secondary); line-height:1.6; margin-bottom:1rem;">
+                  When a recruiter asks <em>"Tell me about yourself"</em>, avoid reciting high school credentials. Use this proven 5-part structure to position your Master's thesis as real experimental competence:
+                </p>
+                <div style="background:var(--bg-app); border-left:4px solid #4f46e5; border-radius:0 var(--radius-md) var(--radius-md) 0; padding:1.25rem; font-size:0.88rem; color:var(--text-main); line-height:1.65; margin-bottom:1.5rem;">
+                  “Hello, my name is Alex. I hold a Master's degree in Biotechnology from [University Name], where I specialized in bioprocess techniques and molecular diagnostics. For my 6-month Master's dissertation, I worked on [Dissertation Topic], where I gained hands-on expertise in [HPLC analysis, PCR amplification, and sterile microbial culture]. Through this project, I developed strong discipline in pipetting precision, buffer calculations, and documenting raw analytical data. Having observed [Company Name]’s leading work in biologics manufacturing, I am excited to apply my practical laboratory training as a Trainee QC Analyst to support your quality testing operations.”
+                </div>
+
+                <h4 style="font-size:1rem; font-weight:800; color:var(--text-main); margin-bottom:0.75rem;">Proven Answers to Critical Fresher HR Questions</h4>
+                <div style="display:flex; flex-direction:column; gap:1rem;">
+                  <div style="border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1rem; background:var(--bg-surface);">
+                    <strong style="color:var(--text-main); font-size:0.92rem;">Q1: Why are you applying for an industrial job instead of pursuing a PhD?</strong>
+                    <p style="margin:0.4rem 0 0; font-size:0.85rem; color:var(--text-secondary); line-height:1.55;">
+                      <strong>Best Approach:</strong> “While I deeply value fundamental research, my primary career ambition is translation—applying biotechnology at scale to produce tangible therapeutic products that reach patients. Industry offers the structured cGMP environment, team-based problem solving, and technological speed where I feel my analytical skills can create the most immediate practical impact.”
+                    </p>
+                  </div>
+                  <div style="border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1rem; background:var(--bg-surface);">
+                    <strong style="color:var(--text-main); font-size:0.92rem;">Q2: How do you handle highly repetitive laboratory work (e.g. running 50 HPLC vials daily)?</strong>
+                    <p style="margin:0.4rem 0 0; font-size:0.85rem; color:var(--text-secondary); line-height:1.55;">
+                      <strong>Best Approach:</strong> “I understand that in quality control and biologics release, repetition is not monotony—it is the foundation of patient safety. Each injection represents a drug batch release. I maintain engagement by treating each sample with consistent micropipetting precision, cross-verifying calibration slopes, and looking for subtle chromatogram peak shape changes that might indicate column degradation.”
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sub-panel: Technical -->
+            <div id="interviewSubTechnical" style="display:none;">
+              <div id="techQuestionsList"></div>
+            </div>
+
+            <!-- Sub-panel: Situational -->
+            <div id="interviewSubSituational" style="display:none;">
+              <div id="situationalQuestionsList"></div>
+            </div>
+
+            <!-- Sub-panel: Mock Simulator -->
+            <div id="interviewSubMock" style="display:none;"></div>
+
+            <!-- Sub-panel: Formulas & Acronyms -->
+            <div id="interviewSubFormulas" style="display:none;">
+              <div class="panel-card" style="margin-bottom:1.5rem;">
+                <h3 style="font-size:1.2rem; font-weight:800; color:var(--text-main); margin-bottom:0.5rem;">Essential Laboratory Formulas &amp; Stoichiometry</h3>
+                <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:1.25rem;">
+                  Every fresher candidate must perform dilution calculations, molarity conversions, and Beer-Lambert calculations instantly on paper during technical screening rounds.
+                </p>
+
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:1rem; margin-bottom:1.5rem;">
+                  <div style="background:var(--bg-app); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1rem;">
+                    <strong style="color:#2563eb;">1. Dilution Equation</strong>
+                    <div style="font-family:monospace; font-size:1.1rem; font-weight:700; color:var(--text-main); margin:0.35rem 0;">C₁ &times; V₁ = C₂ &times; V₂</div>
+                    <span style="font-size:0.78rem; color:var(--text-secondary);">Used to calculate volume of stock solution needed for target concentration. Units of concentration and volume must match.</span>
+                  </div>
+                  <div style="background:var(--bg-app); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1rem;">
+                    <strong style="color:#059669;">2. Beer-Lambert Law</strong>
+                    <div style="font-family:monospace; font-size:1.1rem; font-weight:700; color:var(--text-main); margin:0.35rem 0;">A = &epsilon; &times; c &times; l</div>
+                    <span style="font-size:0.78rem; color:var(--text-secondary);">A = absorbance (dimensionless); &epsilon; = molar absorptivity (L&middot;mol⁻¹&middot;cm⁻¹); c = molarity (M); l = path length (1 cm).</span>
+                  </div>
+                  <div style="background:var(--bg-app); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1rem;">
+                    <strong style="color:#7c3aed;">3. Henderson-Hasselbalch</strong>
+                    <div style="font-family:monospace; font-size:1.1rem; font-weight:700; color:var(--text-main); margin:0.35rem 0;">pH = pKₐ + log([A⁻]/[HA])</div>
+                    <span style="font-size:0.78rem; color:var(--text-secondary);">Calculates the exact ratio of conjugate base [A⁻] to weak acid [HA] required to formulate buffer solutions at targeted pH.</span>
+                  </div>
+                  <div style="background:var(--bg-app); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1rem;">
+                    <strong style="color:#d97706;">4. Molarity Mass Formula</strong>
+                    <div style="font-family:monospace; font-size:1.1rem; font-weight:700; color:var(--text-main); margin:0.35rem 0;">Mass (g) = M &times; MW &times; V (L)</div>
+                    <span style="font-size:0.78rem; color:var(--text-secondary);">Calculates grams of solute needed to prepare volume V of molar concentration M, given molecular weight MW.</span>
+                  </div>
+                </div>
+
+                <h4 style="font-size:1rem; font-weight:800; color:var(--text-main); margin-bottom:0.75rem;">Standard Regulatory &amp; Quality Acronyms</h4>
+                <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:0.6rem; font-size:0.82rem;">
+                  <div style="padding:0.6rem; background:var(--bg-app); border-radius:var(--radius-sm);"><strong>CDSCO:</strong> Central Drugs Standard Control Organization (India)</div>
+                  <div style="padding:0.6rem; background:var(--bg-app); border-radius:var(--radius-sm);"><strong>USFDA:</strong> United States Food &amp; Drug Administration</div>
+                  <div style="padding:0.6rem; background:var(--bg-app); border-radius:var(--radius-sm);"><strong>EMA:</strong> European Medicines Agency</div>
+                  <div style="padding:0.6rem; background:var(--bg-app); border-radius:var(--radius-sm);"><strong>ICH:</strong> Int'l Council for Harmonisation of Technical Requirements</div>
+                  <div style="padding:0.6rem; background:var(--bg-app); border-radius:var(--radius-sm);"><strong>cGMP:</strong> Current Good Manufacturing Practice</div>
+                  <div style="padding:0.6rem; background:var(--bg-app); border-radius:var(--radius-sm);"><strong>GLP:</strong> Good Laboratory Practice (OECD / NABL)</div>
+                  <div style="padding:0.6rem; background:var(--bg-app); border-radius:var(--radius-sm);"><strong>ALCOA+:</strong> Attributable, Legible, Contemporaneous, Original, Accurate + Complete, Consistent, Enduring, Available</div>
+                  <div style="padding:0.6rem; background:var(--bg-app); border-radius:var(--radius-sm);"><strong>OOS / OOT:</strong> Out of Specification / Out of Trend</div>
+                  <div style="padding:0.6rem; background:var(--bg-app); border-radius:var(--radius-sm);"><strong>CAPA:</strong> Corrective and Preventive Action</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ============================================================
+               MODULE C: INTERNSHIP & PROJECT FINDER
+               ============================================================ -->
+          <div id="careerPanelInternships" style="display:none;">
+            <!-- Application Document Checklist -->
+            <div class="checklist-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                <h3 style="margin:0; font-size:1.1rem; font-weight:800; color:var(--text-main);">📑 Application Essentials Readiness Checklist</h3>
+                <span id="checklistProgressText" style="font-size:0.85rem; font-weight:700; color:#059669;">0 of 6 Documents Ready (0%)</span>
+              </div>
+              <div class="checklist-progress-bar-wrap">
+                <div class="checklist-progress-fill" id="checklistProgressBar" style="width:0%;"></div>
+              </div>
+              <div class="checklist-items-grid" id="checklistItemsContainer"></div>
+            </div>
+
+            <!-- Search & Filters Bar -->
+            <div class="catalog-controls" style="margin-bottom:1.5rem;">
+              <div class="catalog-search-wrap">
+                <span class="catalog-search-icon" aria-hidden="true">🔎</span>
+                <input 
+                  type="text" 
+                  class="catalog-search-input" 
+                  id="careerSearchInput" 
+                  placeholder="Search organizations by name, area (e.g. Fermentation, QC, Genomics, Vaccine), or location..."
+                  autocomplete="off"
+                >
+              </div>
+
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; width:100%;">
+                <div class="category-pills-row" id="careerCityTabs" role="tablist"></div>
+                <button type="button" class="studio-tool-btn" id="btnToggleBookmarkedOpportunities">
+                  <span>⭐</span> <span id="careerBookmarksCount">Bookmarks (0)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Directory Grid -->
+            <div class="opportunities-grid" id="opportunitiesGrid"></div>
+          </div>
+        </div> <!-- /#view-career -->
+
+        <!-- ===================================================================
+             VIEW 7: ASK BIOBUDDY AI SCIENTIFIC TUTOR
+             =================================================================== -->
+        <div id="view-ask-ai" class="app-view" style="display: none;">
+          <div class="view-header-back-bar">
+            <button type="button" class="back-btn view-back-btn" data-back-to="dashboard">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              <span>Back to Dashboard</span>
+            </button>
+          </div>
+
+          <div class="ai-workspace-container">
+            <div class="ai-workspace-card">
+              <!-- Chat Header -->
+              <div class="ai-chat-header">
+                <div class="ai-header-info">
+                  <div class="ai-avatar-icon">🤖</div>
+                  <div class="ai-title-wrap">
+                    <h3>Ask BioBuddy AI Tutor</h3>
+                    <p>Academic AI assistant for Biotechnology, Genetics, Biochemistry, Cell Biology &amp; Bioprocess</p>
+                  </div>
+                </div>
+                <div class="ai-header-actions">
+                  <span class="ai-status-pill disconnected" id="aiStatusPill">
+                    <span class="status-dot"></span>
+                    <span id="aiStatusText">Checking AI Status...</span>
+                  </span>
+                  <button type="button" class="ai-btn-sm" id="btnNewAiChat" title="Start a fresh conversation">
+                    ✨ New Chat
+                  </button>
+                  <button type="button" class="ai-btn-sm" id="btnOpenAiConfig" title="View AI Server Status and Settings">
+                    ⚙️ Settings
+                  </button>
+                  <button type="button" class="ai-btn-sm" id="btnClearAiChat" title="Clear chat history">
+                    🗑️ Clear
+                  </button>
+                </div>
+              </div>
+
+              <!-- Quick Suggested Inquiry Chips -->
+              <div class="ai-quick-prompts-bar">
+                <span class="ai-quick-label">Ask About:</span>
+                <button type="button" class="ai-prompt-chip" data-prompt="Explain the role of Taq polymerase in PCR">🧪 Taq Polymerase in PCR</button>
+                <button type="button" class="ai-prompt-chip" data-prompt="Explain CRISPR-Cas9 mechanism step-by-step">🧬 CRISPR-Cas9 Steps</button>
+                <button type="button" class="ai-prompt-chip" data-prompt="How does real-time qPCR calculate delta-delta Ct?">🔬 qPCR Delta-Delta Ct</button>
+                <button type="button" class="ai-prompt-chip" data-prompt="Compare Sanger sequencing vs Next-Generation Sequencing">📊 Sanger vs NGS</button>
+                <button type="button" class="ai-prompt-chip" data-prompt="Explain the Lac operon negative and positive regulation">🧫 Lac Operon Switch</button>
+                <button type="button" class="ai-prompt-chip" data-prompt="Calculate molarity of a 1M Tris-HCl buffer at pH 8.0">⚖️ 1M Tris Buffer Prep</button>
+              </div>
+
+              <!-- Messages Thread -->
+              <div class="ai-chat-thread" id="aiChatThread">
+                <div class="ai-msg assistant">
+                  <div class="ai-msg-avatar">🤖</div>
+                  <div class="ai-msg-bubble">
+                    <p><strong>Hello! I am BioBuddy AI, your academic science and research tutor.</strong></p>
+                    <p>You can ask me questions across biotechnology, molecular biology, biochemistry, genetics, immunology, bioprocess engineering, chemistry, physics, lab protocols, calculations, or research methods.</p>
+                    <p style="font-size:0.84rem; color:var(--text-muted); margin-top:0.5rem;">
+                      💡 <em>Ask any scientific question for real-time generative tutoring, or select a suggested topic chip above!</em>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Typing Indicator (Hidden by default) -->
+              <div class="ai-typing-indicator" id="aiTypingIndicator" style="display:none;">
+                <span style="font-size:0.8rem; color:var(--text-muted); font-weight:600; margin-left:1.5rem;">BioBuddy AI is thinking...</span>
+                <span class="ai-typing-dot"></span>
+                <span class="ai-typing-dot"></span>
+                <span class="ai-typing-dot"></span>
+              </div>
+
+              <!-- Input Bar -->
+              <form class="ai-chat-input-bar" id="aiChatForm">
+                <div class="ai-input-wrap">
+                  <textarea 
+                    id="aiInputText" 
+                    class="ai-textarea" 
+                    placeholder="Ask any science or research question... (Enter to send, Shift+Enter for new line)"
+                    rows="1"
+                  ></textarea>
+                </div>
+                <button type="button" class="ai-stop-btn" id="aiStopBtn" style="display:none;" title="Stop AI response">
+                  <span>⏹️ Stop</span>
+                </button>
+                <button type="submit" class="ai-send-btn" id="aiSendBtn" title="Send question">
+                  <span>Send</span>
+                  <span>&rarr;</span>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div> <!-- /#view-ask-ai -->
+
+        <!-- ===================================================================
+             VIEW 8: LEADERBOARD VIEW
+             =================================================================== -->
+        <div id="view-leaderboard" class="app-view" style="display: none;">
+          <div class="view-header-back-bar">
+            <button type="button" class="back-btn view-back-btn" data-back-to="dashboard">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              <span>Back to Dashboard</span>
+            </button>
+          </div>
+
+          <header class="subjects-catalog-header">
+            <h1 class="catalog-title">Scholars Leaderboard &amp; Rankings 🏆</h1>
+            <p class="catalog-subtitle">
+              Weekly academic competition tracking biotechnology scholars worldwide. Complete quizzes, conquer daily challenges, and rise from Bronze to Crown rank.
+            </p>
+          </header>
+
+          <!-- Current Student Status Card -->
+          <div class="my-rank-banner" id="myRankBanner">
+            <div style="display:flex; align-items:center; gap:1rem;">
+              <div class="my-rank-avatar" id="myRankAvatar">👩‍🔬</div>
+              <div>
+                <span style="font-size:0.75rem; font-weight:700; color:var(--color-primary); text-transform:uppercase;">Your Current Academic Standing</span>
+                <h3 style="font-size:1.15rem; font-weight:800; color:var(--text-main); margin:0;" id="myRankName">Alex Chen</h3>
+                <span style="font-size:0.8rem; color:var(--text-muted);" id="myRankTier">Tier: Gold Scholar</span>
+              </div>
+            </div>
+            <div style="display:flex; gap:1.5rem; text-align:right;">
+              <div>
+                <span style="font-size:0.72rem; color:var(--text-muted); display:block;">Global Rank</span>
+                <strong style="font-size:1.35rem; color:var(--color-amber);" id="myRankPos">#4</strong>
+              </div>
+              <div>
+                <span style="font-size:0.72rem; color:var(--text-muted); display:block;">Weekly Points</span>
+                <strong style="font-size:1.35rem; color:var(--color-primary);" id="myRankPoints">180</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Notice banner clearly stating Demo / Academic Preview -->
+          <div class="leaderboard-notice-banner" style="margin-bottom:1.5rem; padding:0.75rem 1rem; border-radius:var(--radius-md); font-size:0.82rem; background:var(--bg-subtle); border:1px solid var(--border-color); color:var(--text-muted); display:flex; align-items:center; gap:0.5rem;">
+            <span>ℹ️</span>
+            <span><strong>Academic Preview:</strong> Other scholars shown below are simulated peer benchmarks for weekly competition demonstration. Your points, accuracy, and streak are dynamically saved and tracked.</span>
+          </div>
+
+          <!-- Full Leaderboard Table Container -->
+          <div class="leaderboard-table-card">
+            <table class="leaderboard-table">
+              <thead>
+                <tr>
+                  <th style="width:60px;">Rank</th>
+                  <th>Scholar</th>
+                  <th>Tier &amp; Badge</th>
+                  <th style="text-align:right;">Accuracy</th>
+                  <th style="text-align:right;">Weekly XP</th>
+                  <th style="text-align:right;">Lifetime XP</th>
+                </tr>
+              </thead>
+              <tbody id="leaderboardTableBody">
+                <!-- Populated dynamically via gamification.getLeaderboard() -->
+              </tbody>
+            </table>
+          </div>
+        </div> <!-- /#view-leaderboard -->
+
+        <!-- ===================================================================
+             VIEW 9: STUDENT PROFILE & ACHIEVEMENTS (Restored Rich Layout)
+             =================================================================== -->
+        <div id="view-profile" class="app-view" style="display: none;">
+          <div class="view-header-back-bar">
+            <button type="button" class="back-btn view-back-btn" data-back-to="dashboard">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              <span>Back to Dashboard</span>
+            </button>
+          </div>
+
+          <header class="subjects-catalog-header">
+            <h1 class="catalog-title">Student Profile &amp; Achievements 👤</h1>
+            <p class="catalog-subtitle">
+              Manage your scholar identity, select your profile avatar, track lifetime examination statistics, and view earned achievement medals.
+            </p>
+          </header>
+
+          <div class="profile-view-grid">
+            <!-- Profile Sidebar Card -->
+            <div class="profile-sidebar-card">
+              <div class="profile-avatar-giant" id="profileAvatarBig">👩‍🔬</div>
+              <h2 id="profileNameDisplay" style="font-size:1.35rem; font-weight:800; color:var(--text-main); margin-bottom:0.2rem;">Alex Chen</h2>
+              <span id="profileUsernameDisplay" style="font-size:0.82rem; color:var(--text-muted); margin-bottom:1rem;">@alex_biotech</span>
+
+              <!-- Preset Avatar Selectors -->
+              <span style="font-size:0.75rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:0.4rem;">Choose Avatar:</span>
+              <div class="profile-avatar-presets">
+                <button type="button" class="avatar-preset-btn" data-avatar="👩‍🔬">👩‍🔬</button>
+                <button type="button" class="avatar-preset-btn" data-avatar="👨‍🔬">👨‍🔬</button>
+                <button type="button" class="avatar-preset-btn" data-avatar="🧬">🧬</button>
+                <button type="button" class="avatar-preset-btn" data-avatar="🔬">🔬</button>
+                <button type="button" class="avatar-preset-btn" data-avatar="🤖">🤖</button>
+                <button type="button" class="avatar-preset-btn" data-avatar="🧫">🧫</button>
+              </div>
+
+              <div style="width:100%; border-top:1px solid var(--border-color); padding-top:1rem; margin-top:0.75rem; text-align:left;">
+                <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:0.4rem;">
+                  <span style="color:var(--text-muted);">Lifetime Points:</span>
+                  <strong style="color:var(--color-primary);" id="profLifetimePoints">420</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:0.4rem;">
+                  <span style="color:var(--text-muted);">Weekly Points:</span>
+                  <strong id="profWeeklyPoints">180</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:0.4rem;">
+                  <span style="color:var(--text-muted);">Study Streak:</span>
+                  <strong style="color:var(--color-amber);" id="profStreak">🔥 4 Days</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:0.85rem;">
+                  <span style="color:var(--text-muted);">Accuracy:</span>
+                  <strong id="profAccuracy">85%</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Profile Edit Form & Badges Container -->
+            <div style="display:flex; flex-direction:column; gap:1.75rem;">
+              <!-- Profile Information Form -->
+              <div class="panel-card">
+                <h3 class="panel-heading">Academic Profile Information</h3>
+                <form id="profileForm" class="profile-form-grid">
+                  <div class="profile-form-group">
+                    <label class="profile-form-label" for="profInputDisplayName">Display Name</label>
+                    <input type="text" id="profInputDisplayName" class="profile-form-input" value="Alex Chen" required>
+                  </div>
+                  <div class="profile-form-group">
+                    <label class="profile-form-label" for="profInputUsername">Username</label>
+                    <input type="text" id="profInputUsername" class="profile-form-input" value="alex_biotech" required>
+                  </div>
+                  <div class="profile-form-group">
+                    <label class="profile-form-label" for="profInputCourse">Program / Course</label>
+                    <input type="text" id="profInputCourse" class="profile-form-input" value="B.Sc. Biotechnology &amp; Bioinformatics">
+                  </div>
+                  <div class="profile-form-group">
+                    <label class="profile-form-label" for="profInputInstitution">University / Institution</label>
+                    <input type="text" id="profInputInstitution" class="profile-form-input" value="University School of Life Sciences">
+                  </div>
+                  <div class="profile-form-group full-width">
+                    <label class="profile-form-label" for="profInputBio">Academic Bio</label>
+                    <input type="text" id="profInputBio" class="profile-form-input" value="Undergraduate Biotechnology scholar exploring molecular genetics, CRISPR engineering, and bioinformatics.">
+                  </div>
+                  <div class="profile-form-group full-width">
+                    <label class="profile-form-label" for="profInputInterests">Biotechnology Interests</label>
+                    <input type="text" id="profInputInterests" class="profile-form-input" value="Molecular Biology, CRISPR Therapeutics, Structural Bioinformatics, Fermentation">
+                  </div>
+                  <div class="profile-form-group full-width" style="margin-top:0.5rem;">
+                    <button type="submit" class="continue-resume-btn" style="padding:0.75rem 1.5rem; align-self:flex-start;">Save Profile Changes</button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Badges Showcase Shelf -->
+              <div class="panel-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                  <h3 class="panel-heading" style="margin-bottom:0;">Achievement Medals &amp; Badges</h3>
+                  <span style="font-size:0.8rem; font-weight:700; color:var(--color-primary);" id="profileBadgesCount">3 / 9 Unlocked</span>
+                </div>
+                <div class="badges-shelf-grid" id="profileBadgesShelf">
+                  <!-- Populated dynamically via gamification.getBadges() -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div> <!-- /#view-profile -->
+
+        <!-- Application Footer -->
+        <footer class="app-footer">
+          <div class="footer-brand-note">
+            <strong>BioBuddy</strong> &bull; Academic Biotechnology Learning &amp; Examination Platform &copy; 2026
+          </div>
+          <p class="footer-disclaimer">
+            Focus: Laboratory Instrumentation Schematics (22 Items), Subject-Wise Question Banks (24 Domains), Real-Time Research Finder &amp; Scientific AI Tutor.
+          </p>
+        </footer>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Full 22-Instrument Board Modal -->
+  <div class="image-modal-overlay" id="fullGridModal" aria-hidden="true" role="dialog">
+    <div class="image-modal-dialog">
+      <div class="image-modal-header">
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <span style="font-size:1.3rem;">📋</span>
+          <div>
+            <h3 style="font-size:1.05rem; font-weight:700; color:var(--text-main); margin:0;">Complete 22 Laboratory Instruments Diagram Board</h3>
+            <span style="font-size:0.75rem; color:var(--text-muted);">Verified Curriculum Master Grid (1536 x 1024)</span>
+          </div>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeFullGridModalBtn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="image-modal-body">
+        <img src="assets/equipment/laboratory_instruments_full_grid.png" alt="22 Laboratory Instruments Full Diagram Grid" class="full-grid-master-img" id="fullGridMasterImg">
+      </div>
+      <div class="image-modal-footer">
+        <span style="font-size:0.82rem; color:var(--text-muted);">Scroll or pinch to view all 22 panels with intact scientific annotations and labels.</span>
+        <button type="button" class="btn-modal-dismiss" id="dismissFullGridModalBtn">Close Board</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Individual Diagram High-Resolution Zoom Modal -->
+  <div class="image-modal-overlay" id="diagramZoomModal" aria-hidden="true" role="dialog">
+    <div class="image-modal-dialog">
+      <div class="image-modal-header">
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <span style="font-size:1.3rem;">🔍</span>
+          <div>
+            <h3 style="font-size:1.05rem; font-weight:700; color:var(--text-main); margin:0;" id="zoomModalTitle">Instrument Diagram</h3>
+            <span style="font-size:0.75rem; color:var(--text-muted);">High-Resolution Schematic Inspection</span>
+          </div>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeZoomModalBtn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="image-modal-body" style="text-align:center; padding:1.5rem;">
+        <img id="zoomModalImg" src="" alt="Enlarged Instrument Diagram" class="zoom-dialog-img">
+      </div>
+      <div class="image-modal-footer">
+        <span style="font-size:0.82rem; color:var(--text-muted);">All scientific labels and arrows are preserved directly from the original diagram.</span>
+        <button type="button" class="btn-modal-dismiss" id="dismissZoomModalBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BioBuddy AI System & Settings Modal -->
+  <div class="ai-modal-overlay" id="aiConfigModal" aria-hidden="true" role="dialog">
+    <div class="ai-modal-card">
+      <div class="ai-modal-header">
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <span style="font-size:1.25rem;">⚙️</span>
+          <h3 style="font-size:1.05rem; font-weight:700; color:var(--text-main); margin:0;">BioBuddy AI System &amp; Settings</h3>
+        </div>
+        <button type="button" class="modal-close-btn" id="closeAiConfigBtn" aria-label="Close settings">&times;</button>
+      </div>
+      <div class="ai-modal-body">
+        <!-- Live Server Status Card -->
+        <div class="ai-status-card" id="aiStatusCard">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:0.8rem; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--text-muted);">Backend AI Status</span>
+            <span class="ai-status-badge badge-checking" id="aiModalStatusBadge">Checking...</span>
+          </div>
+          <p id="aiModalStatusDetail" style="font-size:0.82rem; color:var(--text-secondary); margin:0.4rem 0 0; line-height:1.45;">
+            Inspecting server-side Google Gemini API connectivity...
+          </p>
+        </div>
+
+        <!-- Security & Architecture Guarantee -->
+        <div class="ai-security-notice">
+          <span style="font-size:1.1rem; line-height:1;">🔒</span>
+          <div>
+            <strong style="color:var(--text-main); font-size:0.82rem;">Public Safe Architecture</strong>
+            <p style="font-size:0.77rem; color:var(--text-secondary); margin:0.15rem 0 0; line-height:1.4;">
+              BioBuddy executes AI requests server-side. Secret API keys are never entered by visitors, never stored in browser storage, and never exposed to the client.
+            </p>
+          </div>
+        </div>
+
+        <!-- Gemini Model Selection -->
+        <div style="display:flex; flex-direction:column; gap:0.4rem;">
+          <label style="font-size:0.82rem; font-weight:700; color:var(--text-main);" for="cfgModelSelect">Preferred Gemini Model:</label>
+          <select id="cfgModelSelect" class="profile-form-input">
+            <option value="gemini-3.8-flash">Gemini 3.8 Flash (Fast &amp; Accurate, Recommended)</option>
+            <option value="gemini-2.0-flash">Gemini 2.0 Flash (Next-Gen Frontier)</option>
+          </select>
+        </div>
+
+        <!-- Safe Usage Controls & Limits -->
+        <div class="ai-limits-summary">
+          <div class="ai-limit-item">
+            <span class="ai-limit-label">Rate Limiting</span>
+            <span class="ai-limit-val" id="cfgRateLimitVal">15 req / min</span>
+          </div>
+          <div class="ai-limit-item">
+            <span class="ai-limit-label">Input Cap</span>
+            <span class="ai-limit-val">2,000 chars</span>
+          </div>
+          <div class="ai-limit-item">
+            <span class="ai-limit-label">Output Cap</span>
+            <span class="ai-limit-val">2,048 tokens</span>
+          </div>
+        </div>
+
+        <!-- Connection Test Diagnostic Output -->
+        <div id="cfgTestResult" style="font-size:0.82rem; font-weight:600; display:none; padding:0.6rem 0.85rem; border-radius:var(--radius-sm); line-height:1.4;"></div>
+
+        <!-- Server Administrator Guidance Collapsible -->
+        <details class="ai-admin-details">
+          <summary style="font-size:0.8rem; font-weight:700; color:var(--color-primary); cursor:pointer;">
+            🛠️ For Server Administrators: Setup Instructions
+          </summary>
+          <div style="margin-top:0.6rem; font-size:0.77rem; color:var(--text-secondary); line-height:1.45;">
+            <p style="margin:0 0 0.4rem;">To enable live AI generation across arbitrary topics:</p>
+            <ol style="margin:0; padding-left:1.2rem;">
+              <li>Obtain a key at <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer" style="color:var(--color-primary);">Google AI Studio</a>.</li>
+              <li>Create a <code>.env</code> file: <code>GEMINI_API_KEY=AIzaSy...</code></li>
+              <li>Restart the server (<code>npm start</code>). Full details in <code>AI_SETUP.md</code>.</li>
+            </ol>
+          </div>
+        </details>
+      </div>
+      <div class="ai-modal-footer">
+        <button type="button" class="btn-modal-dismiss" id="btnTestServerConnection">Test Server AI</button>
+        <button type="button" class="continue-resume-btn" id="cfgSavePrefsBtn">Save Preferences</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Career Role Detail Modal -->
+  <div class="career-modal-overlay" id="careerRoleModal" style="display:none;" aria-hidden="true" role="dialog">
+    <div class="career-modal-dialog">
+      <div class="career-modal-header-bar">
+        <span style="font-weight:700; font-size:0.88rem; color:var(--text-muted);">Industrial Role Career Dossier</span>
+        <button type="button" class="career-modal-close-btn" id="closeCareerRoleModalBtn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="career-modal-scroll" id="careerRoleModalContent"></div>
+    </div>
+  </div>
+
+  <!-- How to Apply Modal -->
+  <div class="career-modal-overlay" id="careerApplyModal" style="display:none;" aria-hidden="true" role="dialog">
+    <div class="career-modal-dialog">
+      <div class="career-modal-header-bar">
+        <span style="font-weight:700; font-size:0.88rem; color:var(--text-muted);">Application Guidelines &amp; Protocol</span>
+        <button type="button" class="career-modal-close-btn" id="closeCareerApplyModalBtn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="career-modal-scroll" id="careerApplyModalContent"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container for UI Interactivity -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <!-- BioBuddy Modular Scripts -->
+  <script src="js/gamification.js?v=2.1.0"></script>
+  <script src="js/equipment-data.js?v=2.1.0"></script>
+  <script src="js/diagrams-data.js?v=2.1.0"></script>
+  <script src="js/questions/question-bank-index.js?v=2.1.0"></script>
+  <script src="js/questions/molecular-biology.js?v=2.1.0"></script>
+  <script src="js/questions/cell-biology.js?v=2.1.0"></script>
+  <script src="js/questions/microbiology.js?v=2.1.0"></script>
+  <script src="js/questions/biochemistry.js?v=2.1.0"></script>
+  <script src="js/questions/genetics.js?v=2.1.0"></script>
+  <script src="js/questions/genetic-engineering.js?v=2.1.0"></script>
+  <script src="js/questions/immunology.js?v=2.1.0"></script>
+  <script src="js/questions/biotechnology-fundamentals.js?v=2.1.0"></script>
+  <script src="js/research-service.js?v=2.2.0"></script>
+  <script src="js/arcade-engine.js?v=2.2.0"></script>
+  <script src="js/career-data.js?v=2.3.0"></script>
+  <script src="js/career-engine.js?v=2.3.0"></script>
+  <script src="js/ai-assistant.js?v=2.2.0"></script>
+  <script src="js/app.js?v=2.2.0"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(err => {
+          console.warn('Service worker registration failed:', err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>

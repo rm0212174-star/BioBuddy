@@ -1,0 +1,25 @@
+# Environment variables & secrets (CRITICAL: never commit real API keys)
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Node dependencies & logs
+node_modules/
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Backups and private data
+backup/
+backup_*/
+BioBuddy-Backup/
+BioBuddy-Backup*/
+backup_*
+*/backup_*
+
+# Operating System files
+.DS_Store
+Thumbs.db

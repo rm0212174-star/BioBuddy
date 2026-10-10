@@ -1,0 +1,30 @@
+{
+  "name": "biobuddy",
+  "version": "1.0.0",
+  "description": "BioBuddy - Academic Biotechnology & Life Sciences Learning Platform with Secure Server-Side AI Tutor",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node test/equipment-library.test.js && node test/diagram-library.test.js && node test/client-ai.test.js && node test/ai-server.test.js && node test/research-finder.test.js && node test/puzzle-arcade.test.js && node test/career-hub.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "biotechnology",
+    "education",
+    "gemini",
+    "ai-tutor",
+    "molecular-biology",
+    "genetics",
+    "secure-ai"
+  ],
+  "author": "BioBuddy Team",
+  "license": "MIT",
+  "dependencies": {
+    "@google/genai": "^2.28.0",
+    "dotenv": "^18.0.7"
+  }
+}

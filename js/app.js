@@ -1,0 +1,3163 @@
+/**
+ * ==============================================================================
+ * BioBuddy - Main Application Controller
+ * File: js/app.js
+ * 
+ * Manages:
+ *  1. Navigation & Views Routing (Dashboard, Equipment, Question Bank, Quiz,
+ *     Research Finder, Ask BioBuddy AI, Leaderboard, Profile)
+ *  2. Universal Back Navigation & Breadcrumbs
+ *  3. Visual Themes (Light Biotech, Study Warm Sepia, Night Dark Navy)
+ *  4. Daily Scientific Challenge & Dashboard Widgets
+ *  5. Laboratory Equipment Library (Exactly 22 verified instruments with diagrams)
+ *  6. Subject-Wise Question Bank & Exam Simulator (24 curricula, rationales, missed retry)
+ *  7. Universal Research Finder (Live Europe PMC REST API & Scholarly Hub)
+ *  8. Ask BioBuddy AI Scientific Tutor (Google Gemini API & Local Key Storage)
+ *  9. Student Progression, Badges Shelf & Profile Customization
+ * ==============================================================================
+ */
+
+document.addEventListener('DOMContentLoaded', () => {
+  'use strict';
+
+  // ----------------------------------------------------------------------------
+  // 1. SERVICES & DATA REFERENCES
+  // ----------------------------------------------------------------------------
+  const gamification = window.BioBuddyGamification;
+  const equipmentData = window.BIOBUDDY_EQUIPMENT || [];
+  const equipmentCategories = window.BIOBUDDY_EQUIPMENT_CATEGORIES || ['All'];
+  const diagramsData = window.BIOBUDDY_DIAGRAMS || [];
+  const diagramCategories = window.BIOBUDDY_DIAGRAM_CATEGORIES || ['All'];
+  const diagramMap = window.BIOBUDDY_DIAGRAM_MAP || {};
+  const questionBankService = window.BioBuddyQuestionBank;
+  const researchService = window.BioBuddyResearchService;
+  const aiAssistant = window.BioBuddyAIAssistant;
+
+  // ----------------------------------------------------------------------------
+  // 2. DOM ELEMENT REFERENCES
+  // ----------------------------------------------------------------------------
+  const sidebar = document.getElementById('sidebar');
+  const sidebarOverlay = document.getElementById('sidebarOverlay');
+  const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+  const mobileCloseBtn = document.getElementById('mobileCloseBtn');
+  const navLinks = document.querySelectorAll('.nav-link');
+  const breadcrumbCurrent = document.getElementById('breadcrumbCurrent');
+  const notificationBtn = document.getElementById('notificationBtn');
+  const toastContainer = document.getElementById('toastContainer');
+  const universalTopBackBtn = document.getElementById('universalTopBackBtn');
+
+  // Topbar Elements
+  const themeSelector = document.getElementById('themeSelector');
+  const topbarStudentChip = document.getElementById('topbarStudentChip');
+  const topbarAvatar = document.getElementById('topbarAvatar');
+  const topbarPoints = document.getElementById('topbarPoints');
+  const topbarStreak = document.getElementById('topbarStreak');
+
+  // View Containers
+  const views = {
+    dashboard: document.getElementById('view-dashboard'),
+    equipment: document.getElementById('view-equipment'),
+    equipmentDetail: document.getElementById('view-equipment-detail'),
+    diagrams: document.getElementById('view-diagrams'),
+    diagramDetail: document.getElementById('view-diagram-detail'),
+    questionBank: document.getElementById('view-question-bank'),
+    quiz: document.getElementById('view-quiz'),
+    researchFinder: document.getElementById('view-research-finder'),
+    arcade: document.getElementById('view-arcade'),
+    career: document.getElementById('view-career'),
+    askAi: document.getElementById('view-ask-ai'),
+    leaderboard: document.getElementById('view-leaderboard'),
+    profile: document.getElementById('view-profile')
+  };
+  views['career'] = views.career;
+  views['career-opportunities'] = views.career;
+  views['careerOpportunities'] = views.career;
+  views['careerHub'] = views.career;
+  views['arcade'] = views.arcade;
+  views['puzzle-arcade'] = views.arcade;
+  views['puzzleArcade'] = views.arcade;
+  views['diagram-library'] = views.diagrams;
+  views['diagramLibrary'] = views.diagrams;
+  views['scientific-diagrams'] = views.diagrams;
+  views['scientificDiagrams'] = views.diagrams;
+  views['diagram-detail'] = views.diagramDetail;
+  views['equipment-detail'] = views.equipmentDetail;
+
+  // Navigation History State
+  let currentViewName = 'dashboard';
+  let previousViewName = 'dashboard';
+  let currentPayload = null;
+  const viewHistory = [];
+
+  // Equipment Filter State
+  let activeEquipmentCategory = 'All';
+  let activeEquipmentSearch = '';
+  let activeEquipment = null;
+
+  // Question Bank State
+  let activeQbankCategory = 'All';
+  let activeQbankSearch = '';
+
+  // Active Quiz Session State
+  let quizSession = {
+    subjectId: null,
+    subjectName: '',
+    questions: [],
+    currentIndex: 0,
+    score: 0,
+    answered: false,
+    missedQuestions: [], // [{ questionObj, selectedOptionIdx, correctOptionIdx }]
+    isRetryMode: false
+  };
+
+  // ----------------------------------------------------------------------------
+  // 3. UTILITY HELPERS & TOAST NOTIFICATIONS
+  // ----------------------------------------------------------------------------
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function showToast(message, icon = 'ℹ️', duration = 3000) {
+    if (!toastContainer) return;
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.setAttribute('role', 'status');
+    toast.innerHTML = `
+      <span class="toast-icon" aria-hidden="true">${icon}</span>
+      <span class="toast-text">${message}</span>
+    `;
+    toastContainer.appendChild(toast);
+    requestAnimationFrame(() => toast.classList.add('show'));
+    setTimeout(() => {
+      toast.classList.remove('show');
+      toast.addEventListener('transitionend', () => toast.remove());
+    }, duration);
+  }
+
+  // ----------------------------------------------------------------------------
+  // 4. THEME SWITCHING & PERSISTENCE (Light, Study, Night)
+  // ----------------------------------------------------------------------------
+  function initTheme() {
+    const savedTheme = localStorage.getItem('biobuddy_theme') || localStorage.getItem('biobuddy_academic_theme') || 'light';
+    applyTheme(savedTheme);
+
+    if (themeSelector) {
+      themeSelector.querySelectorAll('.theme-pill-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const selected = btn.getAttribute('data-set-theme');
+          applyTheme(selected);
+          showToast(
+            `Theme changed to ${selected === 'study' ? 'Study Mode (Warm Sepia)' : selected === 'night' ? 'Night Mode (Dark Navy)' : 'Light Biotech Mode'}.`,
+            '🎨',
+            2000
+          );
+        });
+      });
+    }
+  }
+
+  function applyTheme(theme) {
+    const valid = ['light', 'study', 'night'].includes(theme) ? theme : 'light';
+    document.documentElement.setAttribute('data-theme', valid);
+    document.body.setAttribute('data-theme', valid);
+    document.body.className = valid + '-theme';
+
+    localStorage.setItem('biobuddy_theme', valid);
+    localStorage.setItem('biobuddy_academic_theme', valid);
+
+    if (gamification && gamification.profile) {
+      gamification.profile.theme = valid;
+    }
+
+    if (themeSelector) {
+      themeSelector.querySelectorAll('.theme-pill-btn').forEach((btn) => {
+        if (btn.getAttribute('data-set-theme') === valid) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+    }
+  }
+
+  // ----------------------------------------------------------------------------
+  // 5. NAVIGATION & VIEW SWITCHING
+  // ----------------------------------------------------------------------------
+  function goBack() {
+    if (viewHistory.length > 0) {
+      const prev = viewHistory.pop();
+      switchView(prev.viewName, prev.payload, true);
+    } else {
+      switchView('dashboard', null, true);
+    }
+  }
+
+  function switchView(viewName, payload = null, isBackAction = false) {
+    // Normalize view aliases
+    if (viewName === 'diagram-library' || viewName === 'scientific-diagrams' || viewName === 'diagramLibrary') {
+      viewName = 'diagrams';
+    } else if (viewName === 'diagram-detail') {
+      viewName = 'diagramDetail';
+    } else if (viewName === 'equipment-detail') {
+      viewName = 'equipmentDetail';
+    }
+
+    if (!views[viewName]) {
+      console.warn(`View "${viewName}" not found. Defaulting to dashboard.`);
+      viewName = 'dashboard';
+    }
+
+    if (!isBackAction && currentViewName && (currentViewName !== viewName || (payload && payload !== currentPayload))) {
+      viewHistory.push({ viewName: currentViewName, payload: currentPayload });
+    }
+
+    previousViewName = currentViewName;
+    currentViewName = viewName;
+    currentPayload = payload;
+
+    // Synchronize browser URL hash if navigating forward
+    if (!isBackAction && window.history && typeof window.history.pushState === 'function') {
+      try {
+        if (viewName === 'dashboard') {
+          if (window.location.hash && window.location.hash !== '#dashboard') {
+            window.history.replaceState(null, '', '#dashboard');
+          }
+        } else if (viewName === 'diagrams') {
+          if (window.location.hash !== '#diagrams' && window.location.hash !== '#diagram-library') {
+            window.history.pushState(null, '', '#diagrams');
+          }
+        } else if (viewName === 'diagramDetail' && payload && payload.id) {
+          const targetHash = `#diagrams/${payload.id}`;
+          if (window.location.hash !== targetHash) {
+            window.history.pushState(null, '', targetHash);
+          }
+        } else if (viewName === 'career' || viewName === 'career-opportunities') {
+          const targetHash = payload ? `#career/${payload}` : '#career';
+          if (window.location.hash !== targetHash) {
+            window.history.pushState(null, '', targetHash);
+          }
+        } else if (viewName === 'equipment') {
+          if (window.location.hash !== '#equipment') {
+            window.history.pushState(null, '', '#equipment');
+          }
+        } else if (viewName === 'equipmentDetail' && payload && payload.id) {
+          const targetHash = `#equipment/${payload.id}`;
+          if (window.location.hash !== targetHash) {
+            window.history.pushState(null, '', targetHash);
+          }
+        }
+      } catch (e) {}
+    }
+
+    // Toggle universal topbar back button
+    if (universalTopBackBtn) {
+      universalTopBackBtn.style.display = viewName === 'dashboard' ? 'none' : 'inline-flex';
+    }
+
+    // Hide all view containers
+    Object.values(views).forEach((v) => {
+      if (v) v.style.display = 'none';
+    });
+
+    // Update Sidebar active link highlight
+    navLinks.forEach((link) => {
+      const navTarget = link.getAttribute('data-nav');
+      if (
+        (viewName === 'dashboard' && navTarget === 'dashboard') ||
+        ((viewName === 'equipment' || viewName === 'equipmentDetail') && (navTarget === 'equipment' || navTarget === 'lab-equipment')) ||
+        ((viewName === 'diagrams' || viewName === 'diagramDetail') && (navTarget === 'diagrams' || navTarget === 'diagram-library' || navTarget === 'scientific-diagrams')) ||
+        ((viewName === 'questionBank' || viewName === 'quiz') && navTarget === 'question-bank') ||
+        (viewName === 'researchFinder' && navTarget === 'research-finder') ||
+        ((viewName === 'arcade' || viewName === 'puzzle-arcade') && (navTarget === 'arcade' || navTarget === 'puzzle-arcade')) ||
+        ((viewName === 'career' || viewName === 'career-opportunities') && (navTarget === 'career' || navTarget === 'career-opportunities')) ||
+        (viewName === 'askAi' && navTarget === 'ask-ai') ||
+        (viewName === 'leaderboard' && navTarget === 'leaderboard') ||
+        (viewName === 'profile' && navTarget === 'profile')
+      ) {
+        link.classList.add('active');
+      } else {
+        link.classList.remove('active');
+      }
+    });
+
+    // Render targeted view
+    switch (viewName) {
+      case 'dashboard':
+        if (views.dashboard) views.dashboard.style.display = 'block';
+        if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Dashboard';
+        refreshDashboardWidgets();
+        break;
+
+      case 'equipment':
+        if (views.equipment) views.equipment.style.display = 'block';
+        if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Laboratory Equipment';
+        renderEquipmentCategoryTabs();
+        renderEquipmentGrid();
+        break;
+
+      case 'equipmentDetail':
+        if (views.equipmentDetail) views.equipmentDetail.style.display = 'block';
+        if (payload) renderEquipmentDetail(payload);
+        break;
+
+      case 'diagrams':
+      case 'diagram-library':
+      case 'scientific-diagrams':
+      case 'diagramLibrary':
+        if (views.diagrams) views.diagrams.style.display = 'block';
+        if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Scientific Diagram Library';
+        renderDiagramCategoryTabs();
+        renderDiagramsGrid();
+        break;
+
+      case 'diagramDetail':
+        if (views.diagramDetail) views.diagramDetail.style.display = 'block';
+        if (payload) renderDiagramDetail(payload);
+        break;
+
+      case 'questionBank':
+        if (views.questionBank) views.questionBank.style.display = 'block';
+        if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Question Bank';
+        renderQuestionBank();
+        break;
+
+      case 'quiz':
+        if (views.quiz) views.quiz.style.display = 'block';
+        if (breadcrumbCurrent) breadcrumbCurrent.textContent = `Quiz / ${quizSession.subjectName}`;
+        break;
+
+      case 'researchFinder':
+        if (views.researchFinder) views.researchFinder.style.display = 'block';
+        if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Research Finder';
+        break;
+
+      case 'arcade':
+      case 'puzzle-arcade':
+      case 'puzzleArcade':
+        if (views.arcade) views.arcade.style.display = 'block';
+        if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Puzzle Arcade';
+        if (window.BioBuddyArcade) {
+          window.BioBuddyArcade.initOrResume(payload);
+        }
+        break;
+
+      case 'career':
+      case 'career-opportunities':
+      case 'careerOpportunities':
+      case 'careerHub':
+        if (views.career) views.career.style.display = 'block';
+        if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Career & Opportunities';
+        if (window.BioBuddyCareerEngine) {
+          if (!window.BioBuddyCareerEngine._initialized) {
+            window.BioBuddyCareerEngine.init();
+            window.BioBuddyCareerEngine._initialized = true;
+          }
+          if (payload) {
+            window.BioBuddyCareerEngine.switchModule(payload);
+          }
+        }
+        break;
+
+      case 'askAi':
+        if (views.askAi) views.askAi.style.display = 'block';
+        if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Ask BioBuddy AI';
+        updateAiStatus();
+        break;
+
+      case 'leaderboard':
+        if (views.leaderboard) views.leaderboard.style.display = 'block';
+        if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Leaderboard';
+        renderLeaderboard();
+        break;
+
+      case 'profile':
+        if (views.profile) views.profile.style.display = 'block';
+        if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Student Profile';
+        renderProfile();
+        break;
+    }
+
+    // Scroll main canvas back to top
+    const canvas = document.getElementById('contentCanvas');
+    if (canvas) canvas.scrollTop = 0;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    // Close mobile drawer on navigation
+    closeMobileSidebar();
+  }
+
+  // ----------------------------------------------------------------------------
+  // 6. DASHBOARD WIDGETS & DAILY CHALLENGE
+  // ----------------------------------------------------------------------------
+  // 6. DASHBOARD WIDGETS & DAILY CHALLENGE
+  // ----------------------------------------------------------------------------
+  function getSafeStudent() {
+    if (!gamification) {
+      return { lifetimePoints: 0, weeklyPoints: 0, streakDays: 4, avatar: '👩‍🔬', rank: 4, accuracy: 85 };
+    }
+    if (typeof gamification.getStudent === 'function') {
+      try { return gamification.getStudent(); } catch (e) {}
+    }
+    if (gamification.profile) {
+      return Object.assign({ rank: 4, accuracy: 85 }, gamification.profile);
+    }
+    return { lifetimePoints: 0, weeklyPoints: 0, streakDays: 4, avatar: '👩‍🔬', rank: 4, accuracy: 85 };
+  }
+
+  function refreshTopbarProfile() {
+    const student = getSafeStudent();
+    if (topbarPoints) topbarPoints.textContent = `${student.lifetimePoints || 0} pts`;
+    if (topbarStreak) topbarStreak.textContent = `🔥 ${student.streakDays || 4}d`;
+    if (topbarAvatar) topbarAvatar.textContent = student.avatar || '👩‍🔬';
+  }
+
+  function refreshDashboardWidgets() {
+    refreshTopbarProfile();
+
+    const student = getSafeStudent();
+    const rankEl = document.getElementById('dbStudentRank');
+    const ptsEl = document.getElementById('dbStudentPoints');
+    const weeklyEl = document.getElementById('dbStudentWeekly');
+    const accEl = document.getElementById('dbStudentAccuracy');
+    const streakEl = document.getElementById('dbStudentStreak');
+
+    if (rankEl) rankEl.textContent = `#${student.rank || 4}`;
+    if (ptsEl) ptsEl.textContent = student.lifetimePoints || 0;
+    if (weeklyEl) weeklyEl.textContent = student.weeklyPoints || 0;
+    if (accEl) accEl.textContent = `${student.accuracy || 85}%`;
+    if (streakEl) streakEl.textContent = `${student.streakDays || 4} Days`;
+
+    // Render Daily Scientific Challenge immediately
+    renderDailyChallenge();
+
+    // Render Mini Podium & Recent Activity Feed
+    renderDashboardPodium();
+    renderDashboardActivity();
+  }
+
+  function renderDailyChallenge() {
+    const container = document.getElementById('dailyChallengeContainer');
+    if (!container) return;
+
+    let challenge = null;
+    if (gamification && typeof gamification.getDailyChallenge === 'function') {
+      challenge = gamification.getDailyChallenge();
+    }
+
+    if (!challenge) {
+      challenge = {
+        topic: 'Molecular Biology & Genetics',
+        question: "Why does standard Thermus aquaticus (Taq) DNA polymerase leave a single 3'-adenine (A) nucleotide overhang on PCR products?",
+        options: [
+          "It possesses intrinsic terminal transferase activity in the absence of a template strand.",
+          "It cleaves 5'-thymine residues on the reverse primer.",
+          "It contains a proofreading 3' to 5' exonuclease domain that prefers adenine.",
+          "It requires ATP rather than dNTPs for synthesis."
+        ],
+        correct: 0,
+        explanation: "Taq polymerase possesses a template-independent terminal transferase activity that naturally adds an extra adenosine residue to the 3' end of double-stranded PCR amplicons, enabling convenient TA cloning into linearized vectors with 3'-T overhangs.",
+        points: 40
+      };
+    }
+
+    const metaEl = document.getElementById('dailyChallengeMeta');
+    const qText = document.getElementById('dailyChallengeQuestion');
+    const qOptions = document.getElementById('dailyChallengeOptions');
+    const qExplanation = document.getElementById('dailyChallengeExplanation');
+
+    if (metaEl) metaEl.textContent = challenge.topic;
+    if (qText) qText.textContent = challenge.question;
+
+    if (qExplanation) {
+      qExplanation.style.display = 'none';
+      qExplanation.innerHTML = '';
+    }
+
+    if (qOptions) {
+      qOptions.innerHTML = '';
+      challenge.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'daily-opt-btn';
+        btn.setAttribute('type', 'button');
+        btn.setAttribute('data-idx', idx);
+        btn.innerHTML = `<strong>${String.fromCharCode(65 + idx)}.</strong> ${opt}`;
+
+        btn.addEventListener('click', () => {
+          qOptions.querySelectorAll('.daily-opt-btn').forEach((b) => (b.disabled = true));
+          const isCorrect = idx === challenge.correct;
+
+          if (isCorrect) {
+            btn.classList.add('correct');
+            if (gamification && typeof gamification.awardDailyChallenge === 'function') {
+              gamification.awardDailyChallenge(challenge.points || 40);
+            } else if (gamification) {
+              gamification.addPoints(challenge.points || 40, 'Daily Scientific Challenge');
+            }
+            showToast(`Daily Challenge Completed! +${challenge.points || 40} XP Awarded 🎉`, '🏆');
+            refreshTopbarProfile();
+          } else {
+            btn.classList.add('wrong');
+            const correctBtn = qOptions.querySelector(`[data-idx="${challenge.correct}"]`);
+            if (correctBtn) correctBtn.classList.add('correct');
+          }
+
+          if (qExplanation) {
+            qExplanation.style.display = 'block';
+            qExplanation.className = `daily-explanation-alert ${isCorrect ? 'correct' : 'wrong'}`;
+            qExplanation.innerHTML = `
+              <strong>${isCorrect ? '✓ Correct Answer!' : '✗ Incorrect!'}</strong>
+              <p style="margin-top:0.35rem; font-size:0.86rem; line-height:1.5;">${challenge.explanation}</p>
+            `;
+          }
+        });
+
+        qOptions.appendChild(btn);
+      });
+    }
+  }
+
+  function renderDashboardPodium() {
+    const container = document.getElementById('dashboardPodiumList');
+    if (!container) return;
+    const top3 = (gamification && typeof gamification.getTopScholars === 'function')
+      ? gamification.getTopScholars(3)
+      : (gamification && typeof gamification.getLeaderboard === 'function')
+        ? gamification.getLeaderboard().slice(0, 3)
+        : [];
+    if (!top3 || top3.length === 0) return;
+    container.innerHTML = top3
+      .map(
+        (s) => `
+        <div class="podium-mini-row">
+          <div class="podium-rank-badge rank-${s.rank}">#${s.rank}</div>
+          <div class="podium-mini-avatar">${s.avatar}</div>
+          <div class="podium-mini-meta">
+            <span class="podium-mini-name">${s.name}</span>
+            <span class="podium-mini-pts">${s.weeklyPoints} pts</span>
+          </div>
+        </div>
+      `
+      )
+      .join('');
+  }
+
+  function renderDashboardActivity() {
+    const container = document.getElementById('dashboardActivityList');
+    if (!container) return;
+    const activities = (gamification && typeof gamification.getRecentActivity === 'function')
+      ? gamification.getRecentActivity()
+      : (gamification && gamification.profile && Array.isArray(gamification.profile.recentActivity))
+        ? gamification.profile.recentActivity
+        : [];
+    if (!activities || activities.length === 0) {
+      container.innerHTML = `<p style="font-size:0.82rem; color:var(--text-muted); padding:0.5rem 0;">No learning activity recorded yet. Start practicing quizzes!</p>`;
+      return;
+    }
+    container.innerHTML = activities
+      .slice(0, 4)
+      .map(
+        (a) => `
+        <div class="activity-mini-row">
+          <div class="activity-mini-icon">⚡</div>
+          <div class="activity-mini-meta">
+            <span class="activity-mini-title">${escapeHtml(a.title)}</span>
+            <span class="activity-mini-sub">${escapeHtml(a.timestamp)} &bull; ${escapeHtml(a.detail || a.score || '')}</span>
+          </div>
+          <span class="activity-mini-xp">+${a.pointsEarned} XP</span>
+        </div>
+      `
+      )
+      .join('');
+  }
+
+  // ----------------------------------------------------------------------------
+  // 7. UNIVERSAL RESEARCH FINDER CONTROLLER
+  // ----------------------------------------------------------------------------
+  const researchSearchForm = document.getElementById('researchSearchForm');
+  const researchInput = document.getElementById('researchInput');
+  const universalSearchForm = document.getElementById('universalSearchForm');
+  const universalSearchInput = document.getElementById('universalSearchInput');
+  const rfResultsStatus = document.getElementById('rfResultsStatus');
+  const rfResultsList = document.getElementById('rfResultsList');
+
+  // Dashboard Quick Search Form
+  if (researchSearchForm) {
+    researchSearchForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = (researchInput ? researchInput.value : '').trim();
+      if (!q) {
+        showToast('Please enter a research topic, disease, gene, or technique to search.', 'ℹ️');
+        return;
+      }
+      switchView('researchFinder');
+      if (universalSearchInput) universalSearchInput.value = q;
+      executeResearchSearch(q);
+    });
+  }
+
+  // Dashboard Suggested Topic Pills
+  document.querySelectorAll('.topic-pill').forEach((pill) => {
+    pill.addEventListener('click', () => {
+      const q = pill.getAttribute('data-query');
+      if (q) {
+        switchView('researchFinder');
+        if (universalSearchInput) universalSearchInput.value = q;
+        executeResearchSearch(q);
+      }
+    });
+  });
+
+  // Dedicated Research Finder Form
+  if (universalSearchForm) {
+    universalSearchForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = (universalSearchInput ? universalSearchInput.value : '').trim();
+      if (!q) {
+        showToast('Please enter a research query.', 'ℹ️');
+        return;
+      }
+      executeResearchSearch(q);
+    });
+  }
+
+  // Preset Chips in Research Finder
+  document.querySelectorAll('.rf-preset-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const q = btn.getAttribute('data-q');
+      if (q) {
+        if (universalSearchInput) universalSearchInput.value = q;
+        executeResearchSearch(q);
+      }
+    });
+  });
+
+  // Filters and Mode change listeners
+  let currentResearchQuery = '';
+  let currentResearchPage = 1;
+  let currentResearchTotalPages = 1;
+
+  ['rfFilterSource', 'rfSearchMode', 'rfFilterYear', 'rfFilterType', 'rfFilterOpenAccess'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('change', () => {
+        const q = (universalSearchInput ? universalSearchInput.value : '').trim();
+        if (q) {
+          currentResearchPage = 1;
+          executeResearchSearch(q, 1);
+        }
+      });
+    }
+  });
+
+  async function executeResearchSearch(query, page = 1) {
+    if (!researchService) return;
+    const q = (query || '').trim();
+    if (!q) return;
+
+    currentResearchQuery = q;
+    currentResearchPage = page;
+
+    const source = document.getElementById('rfFilterSource')?.value || 'both';
+    const mode = document.getElementById('rfSearchMode')?.value || 'all';
+    const year = document.getElementById('rfFilterYear')?.value || 'all';
+    const type = document.getElementById('rfFilterType')?.value || 'all';
+    const openAccess = document.getElementById('rfFilterOpenAccess')?.checked || false;
+
+    // Update external links hub
+    const extLinks = researchService.buildExternalLinks(q);
+    const linkPubMed = document.getElementById('rfLinkPubMed');
+    const linkEuropePMC = document.getElementById('rfLinkEuropePMC');
+    const linkScholar = document.getElementById('rfLinkScholar');
+    const linkCrossref = document.getElementById('rfLinkCrossref');
+
+    if (linkPubMed) linkPubMed.href = extLinks.pubmed;
+    if (linkEuropePMC) linkEuropePMC.href = extLinks.europepmc;
+    if (linkScholar) linkScholar.href = extLinks.scholar;
+    if (linkCrossref) linkCrossref.href = extLinks.crossref;
+
+    const rfPaginationControls = document.getElementById('rfPaginationControls');
+    if (rfPaginationControls) rfPaginationControls.style.display = 'none';
+
+    if (rfResultsStatus) {
+      rfResultsStatus.innerHTML = `<span style="color:var(--color-primary);">⏳ Searching peer-reviewed literature across ${source === 'both' ? 'Europe PMC & Crossref' : (source === 'crossref' ? 'Crossref' : 'Europe PMC')} for "<strong>${escapeHtml(q)}</strong>" (Page ${page})...</span>`;
+    }
+    if (rfResultsList) {
+      rfResultsList.innerHTML = `
+        <div style="text-align:center; padding:2.5rem; color:var(--text-muted);">
+          <div class="ai-typing-indicator" style="justify-content:center; margin-bottom:0.75rem;">
+            <span class="ai-typing-dot"></span>
+            <span class="ai-typing-dot"></span>
+            <span class="ai-typing-dot"></span>
+          </div>
+          Searching legitimate peer-reviewed scientific literature repositories...
+        </div>
+      `;
+    }
+
+    try {
+      const result = await researchService.search(q, {
+        source,
+        mode,
+        year,
+        type,
+        openAccess,
+        page,
+        pageSize: 10
+      });
+
+      currentResearchTotalPages = result.totalPages || 1;
+
+      if (rfResultsStatus) {
+        if (result.papers && result.papers.length > 0) {
+          const totalStr = result.totalFound > 0 ? ` (~${result.totalFound.toLocaleString()} total indexed)` : '';
+          rfResultsStatus.innerHTML = `Verified scholarly articles from <strong>${escapeHtml(result.source)}</strong> for "<strong>${escapeHtml(q)}</strong>"${totalStr} — Showing Page ${result.page} of ${result.totalPages}:`;
+        } else {
+          rfResultsStatus.innerHTML = `No direct literature matches found for "<strong>${escapeHtml(q)}</strong>". Launch direct queries below:`;
+        }
+      }
+
+      if (rfResultsList) {
+        if (result.papers && result.papers.length > 0) {
+          rfResultsList.innerHTML = result.papers.map((p, pIdx) => {
+            const apaCitation = researchService.formatAPA(p);
+            const bibtexCitation = researchService.formatBibTeX(p);
+            return `
+              <article class="rf-paper-card" id="paper_card_${pIdx}">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap;">
+                  <div style="flex:1;">
+                    <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.4rem; flex-wrap:wrap;">
+                      <span class="catalog-cat-badge">${escapeHtml(p.journal)}</span>
+                      <span style="font-size:0.75rem; font-weight:700; color:var(--text-muted);">${escapeHtml(p.year)}</span>
+                      <span style="font-size:0.72rem; font-weight:600; background:var(--bg-app); border:1px solid var(--border-color); color:var(--text-secondary); padding:0.15rem 0.5rem; border-radius:9999px;">Source: ${escapeHtml(p.source)}</span>
+                      ${p.isOpenAccess ? '<span class="rf-badge-oa" style="font-size:0.7rem; font-weight:700; background:rgba(16,185,129,0.15); color:#059669; padding:0.15rem 0.5rem; border-radius:9999px;">✓ Open Access</span>' : ''}
+                      ${p.isPreprint ? '<span class="rf-badge-preprint" style="font-size:0.7rem; font-weight:700; background:rgba(245,158,11,0.15); color:#d97706; padding:0.15rem 0.5rem; border-radius:9999px;">Preprint</span>' : ''}
+                      ${p.citationCount !== null ? `<span style="font-size:0.72rem; font-weight:700; color:var(--color-accent);">📊 ${p.citationCount} Citations</span>` : ''}
+                    </div>
+                    <h3 style="font-size:1.1rem; font-weight:800; color:var(--text-main); line-height:1.4; margin-bottom:0.4rem;">
+                      ${escapeHtml(p.title)}
+                    </h3>
+                    <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:0.75rem;">
+                      <strong>Authors:</strong> ${escapeHtml(p.authors)}
+                    </p>
+                    <p style="font-size:0.88rem; color:var(--text-secondary); line-height:1.55; margin-bottom:1rem;">
+                      ${escapeHtml(p.abstract)}
+                    </p>
+                  </div>
+                </div>
+                <div style="display:flex; gap:0.6rem; flex-wrap:wrap; border-top:1px solid var(--border-color); padding-top:0.75rem; align-items:center;">
+                  ${p.doiUrl ? `<a href="${p.doiUrl}" target="_blank" rel="noopener noreferrer" class="rf-preset-btn" style="color:var(--color-primary); font-weight:700;">🔗 DOI: ${escapeHtml(p.doi)} &nearr;</a>` : ''}
+                  ${p.pubmedUrl ? `<a href="${p.pubmedUrl}" target="_blank" rel="noopener noreferrer" class="rf-preset-btn">📚 PubMed &nearr;</a>` : ''}
+                  ${p.pmcUrl ? `<a href="${p.pmcUrl}" target="_blank" rel="noopener noreferrer" class="rf-preset-btn" style="color:#059669; font-weight:700;">📄 Europe PMC Full Text &nearr;</a>` : ''}
+                  ${p.publisherUrl && p.publisherUrl !== p.doiUrl ? `<a href="${p.publisherUrl}" target="_blank" rel="noopener noreferrer" class="rf-preset-btn">🌐 Publisher &nearr;</a>` : ''}
+                  <a href="https://scholar.google.com/scholar?q=${encodeURIComponent(p.title)}" target="_blank" rel="noopener noreferrer" class="rf-preset-btn">🎓 Google Scholar &nearr;</a>
+                  <button type="button" class="view-back-btn copy-apa-btn" data-apa="${escapeHtml(apaCitation)}" style="padding:0.4rem 0.8rem; font-size:0.78rem;">
+                    📋 Copy APA
+                  </button>
+                  <button type="button" class="view-back-btn copy-bibtex-btn" data-bibtex="${escapeHtml(bibtexCitation)}" style="padding:0.4rem 0.8rem; font-size:0.78rem;">
+                    📋 Copy BibTeX
+                  </button>
+                </div>
+              </article>
+            `;
+          }).join('');
+
+          // Wire citation copy buttons
+          document.querySelectorAll('.copy-apa-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const text = btn.getAttribute('data-apa');
+              if (text && navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(() => {
+                  showToast('APA citation copied to clipboard!', '📋');
+                }).catch(() => {
+                  showToast(text, '📋');
+                });
+              }
+            });
+          });
+
+          document.querySelectorAll('.copy-bibtex-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const text = btn.getAttribute('data-bibtex');
+              if (text && navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(() => {
+                  showToast('BibTeX citation copied to clipboard!', '📋');
+                }).catch(() => {
+                  showToast(text, '📋');
+                });
+              }
+            });
+          });
+
+          // Render Pagination Controls
+          if (rfPaginationControls && result.totalPages > 1) {
+            rfPaginationControls.style.display = 'flex';
+            rfPaginationControls.innerHTML = `
+              <button type="button" class="rf-page-btn" id="rfPrevPageBtn" ${page <= 1 ? 'disabled' : ''}>
+                &larr; Previous Page
+              </button>
+              <span class="rf-page-info">
+                Page ${page} of ${result.totalPages}
+              </span>
+              <button type="button" class="rf-page-btn" id="rfNextPageBtn" ${page >= result.totalPages ? 'disabled' : ''}>
+                Next Page &rarr;
+              </button>
+            `;
+
+            const prevBtn = document.getElementById('rfPrevPageBtn');
+            const nextBtn = document.getElementById('rfNextPageBtn');
+            if (prevBtn) {
+              prevBtn.addEventListener('click', () => {
+                if (page > 1) executeResearchSearch(q, page - 1);
+              });
+            }
+            if (nextBtn) {
+              nextBtn.addEventListener('click', () => {
+                if (page < result.totalPages) executeResearchSearch(q, page + 1);
+              });
+            }
+          }
+        } else {
+          rfResultsList.innerHTML = `
+            <div style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:2rem; text-align:center;">
+              <span style="font-size:2rem; display:block; margin-bottom:0.5rem;">🔎</span>
+              <h4 style="font-size:1.05rem; font-weight:700; color:var(--text-main); margin-bottom:0.35rem;">No direct matches found</h4>
+              <p style="font-size:0.85rem; color:var(--text-muted); max-width:500px; margin:0 auto 1.25rem;">
+                Try searching by a broader technical keyword, checking spelling, or immediately launch this query across PubMed and Google Scholar using the links above.
+              </p>
+              <div style="display:flex; justify-content:center; gap:0.75rem; flex-wrap:wrap;">
+                <a href="${extLinks.pubmed}" target="_blank" rel="noopener noreferrer" class="continue-resume-btn" style="padding:0.6rem 1.2rem;">Search on PubMed &nearr;</a>
+                <a href="${extLinks.scholar}" target="_blank" rel="noopener noreferrer" class="view-back-btn">Search Google Scholar &nearr;</a>
+              </div>
+            </div>
+          `;
+        }
+      }
+    } catch (err) {
+      console.error('Research search error:', err);
+      if (rfResultsStatus) {
+        rfResultsStatus.innerHTML = `<span style="color:#ef4444;">Academic repository notice: ${escapeHtml(err.message)}. Direct scholarly links are ready below:</span>`;
+      }
+      if (rfResultsList) {
+        rfResultsList.innerHTML = `
+          <div style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.75rem; text-align:center;">
+            <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:1rem;">
+              Direct external scholarly links are ready for <strong>"${escapeHtml(q)}"</strong>:
+            </p>
+            <div style="display:flex; justify-content:center; gap:0.75rem; flex-wrap:wrap;">
+              <a href="${extLinks.pubmed}" target="_blank" rel="noopener noreferrer" class="continue-resume-btn" style="padding:0.6rem 1.2rem;">PubMed Search &nearr;</a>
+              <a href="${extLinks.europepmc}" target="_blank" rel="noopener noreferrer" class="view-back-btn">Europe PMC &nearr;</a>
+              <a href="${extLinks.scholar}" target="_blank" rel="noopener noreferrer" class="view-back-btn">Google Scholar &nearr;</a>
+              <a href="${extLinks.crossref}" target="_blank" rel="noopener noreferrer" class="view-back-btn">Crossref &nearr;</a>
+            </div>
+          </div>
+        `;
+      }
+    }
+  }
+
+  // ----------------------------------------------------------------------------
+  // 8. ASK BIOBUDDY AI TUTOR CONTROLLER
+  // ----------------------------------------------------------------------------
+  const aiChatForm = document.getElementById('aiChatForm');
+  const aiInputText = document.getElementById('aiInputText');
+  const aiChatThread = document.getElementById('aiChatThread');
+  const aiTypingIndicator = document.getElementById('aiTypingIndicator');
+  const aiStatusPill = document.getElementById('aiStatusPill');
+  const aiStatusText = document.getElementById('aiStatusText');
+  const btnOpenAiConfig = document.getElementById('btnOpenAiConfig');
+  const btnNewAiChat = document.getElementById('btnNewAiChat');
+  const btnClearAiChat = document.getElementById('btnClearAiChat');
+  const aiStopBtn = document.getElementById('aiStopBtn');
+  const aiSendBtn = document.getElementById('aiSendBtn');
+  const aiConfigModal = document.getElementById('aiConfigModal');
+  const closeAiConfigBtn = document.getElementById('closeAiConfigBtn');
+  const cfgModelSelect = document.getElementById('cfgModelSelect');
+  const cfgSavePrefsBtn = document.getElementById('cfgSavePrefsBtn');
+  const btnTestServerConnection = document.getElementById('btnTestServerConnection');
+  const cfgTestResult = document.getElementById('cfgTestResult');
+  const aiModalStatusBadge = document.getElementById('aiModalStatusBadge');
+  const aiModalStatusDetail = document.getElementById('aiModalStatusDetail');
+  const cfgRateLimitVal = document.getElementById('cfgRateLimitVal');
+
+  let isAiGenerating = false;
+
+  function updateAiStatus() {
+    if (!aiAssistant) return;
+    const isConfigured = aiAssistant.isConfigured();
+    const isOnline = aiAssistant.isOnline();
+    const isDailyExhausted = typeof aiAssistant.isDailyQuotaExhausted === 'function' && aiAssistant.isDailyQuotaExhausted();
+    const status = aiAssistant.getServerStatus();
+
+    // Update status pill in chat header
+    if (aiStatusPill && aiStatusText) {
+      if (isDailyExhausted) {
+        aiStatusPill.className = 'ai-status-pill disconnected';
+        aiStatusText.textContent = 'Daily AI Quota Reached (Offline Mode)';
+      } else if (isConfigured) {
+        aiStatusPill.className = 'ai-status-pill connected';
+        aiStatusText.textContent = `Live AI Active (${aiAssistant.getModel()})`;
+      } else if (isOnline) {
+        aiStatusPill.className = 'ai-status-pill disconnected';
+        aiStatusText.textContent = 'Server Setup Required';
+      } else {
+        aiStatusPill.className = 'ai-status-pill disconnected';
+        aiStatusText.textContent = 'Server Offline';
+      }
+    }
+
+    // Update modal elements if present
+    if (aiModalStatusBadge && aiModalStatusDetail) {
+      if (isDailyExhausted) {
+        aiModalStatusBadge.className = 'ai-status-badge badge-disconnected';
+        aiModalStatusBadge.textContent = '⏳ Daily Quota Reached';
+        aiModalStatusDetail.textContent = 'Google Gemini daily free query quota reached for today (20/20 requests). BioBuddy offline curriculum and Equipment Library remain active until quota resets at midnight UTC.';
+      } else if (isConfigured) {
+        aiModalStatusBadge.className = 'ai-status-badge badge-connected';
+        aiModalStatusBadge.textContent = '🟢 Operational';
+        aiModalStatusDetail.textContent = `Connected to Google Gemini API via server-side GEMINI_API_KEY (${aiAssistant.getModel()}).`;
+      } else if (isOnline) {
+        aiModalStatusBadge.className = 'ai-status-badge badge-disconnected';
+        aiModalStatusBadge.textContent = '🟡 Setup Required';
+        aiModalStatusDetail.textContent = 'Backend server is running on port 3000, but GEMINI_API_KEY is not configured in .env. Preset inquiries remain active.';
+      } else {
+        aiModalStatusBadge.className = 'ai-status-badge badge-checking';
+        aiModalStatusBadge.textContent = '⚪ Server Offline';
+        aiModalStatusDetail.textContent = 'Backend server unreachable. Start with "npm start" (port 3000) to activate live AI features.';
+      }
+    }
+
+    if (cfgRateLimitVal && status.rateLimit) {
+      cfgRateLimitVal.textContent = `${status.rateLimit.maxPerMinute || 15} req / min`;
+    }
+
+    if (cfgModelSelect) {
+      cfgModelSelect.value = aiAssistant.getModel() || 'gemini-1.5-flash';
+    }
+  }
+
+  updateAiStatus();
+  window.addEventListener('biobuddy:aiStatusChanged', updateAiStatus);
+
+  if (btnOpenAiConfig && aiConfigModal) {
+    btnOpenAiConfig.addEventListener('click', () => {
+      aiConfigModal.classList.add('open');
+      if (aiAssistant) {
+        aiAssistant.checkServerStatus().then(updateAiStatus);
+      }
+      if (cfgTestResult) cfgTestResult.style.display = 'none';
+    });
+  }
+
+  if (closeAiConfigBtn && aiConfigModal) {
+    closeAiConfigBtn.addEventListener('click', () => aiConfigModal.classList.remove('open'));
+  }
+
+  if (cfgSavePrefsBtn) {
+    cfgSavePrefsBtn.addEventListener('click', () => {
+      if (!aiAssistant) return;
+      const model = (cfgModelSelect ? cfgModelSelect.value : 'gemini-1.5-flash');
+      aiAssistant.setModel(model);
+      updateAiStatus();
+      if (aiConfigModal) aiConfigModal.classList.remove('open');
+      showToast(`Model preference updated: ${model}`, '⚙️');
+    });
+  }
+
+  if (btnTestServerConnection) {
+    btnTestServerConnection.addEventListener('click', async () => {
+      if (!aiAssistant || !cfgTestResult) return;
+      cfgTestResult.style.display = 'block';
+      cfgTestResult.style.background = 'rgba(148, 163, 184, 0.15)';
+      cfgTestResult.style.color = 'var(--text-main)';
+      cfgTestResult.innerHTML = '⏳ Probing server AI endpoint and Google Gemini connectivity...';
+
+      try {
+        const testRes = await aiAssistant.testConnection();
+        updateAiStatus();
+
+        if (testRes.live) {
+          cfgTestResult.style.background = 'rgba(16, 185, 129, 0.12)';
+          cfgTestResult.style.color = '#059669';
+          cfgTestResult.innerHTML = `✅ <strong>Live AI Operational:</strong> Server successfully communicated with Google Gemini API! Latency: ${testRes.latencyMs || '<500'}ms (${aiAssistant.getModel()}).`;
+        } else if (testRes.configured) {
+          cfgTestResult.style.background = 'rgba(239, 68, 68, 0.12)';
+          cfgTestResult.style.color = '#dc2626';
+          cfgTestResult.innerHTML = `⚠️ <strong>Connection Issue:</strong> Server has a key set, but Gemini responded with error: ${escapeHtml(testRes.message || 'Unknown error')}`;
+        } else if (aiAssistant.isOnline()) {
+          cfgTestResult.style.background = 'rgba(245, 158, 11, 0.12)';
+          cfgTestResult.style.color = '#d97706';
+          cfgTestResult.innerHTML = `🟡 <strong>Setup Required:</strong> Backend server is online on port 3000, but <code>GEMINI_API_KEY</code> is not set in <code>.env</code>.`;
+        } else {
+          cfgTestResult.style.background = 'rgba(239, 68, 68, 0.12)';
+          cfgTestResult.style.color = '#dc2626';
+          cfgTestResult.innerHTML = `❌ <strong>Server Offline:</strong> Could not connect to BioBuddy backend on port 3000. Start it via <code>npm start</code>.`;
+        }
+      } catch (err) {
+        cfgTestResult.style.background = 'rgba(239, 68, 68, 0.12)';
+        cfgTestResult.style.color = '#dc2626';
+        cfgTestResult.innerHTML = `❌ <strong>Test Failed:</strong> ${escapeHtml(err.message || 'Network request failed')}`;
+      }
+    });
+  }
+
+  function resetChatThread() {
+    if (aiAssistant) aiAssistant.clearHistory();
+    if (aiChatThread) {
+      aiChatThread.innerHTML = `
+        <div class="ai-msg assistant">
+          <div class="ai-msg-avatar">🤖</div>
+          <div class="ai-msg-bubble">
+            <p><strong>Hello! I am BioBuddy AI, your academic science and research tutor.</strong></p>
+            <p>You can ask me questions across biotechnology, molecular biology, biochemistry, genetics, immunology, bioprocess engineering, chemistry, physics, lab protocols, calculations, or research methods.</p>
+            <p style="font-size:0.84rem; color:var(--text-muted); margin-top:0.5rem;">
+              💡 <em>Ask any scientific question for real-time generative tutoring, or select a suggested topic chip above!</em>
+            </p>
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  if (btnNewAiChat) {
+    btnNewAiChat.addEventListener('click', () => {
+      resetChatThread();
+      showToast('New scientific conversation started.', '✨');
+      if (aiInputText) aiInputText.focus();
+    });
+  }
+
+  if (btnClearAiChat) {
+    btnClearAiChat.addEventListener('click', () => {
+      resetChatThread();
+      showToast('Chat history cleared.', '🗑️');
+    });
+  }
+
+  if (aiStopBtn) {
+    aiStopBtn.addEventListener('click', () => {
+      if (aiAssistant && aiAssistant.stopGeneration()) {
+        if (aiTypingIndicator) aiTypingIndicator.style.display = 'none';
+        if (aiSendBtn) aiSendBtn.disabled = false;
+        aiStopBtn.style.display = 'none';
+        isAiGenerating = false;
+        appendAiMessage('assistant', '<p style="color:var(--text-muted); font-style:italic;">⏹️ <em>Response generation stopped by user.</em></p>', true);
+        showToast('Generation cancelled.', '⏹️');
+      }
+    });
+  }
+
+  document.querySelectorAll('.ai-prompt-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const prompt = chip.getAttribute('data-prompt');
+      if (prompt) {
+        if (aiInputText) aiInputText.value = prompt;
+        submitAiQuestion(prompt);
+      }
+    });
+  });
+
+  if (aiChatForm) {
+    aiChatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const prompt = (aiInputText ? aiInputText.value : '').trim();
+      if (prompt) {
+        submitAiQuestion(prompt);
+      } else {
+        if (aiInputText) aiInputText.focus();
+        showToast('Please type a scientific question.', 'ℹ️');
+      }
+    });
+  }
+
+  if (aiInputText) {
+    // Auto-expand textarea height as user types
+    aiInputText.addEventListener('input', () => {
+      aiInputText.style.height = 'auto';
+      aiInputText.style.height = Math.min(aiInputText.scrollHeight, 140) + 'px';
+    });
+
+    aiInputText.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        const prompt = aiInputText.value.trim();
+        if (prompt) {
+          submitAiQuestion(prompt);
+        } else {
+          showToast('Please type a scientific question.', 'ℹ️');
+        }
+      }
+    });
+  }
+
+  window.addEventListener('biobuddy:aiQuotaExhausted', () => {
+    updateAiStatus();
+    showToast('Daily Gemini quota reached for today. BioBuddy offline curriculum and Equipment Library remain active!', '⏳', 6000);
+  });
+
+  async function submitAiQuestion(prompt) {
+    if (!aiAssistant || !prompt || isAiGenerating || aiAssistant.isRequestInProgress) return;
+    
+    isAiGenerating = true;
+    if (aiInputText) {
+      aiInputText.value = '';
+      aiInputText.style.height = 'auto';
+    }
+
+    // Immediately disable submit controls to prevent duplicate parallel clicks
+    if (aiSendBtn) aiSendBtn.disabled = true;
+    document.querySelectorAll('.ai-prompt-chip').forEach(c => c.style.pointerEvents = 'none');
+
+    appendAiMessage('user', escapeHtml(prompt));
+
+    if (aiTypingIndicator) aiTypingIndicator.style.display = 'flex';
+    if (aiStopBtn) aiStopBtn.style.display = 'inline-flex';
+    if (aiChatThread) aiChatThread.scrollTop = aiChatThread.scrollHeight;
+
+    try {
+      const res = await aiAssistant.ask(prompt);
+      if (aiTypingIndicator) aiTypingIndicator.style.display = 'none';
+
+      const formattedHtml = aiAssistant.formatMarkdown(res.text);
+      const bubbleEl = appendAiMessage('assistant', formattedHtml, true);
+
+      if (res.isDailyQuota && bubbleEl) {
+        updateAiStatus();
+        const actionWrap = document.createElement('div');
+        actionWrap.style.cssText = 'margin-top:0.85rem; display:flex; gap:0.5rem; flex-wrap:wrap;';
+        
+        const equipBtn = document.createElement('button');
+        equipBtn.type = 'button';
+        equipBtn.className = 'continue-resume-btn';
+        equipBtn.style.cssText = 'padding:0.45rem 0.9rem; font-size:0.82rem;';
+        equipBtn.innerHTML = '🔬 Open Equipment Library';
+        equipBtn.addEventListener('click', () => {
+          const navEquip = document.querySelector('[data-view="equipment"]');
+          if (navEquip) navEquip.click();
+        });
+        actionWrap.appendChild(equipBtn);
+
+        const crisprBtn = document.createElement('button');
+        crisprBtn.type = 'button';
+        crisprBtn.className = 'continue-resume-btn';
+        crisprBtn.style.cssText = 'padding:0.45rem 0.9rem; font-size:0.82rem; background:rgba(37,99,235,0.12); color:#2563eb; border-color:rgba(37,99,235,0.3);';
+        crisprBtn.innerHTML = '📚 CRISPR-Cas9 Study Guide';
+        crisprBtn.addEventListener('click', () => {
+          submitAiQuestion('Can you explain CRISPR-Cas9 steps?');
+        });
+        actionWrap.appendChild(crisprBtn);
+
+        bubbleEl.appendChild(actionWrap);
+      } else if (res.requiresSetup && bubbleEl) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'continue-resume-btn';
+        btn.style.cssText = 'margin-top:0.75rem; padding:0.55rem 1.1rem; font-size:0.84rem;';
+        btn.innerHTML = '⚙️ View Server AI Status';
+        btn.addEventListener('click', () => {
+          if (btnOpenAiConfig) btnOpenAiConfig.click();
+        });
+        bubbleEl.appendChild(btn);
+      }
+    } catch (err) {
+      if (aiTypingIndicator) aiTypingIndicator.style.display = 'none';
+
+      if (!err.isAborted) {
+        const bubbleEl = appendAiMessage(
+          'assistant',
+          `<p style="color:#ef4444;">⚠️ <strong>Notice:</strong> ${escapeHtml(err.message || 'Failed to generate response')}</p>`,
+          true
+        );
+
+        if (bubbleEl) {
+          if (err.isRateLimit && err.retryAfter) {
+            // Temporary rate limit with bounded countdown
+            let remaining = err.retryAfter;
+            const retryBtn = document.createElement('button');
+            retryBtn.type = 'button';
+            retryBtn.className = 'ai-retry-btn';
+            retryBtn.disabled = true;
+            retryBtn.innerHTML = `⏳ Retry in ${remaining}s`;
+            bubbleEl.appendChild(retryBtn);
+
+            const intervalId = setInterval(() => {
+              remaining--;
+              if (remaining <= 0) {
+                clearInterval(intervalId);
+                retryBtn.disabled = false;
+                retryBtn.innerHTML = '🔄 Retry Question';
+              } else {
+                retryBtn.innerHTML = `⏳ Retry in ${remaining}s`;
+              }
+            }, 1000);
+
+            retryBtn.addEventListener('click', () => {
+              retryBtn.disabled = true;
+              submitAiQuestion(prompt);
+            });
+          } else if (!err.isDailyQuota && !err.isDuplicate) {
+            const retryBtn = document.createElement('button');
+            retryBtn.type = 'button';
+            retryBtn.className = 'ai-retry-btn';
+            retryBtn.innerHTML = '🔄 Retry Question';
+            retryBtn.addEventListener('click', () => {
+              retryBtn.disabled = true;
+              submitAiQuestion(prompt);
+            });
+            bubbleEl.appendChild(retryBtn);
+          }
+        }
+      }
+    } finally {
+      isAiGenerating = false;
+      if (aiStopBtn) aiStopBtn.style.display = 'none';
+      if (aiSendBtn) aiSendBtn.disabled = false;
+      document.querySelectorAll('.ai-prompt-chip').forEach(c => c.style.pointerEvents = '');
+      if (aiChatThread) aiChatThread.scrollTop = aiChatThread.scrollHeight;
+    }
+  }
+
+  function appendAiMessage(role, htmlOrText, isHtml = false) {
+    if (!aiChatThread) return null;
+    const msgDiv = document.createElement('div');
+    msgDiv.className = `ai-msg ${role}`;
+
+    const avatarDiv = document.createElement('div');
+    avatarDiv.className = 'ai-msg-avatar';
+    avatarDiv.textContent = role === 'user' ? (gamification ? gamification.profile.avatar : '👤') : '🤖';
+
+    const bubbleDiv = document.createElement('div');
+    bubbleDiv.className = 'ai-msg-bubble';
+    if (isHtml) {
+      bubbleDiv.innerHTML = htmlOrText;
+    } else {
+      bubbleDiv.textContent = htmlOrText;
+    }
+
+    msgDiv.appendChild(avatarDiv);
+    msgDiv.appendChild(bubbleDiv);
+    aiChatThread.appendChild(msgDiv);
+    aiChatThread.scrollTop = aiChatThread.scrollHeight;
+    return bubbleDiv;
+  }
+
+  // ----------------------------------------------------------------------------
+  // 9. LABORATORY EQUIPMENT LIBRARY (Exact 22 Instruments)
+  // ----------------------------------------------------------------------------
+  function renderEquipmentCategoryTabs() {
+    const tabsContainer = document.getElementById('equipmentCategoryTabs');
+    if (!tabsContainer || tabsContainer.children.length > 0) return;
+
+    equipmentCategories.forEach((cat) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `category-tab-btn ${cat === activeEquipmentCategory ? 'active' : ''}`;
+      const count = cat === 'All'
+        ? equipmentData.length
+        : equipmentData.filter((i) => i.category === cat).length;
+      btn.textContent = `${cat} (${count})`;
+      btn.addEventListener('click', () => {
+        activeEquipmentCategory = cat;
+        tabsContainer.querySelectorAll('.category-tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderEquipmentGrid();
+      });
+      tabsContainer.appendChild(btn);
+    });
+  }
+
+  function renderEquipmentGrid() {
+    const gridContainer = document.getElementById('equipmentGrid');
+    if (!gridContainer) return;
+    gridContainer.innerHTML = '';
+
+    const query = (activeEquipmentSearch || '').toLowerCase().trim();
+
+    const filtered = equipmentData.filter((item) => {
+      const matchCat = activeEquipmentCategory === 'All' || item.category === activeEquipmentCategory;
+      if (!matchCat) return false;
+      if (!query) return true;
+
+      const nameMatch = (item.name || '').toLowerCase().includes(query);
+      const catMatch = (item.category || '').toLowerCase().includes(query);
+      const descMatch = (item.shortDesc || item.description || '').toLowerCase().includes(query);
+      const principleMatch = (item.principle || '').toLowerCase().includes(query);
+      const appsMatch = Array.isArray(item.applications) && item.applications.some(a => (a || '').toLowerCase().includes(query));
+      const partsMatch = Array.isArray(item.labeledParts) && item.labeledParts.some(p => 
+        (p.part || p.name || '').toLowerCase().includes(query) ||
+        (p.function || p.desc || '').toLowerCase().includes(query)
+      );
+
+      return nameMatch || catMatch || descMatch || principleMatch || appsMatch || partsMatch;
+    });
+
+    // Results Bar
+    const resultsBar = document.createElement('div');
+    resultsBar.className = 'catalog-results-bar';
+    const isFiltered = activeEquipmentCategory !== 'All' || query !== '';
+    const categoryLabel = activeEquipmentCategory === 'All' ? 'all categories' : `“${activeEquipmentCategory}”`;
+    const searchLabel = query ? ` matching “${activeEquipmentSearch}”` : '';
+    resultsBar.innerHTML = `
+      <span class="catalog-results-count">Showing <strong>${filtered.length}</strong> of <strong>${equipmentData.length}</strong> instruments in ${categoryLabel}${searchLabel}</span>
+      ${isFiltered ? `<button type="button" class="btn-clear-search" id="btnClearEqFilters">✕ Clear Filters</button>` : ''}
+    `;
+    gridContainer.appendChild(resultsBar);
+
+    if (isFiltered) {
+      const clearBtn = resultsBar.querySelector('#btnClearEqFilters');
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          activeEquipmentCategory = 'All';
+          activeEquipmentSearch = '';
+          const searchInput = document.getElementById('equipmentSearchInput');
+          if (searchInput) searchInput.value = '';
+          const tabsContainer = document.getElementById('equipmentCategoryTabs');
+          if (tabsContainer) {
+            tabsContainer.querySelectorAll('.category-tab-btn').forEach((b, idx) => {
+              if (idx === 0) b.classList.add('active');
+              else b.classList.remove('active');
+            });
+          }
+          renderEquipmentGrid();
+        });
+      }
+    }
+
+    if (filtered.length === 0) {
+      const emptyCard = document.createElement('div');
+      emptyCard.style.cssText = 'grid-column: 1/-1; padding: 3rem 1.5rem; text-align: center; color: var(--text-muted); background: var(--bg-surface); border: 1px dashed var(--border-color); border-radius: var(--radius-lg);';
+      emptyCard.innerHTML = `
+        <span style="font-size:2.2rem; display:block; margin-bottom:0.75rem;">🔬</span>
+        <p style="font-size:1.15rem; font-weight:700; color:var(--text-main);">No equipment matched your criteria</p>
+        <p style="font-size:0.88rem; margin:0.35rem 0 1.25rem; color:var(--text-secondary);">Try a different search keyword (e.g. “Peltier”, “SYBR”, “HEPA”, “RCF”) or clear category filters.</p>
+        <button type="button" class="btn-full-grid-view" id="emptyResetFiltersBtn">Reset Search &amp; Show All 22 Items</button>
+      `;
+      gridContainer.appendChild(emptyCard);
+      const resetBtn = emptyCard.querySelector('#emptyResetFiltersBtn');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          activeEquipmentCategory = 'All';
+          activeEquipmentSearch = '';
+          const searchInput = document.getElementById('equipmentSearchInput');
+          if (searchInput) searchInput.value = '';
+          const tabsContainer = document.getElementById('equipmentCategoryTabs');
+          if (tabsContainer) {
+            tabsContainer.querySelectorAll('.category-tab-btn').forEach((b, idx) => {
+              if (idx === 0) b.classList.add('active');
+              else b.classList.remove('active');
+            });
+          }
+          renderEquipmentGrid();
+        });
+      }
+      return;
+    }
+
+    filtered.forEach((item, idx) => {
+      const card = document.createElement('article');
+      card.className = 'equipment-card';
+      const partsCount = (item.labeledParts || item.parts || []).length;
+      const primaryApp = (item.applications && item.applications[0]) || item.technique || item.category;
+
+      card.innerHTML = `
+        <div class="equipment-card-img-wrap">
+          <img src="${item.image}" alt="${item.name} diagram" class="equipment-card-img" loading="lazy" onerror="this.onerror=null; this.src='assets/equipment/laboratory_instruments_full_grid.png';">
+          <span class="equipment-badge-verified">✓ Verified Diagram</span>
+        </div>
+        <div class="equipment-card-meta">
+          <span class="catalog-cat-badge">${item.category}</span>
+          <span class="equipment-item-num">Item ${item.number || (idx + 1)} of 22</span>
+        </div>
+        <h3 class="equipment-card-title">${item.name}</h3>
+        <p class="equipment-card-desc">${item.shortDesc || item.description}</p>
+        <div class="equipment-card-footer">
+          <span class="equipment-technique-tag" title="${primaryApp}">🔬 ${primaryApp}</span>
+          <span class="equipment-explore-link">Inspect Manual &rarr;</span>
+        </div>
+      `;
+
+      card.addEventListener('click', () => {
+        switchView('equipmentDetail', item);
+      });
+
+      gridContainer.appendChild(card);
+    });
+  }
+
+  const equipmentSearchInput = document.getElementById('equipmentSearchInput');
+  if (equipmentSearchInput) {
+    equipmentSearchInput.addEventListener('input', (e) => {
+      activeEquipmentSearch = e.target.value.trim();
+      renderEquipmentGrid();
+    });
+  }
+
+  function renderEquipmentDetail(item) {
+    activeEquipment = item;
+    const container = document.getElementById('equipmentDetailContainer');
+    if (!container) return;
+
+    if (breadcrumbCurrent) breadcrumbCurrent.textContent = item.name;
+
+    // Deep link hash update
+    if (window.location.hash !== `#equipment/${item.id}`) {
+      window.history.replaceState(null, '', `#equipment/${item.id}`);
+    }
+
+    const currentIndex = equipmentData.findIndex((e) => e.id === item.id);
+    const prevItem = currentIndex > 0 ? equipmentData[currentIndex - 1] : null;
+    const nextItem = currentIndex < equipmentData.length - 1 ? equipmentData[currentIndex + 1] : null;
+
+    const partsList = item.labeledParts || item.parts || [];
+    const appsList = item.applications || [];
+    const sopList = item.sop || [];
+    const safetyList = item.precautions || item.safety || [];
+    const maintList = Array.isArray(item.maintenance) ? item.maintenance : (item.maintenance ? [item.maintenance] : []);
+    const vivaList = item.vivaQuestions || [];
+
+    container.innerHTML = `
+      <!-- Equipment Navigation & Quick Actions Bar -->
+      <div class="eq-detail-nav-bar">
+        <div class="eq-nav-btn-group">
+          <button type="button" class="eq-nav-btn" id="btnEqNavBackCatalog">
+            &larr; All Instruments Catalog
+          </button>
+          ${prevItem ? `<button type="button" class="eq-nav-btn" id="btnEqNavPrev" title="${prevItem.name}">&larr; Prev: ${prevItem.name}</button>` : ''}
+          ${nextItem ? `<button type="button" class="eq-nav-btn" id="btnEqNavNext" title="${nextItem.name}">Next: ${nextItem.name} &rarr;</button>` : ''}
+        </div>
+        <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+          <button type="button" class="btn-ask-ai-eq" id="btnAskAiAboutEquipment">
+            <span>🤖</span> Ask BioBuddy AI Tutor
+          </button>
+          <button type="button" class="btn-full-grid-view" id="detailFullGridBtn">
+            <span>📋</span> Full 22 Master Board
+          </button>
+        </div>
+      </div>
+
+      <!-- Equipment Detail Header Card -->
+      <div class="equipment-detail-header-card">
+        <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.4rem; flex-wrap:wrap;">
+          <span class="catalog-cat-badge">${item.category}</span>
+          <span class="badge-verified">✓ Verified Master Schematic</span>
+          <span style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">Instrument ${item.number || (currentIndex + 1)} of 22</span>
+        </div>
+        <h1 class="eq-detail-title">${item.name}</h1>
+        <p class="eq-detail-subtitle">${item.shortDesc || item.description}</p>
+
+        <!-- Quick Meta Stats Row -->
+        <div class="eq-quick-stats-row">
+          <span class="eq-stat-pill">🔬 <strong>${partsList.length}</strong> Labeled Parts</span>
+          <span class="eq-stat-pill">🧪 <strong>${appsList.length}</strong> Core Applications</span>
+          <span class="eq-stat-pill">📋 <strong>${sopList.length}</strong> SOP Steps</span>
+          <span class="eq-stat-pill">⚠️ <strong>${safetyList.length}</strong> Safety Precautions</span>
+          <span class="eq-stat-pill">🎤 <strong>${vivaList.length}</strong> Viva Questions</span>
+        </div>
+      </div>
+
+      <!-- Schematic Diagram Showcase -->
+      <div class="equipment-diagram-showcase-box">
+        <div class="diagram-showcase-header">
+          <div>
+            <h3 style="font-size:1.05rem; font-weight:700; color:var(--text-main); margin:0;">Labeled Technical Schematic</h3>
+            <span style="font-size:0.75rem; color:var(--text-muted);">High-resolution crop preserved from the verified laboratory instruments curriculum board. Click image to enlarge.</span>
+          </div>
+          <button type="button" class="diagram-zoom-trigger-btn" id="btnZoomIndividualDiagram">
+            <span>🔍</span> Click to Zoom
+          </button>
+        </div>
+        <div class="equipment-diagram-frame" id="eqDiagramFrame" title="Click to view full resolution diagram">
+          <img src="${item.image}" alt="${item.name} anatomical schematic" class="eq-diagram-img" id="detailSchematicImg" onerror="this.onerror=null; this.src='assets/equipment/laboratory_instruments_full_grid.png';">
+        </div>
+        <div class="diagram-caption-hint">Schematic illustrates primary anatomical parts, fluid/optical pathways, and mechanical controls.</div>
+      </div>
+
+      <!-- 6 Tab Buttons -->
+      <div class="eq-tabs-bar" role="tablist">
+        <button type="button" class="eq-tab-btn active" data-tab="parts">🔬 Labeled Parts &amp; Anatomy (${partsList.length})</button>
+        <button type="button" class="eq-tab-btn" data-tab="principle">💡 Scientific Principle</button>
+        <button type="button" class="eq-tab-btn" data-tab="apps">🧪 Applications (${appsList.length})</button>
+        <button type="button" class="eq-tab-btn" data-tab="sop">📋 Operating SOP (${sopList.length})</button>
+        <button type="button" class="eq-tab-btn" data-tab="safety">⚠️ Safety &amp; Maintenance</button>
+        <button type="button" class="eq-tab-btn" data-tab="viva">🎤 Viva Voce Q&amp;A (${vivaList.length})</button>
+      </div>
+
+      <!-- 6 Panels Container -->
+      <div class="eq-panels-container">
+        <!-- 1. Labeled Parts -->
+        <div class="eq-panel active" id="eqPanel-parts">
+          <div class="panel-card">
+            <h3 class="panel-heading">Key Anatomical Components &amp; Operational Functions</h3>
+            <p style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:1.25rem;">Each component corresponds to the labeled annotations in the master technical schematic above.</p>
+            <div class="eq-parts-grid" id="eqPartsGrid">
+              ${partsList.map((p, idx) => `
+                <div class="eq-part-card">
+                  <span class="eq-part-badge">Part ${idx + 1}</span>
+                  <span class="eq-part-name">${p.part || p.name}</span>
+                  <span class="eq-part-function">${p.function || p.desc}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Scientific Principle -->
+        <div class="eq-panel" id="eqPanel-principle" style="display:none;">
+          <div class="panel-card">
+            <h3 class="panel-heading">Fundamental Scientific Working Principle</h3>
+            <p style="font-size:0.95rem; line-height:1.75; color:var(--text-secondary); margin-bottom:1.5rem;">${item.principle}</p>
+            <div style="background:var(--bg-app); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1rem 1.25rem;">
+              <span style="font-size:0.75rem; font-weight:700; color:var(--color-primary); text-transform:uppercase;">Primary Scientific Domain &amp; Classification</span>
+              <p style="font-size:0.92rem; font-weight:600; color:var(--text-main); margin-top:0.25rem;">Category: ${item.category} &bull; Item #${item.number || (currentIndex + 1)}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Applications -->
+        <div class="eq-panel" id="eqPanel-apps" style="display:none;">
+          <div class="panel-card">
+            <h3 class="panel-heading">Applications in Biotechnology &amp; Life Sciences</h3>
+            <p style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:1.25rem;">Standard laboratory and industrial use cases relevant to MSc curricula, research investigations, and diagnostics.</p>
+            <div class="eq-apps-grid" id="eqAppsGrid">
+              ${appsList.map((app, idx) => `
+                <div class="eq-app-card">
+                  <span class="eq-app-num">${idx + 1}</span>
+                  <span class="eq-app-text">${app}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Operating SOP -->
+        <div class="eq-panel" id="eqPanel-sop" style="display:none;">
+          <div class="panel-card">
+            <h3 class="panel-heading">Standard Operating Procedure (SOP)</h3>
+            <p style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:1.25rem;">Step-by-step benchmark protocol for routine laboratory operation and experimental reproducibility.</p>
+            <ol class="eq-sop-steps" id="eqSopList">
+              ${sopList.map((s, idx) => {
+                const cleanedText = (s || '').replace(/^\d+[\.\)]\s*/, '');
+                return `
+                  <li class="eq-sop-step-card">
+                    <span class="eq-sop-num">${idx + 1}</span>
+                    <span class="eq-sop-text">${cleanedText}</span>
+                  </li>
+                `;
+              }).join('')}
+            </ol>
+          </div>
+        </div>
+
+        <!-- 5. Safety & Maintenance -->
+        <div class="eq-panel" id="eqPanel-safety" style="display:none;">
+          <div class="panel-card panel-card-safety">
+            <h3 class="panel-heading" style="color:#b91c1c;">⚠️ Safety Precautions &amp; Critical Hazards</h3>
+            <ul class="safety-points-list" id="eqSafetyList" style="margin:0; padding-left:1.25rem; display:flex; flex-direction:column; gap:0.65rem;">
+              ${safetyList.map((sf) => `
+                <li style="font-size:0.9rem; line-height:1.6; color:var(--text-main);">${sf}</li>
+              `).join('')}
+            </ul>
+          </div>
+
+          <div class="panel-card" style="margin-top:1.5rem;">
+            <h3 class="panel-heading">Routine Maintenance, Cleaning &amp; Calibration</h3>
+            <p style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:1.25rem;">Mandatory operational maintenance schedules to preserve calibration accuracy and instrument lifespan.</p>
+            <div class="eq-maint-grid" id="eqMaintList">
+              ${maintList.map((m) => {
+                let tag = "Protocol";
+                let text = m;
+                if (typeof m === 'string' && m.includes(':')) {
+                  const parts = m.split(':');
+                  tag = parts[0].trim();
+                  text = parts.slice(1).join(':').trim();
+                }
+                return `
+                  <div class="eq-maint-card">
+                    <span class="eq-maint-tag">${tag}</span>
+                    <span class="eq-maint-text">${text}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. Viva Voce Examination -->
+        <div class="eq-panel" id="eqPanel-viva" style="display:none;">
+          <div class="panel-card">
+            <div class="eq-viva-header-bar">
+              <div>
+                <h3 class="panel-heading" style="margin-bottom:0.25rem;">University Viva Voce Exam Questions &amp; Model Answers</h3>
+                <p style="font-size:0.86rem; color:var(--text-secondary); margin:0;">Targeted scientific questions frequently asked during laboratory practical examinations and thesis defenses.</p>
+              </div>
+              <button type="button" class="eq-viva-toggle-btn" id="btnToggleAllVivaAnswers">
+                👁️ Show / Hide All Answers
+              </button>
+            </div>
+            <div class="eq-viva-list" id="eqVivaList">
+              ${vivaList.map((v, i) => `
+                <div class="eq-viva-item" data-viva-index="${i}">
+                  <div class="eq-viva-q">
+                    <span class="eq-viva-q-badge">Q${i + 1}</span>
+                    <span style="flex:1;">${v.question || v.q}</span>
+                    <button type="button" class="eq-viva-toggle-btn single-viva-toggle" style="padding:0.15rem 0.5rem; font-size:0.72rem;">Toggle Answer</button>
+                  </div>
+                  <div class="eq-viva-a-wrapper">
+                    <div class="eq-viva-a">
+                      <strong>Model Answer:</strong> ${v.answer || v.a}
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Tab switcher
+    container.querySelectorAll('.eq-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tab = btn.getAttribute('data-tab');
+        container.querySelectorAll('.eq-tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        container.querySelectorAll('.eq-panel').forEach((p) => {
+          p.style.display = 'none';
+          p.classList.remove('active');
+        });
+        const activePanel = document.getElementById(`eqPanel-${tab}`);
+        if (activePanel) {
+          activePanel.style.display = 'block';
+          activePanel.classList.add('active');
+        }
+      });
+    });
+
+    // Navigation buttons
+    const btnBackCatalog = document.getElementById('btnEqNavBackCatalog');
+    if (btnBackCatalog) btnBackCatalog.addEventListener('click', () => switchView('equipment'));
+
+    const btnPrev = document.getElementById('btnEqNavPrev');
+    if (btnPrev && prevItem) btnPrev.addEventListener('click', () => switchView('equipmentDetail', prevItem));
+
+    const btnNext = document.getElementById('btnEqNavNext');
+    if (btnNext && nextItem) btnNext.addEventListener('click', () => switchView('equipmentDetail', nextItem));
+
+    // Ask AI Button
+    const btnAskAi = document.getElementById('btnAskAiAboutEquipment');
+    if (btnAskAi) {
+      btnAskAi.addEventListener('click', () => {
+        switchView('askAi');
+        const aiInput = document.getElementById('aiChatInput');
+        if (aiInput) {
+          aiInput.value = `Explain the operating principle, component functions, standard operating procedure, and troubleshooting for the ${item.name} in detail.`;
+          aiInput.focus();
+        }
+      });
+    }
+
+    // Viva Answers Toggle All
+    let allVivaVisible = true;
+    const btnToggleAll = document.getElementById('btnToggleAllVivaAnswers');
+    if (btnToggleAll) {
+      btnToggleAll.addEventListener('click', () => {
+        allVivaVisible = !allVivaVisible;
+        container.querySelectorAll('.eq-viva-a-wrapper').forEach((w) => {
+          if (allVivaVisible) w.classList.remove('hidden');
+          else w.classList.add('hidden');
+        });
+        btnToggleAll.textContent = allVivaVisible ? '🙈 Hide All Answers' : '👁️ Show All Answers';
+      });
+    }
+
+    // Individual Viva toggles
+    container.querySelectorAll('.single-viva-toggle').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const itemCard = btn.closest('.eq-viva-item');
+        if (itemCard) {
+          const wrapper = itemCard.querySelector('.eq-viva-a-wrapper');
+          if (wrapper) wrapper.classList.toggle('hidden');
+        }
+      });
+    });
+
+    // Attach zoom and full grid handlers
+    const zoomBtn = document.getElementById('btnZoomIndividualDiagram');
+    const dSchematic = document.getElementById('eqDiagramFrame');
+    const dFullGridBtn = document.getElementById('detailFullGridBtn');
+
+    if (zoomBtn) zoomBtn.addEventListener('click', openZoomModal);
+    if (dSchematic) dSchematic.addEventListener('click', openZoomModal);
+    if (dFullGridBtn) dFullGridBtn.addEventListener('click', openFullGridModal);
+  }
+
+
+  // Modals for Equipment Diagrams
+  const fullGridModal = document.getElementById('fullGridModal');
+  const diagramZoomModal = document.getElementById('diagramZoomModal');
+  const btnOpenFullGrid = document.getElementById('btnOpenFullGridModal');
+
+  function openFullGridModal() {
+    if (fullGridModal) fullGridModal.classList.add('open');
+  }
+
+  function closeFullGridModal() {
+    if (fullGridModal) fullGridModal.classList.remove('open');
+  }
+
+  function openZoomModal() {
+    if (!diagramZoomModal || !activeEquipment) return;
+    const zoomImg = document.getElementById('zoomModalImg');
+    const zoomTitle = document.getElementById('zoomModalTitle');
+    if (zoomImg) {
+      zoomImg.src = activeEquipment.image;
+      zoomImg.alt = `${activeEquipment.name} Diagram Full Size`;
+    }
+    if (zoomTitle) zoomTitle.textContent = `${activeEquipment.name} - Diagram Schematic`;
+    diagramZoomModal.classList.add('open');
+  }
+
+  function closeZoomModal() {
+    if (diagramZoomModal) diagramZoomModal.classList.remove('open');
+  }
+
+  if (btnOpenFullGrid) btnOpenFullGrid.addEventListener('click', openFullGridModal);
+  const closeFullGridBtn = document.getElementById('closeFullGridModalBtn');
+  const dismissFullGridBtn = document.getElementById('dismissFullGridModalBtn');
+  if (closeFullGridBtn) closeFullGridBtn.addEventListener('click', closeFullGridModal);
+  if (dismissFullGridBtn) dismissFullGridBtn.addEventListener('click', closeFullGridModal);
+
+  const closeZoomModalBtn = document.getElementById('closeZoomModalBtn');
+  const dismissZoomModalBtn = document.getElementById('dismissZoomModalBtn');
+  if (closeZoomModalBtn) closeZoomModalBtn.addEventListener('click', closeZoomModal);
+  if (dismissZoomModalBtn) dismissZoomModalBtn.addEventListener('click', closeZoomModal);
+
+  if (fullGridModal) {
+    fullGridModal.addEventListener('click', (e) => {
+      if (e.target === fullGridModal) closeFullGridModal();
+    });
+  }
+  if (diagramZoomModal) {
+    diagramZoomModal.addEventListener('click', (e) => {
+      if (e.target === diagramZoomModal) closeZoomModal();
+    });
+  }
+
+    // ----------------------------------------------------------------------------
+  // 9B. SCIENTIFIC DIAGRAM LIBRARY (30 MSc Biotechnology Diagrams)
+  // ----------------------------------------------------------------------------
+  let activeDiagramCategory = 'All';
+  let activeDiagramSearch = '';
+  let showOnlyBookmarkedDiagrams = false;
+  let activeDiagram = null;
+  let currentDiagramZoom = 1.0;
+
+  function getBookmarkedDiagramIds() {
+    try {
+      const stored = localStorage.getItem('biobuddy_bookmarked_diagrams');
+      return stored ? JSON.parse(stored) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function isDiagramBookmarked(id) {
+    return getBookmarkedDiagramIds().includes(id);
+  }
+
+  function toggleDiagramBookmark(id) {
+    let list = getBookmarkedDiagramIds();
+    const isBookmarked = list.includes(id);
+    if (isBookmarked) {
+      list = list.filter((item) => item !== id);
+      showToast('Removed diagram from bookmarks', '🗑️');
+    } else {
+      list.push(id);
+      showToast('Saved diagram to bookmarks! ⭐', '⭐');
+    }
+    try {
+      localStorage.setItem('biobuddy_bookmarked_diagrams', JSON.stringify(list));
+    } catch (e) {}
+    updateBookmarkFilterButton();
+    return !isBookmarked;
+  }
+
+  function updateBookmarkFilterButton() {
+    const count = getBookmarkedDiagramIds().length;
+    const label = document.getElementById('bookmarkFilterLabel');
+    if (label) {
+      label.textContent = `Bookmarks (${count})`;
+    }
+    const icon = document.getElementById('bookmarkFilterIcon');
+    if (icon) {
+      icon.textContent = count > 0 ? '⭐' : '☆';
+    }
+    const btn = document.getElementById('btnToggleBookmarkedDiagrams');
+    if (btn) {
+      if (showOnlyBookmarkedDiagrams) {
+        btn.classList.add('active');
+        btn.style.borderColor = 'var(--color-primary)';
+        btn.style.color = 'var(--color-primary)';
+      } else {
+        btn.classList.remove('active');
+        btn.style.borderColor = '';
+        btn.style.color = '';
+      }
+    }
+  }
+
+  const btnToggleBookmarked = document.getElementById('btnToggleBookmarkedDiagrams');
+  if (btnToggleBookmarked) {
+    btnToggleBookmarked.addEventListener('click', () => {
+      showOnlyBookmarkedDiagrams = !showOnlyBookmarkedDiagrams;
+      updateBookmarkFilterButton();
+      renderDiagramsGrid();
+    });
+  }
+
+  function renderDiagramCategoryTabs() {
+    const tabsContainer = document.getElementById('diagramCategoryTabs');
+    if (!tabsContainer || tabsContainer.children.length > 0) {
+      updateBookmarkFilterButton();
+      return;
+    }
+
+    updateBookmarkFilterButton();
+
+    diagramCategories.forEach((cat) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `category-tab-btn ${cat === activeDiagramCategory ? 'active' : ''}`;
+      const count = cat === 'All'
+        ? diagramsData.length
+        : diagramsData.filter((d) => d.category === cat).length;
+      btn.textContent = `${cat} (${count})`;
+      btn.addEventListener('click', () => {
+        activeDiagramCategory = cat;
+        showOnlyBookmarkedDiagrams = false;
+        updateBookmarkFilterButton();
+        tabsContainer.querySelectorAll('.category-tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderDiagramsGrid();
+      });
+      tabsContainer.appendChild(btn);
+    });
+  }
+
+  function renderDiagramsGrid() {
+    const gridContainer = document.getElementById('diagramsGrid');
+    if (!gridContainer) return;
+    gridContainer.innerHTML = '';
+
+    const query = (activeDiagramSearch || '').toLowerCase().trim();
+    const bookmarkedIds = getBookmarkedDiagramIds();
+
+    const filtered = diagramsData.filter((item) => {
+      if (showOnlyBookmarkedDiagrams && !bookmarkedIds.includes(item.id)) {
+        return false;
+      }
+      const matchCat = activeDiagramCategory === 'All' || item.category === activeDiagramCategory;
+      if (!matchCat) return false;
+      if (!query) return true;
+
+      const titleMatch = (item.title || '').toLowerCase().includes(query);
+      const catMatch = (item.category || '').toLowerCase().includes(query);
+      const overviewMatch = (item.overview || item.description || '').toLowerCase().includes(query);
+      const keywordsMatch = Array.isArray(item.keywords) && item.keywords.some((k) => (k || '').toLowerCase().includes(query));
+      const componentsMatch = Array.isArray(item.components) && item.components.some((c) =>
+        (c.name || '').toLowerCase().includes(query) || (c.function || '').toLowerCase().includes(query)
+      );
+
+      return titleMatch || catMatch || overviewMatch || keywordsMatch || componentsMatch;
+    });
+
+    // Results Bar
+    const resultsBar = document.createElement('div');
+    resultsBar.className = 'catalog-results-bar';
+    const isFiltered = activeDiagramCategory !== 'All' || query !== '' || showOnlyBookmarkedDiagrams;
+    const catLabel = showOnlyBookmarkedDiagrams
+      ? 'Bookmarked Diagrams'
+      : (activeDiagramCategory === 'All' ? 'all categories' : `“${activeDiagramCategory}”`);
+    const searchLabel = query ? ` matching “${activeDiagramSearch}”` : '';
+    resultsBar.innerHTML = `
+      <span class="catalog-results-count">Showing <strong>${filtered.length}</strong> of <strong>${diagramsData.length}</strong> scientific diagrams in ${catLabel}${searchLabel}</span>
+      ${isFiltered ? '<button type="button" class="btn-clear-search" id="btnClearDiagramFilters">✕ Clear Filters</button>' : ''}
+    `;
+    gridContainer.appendChild(resultsBar);
+
+    if (isFiltered) {
+      const clearBtn = resultsBar.querySelector('#btnClearDiagramFilters');
+      if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+          activeDiagramCategory = 'All';
+          activeDiagramSearch = '';
+          showOnlyBookmarkedDiagrams = false;
+          updateBookmarkFilterButton();
+          const searchInput = document.getElementById('diagramsSearchInput');
+          if (searchInput) searchInput.value = '';
+          const tabsContainer = document.getElementById('diagramCategoryTabs');
+          if (tabsContainer) {
+            tabsContainer.querySelectorAll('.category-tab-btn').forEach((b, idx) => {
+              if (idx === 0) b.classList.add('active');
+              else b.classList.remove('active');
+            });
+          }
+          renderDiagramsGrid();
+        });
+      }
+    }
+
+    if (filtered.length === 0) {
+      const emptyCard = document.createElement('div');
+      emptyCard.style.cssText = 'grid-column: 1/-1; padding: 3rem 1.5rem; text-align: center; color: var(--text-muted); background: var(--bg-surface); border: 1px dashed var(--border-color); border-radius: var(--radius-lg);';
+      emptyCard.innerHTML = `
+        <span style="font-size:2.2rem; display:block; margin-bottom:0.75rem;">🧬</span>
+        <p style="font-size:1.15rem; font-weight:700; color:var(--text-main);">No scientific diagrams matched your search</p>
+        <p style="font-size:0.88rem; margin:0.35rem 0 1.25rem; color:var(--text-secondary);">Try a broader scientific keyword (e.g. “CRISPR”, “Polymerase”, “Glycolysis”, “T-cell”, “Chemostat”) or clear active category filters.</p>
+        <button type="button" class="btn-full-grid-view" id="emptyResetDiagramFiltersBtn">Reset Filters &amp; Show All 30 Diagrams</button>
+      `;
+      gridContainer.appendChild(emptyCard);
+      const resetBtn = emptyCard.querySelector('#emptyResetDiagramFiltersBtn');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          activeDiagramCategory = 'All';
+          activeDiagramSearch = '';
+          showOnlyBookmarkedDiagrams = false;
+          updateBookmarkFilterButton();
+          const searchInput = document.getElementById('diagramsSearchInput');
+          if (searchInput) searchInput.value = '';
+          const tabsContainer = document.getElementById('diagramCategoryTabs');
+          if (tabsContainer) {
+            tabsContainer.querySelectorAll('.category-tab-btn').forEach((b, idx) => {
+              if (idx === 0) b.classList.add('active');
+              else b.classList.remove('active');
+            });
+          }
+          renderDiagramsGrid();
+        });
+      }
+      return;
+    }
+
+    filtered.forEach((item, idx) => {
+      const card = document.createElement('article');
+      card.className = 'diagram-card';
+      const isBookmarked = isDiagramBookmarked(item.id);
+      const componentsCount = (item.components || []).length;
+      const keywordsSlice = (item.keywords || []).slice(0, 3);
+
+      card.innerHTML = `
+        <div class="diagram-card-preview" title="Click to inspect vector diagram">
+          ${item.svg || '<div style="color:var(--text-muted);">Preview</div>'}
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem; gap:0.5rem;">
+          <div style="display:flex; align-items:center; gap:0.4rem;">
+            <span class="catalog-cat-badge">${item.categoryIcon || '🧬'} ${escapeHtml(item.category)}</span>
+            <span class="equipment-item-num">#${item.number || (idx + 1)}</span>
+          </div>
+          <button type="button" class="card-bookmark-btn" data-diagram-id="${item.id}" title="${isBookmarked ? 'Remove bookmark' : 'Add to bookmarks'}" style="background:none; border:none; font-size:1.1rem; cursor:pointer; padding:0.2rem;">
+            ${isBookmarked ? '⭐' : '☆'}
+          </button>
+        </div>
+        <h3 class="diagram-card-title">${escapeHtml(item.title)}</h3>
+        <p class="diagram-card-desc" style="display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;">
+          ${escapeHtml(item.overview || item.description || '')}
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:0.35rem; margin:0.75rem 0;">
+          ${keywordsSlice.map((k) => `<span class="equipment-technique-tag" style="font-size:0.7rem;">🏷️ ${escapeHtml(k)}</span>`).join('')}
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border-color); padding-top:0.75rem; margin-top:auto;">
+          <span style="font-size:0.75rem; font-weight:700; color:var(--text-muted);">🔬 ${componentsCount} Components • 5 MCQs</span>
+          <span class="equipment-explore-link" style="color:var(--color-primary); font-weight:700; font-size:0.82rem;">Inspect Diagram &rarr;</span>
+        </div>
+      `;
+
+      const bookmarkBtn = card.querySelector('.card-bookmark-btn');
+      if (bookmarkBtn) {
+        bookmarkBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const newState = toggleDiagramBookmark(item.id);
+          bookmarkBtn.textContent = newState ? '⭐' : '☆';
+          bookmarkBtn.title = newState ? 'Remove bookmark' : 'Add to bookmarks';
+          if (showOnlyBookmarkedDiagrams) {
+            renderDiagramsGrid();
+          }
+        });
+      }
+
+      card.addEventListener('click', () => {
+        switchView('diagramDetail', item);
+      });
+
+      gridContainer.appendChild(card);
+    });
+  }
+
+  const diagramsSearchInput = document.getElementById('diagramsSearchInput');
+  if (diagramsSearchInput) {
+    diagramsSearchInput.addEventListener('input', (e) => {
+      activeDiagramSearch = e.target.value.trim();
+      renderDiagramsGrid();
+    });
+  }
+
+  function renderDiagramDetail(item) {
+    activeDiagram = item;
+    const container = document.getElementById('diagramDetailContainer');
+    if (!container) return;
+
+    if (breadcrumbCurrent) breadcrumbCurrent.textContent = item.title;
+
+    // Deep link hash update
+    if (window.location.hash !== `#diagrams/${item.id}`) {
+      window.history.pushState(null, '', `#diagrams/${item.id}`);
+    }
+
+    currentDiagramZoom = 1.0;
+
+    // Top action bar bookmark button
+    const topActions = document.getElementById('diagramDetailTopActions');
+    if (topActions) {
+      const isBookmarked = isDiagramBookmarked(item.id);
+      topActions.innerHTML = `
+        <button type="button" class="studio-tool-btn" id="btnDetailBookmarkToggle" style="cursor:pointer;">
+          <span id="detailBookmarkIcon">${isBookmarked ? '⭐' : '☆'}</span>
+          <span id="detailBookmarkText">${isBookmarked ? 'Bookmarked' : 'Bookmark Diagram'}</span>
+        </button>
+        <button type="button" class="studio-tool-btn" id="btnDetailAskAi" style="cursor:pointer; color:var(--color-primary);">
+          🤖 Ask AI Tutor
+        </button>
+      `;
+
+      const detailBookmarkBtn = topActions.querySelector('#btnDetailBookmarkToggle');
+      if (detailBookmarkBtn) {
+        detailBookmarkBtn.addEventListener('click', () => {
+          const nowBookmarked = toggleDiagramBookmark(item.id);
+          const icon = document.getElementById('detailBookmarkIcon');
+          const text = document.getElementById('detailBookmarkText');
+          if (icon) icon.textContent = nowBookmarked ? '⭐' : '☆';
+          if (text) text.textContent = nowBookmarked ? 'Bookmarked' : 'Bookmark Diagram';
+        });
+      }
+
+      const detailAskAiBtn = topActions.querySelector('#btnDetailAskAi');
+      if (detailAskAiBtn) {
+        detailAskAiBtn.addEventListener('click', () => {
+          switchView('askAi');
+          const aiInput = document.getElementById('aiChatInput') || document.getElementById('aiInputText');
+          if (aiInput) {
+            aiInput.value = `Explain the molecular mechanism, component functions, exam facts, and typical viva questions for "${item.title}" in detail.`;
+            aiInput.focus();
+          }
+        });
+      }
+    }
+
+    const components = item.components || [];
+    const mechanism = item.mechanism || [];
+    const keyFacts = item.keyFacts || item.educationalNotes || [];
+    const mistakes = item.commonMistakes || [];
+    const mcqs = item.mcqs || [];
+    const viva = item.vivaQuestions || [];
+
+    const currentIndex = diagramsData.findIndex((d) => d.id === item.id);
+    const prevDiagram = currentIndex > 0 ? diagramsData[currentIndex - 1] : null;
+    const nextDiagram = currentIndex < diagramsData.length - 1 ? diagramsData[currentIndex + 1] : null;
+
+    container.innerHTML = `
+      <!-- Header Banner -->
+      <div class="equipment-detail-header-card" style="margin-bottom:1.25rem;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.75rem;">
+          <div>
+            <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.5rem; flex-wrap:wrap;">
+              <span class="catalog-cat-badge">${item.categoryIcon || '🧬'} ${escapeHtml(item.category)}</span>
+              <span class="equipment-item-num">Item ${item.number || (currentIndex + 1)} of 30</span>
+              <span class="equipment-badge-verified">✓ MSc Peer-Reviewed Curriculum</span>
+            </div>
+            <h1 style="font-size:1.65rem; font-weight:800; color:var(--text-main); line-height:1.3; margin:0 0 0.5rem;">
+              ${escapeHtml(item.title)}
+            </h1>
+          </div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            ${prevDiagram ? `<button type="button" class="view-back-btn" id="btnPrevDiagram" style="padding:0.45rem 0.85rem; font-size:0.8rem;">&larr; Prev: ${escapeHtml(prevDiagram.title.slice(0, 18))}...</button>` : ''}
+            ${nextDiagram ? `<button type="button" class="view-back-btn" id="btnNextDiagram" style="padding:0.45rem 0.85rem; font-size:0.8rem;">Next: ${escapeHtml(nextDiagram.title.slice(0, 18))}... &rarr;</button>` : ''}
+          </div>
+        </div>
+
+        <!-- Quick Jump Navigation -->
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:1rem; padding-top:0.75rem; border-top:1px solid var(--border-color);">
+          <a href="#section-vector-stage" class="rf-preset-btn" style="font-size:0.78rem;">🔍 Vector Diagram</a>
+          <a href="#section-components" class="rf-preset-btn" style="font-size:0.78rem;">🔬 Components (${components.length})</a>
+          <a href="#section-mechanism" class="rf-preset-btn" style="font-size:0.78rem;">⚙️ Mechanism (${mechanism.length} Steps)</a>
+          <a href="#section-exam-facts" class="rf-preset-btn" style="font-size:0.78rem;">📋 Exam Facts (${keyFacts.length})</a>
+          <a href="#section-mistakes" class="rf-preset-btn" style="font-size:0.78rem;">⚠️ Common Mistakes (${mistakes.length})</a>
+          <a href="#section-mcqs" class="rf-preset-btn" style="font-size:0.78rem; color:var(--color-primary); font-weight:700;">❓ 5 MCQs</a>
+          <a href="#section-viva" class="rf-preset-btn" style="font-size:0.78rem; color:#10b981; font-weight:700;">🎙️ Viva Voce (2 Q&amp;A)</a>
+        </div>
+      </div>
+
+      <!-- 1. Interactive SVG Vector Stage -->
+      <section id="section-vector-stage" class="diagram-studio-card">
+        <div class="diagram-studio-toolbar">
+          <div class="toolbar-left">
+            <span class="studio-status-badge">
+              <span>📐</span> Inline Vector SVG • Infinite Scalability
+            </span>
+          </div>
+          <div class="toolbar-right">
+            <button type="button" class="studio-tool-btn" id="btnDiagZoomOut" title="Zoom Out">
+              <span>➖</span> Zoom Out
+            </button>
+            <span class="studio-zoom-display" id="diagZoomDisplay">100%</span>
+            <button type="button" class="studio-tool-btn" id="btnDiagZoomIn" title="Zoom In">
+              <span>➕</span> Zoom In
+            </button>
+            <button type="button" class="studio-tool-btn" id="btnDiagZoomReset" title="Reset to 100%">
+              <span>⟲</span> Reset
+            </button>
+          </div>
+        </div>
+        <div class="diagram-viewport" id="diagViewport">
+          <div class="diagram-svg-stage" id="diagSvgStage">
+            ${item.svg}
+          </div>
+        </div>
+        <div class="diagram-caption-hint" style="padding:0.75rem 1.25rem; font-size:0.8rem; color:var(--text-muted); background:var(--bg-subtle); border-top:1px solid var(--border-color);">
+          💡 Tip: Use the zoom controls above or scroll within the viewport to inspect fine molecular labels, reaction arrows, and chemical groups.
+        </div>
+      </section>
+
+      <!-- 2. Academic Overview -->
+      <section style="margin-top:1.5rem; background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem;">
+        <h2 style="font-size:1.15rem; font-weight:700; color:var(--text-main); margin:0 0 0.6rem; display:flex; align-items:center; gap:0.5rem;">
+          <span>📖</span> Academic Overview &amp; Curriculum Significance
+        </h2>
+        <p style="font-size:0.92rem; color:var(--text-secondary); line-height:1.65; margin:0;">
+          ${escapeHtml(item.overview || item.description || '')}
+        </p>
+      </section>
+
+      <!-- 3. Key Components Breakdown -->
+      <section id="section-components" style="margin-top:1.5rem; background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem;">
+        <h2 style="font-size:1.15rem; font-weight:700; color:var(--text-main); margin:0 0 1rem; display:flex; align-items:center; gap:0.5rem;">
+          <span>🔬</span> Major Anatomical &amp; Molecular Components (${components.length})
+        </h2>
+        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:1rem;">
+          ${components.map((c) => `
+            <div style="background:var(--bg-app); border:1px solid var(--border-color); border-left:3px solid var(--color-primary); border-radius:var(--radius-md); padding:0.9rem;">
+              <h4 style="font-size:0.95rem; font-weight:700; color:var(--text-main); margin:0 0 0.35rem;">
+                ${escapeHtml(c.name)}
+              </h4>
+              <p style="font-size:0.84rem; color:var(--text-secondary); line-height:1.5; margin:0;">
+                ${escapeHtml(c.function)}
+              </p>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+
+      <!-- 4. Step-by-Step Mechanism / Process Flow -->
+      <section id="section-mechanism" style="margin-top:1.5rem; background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem;">
+        <h2 style="font-size:1.15rem; font-weight:700; color:var(--text-main); margin:0 0 1rem; display:flex; align-items:center; gap:0.5rem;">
+          <span>⚙️</span> Step-by-Step Biochemical Mechanism &amp; Process Sequence
+        </h2>
+        <div style="display:flex; flex-direction:column; gap:0.75rem;">
+          ${mechanism.map((stepText, sIdx) => `
+            <div style="display:flex; align-items:flex-start; gap:0.85rem; background:var(--bg-app); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:0.85rem 1rem;">
+              <span style="display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:50%; background:var(--color-primary); color:#ffffff; font-size:0.8rem; font-weight:800; flex-shrink:0;">
+                ${sIdx + 1}
+              </span>
+              <p style="font-size:0.88rem; color:var(--text-secondary); line-height:1.55; margin:0;">
+                ${escapeHtml(stepText)}
+              </p>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+
+      <!-- 5. Key Facts for Examinations -->
+      <section id="section-exam-facts" style="margin-top:1.5rem; background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem;">
+        <h2 style="font-size:1.15rem; font-weight:700; color:var(--text-main); margin:0 0 1rem; display:flex; align-items:center; gap:0.5rem;">
+          <span>📋</span> High-Yield Examination Facts &amp; Quantitative Parameters
+        </h2>
+        <div style="display:flex; flex-direction:column; gap:0.6rem;">
+          ${keyFacts.map((fact) => `
+            <div style="display:flex; align-items:flex-start; gap:0.75rem; background:rgba(14,165,233,0.08); border:1px solid rgba(14,165,233,0.25); border-radius:var(--radius-md); padding:0.8rem 1rem;">
+              <span style="color:var(--color-primary); font-size:1rem; line-height:1;">💡</span>
+              <p style="font-size:0.86rem; color:var(--text-main); line-height:1.5; margin:0;">
+                ${escapeHtml(fact)}
+              </p>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+
+      <!-- 6. Common Student Mistakes & Traps -->
+      <section id="section-mistakes" style="margin-top:1.5rem; background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem;">
+        <h2 style="font-size:1.15rem; font-weight:700; color:var(--text-main); margin:0 0 1rem; display:flex; align-items:center; gap:0.5rem;">
+          <span>⚠️</span> Common Student Misconceptions &amp; Exam Traps
+        </h2>
+        <div style="display:flex; flex-direction:column; gap:0.6rem;">
+          ${mistakes.map((mistake) => `
+            <div style="display:flex; align-items:flex-start; gap:0.75rem; background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.25); border-radius:var(--radius-md); padding:0.8rem 1rem;">
+              <span style="color:#ef4444; font-size:1rem; line-height:1;">⛔</span>
+              <p style="font-size:0.86rem; color:var(--text-main); line-height:1.5; margin:0;">
+                ${escapeHtml(mistake)}
+              </p>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+
+      <!-- 7. Interactive 5 Multiple-Choice Questions (MCQs) -->
+      <section id="section-mcqs" style="margin-top:1.5rem; background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
+          <div>
+            <h2 style="font-size:1.15rem; font-weight:700; color:var(--text-main); margin:0 0 0.25rem; display:flex; align-items:center; gap:0.5rem;">
+              <span>❓</span> Knowledge Verification MCQs (5 Questions)
+            </h2>
+            <p style="font-size:0.82rem; color:var(--text-muted); margin:0;">Test your understanding. Earn +15 points for every correct answer!</p>
+          </div>
+          <span style="font-size:0.82rem; font-weight:700; color:var(--color-primary); background:var(--color-primary-light); padding:0.3rem 0.65rem; border-radius:var(--radius-full);">
+            Instant Academic Explanations
+          </span>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:1.25rem;">
+          ${mcqs.map((mcq, qIdx) => `
+            <div class="mcq-card" data-mcq-index="${qIdx}">
+              <div class="mcq-question">
+                <strong>Q${qIdx + 1}:</strong> ${escapeHtml(mcq.question)}
+              </div>
+              <div class="mcq-options">
+                ${mcq.options.map((opt, oIdx) => `
+                  <button type="button" class="mcq-option-btn" data-q-idx="${qIdx}" data-opt-idx="${oIdx}">
+                    <span style="font-weight:700; margin-right:0.35rem;">${['A', 'B', 'C', 'D'][oIdx]}.</span> ${escapeHtml(opt)}
+                  </button>
+                `).join('')}
+              </div>
+              <div class="mcq-explanation" id="mcqExpl-${qIdx}">
+                <strong>Explanation:</strong> ${escapeHtml(mcq.explanation)}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+
+      <!-- 8. University Viva Voce Examination Questions (2 Q&A) -->
+      <section id="section-viva" style="margin-top:1.5rem; background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
+          <div>
+            <h2 style="font-size:1.15rem; font-weight:700; color:var(--text-main); margin:0 0 0.25rem; display:flex; align-items:center; gap:0.5rem;">
+              <span>🎙️</span> University Viva Voce Defense Questions (2 Questions)
+            </h2>
+            <p style="font-size:0.82rem; color:var(--text-muted); margin:0;">In-depth practical examination and oral defense model responses.</p>
+          </div>
+        </div>
+
+        <div class="viva-list">
+          ${viva.map((v, vIdx) => `
+            <div class="viva-card">
+              <div class="viva-question-row" data-viva-toggle="${vIdx}">
+                <div style="flex:1;">
+                  <span class="catalog-cat-badge" style="font-size:0.7rem; margin-bottom:0.3rem;">Viva Question ${vIdx + 1}</span>
+                  <div class="viva-q-title">${escapeHtml(v.question)}</div>
+                </div>
+                <button type="button" class="eq-viva-toggle-btn" style="padding:0.3rem 0.65rem; font-size:0.75rem; flex-shrink:0;">
+                  Reveal Answer 👁️
+                </button>
+              </div>
+              <div class="eq-viva-a-wrapper hidden" id="diagVivaAns-${vIdx}" style="margin-top:0.75rem;">
+                <div class="eq-viva-a" style="font-size:0.88rem; line-height:1.65; color:var(--text-secondary); background:var(--bg-app); padding:1rem; border-radius:var(--radius-md); border-left:3px solid #10b981;">
+                  <strong style="color:var(--text-main);">Model Academic Answer:</strong><br>${escapeHtml(v.answer)}
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+    `;
+
+    // Hook Zoom Controls
+    const zoomStage = document.getElementById('diagSvgStage');
+    const zoomDisplay = document.getElementById('diagZoomDisplay');
+    const btnZoomIn = document.getElementById('btnDiagZoomIn');
+    const btnZoomOut = document.getElementById('btnDiagZoomOut');
+    const btnZoomReset = document.getElementById('btnDiagZoomReset');
+
+    function applyZoom(newZoom) {
+      currentDiagramZoom = Math.max(0.6, Math.min(2.5, newZoom));
+      if (zoomStage) {
+        zoomStage.style.transform = `scale(${currentDiagramZoom})`;
+      }
+      if (zoomDisplay) {
+        zoomDisplay.textContent = `${Math.round(currentDiagramZoom * 100)}%`;
+      }
+    }
+
+    if (btnZoomIn) btnZoomIn.addEventListener('click', () => applyZoom(currentDiagramZoom + 0.25));
+    if (btnZoomOut) btnZoomOut.addEventListener('click', () => applyZoom(currentDiagramZoom - 0.25));
+    if (btnZoomReset) btnZoomReset.addEventListener('click', () => applyZoom(1.0));
+
+    // Hook MCQ clicks
+    container.querySelectorAll('.mcq-option-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const qIdx = parseInt(btn.getAttribute('data-q-idx'), 10);
+        const optIdx = parseInt(btn.getAttribute('data-opt-idx'), 10);
+        const questionObj = mcqs[qIdx];
+        if (!questionObj) return;
+
+        const parentCard = btn.closest('.mcq-card');
+        if (!parentCard || parentCard.classList.contains('answered')) return;
+
+        parentCard.classList.add('answered');
+
+        const allOptionBtns = parentCard.querySelectorAll('.mcq-option-btn');
+        allOptionBtns.forEach((b) => b.disabled = true);
+
+        const isCorrect = optIdx === questionObj.answerIndex;
+        if (isCorrect) {
+          btn.classList.add('selected-correct');
+          showToast('Correct! +15 Points awarded 🎉', '🏆');
+          if (gamification && typeof gamification.awardPoints === 'function') {
+            gamification.awardPoints(15, 'Diagram Quiz');
+            refreshTopbarProfile();
+          }
+        } else {
+          btn.classList.add('selected-wrong');
+          const correctBtn = allOptionBtns[questionObj.answerIndex];
+          if (correctBtn) correctBtn.classList.add('selected-correct');
+          showToast('Incorrect. Study the explanation below.', 'ℹ️');
+        }
+
+        const expl = document.getElementById(`mcqExpl-${qIdx}`);
+        if (expl) expl.classList.add('show');
+      });
+    });
+
+    // Hook Viva Reveal Toggles
+    container.querySelectorAll('.viva-question-row').forEach((row) => {
+      row.addEventListener('click', () => {
+        const vIdx = row.getAttribute('data-viva-toggle');
+        const ansWrapper = document.getElementById(`diagVivaAns-${vIdx}`);
+        const btn = row.querySelector('.eq-viva-toggle-btn');
+        if (ansWrapper) {
+          const isHidden = ansWrapper.classList.toggle('hidden');
+          if (btn) btn.textContent = isHidden ? 'Reveal Answer 👁️' : 'Hide Answer 🙈';
+        }
+      });
+    });
+
+    // Prev/Next buttons
+    const btnPrev = document.getElementById('btnPrevDiagram');
+    if (btnPrev && prevDiagram) {
+      btnPrev.addEventListener('click', () => switchView('diagramDetail', prevDiagram));
+    }
+    const btnNext = document.getElementById('btnNextDiagram');
+    if (btnNext && nextDiagram) {
+      btnNext.addEventListener('click', () => switchView('diagramDetail', nextDiagram));
+    }
+  }
+
+  // ----------------------------------------------------------------------------
+  // 10. SUBJECT-WISE QUESTION BANK & EXAM SIMULATOR
+  // ----------------------------------------------------------------------------
+  function renderQuestionBank() {
+    const container = document.getElementById('qbankGrid') || document.getElementById('qbankGridContainer');
+    const categoryTabsContainer = document.getElementById('qbankCategoryTabs') || document.getElementById('qbankCategoryTabsContainer');
+    if (!container || !questionBankService) return;
+
+    if (categoryTabsContainer && categoryTabsContainer.children.length === 0) {
+      const cats = ['All', 'Core Molecular & Cellular', 'Applied & Industrial', 'Microbial & Systems', 'Medical & Healthcare', 'Computational & Bioethics'];
+      categoryTabsContainer.innerHTML = '';
+      cats.forEach((cat) => {
+        const btn = document.createElement('button');
+        btn.className = `category-tab-btn ${cat === activeQbankCategory ? 'active' : ''}`;
+        btn.textContent = cat;
+        btn.setAttribute('type', 'button');
+        btn.addEventListener('click', () => {
+          activeQbankCategory = cat;
+          categoryTabsContainer.querySelectorAll('.category-tab-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderQuestionBankCards();
+        });
+        categoryTabsContainer.appendChild(btn);
+      });
+    }
+
+    renderQuestionBankCards();
+  }
+
+  function renderQuestionBankCards() {
+    const container = document.getElementById('qbankGrid') || document.getElementById('qbankGridContainer');
+    if (!container || !questionBankService) return;
+    container.innerHTML = '';
+
+    const subjects = questionBankService.getSubjects();
+
+    const filtered = subjects.filter((subj) => {
+      const matchCat = activeQbankCategory === 'All' || subj.category === activeQbankCategory;
+      const matchSearch =
+        activeQbankSearch === '' ||
+        subj.name.toLowerCase().includes(activeQbankSearch.toLowerCase()) ||
+        subj.description.toLowerCase().includes(activeQbankSearch.toLowerCase());
+      return matchCat && matchSearch;
+    });
+
+    if (filtered.length === 0) {
+      container.innerHTML = `
+        <div style="grid-column:1/-1; padding:3rem; text-align:center; color:var(--text-muted); background:var(--bg-surface); border:1px dashed var(--border-color); border-radius:var(--radius-lg);">
+          <p style="font-size:1.15rem; font-weight:700;">No subjects match your search</p>
+          <p style="font-size:0.85rem; margin-top:0.35rem;">Try adjusting category filters or searching for a different keyword.</p>
+        </div>
+      `;
+      return;
+    }
+
+    filtered.forEach((subj) => {
+      const count = questionBankService.getQuestionCount(subj.id);
+      const isReady = count >= 100;
+
+      const card = document.createElement('article');
+      card.className = 'qbank-card';
+      card.innerHTML = `
+        <div class="qbank-card-header">
+          <div class="qbank-card-icon">${subj.icon || '🧬'}</div>
+          <span class="${isReady ? 'qbank-badge-ready' : 'qbank-badge-pending'}">
+            ${isReady ? '✓ 100 MCQs Ready' : 'In Development'}
+          </span>
+        </div>
+        <h3 class="qbank-card-title">${subj.name}</h3>
+        <p class="qbank-card-desc">${subj.description}</p>
+        <div class="qbank-card-footer">
+          <span class="qbank-count-indicator">
+            <span>📚</span> ${count > 0 ? `${count} Questions` : 'Curriculum Draft'}
+          </span>
+          <button type="button" class="qbank-start-btn" ${count === 0 ? 'disabled' : ''}>
+            ${count > 0 ? 'Start Practice &rarr;' : 'Coming Soon'}
+          </button>
+        </div>
+      `;
+
+      const startBtn = card.querySelector('.qbank-start-btn');
+      if (startBtn && count > 0) {
+        startBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          startQuiz(subj.id);
+        });
+      }
+
+      container.appendChild(card);
+    });
+  }
+
+  const qbankSearchInput = document.getElementById('qbankSearchInput');
+  if (qbankSearchInput) {
+    qbankSearchInput.addEventListener('input', (e) => {
+      activeQbankSearch = e.target.value.trim();
+      renderQuestionBankCards();
+    });
+  }
+
+  function startQuiz(subjectId, customQuestionsList = null, isRetry = false) {
+    const subj = questionBankService.getSubject(subjectId);
+    if (!subj) return;
+
+    let qs = [];
+    if (customQuestionsList && customQuestionsList.length > 0) {
+      qs = customQuestionsList;
+    } else {
+      qs = questionBankService.getQuestions(subjectId);
+    }
+
+    if (qs.length === 0) {
+      showToast('No questions currently available for this subject.', '⚠️');
+      return;
+    }
+
+    // Pick 10 questions (or all if retry list < 10)
+    let selected = [];
+    if (isRetry) {
+      selected = [...qs];
+    } else {
+      const shuffled = [...qs].sort(() => 0.5 - Math.random());
+      selected = shuffled.slice(0, Math.min(10, shuffled.length));
+    }
+
+    quizSession = {
+      subjectId: subjectId,
+      subjectName: subj.name,
+      questions: selected,
+      currentIndex: 0,
+      score: 0,
+      answered: false,
+      missedQuestions: [],
+      isRetryMode: isRetry
+    };
+
+    switchView('quiz');
+
+    const badgeEl = document.getElementById('quizSubjectBadge');
+    if (badgeEl) badgeEl.textContent = `${subj.name} ${isRetry ? '(Retry Mode)' : ''}`;
+
+    const sumCard = document.getElementById('quizSummaryCard');
+    const runnerBody = document.querySelector('.quiz-workspace-card');
+    if (sumCard) sumCard.style.display = 'none';
+    if (runnerBody) runnerBody.style.display = 'block';
+
+    loadQuizQuestion(0);
+  }
+
+  function loadQuizQuestion(index) {
+    if (index >= quizSession.questions.length) {
+      finishQuiz();
+      return;
+    }
+
+    quizSession.currentIndex = index;
+    quizSession.answered = false;
+
+    const qObj = quizSession.questions[index];
+    const total = quizSession.questions.length;
+
+    // Update Scores & Progress
+    const liveScoreEl = document.getElementById('quizLiveScore');
+    const curNumEl = document.getElementById('quizCurrentNum');
+    const totalNumEl = document.getElementById('quizTotalNum');
+    const progressFillEl = document.getElementById('quizProgressFill');
+
+    if (liveScoreEl) liveScoreEl.textContent = quizSession.score;
+    if (curNumEl) curNumEl.textContent = index + 1;
+    if (totalNumEl) totalNumEl.textContent = total;
+    if (progressFillEl) {
+      const pct = Math.round(((index + 1) / total) * 100);
+      progressFillEl.style.width = `${pct}%`;
+    }
+
+    // Topic & Question Text
+    const topicEl = document.getElementById('quizTopicTag');
+    const qTextEl = document.getElementById('quizQuestionText');
+    if (topicEl) topicEl.textContent = qObj.topic || 'Biotechnology Curriculum';
+    if (qTextEl) qTextEl.textContent = qObj.question;
+
+    // Hide Feedback Banner
+    const feedbackBanner = document.getElementById('quizFeedbackBanner');
+    if (feedbackBanner) feedbackBanner.style.display = 'none';
+
+    // Hide Next Button
+    const nextBtn = document.getElementById('quizNextBtn');
+    if (nextBtn) nextBtn.style.display = 'none';
+
+    // Helper text
+    const helperNote = document.getElementById('quizHelperNote');
+    if (helperNote) helperNote.textContent = 'Select an answer choice to see the instant verified scientific explanation.';
+
+    // Populate Options
+    const optionsContainer = document.getElementById('quizOptionsList');
+    if (!optionsContainer) return;
+    optionsContainer.innerHTML = '';
+
+    const letters = ['A', 'B', 'C', 'D'];
+    qObj.options.forEach((optText, optIdx) => {
+      const optBtn = document.createElement('button');
+      optBtn.className = 'mcq-option-btn';
+      optBtn.setAttribute('type', 'button');
+      optBtn.setAttribute('data-idx', optIdx);
+
+      optBtn.innerHTML = `
+        <span class="mcq-option-letter">${letters[optIdx]}</span>
+        <span class="mcq-option-text">${optText}</span>
+        <span class="mcq-option-status-icon" aria-hidden="true"></span>
+      `;
+
+      optBtn.addEventListener('click', () => handleOptionSelection(optIdx));
+      optionsContainer.appendChild(optBtn);
+    });
+  }
+
+  function handleOptionSelection(selectedIdx) {
+    if (quizSession.answered) return;
+    quizSession.answered = true;
+
+    const qObj = quizSession.questions[quizSession.currentIndex];
+    const isCorrect = selectedIdx === qObj.correct;
+    const optionsContainer = document.getElementById('quizOptionsList');
+    const allButtons = optionsContainer.querySelectorAll('.mcq-option-btn');
+
+    allButtons.forEach((btn) => (btn.disabled = true));
+
+    const selectedBtn = allButtons[selectedIdx];
+    const correctBtn = allButtons[qObj.correct];
+
+    if (isCorrect) {
+      quizSession.score += 1;
+      const liveScoreEl = document.getElementById('quizLiveScore');
+      if (liveScoreEl) liveScoreEl.textContent = quizSession.score;
+
+      if (selectedBtn) {
+        selectedBtn.classList.add('selected-correct');
+        const icon = selectedBtn.querySelector('.mcq-option-status-icon');
+        if (icon) icon.textContent = '✓';
+      }
+    } else {
+      if (selectedBtn) {
+        selectedBtn.classList.add('selected-wrong');
+        const icon = selectedBtn.querySelector('.mcq-option-status-icon');
+        if (icon) icon.textContent = '✕';
+      }
+      if (correctBtn) {
+        correctBtn.classList.add('selected-correct');
+        const icon = correctBtn.querySelector('.mcq-option-status-icon');
+        if (icon) icon.textContent = '✓';
+      }
+
+      // Record Missed Question
+      quizSession.missedQuestions.push({
+        questionObj: qObj,
+        selectedOptionIdx: selectedIdx,
+        correctOptionIdx: qObj.correct
+      });
+    }
+
+    // Display Explanation Banner
+    const feedbackBanner = document.getElementById('quizFeedbackBanner');
+    const feedbackIcon = document.getElementById('feedbackIcon');
+    const feedbackTitle = document.getElementById('feedbackTitle');
+    const feedbackExplanation = document.getElementById('feedbackExplanation');
+
+    if (feedbackBanner && feedbackExplanation) {
+      feedbackBanner.style.display = 'block';
+      feedbackBanner.className = `quiz-feedback-banner ${isCorrect ? 'correct' : 'wrong'}`;
+
+      if (feedbackIcon) feedbackIcon.textContent = isCorrect ? '✓' : '✕';
+      if (feedbackTitle) feedbackTitle.textContent = isCorrect ? 'Correct Answer!' : 'Incorrect Answer';
+
+      feedbackExplanation.innerHTML = `
+        <p><strong>Correct: (${['A', 'B', 'C', 'D'][qObj.correct]}) ${qObj.options[qObj.correct]}</strong></p>
+        <p style="margin-top:0.4rem;">${qObj.explanation}</p>
+      `;
+    }
+
+    // Show Next Button
+    const nextBtn = document.getElementById('quizNextBtn');
+    if (nextBtn) {
+      nextBtn.style.display = 'inline-flex';
+      nextBtn.onclick = () => loadQuizQuestion(quizSession.currentIndex + 1);
+    }
+  }
+
+  function finishQuiz() {
+    const runnerBody = document.querySelector('.quiz-workspace-card');
+    const resultsCard = document.getElementById('quizSummaryCard');
+    if (runnerBody) runnerBody.style.display = 'none';
+    if (!resultsCard) return;
+
+    resultsCard.style.display = 'block';
+
+    const total = quizSession.questions.length;
+    const score = quizSession.score;
+    const accuracy = Math.round((score / total) * 100);
+    const ptsEarned = score * 10;
+
+    // Update Results Stats
+    const sumScore = document.getElementById('sumFinalScore');
+    const sumAcc = document.getElementById('sumAccuracyVal');
+    const sumPts = document.getElementById('sumPointsEarned');
+
+    if (sumScore) sumScore.textContent = `${score} / ${total}`;
+    if (sumAcc) sumAcc.textContent = `${accuracy}%`;
+    if (sumPts) sumPts.textContent = `+${ptsEarned}`;
+
+    // Award Points
+    if (gamification) {
+      gamification.recordQuizResult(score, total, `${quizSession.subjectName} Practice`);
+      refreshTopbarProfile();
+    }
+
+    // Retry Missed Button & Review List
+    const retryMissedBtn = document.getElementById('btnRetryMissed');
+    const reviewSection = document.getElementById('missedReviewSection');
+    const missedItemsList = document.getElementById('missedItemsList');
+    const letters = ['A', 'B', 'C', 'D'];
+
+    if (quizSession.missedQuestions.length > 0) {
+      if (retryMissedBtn) retryMissedBtn.style.display = 'inline-flex';
+      if (reviewSection) reviewSection.style.display = 'block';
+
+      if (missedItemsList) {
+        missedItemsList.innerHTML = quizSession.missedQuestions
+          .map((m, idx) => {
+            const qObj = m.questionObj;
+            return `
+            <div class="missed-item-card">
+              <p class="missed-q-text"><strong>Q${idx + 1}.</strong> ${qObj.question}</p>
+              <div class="missed-answers-compare">
+                <span class="missed-your-answer">❌ Your Answer: (${letters[m.selectedOptionIdx]}) ${qObj.options[m.selectedOptionIdx]}</span>
+                <span class="missed-correct-answer">✓ Correct Answer: (${letters[m.correctOptionIdx]}) ${qObj.options[m.correctOptionIdx]}</span>
+              </div>
+              <div class="missed-explanation">
+                <strong>Scientific Rationale:</strong> ${qObj.explanation}
+              </div>
+            </div>
+          `;
+          })
+          .join('');
+      }
+    } else {
+      if (retryMissedBtn) retryMissedBtn.style.display = 'none';
+      if (reviewSection) reviewSection.style.display = 'none';
+    }
+
+    if (retryMissedBtn) {
+      retryMissedBtn.onclick = () => {
+        const missedList = quizSession.missedQuestions.map((m) => m.questionObj);
+        startQuiz(quizSession.subjectId, missedList, true);
+      };
+    }
+
+    const restartBtn = document.getElementById('btnRestartQuiz');
+    if (restartBtn) {
+      restartBtn.onclick = () => startQuiz(quizSession.subjectId);
+    }
+
+    const backToQbankBtn = document.getElementById('btnBackToQbank');
+    if (backToQbankBtn) {
+      backToQbankBtn.onclick = () => switchView('questionBank');
+    }
+  }
+
+  // ----------------------------------------------------------------------------
+  // 11. LEADERBOARD & SCHOLAR RANKINGS
+  // ----------------------------------------------------------------------------
+  function renderLeaderboard() {
+    if (!gamification) return;
+    const topScholars = gamification.getLeaderboard ? gamification.getLeaderboard() : gamification.getTopScholars(10);
+    const student = gamification.getStudent();
+
+    const myRankAvatar = document.getElementById('myRankAvatar');
+    const myRankName = document.getElementById('myRankName');
+    const myRankTier = document.getElementById('myRankTier');
+    const myRankPos = document.getElementById('myRankPos');
+    const myRankPoints = document.getElementById('myRankPoints');
+
+    if (myRankAvatar) myRankAvatar.textContent = student.avatar || '👩‍🔬';
+    if (myRankName) myRankName.textContent = student.name || 'Alex Chen';
+    if (myRankTier) myRankTier.textContent = `Tier: ${student.tier || 'Gold Scholar'}`;
+    if (myRankPos) myRankPos.textContent = `#${student.rank || 4}`;
+    if (myRankPoints) myRankPoints.textContent = student.weeklyPoints || 180;
+
+    const tableBody = document.getElementById('leaderboardTableBody');
+    if (tableBody) {
+      tableBody.innerHTML = topScholars
+        .map(
+          (s) => `
+          <tr class="${s.isCurrentUser ? 'current-student-row' : ''}">
+            <td style="font-weight:800; color:var(--text-main);">#${s.rank}</td>
+            <td>
+              <div style="display:flex; align-items:center; gap:0.6rem;">
+                <span class="table-avatar">${s.avatar}</span>
+                <span style="font-weight:600; color:var(--text-main);">${s.name}</span>
+                ${s.isCurrentUser ? '<span class="you-badge" style="background:var(--color-primary-light); color:var(--color-primary); font-size:0.7rem; font-weight:800; padding:0.1rem 0.4rem; border-radius:4px;">YOU</span>' : ''}
+              </div>
+            </td>
+            <td><span class="podium-tier-pill">${s.tier || 'Scholar'}</span></td>
+            <td style="text-align:right;">${s.accuracy}</td>
+            <td style="text-align:right; font-weight:700; color:var(--color-primary);">${s.weeklyPoints}</td>
+            <td style="text-align:right;">${s.lifetimePoints}</td>
+          </tr>
+        `
+        )
+        .join('');
+    }
+  }
+
+  // ----------------------------------------------------------------------------
+  // 12. STUDENT PROFILE & ACHIEVEMENTS (Restored Rich Layout)
+  // ----------------------------------------------------------------------------
+  function renderProfile() {
+    if (!gamification) return;
+    const prof = gamification.profile;
+
+    const avBig = document.getElementById('profileAvatarBig');
+    const nameDisp = document.getElementById('profileNameDisplay');
+    const userDisp = document.getElementById('profileUsernameDisplay');
+    const ltPts = document.getElementById('profLifetimePoints');
+    const wkPts = document.getElementById('profWeeklyPoints');
+    const strk = document.getElementById('profStreak');
+    const acc = document.getElementById('profAccuracy');
+
+    if (avBig) avBig.textContent = prof.avatar || '👩‍🔬';
+    if (nameDisp) nameDisp.textContent = prof.displayName || 'Alex Chen';
+    if (userDisp) userDisp.textContent = `@${prof.username || 'alex_biotech'}`;
+    if (ltPts) ltPts.textContent = prof.lifetimePoints || 0;
+    if (wkPts) wkPts.textContent = prof.weeklyPoints || 0;
+    if (strk) strk.textContent = `🔥 ${prof.streakDays || 4} Days`;
+    if (acc) acc.textContent = `${gamification.getAccuracy()}%`;
+
+    // Populate Form Inputs
+    const inName = document.getElementById('profInputDisplayName');
+    const inUser = document.getElementById('profInputUsername');
+    const inCourse = document.getElementById('profInputCourse');
+    const inInst = document.getElementById('profInputInstitution');
+    const inBio = document.getElementById('profInputBio');
+    const inInt = document.getElementById('profInputInterests');
+
+    if (inName) inName.value = prof.displayName || '';
+    if (inUser) inUser.value = prof.username || '';
+    if (inCourse) inCourse.value = prof.course || '';
+    if (inInst) inInst.value = prof.institution || '';
+    if (inBio) inBio.value = prof.bio || '';
+    if (inInt) inInt.value = prof.interests || '';
+
+    // Badges Shelf
+    const shelf = document.getElementById('profileBadgesShelf');
+    const badgesCount = document.getElementById('profileBadgesCount');
+    const badges = gamification.getBadges();
+    const earnedCount = badges.filter((b) => b.earned).length;
+
+    if (badgesCount) badgesCount.textContent = `${earnedCount} / ${badges.length} Unlocked`;
+    if (shelf) {
+      shelf.innerHTML = badges.map((b) => `
+        <div class="badge-card ${b.earned ? 'unlocked' : ''}">
+          <div class="badge-medal-icon" style="font-size:2rem; margin-bottom:0.4rem;">${b.icon}</div>
+          <div class="badge-info">
+            <span class="badge-tier-tag" style="font-size:0.72rem; font-weight:700; color:var(--color-primary);">${b.tier} Tier</span>
+            <h4 class="badge-title" style="font-size:0.95rem; font-weight:700; margin:0.2rem 0; color:var(--text-main);">${b.name}</h4>
+            <p class="badge-desc" style="font-size:0.8rem; color:var(--text-muted); line-height:1.4;">${b.description}</p>
+            <span style="font-size:0.72rem; color:var(--text-light); margin-top:0.35rem; display:block;">
+              ${b.earned ? '✅ Unlocked' : `🔒 Req: ${b.criteria}`}
+            </span>
+          </div>
+        </div>
+      `).join('');
+    }
+  }
+
+  // Avatar Presets Click
+  document.querySelectorAll('.avatar-preset-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const av = btn.getAttribute('data-avatar');
+      if (gamification && av) {
+        gamification.profile.avatar = av;
+        gamification.saveProfile();
+        renderProfile();
+        refreshTopbarProfile();
+        showToast(`Avatar updated to ${av}`, '👤', 2000);
+      }
+    });
+  });
+
+  // Profile Form Submit
+  const profileForm = document.getElementById('profileForm');
+  if (profileForm) {
+    profileForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!gamification) return;
+      gamification.profile.displayName = document.getElementById('profInputDisplayName')?.value.trim() || 'Student';
+      gamification.profile.username = document.getElementById('profInputUsername')?.value.trim() || 'scholar';
+      gamification.profile.course = document.getElementById('profInputCourse')?.value.trim() || '';
+      gamification.profile.institution = document.getElementById('profInputInstitution')?.value.trim() || '';
+      gamification.profile.bio = document.getElementById('profInputBio')?.value.trim() || '';
+      gamification.profile.interests = document.getElementById('profInputInterests')?.value.trim() || '';
+      gamification.saveProfile();
+      renderProfile();
+      refreshTopbarProfile();
+      showToast('Profile information successfully saved to local storage.', '✅', 2500);
+    });
+  }
+
+  // ----------------------------------------------------------------------------
+  // 13. SIDEBAR & MOBILE CONTROLS
+  // ----------------------------------------------------------------------------
+  function openMobileSidebar() {
+    if (sidebar) sidebar.classList.add('mobile-open');
+    if (sidebarOverlay) sidebarOverlay.classList.add('show');
+  }
+
+  function closeMobileSidebar() {
+    if (sidebar) sidebar.classList.remove('mobile-open');
+    if (sidebarOverlay) sidebarOverlay.classList.remove('show');
+  }
+
+  if (mobileMenuBtn) mobileMenuBtn.addEventListener('click', openMobileSidebar);
+  if (mobileCloseBtn) mobileCloseBtn.addEventListener('click', closeMobileSidebar);
+  if (sidebarOverlay) sidebarOverlay.addEventListener('click', closeMobileSidebar);
+
+  // ----------------------------------------------------------------------------
+  // 14. GLOBAL EVENT LISTENERS & ROUTING
+  // ----------------------------------------------------------------------------
+  navLinks.forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const target = link.getAttribute('data-nav');
+      if (target === 'dashboard') switchView('dashboard');
+      else if (target === 'equipment' || target === 'lab-equipment') switchView('equipment');
+      else if (target === 'diagrams' || target === 'diagram-library' || target === 'scientific-diagrams') switchView('diagrams');
+      else if (target === 'question-bank') switchView('questionBank');
+      else if (target === 'research-finder') switchView('researchFinder');
+      else if (target === 'ask-ai') switchView('askAi');
+      else if (target === 'leaderboard') switchView('leaderboard');
+      else if (target === 'profile') switchView('profile');
+    });
+  });
+
+  // Delegated click handler for any data-nav or data-view links anywhere in DOM
+  document.addEventListener('click', (e) => {
+    const trigger = e.target.closest('[data-nav], [data-view], [data-go-to]');
+    if (!trigger) return;
+    const dest = trigger.getAttribute('data-nav') || trigger.getAttribute('data-view') || trigger.getAttribute('data-go-to');
+    if (!dest) return;
+
+    if (dest === 'diagrams' || dest === 'diagram-library' || dest === 'scientific-diagrams') {
+      e.preventDefault();
+      switchView('diagrams');
+    } else if (dest === 'equipment' || dest === 'lab-equipment') {
+      e.preventDefault();
+      switchView('equipment');
+    } else if (dest === 'dashboard') {
+      e.preventDefault();
+      switchView('dashboard');
+    } else if (dest === 'question-bank') {
+      e.preventDefault();
+      switchView('questionBank');
+    } else if (dest === 'research-finder') {
+      e.preventDefault();
+      switchView('researchFinder');
+    } else if (dest === 'arcade' || dest === 'puzzle-arcade') {
+      e.preventDefault();
+      switchView('arcade');
+    } else if (dest === 'career' || dest === 'career-opportunities' || dest === 'career-hub') {
+      e.preventDefault();
+      switchView('career');
+    } else if (dest === 'ask-ai') {
+      e.preventDefault();
+      switchView('askAi');
+    } else if (dest === 'leaderboard') {
+      e.preventDefault();
+      switchView('leaderboard');
+    } else if (dest === 'profile') {
+      e.preventDefault();
+      switchView('profile');
+    }
+  });
+
+  // Universal topbar back button
+  if (universalTopBackBtn) {
+    universalTopBackBtn.addEventListener('click', goBack);
+  }
+
+  // Brand click -> dashboard
+  const brandWrapper = document.getElementById('brandWrapper');
+  if (brandWrapper) {
+    brandWrapper.addEventListener('click', () => switchView('dashboard'));
+  }
+
+  // Dashboard Dock Buttons
+  const dockEquipmentBtn = document.getElementById('dockEquipmentBtn');
+  const dockDiagramsBtn = document.getElementById('dockDiagramsBtn') || document.getElementById('dockDiagramBtn');
+  const dockQuestionBankBtn = document.getElementById('dockQuestionBankBtn');
+  const dockResearchBtn = document.getElementById('dockResearchBtn');
+  const dockArcadeBtn = document.getElementById('dockArcadeBtn');
+  const dockCareerBtn = document.getElementById('dockCareerBtn');
+  const dockAiBtn = document.getElementById('dockAiBtn');
+  const dockLeaderboardBtn = document.getElementById('dockLeaderboardBtn');
+
+  if (dockEquipmentBtn) dockEquipmentBtn.addEventListener('click', () => switchView('equipment'));
+  if (dockDiagramsBtn) dockDiagramsBtn.addEventListener('click', () => switchView('diagrams'));
+  if (dockQuestionBankBtn) dockQuestionBankBtn.addEventListener('click', () => switchView('questionBank'));
+  if (dockResearchBtn) dockResearchBtn.addEventListener('click', () => switchView('researchFinder'));
+  if (dockArcadeBtn) dockArcadeBtn.addEventListener('click', () => switchView('arcade'));
+  if (dockCareerBtn) dockCareerBtn.addEventListener('click', () => switchView('career'));
+  if (dockAiBtn) dockAiBtn.addEventListener('click', () => switchView('askAi'));
+  if (dockLeaderboardBtn) dockLeaderboardBtn.addEventListener('click', () => switchView('leaderboard'));
+
+  // View back buttons
+  document.querySelectorAll('.view-back-btn').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const backTo = btn.getAttribute('data-back-to');
+      if (backTo === 'diagrams' || backTo === 'diagram-library') switchView('diagrams');
+      else if (backTo === 'equipment') switchView('equipment');
+      else if (backTo === 'arcade') switchView('arcade');
+      else goBack();
+    });
+  });
+
+  const equipmentBackBtn = document.getElementById('equipmentBackBtn');
+  if (equipmentBackBtn) equipmentBackBtn.addEventListener('click', goBack);
+
+  const diagramDetailBackBtn = document.getElementById('diagramDetailBackBtn');
+  if (diagramDetailBackBtn) diagramDetailBackBtn.addEventListener('click', () => switchView('diagrams'));
+
+  const quizExitBtn = document.getElementById('quizExitBtn');
+  if (quizExitBtn) quizExitBtn.addEventListener('click', () => switchView('questionBank'));
+
+  // Topbar student chip -> Profile
+  if (topbarStudentChip) {
+    topbarStudentChip.addEventListener('click', () => switchView('profile'));
+  }
+
+  // View full leaderboard button from dashboard
+  const viewFullLeaderboardBtn = document.getElementById('viewFullLeaderboardBtn');
+  if (viewFullLeaderboardBtn) {
+    viewFullLeaderboardBtn.addEventListener('click', () => switchView('leaderboard'));
+  }
+
+  // Notification Button
+  if (notificationBtn) {
+    notificationBtn.addEventListener('click', () => {
+      showToast('No unread alerts. You are fully up to date with your academic coursework!', '🔔');
+    });
+  }
+
+  // ----------------------------------------------------------------------------
+  // 15. URL & HASH ROUTING & INITIALIZATION
+  // ----------------------------------------------------------------------------
+  function handleRoute() {
+    let raw = (window.location.hash || '').replace(/^#\/?/, '').trim();
+    if (!raw) {
+      const p = (window.location.pathname || '').replace(/^\//, '').replace(/\/$/, '').trim();
+      if (p && p !== 'index.html' && !p.endsWith('.html') && !p.startsWith('api/')) {
+        raw = p;
+      }
+    }
+
+    if (!raw) {
+      switchView('dashboard');
+      return;
+    }
+
+    const lower = raw.toLowerCase();
+
+    // Arcade route: #arcade, #arcade/wordSearch, #puzzle-arcade
+    if (lower.startsWith('arcade/')) {
+      const gId = raw.slice(raw.indexOf('/') + 1).trim();
+      switchView('arcade', gId);
+      return;
+    }
+    if (lower === 'arcade' || lower === 'puzzle-arcade' || lower === 'games' || lower === 'arcade-games') {
+      switchView('arcade');
+      return;
+    }
+
+    // Diagram detail route: e.g. diagrams/glycolysis or diagram-library/crispr-cas9
+    if (
+      lower.startsWith('diagrams/') ||
+      lower.startsWith('diagram-library/') ||
+      lower.startsWith('scientific-diagrams/') ||
+      lower.startsWith('diagram/')
+    ) {
+      const slashIdx = raw.indexOf('/');
+      const dId = raw.slice(slashIdx + 1).trim();
+      const foundD = diagramsData.find((d) => d.id === dId || d.id.toLowerCase() === dId.toLowerCase());
+      if (foundD) {
+        switchView('diagramDetail', foundD);
+      } else {
+        switchView('diagrams');
+      }
+      return;
+    }
+
+    // Diagram catalog route
+    if (
+      lower === 'diagrams' ||
+      lower === 'diagram-library' ||
+      lower === 'scientific-diagrams' ||
+      lower === 'diagram' ||
+      lower === 'diagrams-library'
+    ) {
+      switchView('diagrams');
+      return;
+    }
+
+    // Equipment detail route
+    if (
+      lower.startsWith('equipment/') ||
+      lower.startsWith('equipment-library/') ||
+      lower.startsWith('lab-equipment/')
+    ) {
+      const slashIdx = raw.indexOf('/');
+      const eqId = raw.slice(slashIdx + 1).trim();
+      const found = equipmentData.find((e) => e.id === eqId || e.id.toLowerCase() === eqId.toLowerCase());
+      if (found) {
+        switchView('equipmentDetail', found);
+      } else {
+        switchView('equipment');
+      }
+      return;
+    }
+
+    // Equipment catalog route
+    if (lower === 'equipment' || lower === 'equipment-library' || lower === 'lab-equipment') {
+      switchView('equipment');
+      return;
+    }
+
+    if (lower === 'dashboard' || lower === 'home') {
+      switchView('dashboard');
+      return;
+    }
+
+    if (lower === 'question-bank' || lower === 'questionbank' || lower === 'questions' || lower === 'qbank') {
+      switchView('questionBank');
+      return;
+    }
+
+    // Career Hub route: #career, #career/guidance, #career/interview, #career/internships
+    if (lower.startsWith('career/')) {
+      const subModule = raw.slice(raw.indexOf('/') + 1).trim();
+      switchView('career', subModule);
+      return;
+    }
+    if (
+      lower === 'career' ||
+      lower === 'career-opportunities' ||
+      lower === 'career-hub' ||
+      lower === 'careerhub' ||
+      lower === 'career-guidance' ||
+      lower === 'interview-prep' ||
+      lower === 'internships'
+    ) {
+      let sub = null;
+      if (lower === 'internships') sub = 'internships';
+      else if (lower === 'interview-prep') sub = 'interview';
+      else if (lower === 'career-guidance') sub = 'guidance';
+      switchView('career', sub);
+      return;
+    }
+
+    if (lower === 'research-finder' || lower === 'researchfinder' || lower === 'research') {
+      switchView('researchFinder');
+      return;
+    }
+
+    if (lower === 'ask-ai' || lower === 'askai' || lower === 'ai') {
+      switchView('askAi');
+      return;
+    }
+
+    if (lower === 'leaderboard' || lower === 'ranks') {
+      switchView('leaderboard');
+      return;
+    }
+
+    if (lower === 'profile') {
+      switchView('profile');
+      return;
+    }
+
+    switchView('dashboard');
+  }
+
+  window.addEventListener('hashchange', handleRoute);
+  window.addEventListener('popstate', handleRoute);
+
+  initTheme();
+  handleRoute();
+});

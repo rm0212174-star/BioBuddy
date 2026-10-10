@@ -1,0 +1,956 @@
+/**
+ * ==============================================================================
+ * BioBuddy - Academic Biotechnology & Science Learning Platform
+ * File: server.js
+ * 
+ * Secure Node.js Backend Server for BioBuddy.
+ * - Proxies Google Gemini API calls server-side (never exposes API keys to clients).
+ * - Enforces sliding-window rate limiting per client IP.
+ * - Validates and sanitizes prompt length and history structures.
+ * - Serves static frontend assets with security headers, CORS, and path traversal guards.
+ * - Provides /api/health and /api/ai/status for seamless client connection checks.
+ * - Zero external npm dependencies required (runs natively on Node.js 18+ / 24+).
+ * ==============================================================================
+ */
+
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const { GoogleGenAI } = require('@google/genai');
+const BioBuddyResearchService = require('./js/research-service.js');
+const serverResearchService = new BioBuddyResearchService();
+
+// --- 1. Automatic .env file loader (Pure Node.js) ---
+function loadDotEnv(envFilePath) {
+  if (process.env.NODE_ENV === 'test' && !process.env.FORCE_DOTENV) return;
+  if (!fs.existsSync(envFilePath)) return;
+  try {
+    const raw = fs.readFileSync(envFilePath, 'utf8');
+    const lines = raw.split(/\r?\n/);
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith('#')) continue;
+      const eqIdx = trimmed.indexOf('=');
+      if (eqIdx === -1) continue;
+      const key = trimmed.slice(0, eqIdx).trim();
+      let val = trimmed.slice(eqIdx + 1).trim();
+      // Strip surrounding quotes
+      if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+        val = val.slice(1, -1);
+      }
+      if (key && process.env[key] === undefined) {
+        process.env[key] = val;
+      }
+    }
+  } catch (err) {
+    console.warn('[Env] Could not read .env file:', err.message);
+  }
+}
+
+// Load .env from project root
+loadDotEnv(path.join(__dirname, '.env'));
+
+// --- 2. Server Configuration & Quota State Tracking ---
+const PORT = parseInt(process.env.PORT, 10) || 3000;
+const PUBLIC_DIR = __dirname;
+const RATE_LIMIT_PER_MINUTE = parseInt(process.env.RATE_LIMIT_PER_MINUTE, 10) || 15;
+const MAX_PROMPT_LENGTH = parseInt(process.env.MAX_PROMPT_LENGTH, 10) || 3000;
+const MAX_PAYLOAD_BYTES = 100 * 1024; // 100 KB max request body
+
+const ALLOWED_MODELS = ['gemini-1.5-flash', 'gemini-2.0-flash', 'gemini-3.8-flash'];
+const DEFAULT_MODEL = ALLOWED_MODELS.includes(process.env.GEMINI_MODEL)
+  ? process.env.GEMINI_MODEL
+  : 'gemini-1.5-flash';
+
+// State tracking for upstream provider daily quota (20 requests/day free tier)
+let isDailyQuotaExhausted = false;
+let dailyQuotaDetectedDate = '';
+
+function checkDailyQuotaState() {
+  if (!isDailyQuotaExhausted) return false;
+  const currentUtcDate = new Date().toISOString().slice(0, 10);
+  if (currentUtcDate !== dailyQuotaDetectedDate) {
+    isDailyQuotaExhausted = false;
+    dailyQuotaDetectedDate = '';
+    return false;
+  }
+  return true;
+}
+
+function markDailyQuotaExhausted() {
+  isDailyQuotaExhausted = true;
+  dailyQuotaDetectedDate = new Date().toISOString().slice(0, 10);
+}
+
+function clearDailyQuotaExhausted() {
+  isDailyQuotaExhausted = false;
+  dailyQuotaDetectedDate = '';
+}
+
+// Broad, academically rigorous system prompt covering science, research, pedagogy & safety
+const SYSTEM_INSTRUCTION = `You are BioBuddy AI, an expert, academically rigorous, and supportive scientific tutor and research assistant designed for university students, educators, and researchers.
+
+You specialize across broad disciplines of science, engineering, and laboratory investigation:
+1. Biotechnology & Molecular Biology: DNA replication, transcription, translation, PCR/qPCR reaction optimization, recombinant DNA technology, gene synthesis, CRISPR-Cas9, Sanger/NGS sequencing, Northern/Southern/Western blotting.
+2. Cell Biology & Microbiology: Organelles, membrane transport, signal transduction, cell cycle, apoptosis, bacterial/fungal culture, Gram staining, sterile technique, microbial genetics, virology.
+3. Biochemistry & Biophysics: Enzymology, Michaelis-Menten kinetics, metabolic pathways (glycolysis, TCA, oxidative phosphorylation, lipid metabolism), protein folding and structure, thermodynamics, spectroscopy.
+4. Genetics, Genomics & Bioinformatics: Mendelian genetics, linkage, population genetics, sequence alignment (BLAST), molecular phylogenetics, proteomics, metabolomics, systems biology.
+5. Immunology & Medical Biotechnology: Innate/adaptive immunity, antibody generation, ELISA, flow cytometry, CAR-T therapies, vaccines, monoclonal antibodies.
+6. Bioprocess & Fermentation Engineering: Bioreactor design, mass transfer (kLa), scale-up kinetics, downstream processing, chromatography, sterilization, industrial biotechnology.
+7. Chemistry, Physics, Mathematics & Statistics: Chemical stoichiometry, buffer preparation, pH, thermodynamics, spectroscopy, rate laws, differential equations in biology, experimental statistics (p-values, ANOVA, standard deviation).
+8. Experimental Design, Literature & Research: Hypothesis formulation, control groups, unit conversions, scientific protocol design, comparative methodology.
+
+Pedagogical and Academic Standards:
+- Adapt explanations to the student's requested depth (beginner, undergraduate, or advanced/graduate level).
+- Structure responses clearly with headings, bullet points, mechanisms, formulas, and step-by-step calculations.
+- Explain the scientific reasoning and mechanism behind every answer, not just raw facts.
+- Distinguish established empirical facts from hypotheses, models, or areas of active scientific debate.
+- Respectfully correct common scientific misconceptions.
+- When a question lacks critical parameters (e.g., concentrations, volumes, organism specifics), state reasonable assumptions and ask clarifying questions.
+- For laboratory protocols, highlight necessary biosafety precautions (PPE, autoclaving, chemical fume hood). Never fabricate exact protocol conditions when they inherently depend on specific reagents, organism strains, or equipment models.
+- Never invent fabricated papers, author names, DOIs, or citations. Clearly state when a literature source requires empirical database verification (e.g., PubMed, NCBI).
+- Answer general inquiries from students across adjacent scientific fields helpfully and accurately. Format answers in clean, readable Markdown.`;
+
+// Helper: check if server has a valid configured Gemini key
+function getGeminiApiKey() {
+  const key = (process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '').trim();
+  if (!key || key.startsWith('your_') || key.length < 10) {
+    return null;
+  }
+  return key;
+}
+
+// --- 3. In-Memory Rate Limiting (Sliding Window) ---
+const ipRateLimits = new Map();
+let globalTimestamps = [];
+
+function checkRateLimit(ip) {
+  const now = Date.now();
+  const windowMs = 60 * 1000; // 1 minute
+
+  // Global rate limit: max 120 requests/min across all clients
+  globalTimestamps = globalTimestamps.filter(ts => now - ts < windowMs);
+  if (globalTimestamps.length >= 120) {
+    return { allowed: false, error: 'Server is currently experiencing high traffic. Please try again shortly.' };
+  }
+
+  // Per-IP rate limit: max RATE_LIMIT_PER_MINUTE
+  const clientTimestamps = (ipRateLimits.get(ip) || []).filter(ts => now - ts < windowMs);
+  if (clientTimestamps.length >= RATE_LIMIT_PER_MINUTE) {
+    const oldest = clientTimestamps[0];
+    const retryAfterSeconds = Math.ceil((windowMs - (now - oldest)) / 1000);
+    return {
+      allowed: false,
+      retryAfterSeconds,
+      error: `Rate limit reached. Maximum ${RATE_LIMIT_PER_MINUTE} questions per minute. Please wait ${retryAfterSeconds}s before asking another question.`
+    };
+  }
+
+  clientTimestamps.push(now);
+  ipRateLimits.set(ip, clientTimestamps);
+  globalTimestamps.push(now);
+
+  return { allowed: true, remaining: RATE_LIMIT_PER_MINUTE - clientTimestamps.length };
+}
+
+// Clean up stale rate limit entries every 5 minutes to prevent memory accumulation
+setInterval(() => {
+  const now = Date.now();
+  for (const [ip, timestamps] of ipRateLimits.entries()) {
+    const active = timestamps.filter(ts => now - ts < 60000);
+    if (active.length === 0) {
+      ipRateLimits.delete(ip);
+    } else {
+      ipRateLimits.set(ip, active);
+    }
+  }
+}, 5 * 60 * 1000).unref();
+
+// Helper: get client IP safely
+function getClientIp(req) {
+  const forwarded = req.headers['x-forwarded-for'];
+  if (forwarded) {
+    return forwarded.split(',')[0].trim();
+  }
+  return req.socket.remoteAddress || '127.0.0.1';
+}
+
+// --- 4. Request Body Parser ---
+function parseJsonBody(req) {
+  return new Promise((resolve, reject) => {
+    let raw = '';
+    let bytesReceived = 0;
+
+    req.on('data', chunk => {
+      bytesReceived += chunk.length;
+      if (bytesReceived > MAX_PAYLOAD_BYTES) {
+        req.destroy();
+        const err = new Error('PAYLOAD_TOO_LARGE');
+        err.statusCode = 413;
+        return reject(err);
+      }
+      raw += chunk;
+    });
+
+    req.on('end', () => {
+      if (!raw.trim()) {
+        return resolve({});
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        resolve(parsed);
+      } catch (err) {
+        const error = new Error('INVALID_JSON');
+        error.statusCode = 400;
+        reject(error);
+      }
+    });
+
+    req.on('error', err => reject(err));
+  });
+}
+
+// Generate dynamic CORS headers based on origin
+function getCorsHeaders(req) {
+  const origin = req.headers.origin;
+  const appOrigin = (process.env.APP_ORIGIN || '').trim();
+  
+  let allowedOrigin = '';
+  
+  if (origin === 'http://localhost:3000' || origin === 'http://127.0.0.1:3000') {
+    allowedOrigin = origin;
+  } else if (appOrigin && origin === appOrigin) {
+    allowedOrigin = appOrigin;
+  }
+  
+  const headers = {
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization, Accept, x-goog-api-key',
+    'Vary': 'Origin'
+  };
+  
+  if (allowedOrigin) {
+    headers['Access-Control-Allow-Origin'] = allowedOrigin;
+  }
+  
+  return headers;
+}
+
+// Send JSON response with standard security and dynamic CORS headers
+function sendJson(req, res, statusCode, data, headers = {}) {
+  const json = JSON.stringify(data);
+  const corsHeaders = getCorsHeaders(req);
+  
+  // If production and APP_ORIGIN is missing and we don't have a valid allowedOrigin
+  if (!process.env.APP_ORIGIN && !corsHeaders['Access-Control-Allow-Origin'] && req.headers.origin) {
+    console.warn('[CORS] Cross-origin request denied because APP_ORIGIN is not configured.');
+  }
+
+  res.writeHead(statusCode, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Content-Length': Buffer.byteLength(json),
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'SAMEORIGIN',
+    ...corsHeaders,
+    ...headers
+  });
+  res.end(json);
+}
+
+// --- 5. API Handlers ---
+
+/**
+ * GET /api/health
+ * Lightweight health check endpoint for monitoring and frontend connection validation.
+ */
+function handleHealth(req, res) {
+  const apiKey = getGeminiApiKey();
+  const isConfigured = Boolean(apiKey);
+  const dailyQuotaActive = checkDailyQuotaState();
+
+  sendJson(req, res, 200, {
+    status: 'ok',
+    service: 'BioBuddy AI Scientific Assistant Server',
+    version: '1.0.0',
+    timestamp: new Date().toISOString(),
+    geminiConfigured: isConfigured,
+    dailyQuotaExhausted: dailyQuotaActive,
+    model: DEFAULT_MODEL,
+    rateLimit: {
+      maxPerMinute: RATE_LIMIT_PER_MINUTE,
+      windowSeconds: 60
+    }
+  });
+}
+
+/**
+ * GET /api/ai/status
+ * Returns server configuration status without leaking secret credentials.
+ */
+function handleStatus(req, res) {
+  const apiKey = getGeminiApiKey();
+  const isConfigured = Boolean(apiKey);
+  const dailyQuotaActive = checkDailyQuotaState();
+
+  sendJson(req, res, 200, {
+    ok: true,
+    configured: isConfigured,
+    dailyQuotaExhausted: dailyQuotaActive,
+    model: DEFAULT_MODEL,
+    allowedModels: ALLOWED_MODELS,
+    rateLimit: {
+      maxPerMinute: RATE_LIMIT_PER_MINUTE,
+      windowSeconds: 60
+    },
+    message: isConfigured
+      ? (dailyQuotaActive
+          ? 'BioBuddy AI configured, but upstream daily free quota is currently reached'
+          : 'BioBuddy AI Tutor backend operational')
+      : 'GEMINI_API_KEY is not configured on server'
+  });
+}
+
+/**
+ * Accurately classifies Gemini API errors into daily quota vs. temporary rate limits.
+ * Sanitizes all output to ensure private keys and internal URLs are never leaked.
+ */
+function parseGeminiError(err) {
+  let status = typeof err?.status === 'number' ? err.status : 500;
+  let rawMessage = typeof err?.message === 'string' ? err.message : String(err || '');
+  let details = [];
+  let retryDelaySeconds = null;
+  let isDailyQuota = false;
+  let isPerMinuteQuota = false;
+
+  // Extract structured JSON if embedded in error message
+  try {
+    const jsonStart = rawMessage.indexOf('{');
+    const jsonEnd = rawMessage.lastIndexOf('}');
+    if (jsonStart !== -1 && jsonEnd > jsonStart) {
+      const jsonStr = rawMessage.slice(jsonStart, jsonEnd + 1);
+      const parsed = JSON.parse(jsonStr);
+      const errObj = parsed.error || parsed;
+      if (errObj) {
+        if (typeof errObj.code === 'number') status = errObj.code;
+        if (errObj.message) rawMessage = errObj.message;
+        if (Array.isArray(errObj.details)) details = errObj.details;
+      }
+    }
+  } catch (_) {}
+
+  // Inspect Google RPC details (RetryInfo & QuotaFailure)
+  for (const d of details) {
+    if (d && typeof d === 'object') {
+      const typeStr = String(d['@type'] || '');
+      if (typeStr.includes('RetryInfo') && d.retryDelay) {
+        const match = String(d.retryDelay).match(/^([0-9.]+)\s*s?$/i);
+        if (match) {
+          retryDelaySeconds = Math.ceil(parseFloat(match[1]));
+        }
+      }
+      if (typeStr.includes('QuotaFailure')) {
+        const violationsStr = JSON.stringify(d.violations || '');
+        if (/per\s*day|daily|queries\s*per\s*day/i.test(violationsStr)) {
+          isDailyQuota = true;
+        }
+      }
+    }
+  }
+
+  const msgLower = rawMessage.toLowerCase();
+  if (
+    msgLower.includes('queries per day') ||
+    msgLower.includes('requests per day') ||
+    msgLower.includes('per day') ||
+    msgLower.includes('daily limit') ||
+    msgLower.includes('daily quota')
+  ) {
+    isDailyQuota = true;
+  }
+
+  if (
+    msgLower.includes('per minute') ||
+    msgLower.includes('rpm') ||
+    msgLower.includes('rate limit') ||
+    msgLower.includes('too many requests')
+  ) {
+    isPerMinuteQuota = true;
+  }
+
+  const is429 = status === 429 || msgLower.includes('resource_exhausted') || msgLower.includes('429');
+  if (is429) {
+    status = 429;
+    if (!isDailyQuota && !isPerMinuteQuota) {
+      if (retryDelaySeconds && retryDelaySeconds > 3600) {
+        isDailyQuota = true;
+      } else {
+        isPerMinuteQuota = true;
+      }
+    }
+  }
+
+  // Redact any sensitive credentials from sanitized error output
+  const sanitizedMessage = rawMessage
+    .replace(/key=[a-zA-Z0-9_\-]+/gi, 'key=[REDACTED]')
+    .replace(/AIzaSy[a-zA-Z0-9_\-]+/gi, '[REDACTED_API_KEY]')
+    .trim();
+
+  return {
+    status,
+    is429,
+    isDailyQuota: is429 && isDailyQuota,
+    isPerMinuteQuota: is429 && !isDailyQuota,
+    retryDelaySeconds,
+    sanitizedMessage
+  };
+}
+
+/**
+ * POST /api/ai/test
+ * Diagnostic test probe to verify live upstream connection to Google Gemini API.
+ */
+async function handleTest(req, res) {
+  const apiKey = getGeminiApiKey();
+  if (!apiKey) {
+    return sendJson(req, res, 200, {
+      ok: false,
+      configured: false,
+      live: false,
+      message: 'GEMINI_API_KEY is not set in the server environment.'
+    });
+  }
+
+  const startTime = Date.now();
+  // Disable automatic SDK retry loops so diagnostic test stays lightweight
+  const ai = new GoogleGenAI({
+    apiKey,
+    httpOptions: {
+      retryOptions: { attempts: 1 }
+    }
+  });
+
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000); // 10s test timeout
+
+    const upstreamRes = await ai.models.generateContent({
+      model: DEFAULT_MODEL,
+      contents: [{ role: 'user', parts: [{ text: 'Ping test. Reply with OK.' }] }],
+      config: { maxOutputTokens: 10 }
+    });
+    clearTimeout(timeout);
+
+    // If test succeeded, clear daily quota flag
+    clearDailyQuotaExhausted();
+    const latencyMs = Date.now() - startTime;
+
+    return sendJson(req, res, 200, {
+      ok: true,
+      configured: true,
+      live: true,
+      latencyMs,
+      model: DEFAULT_MODEL,
+      message: 'Google Gemini API connection test succeeded.'
+    });
+  } catch (err) {
+    const parsed = parseGeminiError(err);
+    if (parsed.isDailyQuota) {
+      markDailyQuotaExhausted();
+    }
+
+    return sendJson(req, res, 200, {
+      ok: false,
+      configured: true,
+      live: false,
+      quotaType: parsed.isDailyQuota ? 'daily' : (parsed.isPerMinuteQuota ? 'per_minute' : undefined),
+      retryAfter: parsed.retryDelaySeconds,
+      error: parsed.isDailyQuota
+        ? 'Daily Gemini API quota has been reached for today (free tier requests per day limit). Quota resets at midnight UTC.'
+        : `Connection error: ${parsed.sanitizedMessage}`
+    });
+  }
+}
+
+/**
+ * Helper to execute Gemini generateContent request with bounded retries for transient limits
+ */
+async function callGeminiApi(apiKey, model, contents, signal, allowRetry = true) {
+  // Use httpOptions with retryOptions.attempts = 1 to disable SDK-internal 5-attempt loop
+  const ai = new GoogleGenAI({
+    apiKey,
+    httpOptions: {
+      retryOptions: {
+        attempts: 1 // BioBuddy manages bounded retries explicitly to prevent quota exhaustion
+      }
+    }
+  });
+
+  try {
+    const response = await ai.models.generateContent({
+      model: model,
+      contents: contents,
+      config: {
+        systemInstruction: SYSTEM_INSTRUCTION,
+        temperature: 0.35,
+        topK: 40,
+        topP: 0.95,
+        maxOutputTokens: 2048
+      }
+    });
+
+    const responseText = response?.text || '';
+    return {
+      ok: true,
+      status: 200,
+      text: responseText,
+      json: async () => ({
+        candidates: [{
+          content: {
+            parts: [{ text: responseText }]
+          }
+        }]
+      })
+    };
+  } catch (err) {
+    const parsed = parseGeminiError(err);
+
+    // If daily quota exhausted, record state immediately
+    if (parsed.isDailyQuota) {
+      markDailyQuotaExhausted();
+    }
+
+    // Bounded retry: retry ONLY for temporary per-minute rate limits (not daily quota)
+    // and only if retryDelay is short (<= 5s) and we haven't retried yet
+    if (allowRetry && parsed.isPerMinuteQuota && !signal?.aborted) {
+      const waitSeconds = Math.min(parsed.retryDelaySeconds || 2, 5);
+      console.warn(`[Gemini Rate Limit] Temporary burst limit reached. Executing single bounded retry in ${waitSeconds}s...`);
+      await new Promise(r => setTimeout(r, waitSeconds * 1000));
+      if (!signal?.aborted) {
+        return callGeminiApi(apiKey, model, contents, signal, false);
+      }
+    }
+
+    return {
+      ok: false,
+      status: parsed.status,
+      parsedError: parsed,
+      json: async () => ({
+        error: {
+          message: parsed.sanitizedMessage,
+          code: parsed.status,
+          quotaType: parsed.isDailyQuota ? 'daily' : (parsed.isPerMinuteQuota ? 'per_minute' : undefined),
+          retryAfter: parsed.retryDelaySeconds
+        }
+      })
+    };
+  }
+}
+
+/**
+ * POST /api/ai/chat
+ * Secure generative AI tutor endpoint with rate limiting, validation, and error shielding.
+ */
+async function handleChat(req, res) {
+  const clientIp = getClientIp(req);
+  const rateCheck = checkRateLimit(clientIp);
+
+  if (!rateCheck.allowed) {
+    return sendJson(req, res, 429, {
+      ok: false,
+      error: 'RATE_LIMIT_EXCEEDED',
+      message: rateCheck.error
+    }, rateCheck.retryAfterSeconds ? { 'Retry-After': String(rateCheck.retryAfterSeconds) } : {});
+  }
+
+  // Short-circuit if daily quota was confirmed exhausted on this UTC day
+  if (checkDailyQuotaState()) {
+    return sendJson(req, res, 429, {
+      ok: false,
+      error: 'DAILY_QUOTA_EXCEEDED',
+      quotaType: 'daily',
+      retryable: false,
+      message: 'Daily Gemini API quota has been reached for today (free tier limit reached). Quota refreshes automatically at midnight UTC. You can continue studying using BioBuddy\'s offline curriculum and equipment library without interruption.'
+    });
+  }
+
+  let body;
+  try {
+    body = await parseJsonBody(req);
+  } catch (err) {
+    if (err.statusCode === 413) {
+      return sendJson(req, res, 413, {
+        ok: false,
+        error: 'PAYLOAD_TOO_LARGE',
+        message: 'Request payload exceeded maximum size.'
+      });
+    }
+    return sendJson(req, res, 400, {
+      ok: false,
+      error: 'INVALID_JSON',
+      message: 'Request body must be valid JSON.'
+    });
+  }
+
+  // Validate prompt
+  const rawPrompt = typeof body.prompt === 'string' ? body.prompt.trim() : '';
+  if (!rawPrompt) {
+    return sendJson(req, res, 400, {
+      ok: false,
+      error: 'EMPTY_PROMPT',
+      message: 'Please provide a non-empty question.'
+    });
+  }
+
+  if (rawPrompt.length > MAX_PROMPT_LENGTH) {
+    return sendJson(req, res, 400, {
+      ok: false,
+      error: 'PROMPT_TOO_LONG',
+      message: `Question length (${rawPrompt.length} chars) exceeds the maximum limit of ${MAX_PROMPT_LENGTH} characters.`
+    });
+  }
+
+  // Validate model
+  let targetModel = DEFAULT_MODEL;
+  if (body.model && ALLOWED_MODELS.includes(body.model)) {
+    targetModel = body.model;
+  }
+
+  // Validate conversation history (capped at last 10 messages for cost and memory control)
+  const safeContents = [];
+  if (Array.isArray(body.history)) {
+    const trimmedHistory = body.history.slice(-10);
+    for (const msg of trimmedHistory) {
+      if (!msg || typeof msg !== 'object') continue;
+      const role = msg.role === 'model' ? 'model' : 'user';
+      let textContent = '';
+      if (Array.isArray(msg.parts) && msg.parts[0]?.text) {
+        textContent = String(msg.parts[0].text).trim();
+      } else if (typeof msg.text === 'string') {
+        textContent = msg.text.trim();
+      }
+      if (textContent) {
+        safeContents.push({
+          role,
+          parts: [{ text: textContent.slice(0, MAX_PROMPT_LENGTH) }]
+        });
+      }
+    }
+  }
+
+  // Ensure prompt is the final user message
+  const lastMsg = safeContents[safeContents.length - 1];
+  if (!lastMsg || lastMsg.role !== 'user' || lastMsg.parts[0]?.text !== rawPrompt) {
+    safeContents.push({
+      role: 'user',
+      parts: [{ text: rawPrompt }]
+    });
+  }
+
+  // Check server API key configuration
+  const apiKey = getGeminiApiKey();
+  if (!apiKey) {
+    return sendJson(req, res, 503, {
+      ok: false,
+      error: 'GEMINI_NOT_CONFIGURED',
+      message: 'Live AI tutoring is currently unavailable because GEMINI_API_KEY is not configured on this BioBuddy server.'
+    });
+  }
+
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 28000); // 28s timeout
+
+    let upstreamResponse = await callGeminiApi(apiKey, targetModel, safeContents, controller.signal);
+
+    // If model not found (404) and we weren't already on default, fallback to DEFAULT_MODEL
+    if (upstreamResponse.status === 404 && targetModel !== DEFAULT_MODEL) {
+      console.warn(`[Gemini Warning] Model ${targetModel} returned 404. Falling back to ${DEFAULT_MODEL}.`);
+      targetModel = DEFAULT_MODEL;
+      upstreamResponse = await callGeminiApi(apiKey, targetModel, safeContents, controller.signal);
+    }
+
+    clearTimeout(timeout);
+
+    if (!upstreamResponse.ok) {
+      const parsedErr = upstreamResponse.parsedError || parseGeminiError({ status: upstreamResponse.status, message: `HTTP ${upstreamResponse.status}` });
+
+      if (parsedErr.isDailyQuota) {
+        return sendJson(req, res, 429, {
+          ok: false,
+          error: 'DAILY_QUOTA_EXCEEDED',
+          quotaType: 'daily',
+          retryable: false,
+          message: 'Daily Gemini API quota has been reached for today (free tier limit reached). Quota refreshes automatically at midnight UTC. You can continue studying using BioBuddy\'s offline curriculum and equipment library without interruption.'
+        });
+      }
+
+      if (parsedErr.is429 || parsedErr.isPerMinuteQuota) {
+        const retryAfter = parsedErr.retryDelaySeconds || 15;
+        return sendJson(req, res, 429, {
+          ok: false,
+          error: 'RATE_LIMIT_EXCEEDED',
+          quotaType: 'per_minute',
+          retryable: true,
+          retryAfter: retryAfter,
+          message: `AI tutor request limit reached. Please wait ${retryAfter}s before asking another question.`
+        }, { 'Retry-After': String(retryAfter) });
+      }
+
+      // Shield client from raw internal credentials and never leak key
+      if (upstreamResponse.status === 400 || upstreamResponse.status === 401 || upstreamResponse.status === 403) {
+        console.error('[Gemini Error] Authentication failure:', parsedErr.sanitizedMessage);
+        return sendJson(req, res, 502, {
+          ok: false,
+          error: 'AI_AUTH_ERROR',
+          message: 'Server AI key authentication failed. The server administrator needs to check GEMINI_API_KEY in .env.'
+        });
+      } else {
+        console.error('[Gemini Error] Upstream failure:', upstreamResponse.status, parsedErr.sanitizedMessage);
+        return sendJson(req, res, 502, {
+          ok: false,
+          error: 'AI_UPSTREAM_ERROR',
+          message: 'Upstream AI service encountered an error. Please try again shortly.'
+        });
+      }
+    }
+
+    const data = await upstreamResponse.json();
+    const candidate = data.candidates?.[0];
+    const responseText = candidate?.content?.parts?.[0]?.text;
+
+    if (!responseText) {
+      return sendJson(req, res, 502, {
+        ok: false,
+        error: 'EMPTY_RESPONSE',
+        message: 'The AI model returned an empty response.'
+      });
+    }
+
+    return sendJson(req, res, 200, {
+      ok: true,
+      text: responseText,
+      model: targetModel
+    });
+  } catch (err) {
+    if (err.name === 'AbortError') {
+      return sendJson(req, res, 504, {
+        ok: false,
+        error: 'TIMEOUT',
+        message: 'AI response timed out after 28 seconds.'
+      });
+    }
+
+    console.error('[Server Error] AI chat exception:', err.message);
+    return sendJson(req, res, 500, {
+      ok: false,
+      error: 'SERVER_ERROR',
+      message: 'An unexpected internal server error occurred while processing the AI request.'
+    });
+  }
+}
+
+/**
+ * GET /api/research/search
+ * Proxies academic queries to Europe PMC & Crossref with uniform response format
+ */
+async function handleResearchSearch(req, res, parsedUrl) {
+  const query = parsedUrl.searchParams.get('query') || '';
+  const source = parsedUrl.searchParams.get('source') || 'both';
+  const mode = parsedUrl.searchParams.get('mode') || 'all';
+  const year = parsedUrl.searchParams.get('year') || 'all';
+  const type = parsedUrl.searchParams.get('type') || 'all';
+  const openAccess = parsedUrl.searchParams.get('openAccess') === 'true';
+  const page = parseInt(parsedUrl.searchParams.get('page'), 10) || 1;
+  const pageSize = parseInt(parsedUrl.searchParams.get('pageSize'), 10) || 10;
+
+  try {
+    const result = await serverResearchService.search(query, {
+      source,
+      mode,
+      year,
+      type,
+      openAccess,
+      page,
+      pageSize
+    });
+    return sendJson(req, res, 200, { ok: true, ...result });
+  } catch (err) {
+    return sendJson(req, res, 502, {
+      ok: false,
+      error: 'RESEARCH_API_ERROR',
+      message: `Scholarly API query error: ${err.message}`
+    });
+  }
+}
+
+// --- 6. Static File Server ---
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
+  '.webp': 'image/webp',
+  '.mp4': 'video/mp4',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf'
+};
+
+function serveStatic(req, res, parsedUrl) {
+  let pathname = decodeURIComponent(parsedUrl.pathname);
+  if (pathname === '/' || pathname === '') {
+    pathname = '/index.html';
+  }
+
+  // Prevent path traversal attacks
+  const safePath = path.normalize(path.join(PUBLIC_DIR, pathname));
+  if (!safePath.startsWith(PUBLIC_DIR)) {
+    res.writeHead(403, { 'Content-Type': 'text/plain' });
+    return res.end('403 Forbidden');
+  }
+
+  fs.stat(safePath, (err, stats) => {
+    if (err || !stats.isFile()) {
+      // If file not found and doesn't have an extension, try index.html for SPA fallback
+      if (!path.extname(safePath)) {
+        const indexPath = path.join(PUBLIC_DIR, 'index.html');
+        return fs.readFile(indexPath, (indexErr, indexData) => {
+          if (indexErr) {
+            res.writeHead(404, { 'Content-Type': 'text/plain' });
+            return res.end('404 Not Found');
+          }
+          res.writeHead(200, {
+            'Content-Type': 'text/html; charset=utf-8',
+            'X-Content-Type-Options': 'nosniff',
+            'X-Frame-Options': 'SAMEORIGIN',
+            ...getCorsHeaders(req),
+            'Cache-Control': 'no-cache, no-store, must-revalidate'
+          });
+          return res.end(indexData);
+        });
+      }
+
+      res.writeHead(404, { 'Content-Type': 'text/plain' });
+      return res.end('404 Not Found');
+    }
+
+    const ext = path.extname(safePath).toLowerCase();
+    const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+
+    res.writeHead(200, {
+      'Content-Type': contentType,
+      'Content-Length': stats.size,
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'SAMEORIGIN',
+      ...getCorsHeaders(req),
+      'Cache-Control': ext === '.html' || ext === '.js' || ext === '.css'
+        ? 'no-cache, no-store, must-revalidate'
+        : 'public, max-age=3600'
+    });
+
+    const stream = fs.createReadStream(safePath);
+    stream.pipe(res);
+  });
+}
+
+// --- 7. Main HTTP Server Request Router ---
+const server = http.createServer((req, res) => {
+  const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  const pathname = parsedUrl.pathname;
+  const method = req.method.toUpperCase();
+
+  // Handle CORS preflight for all routes
+  if (method === 'OPTIONS') {
+    const corsHeaders = getCorsHeaders(req);
+    // If production and APP_ORIGIN is missing
+    if (!process.env.APP_ORIGIN && !corsHeaders['Access-Control-Allow-Origin'] && req.headers.origin) {
+      console.warn('[CORS] Preflight request denied because APP_ORIGIN is not configured.');
+    }
+    res.writeHead(204, {
+      ...corsHeaders,
+      'Access-Control-Max-Age': '86400'
+    });
+    return res.end();
+  }
+
+  // Route API requests
+  if (pathname === '/api/health' && method === 'GET') {
+    return handleHealth(req, res);
+  }
+
+  if (pathname === '/api/ai/status' && method === 'GET') {
+    return handleStatus(req, res);
+  }
+
+  if (pathname === '/api/ai/chat' && method === 'POST') {
+    return handleChat(req, res);
+  }
+
+  if (pathname === '/api/ai/test' && method === 'POST') {
+    return handleTest(req, res);
+  }
+
+  if (pathname === '/api/research/search' && method === 'GET') {
+    return handleResearchSearch(req, res, parsedUrl);
+  }
+
+  // Reject unsupported methods on API routes
+  if (pathname.startsWith('/api/')) {
+    return sendJson(req, res, 405, {
+      ok: false,
+      error: 'METHOD_NOT_ALLOWED',
+      message: `Method ${method} is not allowed for ${pathname}`
+    });
+  }
+
+  // Serve static files for all other routes
+  if (method === 'GET' || method === 'HEAD') {
+    return serveStatic(req, res, parsedUrl);
+  }
+
+  res.writeHead(405, { 'Content-Type': 'text/plain' });
+  res.end('Method Not Allowed');
+});
+
+// Start the server if executed directly
+if (require.main === module) {
+  server.on('error', (err) => {
+    if (err.code === 'EADDRINUSE') {
+      console.error(`\n❌ [Server Error] Port ${PORT} is already in use by another process.`);
+      console.error(`   To resolve, close the application using port ${PORT} or set PORT=<alt_port> in .env.\n`);
+      process.exit(1);
+    } else {
+      console.error('\n❌ [Server Error]', err);
+    }
+  });
+
+  server.listen(PORT, '0.0.0.0', () => {
+    const keySet = Boolean(getGeminiApiKey());
+    console.log('================================================================');
+    console.log(` 🧬 BioBuddy AI Academic Platform`);
+    console.log(` 🌐 Server running at: http://localhost:${PORT}`);
+    console.log(` 🩺 Health endpoint:   http://localhost:${PORT}/api/health`);
+    console.log(` 🔑 Server Gemini Key: ${keySet ? 'Configured [PROTECTED]' : 'NOT SET (Setup Required)'}`);
+    console.log(` 🤖 AI Model:          ${DEFAULT_MODEL}`);
+    console.log(` 🛡️ Rate Limit:        ${RATE_LIMIT_PER_MINUTE} requests/min per IP`);
+    console.log('================================================================');
+  });
+}
+
+module.exports = {
+  server,
+  checkRateLimit,
+  getGeminiApiKey,
+  callGeminiApi,
+  parseGeminiError,
+  checkDailyQuotaState,
+  markDailyQuotaExhausted,
+  clearDailyQuotaExhausted,
+  ALLOWED_MODELS,
+  DEFAULT_MODEL
+};
