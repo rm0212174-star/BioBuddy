@@ -807,8 +807,11 @@ function serveStatic(req, res, parsedUrl) {
     pathname = '/index.html';
   }
 
+  // Strip leading slashes to prevent absolute path resolution issues
+  const cleanPath = pathname.replace(/^\/+/, '');
+  
   // Prevent path traversal attacks
-  const safePath = path.normalize(path.join(PUBLIC_DIR, pathname));
+  const safePath = path.normalize(path.resolve(PUBLIC_DIR, cleanPath));
   if (!safePath.startsWith(PUBLIC_DIR)) {
     res.writeHead(403, { 'Content-Type': 'text/plain' });
     return res.end('403 Forbidden');
@@ -818,7 +821,7 @@ function serveStatic(req, res, parsedUrl) {
     if (err || !stats.isFile()) {
       // If file not found and doesn't have an extension, try index.html for SPA fallback
       if (!path.extname(safePath)) {
-        const indexPath = path.join(PUBLIC_DIR, 'index.html');
+        const indexPath = path.resolve(PUBLIC_DIR, 'index.html');
         return fs.readFile(indexPath, (indexErr, indexData) => {
           if (indexErr) {
             res.writeHead(404, { 'Content-Type': 'text/plain' });
