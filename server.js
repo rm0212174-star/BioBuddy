@@ -920,8 +920,8 @@ const server = http.createServer((req, res) => {
   res.end('Method Not Allowed');
 });
 
-// Start the server if executed directly
-if (require.main === module) {
+// Start the server if not in test environment
+if (process.env.NODE_ENV !== 'test') {
   server.on('error', (err) => {
     if (err.code === 'EADDRINUSE') {
       console.error(`\n❌ [Server Error] Port ${PORT} is already in use by another process.`);
