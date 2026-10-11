@@ -286,6 +286,26 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
+    // Update Mobile Bottom Nav active highlights
+    const bottomNavItems = document.querySelectorAll('.mobile-bottom-item');
+    bottomNavItems.forEach((btn) => {
+      const bTarget = btn.getAttribute('data-nav');
+      if (
+        (viewName === 'dashboard' && bTarget === 'dashboard') ||
+        ((viewName === 'equipment' || viewName === 'equipmentDetail') && bTarget === 'equipment') ||
+        ((viewName === 'diagrams' || viewName === 'diagramDetail') && bTarget === 'diagrams') ||
+        ((viewName === 'questionBank' || viewName === 'quiz') && bTarget === 'question-bank') ||
+        (viewName === 'askAi' && bTarget === 'ask-ai')
+      ) {
+        btn.classList.add('active');
+      } else {
+        btn.classList.remove('active');
+      }
+    });
+
+    // Close mobile drawer on navigation
+    closeMobileSidebar();
+
     // Render targeted view
     switch (viewName) {
       case 'dashboard':
@@ -2465,40 +2485,100 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  function startQuiz(subjectId, customQuestionsList = null, isRetry = false) {
+  let quizTimerInterval = null;
+  let activeLeaderboardTab = 'verified';
+
+  async function startQuiz(subjectId, customQuestionsList = null, isRetry = false) {
     const subj = questionBankService.getSubject(subjectId);
     if (!subj) return;
 
-    let qs = [];
-    if (customQuestionsList && customQuestionsList.length > 0) {
-      qs = customQuestionsList;
-    } else {
-      qs = questionBankService.getQuestions(subjectId);
+    if (quizTimerInterval) {
+      clearInterval(quizTimerInterval);
+      quizTimerInterval = null;
     }
 
-    if (qs.length === 0) {
-      showToast('No questions currently available for this subject.', '⚠️');
-      return;
+    // Try initiating server-controlled attempt if not a retry
+    let serverAttemptData = null;
+    if (!customQuestionsList || customQuestionsList.length === 0) {
+      try {
+        const student = gamification ? gamification.getStudent() : { displayName: 'Student', username: 'student', avatar: '👩‍🔬' };
+        const res = await fetch('/api/quiz/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            mode: 'subject_quiz',
+            subjectId: subjectId,
+            displayName: student.displayName || 'Alex Chen',
+            username: student.username || 'alex_biotech',
+            avatar: student.avatar || '👩‍🔬',
+            questionCount: 10,
+            timeLimitSeconds: 300
+          })
+        });
+
+        if (res.ok) {
+          serverAttemptData = await res.json();
+        }
+      } catch (err) {
+        console.warn('[Quiz] Backend start failed, falling back to local practice:', err.message);
+      }
     }
 
-    // Pick 10 questions (or all if retry list < 10)
-    let selected = [];
-    if (isRetry) {
-      selected = [...qs];
+    let questions = [];
+    let isServerMode = false;
+    let attemptId = null;
+    let sessionToken = null;
+    let expiresAt = null;
+
+    if (serverAttemptData && serverAttemptData.ok && Array.isArray(serverAttemptData.questions)) {
+      isServerMode = true;
+      attemptId = serverAttemptData.attemptId;
+      sessionToken = serverAttemptData.sessionToken;
+      expiresAt = serverAttemptData.expiresAt;
+      questions = serverAttemptData.questions;
+
+      try {
+        sessionStorage.setItem('biobuddy_active_attempt', JSON.stringify({
+          attemptId,
+          sessionToken,
+          subjectId,
+          expiresAt
+        }));
+      } catch (e) {}
     } else {
-      const shuffled = [...qs].sort(() => 0.5 - Math.random());
-      selected = shuffled.slice(0, Math.min(10, shuffled.length));
+      let qs = customQuestionsList && customQuestionsList.length > 0
+        ? customQuestionsList
+        : questionBankService.getQuestions(subjectId);
+
+      if (qs.length === 0) {
+        showToast('No questions currently available for this subject.', '⚠️');
+        return;
+      }
+
+      if (isRetry) {
+        questions = [...qs];
+      } else {
+        const shuffled = [...qs].sort(() => 0.5 - Math.random());
+        questions = shuffled.slice(0, Math.min(10, shuffled.length));
+      }
+      expiresAt = Date.now() + (300 * 1000);
     }
 
     quizSession = {
       subjectId: subjectId,
       subjectName: subj.name,
-      questions: selected,
+      questions: questions,
       currentIndex: 0,
       score: 0,
       answered: false,
       missedQuestions: [],
-      isRetryMode: isRetry
+      isRetryMode: isRetry,
+      isServerMode: isServerMode,
+      attemptId: attemptId,
+      sessionToken: sessionToken,
+      expiresAt: expiresAt,
+      interruptions: 0,
+      finished: false
     };
 
     switchView('quiz');
@@ -2506,12 +2586,77 @@ document.addEventListener('DOMContentLoaded', () => {
     const badgeEl = document.getElementById('quizSubjectBadge');
     if (badgeEl) badgeEl.textContent = `${subj.name} ${isRetry ? '(Retry Mode)' : ''}`;
 
+    const diffBadge = document.getElementById('quizDifficultyBadge');
+    if (diffBadge) diffBadge.textContent = isServerMode ? 'Server Timed & Verified' : 'Practice Mode';
+
+    const verBadge = document.getElementById('quizVerifiedBadge');
+    if (verBadge) {
+      verBadge.textContent = isServerMode ? '🛡️ Server Timed' : '📚 Practice Mode';
+      verBadge.style.display = 'inline-flex';
+    }
+
+    const interPill = document.getElementById('quizInterruptionPill');
+    if (interPill) interPill.style.display = 'none';
+
     const sumCard = document.getElementById('quizSummaryCard');
     const runnerBody = document.querySelector('.quiz-workspace-card');
     if (sumCard) sumCard.style.display = 'none';
     if (runnerBody) runnerBody.style.display = 'block';
 
+    startQuizTimer();
     loadQuizQuestion(0);
+  }
+
+  function startQuizTimer() {
+    if (quizTimerInterval) clearInterval(quizTimerInterval);
+
+    const timerEl = document.getElementById('quizServerTimer');
+    const timerPill = document.getElementById('quizTimerPill');
+
+    function update() {
+      if (!quizSession || quizSession.finished) {
+        if (quizTimerInterval) clearInterval(quizTimerInterval);
+        return;
+      }
+
+      const now = Date.now();
+      const remainingMs = Math.max(0, quizSession.expiresAt - now);
+      const totalSec = Math.floor(remainingMs / 1000);
+      const min = Math.floor(totalSec / 60);
+      const sec = totalSec % 60;
+      const formatted = `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+
+      if (timerEl) timerEl.textContent = formatted;
+
+      if (timerPill) {
+        if (totalSec <= 30) {
+          timerPill.style.borderColor = '#ef4444';
+          timerPill.style.color = '#ef4444';
+        } else {
+          timerPill.style.borderColor = 'rgba(239,68,68,0.25)';
+          timerPill.style.color = '#dc2626';
+        }
+      }
+
+      if (remainingMs <= 0) {
+        clearInterval(quizTimerInterval);
+        quizTimerInterval = null;
+        handleTimeExpired();
+      }
+    }
+
+    update();
+    quizTimerInterval = setInterval(update, 1000);
+  }
+
+  function handleTimeExpired() {
+    if (!quizSession || quizSession.finished) return;
+    showToast('⏱️ Time limit expired for this quiz attempt!', '⏳');
+    const optionsContainer = document.getElementById('quizOptionsList');
+    if (optionsContainer) {
+      optionsContainer.querySelectorAll('.mcq-option-btn').forEach(b => b.disabled = true);
+    }
+    finishQuiz();
   }
 
   function loadQuizQuestion(index) {
@@ -2571,7 +2716,7 @@ document.addEventListener('DOMContentLoaded', () => {
       optBtn.setAttribute('data-idx', optIdx);
 
       optBtn.innerHTML = `
-        <span class="mcq-option-letter">${letters[optIdx]}</span>
+        <span class="mcq-option-letter">${letters[optIdx] || optIdx + 1}</span>
         <span class="mcq-option-text">${optText}</span>
         <span class="mcq-option-status-icon" aria-hidden="true"></span>
       `;
@@ -2581,25 +2726,65 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  function handleOptionSelection(selectedIdx) {
-    if (quizSession.answered) return;
+  async function handleOptionSelection(selectedIdx) {
+    if (quizSession.answered || quizSession.finished) return;
     quizSession.answered = true;
 
-    const qObj = quizSession.questions[quizSession.currentIndex];
-    const isCorrect = selectedIdx === qObj.correct;
     const optionsContainer = document.getElementById('quizOptionsList');
     const allButtons = optionsContainer.querySelectorAll('.mcq-option-btn');
-
     allButtons.forEach((btn) => (btn.disabled = true));
 
     const selectedBtn = allButtons[selectedIdx];
-    const correctBtn = allButtons[qObj.correct];
+    const qObj = quizSession.questions[quizSession.currentIndex];
+
+    let isCorrect = false;
+    let correctOptionIdx = 0;
+    let explanationText = '';
+
+    if (quizSession.isServerMode) {
+      // Validate on server
+      try {
+        const res = await fetch('/api/quiz/answer', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            attemptId: quizSession.attemptId,
+            sessionToken: quizSession.sessionToken,
+            questionIndex: quizSession.currentIndex,
+            selectedOptionIndex: selectedIdx,
+            interruptions: quizSession.interruptions || 0
+          })
+        });
+
+        const data = await res.json();
+        if (data.ok) {
+          isCorrect = data.isCorrect;
+          correctOptionIdx = data.correctOptionIndex;
+          explanationText = data.explanation;
+          quizSession.score = data.score;
+        } else if (data.error === 'TIME_EXPIRED') {
+          handleTimeExpired();
+          return;
+        } else {
+          showToast(data.message || 'Error recording answer.', '⚠️');
+          return;
+        }
+      } catch (err) {
+        console.warn('[Quiz] Server answer submission error:', err);
+      }
+    } else {
+      isCorrect = selectedIdx === qObj.correct;
+      correctOptionIdx = qObj.correct;
+      explanationText = qObj.explanation;
+      if (isCorrect) quizSession.score += 1;
+    }
+
+    const liveScoreEl = document.getElementById('quizLiveScore');
+    if (liveScoreEl) liveScoreEl.textContent = quizSession.score;
+
+    const correctBtn = allButtons[correctOptionIdx];
 
     if (isCorrect) {
-      quizSession.score += 1;
-      const liveScoreEl = document.getElementById('quizLiveScore');
-      if (liveScoreEl) liveScoreEl.textContent = quizSession.score;
-
       if (selectedBtn) {
         selectedBtn.classList.add('selected-correct');
         const icon = selectedBtn.querySelector('.mcq-option-status-icon');
@@ -2617,11 +2802,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (icon) icon.textContent = '✓';
       }
 
-      // Record Missed Question
       quizSession.missedQuestions.push({
         questionObj: qObj,
         selectedOptionIdx: selectedIdx,
-        correctOptionIdx: qObj.correct
+        correctOptionIdx: correctOptionIdx,
+        explanation: explanationText
       });
     }
 
@@ -2638,9 +2823,11 @@ document.addEventListener('DOMContentLoaded', () => {
       if (feedbackIcon) feedbackIcon.textContent = isCorrect ? '✓' : '✕';
       if (feedbackTitle) feedbackTitle.textContent = isCorrect ? 'Correct Answer!' : 'Incorrect Answer';
 
+      const letters = ['A', 'B', 'C', 'D'];
+      const optText = qObj.options[correctOptionIdx] || '';
       feedbackExplanation.innerHTML = `
-        <p><strong>Correct: (${['A', 'B', 'C', 'D'][qObj.correct]}) ${qObj.options[qObj.correct]}</strong></p>
-        <p style="margin-top:0.4rem;">${qObj.explanation}</p>
+        <p><strong>Correct: (${letters[correctOptionIdx] || correctOptionIdx + 1}) ${optText}</strong></p>
+        <p style="margin-top:0.4rem;">${explanationText || 'Verified scientific curriculum concept.'}</p>
       `;
     }
 
@@ -2652,7 +2839,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function finishQuiz() {
+  async function finishQuiz() {
+    if (!quizSession) return;
+    quizSession.finished = true;
+
+    if (quizTimerInterval) {
+      clearInterval(quizTimerInterval);
+      quizTimerInterval = null;
+    }
+
     const runnerBody = document.querySelector('.quiz-workspace-card');
     const resultsCard = document.getElementById('quizSummaryCard');
     if (runnerBody) runnerBody.style.display = 'none';
@@ -2662,7 +2857,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const total = quizSession.questions.length;
     const score = quizSession.score;
-    const accuracy = Math.round((score / total) * 100);
+    const accuracy = total > 0 ? Math.round((score / total) * 100) : 0;
     const ptsEarned = score * 10;
 
     // Update Results Stats
@@ -2674,7 +2869,26 @@ document.addEventListener('DOMContentLoaded', () => {
     if (sumAcc) sumAcc.textContent = `${accuracy}%`;
     if (sumPts) sumPts.textContent = `+${ptsEarned}`;
 
-    // Award Points
+    // If server mode, notify server of completion
+    if (quizSession.isServerMode) {
+      try {
+        await fetch('/api/quiz/finish', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            attemptId: quizSession.attemptId,
+            sessionToken: quizSession.sessionToken
+          })
+        });
+      } catch (err) {
+        console.warn('[Quiz] Finish notification error:', err);
+      }
+      try {
+        sessionStorage.removeItem('biobuddy_active_attempt');
+      } catch (e) {}
+    }
+
+    // Award Points locally
     if (gamification) {
       gamification.recordQuizResult(score, total, `${quizSession.subjectName} Practice`);
       refreshTopbarProfile();
@@ -2698,11 +2912,11 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="missed-item-card">
               <p class="missed-q-text"><strong>Q${idx + 1}.</strong> ${qObj.question}</p>
               <div class="missed-answers-compare">
-                <span class="missed-your-answer">❌ Your Answer: (${letters[m.selectedOptionIdx]}) ${qObj.options[m.selectedOptionIdx]}</span>
-                <span class="missed-correct-answer">✓ Correct Answer: (${letters[m.correctOptionIdx]}) ${qObj.options[m.correctOptionIdx]}</span>
+                <span class="missed-your-answer">❌ Your Answer: (${letters[m.selectedOptionIdx] || m.selectedOptionIdx + 1}) ${qObj.options[m.selectedOptionIdx]}</span>
+                <span class="missed-correct-answer">✓ Correct Answer: (${letters[m.correctOptionIdx] || m.correctOptionIdx + 1}) ${qObj.options[m.correctOptionIdx]}</span>
               </div>
               <div class="missed-explanation">
-                <strong>Scientific Rationale:</strong> ${qObj.explanation}
+                <strong>Scientific Rationale:</strong> ${m.explanation || qObj.explanation}
               </div>
             </div>
           `;
@@ -2732,12 +2946,42 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // Screen and Tab Interruption Tracking (Page Visibility API)
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      if (quizSession && !quizSession.finished && quizSession.isServerMode) {
+        quizSession.interruptions = (quizSession.interruptions || 0) + 1;
+
+        const interPill = document.getElementById('quizInterruptionPill');
+        const interCount = document.getElementById('quizInterruptionCount');
+        if (interPill && interCount) {
+          interPill.style.display = 'inline-flex';
+          interCount.textContent = quizSession.interruptions;
+        }
+
+        const shield = document.getElementById('quizInterruptionShield');
+        const shieldVal = document.getElementById('interruptionCounterVal');
+        if (shield && shieldVal) {
+          shieldVal.textContent = quizSession.interruptions;
+          shield.style.display = 'flex';
+        }
+      }
+    }
+  });
+
+  const resumeBtn = document.getElementById('btnResumeQuiz');
+  if (resumeBtn) {
+    resumeBtn.addEventListener('click', () => {
+      const shield = document.getElementById('quizInterruptionShield');
+      if (shield) shield.style.display = 'none';
+    });
+  }
+
   // ----------------------------------------------------------------------------
-  // 11. LEADERBOARD & SCHOLAR RANKINGS
+  // 11. LEADERBOARD & SCHOLAR RANKINGS (DUAL TABS: VERIFIED & PREVIEW)
   // ----------------------------------------------------------------------------
-  function renderLeaderboard() {
+  async function renderLeaderboard() {
     if (!gamification) return;
-    const topScholars = gamification.getLeaderboard ? gamification.getLeaderboard() : gamification.getTopScholars(10);
     const student = gamification.getStudent();
 
     const myRankAvatar = document.getElementById('myRankAvatar');
@@ -2752,28 +2996,165 @@ document.addEventListener('DOMContentLoaded', () => {
     if (myRankPos) myRankPos.textContent = `#${student.rank || 4}`;
     if (myRankPoints) myRankPoints.textContent = student.weeklyPoints || 180;
 
+    const btnVerified = document.getElementById('lbTabVerified');
+    const btnPreview = document.getElementById('lbTabPreview');
+    const noticeBanner = document.getElementById('leaderboardNoticeBanner');
+    const tableHead = document.getElementById('leaderboardTableHead');
     const tableBody = document.getElementById('leaderboardTableBody');
-    if (tableBody) {
-      tableBody.innerHTML = topScholars
-        .map(
-          (s) => `
-          <tr class="${s.isCurrentUser ? 'current-student-row' : ''}">
-            <td style="font-weight:800; color:var(--text-main);">#${s.rank}</td>
-            <td>
-              <div style="display:flex; align-items:center; gap:0.6rem;">
-                <span class="table-avatar">${s.avatar}</span>
-                <span style="font-weight:600; color:var(--text-main);">${s.name}</span>
-                ${s.isCurrentUser ? '<span class="you-badge" style="background:var(--color-primary-light); color:var(--color-primary); font-size:0.7rem; font-weight:800; padding:0.1rem 0.4rem; border-radius:4px;">YOU</span>' : ''}
+
+    if (btnVerified) {
+      btnVerified.onclick = () => {
+        activeLeaderboardTab = 'verified';
+        btnVerified.classList.add('active');
+        btnVerified.style.background = 'var(--color-primary)';
+        btnVerified.style.color = '#ffffff';
+        if (btnPreview) {
+          btnPreview.classList.remove('active');
+          btnPreview.style.background = 'var(--bg-surface)';
+          btnPreview.style.color = 'var(--text-muted)';
+        }
+        renderLeaderboardData();
+      };
+    }
+
+    if (btnPreview) {
+      btnPreview.onclick = () => {
+        activeLeaderboardTab = 'preview';
+        btnPreview.classList.add('active');
+        btnPreview.style.background = 'var(--color-primary)';
+        btnPreview.style.color = '#ffffff';
+        if (btnVerified) {
+          btnVerified.classList.remove('active');
+          btnVerified.style.background = 'var(--bg-surface)';
+          btnVerified.style.color = 'var(--text-muted)';
+        }
+        renderLeaderboardData();
+      };
+    }
+
+    renderLeaderboardData();
+
+    async function renderLeaderboardData() {
+      if (activeLeaderboardTab === 'verified') {
+        if (tableHead) {
+          tableHead.innerHTML = `
+            <tr>
+              <th style="width:60px;">Rank</th>
+              <th>Scholar</th>
+              <th>Mode / Subject</th>
+              <th style="text-align:right;">Score</th>
+              <th style="text-align:right;">Duration ⏱️</th>
+              <th style="text-align:center;">Integrity</th>
+            </tr>
+          `;
+        }
+
+        if (noticeBanner) {
+          noticeBanner.innerHTML = `
+            <div style="display:flex; align-items:flex-start; gap:0.6rem;">
+              <span style="font-size:1.1rem;">🛡️</span>
+              <div>
+                <strong>Server-Validated Integrity:</strong> Standings in this view are calculated strictly by the backend server using server-side timers, secret question shuffling, and duplicate prevention. Ties are broken by verified completion time (fastest completion wins).
+                <div style="margin-top:0.35rem; font-size:0.76rem; color:var(--text-muted);">
+                  <em>Storage Architecture:</em> Validated attempts currently reside in server memory for this running instance. Standings reset when the server restarts. Persistent durability requires a dedicated external database (e.g., PostgreSQL or Redis) and authenticated student accounts. BioBuddy does not claim to prevent external physical devices or screen capture.
+                </div>
               </div>
-            </td>
-            <td><span class="podium-tier-pill">${s.tier || 'Scholar'}</span></td>
-            <td style="text-align:right;">${s.accuracy}</td>
-            <td style="text-align:right; font-weight:700; color:var(--color-primary);">${s.weeklyPoints}</td>
-            <td style="text-align:right;">${s.lifetimePoints}</td>
+            </div>
+          `;
+        }
+
+        try {
+          const res = await fetch('/api/quiz/leaderboard?limit=25');
+          const data = await res.json();
+          if (data && Array.isArray(data.leaderboard) && data.leaderboard.length > 0 && tableBody) {
+            tableBody.innerHTML = data.leaderboard
+              .map((s) => {
+                const isUser = s.username === student.username;
+                const min = Math.floor((s.durationSeconds || 0) / 60);
+                const sec = (s.durationSeconds || 0) % 60;
+                const durationStr = min > 0 ? `${min}m ${sec}s` : `${sec}s`;
+                const integrityBadge = s.flagged
+                  ? '<span class="lb-status-badge review" title="Superhuman velocity or excessive interruptions flagged for review">🔍 Review</span>'
+                  : '<span class="lb-status-badge verified" title="Server verified attempt">🛡️ Verified</span>';
+
+                return `
+                  <tr class="${isUser ? 'current-student-row' : ''}">
+                    <td style="font-weight:800; color:var(--text-main);">#${s.rank}</td>
+                    <td>
+                      <div style="display:flex; align-items:center; gap:0.6rem;">
+                        <span class="table-avatar">${s.avatar || '👩‍🔬'}</span>
+                        <div>
+                          <div style="font-weight:600; color:var(--text-main); display:flex; align-items:center; gap:0.35rem;">
+                            <span>${s.displayName || s.name || 'Scholar'}</span>
+                            ${isUser ? '<span class="you-badge" style="background:var(--color-primary-light); color:var(--color-primary); font-size:0.7rem; font-weight:800; padding:0.1rem 0.4rem; border-radius:4px;">YOU</span>' : ''}
+                          </div>
+                          <span style="font-size:0.75rem; color:var(--text-muted);">@${s.username}</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="podium-tier-pill">${s.subjectName || 'Biotechnology'}</span></td>
+                    <td style="text-align:right; font-weight:700; color:var(--color-primary);">${s.score}/${s.totalQuestions} (${s.accuracy}%)</td>
+                    <td style="text-align:right; font-family:monospace; font-size:0.85rem;">${durationStr}</td>
+                    <td style="text-align:center;">${integrityBadge}</td>
+                  </tr>
+                `;
+              })
+              .join('');
+            return;
+          }
+        } catch (err) {
+          console.warn('[Leaderboard] Could not fetch server leaderboard, falling back to local preview:', err);
+        }
+      }
+
+      // Preview Tab
+      if (tableHead) {
+        tableHead.innerHTML = `
+          <tr>
+            <th style="width:60px;">Rank</th>
+            <th>Scholar</th>
+            <th>Tier &amp; Badge</th>
+            <th style="text-align:right;">Accuracy</th>
+            <th style="text-align:right;">Weekly XP</th>
+            <th style="text-align:right;">Lifetime XP</th>
           </tr>
-        `
-        )
-        .join('');
+        `;
+      }
+
+      if (noticeBanner) {
+        noticeBanner.innerHTML = `
+          <div style="display:flex; align-items:flex-start; gap:0.6rem;">
+            <span style="font-size:1.1rem;">🏆</span>
+            <div>
+              <strong>Practice Benchmark Peers:</strong> Other scholars shown below are simulated peer benchmarks for weekly competition demonstration. Your points, accuracy, and streak are dynamically saved and tracked.
+            </div>
+          </div>
+        `;
+      }
+
+      const topScholars = gamification.getLeaderboard ? gamification.getLeaderboard() : gamification.getTopScholars(10);
+      if (tableBody) {
+        tableBody.innerHTML = topScholars
+          .map(
+            (s) => `
+            <tr class="${s.isCurrentUser ? 'current-student-row' : ''}">
+              <td style="font-weight:800; color:var(--text-main);">#${s.rank}</td>
+              <td>
+                <div style="display:flex; align-items:center; gap:0.6rem;">
+                  <span class="table-avatar">${s.avatar}</span>
+                  <span style="font-weight:600; color:var(--text-main);">${s.name}</span>
+                  ${s.isCurrentUser ? '<span class="you-badge" style="background:var(--color-primary-light); color:var(--color-primary); font-size:0.7rem; font-weight:800; padding:0.1rem 0.4rem; border-radius:4px;">YOU</span>' : ''}
+                </div>
+              </td>
+              <td><span class="podium-tier-pill">${s.tier || 'Scholar'}</span></td>
+              <td style="text-align:right;">${s.accuracy}</td>
+              <td style="text-align:right; font-weight:700; color:var(--color-primary);">${s.weeklyPoints}</td>
+              <td style="text-align:right;">${s.lifetimePoints}</td>
+            </tr>
+          `
+          )
+          .join('');
+      }
     }
   }
 
@@ -3160,4 +3541,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
   initTheme();
   handleRoute();
+
+  // ----------------------------------------------------------------------------
+  // 15. OPENING / SPLASH SCREEN DISMISSAL
+  // Subtle, non-blocking fade-out transition once initialization completes
+  // ----------------------------------------------------------------------------
+  const appOpeningScreen = document.getElementById('appOpeningScreen');
+  if (appOpeningScreen) {
+    setTimeout(() => {
+      appOpeningScreen.classList.add('fade-out');
+      setTimeout(() => {
+        if (appOpeningScreen.parentNode) {
+          appOpeningScreen.parentNode.removeChild(appOpeningScreen);
+        }
+      }, 400);
+    }, 280);
+  }
 });

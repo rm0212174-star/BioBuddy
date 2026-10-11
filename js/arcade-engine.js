@@ -93,10 +93,10 @@
         category: 'Fungi',
         difficulty: 'Medium',
         clues: [
-          'I am a filamentous, multi-branched fungus widely distributed in soil and indoor air.',
-          'Under the light microscope, my conidiophores produce brush-like (penicillus) clusters of asexual spores.',
-          'In 1928, Alexander Fleming observed that a contaminant plate of Staphylococcus was cleared by my secretion.',
-          'I am the industrial biotechnology source for the beta-lactam antibiotic Penicillin.'
+          'I am a common mold fungus found in soil, air, and decaying fruit.',
+          'Under the microscope, my spore-bearing stalks look like tiny paint brushes.',
+          'Alexander Fleming famously noticed that a zone of bacteria was destroyed around me.',
+          'I am the famous fungus used to produce the life-saving antibiotic Penicillin.'
         ],
         didYouKnow: 'Penicillium chrysogenum was famously isolated from a moldy cantaloupe in Peoria, Illinois in 1943, yielding 200 times more penicillin than Fleming\'s original strain!'
       },
@@ -107,10 +107,10 @@
         category: 'Fungi',
         difficulty: 'Easy',
         clues: [
-          'I am a unicellular eukaryotic organism belonging to the Ascomycota phylum.',
-          'I reproduce vegetatively by budding and possess a genome of 16 linear chromosomes (~12 million base pairs).',
-          'I ferment hexose sugars anaerobically to yield ethanol and carbon dioxide.',
-          'I am the premier model eukaryote in molecular biology, widely used in baking, brewing, and bioethanol synthesis.'
+          'I am a single-celled fungus that reproduces by growing small buds.',
+          'I ferment sugars anaerobically to produce bubbles of carbon dioxide and alcohol.',
+          'Bakers and brewers have used me for thousands of years to bake bread and brew beer.',
+          'I am commonly known as Baker\'s Yeast and am a major eukaryotic model organism.'
         ],
         didYouKnow: 'Saccharomyces cerevisiae was the very first eukaryotic organism to have its complete genome sequence determined, in 1996.'
       },
@@ -121,10 +121,10 @@
         category: 'Fungi',
         difficulty: 'Hard',
         clues: [
-          'I am a ubiquitous filamentous ascomycete fungus forming dark brown to black conidial heads.',
-          'I thrive across acidic environments and produce abundant extracellular organic acid secretors.',
-          'In industrial submerged fermenters, I overproduce and secrete megatons of citric acid annually.',
-          'I am also widely cultivated to manufacture industrial enzymes like glucoamylase and pectinase.'
+          'I am a filamentous fungus known as black mold that grows in soil and on damp surfaces.',
+          'I have dark brown to black spore heads that look like dandelion puffs.',
+          'Industrial factories use large bioreactors of me to make megatons of citric acid for foods and sodas.',
+          'I am also widely grown to produce industrial enzymes like pectinase and amylase.'
         ],
         didYouKnow: 'Over 99% of global industrial citric acid used in foods, soft drinks, and pharmaceuticals is fermented using Aspergillus niger.'
       },
@@ -135,10 +135,10 @@
         category: 'Microbes',
         difficulty: 'Easy',
         clues: [
-          'I am a Gram-negative, facultatively anaerobic rod-shaped bacterium inhabiting the vertebrate lower intestine.',
-          'My generation time under optimum laboratory broth conditions is approximately 20 minutes.',
-          'François Jacob and Jacques Monod used my operon to elucidate the fundamental principles of gene regulation.',
-          'I am the most universally used host strain for recombinant DNA cloning and protein expression in biotechnology.'
+          'I am a common rod-shaped bacterium living naturally in the intestines of humans and animals.',
+          'In warm nutrient broth in the lab, my cells can divide and double every 20 minutes.',
+          'Scientists used my lac operon to discover the fundamental principles of how genes are turned on and off.',
+          'I am the most popular laboratory host used for cloning genes and producing recombinant proteins.'
         ],
         didYouKnow: 'Standard biotechnology laboratory workhorses like DH5-alpha and BL21(DE3) are heavily disabled, non-pathogenic descendants of E. coli strain K-12.'
       },
@@ -149,10 +149,10 @@
         category: 'Microbes',
         difficulty: 'Medium',
         clues: [
-          'I am a thermophilic bacterium originally isolated by Thomas Brock in 1969 from geothermal hot springs in Yellowstone.',
-          'My optimum growth temperature is approximately 70°C to 75°C, with survival up to 80°C.',
-          'My cellular proteins and membranes possess unique cross-linking and ionic bridges that resist thermal denaturation.',
-          'My heat-resistant DNA polymerase (Taq Polymerase) revolutionized molecular genetics and automated PCR.'
+          'I am a heat-loving (thermophilic) bacterium discovered in the boiling hot springs of Yellowstone.',
+          'I thrive at temperatures between 70°C and 75°C without my proteins breaking down.',
+          'My heat-stable DNA polymerase does not get destroyed when water boils at 95°C.',
+          'My enzyme (Taq polymerase) made automated PCR amplification of DNA possible.'
         ],
         didYouKnow: 'Taq polymerase retains 50% of its enzymatic activity even after being boiled at 95°C for more than 40 minutes.'
       },
@@ -163,10 +163,10 @@
         category: 'Microbes',
         difficulty: 'Hard',
         clues: [
-          'I am a microaerophilic, flagellated helical bacterium uniquely adapted to survive extreme acidity.',
-          'I colonize the epithelial lining of the human stomach by burrowing beneath the protective gastric mucus layer.',
-          'I produce massive quantities of urease enzyme, which hydrolyzes urea into carbon dioxide and neutralizing ammonia.',
-          'Robin Warren and Barry Marshall discovered that I cause chronic gastritis, peptic ulcers, and gastric cancer.'
+          'I am a spiral-shaped bacterium adapted to live inside the extreme acid of the human stomach.',
+          'I burrow beneath the protective stomach mucus layer to attach safely to stomach cells.',
+          'I make large amounts of the enzyme urease to break down urea into ammonia, neutralizing local stomach acid.',
+          'Doctors Barry Marshall and Robin Warren proved that I cause stomach ulcers and gastritis.'
         ],
         didYouKnow: 'Dr. Barry Marshall proved H. pylori caused gastritis by famously drinking a beaker of cultured broth, developing acute gastritis, and curing it with antibiotics!'
       },
@@ -177,10 +177,10 @@
         category: 'Instruments',
         difficulty: 'Easy',
         clues: [
-          'I am a heavy, pressure-sealed sterilization chamber invented by Charles Chamberland in 1879.',
-          'I operate by displacing ambient chamber air with pressurized, saturated steam.',
-          'My standard benchmark sterilization cycle operates at 121°C (250°F) at 15 psi (103 kPa) for 15 to 20 minutes.',
-          'I kill all vegetative microbes, fungal spores, and heat-resistant bacterial endospores (such as Geobacillus stearothermophilus).'
+          'I am a heavy, pressure-sealed steel chamber used in every biology and hospital lab.',
+          'I work like a giant scientific pressure cooker using high-pressure saturated steam.',
+          'My standard sterilization setting is 121°C at 15 pounds of pressure (psi) for 15 to 20 minutes.',
+          'I completely destroy all living bacteria, fungi, viruses, and tough bacterial spores.'
         ],
         didYouKnow: 'Pressurized steam kills endospores rapidly because moist heat causes irreversible denaturation and coagulation of vital structural proteins.'
       },
@@ -191,10 +191,10 @@
         category: 'Instruments',
         difficulty: 'Easy',
         clues: [
-          'I am an analytical instrument that quantifies the transmission or absorption of specific wavelengths of light through a liquid sample.',
-          'I feature a deuterium lamp for ultraviolet and a tungsten-halogen lamp for visible radiation.',
-          'I utilize a diffraction grating or prism monochromator to isolate discrete narrow spectral bands.',
-          'I compute solution concentration using the Beer-Lambert law: Absorbance = epsilon * c * l.'
+          'I am an optical instrument that shines beams of light through liquid samples to measure absorption.',
+          'I can shine both invisible ultraviolet (UV) light and visible rainbow light through a cuvette.',
+          'I calculate sample concentration using the famous Beer-Lambert Law.',
+          'Students use me at 260 nm to measure DNA concentration and at 280 nm to measure protein.'
         ],
         didYouKnow: 'Biochemists routinely quantify nucleic acids at 260 nm and aromatic proteins at 280 nm using a spectrophotometer to gauge purity.'
       },
@@ -205,10 +205,10 @@
         category: 'Instruments',
         difficulty: 'Medium',
         clues: [
-          'I am a high-throughput biophysical instrument capable of analyzing thousands of individual cells per second.',
-          'I utilize hydrodynamic focusing with sheath fluid to align suspended cells into a single-file stream.',
-          'Laser beams intersect the fluid stream, generating Forward Scatter (cell size) and Side Scatter (granularity).',
-          'I measure multiparametric fluorescent antibody markers and can physically sort cells into collection tubes (FACS).'
+          'I am a laser-based instrument that analyzes thousands of individual suspended cells every second.',
+          'I line cells up in a narrow stream of sheath fluid so they pass one-by-one through a laser beam.',
+          'I detect how cells scatter light to tell their size (forward scatter) and internal complexity (side scatter).',
+          'I can measure fluorescent antibody tags and sort living cells into tubes (FACS).'
         ],
         didYouKnow: 'Modern clinical flow cytometers can simultaneously analyze up to 30 distinct fluorescent parameters on single cells in a fraction of a second.'
       },
@@ -219,10 +219,10 @@
         category: 'Chemicals',
         difficulty: 'Easy',
         clues: [
-          'I am a planar aromatic, heterocyclic polycyclic fluorophore used in molecular biology laboratories.',
-          'My flat molecular structure allows me to slip smoothly between adjacent base pairs of double-stranded DNA.',
-          'Upon intercalation, my fluorescent quantum yield increases by more than 20-fold when excited by 300 nm ultraviolet light.',
-          'Because I distort the DNA double helix and cause frameshift mutations, I am handled with extreme care as a potent mutagen.'
+          'I am a fluorescent chemical dye commonly used to see DNA bands in agarose gels.',
+          'My flat molecule slips directly between the stacked base pairs of double-stranded DNA.',
+          'When an ultraviolet (UV) transilluminator light is turned on, I glow with a bright orange color.',
+          'Because I distort DNA and can cause mutations, laboratory students always wear gloves when handling me.'
         ],
         didYouKnow: 'Ethidium bromide fluoresces bright orange at 590 nm when UV transilluminators excite its intercalated rings.'
       },
@@ -233,10 +233,10 @@
         category: 'Chemicals',
         difficulty: 'Medium',
         clues: [
-          'I am a synthetic anionic organosulfate surfactant with an amphipathic 12-carbon hydrophobic tail.',
-          'When heated with proteins in the presence of reducing agents, I disrupt secondary and tertiary non-covalent bonds.',
-          'I bind to polypeptide backbones at a remarkably constant ratio of approximately 1.4 grams of detergent per gram of protein.',
-          'I confer a uniform negative charge-to-mass ratio, allowing proteins to be separated strictly by molecular weight in polyacrylamide gels.'
+          'I am a strong anionic detergent used in protein gel electrophoresis (SDS-PAGE).',
+          'When heated with proteins, I unfold their complex 3D shapes into straight, linear chains.',
+          'I coat the entire protein chain with a uniform layer of negative charges.',
+          'Because all proteins gain equal charge, they travel through the polyacrylamide gel based purely on molecular weight.'
         ],
         didYouKnow: 'In SDS-PAGE, because all proteins are coated in uniform negative charges, their electrophoretic velocity depends solely on molecular sieving.'
       },
@@ -247,10 +247,10 @@
         category: 'Chemicals',
         difficulty: 'Medium',
         clues: [
-          'I am a synthetic polyamino carboxylic acid with the chemical formula C10H16N2O8.',
-          'My molecule contains four carboxylate groups and two tertiary amine nitrogens, acting as a hexadentate ligand.',
-          'I form stable, water-soluble octahedral coordination complexes with divalent metal ions such as Mg2+, Ca2+, and Fe2+.',
-          'I am added to DNA storage buffers (like TE buffer) to inhibit magnesium-dependent DNase enzymes.'
+          'I am a chelating chemical agent commonly added to DNA storage buffers like TE buffer.',
+          'My molecule acts like a chemical claw that firmly binds divalent metal ions like Mg2+ and Ca2+.',
+          'By capturing and locking up free magnesium ions, I prevent DNase enzymes from destroying purified DNA.',
+          'I protect DNA samples from being broken down by environmental enzymes.'
         ],
         didYouKnow: 'Without EDTA in buffer solutions, trace Mg2+ ions would allow contaminating environmental DNases to rapidly degrade purified plasmid DNA.'
       },
@@ -261,10 +261,10 @@
         category: 'Elements',
         difficulty: 'Easy',
         clues: [
-          'I am a non-metallic chemical element with atomic number 15, positioned in Group 15 (pnictogens) of the periodic table.',
-          'My pentavalent oxidation state allows me to link two pentose sugars via bridging phosphodiester bonds.',
-          'My high-energy phosphoanhydride bonds drive cellular thermodynamics inside adenosine triphosphate (ATP).',
-          'Hershey and Chase used my radioactive isotope P-32 in 1952 to prove that DNA, not protein, is the hereditary material.'
+          'I am a chemical element with atomic number 15, essential for all living cells on Earth.',
+          'I form the sturdy backbone of DNA and RNA through phosphodiester bonds.',
+          'My high-energy bonds in ATP molecules power almost every chemical reaction inside living cells.',
+          'Hershey and Chase labeled me with radioactive P-32 to prove that DNA is the true genetic material.'
         ],
         didYouKnow: 'Every human cell contains about one billion molecules of ATP, each carrying three phosphorus atoms that turn over constantly.'
       },
@@ -275,10 +275,10 @@
         category: 'Elements',
         difficulty: 'Medium',
         clues: [
-          'I am an alkaline earth metal with atomic number 12 and a persistent +2 oxidation state in aqueous solution.',
-          'I sit at the very center of the chlorin porphyrin ring system inside chlorophyll molecules.',
-          'I act as an indispensable divalent cofactor for nearly all enzymes utilizing nucleoside triphosphates.',
-          'In PCR buffer mixes, my concentration (typically 1.5 to 2.5 mM MgCl2) determines Taq polymerase fidelity and primer specificity.'
+          'I am an essential metallic element with atomic number 12 and a +2 positive charge (Mg2+).',
+          'I sit right at the center of the green chlorophyll molecule that plants use for photosynthesis.',
+          'I am the vital cofactor required by DNA polymerase enzymes to synthesize new DNA strands.',
+          'In PCR reaction buffers, adding my chloride salt (MgCl2) is necessary for Taq polymerase to function.'
         ],
         didYouKnow: 'DNA polymerase catalytic active sites coordinate two Mg2+ ions to stabilize pentacoordinate transition state intermediates during nucleotide addition.'
       },
@@ -289,10 +289,10 @@
         category: 'Elements',
         difficulty: 'Easy',
         clues: [
-          'I make up approximately 78% of Earth\'s atmosphere as a colorless, diatomic gas with a strong triple bond.',
-          'I am a core constituent of all twenty standard amino acid alpha-amino groups and peptide bonds.',
-          'My ring atoms form the heterocyclic cores of adenine, thymine, guanine, cytosine, and uracil nucleobases.',
-          'Meselson and Stahl utilized my heavy isotope N-15 in density gradient centrifugation to prove semi-conservative DNA replication.'
+          'I am a gas that makes up about 78% of the Earth\'s atmosphere as diatomic N2.',
+          'I am a vital building block found in all amino acids, peptide bonds, and proteins.',
+          'My ring atoms make up the core of nitrogen bases: adenine, thymine, guanine, cytosine, and uracil.',
+          'Meselson and Stahl used my heavy isotope (N-15) to prove that DNA copies itself semi-conservatively.'
         ],
         didYouKnow: 'Nitrogenase enzymes in nitrogen-fixing Rhizobia break the stubborn triple bond of N2 using a complex iron-molybdenum cofactor.'
       },
@@ -303,10 +303,10 @@
         category: 'Plants',
         difficulty: 'Medium',
         clues: [
-          'I am a small flowering brassica herb native to Eurasia and Africa, commonly regarded as a roadside weed.',
-          'I possess a remarkably compact diploid genome of only ~135 megabase pairs distributed across 5 chromosome pairs.',
-          'My rapid life cycle completes from seed germination to mature seed harvest in approximately 6 weeks.',
-          'In the year 2000, I became the very first plant species to have my complete genome sequenced.'
+          'I am a small flowering roadside plant belonging to the mustard (cabbage) family.',
+          'I have a tiny, compact genome of only 5 pairs of chromosomes and grow from seed to seed in 6 weeks.',
+          'In the year 2000, I became the very first plant species to have my entire genome sequenced.',
+          'Plant scientists use me worldwide as the premier model organism for plant genetics and biotechnology.'
         ],
         didYouKnow: 'Arabidopsis is easily transformed with foreign genes using the "floral dip" method: simply dipping developing flower buds into an Agrobacterium suspension!'
       },
@@ -317,10 +317,10 @@
         category: 'Plants',
         difficulty: 'Easy',
         clues: [
-          'I am a monocot cereal grass belonging to the Poaceae family, providing staple sustenance for over half the human population.',
-          'My genome was the first crop plant genome fully sequenced, serving as the gold standard model for cereal grass genetics.',
-          'Biotechnologists engineered "Golden Rice" by expressing beta-carotene biosynthetic genes in my endosperm.',
-          'Submergence-tolerant Sub1 gene variants allow my modern cultivars to survive weeks underwater during monsoon floods.'
+          'I am an essential cereal grass crop that feeds over half of the human population worldwide.',
+          'My scientific genus and species name is Oryza sativa.',
+          'Biotechnologists engineered "Golden Rice" by adding beta-carotene genes into my edible grains to fight Vitamin A deficiency.',
+          'Scientists also engineered flood-tolerant varieties of me that can survive submerged under monsoon floods.'
         ],
         didYouKnow: 'Golden Rice incorporates phytoene synthase from daffodil/maize and crtI carotene desaturase from Pantoea bacterium to combat Vitamin A deficiency.'
       },
@@ -331,10 +331,10 @@
         category: 'Animals',
         difficulty: 'Easy',
         clues: [
-          'I am a small dipteran insect approximately 3 mm long with brick-red compound eyes and yellow-brown coloration.',
-          'I possess only four pairs of chromosomes, and my larval salivary glands contain giant polytene chromosomes.',
-          'Thomas Hunt Morgan used my white-eyed mutants in 1910 to establish the chromosomal theory of sex-linked inheritance.',
-          'Studies in my embryos revealed Homeobox (Hox) genes that control the anterior-posterior body plan across all bilaterian animals.'
+          'I am a tiny 3-millimeter fruit fly with bright red compound eyes, found near ripe fruit.',
+          'I have only 4 pairs of chromosomes and reproduce hundreds of offspring in glass vials in two weeks.',
+          'Thomas Hunt Morgan used my white-eyed fly mutants to prove that genes reside on chromosomes.',
+          'I am the classic animal model organism for genetics, developmental biology, and heredity.'
         ],
         didYouKnow: 'Over 75% of known human disease-causing genes have functional homologues in the humble Drosophila melanogaster genome.'
       },
@@ -345,10 +345,10 @@
         category: 'Animals',
         difficulty: 'Medium',
         clues: [
-          'I am a microscopic, transparent, non-parasitic soil roundworm approximately 1 millimeter in length.',
-          'My adult self-fertilizing hermaphrodite possesses an exact, invariant count of 959 somatic cells.',
-          'Sydney Brenner introduced me to trace every single cell division from fertilized zygote to adult.',
-          'Andrew Fire and Craig Mello discovered RNA Interference (RNAi) in my cells, earning the 2006 Nobel Prize.'
+          'I am a microscopic, transparent soil roundworm (nematode) about 1 millimeter long.',
+          'Every adult hermaphrodite worm has an exact, predictable count of exactly 959 body cells.',
+          'Scientists traced the complete developmental fate of every single cell from fertilized egg to adult in my body.',
+          'Researchers discovered RNA interference (RNAi) using me, leading to a Nobel Prize in Medicine.'
         ],
         didYouKnow: 'In C. elegans development, exactly 131 cells undergo programmed cell death (apoptosis) at precise, invariant timepoints.'
       },

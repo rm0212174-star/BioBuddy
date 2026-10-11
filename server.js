@@ -19,6 +19,8 @@ const path = require('node:path');
 const { GoogleGenAI } = require('@google/genai');
 const BioBuddyResearchService = require('./js/research-service.js');
 const serverResearchService = new BioBuddyResearchService();
+const BioBuddyQuizServer = require('./js/quiz-server.js');
+const serverQuizService = new BioBuddyQuizServer({ rootDir: __dirname });
 
 // --- 1. Automatic .env file loader (Pure Node.js) ---
 function loadDotEnv(envFilePath) {
@@ -101,7 +103,8 @@ You specialize across broad disciplines of science, engineering, and laboratory 
 8. Experimental Design, Literature & Research: Hypothesis formulation, control groups, unit conversions, scientific protocol design, comparative methodology.
 
 Pedagogical and Academic Standards:
-- Adapt explanations to the student's requested depth (beginner, undergraduate, or advanced/graduate level).
+- Default to simple, student-friendly, and accessible language: explain concepts clearly first with intuitive, relatable analogies or everyday examples before introducing technical terminology.
+- Keep explanations beginner-friendly and encouraging by default, avoiding unnecessary dense jargon unless specifically requested by advanced students.
 - Structure responses clearly with headings, bullet points, mechanisms, formulas, and step-by-step calculations.
 - Explain the scientific reasoning and mechanism behind every answer, not just raw facts.
 - Distinguish established empirical facts from hypotheses, models, or areas of active scientific debate.
@@ -783,7 +786,118 @@ async function handleResearchSearch(req, res, parsedUrl) {
   }
 }
 
-// --- 6. Static File Server ---
+// --- 5B. Secure Server-Controlled Quiz & Anti-Cheating Endpoints ---
+
+/**
+ * POST /api/quiz/start
+ * Starts a server-timed, randomized quiz attempt.
+ */
+async function handleQuizStart(req, res) {
+  let body = {};
+  try {
+    body = await parseJsonBody(req);
+  } catch (err) {
+    return sendJson(req, res, err.statusCode || 400, {
+      ok: false,
+      error: 'INVALID_JSON',
+      message: 'Request body must be valid JSON.'
+    });
+  }
+
+  const clientIp = getClientIp(req);
+  const result = serverQuizService.startAttempt({
+    clientIp,
+    mode: body.mode || 'subject_quiz',
+    subjectId: body.subjectId || 'molecular-biology',
+    displayName: body.displayName,
+    username: body.username,
+    avatar: body.avatar,
+    questionCount: body.questionCount,
+    timeLimitSeconds: body.timeLimitSeconds
+  });
+
+  return sendJson(req, res, result.statusCode || 200, result);
+}
+
+/**
+ * POST /api/quiz/answer
+ * Validates question timing, answer correctness, and duplicate prevention on server.
+ */
+async function handleQuizAnswer(req, res) {
+  let body = {};
+  try {
+    body = await parseJsonBody(req);
+  } catch (err) {
+    return sendJson(req, res, err.statusCode || 400, {
+      ok: false,
+      error: 'INVALID_JSON',
+      message: 'Request body must be valid JSON.'
+    });
+  }
+
+  const clientIp = getClientIp(req);
+  const result = serverQuizService.submitAnswer({
+    clientIp,
+    attemptId: body.attemptId,
+    sessionToken: body.sessionToken,
+    questionIndex: body.questionIndex,
+    selectedOptionIndex: body.selectedOptionIndex,
+    interruptions: body.interruptions
+  });
+
+  return sendJson(req, res, result.statusCode || 200, result);
+}
+
+/**
+ * GET /api/quiz/active
+ * Reconnects/resumes active attempt across page reloads without resetting timer.
+ */
+function handleQuizActive(req, res, parsedUrl) {
+  const attemptId = parsedUrl.searchParams.get('attemptId');
+  const sessionToken = parsedUrl.searchParams.get('sessionToken');
+
+  const result = serverQuizService.getActiveAttempt({ attemptId, sessionToken });
+  return sendJson(req, res, result.statusCode || 200, result);
+}
+
+/**
+ * POST /api/quiz/finish
+ * Explicitly completes an active attempt and scores it for the leaderboard.
+ */
+async function handleQuizFinish(req, res) {
+  let body = {};
+  try {
+    body = await parseJsonBody(req);
+  } catch (err) {
+    return sendJson(req, res, err.statusCode || 400, {
+      ok: false,
+      error: 'INVALID_JSON',
+      message: 'Request body must be valid JSON.'
+    });
+  }
+
+  const result = serverQuizService.finishAttempt({
+    attemptId: body.attemptId,
+    sessionToken: body.sessionToken
+  });
+
+  return sendJson(req, res, result.statusCode || 200, result);
+}
+
+/**
+ * GET /api/quiz/leaderboard
+ * Returns server-validated rankings with tie-breaking and pattern detection indicators.
+ */
+function handleQuizLeaderboard(req, res, parsedUrl) {
+  const mode = parsedUrl.searchParams.get('mode') || null;
+  const subjectId = parsedUrl.searchParams.get('subjectId') || null;
+  const limit = parseInt(parsedUrl.searchParams.get('limit'), 10) || 20;
+
+  const result = serverQuizService.getLeaderboard({ mode, subjectId, limit });
+  return sendJson(req, res, result.statusCode || 200, result);
+}
+
+// --- 6. Static File Server & Strict Access Control ---
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -796,53 +910,229 @@ const MIME_TYPES = {
   '.ico': 'image/x-icon',
   '.webp': 'image/webp',
   '.mp4': 'video/mp4',
+  '.mp3': 'audio/mpeg',
+  '.wav': 'audio/wav',
   '.woff': 'font/woff',
   '.woff2': 'font/woff2',
   '.ttf': 'font/ttf'
 };
 
+const ALLOWED_STATIC_EXTENSIONS = new Set([
+  '.html', '.css', '.js', '.json',
+  '.png', '.jpg', '.jpeg', '.svg', '.ico', '.webp',
+  '.mp4', '.mp3', '.wav', '.woff', '.woff2', '.ttf'
+]);
+
+const ALLOWED_ROOT_FILES = new Set([
+  '',
+  'index.html',
+  'manifest.json',
+  'sw.js',
+  'favicon.ico',
+  'robots.txt'
+]);
+
+const ALLOWED_PUBLIC_DIRS = new Set([
+  'css',
+  'js',
+  'assets'
+]);
+
+const BLOCKED_DIR_PREFIXES = new Set([
+  'node_modules',
+  'test',
+  'tests',
+  'backup',
+  'backups',
+  'biobuddy-backup'
+]);
+
+const BLOCKED_FILENAMES = new Set([
+  'server.js',
+  'quiz-server.js',
+  'package.json',
+  'package-lock.json',
+  'npm-shrinkwrap.json',
+  '.env',
+  '.gitignore',
+  'license',
+  'readme.md'
+]);
+
+const BLOCKED_EXTENSIONS = new Set([
+  '.env',
+  '.log',
+  '.bak',
+  '.backup',
+  '.old',
+  '.orig',
+  '.md',
+  '.yml',
+  '.yaml',
+  '.conf',
+  '.config',
+  '.sql',
+  '.db',
+  '.sqlite',
+  '.sh',
+  '.bat',
+  '.cmd',
+  '.ts',
+  '.map'
+]);
+
+function sendStaticError(req, res, statusCode, message) {
+  res.writeHead(statusCode, {
+    'Content-Type': 'text/plain; charset=utf-8',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'SAMEORIGIN',
+    ...getCorsHeaders(req)
+  });
+  return res.end(`${statusCode} ${message}`);
+}
+
 function serveStatic(req, res, parsedUrl) {
-  let pathname = decodeURIComponent(parsedUrl.pathname);
-  if (pathname === '/' || pathname === '') {
-    pathname = '/index.html';
+  // 1. Raw URL null-byte and encoding check
+  const rawUrl = req.url || '';
+  const rawPath = parsedUrl.pathname || '';
+  if (rawUrl.includes('\0') || rawUrl.includes('%00') || rawPath.includes('\0') || rawPath.includes('%00')) {
+    return sendStaticError(req, res, 400, 'Bad Request');
+  }
+
+  // 1b. Traversal prefix escape check on raw URL (catches paths before WHATWG normalization)
+  const rawLower = rawUrl.toLowerCase();
+  if (rawLower.startsWith('/..') || rawLower.startsWith('/%2e%2e') || rawLower.startsWith('/%252e%252e')) {
+    return sendStaticError(req, res, 403, 'Forbidden');
+  }
+
+  // 2. Safe URI decoding with malformed sequence check
+  let decodedPath = '';
+  try {
+    decodedPath = decodeURIComponent(rawPath);
+  } catch (e) {
+    return sendStaticError(req, res, 400, 'Bad Request');
+  }
+
+  if (decodedPath.includes('\0')) {
+    return sendStaticError(req, res, 400, 'Bad Request');
+  }
+
+  // Double-decoding check to catch nested percent-encoding traversal attempts (e.g. %252e%252e)
+  try {
+    const doubleDecoded = decodeURIComponent(decodedPath);
+    if (doubleDecoded.includes('\0')) {
+      return sendStaticError(req, res, 400, 'Bad Request');
+    }
+  } catch (_) {
+    // If double decode fails, single decode was sufficient
+  }
+
+  // 3. Normalize path separators (handle Windows backslashes)
+  let normalizedPathname = decodedPath.replace(/\\/g, '/');
+  if (normalizedPathname === '/' || normalizedPathname === '') {
+    normalizedPathname = '/index.html';
   }
 
   // Strip leading slashes to prevent absolute path resolution issues
-  const cleanPath = pathname.replace(/^\/+/, '');
-  
-  // Prevent path traversal attacks
-  const safePath = path.normalize(path.resolve(PUBLIC_DIR, cleanPath));
-  if (!safePath.startsWith(PUBLIC_DIR)) {
-    res.writeHead(403, { 'Content-Type': 'text/plain' });
-    return res.end('403 Forbidden');
+  const cleanPath = normalizedPathname.replace(/^\/+/, '');
+
+  // Reject alternate data streams or Windows drive colons in path
+  if (cleanPath.includes(':')) {
+    return sendStaticError(req, res, 403, 'Forbidden');
   }
 
-  fs.stat(safePath, (err, stats) => {
-    if (err || !stats.isFile()) {
-      // If file not found and doesn't have an extension, try index.html for SPA fallback
-      if (!path.extname(safePath)) {
-        const indexPath = path.resolve(PUBLIC_DIR, 'index.html');
-        return fs.readFile(indexPath, (indexErr, indexData) => {
-          if (indexErr) {
-            res.writeHead(404, { 'Content-Type': 'text/plain' });
-            return res.end('404 Not Found');
-          }
-          res.writeHead(200, {
-            'Content-Type': 'text/html; charset=utf-8',
-            'X-Content-Type-Options': 'nosniff',
-            'X-Frame-Options': 'SAMEORIGIN',
-            ...getCorsHeaders(req),
-            'Cache-Control': 'no-cache, no-store, must-revalidate'
-          });
-          return res.end(indexData);
-        });
-      }
+  // 4. Confinement check against PUBLIC_DIR
+  const resolvedPath = path.resolve(PUBLIC_DIR, cleanPath);
+  const normalizedSafePath = path.normalize(resolvedPath);
+  const normalizedPublicDir = path.normalize(PUBLIC_DIR);
 
-      res.writeHead(404, { 'Content-Type': 'text/plain' });
-      return res.end('404 Not Found');
+  // Compute relative path from PUBLIC_DIR
+  const relPath = path.relative(normalizedPublicDir, normalizedSafePath).replace(/\\/g, '/');
+  
+  // Prevent directory traversal escaping the root
+  if (relPath.startsWith('..') || path.isAbsolute(relPath)) {
+    return sendStaticError(req, res, 403, 'Forbidden');
+  }
+
+  // 5. Strict Sensitive File & Segment Access Filtering
+  const relLower = relPath.toLowerCase();
+  const segments = relLower.split('/').filter(Boolean);
+
+  // Check A: Block dotfiles and hidden directory segments (e.g. .env, .git, .gitignore, .github)
+  if (segments.some(seg => seg.startsWith('.'))) {
+    return sendStaticError(req, res, 404, 'Not Found');
+  }
+
+  // Check B: Block sensitive directory prefixes
+  if (segments.length > 0 && BLOCKED_DIR_PREFIXES.has(segments[0])) {
+    return sendStaticError(req, res, 404, 'Not Found');
+  }
+
+  // Check C: Block sensitive files by exact filename or basename
+  const baseFilename = path.basename(relLower);
+  if (BLOCKED_FILENAMES.has(relLower) || BLOCKED_FILENAMES.has(baseFilename)) {
+    return sendStaticError(req, res, 404, 'Not Found');
+  }
+
+  // Check D: Block test files (*.test.js, *.spec.js)
+  if (baseFilename.endsWith('.test.js') || baseFilename.endsWith('.spec.js')) {
+    return sendStaticError(req, res, 404, 'Not Found');
+  }
+
+  // Check E: Block dangerous file extensions
+  const ext = path.extname(normalizedSafePath).toLowerCase();
+  if (BLOCKED_EXTENSIONS.has(ext)) {
+    return sendStaticError(req, res, 404, 'Not Found');
+  }
+
+  // Check F: Block non-manifest .json files (e.g. package.json, tsconfig.json)
+  if (ext === '.json' && relLower !== 'manifest.json') {
+    return sendStaticError(req, res, 404, 'Not Found');
+  }
+
+  // 6. Whitelist Validation for Public Files & Directories
+  const isAllowedRootFile = segments.length <= 1 && ALLOWED_ROOT_FILES.has(segments[0] || '');
+  const isAllowedPublicDir = segments.length >= 2 && ALLOWED_PUBLIC_DIRS.has(segments[0]);
+
+  if (!isAllowedRootFile && !isAllowedPublicDir) {
+    // If not in allowed root files or allowed dirs, check if this is an SPA extensionless route
+    if (!ext) {
+      // Fallback to index.html for legitimate SPA routes
+      const indexPath = path.resolve(PUBLIC_DIR, 'index.html');
+      return fs.readFile(indexPath, (indexErr, indexData) => {
+        if (indexErr) {
+          return sendStaticError(req, res, 404, 'Not Found');
+        }
+        res.writeHead(200, {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Content-Length': indexData.length,
+          'X-Content-Type-Options': 'nosniff',
+          'X-Frame-Options': 'SAMEORIGIN',
+          ...getCorsHeaders(req),
+          'Cache-Control': 'no-cache, no-store, must-revalidate'
+        });
+        if (req.method === 'HEAD') {
+          return res.end();
+        }
+        return res.end(indexData);
+      });
     }
 
-    const ext = path.extname(safePath).toLowerCase();
+    // Unrecognized file extension or file outside allowed public structure
+    return sendStaticError(req, res, 404, 'Not Found');
+  }
+
+  // 7. Verify file extension against allowed static types
+  if (!ALLOWED_STATIC_EXTENSIONS.has(ext)) {
+    return sendStaticError(req, res, 404, 'Not Found');
+  }
+
+  // 8. Stat and stream requested static file
+  fs.stat(normalizedSafePath, (err, stats) => {
+    if (err || !stats.isFile()) {
+      return sendStaticError(req, res, 404, 'Not Found');
+    }
+
     const contentType = MIME_TYPES[ext] || 'application/octet-stream';
 
     res.writeHead(200, {
@@ -856,7 +1146,19 @@ function serveStatic(req, res, parsedUrl) {
         : 'public, max-age=3600'
     });
 
-    const stream = fs.createReadStream(safePath);
+    if (req.method === 'HEAD') {
+      return res.end();
+    }
+
+    const stream = fs.createReadStream(normalizedSafePath);
+    stream.on('error', (streamErr) => {
+      console.warn(`[Static] Stream error reading ${cleanPath}:`, streamErr.message);
+      if (!res.headersSent) {
+        sendStaticError(req, res, 500, 'Internal Server Error');
+      } else {
+        res.destroy();
+      }
+    });
     stream.pipe(res);
   });
 }
@@ -900,6 +1202,27 @@ const server = http.createServer((req, res) => {
 
   if (pathname === '/api/research/search' && method === 'GET') {
     return handleResearchSearch(req, res, parsedUrl);
+  }
+
+  // Quiz & Tournament API Routes
+  if (pathname === '/api/quiz/start' && method === 'POST') {
+    return handleQuizStart(req, res);
+  }
+
+  if (pathname === '/api/quiz/answer' && method === 'POST') {
+    return handleQuizAnswer(req, res);
+  }
+
+  if (pathname === '/api/quiz/active' && method === 'GET') {
+    return handleQuizActive(req, res, parsedUrl);
+  }
+
+  if (pathname === '/api/quiz/finish' && method === 'POST') {
+    return handleQuizFinish(req, res);
+  }
+
+  if (pathname === '/api/quiz/leaderboard' && method === 'GET') {
+    return handleQuizLeaderboard(req, res, parsedUrl);
   }
 
   // Reject unsupported methods on API routes

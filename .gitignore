@@ -1,7 +1,6 @@
 # Environment variables & secrets (CRITICAL: never commit real API keys)
 .env
-.env.local
-.env.*.local
+.env.*
 !.env.example
 
 # Node dependencies & logs
@@ -20,6 +19,8 @@ BioBuddy-Backup*/
 backup_*
 */backup_*
 
-# Operating System files
+# Operating System files & temporary test directories
 .DS_Store
 Thumbs.db
+.tmp_*
+.tmp_browser_profile/

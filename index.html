@@ -12,13 +12,43 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
   <!-- BioBuddy Stylesheet -->
-  <link rel="stylesheet" href="css/style.css?v=2.1.0">
+  <link rel="stylesheet" href="css/style.css?v=2.2.0">
 
-  <!-- PWA Manifest & Theme Color -->
+  <!-- Favicon and App Icons -->
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png">
+  <link rel="shortcut icon" href="favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
+
+  <!-- PWA Manifest & Web App Metadata -->
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#4caf50">
+  <meta name="theme-color" content="#10b981">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="BioBuddy">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="application-name" content="BioBuddy">
 </head>
 <body>
+  <!-- =======================================================================
+       APP OPENING / SPLASH SCREEN
+       Centered screen with subtle animation & companion tagline
+       ======================================================================= -->
+  <div id="appOpeningScreen" class="app-opening-screen" aria-live="polite">
+    <div class="opening-content">
+      <div class="opening-logo-wrapper">
+        <img src="assets/icons/biobuddy-logo.png" alt="BioBuddy Logo" class="opening-logo-img" width="96" height="96">
+      </div>
+      <div class="opening-brand-title">
+        <span class="opening-brand-bio">Bio</span><span class="opening-brand-buddy">Buddy</span>
+      </div>
+      <p class="opening-tagline">Your Biotechnology Learning Companion</p>
+      <div class="opening-loader" aria-hidden="true">
+        <div class="opening-loader-bar"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- App Container -->
   <div class="app-container">
     
@@ -33,18 +63,7 @@
       <div class="sidebar-header">
         <div class="brand-wrapper" id="brandWrapper" style="cursor:pointer;" title="Go to Dashboard">
           <div class="brand-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M2 15c6.667-6 13.333 0 20-6"></path>
-              <path d="M9 22c1.798-1.998 2.518-3.995 2.807-5.993"></path>
-              <path d="M15 2c-1.798 1.998-2.518 3.995-2.807 5.993"></path>
-              <path d="M17 6l-2.5-2.5"></path>
-              <path d="M14 8l-1-1"></path>
-              <path d="M7 18l2.5 2.5"></path>
-              <path d="M3.5 14.5l3-3"></path>
-              <path d="M20.5 9.5l-3 3"></path>
-              <circle cx="6" cy="18" r="1"></circle>
-              <circle cx="18" cy="6" r="1"></circle>
-            </svg>
+            <img src="assets/icons/biobuddy-icon-192.png" alt="BioBuddy Logo" class="brand-logo-img" width="38" height="38">
           </div>
           <div class="brand-meta">
             <span class="brand-name">BioBuddy</span>
@@ -195,9 +214,9 @@
         <div class="topbar-right">
           <!-- Visual Theme Selector (Light, Study, Night) -->
           <div class="theme-selector-wrap" id="themeSelector" role="group" aria-label="Visual theme selector">
-            <button class="theme-pill-btn active" data-set-theme="light" title="Light Biotech Mode">☀️ Light</button>
-            <button class="theme-pill-btn" data-set-theme="study" title="Study Mode (Warm Sepia)">📖 Study</button>
-            <button class="theme-pill-btn" data-set-theme="night" title="Night Mode (Dark Navy)">🌙 Night</button>
+            <button class="theme-pill-btn active" data-set-theme="light" title="Light Biotech Mode"><span class="theme-icon">☀️</span><span class="theme-pill-label"> Light</span></button>
+            <button class="theme-pill-btn" data-set-theme="study" title="Study Mode (Warm Sepia)"><span class="theme-icon">📖</span><span class="theme-pill-label"> Study</span></button>
+            <button class="theme-pill-btn" data-set-theme="night" title="Night Mode (Dark Navy)"><span class="theme-icon">🌙</span><span class="theme-pill-label"> Night</span></button>
           </div>
 
           <!-- Student Profile Avatar & Quick Points Chip -->
@@ -714,9 +733,12 @@
             <div class="quiz-header">
               <div class="quiz-header-meta">
                 <span class="quiz-subject-badge" id="quizSubjectBadge">Molecular Biology</span>
-                <span class="quiz-difficulty-badge">University Exam Standard</span>
+                <span class="quiz-difficulty-badge" id="quizDifficultyBadge">University Exam Standard</span>
+                <span class="quiz-interruption-pill" id="quizInterruptionPill" style="display: none;" title="Tab/screen focus switches logged">⚠️ <span id="quizInterruptionCount">0</span> focus switch</span>
               </div>
               <div class="quiz-header-scores">
+                <span class="quiz-timer-pill" id="quizTimerPill" title="Server-controlled countdown timer">⏱️ <span id="quizServerTimer">05:00</span></span>
+                <span class="quiz-verified-badge" id="quizVerifiedBadge" title="Server-controlled timing and answer verification">🛡️ Server Timed</span>
                 <span class="quiz-score-pill">Score: <strong id="quizLiveScore">0</strong></span>
                 <span class="quiz-progress-pill">Q <span id="quizCurrentNum">1</span> / <span id="quizTotalNum">10</span></span>
               </div>
@@ -797,6 +819,32 @@
               <button type="button" class="btn-summary-action outline" id="btnBackToQbank">
                 <span>📚</span> Back to Question Bank
               </button>
+            </div>
+          </div>
+
+          <!-- Screen & Tab Interruption Shield Overlay (Page Visibility API) -->
+          <div class="quiz-interruption-shield" id="quizInterruptionShield" style="display: none;" role="alertdialog" aria-modal="true" aria-labelledby="interruptionShieldTitle">
+            <div class="interruption-shield-card">
+              <div class="interruption-shield-icon">⚠️</div>
+              <h3 class="interruption-shield-title" id="interruptionShieldTitle">Focus Interruption Logged</h3>
+              <p class="interruption-shield-desc">
+                You navigated away from the active quiz window or switched browser tabs.
+              </p>
+              <div class="interruption-shield-box">
+                <div class="interruption-shield-notice-item">
+                  <strong>⏱️ Server Timer Running:</strong> The server-controlled timer continues counting down without pause during your absence.
+                </div>
+                <div class="interruption-shield-notice-item" style="margin-top: 0.35rem;">
+                  <strong>🛡️ Fair Play Record:</strong> BioBuddy logs tab interruptions (<span id="interruptionCounterVal">1</span>) to ensure verified, fair rankings on the Scholars Leaderboard.
+                </div>
+              </div>
+              <button type="button" class="btn-resume-quiz" id="btnResumeQuiz">
+                <span>Return to Quiz</span>
+                <span>&rarr;</span>
+              </button>
+              <p class="interruption-shield-fineprint">
+                <strong>Academic Integrity Notice:</strong> Brief interruptions (e.g. system notifications or calls) do not disqualify your attempt. No web browser or PWA can block screenshots, Google Lens, or second devices — fair competition relies on server-timed questions and student academic honesty.
+              </p>
             </div>
           </div>
         </div> <!-- /#view-quiz -->
@@ -1620,27 +1668,44 @@
             </div>
           </div>
 
-          <!-- Notice banner clearly stating Demo / Academic Preview -->
-          <div class="leaderboard-notice-banner" style="margin-bottom:1.5rem; padding:0.75rem 1rem; border-radius:var(--radius-md); font-size:0.82rem; background:var(--bg-subtle); border:1px solid var(--border-color); color:var(--text-muted); display:flex; align-items:center; gap:0.5rem;">
-            <span>ℹ️</span>
-            <span><strong>Academic Preview:</strong> Other scholars shown below are simulated peer benchmarks for weekly competition demonstration. Your points, accuracy, and streak are dynamically saved and tracked.</span>
+          <!-- Filter Tabs: Verified Leaderboard vs Simulated Peer Benchmarks -->
+          <div class="leaderboard-tabs-bar" style="display:flex; gap:0.5rem; margin-bottom:1rem; flex-wrap:wrap;">
+            <button type="button" class="lb-tab-btn active" id="lbTabVerified" style="display:inline-flex; align-items:center; gap:0.4rem; padding:0.5rem 1rem; border-radius:var(--radius-full); border:1px solid var(--border-color); background:var(--color-primary); color:#ffffff; font-size:0.82rem; font-weight:700; cursor:pointer;">
+              <span>🛡️ Server-Verified Rankings</span>
+            </button>
+            <button type="button" class="lb-tab-btn" id="lbTabPreview" style="display:inline-flex; align-items:center; gap:0.4rem; padding:0.5rem 1rem; border-radius:var(--radius-full); border:1px solid var(--border-color); background:var(--bg-surface); color:var(--text-muted); font-size:0.82rem; font-weight:600; cursor:pointer;">
+              <span>🏆 Practice Peer Benchmarks</span>
+            </button>
+          </div>
+
+          <!-- Notice banner explaining storage and anti-cheating architecture -->
+          <div class="leaderboard-notice-banner" id="leaderboardNoticeBanner" style="margin-bottom:1.5rem; padding:0.85rem 1rem; border-radius:var(--radius-md); font-size:0.82rem; background:var(--bg-subtle); border:1px solid var(--border-color); color:var(--text-secondary); line-height:1.5;">
+            <div style="display:flex; align-items:flex-start; gap:0.6rem;">
+              <span style="font-size:1.1rem;">🛡️</span>
+              <div>
+                <strong>Server-Validated Integrity:</strong> Standings in this view are calculated strictly by the backend server using server-side timers, secret question shuffling, and duplicate prevention. Ties are broken by verified completion time (fastest completion wins).
+                <div style="margin-top:0.35rem; font-size:0.76rem; color:var(--text-muted);">
+                  <em>Storage Architecture:</em> Validated attempts currently reside in server memory for this running instance. Standings reset when the server restarts. Persistent durability requires a dedicated external database (e.g., PostgreSQL or Redis) and authenticated student accounts. BioBuddy does not claim to prevent external physical devices or screen capture.
+                </div>
+              </div>
+            </div>
           </div>
 
           <!-- Full Leaderboard Table Container -->
           <div class="leaderboard-table-card">
             <table class="leaderboard-table">
-              <thead>
+              <thead id="leaderboardTableHead">
                 <tr>
                   <th style="width:60px;">Rank</th>
                   <th>Scholar</th>
-                  <th>Tier &amp; Badge</th>
-                  <th style="text-align:right;">Accuracy</th>
-                  <th style="text-align:right;">Weekly XP</th>
-                  <th style="text-align:right;">Lifetime XP</th>
+                  <th>Mode / Subject</th>
+                  <th style="text-align:right;">Score</th>
+                  <th style="text-align:right;">Duration ⏱️</th>
+                  <th style="text-align:center;">Integrity</th>
                 </tr>
               </thead>
               <tbody id="leaderboardTableBody">
-                <!-- Populated dynamically via gamification.getLeaderboard() -->
+                <!-- Populated dynamically via server API or gamification -->
               </tbody>
             </table>
           </div>
@@ -1766,6 +1831,30 @@
         </footer>
 
       </main>
+
+      <!-- Mobile Bottom App Dock (Active on screen widths <= 768px) -->
+      <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Mobile Bottom Navigation">
+        <button type="button" class="mobile-bottom-item active" data-nav="dashboard">
+          <span class="mobile-bottom-icon">🏠</span>
+          <span class="mobile-bottom-label">Home</span>
+        </button>
+        <button type="button" class="mobile-bottom-item" data-nav="equipment">
+          <span class="mobile-bottom-icon">🔬</span>
+          <span class="mobile-bottom-label">Lab</span>
+        </button>
+        <button type="button" class="mobile-bottom-item" data-nav="diagrams">
+          <span class="mobile-bottom-icon">🧬</span>
+          <span class="mobile-bottom-label">Diagrams</span>
+        </button>
+        <button type="button" class="mobile-bottom-item" data-nav="question-bank">
+          <span class="mobile-bottom-icon">📝</span>
+          <span class="mobile-bottom-label">Practice</span>
+        </button>
+        <button type="button" class="mobile-bottom-item" data-nav="ask-ai">
+          <span class="mobile-bottom-icon">🤖</span>
+          <span class="mobile-bottom-label">Ask AI</span>
+        </button>
+      </nav>
     </div>
   </div>
 
@@ -1936,6 +2025,12 @@
   <script src="js/questions/genetic-engineering.js?v=2.1.0"></script>
   <script src="js/questions/immunology.js?v=2.1.0"></script>
   <script src="js/questions/biotechnology-fundamentals.js?v=2.1.0"></script>
+  <script src="js/questions/plant-biotechnology.js?v=2.1.0"></script>
+  <script src="js/questions/animal-biotechnology.js?v=2.1.0"></script>
+  <script src="js/questions/environmental-biotechnology.js?v=2.1.0"></script>
+  <script src="js/questions/industrial-biotechnology.js?v=2.1.0"></script>
+  <script src="js/questions/bioinformatics.js?v=2.1.0"></script>
+  <script src="js/questions/bioprocess-engineering.js?v=2.1.0"></script>
   <script src="js/research-service.js?v=2.2.0"></script>
   <script src="js/arcade-engine.js?v=2.2.0"></script>
   <script src="js/career-data.js?v=2.3.0"></script>
