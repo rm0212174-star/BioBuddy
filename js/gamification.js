@@ -102,175 +102,27 @@
   // 2. DEFAULT STUDENT PROFILE INITIALIZER
   // ----------------------------------------------------------------------------
   const DEFAULT_PROFILE = {
-    displayName: 'Alex Chen',
-    username: 'alex_biotech',
+    displayName: 'Scholar',
+    username: 'scholar',
     avatar: '👩‍🔬',
-    bio: 'Undergraduate Biotechnology scholar exploring molecular genetics, CRISPR engineering, and bioinformatics.',
-    course: 'B.Sc. Biotechnology & Bioinformatics',
-    institution: 'University School of Life Sciences',
-    interests: 'Molecular Biology, CRISPR Therapeutics, Structural Bioinformatics, Fermentation',
-    lifetimePoints: 420,
-    weeklyPoints: 180,
-    streakDays: 4,
+    bio: 'Biotechnology & Life Sciences scholar.',
+    course: 'B.Sc. Biotechnology',
+    institution: '',
+    interests: 'Molecular Biology, Genetics, Bioinformatics',
+    lifetimePoints: 0,
+    weeklyPoints: 0,
+    streakDays: 1,
     lastActiveDate: new Date().toISOString().split('T')[0],
-    quizzesCompleted: 7,
-    quizzesCorrect: 28,
-    quizzesTotalQuestions: 35,
+    quizzesCompleted: 0,
+    quizzesCorrect: 0,
+    quizzesTotalQuestions: 0,
     dailyChallengeDoneToday: false,
-    earnedBadgeIds: ['first_quiz', 'streak_3', 'mcq_master_silver'],
-    recentActivity: [
-      {
-        type: 'quiz',
-        title: 'Molecular Biology: Central Dogma Challenge',
-        score: '5/5 (100%)',
-        pointsEarned: 50,
-        timestamp: 'Today at 02:15 PM'
-      },
-      {
-        type: 'research',
-        title: 'Universal Research Finder: CRISPR-Cas9 Therapeutics',
-        detail: 'Viewed Europe PMC & PubMed queries',
-        pointsEarned: 10,
-        timestamp: 'Yesterday at 04:30 PM'
-      },
-      {
-        type: 'equipment',
-        title: 'Lab Equipment Inspection: Thermal Cycler & qPCR',
-        detail: 'Studied working mechanism and PCR ramp rates',
-        pointsEarned: 20,
-        timestamp: '2 days ago'
-      }
-    ],
+    earnedBadgeIds: [],
+    recentActivity: [],
     lastStudiedSubjectId: 'molecular-biology',
     lastStudiedSubjectName: 'Molecular Biology',
     lastStudiedTopicName: 'PCR (Polymerase Chain Reaction)'
   };
-
-  // ----------------------------------------------------------------------------
-  // 3. SAMPLE LEADERBOARD PREVIEW PLAYERS (Clearly labeled as Demo Preview)
-  // ----------------------------------------------------------------------------
-  const MOCK_LEADERBOARD_PLAYERS = [
-    {
-      rank: 1,
-      name: 'Sarah Connor',
-      username: 'sarah_gene',
-      avatar: '🧬',
-      weeklyPoints: 340,
-      lifetimePoints: 1820,
-      accuracy: '96%',
-      challengesCompleted: 18,
-      tier: 'Crown 👑',
-      badge: '👑 Master of Biotechnology'
-    },
-    {
-      rank: 2,
-      name: 'Liam Vance',
-      username: 'liam_crispr',
-      avatar: '🧪',
-      weeklyPoints: 290,
-      lifetimePoints: 1540,
-      accuracy: '92%',
-      challengesCompleted: 15,
-      tier: 'Platinum 💎',
-      badge: '🏆 Biotech Olympian'
-    },
-    {
-      rank: 3,
-      name: 'Maya Patel',
-      username: 'maya_bioinfo',
-      avatar: '💻',
-      weeklyPoints: 240,
-      lifetimePoints: 1390,
-      accuracy: '89%',
-      challengesCompleted: 13,
-      tier: 'Gold 🥇',
-      badge: '🥇 Mendelian Maestro'
-    },
-    {
-      rank: 4,
-      name: 'Kenji Sato',
-      username: 'kenji_ferment',
-      avatar: '🧫',
-      weeklyPoints: 210,
-      lifetimePoints: 1120,
-      accuracy: '87%',
-      challengesCompleted: 11,
-      tier: 'Gold 🥇',
-      badge: '⚡ Metabolic Navigator'
-    },
-    {
-      rank: 5,
-      name: 'Emma Watson-Reid',
-      username: 'emma_cloning',
-      avatar: '🔬',
-      weeklyPoints: 195,
-      lifetimePoints: 980,
-      accuracy: '85%',
-      challengesCompleted: 10,
-      tier: 'Silver 🥈',
-      badge: '🥈 Polymerase Prodigy'
-    },
-    {
-      rank: 6,
-      name: 'David Kim',
-      username: 'david_nanobio',
-      avatar: '⚛️',
-      weeklyPoints: 170,
-      lifetimePoints: 890,
-      accuracy: '83%',
-      challengesCompleted: 9,
-      tier: 'Silver 🥈',
-      badge: '🥈 Polymerase Prodigy'
-    },
-    {
-      rank: 7,
-      name: 'Aisha Al-Mansoor',
-      username: 'aisha_pharma',
-      avatar: '💊',
-      weeklyPoints: 155,
-      lifetimePoints: 810,
-      accuracy: '84%',
-      challengesCompleted: 8,
-      tier: 'Silver 🥈',
-      badge: '🔥 Primer Annealer'
-    },
-    {
-      rank: 8,
-      name: 'Carlos Mendez',
-      username: 'carlos_plantbio',
-      avatar: '🌿',
-      weeklyPoints: 140,
-      lifetimePoints: 730,
-      accuracy: '81%',
-      challengesCompleted: 7,
-      tier: 'Bronze 🥉',
-      badge: '🔥 Primer Annealer'
-    },
-    {
-      rank: 9,
-      name: 'Zoe Tremblay',
-      username: 'zoe_virology',
-      avatar: '🦠',
-      weeklyPoints: 125,
-      lifetimePoints: 670,
-      accuracy: '80%',
-      challengesCompleted: 6,
-      tier: 'Bronze 🥉',
-      badge: '🥉 Curious Nucleotide'
-    },
-    {
-      rank: 10,
-      name: 'Arjun Sharma',
-      username: 'arjun_systems',
-      avatar: '🕸️',
-      weeklyPoints: 110,
-      lifetimePoints: 590,
-      accuracy: '79%',
-      challengesCompleted: 5,
-      tier: 'Bronze 🥉',
-      badge: '🥉 Curious Nucleotide'
-    }
-  ];
 
   // ----------------------------------------------------------------------------
   // 4. DAILY SCIENTIFIC CHALLENGES (Rotating bank of educational questions)
@@ -504,37 +356,41 @@
     }
 
     getLeaderboard() {
-      // Build a full 10-player list including current user placed dynamically
+      // Returns genuine local standings.
+      // If the current student has recorded points or completed quizzes, include them;
+      // otherwise, return an empty array to indicate no entries yet.
+      if ((this.profile.lifetimePoints || 0) <= 0 && (this.profile.quizzesCompleted || 0) <= 0) {
+        return [];
+      }
+
       const userEntry = {
-        rank: 0,
+        rank: 1,
         name: this.profile.displayName + ' (You)',
         username: this.profile.username,
-        avatar: this.profile.avatar,
-        weeklyPoints: this.profile.weeklyPoints,
-        lifetimePoints: this.profile.lifetimePoints,
+        avatar: this.profile.avatar || '👩‍🔬',
+        weeklyPoints: this.profile.weeklyPoints || 0,
+        lifetimePoints: this.profile.lifetimePoints || 0,
         accuracy: `${this.getAccuracy()}%`,
-        challengesCompleted: this.profile.quizzesCompleted,
-        tier: this.profile.lifetimePoints >= 1000 ? 'Platinum 💎' : 'Gold 🥇',
+        challengesCompleted: this.profile.quizzesCompleted || 0,
+        tier: (this.profile.lifetimePoints || 0) >= 1000 ? 'Platinum 💎' : ((this.profile.lifetimePoints || 0) >= 400 ? 'Gold 🥇' : 'Bronze 🥉'),
         badge: 'Scholar',
         isCurrentUser: true
       };
 
-      const all = [...MOCK_LEADERBOARD_PLAYERS];
-      all.push(userEntry);
-      all.sort((a, b) => b.weeklyPoints - a.weeklyPoints);
-
-      // Re-index ranks
-      all.forEach((player, index) => {
-        player.rank = index + 1;
-      });
-
-      return all;
+      return [userEntry];
     }
 
     getCurrentUserRank() {
       const lb = this.getLeaderboard();
       const me = lb.find((p) => p.isCurrentUser);
-      return me ? me.rank : 4;
+      return me ? me.rank : 0;
+    }
+
+    resetGuestProfile() {
+      this.profile = Object.assign({}, DEFAULT_PROFILE);
+      this.saveProfile();
+      window.dispatchEvent(new CustomEvent('biobuddy:profileReset', { detail: { profile: this.profile } }));
+      return this.profile;
     }
 
     getDailyChallenge() {
@@ -544,14 +400,15 @@
     }
 
     getStudent() {
-      const rank = this.getCurrentUserRank ? this.getCurrentUserRank() : 4;
+      const currentRank = this.getCurrentUserRank ? this.getCurrentUserRank() : 0;
+      const rank = currentRank > 0 ? currentRank : '--';
       const accuracy = this.getAccuracy ? this.getAccuracy() : 85;
       return Object.assign({}, this.profile, {
         rank,
         accuracy,
         lifetimePoints: this.profile.lifetimePoints || 0,
         weeklyPoints: this.profile.weeklyPoints || 0,
-        streakDays: this.profile.streakDays || 4,
+        streakDays: this.profile.streakDays || 1,
         avatar: this.profile.avatar || '👩‍🔬'
       });
     }

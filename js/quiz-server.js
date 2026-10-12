@@ -98,96 +98,11 @@ class BioBuddyQuizServer {
   }
 
   // ----------------------------------------------------------------------------
-  // 2. SEED LEADERBOARD (BENCHMARKS WITH CLEAR PREVIEW LABELS)
+  // 2. GENUINE LEADERBOARD INITIALIZER (Zero Fabricated Accounts)
   // ----------------------------------------------------------------------------
   initDefaultLeaderboard() {
-    this.leaderboard = [
-      {
-        id: 'seed_1',
-        displayName: 'Sarah Connor',
-        username: 'sarah_gene',
-        avatar: '🧬',
-        mode: 'speed_tournament',
-        subjectName: 'Weekly Championship',
-        score: 5,
-        totalQuestions: 5,
-        accuracy: 100,
-        durationSeconds: 38,
-        interruptions: 0,
-        completedAt: new Date(Date.now() - 3600000 * 5).toISOString(),
-        verified: true,
-        flagged: false,
-        flagReasons: []
-      },
-      {
-        id: 'seed_2',
-        displayName: 'Liam Vance',
-        username: 'liam_crispr',
-        avatar: '🧪',
-        mode: 'speed_tournament',
-        subjectName: 'Weekly Championship',
-        score: 5,
-        totalQuestions: 5,
-        accuracy: 100,
-        durationSeconds: 44,
-        interruptions: 0,
-        completedAt: new Date(Date.now() - 3600000 * 8).toISOString(),
-        verified: true,
-        flagged: false,
-        flagReasons: []
-      },
-      {
-        id: 'seed_3',
-        displayName: 'Maya Patel',
-        username: 'maya_bioinfo',
-        avatar: '💻',
-        mode: 'subject_quiz',
-        subjectName: 'Molecular Biology',
-        score: 10,
-        totalQuestions: 10,
-        accuracy: 100,
-        durationSeconds: 154,
-        interruptions: 0,
-        completedAt: new Date(Date.now() - 3600000 * 12).toISOString(),
-        verified: true,
-        flagged: false,
-        flagReasons: []
-      },
-      {
-        id: 'seed_4',
-        displayName: 'Kenji Sato',
-        username: 'kenji_ferment',
-        avatar: '🧫',
-        mode: 'subject_quiz',
-        subjectName: 'Biochemistry',
-        score: 9,
-        totalQuestions: 10,
-        accuracy: 90,
-        durationSeconds: 165,
-        interruptions: 1,
-        completedAt: new Date(Date.now() - 3600000 * 18).toISOString(),
-        verified: true,
-        flagged: false,
-        flagReasons: []
-      },
-      {
-        id: 'seed_5',
-        displayName: 'Emma Watson-Reid',
-        username: 'emma_cloning',
-        avatar: '🔬',
-        mode: 'subject_quiz',
-        subjectName: 'Genetic Engineering',
-        score: 9,
-        totalQuestions: 10,
-        accuracy: 90,
-        durationSeconds: 182,
-        interruptions: 0,
-        completedAt: new Date(Date.now() - 3600000 * 24).toISOString(),
-        verified: true,
-        flagged: false,
-        flagReasons: []
-      }
-    ];
+    // Live leaderboard starts empty. Standings are populated exclusively from genuine completed attempts.
+    this.leaderboard = [];
   }
 
   // ----------------------------------------------------------------------------

@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test": "node test/equipment-library.test.js && node test/diagram-library.test.js && node test/client-ai.test.js && node test/ai-server.test.js && node test/static-security.test.js && node test/research-finder.test.js && node test/puzzle-arcade.test.js && node test/career-hub.test.js && node test/quiz-security.test.js",
+    "test": "node test/equipment-library.test.js && node test/diagram-library.test.js && node test/client-ai.test.js && node test/ai-server.test.js && node test/static-security.test.js && node test/research-finder.test.js && node test/puzzle-arcade.test.js && node test/career-hub.test.js && node test/quiz-security.test.js && node test/supabase-auth.test.js",
     "test:viewport": "node test/viewport-audit.js"
   },
   "engines": {

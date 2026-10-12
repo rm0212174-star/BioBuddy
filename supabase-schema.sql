@@ -1,0 +1,306 @@
+-- ==============================================================================
+-- BioBuddy — Supabase Database Migration (Zero-Drop Edition)
+-- Project URL: https://ydcksomyjcgpkytgafzn.supabase.co
+-- Description: 100% additive & idempotent schema with ZERO DROP statements.
+--              Safely creates or updates tables, RLS policies, and triggers
+--              without triggering destructive operation warnings in Supabase.
+-- Instructions: Run this script directly in the Supabase Dashboard SQL Editor.
+-- ==============================================================================
+
+-- 1. Create Student Profiles Table
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  display_name text not null default 'Scholar',
+  username text not null default 'scholar',
+  avatar text not null default '👩‍🔬',
+  bio text default '',
+  course text default '',
+  institution text default '',
+  interests text default '',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- Enable RLS on profiles
+alter table public.profiles enable row level security;
+
+-- Profiles Policies: Create if missing, or update in-place without DROP
+do $$
+begin
+  if not exists (
+    select 1 from pg_policies 
+    where schemaname = 'public' and tablename = 'profiles' and policyname = 'Public profiles are viewable by everyone'
+  ) then
+    create policy "Public profiles are viewable by everyone"
+      on public.profiles for select
+      using (true);
+  else
+    alter policy "Public profiles are viewable by everyone"
+      on public.profiles
+      using (true);
+  end if;
+
+  if not exists (
+    select 1 from pg_policies 
+    where schemaname = 'public' and tablename = 'profiles' and policyname = 'Users can insert own profile'
+  ) then
+    create policy "Users can insert own profile"
+      on public.profiles for insert
+      with check (auth.uid() = id);
+  else
+    alter policy "Users can insert own profile"
+      on public.profiles
+      with check (auth.uid() = id);
+  end if;
+
+  if not exists (
+    select 1 from pg_policies 
+    where schemaname = 'public' and tablename = 'profiles' and policyname = 'Users can update own profile'
+  ) then
+    create policy "Users can update own profile"
+      on public.profiles for update
+      using (auth.uid() = id)
+      with check (auth.uid() = id);
+  else
+    alter policy "Users can update own profile"
+      on public.profiles
+      using (auth.uid() = id)
+      with check (auth.uid() = id);
+  end if;
+end $$;
+
+
+-- 2. Create Learning Progress Table
+create table if not exists public.learning_progress (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  lifetime_points integer not null default 0,
+  weekly_points integer not null default 0,
+  streak_days integer not null default 1,
+  last_active_date date not null default current_date,
+  quizzes_completed integer not null default 0,
+  quizzes_correct integer not null default 0,
+  quizzes_total_questions integer not null default 0,
+  last_studied_subject_id text not null default 'molecular-biology',
+  last_studied_subject_name text not null default 'Molecular Biology',
+  last_studied_topic_name text not null default '',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- Enable RLS on learning_progress
+alter table public.learning_progress enable row level security;
+
+-- Learning Progress Policies: Create if missing, or update in-place without DROP
+do $$
+begin
+  if not exists (
+    select 1 from pg_policies 
+    where schemaname = 'public' and tablename = 'learning_progress' and policyname = 'Learning progress is viewable for leaderboard'
+  ) then
+    create policy "Learning progress is viewable for leaderboard"
+      on public.learning_progress for select
+      using (true);
+  else
+    alter policy "Learning progress is viewable for leaderboard"
+      on public.learning_progress
+      using (true);
+  end if;
+
+  if not exists (
+    select 1 from pg_policies 
+    where schemaname = 'public' and tablename = 'learning_progress' and policyname = 'Users can insert own learning progress'
+  ) then
+    create policy "Users can insert own learning progress"
+      on public.learning_progress for insert
+      with check (auth.uid() = user_id);
+  else
+    alter policy "Users can insert own learning progress"
+      on public.learning_progress
+      with check (auth.uid() = user_id);
+  end if;
+
+  if not exists (
+    select 1 from pg_policies 
+    where schemaname = 'public' and tablename = 'learning_progress' and policyname = 'Users can update own learning progress'
+  ) then
+    create policy "Users can update own learning progress"
+      on public.learning_progress for update
+      using (auth.uid() = user_id)
+      with check (auth.uid() = user_id);
+  else
+    alter policy "Users can update own learning progress"
+      on public.learning_progress
+      using (auth.uid() = user_id)
+      with check (auth.uid() = user_id);
+  end if;
+end $$;
+
+
+-- 3. Create Quiz Scores Table (Append-Only Anti-Cheating Ledger)
+create table if not exists public.quiz_scores (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  attempt_id text not null,
+  subject_id text not null,
+  mode text not null default 'subject_quiz',
+  score integer not null default 0,
+  total_questions integer not null default 0,
+  duration_seconds numeric not null default 0,
+  accuracy_pct numeric not null default 0,
+  integrity_flags text not null default '',
+  completed_at timestamptz not null default now()
+);
+
+-- Index for fast lookup by user and completion time
+create index if not exists idx_quiz_scores_user on public.quiz_scores(user_id, completed_at desc);
+
+-- Enable RLS on quiz_scores
+alter table public.quiz_scores enable row level security;
+
+-- Quiz Scores Policies: Create if missing, or update in-place without DROP
+do $$
+begin
+  if not exists (
+    select 1 from pg_policies 
+    where schemaname = 'public' and tablename = 'quiz_scores' and policyname = 'Quiz scores are viewable for leaderboard'
+  ) then
+    create policy "Quiz scores are viewable for leaderboard"
+      on public.quiz_scores for select
+      using (true);
+  else
+    alter policy "Quiz scores are viewable for leaderboard"
+      on public.quiz_scores
+      using (true);
+  end if;
+
+  if not exists (
+    select 1 from pg_policies 
+    where schemaname = 'public' and tablename = 'quiz_scores' and policyname = 'Users can insert own quiz scores'
+  ) then
+    create policy "Users can insert own quiz scores"
+      on public.quiz_scores for insert
+      with check (auth.uid() = user_id);
+  else
+    alter policy "Users can insert own quiz scores"
+      on public.quiz_scores
+      with check (auth.uid() = user_id);
+  end if;
+end $$;
+
+
+-- 4. Create User Badges & Achievements Table
+create table if not exists public.user_badges (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  badge_id text not null,
+  earned_at timestamptz not null default now(),
+  constraint unique_user_badge unique(user_id, badge_id)
+);
+
+-- Enable RLS on user_badges
+alter table public.user_badges enable row level security;
+
+-- User Badges Policies: Create if missing, or update in-place without DROP
+do $$
+begin
+  if not exists (
+    select 1 from pg_policies 
+    where schemaname = 'public' and tablename = 'user_badges' and policyname = 'Users can view own badges'
+  ) then
+    create policy "Users can view own badges"
+      on public.user_badges for select
+      using (auth.uid() = user_id);
+  else
+    alter policy "Users can view own badges"
+      on public.user_badges
+      using (auth.uid() = user_id);
+  end if;
+
+  if not exists (
+    select 1 from pg_policies 
+    where schemaname = 'public' and tablename = 'user_badges' and policyname = 'Users can insert own badges'
+  ) then
+    create policy "Users can insert own badges"
+      on public.user_badges for insert
+      with check (auth.uid() = user_id);
+  else
+    alter policy "Users can insert own badges"
+      on public.user_badges
+      with check (auth.uid() = user_id);
+  end if;
+
+  if not exists (
+    select 1 from pg_policies 
+    where schemaname = 'public' and tablename = 'user_badges' and policyname = 'Users can update own badges'
+  ) then
+    create policy "Users can update own badges"
+      on public.user_badges for update
+      using (auth.uid() = user_id)
+      with check (auth.uid() = user_id);
+  else
+    alter policy "Users can update own badges"
+      on public.user_badges
+      using (auth.uid() = user_id)
+      with check (auth.uid() = user_id);
+  end if;
+end $$;
+
+
+-- 5. Auto-provision profile & learning_progress on new user signup
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer set search_path = public, auth
+as $$
+declare
+  raw_name text;
+begin
+  raw_name := coalesce(
+    nullif(new.raw_user_meta_data->>'full_name', ''),
+    nullif(split_part(new.email, '@', 1), ''),
+    'Scholar'
+  );
+
+  insert into public.profiles (id, display_name, username)
+  values (
+    new.id,
+    raw_name,
+    coalesce(nullif(lower(regexp_replace(raw_name, '[^a-zA-Z0-9_]', '_', 'g')), ''), 'scholar')
+  )
+  on conflict (id) do nothing;
+
+  insert into public.learning_progress (user_id)
+  values (new.id)
+  on conflict (user_id) do nothing;
+
+  return new;
+end;
+$$;
+
+-- Trigger on auth.users after signup (Created only if not already present)
+do $$
+begin
+  if not exists (
+    select 1 from pg_trigger
+    where tgname = 'on_auth_user_created'
+  ) then
+    create trigger on_auth_user_created
+      after insert on auth.users
+      for each row execute function public.handle_new_user();
+  end if;
+end $$;
+
+
+-- 6. Explicit Least-Privilege Grants
+-- Profiles and leaderboard standings are viewable by all scholars (anon and authenticated).
+-- Write permissions are strictly granted only to authenticated scholars and enforced by RLS.
+grant select on public.profiles to anon, authenticated;
+grant insert, update on public.profiles to authenticated;
+
+grant select on public.learning_progress to anon, authenticated;
+grant insert, update on public.learning_progress to authenticated;
+
+grant select on public.quiz_scores to anon, authenticated;
+grant insert on public.quiz_scores to authenticated;
+
+grant select, insert, update on public.user_badges to authenticated;
