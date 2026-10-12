@@ -27,7 +27,7 @@
   } catch (_) {}
 
   const STORAGE_KEY_MODEL = 'biobuddy_gemini_model';
-  const DEFAULT_MODEL = 'gemini-3.8-flash';
+  const DEFAULT_MODEL = 'gemini-3.5-flash';
 
   // Curated educational answers for preset scientific inquiries
   const OFFLINE_CURATED_TOPICS = {
@@ -495,9 +495,19 @@ $$\\text{Mass} = 1.0\\text{ mol/L} \\times 1.0\\text{ L} \\times 121.14\\text{ g
                 rateErr.retryable = true;
                 throw rateErr;
               } else if (response.status === 503) {
-                // Server reported key is not configured
-                this.serverStatus.configured = false;
-                window.dispatchEvent(new CustomEvent('biobuddy:aiStatusChanged', { detail: { ...this.serverStatus } }));
+                if (data.error === 'GEMINI_NOT_CONFIGURED') {
+                  // Server reported key is not configured
+                  this.serverStatus.configured = false;
+                  window.dispatchEvent(new CustomEvent('biobuddy:aiStatusChanged', { detail: { ...this.serverStatus } }));
+                } else {
+                  // Server reported upstream model high demand (503)
+                  const retryAfter = data.retryAfter || (response.headers?.get ? parseInt(response.headers.get('Retry-After'), 10) : 5) || 5;
+                  const demandErr = new Error(data.message || 'The AI model is currently experiencing high demand. Please try again in a few moments.');
+                  demandErr.isRateLimit = true;
+                  demandErr.retryAfter = retryAfter;
+                  demandErr.retryable = true;
+                  throw demandErr;
+                }
               } else {
                 throw new Error(data.message || `Server error (${response.status})`);
               }

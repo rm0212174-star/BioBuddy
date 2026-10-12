@@ -59,10 +59,21 @@ const RATE_LIMIT_PER_MINUTE = parseInt(process.env.RATE_LIMIT_PER_MINUTE, 10) ||
 const MAX_PROMPT_LENGTH = parseInt(process.env.MAX_PROMPT_LENGTH, 10) || 3000;
 const MAX_PAYLOAD_BYTES = 100 * 1024; // 100 KB max request body
 
-const ALLOWED_MODELS = ['gemini-1.5-flash', 'gemini-2.0-flash', 'gemini-3.8-flash'];
-const DEFAULT_MODEL = ALLOWED_MODELS.includes(process.env.GEMINI_MODEL)
-  ? process.env.GEMINI_MODEL
-  : 'gemini-1.5-flash';
+const ALLOWED_MODELS = [
+  'gemini-3.5-flash',
+  'gemini-2.5-flash',
+  'gemini-2.5-flash-lite',
+  'gemini-3.8-flash',
+  'gemini-2.0-flash',
+  'gemini-1.5-flash'
+];
+
+const envModel = (process.env.GEMINI_MODEL || '').trim();
+if (envModel && !ALLOWED_MODELS.includes(envModel)) {
+  ALLOWED_MODELS.unshift(envModel);
+}
+
+const DEFAULT_MODEL = envModel || 'gemini-3.5-flash';
 
 // State tracking for upstream provider daily quota (20 requests/day free tier)
 let isDailyQuotaExhausted = false;
@@ -216,14 +227,15 @@ function parseJsonBody(req) {
 // Generate dynamic CORS headers based on origin
 function getCorsHeaders(req) {
   const origin = req.headers.origin;
-  const appOrigin = (process.env.APP_ORIGIN || '').trim();
+  const appOrigin = (process.env.APP_ORIGIN || process.env.RENDER_EXTERNAL_URL || '').trim().replace(/\/$/, '');
+  const originClean = (origin || '').trim().replace(/\/$/, '');
   
   let allowedOrigin = '';
   
-  if (origin === 'http://localhost:3000' || origin === 'http://127.0.0.1:3000') {
+  if (originClean === 'http://localhost:3000' || originClean === 'http://127.0.0.1:3000') {
     allowedOrigin = origin;
-  } else if (appOrigin && origin === appOrigin) {
-    allowedOrigin = appOrigin;
+  } else if (appOrigin && originClean === appOrigin) {
+    allowedOrigin = origin;
   }
   
   const headers = {
@@ -244,8 +256,8 @@ function sendJson(req, res, statusCode, data, headers = {}) {
   const json = JSON.stringify(data);
   const corsHeaders = getCorsHeaders(req);
   
-  // If production and APP_ORIGIN is missing and we don't have a valid allowedOrigin
-  if (!process.env.APP_ORIGIN && !corsHeaders['Access-Control-Allow-Origin'] && req.headers.origin) {
+  // If production and APP_ORIGIN / RENDER_EXTERNAL_URL is missing and we don't have a valid allowedOrigin
+  if (!process.env.APP_ORIGIN && !process.env.RENDER_EXTERNAL_URL && !corsHeaders['Access-Control-Allow-Origin'] && req.headers.origin) {
     console.warn('[CORS] Cross-origin request denied because APP_ORIGIN is not configured.');
   }
 
@@ -324,6 +336,7 @@ function parseGeminiError(err) {
   let retryDelaySeconds = null;
   let isDailyQuota = false;
   let isPerMinuteQuota = false;
+  let isOverloaded = false;
 
   // Extract structured JSON if embedded in error message
   try {
@@ -392,6 +405,24 @@ function parseGeminiError(err) {
     }
   }
 
+  // Detect 503 / temporary high demand / service overloaded
+  if (
+    status === 503 ||
+    msgLower.includes('high demand') ||
+    msgLower.includes('spikes in demand') ||
+    msgLower.includes('temporarily unavailable') ||
+    msgLower.includes('temporary unavailability') ||
+    msgLower.includes('service unavailable') ||
+    msgLower.includes('model is overloaded') ||
+    msgLower.includes('overloaded')
+  ) {
+    status = 503;
+    isOverloaded = true;
+    if (!retryDelaySeconds) {
+      retryDelaySeconds = 3;
+    }
+  }
+
   // Redact any sensitive credentials from sanitized error output
   const sanitizedMessage = rawMessage
     .replace(/key=[a-zA-Z0-9_\-]+/gi, 'key=[REDACTED]')
@@ -401,6 +432,8 @@ function parseGeminiError(err) {
   return {
     status,
     is429,
+    is503: isOverloaded,
+    isOverloaded,
     isDailyQuota: is429 && isDailyQuota,
     isPerMinuteQuota: is429 && !isDailyQuota,
     retryDelaySeconds,
@@ -469,7 +502,9 @@ async function handleTest(req, res) {
       retryAfter: parsed.retryDelaySeconds,
       error: parsed.isDailyQuota
         ? 'Daily Gemini API quota has been reached for today (free tier requests per day limit). Quota resets at midnight UTC.'
-        : `Connection error: ${parsed.sanitizedMessage}`
+        : (parsed.isOverloaded
+          ? 'Google Gemini servers are currently experiencing temporary high demand (503). The connection is configured and will automatically recover once capacity clears.'
+          : `Connection error: ${parsed.sanitizedMessage}`)
     });
   }
 }
@@ -522,11 +557,12 @@ async function callGeminiApi(apiKey, model, contents, signal, allowRetry = true)
       markDailyQuotaExhausted();
     }
 
-    // Bounded retry: retry ONLY for temporary per-minute rate limits (not daily quota)
-    // and only if retryDelay is short (<= 5s) and we haven't retried yet
-    if (allowRetry && parsed.isPerMinuteQuota && !signal?.aborted) {
-      const waitSeconds = Math.min(parsed.retryDelaySeconds || 2, 5);
-      console.warn(`[Gemini Rate Limit] Temporary burst limit reached. Executing single bounded retry in ${waitSeconds}s...`);
+    // Bounded retry: retry for temporary per-minute rate limits OR temporary 503 high-demand spikes
+    // and only if we haven't retried yet and request is not aborted
+    if (allowRetry && !signal?.aborted && (parsed.isPerMinuteQuota || parsed.isOverloaded)) {
+      const waitSeconds = Math.min(parsed.retryDelaySeconds || (parsed.isOverloaded ? 2 : 2), 4);
+      const reason = parsed.isOverloaded ? '503 model demand spike' : '429 rate limit burst';
+      console.warn(`[Gemini Retry] Temporary ${reason}. Executing single bounded retry in ${waitSeconds}s...`);
       await new Promise(r => setTimeout(r, waitSeconds * 1000));
       if (!signal?.aborted) {
         return callGeminiApi(apiKey, model, contents, signal, false);
@@ -665,11 +701,20 @@ async function handleChat(req, res) {
 
     let upstreamResponse = await callGeminiApi(apiKey, targetModel, safeContents, controller.signal);
 
-    // If model not found (404) and we weren't already on default, fallback to DEFAULT_MODEL
-    if (upstreamResponse.status === 404 && targetModel !== DEFAULT_MODEL) {
-      console.warn(`[Gemini Warning] Model ${targetModel} returned 404. Falling back to ${DEFAULT_MODEL}.`);
-      targetModel = DEFAULT_MODEL;
-      upstreamResponse = await callGeminiApi(apiKey, targetModel, safeContents, controller.signal);
+    // Dynamic model fallback on 404 (retired model) or 503 (high demand)
+    if (!upstreamResponse.ok && (upstreamResponse.status === 404 || upstreamResponse.status === 503) && !controller.signal.aborted) {
+      const fallbackModel = (targetModel !== DEFAULT_MODEL)
+        ? DEFAULT_MODEL
+        : (targetModel === 'gemini-3.5-flash' ? 'gemini-2.5-flash' : 'gemini-3.5-flash');
+      
+      if (fallbackModel !== targetModel) {
+        console.warn(`[Gemini Fallback] Model ${targetModel} returned ${upstreamResponse.status}. Attempting fallback to ${fallbackModel}...`);
+        const fallbackResponse = await callGeminiApi(apiKey, fallbackModel, safeContents, controller.signal, false);
+        if (fallbackResponse.ok) {
+          upstreamResponse = fallbackResponse;
+          targetModel = fallbackModel;
+        }
+      }
     }
 
     clearTimeout(timeout);
@@ -696,6 +741,18 @@ async function handleChat(req, res) {
           retryable: true,
           retryAfter: retryAfter,
           message: `AI tutor request limit reached. Please wait ${retryAfter}s before asking another question.`
+        }, { 'Retry-After': String(retryAfter) });
+      }
+
+      if (upstreamResponse.status === 503 || parsedErr.isOverloaded) {
+        const retryAfter = parsedErr.retryDelaySeconds || 5;
+        console.warn(`[Gemini Overload] Model ${targetModel} is currently experiencing high demand upstream (503).`);
+        return sendJson(req, res, 503, {
+          ok: false,
+          error: 'MODEL_HIGH_DEMAND',
+          retryable: true,
+          retryAfter: retryAfter,
+          message: 'The AI tutoring model is currently experiencing high demand. Please wait a few moments and try your question again, or explore BioBuddy\'s offline curriculum and equipment library.'
         }, { 'Retry-After': String(retryAfter) });
       }
 
@@ -895,6 +952,36 @@ function handleQuizLeaderboard(req, res, parsedUrl) {
 
   const result = serverQuizService.getLeaderboard({ mode, subjectId, limit });
   return sendJson(req, res, result.statusCode || 200, result);
+}
+
+// --- 5c. Supabase Auth Configuration Handler ---
+/**
+ * Safely inspects Supabase environment configuration.
+ * Returns only public/publishable credentials (URL and anon key).
+ * Sensitive server keys (like service_role) are NEVER exposed.
+ */
+function getSupabaseConfig() {
+  const url = (process.env.SUPABASE_URL || '').trim();
+  const anonKey = (process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || '').trim();
+  const configured = Boolean(url && anonKey);
+  return {
+    configured,
+    url: configured ? url : '',
+    anonKey: configured ? anonKey : '',
+    authMode: configured ? 'supabase_otp' : 'guest_local'
+  };
+}
+
+/**
+ * GET /api/auth/config
+ * Provides public client-side Supabase configuration to frontend.
+ */
+function handleAuthConfig(req, res) {
+  const config = getSupabaseConfig();
+  return sendJson(req, res, 200, {
+    ok: true,
+    ...config
+  });
 }
 
 // --- 6. Static File Server & Strict Access Control ---
@@ -1225,6 +1312,11 @@ const server = http.createServer((req, res) => {
     return handleQuizLeaderboard(req, res, parsedUrl);
   }
 
+  // Supabase Auth Configuration Route
+  if (pathname === '/api/auth/config' && method === 'GET') {
+    return handleAuthConfig(req, res);
+  }
+
   // Reject unsupported methods on API routes
   if (pathname.startsWith('/api/')) {
     return sendJson(req, res, 405, {
@@ -1257,11 +1349,13 @@ if (process.env.NODE_ENV !== 'test') {
 
   server.listen(PORT, '0.0.0.0', () => {
     const keySet = Boolean(getGeminiApiKey());
+    const sbConfig = getSupabaseConfig();
     console.log('================================================================');
     console.log(` 🧬 BioBuddy AI Academic Platform`);
     console.log(` 🌐 Server running at: http://localhost:${PORT}`);
     console.log(` 🩺 Health endpoint:   http://localhost:${PORT}/api/health`);
     console.log(` 🔑 Server Gemini Key: ${keySet ? 'Configured [PROTECTED]' : 'NOT SET (Setup Required)'}`);
+    console.log(` ☁️ Supabase Auth:     ${sbConfig.configured ? 'Configured [PROTECTED]' : 'Guest Scholar Mode (Optional)'}`);
     console.log(` 🤖 AI Model:          ${DEFAULT_MODEL}`);
     console.log(` 🛡️ Rate Limit:        ${RATE_LIMIT_PER_MINUTE} requests/min per IP`);
     console.log('================================================================');
@@ -1272,6 +1366,8 @@ module.exports = {
   server,
   checkRateLimit,
   getGeminiApiKey,
+  getSupabaseConfig,
+  handleAuthConfig,
   callGeminiApi,
   parseGeminiError,
   checkDailyQuotaState,

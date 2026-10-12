@@ -235,6 +235,17 @@ async function runTests() {
       assert.strictEqual(parsedRate.retryDelaySeconds, 15);
       assert.ok(!parsedRate.sanitizedMessage.includes('AIzaSy_SECRET_987'), 'Key must be redacted');
       assert.ok(parsedRate.sanitizedMessage.includes('[REDACTED]'), 'Key replaced with [REDACTED]');
+
+      // 3. 503 High Demand / Overloaded error
+      const overloadErr = {
+        status: 503,
+        message: 'This model is currently experiencing high demand. Spikes in demand are causing temporary unavailability. Please try again later.'
+      };
+      const parsedOverload = parseGeminiError(overloadErr);
+      assert.strictEqual(parsedOverload.status, 503);
+      assert.strictEqual(parsedOverload.isOverloaded, true);
+      assert.strictEqual(parsedOverload.is503, true);
+      assert.strictEqual(parsedOverload.retryDelaySeconds, 3);
     });
 
     // Test 13: Mock Gemini Upstream Test with Multi-Turn Conversation Context
@@ -401,6 +412,40 @@ async function runTests() {
       assert.strictEqual(chatRes.status, 200);
       assert.strictEqual(chatRes.json.ok, true);
       assert.ok(chatRes.json.text.includes('DNA Tm'));
+    });
+
+    // Test 18: Upstream 503 high demand returns HTTP 503 MODEL_HIGH_DEMAND with Retry-After header and user-friendly message
+    await test('Upstream 503 high demand returns HTTP 503 MODEL_HIGH_DEMAND with Retry-After header and clear student message', async () => {
+      const originalFetch = global.fetch;
+      let callCount = 0;
+      global.fetch = async () => {
+        callCount++;
+        return new Response(JSON.stringify({
+          error: {
+            code: 503,
+            message: 'This model is currently experiencing high demand. Spikes in demand are causing temporary unavailability. Please try again later.',
+            status: 'UNAVAILABLE'
+          }
+        }), { status: 503, headers: { 'Content-Type': 'application/json' } });
+      };
+
+      process.env.GEMINI_API_KEY = 'AIzaSy_MOCK_TEST_KEY_123456';
+      clearDailyQuotaExhausted();
+
+      const chatRes = await makeRequest('POST', '/api/ai/chat', {
+        prompt: 'What is recombinant DNA technology?'
+      }, { 'x-forwarded-for': '198.51.100.105' });
+
+      global.fetch = originalFetch;
+      delete process.env.GEMINI_API_KEY;
+
+      assert.strictEqual(chatRes.status, 503);
+      assert.strictEqual(chatRes.json.ok, false);
+      assert.strictEqual(chatRes.json.error, 'MODEL_HIGH_DEMAND');
+      assert.strictEqual(chatRes.json.retryable, true);
+      assert.ok(chatRes.json.message.includes('experiencing high demand'));
+      assert.ok(chatRes.headers['retry-after']);
+      assert.ok(callCount >= 2, 'Should have executed retry or fallback before returning 503');
     });
 
   } finally {
