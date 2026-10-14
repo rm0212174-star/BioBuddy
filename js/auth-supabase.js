@@ -21,10 +21,14 @@
       this.client = null;
       this.configured = false;
       this.config = { url: '', anonKey: '', authMode: 'guest_local' };
+      this.missingFields = [];
+      this.diagnostics = '';
       this.user = null;
       this.session = null;
       this.initPromise = null;
+      this.isInitialized = false;
       this.isSyncing = false;
+      this.oauthError = null;
     }
 
     /**
@@ -34,6 +38,43 @@
       if (this.initPromise) return this.initPromise;
 
       this.initPromise = (async () => {
+        // Detect any OAuth return errors in URL (e.g. user cancelled Google sign-in)
+        if (typeof window !== 'undefined' && window.location) {
+          try {
+            let errCode = null;
+            let errDesc = null;
+            const searchStr = window.location.search || '';
+            const hashStr = window.location.hash || '';
+
+            if (typeof root.URLSearchParams !== 'undefined') {
+              const urlParams = new root.URLSearchParams(searchStr);
+              const hashParams = new root.URLSearchParams(hashStr.startsWith('#') ? hashStr.slice(1) : hashStr);
+              errCode = urlParams.get('error') || hashParams.get('error');
+              errDesc = urlParams.get('error_description') || hashParams.get('error_description');
+            } else {
+              const fullUrl = `${searchStr}&${hashStr}`;
+              const mCode = fullUrl.match(/[?&#]error=([^&]+)/);
+              const mDesc = fullUrl.match(/[?&#]error_description=([^&]+)/);
+              if (mCode) errCode = decodeURIComponent(mCode[1]);
+              if (mDesc) errDesc = decodeURIComponent(mDesc[1]);
+            }
+
+            if (errCode) {
+              if (errCode === 'access_denied') {
+                this.oauthError = 'Google sign-in was cancelled or declined. You can sign in whenever you are ready.';
+              } else {
+                this.oauthError = errDesc
+                  ? decodeURIComponent(errDesc.replace(/\+/g, ' '))
+                  : 'Google sign-in could not be completed. Please try again.';
+              }
+              // Clean URL without losing route path
+              if (window.history && typeof window.history.replaceState === 'function') {
+                window.history.replaceState(null, '', window.location.pathname || '/');
+              }
+            }
+          } catch (_) {}
+        }
+
         try {
           const res = await fetch('/api/auth/config', { credentials: 'same-origin' });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -42,6 +83,8 @@
           if (data && data.configured && data.url && data.anonKey) {
             this.config = data;
             this.configured = true;
+            this.missingFields = [];
+            this.diagnostics = data.diagnostics || 'Supabase public credentials operational.';
 
             // Initialize official Supabase client if loaded via CDN
             if (typeof root.supabase !== 'undefined' && typeof root.supabase.createClient === 'function') {
@@ -53,30 +96,74 @@
                 }
               });
 
-              // Check existing session
+              // Check existing session on page load / refresh
               const { data: sessionData, error: sessionErr } = await this.client.auth.getSession();
               if (!sessionErr && sessionData && sessionData.session) {
-                this.session = sessionData.session;
-                this.user = sessionData.session.user;
+                const candidateUser = sessionData.session.user;
+                if (this.isEmailVerified(candidateUser)) {
+                  this.session = sessionData.session;
+                  this.user = candidateUser;
+                  await this.syncOnLogin();
+                  if (typeof window !== 'undefined' && window.history && typeof window.history.replaceState === 'function') {
+                    if (window.location.hash && window.location.hash.includes('access_token=')) {
+                      window.history.replaceState(null, '', window.location.pathname || '/');
+                    }
+                  }
+                } else {
+                  console.warn('[BioBuddy Auth] Unverified Google email on session check; signing out safely.');
+                  try { await this.client.auth.signOut(); } catch (_) {}
+                  this.session = null;
+                  this.user = null;
+                  this.oauthError = 'Access Denied: Your Google account email is not verified. Please verify your email with Google or sign in with a verified account.';
+                }
               }
 
               // Listen for real-time auth changes
-              this.client.auth.onAuthStateChange((event, session) => {
-                this.session = session || null;
-                this.user = session ? session.user : null;
-                this._dispatchAuthChange(event);
+              this.client.auth.onAuthStateChange(async (event, session) => {
+                if (session && session.user) {
+                  if (this.isEmailVerified(session.user)) {
+                    this.session = session;
+                    this.user = session.user;
+                    if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
+                      await this.syncOnLogin();
+                      if (event === 'SIGNED_IN' && typeof window !== 'undefined' && window.history && typeof window.history.replaceState === 'function') {
+                        if (window.location.hash && window.location.hash.includes('access_token=')) {
+                          window.history.replaceState(null, '', window.location.pathname || '/');
+                        }
+                      }
+                    }
+                    this._dispatchAuthChange(event);
+                  } else {
+                    console.warn('[BioBuddy Auth] Unverified Google email in auth change event; access denied.');
+                    this.session = null;
+                    this.user = null;
+                    this.oauthError = 'Access Denied: Your Google account email is not verified. Please verify your email with Google or sign in with a verified account.';
+                    try {
+                      await this.client.auth.signOut();
+                    } catch (_) {}
+                    this._dispatchAuthChange('SIGNED_OUT');
+                  }
+                } else {
+                  this.session = null;
+                  this.user = null;
+                  this._dispatchAuthChange(event);
+                }
               });
             } else {
               console.info('[BioBuddy Auth] Supabase CDN client not loaded; running in guest mode.');
             }
           } else {
             this.configured = false;
+            this.config = data || { url: '', anonKey: '', authMode: 'guest_local' };
+            this.missingFields = Array.isArray(data?.missingFields) ? data.missingFields : [];
+            this.diagnostics = data?.diagnostics || 'Supabase environment variables not configured on server.';
           }
         } catch (err) {
           console.warn('[BioBuddy Auth] Could not initialize cloud auth:', err.message);
           this.configured = false;
         }
 
+        this.isInitialized = true;
         this._dispatchAuthChange('INITIALIZED');
         return { configured: this.configured, user: this.user };
       })();
@@ -84,12 +171,55 @@
       return this.initPromise;
     }
 
+    async ensureInitialized() {
+      if (this.initPromise) {
+        return this.initPromise;
+      }
+      return this.init();
+    }
+
     isConfigured() {
       return this.configured && Boolean(this.client);
     }
 
+    /**
+     * Checks if the Google-authenticated user's email is verified.
+     * Evaluates Supabase email_confirmed_at, confirmed_at, or Google OAuth email_verified metadata.
+     */
+    isEmailVerified(user) {
+      if (!user || typeof user !== 'object') return false;
+      if (!user.email || typeof user.email !== 'string' || !user.email.trim()) return false;
+
+      // 1. Supabase confirmed timestamp
+      if (user.email_confirmed_at && typeof user.email_confirmed_at === 'string' && user.email_confirmed_at.trim().length > 0) {
+        return true;
+      }
+      if (user.confirmed_at && typeof user.confirmed_at === 'string' && user.confirmed_at.trim().length > 0) {
+        return true;
+      }
+
+      // 2. Google OAuth provider metadata
+      const meta = user.user_metadata;
+      if (meta && (meta.email_verified === true || meta.email_verified === 'true')) {
+        return true;
+      }
+
+      // 3. User identities data
+      if (Array.isArray(user.identities)) {
+        const googleIdentity = user.identities.find(id => id && (id.provider === 'google' || id.provider === 'oauth'));
+        if (googleIdentity && googleIdentity.identity_data) {
+          const idData = googleIdentity.identity_data;
+          if (idData.email_verified === true || idData.email_verified === 'true') {
+            return true;
+          }
+        }
+      }
+
+      return false;
+    }
+
     isAuthenticated() {
-      return Boolean(this.user && this.session);
+      return Boolean(this.user && this.session && this.isEmailVerified(this.user));
     }
 
     getUser() {
@@ -100,101 +230,86 @@
       return this.session;
     }
 
+    getOAuthError() {
+      const err = this.oauthError;
+      this.oauthError = null;
+      return err;
+    }
+
     /**
-     * Initiates passwordless email OTP request.
+     * Initiates Google OAuth Sign-In via Supabase Auth.
+     * Redirects user to Google account selector and returns to BioBuddy.
      */
-    async sendOtp(email) {
-      await this.init();
+    async signInWithGoogle(options = {}) {
+      await this.ensureInitialized();
 
       if (!this.isConfigured()) {
+        const detailSuffix = this.missingFields && this.missingFields.length > 0
+          ? ` (${this.missingFields.join(' and ')} not configured in server environment)`
+          : '';
         return {
           ok: false,
           error: 'CONFIG_MISSING',
-          message: 'Supabase is not configured on this server. Running in Guest Scholar Mode.'
-        };
-      }
-
-      const trimmedEmail = (email || '').trim().toLowerCase();
-      if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-        return {
-          ok: false,
-          error: 'INVALID_EMAIL',
-          message: 'Please enter a valid student email address.'
+          missingFields: this.missingFields || [],
+          message: `Authentication is currently running in Guest Scholar Mode${detailSuffix}.`
         };
       }
 
       try {
-        const { error } = await this.client.auth.signInWithOtp({
-          email: trimmedEmail,
+        const prodOrigin = 'https://biobuddy-2wq3.onrender.com';
+        const isLocal = typeof window !== 'undefined' && window.location && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+        const redirectUrl = (isLocal && window.location?.origin)
+          ? `${window.location.origin}/`
+          : `${prodOrigin}/`;
+
+        const { data, error } = await this.client.auth.signInWithOAuth({
+          provider: 'google',
           options: {
-            shouldCreateUser: true
+            redirectTo: redirectUrl,
+            queryParams: {
+              access_type: 'offline',
+              prompt: 'select_account'
+            },
+            ...options
           }
         });
 
         if (error) {
-          return { ok: false, error: error.code || 'OTP_ERROR', message: error.message };
+          let friendlyMessage = 'Unable to connect to Google sign-in. Please try again.';
+          if (error.message && error.message.toLowerCase().includes('provider is not enabled')) {
+            friendlyMessage = 'Google Sign-In is not enabled in cloud provider settings. Please check your Supabase dashboard configuration.';
+          } else if (error.message) {
+            friendlyMessage = error.message;
+          }
+          return { ok: false, error: error.code || 'OAUTH_ERROR', message: friendlyMessage };
         }
 
-        return {
-          ok: true,
-          email: trimmedEmail,
-          message: `A 6-digit verification code has been sent to ${trimmedEmail}.`
-        };
+        return { ok: true, data };
       } catch (err) {
-        return { ok: false, error: 'NETWORK_ERROR', message: err.message };
+        return { ok: false, error: 'NETWORK_ERROR', message: 'Connection error during sign-in. Please check your internet.' };
       }
     }
 
     /**
-     * Verifies 6-digit OTP passcode entered by student.
+     * Deprecated: Email OTP has been removed in favor of Supabase Google OAuth.
      */
-    async verifyOtp(email, token) {
-      await this.init();
+    async sendOtp() {
+      return {
+        ok: false,
+        error: 'OTP_DISABLED',
+        message: 'Email OTP login has been removed. Please sign in using "Continue with Google".'
+      };
+    }
 
-      if (!this.isConfigured()) {
-        return {
-          ok: false,
-          error: 'CONFIG_MISSING',
-          message: 'Supabase is not configured on this server.'
-        };
-      }
-
-      const cleanToken = (token || '').trim();
-      const cleanEmail = (email || '').trim().toLowerCase();
-
-      if (!cleanToken || cleanToken.length < 4) {
-        return {
-          ok: false,
-          error: 'INVALID_CODE',
-          message: 'Please enter the verification code sent to your email.'
-        };
-      }
-
-      try {
-        const { data, error } = await this.client.auth.verifyOtp({
-          email: cleanEmail,
-          token: cleanToken,
-          type: 'email'
-        });
-
-        if (error) {
-          return { ok: false, error: error.code || 'VERIFY_ERROR', message: error.message };
-        }
-
-        if (data && data.session) {
-          this.session = data.session;
-          this.user = data.session.user;
-          this._dispatchAuthChange('SIGNED_IN');
-
-          // Trigger initial cloud sync
-          this.syncOnLogin();
-          return { ok: true, user: this.user, session: this.session };
-        }
-
-        return { ok: false, error: 'NO_SESSION', message: 'Verification completed, but no session returned.' };
-      } catch (err) {
-        return { ok: false, error: 'NETWORK_ERROR', message: err.message };
-      }
+    /**
+     * Deprecated: Email OTP has been removed in favor of Supabase Google OAuth.
+     */
+    async verifyOtp() {
+      return {
+        ok: false,
+        error: 'OTP_DISABLED',
+        message: 'Email OTP login has been removed. Please sign in using "Continue with Google".'
+      };
     }
 
     /**
@@ -234,9 +349,15 @@
           if (cloudData && cloudData.profile) {
             const cloudProf = cloudData.profile;
             const cloudProg = cloudData.progress || {};
+            const userMeta = this.user?.user_metadata || {};
+            const googleName = (userMeta.full_name || userMeta.name || '').trim();
+
+            const candidateDisplayName = (cloudProf.display_name && cloudProf.display_name !== 'Scholar')
+              ? cloudProf.display_name
+              : (googleName || cloudProf.display_name || 'Scholar');
 
             const authenticProfile = {
-              displayName: cloudProf.display_name || 'Scholar',
+              displayName: candidateDisplayName,
               username: cloudProf.username || 'scholar',
               avatar: cloudProf.avatar || '👩‍🔬',
               bio: cloudProf.bio || '',
@@ -266,12 +387,15 @@
             }
           } else {
             // Genuine initialization for new accounts (0 fabricated points)
+            const userMeta = this.user?.user_metadata || {};
+            const googleName = (userMeta.full_name || userMeta.name || '').trim();
             const userEmail = (this.user && this.user.email) ? this.user.email : '';
             const emailPrefix = userEmail ? userEmail.split('@')[0] : 'Scholar';
-            const cleanUsername = emailPrefix.toLowerCase().replace(/[^a-z0-9_]/g, '_') || 'scholar';
+            const candidateName = googleName || emailPrefix;
+            const cleanUsername = candidateName.toLowerCase().replace(/[^a-z0-9_]/g, '_').slice(0, 24) || 'scholar';
 
             const newProfile = {
-              displayName: emailPrefix,
+              displayName: candidateName,
               username: cleanUsername,
               avatar: '👩‍🔬',
               bio: 'Biotechnology & Life Sciences scholar.',

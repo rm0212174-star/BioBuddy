@@ -83,6 +83,31 @@ document.addEventListener('DOMContentLoaded', () => {
   views['diagram-detail'] = views.diagramDetail;
   views['equipment-detail'] = views.equipmentDetail;
 
+  // Global Scholar Google Authentication Gate (8 Existing Protected Features)
+  const PROTECTED_VIEWS = new Set([
+    'askAi',
+    'researchFinder',
+    'questionBank',
+    'quiz',
+    'arcade',
+    'career',
+    'leaderboard',
+    'profile'
+  ]);
+
+  const PROTECTED_FEATURE_NAMES = {
+    askAi: 'Ask BioBuddy AI Tutor',
+    researchFinder: 'Universal Research Finder',
+    questionBank: 'Curriculum Question Bank',
+    quiz: 'Interactive Quiz & Viva Mode',
+    arcade: 'Scientific Puzzle Arcade',
+    career: 'Biotechnology Career & Opportunities Hub',
+    leaderboard: 'Live Scholar Leaderboard',
+    profile: 'Student Profile & Cloud Progress'
+  };
+
+  let pendingProtectedNavigation = null;
+
   // Navigation History State
   let currentViewName = 'dashboard';
   let previousViewName = 'dashboard';
@@ -206,11 +231,32 @@ document.addEventListener('DOMContentLoaded', () => {
       viewName = 'diagramDetail';
     } else if (viewName === 'equipment-detail') {
       viewName = 'equipmentDetail';
+    } else if (viewName === 'question-bank' || viewName === 'questions' || viewName === 'questionbank' || viewName === 'qbank') {
+      viewName = 'questionBank';
+    } else if (viewName === 'research-finder' || viewName === 'researchfinder' || viewName === 'research') {
+      viewName = 'researchFinder';
+    } else if (viewName === 'ask-ai' || viewName === 'askai' || viewName === 'ai') {
+      viewName = 'askAi';
+    } else if (viewName === 'puzzle-arcade' || viewName === 'puzzleArcade' || viewName === 'games' || viewName === 'arcade-games') {
+      viewName = 'arcade';
+    } else if (viewName === 'career-opportunities' || viewName === 'careerOpportunities' || viewName === 'careerHub' || viewName === 'career-hub' || viewName === 'careerhub') {
+      viewName = 'career';
+    } else if (viewName === 'ranks') {
+      viewName = 'leaderboard';
     }
 
     if (!views[viewName]) {
       console.warn(`View "${viewName}" not found. Defaulting to dashboard.`);
       viewName = 'dashboard';
+    }
+
+    // --------------------------------------------------------------------------
+    // GLOBAL SCHOLAR GOOGLE AUTHENTICATION GATE (8 Existing Protected Features)
+    // --------------------------------------------------------------------------
+    const isAuth = Boolean(window.BioBuddyAuth && window.BioBuddyAuth.isAuthenticated());
+    if (PROTECTED_VIEWS.has(viewName) && !isAuth) {
+      promptProtectedFeatureVerification(viewName, payload);
+      return;
     }
 
     if (!isBackAction && currentViewName && (currentViewName !== viewName || (payload && payload !== currentPayload))) {
@@ -419,21 +465,21 @@ document.addEventListener('DOMContentLoaded', () => {
   // ----------------------------------------------------------------------------
   function getSafeStudent() {
     if (!gamification) {
-      return { lifetimePoints: 0, weeklyPoints: 0, streakDays: 4, avatar: '👩‍🔬', rank: 4, accuracy: 85 };
+      return { lifetimePoints: 0, weeklyPoints: 0, streakDays: 1, avatar: '👩‍🔬', rank: '--', accuracy: 100 };
     }
     if (typeof gamification.getStudent === 'function') {
       try { return gamification.getStudent(); } catch (e) {}
     }
     if (gamification.profile) {
-      return Object.assign({ rank: 4, accuracy: 85 }, gamification.profile);
+      return Object.assign({ rank: '--', accuracy: 100 }, gamification.profile);
     }
-    return { lifetimePoints: 0, weeklyPoints: 0, streakDays: 4, avatar: '👩‍🔬', rank: 4, accuracy: 85 };
+    return { lifetimePoints: 0, weeklyPoints: 0, streakDays: 1, avatar: '👩‍🔬', rank: '--', accuracy: 100 };
   }
 
   function refreshTopbarProfile() {
     const student = getSafeStudent();
     if (topbarPoints) topbarPoints.textContent = `${student.lifetimePoints || 0} pts`;
-    if (topbarStreak) topbarStreak.textContent = `🔥 ${student.streakDays || 4}d`;
+    if (topbarStreak) topbarStreak.textContent = `🔥 ${student.streakDays || 1}d`;
     if (topbarAvatar) topbarAvatar.textContent = student.avatar || '👩‍🔬';
   }
 
@@ -447,11 +493,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const accEl = document.getElementById('dbStudentAccuracy');
     const streakEl = document.getElementById('dbStudentStreak');
 
-    if (rankEl) rankEl.textContent = `#${student.rank || 4}`;
+    if (rankEl) rankEl.textContent = (student.rank && student.rank !== '--') ? `#${student.rank}` : '#--';
     if (ptsEl) ptsEl.textContent = student.lifetimePoints || 0;
     if (weeklyEl) weeklyEl.textContent = student.weeklyPoints || 0;
-    if (accEl) accEl.textContent = `${student.accuracy || 85}%`;
-    if (streakEl) streakEl.textContent = `${student.streakDays || 4} Days`;
+    if (accEl) accEl.textContent = `${student.accuracy || 100}%`;
+    if (streakEl) streakEl.textContent = `${student.streakDays || 1} Day${(student.streakDays || 1) === 1 ? '' : 's'}`;
 
     // Render Daily Scientific Challenge immediately
     renderDailyChallenge();
@@ -3398,31 +3444,53 @@ document.addEventListener('DOMContentLoaded', () => {
   const profileAuthSubtitle = document.getElementById('profileAuthSubtitle');
   const closeAuthModalBtn = document.getElementById('closeAuthModalBtn');
   
-  const authStepEmail = document.getElementById('authStepEmail');
-  const authStepVerify = document.getElementById('authStepVerify');
+  const authStepLogin = document.getElementById('authStepLogin');
   const authStepActive = document.getElementById('authStepActive');
-  
-  const authEmailForm = document.getElementById('authEmailForm');
-  const authEmailInput = document.getElementById('authEmailInput');
-  const authEmailError = document.getElementById('authEmailError');
-  const authSendOtpBtn = document.getElementById('authSendOtpBtn');
-  
-  const authOtpForm = document.getElementById('authOtpForm');
-  const authOtpInput = document.getElementById('authOtpInput');
-  const authVerifyError = document.getElementById('authVerifyError');
-  const authVerifyOtpBtn = document.getElementById('authVerifyOtpBtn');
-  const authSentEmailDisplay = document.getElementById('authSentEmailDisplay');
-  const authResendBtn = document.getElementById('authResendBtn');
-  const authChangeEmailBtn = document.getElementById('authChangeEmailBtn');
-  
+  const authGoogleBtn = document.getElementById('authGoogleBtn');
+  const authGoogleLoading = document.getElementById('authGoogleLoading');
+  const authGoogleError = document.getElementById('authGoogleError');
+  const authActiveAvatarDisplay = document.getElementById('authActiveAvatarDisplay');
+  const authActiveNameDisplay = document.getElementById('authActiveNameDisplay');
   const authActiveEmailDisplay = document.getElementById('authActiveEmailDisplay');
   const authSyncNowBtn = document.getElementById('authSyncNowBtn');
   const authSignOutBtn = document.getElementById('authSignOutBtn');
 
-  let pendingAuthEmail = '';
+  function promptProtectedFeatureVerification(targetView, payload = null) {
+    const featureName = PROTECTED_FEATURE_NAMES[targetView] || 'Protected Feature';
+    pendingProtectedNavigation = { viewName: targetView, payload: payload };
+    try {
+      sessionStorage.setItem('biobuddy_pending_protected_nav', JSON.stringify(pendingProtectedNavigation));
+    } catch (_) {}
+    openAuthModal({ featureName, targetView });
+  }
 
-  function openAuthModal() {
+  function openAuthModal(gateContext = null) {
     if (!supabaseAuthModal) return;
+
+    const authFeatureGateNotice = document.getElementById('authFeatureGateNotice');
+    const authGateFeatureName = document.getElementById('authGateFeatureName');
+    const authGateMessage = document.getElementById('authGateMessage');
+
+    if (gateContext && gateContext.featureName) {
+      if (authFeatureGateNotice) authFeatureGateNotice.style.display = 'flex';
+      if (authGateFeatureName) authGateFeatureName.textContent = gateContext.featureName;
+      if (authGateMessage) authGateMessage.textContent = `Sign in with your Google account to access ${gateContext.featureName}. Your learning progress will be saved automatically.`;
+    } else {
+      if (authFeatureGateNotice) authFeatureGateNotice.style.display = 'none';
+    }
+
+    // Check for any OAuth return error (e.g. user cancelled Google sign-in)
+    if (window.BioBuddyAuth && typeof window.BioBuddyAuth.getOAuthError === 'function') {
+      const oErr = window.BioBuddyAuth.getOAuthError();
+      if (oErr && authGoogleError) {
+        authGoogleError.textContent = oErr;
+        authGoogleError.style.display = 'block';
+      }
+    }
+
+    if (authGoogleBtn) authGoogleBtn.disabled = false;
+    if (authGoogleLoading) authGoogleLoading.style.display = 'none';
+
     supabaseAuthModal.style.display = 'flex';
     supabaseAuthModal.setAttribute('aria-hidden', 'false');
     updateAuthModalState();
@@ -3432,44 +3500,86 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!supabaseAuthModal) return;
     supabaseAuthModal.style.display = 'none';
     supabaseAuthModal.setAttribute('aria-hidden', 'true');
-    if (authEmailError) authEmailError.style.display = 'none';
-    if (authVerifyError) authVerifyError.style.display = 'none';
+    if (authGoogleError) authGoogleError.style.display = 'none';
+    const authFeatureGateNotice = document.getElementById('authFeatureGateNotice');
+    if (authFeatureGateNotice) authFeatureGateNotice.style.display = 'none';
+    pendingProtectedNavigation = null;
   }
 
   function updateAuthModalState() {
-    const isAuth = window.BioBuddyAuth && window.BioBuddyAuth.isAuthenticated();
+    const isAuth = Boolean(window.BioBuddyAuth && window.BioBuddyAuth.isAuthenticated());
     const user = window.BioBuddyAuth ? window.BioBuddyAuth.getUser() : null;
+    const student = (window.BioBuddyGamification && typeof window.BioBuddyGamification.getProfile === 'function')
+      ? window.BioBuddyGamification.getProfile()
+      : (window.BioBuddyGamification ? window.BioBuddyGamification.profile : null);
 
     if (isAuth && user) {
-      if (authStepEmail) authStepEmail.style.display = 'none';
-      if (authStepVerify) authStepVerify.style.display = 'none';
+      if (authStepLogin) authStepLogin.style.display = 'none';
       if (authStepActive) authStepActive.style.display = 'block';
       if (authActiveEmailDisplay) authActiveEmailDisplay.textContent = user.email || 'scholar@university.edu';
-    } else if (pendingAuthEmail) {
-      if (authStepEmail) authStepEmail.style.display = 'none';
-      if (authStepVerify) authStepVerify.style.display = 'block';
-      if (authStepActive) authStepActive.style.display = 'none';
-      if (authSentEmailDisplay) authSentEmailDisplay.textContent = pendingAuthEmail;
+      if (authActiveNameDisplay) {
+        authActiveNameDisplay.textContent = (student?.displayName && student.displayName !== 'Scholar')
+          ? student.displayName
+          : (user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email?.split('@')[0] || 'Scholar');
+      }
+      if (authActiveAvatarDisplay) {
+        authActiveAvatarDisplay.textContent = student?.avatar || '👩‍🔬';
+      }
     } else {
-      if (authStepEmail) authStepEmail.style.display = 'block';
-      if (authStepVerify) authStepVerify.style.display = 'none';
+      if (authStepLogin) authStepLogin.style.display = 'block';
       if (authStepActive) authStepActive.style.display = 'none';
+
+      const authGuestModeNotice = document.getElementById('authGuestModeNotice');
+      if (authGuestModeNotice) {
+        const isSbConfigured = window.BioBuddyAuth && window.BioBuddyAuth.isConfigured();
+        if (!isSbConfigured) {
+          const missing = (window.BioBuddyAuth && window.BioBuddyAuth.missingFields) || [];
+          const missingText = missing.length > 0 ? ` (${missing.join(' and ')} not configured in server environment)` : '';
+          authGuestModeNotice.textContent = `ℹ️ Running in Guest Scholar Mode${missingText}. Progress is saved in local browser storage. Add environment variables to your host to activate cloud synchronization.`;
+          authGuestModeNotice.style.display = 'block';
+        } else {
+          authGuestModeNotice.style.display = 'none';
+        }
+      }
     }
   }
 
   function updateAuthButtonsAndBadges() {
-    const isAuth = window.BioBuddyAuth && window.BioBuddyAuth.isAuthenticated();
+    const isAuth = Boolean(window.BioBuddyAuth && window.BioBuddyAuth.isAuthenticated());
     const user = window.BioBuddyAuth ? window.BioBuddyAuth.getUser() : null;
+    const student = (window.BioBuddyGamification && typeof window.BioBuddyGamification.getProfile === 'function')
+      ? window.BioBuddyGamification.getProfile()
+      : (window.BioBuddyGamification ? window.BioBuddyGamification.profile : null);
 
-    if (topbarAuthBtn) {
+    const topbarAuthBtn = document.getElementById('topbarAuthBtn');
+    const topbarUserControl = document.getElementById('topbarUserControl');
+    const topbarUserName = document.getElementById('topbarUserName');
+
+    if (topbarAuthBtn && topbarUserControl) {
+      if (isAuth) {
+        topbarAuthBtn.style.display = 'none';
+        topbarUserControl.style.display = 'inline-flex';
+        const displayName = (student && student.displayName && student.displayName !== 'Scholar')
+          ? student.displayName
+          : ((student && student.username && student.username !== 'scholar')
+            ? student.username
+            : (user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Scholar'));
+        if (topbarUserName) {
+          topbarUserName.textContent = displayName;
+        }
+      } else {
+        topbarAuthBtn.style.display = 'inline-flex';
+        topbarUserControl.style.display = 'none';
+      }
+    } else if (topbarAuthBtn) {
       if (isAuth) {
         topbarAuthBtn.classList.add('authenticated');
-        if (topbarAuthLabel) topbarAuthLabel.textContent = 'Cloud Active';
-        topbarAuthBtn.title = `Signed in as ${user?.email || 'Scholar'}. Click to manage cloud sync.`;
+        if (topbarAuthLabel) topbarAuthLabel.textContent = user?.email?.split('@')[0] || 'Active';
+        topbarAuthBtn.title = `Signed in as ${user?.email || 'Scholar'}. Click to manage account.`;
       } else {
         topbarAuthBtn.classList.remove('authenticated');
         if (topbarAuthLabel) topbarAuthLabel.textContent = 'Sign In';
-        topbarAuthBtn.title = 'Sign in with email OTP to sync progress across devices.';
+        topbarAuthBtn.title = 'Sign in with Google to sync progress across devices.';
       }
     }
 
@@ -3484,7 +3594,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (profileAuthActionBtn) {
-      profileAuthActionBtn.textContent = isAuth ? 'Manage Cloud ☁️' : 'Sign In ✉️';
+      profileAuthActionBtn.textContent = isAuth ? 'Manage Account ☁️' : 'Sign In 🚀';
     }
 
     const profileSignOutBtn = document.getElementById('profileSignOutBtn');
@@ -3493,21 +3603,50 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (profileAuthTitle && isAuth) {
-      profileAuthTitle.textContent = user?.email || 'Cloud Scholar Account';
+      const studentName = (student?.displayName && student.displayName !== 'Scholar')
+        ? student.displayName
+        : (user?.user_metadata?.full_name || user?.email || 'Cloud Scholar Account');
+      profileAuthTitle.textContent = studentName;
     } else if (profileAuthTitle) {
       profileAuthTitle.textContent = 'Cloud Scholar Account';
     }
 
     if (profileAuthSubtitle && isAuth) {
-      profileAuthSubtitle.textContent = 'Student profile, quiz scores, and achievements are synced with Supabase.';
+      profileAuthSubtitle.textContent = 'Student profile, quiz scores, and achievements are saved to your account.';
     } else if (profileAuthSubtitle) {
-      profileAuthSubtitle.textContent = 'Sign in with email OTP to save progress to Supabase.';
+      profileAuthSubtitle.textContent = 'Sign in with your Google account to save progress across devices.';
     }
   }
 
+  function checkAndResumePendingNavigation() {
+    if (!window.BioBuddyAuth || !window.BioBuddyAuth.isAuthenticated()) return false;
+
+    let target = null;
+    try {
+      const stored = sessionStorage.getItem('biobuddy_pending_protected_nav');
+      if (stored) {
+        sessionStorage.removeItem('biobuddy_pending_protected_nav');
+        target = JSON.parse(stored);
+      }
+    } catch (_) {}
+
+    if (!target && pendingProtectedNavigation) {
+      target = pendingProtectedNavigation;
+      pendingProtectedNavigation = null;
+    }
+
+    if (target && target.viewName && PROTECTED_VIEWS.has(target.viewName)) {
+      const featName = PROTECTED_FEATURE_NAMES[target.viewName] || 'feature';
+      showToast(`Welcome! Access granted to ${featName}.`, '🎉', 4000);
+      switchView(target.viewName, target.payload);
+      return true;
+    }
+    return false;
+  }
+
   // Event Listeners for Auth
-  if (topbarAuthBtn) topbarAuthBtn.addEventListener('click', openAuthModal);
-  if (profileAuthActionBtn) profileAuthActionBtn.addEventListener('click', openAuthModal);
+  if (topbarAuthBtn) topbarAuthBtn.addEventListener('click', () => openAuthModal());
+  if (profileAuthActionBtn) profileAuthActionBtn.addEventListener('click', () => openAuthModal());
   if (closeAuthModalBtn) closeAuthModalBtn.addEventListener('click', closeAuthModal);
   if (supabaseAuthModal) {
     supabaseAuthModal.addEventListener('click', (e) => {
@@ -3515,93 +3654,29 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Email Submit -> Send OTP
-  if (authEmailForm) {
-    authEmailForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const email = authEmailInput?.value.trim();
-      if (!email) return;
+  // Google Sign-In Button Handler
+  if (authGoogleBtn) {
+    authGoogleBtn.addEventListener('click', async () => {
+      if (authGoogleError) authGoogleError.style.display = 'none';
+      authGoogleBtn.disabled = true;
+      if (authGoogleLoading) authGoogleLoading.style.display = 'flex';
 
-      if (authEmailError) authEmailError.style.display = 'none';
-      if (authSendOtpBtn) {
-        authSendOtpBtn.disabled = true;
-        authSendOtpBtn.textContent = 'Sending Code... ⏳';
+      if (pendingProtectedNavigation) {
+        try {
+          sessionStorage.setItem('biobuddy_pending_protected_nav', JSON.stringify(pendingProtectedNavigation));
+        } catch (_) {}
       }
 
-      const res = await window.BioBuddyAuth.sendOtp(email);
-      if (authSendOtpBtn) {
-        authSendOtpBtn.disabled = false;
-        authSendOtpBtn.innerHTML = '<span>Send Verification Code ✉️</span>';
-      }
-
-      if (res.ok) {
-        pendingAuthEmail = email;
-        updateAuthModalState();
-        showToast(`Verification code sent to ${email}`, '✉️', 4000);
-      } else {
-        if (authEmailError) {
-          authEmailError.textContent = res.message || 'Could not send verification code.';
-          authEmailError.style.display = 'block';
+      const res = await window.BioBuddyAuth.signInWithGoogle();
+      if (!res.ok) {
+        authGoogleBtn.disabled = false;
+        if (authGoogleLoading) authGoogleLoading.style.display = 'none';
+        if (authGoogleError) {
+          authGoogleError.textContent = res.message || 'Unable to connect to Google sign-in. Please try again.';
+          authGoogleError.style.display = 'block';
         }
+        showToast(res.message || 'Google sign-in could not be initiated.', '⚠️', 4000);
       }
-    });
-  }
-
-  // OTP Submit -> Verify OTP
-  if (authOtpForm) {
-    authOtpForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const code = authOtpInput?.value.trim();
-      if (!code) return;
-
-      if (authVerifyError) authVerifyError.style.display = 'none';
-      if (authVerifyOtpBtn) {
-        authVerifyOtpBtn.disabled = true;
-        authVerifyOtpBtn.textContent = 'Verifying Code... ⏳';
-      }
-
-      const res = await window.BioBuddyAuth.verifyOtp(pendingAuthEmail, code);
-      if (authVerifyOtpBtn) {
-        authVerifyOtpBtn.disabled = false;
-        authVerifyOtpBtn.innerHTML = '<span>Verify &amp; Sign In 🚀</span>';
-      }
-
-      if (res.ok) {
-        pendingAuthEmail = '';
-        if (authOtpInput) authOtpInput.value = '';
-        closeAuthModal();
-        updateAuthButtonsAndBadges();
-        showToast('Successfully signed in! Your progress is now synced.', '🎉', 4000);
-      } else {
-        if (authVerifyError) {
-          authVerifyError.textContent = res.message || 'Invalid or expired verification code.';
-          authVerifyError.style.display = 'block';
-        }
-      }
-    });
-  }
-
-  // Resend OTP
-  if (authResendBtn) {
-    authResendBtn.addEventListener('click', async () => {
-      if (!pendingAuthEmail) return;
-      authResendBtn.textContent = 'Resending...';
-      const res = await window.BioBuddyAuth.sendOtp(pendingAuthEmail);
-      authResendBtn.textContent = 'Resend Code';
-      if (res.ok) {
-        showToast(`New verification code sent to ${pendingAuthEmail}`, '✉️', 3000);
-      } else {
-        showToast(res.message || 'Could not resend code', '⚠️', 3000);
-      }
-    });
-  }
-
-  // Change Email
-  if (authChangeEmailBtn) {
-    authChangeEmailBtn.addEventListener('click', () => {
-      pendingAuthEmail = '';
-      if (authVerifyError) authVerifyError.style.display = 'none';
-      updateAuthModalState();
     });
   }
 
@@ -3614,13 +3689,18 @@ document.addEventListener('DOMContentLoaded', () => {
         await window.BioBuddyAuth.syncProfileToCloud(gamification.getProfile());
       }
       authSyncNowBtn.disabled = false;
-      authSyncNowBtn.textContent = 'Sync Now 🔄';
-      showToast('Cloud sync complete! All progress saved to Supabase.', '☁️', 3000);
+      authSyncNowBtn.textContent = 'Sync Progress 🔄';
+      showToast('Cloud sync complete! All progress saved to your account.', '☁️', 3000);
     });
   }
 
   // Sign Out Handler
   async function handleSignOut() {
+    pendingProtectedNavigation = null;
+    try {
+      sessionStorage.removeItem('biobuddy_pending_protected_nav');
+    } catch (_) {}
+
     if (window.BioBuddyAuth) {
       await window.BioBuddyAuth.signOut();
     }
@@ -3628,6 +3708,10 @@ document.addEventListener('DOMContentLoaded', () => {
     updateAuthButtonsAndBadges();
     refreshDashboardWidgets();
     renderProfile();
+    // If currently viewing a protected feature, switch back to dashboard
+    if (PROTECTED_VIEWS.has(currentViewName)) {
+      switchView('dashboard');
+    }
     showToast('Signed out. Returned to Sign In screen.', '👋', 3000);
     // Return user to the login screen
     openAuthModal();
@@ -3642,10 +3726,25 @@ document.addEventListener('DOMContentLoaded', () => {
     profileSignOutBtn.addEventListener('click', handleSignOut);
   }
 
+  const topbarUserBtn = document.getElementById('topbarUserBtn');
+  if (topbarUserBtn) {
+    topbarUserBtn.addEventListener('click', openAuthModal);
+  }
+
+  const topbarSignOutBtn = document.getElementById('topbarSignOutBtn');
+  if (topbarSignOutBtn) {
+    topbarSignOutBtn.addEventListener('click', handleSignOut);
+  }
+
   // Listen to biobuddy:auth-changed event
-  window.addEventListener('biobuddy:auth-changed', () => {
+  window.addEventListener('biobuddy:auth-changed', (e) => {
     updateAuthButtonsAndBadges();
     updateAuthModalState();
+    refreshDashboardWidgets();
+    renderProfile();
+    if (e && e.detail && e.detail.authenticated) {
+      checkAndResumePendingNavigation();
+    }
   });
 
   // Initial UI sync
@@ -3798,8 +3897,20 @@ document.addEventListener('DOMContentLoaded', () => {
   // ----------------------------------------------------------------------------
   // 15. URL & HASH ROUTING & INITIALIZATION
   // ----------------------------------------------------------------------------
-  function handleRoute() {
+  async function handleRoute() {
+    if (window.BioBuddyAuth && typeof window.BioBuddyAuth.ensureInitialized === 'function') {
+      try {
+        await window.BioBuddyAuth.ensureInitialized();
+        const resumed = checkAndResumePendingNavigation();
+        if (resumed) return;
+      } catch (_) {}
+    }
+
     let raw = (window.location.hash || '').replace(/^#\/?/, '').trim();
+    // Ignore OAuth callback hash tokens / errors so they don't break routing
+    if (raw.startsWith('access_token=') || raw.startsWith('error=') || raw.includes('access_token=')) {
+      raw = '';
+    }
     if (!raw) {
       const p = (window.location.pathname || '').replace(/^\//, '').replace(/\/$/, '').trim();
       if (p && p !== 'index.html' && !p.endsWith('.html') && !p.startsWith('api/')) {

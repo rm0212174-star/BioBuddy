@@ -102,6 +102,9 @@ async function runTests() {
       assert.strictEqual(conf.url, '');
       assert.strictEqual(conf.anonKey, '');
       assert.strictEqual(conf.authMode, 'guest_local');
+      assert.deepStrictEqual(conf.missingFields, ['SUPABASE_URL', 'SUPABASE_ANON_KEY']);
+      assert.ok(conf.diagnostics.includes('SUPABASE_URL'));
+      assert.ok(conf.diagnostics.includes('SUPABASE_ANON_KEY'));
 
       if (origUrl) process.env.SUPABASE_URL = origUrl;
       if (origKey) process.env.SUPABASE_ANON_KEY = origKey;
@@ -116,13 +119,15 @@ async function runTests() {
       assert.strictEqual(conf.configured, true);
       assert.strictEqual(conf.url, 'https://ydcksomyjcgpkytgafzn.supabase.co');
       assert.strictEqual(conf.anonKey, 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.dummy_anon_for_test');
-      assert.strictEqual(conf.authMode, 'supabase_otp');
+      assert.strictEqual(conf.authMode, 'supabase_google');
+      assert.deepStrictEqual(conf.missingFields, []);
+      assert.strictEqual(conf.diagnostics, 'Supabase configuration complete.');
 
       delete process.env.SUPABASE_URL;
       delete process.env.SUPABASE_ANON_KEY;
     });
 
-    // Test 3: /api/auth/config endpoint responds 200 OK with security headers
+    // Test 3: /api/auth/config endpoint responds 200 OK with security headers and diagnostics
     await testAsync('/api/auth/config endpoint returns 200 OK with JSON', async () => {
       const res = await makeRequest('GET', '/api/auth/config');
       assert.strictEqual(res.status, 200);
@@ -130,6 +135,8 @@ async function runTests() {
       assert.strictEqual(res.json.ok, true);
       assert.ok('configured' in res.json);
       assert.ok('authMode' in res.json);
+      assert.ok('missingFields' in res.json);
+      assert.ok('diagnostics' in res.json);
       assert.strictEqual(res.headers['x-content-type-options'], 'nosniff');
     });
 
@@ -190,15 +197,19 @@ async function runTests() {
       assert.strictEqual(res.status, 404);
     });
 
-    // Test 8: Frontend HTML contains required Supabase Auth elements
-    test('index.html contains all required Supabase Auth modal & trigger DOM elements', () => {
+    // Test 8: Frontend HTML contains required Google Auth modal & trigger DOM elements without legacy OTP forms
+    test('index.html contains all required Google Auth modal & trigger DOM elements without legacy OTP forms', () => {
       const htmlPath = path.join(__dirname, '..', 'index.html');
       const html = fs.readFileSync(htmlPath, 'utf8');
 
       assert.ok(html.includes('id="supabaseAuthModal"'), 'Must have supabaseAuthModal');
       assert.ok(html.includes('id="topbarAuthBtn"'), 'Must have topbarAuthBtn');
-      assert.ok(html.includes('id="authEmailForm"'), 'Must have authEmailForm');
-      assert.ok(html.includes('id="authOtpForm"'), 'Must have authOtpForm');
+      assert.ok(html.includes('id="topbarUserControl"'), 'Must have topbarUserControl');
+      assert.ok(html.includes('id="topbarUserName"'), 'Must have topbarUserName');
+      assert.ok(html.includes('id="topbarSignOutBtn"'), 'Must have topbarSignOutBtn');
+      assert.ok(html.includes('id="authGoogleBtn"'), 'Must have authGoogleBtn');
+      assert.ok(!html.includes('id="authEmailForm"'), 'Must not have legacy authEmailForm');
+      assert.ok(!html.includes('id="authOtpForm"'), 'Must not have legacy authOtpForm');
       assert.ok(html.includes('id="profileAuthActionBtn"'), 'Must have profileAuthActionBtn');
       assert.ok(html.includes('id="profileAuthBadge"'), 'Must have profileAuthBadge');
       assert.ok(html.includes('js/auth-supabase.js'), 'Must load js/auth-supabase.js');
@@ -233,6 +244,8 @@ async function runTests() {
       const vm = require('node:vm');
       const authJsCode = fs.readFileSync(path.join(__dirname, '..', 'js', 'auth-supabase.js'), 'utf8');
       const sandbox = {
+        URLSearchParams: global.URLSearchParams || URLSearchParams,
+        URL: global.URL || URL,
         dispatchEvent: () => {},
         CustomEvent: class { constructor(t, opt) { this.type = t; this.detail = opt ? opt.detail : {}; } },
         BioBuddyGamification: { resetGuestProfile: () => {} },
@@ -255,8 +268,8 @@ async function runTests() {
       });
       const auth = sandbox.BioBuddyAuth;
 
-      // Simulate logged in state
-      auth.user = { id: 'usr_123', email: 'scholar@uni.edu' };
+      // Simulate logged in verified state
+      auth.user = { id: 'usr_123', email: 'scholar@uni.edu', email_confirmed_at: '2026-10-14T10:00:00Z' };
       auth.session = { access_token: 'fake_jwt_token' };
       assert.strictEqual(auth.isAuthenticated(), true);
 
@@ -271,36 +284,45 @@ async function runTests() {
       assert.strictEqual(dispatchedEvent.detail.authenticated, false);
     });
 
-    // Test 13: Passwordless email OTP initiation validates academic email format
-    await testAsync('BioBuddyAuthManager sendOtp rejects invalid emails', async () => {
+    // Test 13: BioBuddyAuthManager.isEmailVerified validates verified email fields
+    test('BioBuddyAuthManager isEmailVerified validates email_confirmed_at, confirmed_at, and OAuth metadata', () => {
       const sandbox = createAuthSandbox();
       const auth = sandbox.BioBuddyAuth;
-      auth.configured = true;
-      auth.client = { auth: { signInWithOtp: async () => ({ error: null }) } };
 
-      const resEmpty = await auth.sendOtp('');
-      assert.strictEqual(resEmpty.ok, false);
-      assert.strictEqual(resEmpty.error, 'INVALID_EMAIL');
+      // Primary email_confirmed_at
+      assert.strictEqual(auth.isEmailVerified({ email: 's@uni.edu', email_confirmed_at: '2026-10-14T10:00:00Z' }), true);
+      // Fallback confirmed_at
+      assert.strictEqual(auth.isEmailVerified({ email: 's@uni.edu', confirmed_at: '2026-10-14T10:00:00Z' }), true);
+      // Google user_metadata.email_verified
+      assert.strictEqual(auth.isEmailVerified({ email: 's@uni.edu', user_metadata: { email_verified: true } }), true);
+      assert.strictEqual(auth.isEmailVerified({ email: 's@uni.edu', user_metadata: { email_verified: 'true' } }), true);
+      // Google identity_data
+      assert.strictEqual(auth.isEmailVerified({
+        email: 's@uni.edu',
+        identities: [{ provider: 'google', identity_data: { email_verified: true } }]
+      }), true);
 
-      const resBad = await auth.sendOtp('not-an-email');
-      assert.strictEqual(resBad.ok, false);
-      assert.strictEqual(resBad.error, 'INVALID_EMAIL');
-
-      const resGood = await auth.sendOtp('student@university.edu');
-      assert.strictEqual(resGood.ok, true);
-      assert.strictEqual(resGood.email, 'student@university.edu');
+      // Unverified accounts must return false
+      assert.strictEqual(auth.isEmailVerified(null), false);
+      assert.strictEqual(auth.isEmailVerified({}), false);
+      assert.strictEqual(auth.isEmailVerified({ email: '' }), false);
+      assert.strictEqual(auth.isEmailVerified({ email: 'unverified@uni.edu', email_confirmed_at: null }), false);
+      assert.strictEqual(auth.isEmailVerified({ email: 'unverified@uni.edu', user_metadata: { email_verified: false } }), false);
     });
 
-    // Test 14: OTP verification enforces 6-digit passcode length
-    await testAsync('BioBuddyAuthManager verifyOtp rejects incomplete token', async () => {
+    // Test 14: BioBuddyAuthManager isAuthenticated strictly denies unverified accounts
+    test('BioBuddyAuthManager isAuthenticated strictly requires verified email address', () => {
       const sandbox = createAuthSandbox();
       const auth = sandbox.BioBuddyAuth;
-      auth.configured = true;
-      auth.client = { auth: { verifyOtp: async () => ({ data: { session: null, user: null }, error: null }) } };
 
-      const resShort = await auth.verifyOtp('scholar@uni.edu', '12');
-      assert.strictEqual(resShort.ok, false);
-      assert.strictEqual(resShort.error, 'INVALID_CODE');
+      // Session exists but email is unverified -> isAuthenticated MUST be false
+      auth.user = { id: 'u_unverified', email: 'unverified@uni.edu' };
+      auth.session = { access_token: 'fake_jwt' };
+      assert.strictEqual(auth.isAuthenticated(), false, 'Unverified email must not be authenticated');
+
+      // Verified email -> isAuthenticated is true
+      auth.user = { id: 'u_verified', email: 'verified@uni.edu', email_confirmed_at: '2026-10-14T10:00:00Z' };
+      assert.strictEqual(auth.isAuthenticated(), true, 'Verified email must be authenticated');
     });
 
     // Test 15: Cloud Sync strictly blocks unauthenticated guests from modifying Supabase
@@ -403,6 +425,391 @@ async function runTests() {
       lbRes.leaderboard.forEach(entry => {
         assert.strictEqual(entry.email, undefined, 'Leaderboard entry must NEVER contain user email');
       });
+    });
+
+    // Test 20: BioBuddyGamification loadProfile purges legacy 420-point mock data and starts at clean 0 points
+    test('BioBuddyGamification loadProfile automatically purges legacy 420-point mock data', () => {
+      const vm = require('node:vm');
+      const gamCode = fs.readFileSync(path.join(__dirname, '..', 'js', 'gamification.js'), 'utf8');
+      const storageMock = {
+        'biobuddy_student_profile_v2': JSON.stringify({
+          displayName: 'Alex Chen',
+          username: 'alex_biotech',
+          lifetimePoints: 420,
+          weeklyPoints: 180,
+          streakDays: 4,
+          quizzesCompleted: 7,
+          quizzesCorrect: 28,
+          quizzesTotalQuestions: 35
+        })
+      };
+
+      const mockWin = {
+        document: { documentElement: { setAttribute() {}, getAttribute() { return 'light'; } } },
+        localStorage: {
+          getItem: (k) => storageMock[k] || null,
+          setItem: (k, v) => { storageMock[k] = v; }
+        },
+        dispatchEvent() {}
+      };
+      class MockCustomEvent { constructor(t, d) { this.type = t; this.detail = d; } }
+      const ctx = {
+        window: mockWin,
+        document: mockWin.document,
+        localStorage: mockWin.localStorage,
+        CustomEvent: MockCustomEvent,
+        console
+      };
+      vm.runInNewContext(gamCode, ctx);
+
+      const inst = ctx.window.BioBuddyGamification;
+      assert.ok(inst, 'BioBuddyGamification instance exists');
+      const profile = inst.getProfile();
+      assert.strictEqual(profile.lifetimePoints, 0, 'Legacy 420 points must be purged to 0');
+      assert.strictEqual(profile.weeklyPoints, 0, 'Legacy 180 weekly points must be purged to 0');
+      assert.strictEqual(profile.quizzesCompleted, 0, 'Legacy 7 completed quizzes must be purged to 0');
+      assert.strictEqual(profile.displayName, 'Scholar', 'Legacy Alex Chen name must be reset to Scholar');
+    });
+
+    // Test 21: Topbar auth UI components are properly styled and integrated
+    test('index.html contains modern topbar auth wrapper and two-state controls', () => {
+      const htmlPath = path.join(__dirname, '..', 'index.html');
+      const html = fs.readFileSync(htmlPath, 'utf8');
+      assert.ok(html.includes('class="topbar-auth-wrap"'), 'Must have topbar-auth-wrap');
+      assert.ok(html.includes('class="topbar-auth-icon"'), 'Must have modern SVG icon in topbar-auth-btn');
+      assert.ok(html.includes('class="topbar-user-control"'), 'Must have topbar-user-control');
+      assert.ok(html.includes('class="topbar-user-btn"'), 'Must have topbar-user-btn');
+      assert.ok(html.includes('class="user-status-dot"'), 'Must have user-status-dot');
+      assert.ok(html.includes('class="topbar-signout-btn"'), 'Must have topbar-signout-btn');
+
+      // Verify zero hardcoded 420 pts in topbar static HTML
+      assert.ok(!html.includes('>420 pts<'), 'Must not have hardcoded 420 pts in topbar HTML');
+      assert.ok(html.includes('id="authGuestModeNotice"'), 'Must have authGuestModeNotice container');
+    });
+
+    // Test 22: BioBuddyAuthManager init denies unverified Google sessions and safely signs out
+    await testAsync('BioBuddyAuthManager init denies unverified Google sessions and safely signs out', async () => {
+      let signedOut = false;
+      const sandbox = createAuthSandbox({
+        fetch: async () => ({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            configured: true,
+            url: 'https://test.supabase.co',
+            anonKey: 'test_anon_key',
+            authMode: 'supabase_google'
+          })
+        }),
+        supabase: {
+          createClient: () => ({
+            auth: {
+              getSession: async () => ({
+                data: {
+                  session: {
+                    access_token: 'fake_unverified_token',
+                    user: { id: 'u_bad', email: 'unverified@gmail.com', email_confirmed_at: null }
+                  }
+                },
+                error: null
+              }),
+              onAuthStateChange: () => {},
+              signOut: async () => { signedOut = true; return { error: null }; }
+            }
+          })
+        }
+      });
+      const auth = sandbox.BioBuddyAuth;
+      delete auth.initPromise;
+      await auth.init();
+
+      assert.strictEqual(signedOut, true, 'Must call signOut for unverified accounts');
+      assert.strictEqual(auth.user, null, 'User must be null after rejection');
+      assert.strictEqual(auth.session, null, 'Session must be null after rejection');
+      assert.strictEqual(auth.isAuthenticated(), false);
+      const err = auth.getOAuthError();
+      assert.ok(err && err.includes('Access Denied'), 'Must set friendly Access Denied message');
+    });
+
+    // Test 23: BioBuddyAuthManager onAuthStateChange denies unverified Google accounts
+    await testAsync('BioBuddyAuthManager onAuthStateChange denies unverified Google accounts', async () => {
+      let authChangeCb = null;
+      let signedOut = false;
+      let dispatchedEvents = [];
+
+      const sandbox = createAuthSandbox({
+        dispatchEvent: (e) => { dispatchedEvents.push(e); },
+        fetch: async () => ({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            configured: true,
+            url: 'https://test.supabase.co',
+            anonKey: 'test_anon_key',
+            authMode: 'supabase_google'
+          })
+        }),
+        supabase: {
+          createClient: () => ({
+            auth: {
+              getSession: async () => ({ data: { session: null }, error: null }),
+              onAuthStateChange: (cb) => { authChangeCb = cb; },
+              signOut: async () => { signedOut = true; return { error: null }; }
+            }
+          })
+        }
+      });
+      const auth = sandbox.BioBuddyAuth;
+      delete auth.initPromise;
+      await auth.init();
+
+      assert.ok(authChangeCb, 'Must register onAuthStateChange listener');
+      // Fire auth change with unverified Google user
+      await authChangeCb('SIGNED_IN', {
+        access_token: 'tok_unverified',
+        user: { id: 'u_google_unverified', email: 'unverified@gmail.com', email_confirmed_at: null }
+      });
+
+      assert.strictEqual(signedOut, true, 'Must call signOut when unverified user attempts sign-in');
+      assert.strictEqual(auth.user, null, 'User must not be logged in');
+      assert.strictEqual(auth.isAuthenticated(), false);
+    });
+
+    // Test 24: Legacy OTP methods are completely disabled in favor of Google OAuth
+    await testAsync('BioBuddyAuthManager sendOtp and verifyOtp report OTP_DISABLED', async () => {
+      const sandbox = createAuthSandbox();
+      const auth = sandbox.BioBuddyAuth;
+
+      const otpRes = await auth.sendOtp('scholar@uni.edu');
+      assert.strictEqual(otpRes.ok, false);
+      assert.strictEqual(otpRes.error, 'OTP_DISABLED');
+
+      const vRes = await auth.verifyOtp('scholar@uni.edu', '123456');
+      assert.strictEqual(vRes.ok, false);
+      assert.strictEqual(vRes.error, 'OTP_DISABLED');
+    });
+
+    // Test 25: Contextual feature gate notice elements and styles
+    test('index.html and css/style.css contain contextual feature gate notice', () => {
+      const htmlPath = path.join(__dirname, '..', 'index.html');
+      const html = fs.readFileSync(htmlPath, 'utf8');
+      assert.ok(html.includes('id="authFeatureGateNotice"'), 'Must have authFeatureGateNotice in modal');
+      assert.ok(html.includes('id="authGateFeatureName"'), 'Must have authGateFeatureName in modal');
+      assert.ok(html.includes('id="authGateMessage"'), 'Must have authGateMessage in modal');
+
+      const cssPath = path.join(__dirname, '..', 'css', 'style.css');
+      const css = fs.readFileSync(cssPath, 'utf8');
+      assert.ok(css.includes('.auth-feature-gate-notice'), 'Must have styles for .auth-feature-gate-notice');
+      assert.ok(css.includes('.gate-notice-title'), 'Must have styles for .gate-notice-title');
+    });
+
+    // Test 26: Global Email Verification Gate protects the 8 existing features
+    test('js/app.js protects the 8 existing features while keeping public features open', () => {
+      const appJsPath = path.join(__dirname, '..', 'js', 'app.js');
+      const appJs = fs.readFileSync(appJsPath, 'utf8');
+
+      // Check PROTECTED_VIEWS contains the 8 existing features
+      assert.ok(appJs.includes("'askAi'"), 'Must protect askAi');
+      assert.ok(appJs.includes("'researchFinder'"), 'Must protect researchFinder');
+      assert.ok(appJs.includes("'questionBank'"), 'Must protect questionBank');
+      assert.ok(appJs.includes("'quiz'"), 'Must protect quiz');
+      assert.ok(appJs.includes("'arcade'"), 'Must protect arcade');
+      assert.ok(appJs.includes("'career'"), 'Must protect career');
+      assert.ok(appJs.includes("'leaderboard'"), 'Must protect leaderboard');
+      assert.ok(appJs.includes("'profile'"), 'Must protect profile');
+
+      // Check interceptor logic exists in switchView
+      assert.ok(appJs.includes('PROTECTED_VIEWS.has(viewName) && !isAuth'), 'Must check PROTECTED_VIEWS in switchView');
+      assert.ok(appJs.includes('promptProtectedFeatureVerification'), 'Must prompt verification when unauthenticated');
+    });
+
+    // Test 27: Google OAuth navigation resumption and protected route gating in js/app.js
+    test('js/app.js handles Google OAuth initiation and resumes pending navigation from sessionStorage', () => {
+      const appJsPath = path.join(__dirname, '..', 'js', 'app.js');
+      const appJs = fs.readFileSync(appJsPath, 'utf8');
+
+      assert.ok(appJs.includes('signInWithGoogle'), 'Must call signInWithGoogle');
+      assert.ok(appJs.includes('checkAndResumePendingNavigation'), 'Must resume navigation to intended target after Google sign-in');
+      assert.ok(appJs.includes('biobuddy_pending_protected_nav'), 'Must persist pending navigation in sessionStorage across OAuth redirect');
+    });
+
+    // Test 28: BioBuddyAuthManager.signInWithGoogle initiates OAuth with provider: google and production redirect
+    await testAsync('BioBuddyAuthManager signInWithGoogle initiates OAuth with provider google and production redirect', async () => {
+      let oauthArgs = null;
+      const sandbox = createAuthSandbox();
+      const auth = sandbox.BioBuddyAuth;
+      auth.configured = true;
+      auth.client = {
+        auth: {
+          signInWithOAuth: async (args) => {
+            oauthArgs = args;
+            return { data: { provider: 'google', url: 'https://accounts.google.com/o/oauth2/v2/auth' }, error: null };
+          }
+        }
+      };
+
+      const res = await auth.signInWithGoogle();
+      assert.strictEqual(res.ok, true);
+      assert.ok(oauthArgs, 'Must call signInWithOAuth');
+      assert.strictEqual(oauthArgs.provider, 'google');
+      assert.ok(oauthArgs.options.redirectTo, 'Must provide redirectTo');
+      assert.strictEqual(oauthArgs.options.redirectTo, 'https://biobuddy-2wq3.onrender.com/');
+      assert.strictEqual(oauthArgs.options.queryParams.prompt, 'select_account');
+    });
+
+    // Test 29: BioBuddyAuthManager.signInWithGoogle reports safe diagnostics when unconfigured
+    await testAsync('BioBuddyAuthManager signInWithGoogle reports safe diagnostics when unconfigured', async () => {
+      const sandbox = createAuthSandbox();
+      const auth = sandbox.BioBuddyAuth;
+      auth.configured = false;
+      auth.client = null;
+      auth.missingFields = ['SUPABASE_URL', 'SUPABASE_ANON_KEY'];
+
+      const res = await auth.signInWithGoogle();
+      assert.strictEqual(res.ok, false);
+      assert.strictEqual(res.error, 'CONFIG_MISSING');
+      assert.ok(res.message.includes('Guest Scholar Mode'));
+    });
+
+    // Test 30: BioBuddyAuthManager init captures and clears OAuth error params from URL without crashing
+    await testAsync('BioBuddyAuthManager init detects and clears OAuth errors in URL gracefully', async () => {
+      let replacedUrl = null;
+      const sandbox = createAuthSandbox({
+        location: {
+          search: '?error=access_denied&error_description=User+cancelled+sign-in',
+          hash: '',
+          pathname: '/'
+        },
+        history: {
+          replaceState: (state, title, url) => { replacedUrl = url; }
+        }
+      });
+      const auth = sandbox.BioBuddyAuth;
+      delete auth.initPromise; // force re-init
+      await auth.init();
+
+      const oErr = auth.getOAuthError();
+      assert.ok(oErr, 'Must capture OAuth error');
+      assert.ok(oErr.includes('cancelled') || oErr.includes('declined'), 'Must present friendly cancelled message');
+      assert.strictEqual(replacedUrl, '/', 'Must clean URL query parameters without full reload');
+    });
+
+    // Test 31: BioBuddyAuthManager.syncOnLogin populates profile with Google user metadata
+    await testAsync('BioBuddyAuthManager syncOnLogin populates profile with Google user metadata', async () => {
+      let savedProfile = null;
+      const sandbox = createAuthSandbox({
+        BioBuddyGamification: {
+          profile: null,
+          saveProfile: function() { savedProfile = this.profile; },
+          renderProfileView: () => {},
+          renderTopbarChip: () => {}
+        }
+      });
+      const auth = sandbox.BioBuddyAuth;
+      auth.user = {
+        id: 'usr_google_456',
+        email: 'priya.sharma@university.ac.in',
+        email_confirmed_at: '2026-10-14T10:00:00Z',
+        user_metadata: {
+          full_name: 'Dr. Priya Sharma',
+          name: 'Dr. Priya Sharma',
+          email_verified: true
+        }
+      };
+      auth.session = { access_token: 'fake_jwt' };
+      auth.loadProfileFromCloud = async () => null; // New account
+      auth.syncProfileToCloud = async (p) => ({ ok: true });
+
+      await auth.syncOnLogin();
+      assert.ok(savedProfile, 'Must save profile on login');
+      assert.strictEqual(savedProfile.displayName, 'Dr. Priya Sharma', 'Must use Google full_name for displayName');
+      assert.strictEqual(savedProfile.lifetimePoints, 0, 'New account must start with 0 points');
+    });
+
+    // Test 32: index.html contains Continue with Google button and clean branding
+    test('index.html contains Continue with Google button and clean branding without third-party provider names', () => {
+      const htmlPath = path.join(__dirname, '..', 'index.html');
+      const html = fs.readFileSync(htmlPath, 'utf8');
+
+      assert.ok(html.includes('id="authGoogleBtn"'), 'Must have authGoogleBtn in modal');
+      assert.ok(html.includes('Continue with Google'), 'Must have Continue with Google label');
+      assert.ok(html.includes('id="authGoogleLoading"'), 'Must have authGoogleLoading indicator');
+      assert.ok(html.includes('id="authGoogleError"'), 'Must have authGoogleError container');
+
+      // Verify no provider branding is shown in user-facing modal header
+      const headerSnippet = html.slice(html.indexOf('id="supabaseAuthModal"'), html.indexOf('id="authStepLogin"'));
+      assert.ok(!headerSnippet.includes('Supabase Auth'), 'Modal header must not display Supabase Auth branding');
+      assert.ok(headerSnippet.includes('Scholar Account'), 'Modal header must display BioBuddy Scholar Account branding');
+    });
+
+    // Test 33: index.html user-facing login flow contains no email OTP inputs or magic link prompts
+    test('index.html user-facing login flow contains no email OTP inputs or magic link prompts', () => {
+      const htmlPath = path.join(__dirname, '..', 'index.html');
+      const html = fs.readFileSync(htmlPath, 'utf8');
+
+      // Find the user-facing login section
+      const loginSection = html.slice(html.indexOf('id="authStepLogin"'), html.indexOf('id="authStepActive"'));
+      assert.ok(!loginSection.includes('authOtpInput'), 'User-facing login section must not contain OTP code input');
+      assert.ok(!loginSection.includes('authResendBtn'), 'User-facing login section must not contain resend code button');
+      assert.ok(!loginSection.includes('authChangeEmailBtn'), 'User-facing login section must not contain change email button');
+      assert.ok(!loginSection.includes('magic-link'), 'Must not prompt user for magic link');
+    });
+
+    // Test 34: BioBuddyAuthManager scrubs sensitive access_token fragment from URL hash after session restoration
+    await testAsync('BioBuddyAuthManager init scrubs sensitive access_token fragment from URL hash after session restoration', async () => {
+      let replacedUrl = null;
+      const sandbox = createAuthSandbox({
+        location: {
+          search: '',
+          hash: '#access_token=secret_token&expires_in=3600&token_type=bearer',
+          pathname: '/'
+        },
+        history: {
+          replaceState: (state, title, url) => { replacedUrl = url; }
+        },
+        fetch: async () => ({
+          ok: true,
+          json: async () => ({
+            configured: true,
+            url: 'https://ydcksomyjcgpkytgafzn.supabase.co',
+            anonKey: 'fake_anon'
+          })
+        }),
+        supabase: {
+          createClient: () => ({
+            auth: {
+              getSession: async () => ({
+                data: {
+                  session: {
+                    user: {
+                      id: 'usr_verified_1',
+                      email: 'student@university.edu',
+                      email_confirmed_at: '2026-10-14T10:00:00Z'
+                    }
+                  }
+                },
+                error: null
+              }),
+              onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } })
+            }
+          })
+        }
+      });
+      const auth = sandbox.BioBuddyAuth;
+      delete auth.initPromise;
+      await auth.init();
+
+      assert.strictEqual(auth.isAuthenticated(), true);
+      assert.strictEqual(replacedUrl, '/', 'Must scrub access_token from address bar after session restore');
+    });
+
+    // Test 35: js/app.js ignores OAuth callback tokens in hash and checkAndResumePendingNavigation returns boolean
+    test('js/app.js ignores OAuth callback tokens in hash and checkAndResumePendingNavigation returns boolean', () => {
+      const appJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'app.js'), 'utf8');
+      assert.ok(appJs.includes("raw.startsWith('access_token=')"), 'handleRoute must detect and ignore access_token in hash');
+      assert.ok(appJs.includes('function checkAndResumePendingNavigation()'), 'Must define checkAndResumePendingNavigation');
+      assert.ok(appJs.includes('return true;'), 'checkAndResumePendingNavigation must return true on successful resume');
+      assert.ok(appJs.includes('return false;'), 'checkAndResumePendingNavigation must return false when not resumed');
     });
 
   } finally {

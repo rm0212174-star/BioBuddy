@@ -961,14 +961,38 @@ function handleQuizLeaderboard(req, res, parsedUrl) {
  * Sensitive server keys (like service_role) are NEVER exposed.
  */
 function getSupabaseConfig() {
-  const url = (process.env.SUPABASE_URL || '').trim();
-  const anonKey = (process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || '').trim();
-  const configured = Boolean(url && anonKey);
+  const url = (
+    process.env.SUPABASE_URL ||
+    process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    process.env.VITE_SUPABASE_URL ||
+    ''
+  ).trim();
+  const anonKey = (
+    process.env.SUPABASE_ANON_KEY ||
+    process.env.SUPABASE_PUBLISHABLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    process.env.VITE_SUPABASE_ANON_KEY ||
+    ''
+  ).trim();
+  const hasUrl = Boolean(url);
+  const hasAnonKey = Boolean(anonKey);
+  const configured = Boolean(hasUrl && hasAnonKey);
+
+  const missingFields = [];
+  if (!hasUrl) missingFields.push('SUPABASE_URL');
+  if (!hasAnonKey) missingFields.push('SUPABASE_ANON_KEY');
+
+  const diagnostics = configured
+    ? 'Supabase configuration complete.'
+    : `Missing environment variable(s): ${missingFields.join(', ')}. Configure in server environment.`;
+
   return {
     configured,
     url: configured ? url : '',
     anonKey: configured ? anonKey : '',
-    authMode: configured ? 'supabase_otp' : 'guest_local'
+    authMode: configured ? 'supabase_google' : 'guest_local',
+    missingFields,
+    diagnostics
   };
 }
 

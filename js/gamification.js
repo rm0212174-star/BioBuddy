@@ -194,6 +194,18 @@
         const stored = localStorage.getItem(this.STORAGE_KEY);
         if (stored) {
           const parsed = JSON.parse(stored);
+          // Purge legacy hardcoded demo values (Alex Chen / 420 pts mock signature)
+          const isLegacyDemo = parsed && (
+            (parsed.lifetimePoints === 420 && parsed.weeklyPoints === 180) ||
+            (parsed.quizzesCompleted === 7 && parsed.quizzesCorrect === 28) ||
+            parsed.displayName === 'Alex Chen' ||
+            parsed.username === 'alex_biotech'
+          );
+          if (isLegacyDemo) {
+            const sanitized = Object.assign({}, DEFAULT_PROFILE);
+            try { localStorage.setItem(this.STORAGE_KEY, JSON.stringify(sanitized)); } catch (_) {}
+            return sanitized;
+          }
           return Object.assign({}, DEFAULT_PROFILE, parsed);
         }
       } catch (e) {
@@ -411,6 +423,10 @@
         streakDays: this.profile.streakDays || 1,
         avatar: this.profile.avatar || '👩‍🔬'
       });
+    }
+
+    getProfile() {
+      return this.getStudent();
     }
 
     awardPoints(amount, reason = '') {
