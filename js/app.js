@@ -2634,8 +2634,8 @@ document.addEventListener('DOMContentLoaded', () => {
       card.innerHTML = `
         <div class="qbank-card-header">
           <div class="qbank-card-icon">${(window.BioBuddyIcons && typeof window.BioBuddyIcons.get === 'function') ? window.BioBuddyIcons.get(subj.icon || 'dna', { size: 24 }) : subj.icon}</div>
-          <span class="${isReady ? 'qbank-badge-ready' : 'qbank-badge-pending'}">
-            ${isReady ? '<i data-lucide="check-circle-2" class="btn-icon"></i> 100 MCQs Ready' : 'In Development'}
+          <span class="${count > 0 ? 'qbank-badge-ready' : 'qbank-badge-pending'}">
+            ${isReady ? '<i data-lucide="check-circle-2" class="btn-icon"></i> 100 MCQs Ready' : (count > 0 ? `<i data-lucide="sparkles" class="btn-icon"></i> ${count} MCQs Pack` : 'In Development')}
           </span>
         </div>
         <h3 class="qbank-card-title">${subj.name}</h3>
@@ -2660,6 +2660,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
       container.appendChild(card);
     });
+
+    if (window.BioBuddyIcons && typeof window.BioBuddyIcons.render === 'function') {
+      window.BioBuddyIcons.render(container);
+    }
   }
 
   const qbankSearchInput = document.getElementById('qbankSearchInput');
