@@ -197,12 +197,13 @@ async function runTests() {
       assert.strictEqual(res.status, 404);
     });
 
-    // Test 8: Frontend HTML contains required Google Auth modal & trigger DOM elements without legacy OTP forms
-    test('index.html contains all required Google Auth modal & trigger DOM elements without legacy OTP forms', () => {
+    // Test 8: Frontend HTML contains dedicated Scholar Sign-In screen (view-login) and no popup modals
+    test('index.html contains dedicated Scholar Sign-In screen (view-login) and no popup modals', () => {
       const htmlPath = path.join(__dirname, '..', 'index.html');
       const html = fs.readFileSync(htmlPath, 'utf8');
 
-      assert.ok(html.includes('id="supabaseAuthModal"'), 'Must have supabaseAuthModal');
+      assert.ok(html.includes('id="view-login"'), 'Must have dedicated view-login screen');
+      assert.ok(!html.includes('id="supabaseAuthModal"'), 'Must not have popup modal (supabaseAuthModal removed)');
       assert.ok(html.includes('id="topbarAuthBtn"'), 'Must have topbarAuthBtn');
       assert.ok(html.includes('id="topbarUserControl"'), 'Must have topbarUserControl');
       assert.ok(html.includes('id="topbarUserName"'), 'Must have topbarUserName');
@@ -603,12 +604,15 @@ async function runTests() {
       assert.ok(css.includes('.gate-notice-title'), 'Must have styles for .gate-notice-title');
     });
 
-    // Test 26: Global Email Verification Gate protects the 8 existing features
-    test('js/app.js protects the 8 existing features while keeping public features open', () => {
+    // Test 26: Global Email Verification Gate protects student features including dashboard
+    test('js/app.js protects student features including dashboard while keeping public features open', () => {
       const appJsPath = path.join(__dirname, '..', 'js', 'app.js');
       const appJs = fs.readFileSync(appJsPath, 'utf8');
 
-      // Check PROTECTED_VIEWS contains the 8 existing features
+      // Check PROTECTED_VIEWS contains dashboard, equipment, diagrams, and all student features
+      assert.ok(appJs.includes("'dashboard'"), 'Must protect dashboard');
+      assert.ok(appJs.includes("'equipment'"), 'Must protect equipment (Lab)');
+      assert.ok(appJs.includes("'diagrams'"), 'Must protect diagrams (Diagrams)');
       assert.ok(appJs.includes("'askAi'"), 'Must protect askAi');
       assert.ok(appJs.includes("'researchFinder'"), 'Must protect researchFinder');
       assert.ok(appJs.includes("'questionBank'"), 'Must protect questionBank');
@@ -726,32 +730,32 @@ async function runTests() {
       assert.strictEqual(savedProfile.lifetimePoints, 0, 'New account must start with 0 points');
     });
 
-    // Test 32: index.html contains Continue with Google button and clean branding
-    test('index.html contains Continue with Google button and clean branding without third-party provider names', () => {
+    // Test 32: index.html contains Sign in with Google button and clean branding on dedicated screen
+    test('index.html contains Sign in with Google button and clean branding on dedicated screen', () => {
       const htmlPath = path.join(__dirname, '..', 'index.html');
       const html = fs.readFileSync(htmlPath, 'utf8');
 
-      assert.ok(html.includes('id="authGoogleBtn"'), 'Must have authGoogleBtn in modal');
-      assert.ok(html.includes('Continue with Google'), 'Must have Continue with Google label');
+      assert.ok(html.includes('id="authGoogleBtn"'), 'Must have authGoogleBtn on sign-in screen');
+      assert.ok(html.includes('Sign in with Google'), 'Must have Sign in with Google label');
       assert.ok(html.includes('id="authGoogleLoading"'), 'Must have authGoogleLoading indicator');
       assert.ok(html.includes('id="authGoogleError"'), 'Must have authGoogleError container');
 
-      // Verify no provider branding is shown in user-facing modal header
-      const headerSnippet = html.slice(html.indexOf('id="supabaseAuthModal"'), html.indexOf('id="authStepLogin"'));
-      assert.ok(!headerSnippet.includes('Supabase Auth'), 'Modal header must not display Supabase Auth branding');
-      assert.ok(headerSnippet.includes('Scholar Account'), 'Modal header must display BioBuddy Scholar Account branding');
+      // Verify no provider branding is shown in user-facing screen
+      const loginSection = html.slice(html.indexOf('id="view-login"'), html.indexOf('id="view-dashboard"'));
+      assert.ok(!loginSection.includes('Supabase Auth'), 'Sign-in screen must not display Supabase Auth branding');
+      assert.ok(loginSection.includes('BioBuddy Academic Platform'), 'Sign-in screen must display BioBuddy Academic branding');
     });
 
-    // Test 33: index.html user-facing login flow contains no email OTP inputs or magic link prompts
-    test('index.html user-facing login flow contains no email OTP inputs or magic link prompts', () => {
+    // Test 33: index.html dedicated sign-in screen contains no email OTP inputs or magic link prompts
+    test('index.html dedicated sign-in screen contains no email OTP inputs or magic link prompts', () => {
       const htmlPath = path.join(__dirname, '..', 'index.html');
       const html = fs.readFileSync(htmlPath, 'utf8');
 
-      // Find the user-facing login section
-      const loginSection = html.slice(html.indexOf('id="authStepLogin"'), html.indexOf('id="authStepActive"'));
-      assert.ok(!loginSection.includes('authOtpInput'), 'User-facing login section must not contain OTP code input');
-      assert.ok(!loginSection.includes('authResendBtn'), 'User-facing login section must not contain resend code button');
-      assert.ok(!loginSection.includes('authChangeEmailBtn'), 'User-facing login section must not contain change email button');
+      // Find the user-facing sign-in screen
+      const loginSection = html.slice(html.indexOf('id="view-login"'), html.indexOf('id="view-dashboard"'));
+      assert.ok(!loginSection.includes('authOtpInput'), 'Sign-in screen must not contain OTP code input');
+      assert.ok(!loginSection.includes('authResendBtn'), 'Sign-in screen must not contain resend code button');
+      assert.ok(!loginSection.includes('authChangeEmailBtn'), 'Sign-in screen must not contain change email button');
       assert.ok(!loginSection.includes('magic-link'), 'Must not prompt user for magic link');
     });
 
@@ -810,6 +814,42 @@ async function runTests() {
       assert.ok(appJs.includes('function checkAndResumePendingNavigation()'), 'Must define checkAndResumePendingNavigation');
       assert.ok(appJs.includes('return true;'), 'checkAndResumePendingNavigation must return true on successful resume');
       assert.ok(appJs.includes('return false;'), 'checkAndResumePendingNavigation must return false when not resumed');
+    });
+
+    // Test 36: Mobile header prevents title cutoff, aligns controls, and hides non-essential notification button on mobile
+    test('Mobile header CSS prevents title cutoff and aligns 5 core controls without overlap', () => {
+      const css = fs.readFileSync(path.join(__dirname, '..', 'css', 'style.css'), 'utf8');
+      assert.ok(css.includes('.topbar-left'), 'Must have .topbar-left styles');
+      assert.ok(css.includes('flex: 0 0 auto;'), 'topbar-left must not shrink title to 0');
+      assert.ok(css.includes('#breadcrumbCurrent'), 'Must style #breadcrumbCurrent');
+      assert.ok(css.includes('#notificationBtn') && css.includes('display: none !important;'), 'Must hide #notificationBtn on mobile header');
+      assert.ok(css.includes('.theme-selector-wrap'), 'Must have compact theme controls');
+      assert.ok(css.includes('.topbar-student-chip'), 'Must have compact student chip');
+      assert.ok(css.includes('.topbar-auth-wrap'), 'Must have auth button wrapper');
+    });
+
+    // Test 37: Mobile bottom dock keeps 5 destinations evenly spaced with safe-area insets and no horizontal scroll
+    test('Mobile bottom dock has 5 evenly spaced items with safe-area insets and no horizontal scroll', () => {
+      const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+      assert.ok(html.includes('data-nav="dashboard"'), 'Must have Home in bottom dock');
+      assert.ok(html.includes('data-nav="equipment"'), 'Must have Lab in bottom dock');
+      assert.ok(html.includes('data-nav="diagrams"'), 'Must have Diagrams in bottom dock');
+      assert.ok(html.includes('data-nav="question-bank"'), 'Must have Practice in bottom dock');
+      assert.ok(html.includes('data-nav="ask-ai"'), 'Must have Ask AI in bottom dock');
+
+      const css = fs.readFileSync(path.join(__dirname, '..', 'css', 'style.css'), 'utf8');
+      assert.ok(css.includes('env(safe-area-inset-bottom, 0px)'), 'Must respect safe-area insets on mobile bottom dock');
+      assert.ok(css.includes('width: 100%;') && css.includes('max-width: 100vw;'), 'Must prevent horizontal overflow on bottom dock');
+      assert.ok(css.includes('max-width: 20%;'), 'Must keep 5 items evenly spaced at 20% width');
+      assert.ok(css.includes('text-overflow: ellipsis;'), 'Must handle label overflow cleanly');
+    });
+
+    // Test 38: Student actions strictly require authentication before running
+    test('Student actions startQuiz, submitAiQuestion, and executeResearchSearch enforce authentication', () => {
+      const appJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'app.js'), 'utf8');
+      assert.ok(appJs.includes("promptProtectedFeatureVerification('quiz')"), 'startQuiz must enforce authentication');
+      assert.ok(appJs.includes("promptProtectedFeatureVerification('askAi')"), 'submitAiQuestion must enforce authentication');
+      assert.ok(appJs.includes("promptProtectedFeatureVerification('researchFinder')"), 'executeResearchSearch must enforce authentication');
     });
 
   } finally {

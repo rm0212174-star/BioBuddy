@@ -55,6 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // View Containers
   const views = {
+    login: document.getElementById('view-login'),
     dashboard: document.getElementById('view-dashboard'),
     equipment: document.getElementById('view-equipment'),
     equipmentDetail: document.getElementById('view-equipment-detail'),
@@ -65,10 +66,17 @@ document.addEventListener('DOMContentLoaded', () => {
     researchFinder: document.getElementById('view-research-finder'),
     arcade: document.getElementById('view-arcade'),
     career: document.getElementById('view-career'),
+    sequenceLab: document.getElementById('view-sequence-lab'),
+    graphStudio: document.getElementById('view-graph-studio'),
+    bioExcel: document.getElementById('view-bio-excel'),
     askAi: document.getElementById('view-ask-ai'),
     leaderboard: document.getElementById('view-leaderboard'),
     profile: document.getElementById('view-profile')
   };
+  views['login'] = views.login;
+  views['signin'] = views.login;
+  views['sign-in'] = views.login;
+  views['auth'] = views.login;
   views['career'] = views.career;
   views['career-opportunities'] = views.career;
   views['careerOpportunities'] = views.career;
@@ -82,9 +90,31 @@ document.addEventListener('DOMContentLoaded', () => {
   views['scientificDiagrams'] = views.diagrams;
   views['diagram-detail'] = views.diagramDetail;
   views['equipment-detail'] = views.equipmentDetail;
+  views['sequence-lab'] = views.sequenceLab;
+  views['sequencelab'] = views.sequenceLab;
+  views['sequences'] = views.sequenceLab;
+  views['fasta'] = views.sequenceLab;
+  views['blast'] = views.sequenceLab;
+  views['graph-studio'] = views.graphStudio;
+  views['graphstudio'] = views.graphStudio;
+  views['graphs'] = views.graphStudio;
+  views['graph'] = views.graphStudio;
+  views['charts'] = views.graphStudio;
+  views['bio-excel'] = views.bioExcel;
+  views['bioexcel'] = views.bioExcel;
+  views['excel'] = views.bioExcel;
+  views['spreadsheet'] = views.bioExcel;
 
-  // Global Scholar Google Authentication Gate (8 Existing Protected Features)
+  // Global Scholar Google Authentication Gate (All Student-Only Features Strictly Protected)
   const PROTECTED_VIEWS = new Set([
+    'dashboard',
+    'equipment',
+    'equipmentDetail',
+    'diagrams',
+    'diagramDetail',
+    'sequenceLab',
+    'graphStudio',
+    'bioExcel',
     'askAi',
     'researchFinder',
     'questionBank',
@@ -96,9 +126,17 @@ document.addEventListener('DOMContentLoaded', () => {
   ]);
 
   const PROTECTED_FEATURE_NAMES = {
+    dashboard: 'Scholar Dashboard & Academic Portal',
+    equipment: 'Biotechnology Lab Equipment Library',
+    equipmentDetail: 'Lab Equipment Protocols & SOP',
+    diagrams: 'Scientific Diagrams & Visual Atlas',
+    diagramDetail: 'Scientific Diagram High-Resolution Viewer',
+    sequenceLab: 'Sequence Lab & NCBI BLAST Homology Suite',
+    graphStudio: 'Graph Studio Scientific Plotter & Regression Suite',
+    bioExcel: 'BioExcel Laboratory Spreadsheet & Formulations',
     askAi: 'Ask BioBuddy AI Tutor',
     researchFinder: 'Universal Research Finder',
-    questionBank: 'Curriculum Question Bank',
+    questionBank: 'Curriculum Question Bank & Practice',
     quiz: 'Interactive Quiz & Viva Mode',
     arcade: 'Scientific Puzzle Arcade',
     career: 'Biotechnology Career & Opportunities Hub',
@@ -303,7 +341,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Toggle universal topbar back button
     if (universalTopBackBtn) {
-      universalTopBackBtn.style.display = viewName === 'dashboard' ? 'none' : 'inline-flex';
+      universalTopBackBtn.style.display = (viewName === 'dashboard' || viewName === 'login') ? 'none' : 'inline-flex';
     }
 
     // Hide all view containers
@@ -322,6 +360,9 @@ document.addEventListener('DOMContentLoaded', () => {
         (viewName === 'researchFinder' && navTarget === 'research-finder') ||
         ((viewName === 'arcade' || viewName === 'puzzle-arcade') && (navTarget === 'arcade' || navTarget === 'puzzle-arcade')) ||
         ((viewName === 'career' || viewName === 'career-opportunities') && (navTarget === 'career' || navTarget === 'career-opportunities')) ||
+        ((viewName === 'sequenceLab') && (navTarget === 'sequence-lab' || navTarget === 'sequences' || navTarget === 'fasta' || navTarget === 'blast')) ||
+        ((viewName === 'graphStudio') && (navTarget === 'graph-studio' || navTarget === 'graphs' || navTarget === 'charts')) ||
+        ((viewName === 'bioExcel') && (navTarget === 'bio-excel' || navTarget === 'excel' || navTarget === 'spreadsheet')) ||
         (viewName === 'askAi' && navTarget === 'ask-ai') ||
         (viewName === 'leaderboard' && navTarget === 'leaderboard') ||
         (viewName === 'profile' && navTarget === 'profile')
@@ -354,6 +395,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Render targeted view
     switch (viewName) {
+      case 'login':
+      case 'signin':
+      case 'sign-in':
+      case 'auth':
+        if (views.login) views.login.style.display = 'flex';
+        if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Scholar Sign In';
+        updateAuthScreenState();
+        break;
+
       case 'dashboard':
         if (views.dashboard) views.dashboard.style.display = 'block';
         if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Dashboard';
@@ -428,6 +478,34 @@ document.addEventListener('DOMContentLoaded', () => {
             window.BioBuddyCareerEngine.switchModule(payload);
           }
         }
+        break;
+
+      case 'sequenceLab':
+      case 'sequences':
+      case 'fasta':
+      case 'blast':
+      case 'sequence-lab':
+        if (views.sequenceLab) views.sequenceLab.style.display = 'block';
+        if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Sequence Lab';
+        initSequenceLab();
+        break;
+
+      case 'graphStudio':
+      case 'graphs':
+      case 'graph-studio':
+      case 'plot':
+        if (views.graphStudio) views.graphStudio.style.display = 'block';
+        if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Graph Studio';
+        initGraphStudio();
+        break;
+
+      case 'bioExcel':
+      case 'excel':
+      case 'bio-excel':
+      case 'spreadsheet':
+        if (views.bioExcel) views.bioExcel.style.display = 'block';
+        if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'BioExcel';
+        initBioExcel();
         break;
 
       case 'askAi':
@@ -755,6 +833,10 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   async function executeResearchSearch(query, page = 1) {
+    if (!window.BioBuddyAuth || !window.BioBuddyAuth.isAuthenticated()) {
+      promptProtectedFeatureVerification('researchFinder');
+      return;
+    }
     if (!researchService) return;
     const q = (query || '').trim();
     if (!q) return;
@@ -1200,6 +1282,10 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   async function submitAiQuestion(prompt) {
+    if (!window.BioBuddyAuth || !window.BioBuddyAuth.isAuthenticated()) {
+      promptProtectedFeatureVerification('askAi');
+      return;
+    }
     if (!aiAssistant || !prompt || isAiGenerating || aiAssistant.isRequestInProgress) return;
     
     isAiGenerating = true;
@@ -2568,6 +2654,10 @@ document.addEventListener('DOMContentLoaded', () => {
   let activeLeaderboardTab = 'verified';
 
   async function startQuiz(subjectId, customQuestionsList = null, isRetry = false) {
+    if (!window.BioBuddyAuth || !window.BioBuddyAuth.isAuthenticated()) {
+      promptProtectedFeatureVerification('quiz');
+      return;
+    }
     const subj = questionBankService.getSubject(subjectId);
     if (!subj) return;
 
@@ -3433,25 +3523,18 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ----------------------------------------------------------------------------
-  // 12b. SUPABASE AUTH & CLOUD SYNC UI CONTROLLER
+  // 12b. SUPABASE GOOGLE AUTH & CLOUD SYNC UI CONTROLLER
   // ----------------------------------------------------------------------------
-  const supabaseAuthModal = document.getElementById('supabaseAuthModal');
   const topbarAuthBtn = document.getElementById('topbarAuthBtn');
   const topbarAuthLabel = document.getElementById('topbarAuthLabel');
   const profileAuthActionBtn = document.getElementById('profileAuthActionBtn');
   const profileAuthBadge = document.getElementById('profileAuthBadge');
   const profileAuthTitle = document.getElementById('profileAuthTitle');
   const profileAuthSubtitle = document.getElementById('profileAuthSubtitle');
-  const closeAuthModalBtn = document.getElementById('closeAuthModalBtn');
-  
-  const authStepLogin = document.getElementById('authStepLogin');
-  const authStepActive = document.getElementById('authStepActive');
+
   const authGoogleBtn = document.getElementById('authGoogleBtn');
   const authGoogleLoading = document.getElementById('authGoogleLoading');
   const authGoogleError = document.getElementById('authGoogleError');
-  const authActiveAvatarDisplay = document.getElementById('authActiveAvatarDisplay');
-  const authActiveNameDisplay = document.getElementById('authActiveNameDisplay');
-  const authActiveEmailDisplay = document.getElementById('authActiveEmailDisplay');
   const authSyncNowBtn = document.getElementById('authSyncNowBtn');
   const authSignOutBtn = document.getElementById('authSignOutBtn');
 
@@ -3461,20 +3544,19 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       sessionStorage.setItem('biobuddy_pending_protected_nav', JSON.stringify(pendingProtectedNavigation));
     } catch (_) {}
-    openAuthModal({ featureName, targetView });
+    switchView('login');
   }
 
-  function openAuthModal(gateContext = null) {
-    if (!supabaseAuthModal) return;
-
+  function updateAuthScreenState() {
     const authFeatureGateNotice = document.getElementById('authFeatureGateNotice');
     const authGateFeatureName = document.getElementById('authGateFeatureName');
     const authGateMessage = document.getElementById('authGateMessage');
 
-    if (gateContext && gateContext.featureName) {
+    if (pendingProtectedNavigation && pendingProtectedNavigation.viewName) {
+      const featName = PROTECTED_FEATURE_NAMES[pendingProtectedNavigation.viewName] || 'Scholar Platform';
       if (authFeatureGateNotice) authFeatureGateNotice.style.display = 'flex';
-      if (authGateFeatureName) authGateFeatureName.textContent = gateContext.featureName;
-      if (authGateMessage) authGateMessage.textContent = `Sign in with your Google account to access ${gateContext.featureName}. Your learning progress will be saved automatically.`;
+      if (authGateFeatureName) authGateFeatureName.textContent = featName;
+      if (authGateMessage) authGateMessage.textContent = `Sign in with your Google account to access ${featName}. Your learning progress will be saved automatically.`;
     } else {
       if (authFeatureGateNotice) authFeatureGateNotice.style.display = 'none';
     }
@@ -3485,63 +3567,15 @@ document.addEventListener('DOMContentLoaded', () => {
       if (oErr && authGoogleError) {
         authGoogleError.textContent = oErr;
         authGoogleError.style.display = 'block';
+      } else if (authGoogleError) {
+        authGoogleError.style.display = 'none';
       }
+    } else if (authGoogleError) {
+      authGoogleError.style.display = 'none';
     }
 
     if (authGoogleBtn) authGoogleBtn.disabled = false;
     if (authGoogleLoading) authGoogleLoading.style.display = 'none';
-
-    supabaseAuthModal.style.display = 'flex';
-    supabaseAuthModal.setAttribute('aria-hidden', 'false');
-    updateAuthModalState();
-  }
-
-  function closeAuthModal() {
-    if (!supabaseAuthModal) return;
-    supabaseAuthModal.style.display = 'none';
-    supabaseAuthModal.setAttribute('aria-hidden', 'true');
-    if (authGoogleError) authGoogleError.style.display = 'none';
-    const authFeatureGateNotice = document.getElementById('authFeatureGateNotice');
-    if (authFeatureGateNotice) authFeatureGateNotice.style.display = 'none';
-    pendingProtectedNavigation = null;
-  }
-
-  function updateAuthModalState() {
-    const isAuth = Boolean(window.BioBuddyAuth && window.BioBuddyAuth.isAuthenticated());
-    const user = window.BioBuddyAuth ? window.BioBuddyAuth.getUser() : null;
-    const student = (window.BioBuddyGamification && typeof window.BioBuddyGamification.getProfile === 'function')
-      ? window.BioBuddyGamification.getProfile()
-      : (window.BioBuddyGamification ? window.BioBuddyGamification.profile : null);
-
-    if (isAuth && user) {
-      if (authStepLogin) authStepLogin.style.display = 'none';
-      if (authStepActive) authStepActive.style.display = 'block';
-      if (authActiveEmailDisplay) authActiveEmailDisplay.textContent = user.email || 'scholar@university.edu';
-      if (authActiveNameDisplay) {
-        authActiveNameDisplay.textContent = (student?.displayName && student.displayName !== 'Scholar')
-          ? student.displayName
-          : (user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email?.split('@')[0] || 'Scholar');
-      }
-      if (authActiveAvatarDisplay) {
-        authActiveAvatarDisplay.textContent = student?.avatar || '👩‍🔬';
-      }
-    } else {
-      if (authStepLogin) authStepLogin.style.display = 'block';
-      if (authStepActive) authStepActive.style.display = 'none';
-
-      const authGuestModeNotice = document.getElementById('authGuestModeNotice');
-      if (authGuestModeNotice) {
-        const isSbConfigured = window.BioBuddyAuth && window.BioBuddyAuth.isConfigured();
-        if (!isSbConfigured) {
-          const missing = (window.BioBuddyAuth && window.BioBuddyAuth.missingFields) || [];
-          const missingText = missing.length > 0 ? ` (${missing.join(' and ')} not configured in server environment)` : '';
-          authGuestModeNotice.textContent = `ℹ️ Running in Guest Scholar Mode${missingText}. Progress is saved in local browser storage. Add environment variables to your host to activate cloud synchronization.`;
-          authGuestModeNotice.style.display = 'block';
-        } else {
-          authGuestModeNotice.style.display = 'none';
-        }
-      }
-    }
   }
 
   function updateAuthButtonsAndBadges() {
@@ -3645,16 +3679,19 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Event Listeners for Auth
-  if (topbarAuthBtn) topbarAuthBtn.addEventListener('click', () => openAuthModal());
-  if (profileAuthActionBtn) profileAuthActionBtn.addEventListener('click', () => openAuthModal());
-  if (closeAuthModalBtn) closeAuthModalBtn.addEventListener('click', closeAuthModal);
-  if (supabaseAuthModal) {
-    supabaseAuthModal.addEventListener('click', (e) => {
-      if (e.target === supabaseAuthModal) closeAuthModal();
+  if (topbarAuthBtn) topbarAuthBtn.addEventListener('click', () => switchView('login'));
+  if (profileAuthActionBtn) {
+    profileAuthActionBtn.addEventListener('click', () => {
+      const isAuth = Boolean(window.BioBuddyAuth && window.BioBuddyAuth.isAuthenticated());
+      if (isAuth) {
+        switchView('profile');
+      } else {
+        switchView('login');
+      }
     });
   }
 
-  // Google Sign-In Button Handler
+  // Google Sign-In Button Handler (Direct OAuth initiation, no popup modal)
   if (authGoogleBtn) {
     authGoogleBtn.addEventListener('click', async () => {
       if (authGoogleError) authGoogleError.style.display = 'none';
@@ -3694,7 +3731,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Sign Out Handler
+  // Sign Out Handler (Clears session and redirects student to Sign In screen)
   async function handleSignOut() {
     pendingProtectedNavigation = null;
     try {
@@ -3704,17 +3741,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (window.BioBuddyAuth) {
       await window.BioBuddyAuth.signOut();
     }
-    closeAuthModal();
     updateAuthButtonsAndBadges();
     refreshDashboardWidgets();
     renderProfile();
-    // If currently viewing a protected feature, switch back to dashboard
-    if (PROTECTED_VIEWS.has(currentViewName)) {
-      switchView('dashboard');
-    }
+    switchView('login');
     showToast('Signed out. Returned to Sign In screen.', '👋', 3000);
-    // Return user to the login screen
-    openAuthModal();
   }
 
   if (authSignOutBtn) {
@@ -3728,7 +3759,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const topbarUserBtn = document.getElementById('topbarUserBtn');
   if (topbarUserBtn) {
-    topbarUserBtn.addEventListener('click', openAuthModal);
+    topbarUserBtn.addEventListener('click', () => switchView('profile'));
   }
 
   const topbarSignOutBtn = document.getElementById('topbarSignOutBtn');
@@ -3739,11 +3770,17 @@ document.addEventListener('DOMContentLoaded', () => {
   // Listen to biobuddy:auth-changed event
   window.addEventListener('biobuddy:auth-changed', (e) => {
     updateAuthButtonsAndBadges();
-    updateAuthModalState();
     refreshDashboardWidgets();
     renderProfile();
     if (e && e.detail && e.detail.authenticated) {
-      checkAndResumePendingNavigation();
+      const resumed = checkAndResumePendingNavigation();
+      if (!resumed && currentViewName === 'login') {
+        switchView('dashboard');
+      }
+    } else {
+      if (PROTECTED_VIEWS.has(currentViewName)) {
+        switchView('login');
+      }
     }
   });
 
@@ -3768,6 +3805,968 @@ document.addEventListener('DOMContentLoaded', () => {
   if (sidebarOverlay) sidebarOverlay.addEventListener('click', closeMobileSidebar);
 
   // ----------------------------------------------------------------------------
+  // 13.5 WORKSPACE MODULE CONTROLLERS: SEQUENCE LAB, GRAPH STUDIO & BIOEXCEL
+  // ----------------------------------------------------------------------------
+  let sequenceLabInitialized = false;
+  let currentSeqEngine = null;
+
+  function initSequenceLab() {
+    if (sequenceLabInitialized) return;
+    sequenceLabInitialized = true;
+
+    const seqInputText = document.getElementById('seqInputText');
+    const seqTypeBadge = document.getElementById('seqTypeBadge');
+    const seqLenBadge = document.getElementById('seqLenBadge');
+    const seqMetricsCard = document.getElementById('seqMetricsCard');
+    const seqMetricLength = document.getElementById('seqMetricLength');
+    const seqMetricGc = document.getElementById('seqMetricGc');
+    const seqMetricAt = document.getElementById('seqMetricAt');
+    const seqMetricMw = document.getElementById('seqMetricMw');
+    const seqCompBar = document.getElementById('seqCompBar');
+    const compA = document.getElementById('compA');
+    const compT = document.getElementById('compT');
+    const compC = document.getElementById('compC');
+    const compG = document.getElementById('compG');
+    const seqOutputCard = document.getElementById('seqOutputCard');
+    const seqOutputTitle = document.getElementById('seqOutputTitle');
+    const seqOutputDisplay = document.getElementById('seqOutputDisplay');
+    const seqOrfCard = document.getElementById('seqOrfCard');
+    const seqOrfTableBody = document.getElementById('seqOrfTableBody');
+    const seqAlignCard = document.getElementById('seqAlignCard');
+    const seqAlignSubjectText = document.getElementById('seqAlignSubjectText');
+    const seqAlignStats = document.getElementById('seqAlignStats');
+    const seqAlignTracebackDisplay = document.getElementById('seqAlignTracebackDisplay');
+    const seqAlignResultBox = document.getElementById('seqAlignResultBox');
+    const seqBlastCard = document.getElementById('seqBlastCard');
+    const blastProgramSelect = document.getElementById('blastProgramSelect');
+    const blastSubmitBtn = document.getElementById('blastSubmitBtn');
+    const blastStatusIndicator = document.getElementById('blastStatusIndicator');
+    const blastStatusText = document.getElementById('blastStatusText');
+    const blastRidBadge = document.getElementById('blastRidBadge');
+    const blastHitsContainer = document.getElementById('blastHitsContainer');
+    const blastHitsTableBody = document.getElementById('blastHitsTableBody');
+
+    if (!window.BioBuddySequenceLab) return;
+    currentSeqEngine = new window.BioBuddySequenceLab();
+    window.sequenceLabEngine = currentSeqEngine;
+
+    function analyzeSequence() {
+      const raw = (seqInputText ? seqInputText.value : '').trim();
+      if (!raw) {
+        showToast('Please enter or paste a FASTA sequence first.', 'info');
+        return;
+      }
+      const parsed = currentSeqEngine.parseFasta(raw);
+      if (!parsed.isValid) {
+        showToast(parsed.error || 'Invalid sequence format.', 'warning');
+        return;
+      }
+
+      const stats = currentSeqEngine.calculateStats(parsed.sequence, parsed.type);
+
+      if (seqTypeBadge) {
+        seqTypeBadge.textContent = parsed.type;
+        seqTypeBadge.className = `seq-badge seq-badge-${parsed.type.toLowerCase()}`;
+      }
+      if (seqLenBadge) {
+        seqLenBadge.textContent = `${stats.length} ${parsed.type === 'PROTEIN' ? 'aa' : 'bp'}`;
+      }
+
+      if (seqMetricLength) seqMetricLength.textContent = stats.length;
+      if (seqMetricGc) seqMetricGc.textContent = stats.gcPercent !== undefined ? `${stats.gcPercent}%` : '--';
+      if (seqMetricAt) seqMetricAt.textContent = stats.atPercent !== undefined ? `${stats.atPercent}%` : '--';
+      if (seqMetricMw) {
+        seqMetricMw.textContent = stats.molecularWeightDa ? `${stats.molecularWeightKDa} kDa` : `${stats.molecularWeight} Da`;
+      }
+
+      if (stats.counts && seqCompBar) {
+        const total = stats.length || 1;
+        const pA = ((stats.counts.A / total) * 100).toFixed(1);
+        const pT = ((stats.counts.T / total) * 100).toFixed(1);
+        const pC = ((stats.counts.C / total) * 100).toFixed(1);
+        const pG = ((stats.counts.G / total) * 100).toFixed(1);
+
+        if (compA) compA.textContent = `A: ${stats.counts.A} (${pA}%)`;
+        if (compT) compT.textContent = `T/U: ${stats.counts.T} (${pT}%)`;
+        if (compC) compC.textContent = `C: ${stats.counts.C} (${pC}%)`;
+        if (compG) compG.textContent = `G: ${stats.counts.G} (${pG}%)`;
+
+        seqCompBar.innerHTML = `
+          <div class="comp-seg" style="width: ${pA}%; background: #10b981;" title="Adenine ${pA}%"></div>
+          <div class="comp-seg" style="width: ${pT}%; background: #ef4444;" title="Thymine/Uracil ${pT}%"></div>
+          <div class="comp-seg" style="width: ${pC}%; background: #3b82f6;" title="Cytosine ${pC}%"></div>
+          <div class="comp-seg" style="width: ${pG}%; background: #f59e0b;" title="Guanine ${pG}%"></div>
+        `;
+      }
+
+      if (seqMetricsCard) seqMetricsCard.style.display = 'block';
+    }
+
+    const seqAnalyzeBtn = document.getElementById('seqAnalyzeBtn');
+    if (seqAnalyzeBtn) seqAnalyzeBtn.addEventListener('click', analyzeSequence);
+
+    const seqRevCompBtn = document.getElementById('seqRevCompBtn');
+    if (seqRevCompBtn) {
+      seqRevCompBtn.addEventListener('click', () => {
+        const raw = (seqInputText ? seqInputText.value : '').trim();
+        if (!raw) return showToast('Please enter a sequence first.', 'info');
+        const parsed = currentSeqEngine.parseFasta(raw);
+        if (parsed.type === 'PROTEIN') {
+          return showToast('Reverse complement applies to nucleotide sequences (DNA/RNA).', 'warning');
+        }
+        const revComp = currentSeqEngine.reverseComplement(parsed.sequence);
+        if (seqOutputTitle) seqOutputTitle.textContent = "Reverse Complement (5' → 3')";
+        if (seqOutputDisplay) seqOutputDisplay.textContent = revComp;
+        if (seqOutputCard) seqOutputCard.style.display = 'block';
+      });
+    }
+
+    const seqTranscribeBtn = document.getElementById('seqTranscribeBtn');
+    if (seqTranscribeBtn) {
+      seqTranscribeBtn.addEventListener('click', () => {
+        const raw = (seqInputText ? seqInputText.value : '').trim();
+        if (!raw) return showToast('Please enter a sequence first.', 'info');
+        const parsed = currentSeqEngine.parseFasta(raw);
+        if (parsed.type === 'PROTEIN') {
+          return showToast('Transcription applies to DNA sequences.', 'warning');
+        }
+        const rna = currentSeqEngine.transcribe(parsed.sequence);
+        if (seqOutputTitle) seqOutputTitle.textContent = "Transcribed RNA Sequence (5' → 3')";
+        if (seqOutputDisplay) seqOutputDisplay.textContent = rna;
+        if (seqOutputCard) seqOutputCard.style.display = 'block';
+      });
+    }
+
+    const seqTranslateBtn = document.getElementById('seqTranslateBtn');
+    if (seqTranslateBtn) {
+      seqTranslateBtn.addEventListener('click', () => {
+        const raw = (seqInputText ? seqInputText.value : '').trim();
+        if (!raw) return showToast('Please enter a sequence first.', 'info');
+        const parsed = currentSeqEngine.parseFasta(raw);
+        if (parsed.type === 'PROTEIN') {
+          return showToast('Translation applies to nucleotide sequences.', 'warning');
+        }
+        const frames = currentSeqEngine.translate6Frames(parsed.sequence);
+        let out = `--- 6-FRAME PEPTIDE TRANSLATION ---\n`;
+        out += `Frame +1: ${frames.framePlus1}\n\n`;
+        out += `Frame +2: ${frames.framePlus2}\n\n`;
+        out += `Frame +3: ${frames.framePlus3}\n\n`;
+        out += `Frame -1: ${frames.frameMinus1}\n\n`;
+        out += `Frame -2: ${frames.frameMinus2}\n\n`;
+        out += `Frame -3: ${frames.frameMinus3}\n`;
+        if (seqOutputTitle) seqOutputTitle.textContent = '6-Frame Peptide Translation';
+        if (seqOutputDisplay) seqOutputDisplay.textContent = out;
+        if (seqOutputCard) seqOutputCard.style.display = 'block';
+      });
+    }
+
+    const seqOrfBtn = document.getElementById('seqOrfBtn');
+    if (seqOrfBtn) {
+      seqOrfBtn.addEventListener('click', () => {
+        const raw = (seqInputText ? seqInputText.value : '').trim();
+        if (!raw) return showToast('Please enter a sequence first.', 'info');
+        const parsed = currentSeqEngine.parseFasta(raw);
+        if (parsed.type === 'PROTEIN') {
+          return showToast('ORF search applies to nucleotide sequences.', 'warning');
+        }
+        const orfs = currentSeqEngine.findORFs(parsed.sequence, 10);
+        if (seqOrfTableBody) {
+          if (orfs.length === 0) {
+            seqOrfTableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">No open reading frames found with length >= 10 aa.</td></tr>`;
+          } else {
+            seqOrfTableBody.innerHTML = orfs.map(o => `
+              <tr>
+                <td><strong>${o.frame > 0 ? '+' + o.frame : o.frame}</strong></td>
+                <td>${o.strand}</td>
+                <td>${o.startNt}</td>
+                <td>${o.stopNt}</td>
+                <td>${o.lengthAa} aa (${o.lengthNt} nt)</td>
+                <td style="font-family:monospace; font-size:0.82rem; word-break:break-all;">${o.proteinSeq}</td>
+              </tr>
+            `).join('');
+          }
+        }
+        if (seqOrfCard) seqOrfCard.style.display = 'block';
+      });
+    }
+
+    const seqAlignToggleBtn = document.getElementById('seqAlignToggleBtn');
+    if (seqAlignToggleBtn) {
+      seqAlignToggleBtn.addEventListener('click', () => {
+        if (!seqAlignCard) return;
+        seqAlignCard.style.display = seqAlignCard.style.display === 'none' ? 'block' : 'none';
+      });
+    }
+
+    const seqRunAlignBtn = document.getElementById('seqRunAlignBtn');
+    if (seqRunAlignBtn) {
+      seqRunAlignBtn.addEventListener('click', () => {
+        const rawQuery = (seqInputText ? seqInputText.value : '').trim();
+        const rawSubj = (seqAlignSubjectText ? seqAlignSubjectText.value : '').trim();
+        if (!rawQuery || !rawSubj) {
+          return showToast('Please enter both Query and Subject sequences to align.', 'info');
+        }
+        const queryParsed = currentSeqEngine.parseFasta(rawQuery);
+        const subjParsed = currentSeqEngine.parseFasta(rawSubj);
+        const alignResult = currentSeqEngine.alignSmithWaterman(queryParsed.sequence, subjParsed.sequence);
+
+        if (seqAlignStats) {
+          seqAlignStats.innerHTML = `
+            <span>Alignment Score: <strong>${alignResult.score}</strong></span> &bull;
+            <span>Identity: <strong>${alignResult.identityPct}%</strong> (${alignResult.identities}/${alignResult.alignmentLength})</span>
+          `;
+        }
+        if (seqAlignTracebackDisplay) {
+          seqAlignTracebackDisplay.textContent =
+            `Query:   ${alignResult.alignedA}\n` +
+            `         ${alignResult.matchVisual}\n` +
+            `Subject: ${alignResult.alignedB}`;
+        }
+        if (seqAlignResultBox) seqAlignResultBox.style.display = 'block';
+      });
+    }
+
+    const seqBlastBtn = document.getElementById('seqBlastBtn');
+    if (seqBlastBtn) {
+      seqBlastBtn.addEventListener('click', () => {
+        if (!seqBlastCard) return;
+        seqBlastCard.style.display = seqBlastCard.style.display === 'none' ? 'block' : 'none';
+      });
+    }
+
+    if (blastSubmitBtn) {
+      blastSubmitBtn.addEventListener('click', async () => {
+        const raw = (seqInputText ? seqInputText.value : '').trim();
+        if (!raw) return showToast('Please enter a query sequence for BLAST search.', 'info');
+        const parsed = currentSeqEngine.parseFasta(raw);
+        const program = blastProgramSelect ? blastProgramSelect.value : (parsed.type === 'PROTEIN' ? 'blastp' : 'blastn');
+
+        if (blastStatusIndicator) blastStatusIndicator.style.display = 'flex';
+        if (blastStatusText) blastStatusText.textContent = `Submitting ${program} job to NCBI BLAST...`;
+        if (blastHitsContainer) blastHitsContainer.style.display = 'none';
+
+        try {
+          const submitRes = await currentSeqEngine.submitBlast(parsed.sequence, program);
+          if (!submitRes.ok) {
+            throw new Error(submitRes.error || 'Failed to submit BLAST job.');
+          }
+
+          const rid = submitRes.rid;
+          if (blastRidBadge) {
+            blastRidBadge.textContent = `RID: ${rid}`;
+            blastRidBadge.style.display = 'inline-block';
+          }
+          if (blastStatusText) blastStatusText.textContent = `NCBI RID ${rid} queued. Polling status...`;
+
+          let isReady = false;
+          let attempts = 0;
+          while (!isReady && attempts < 15) {
+            attempts++;
+            await new Promise(r => setTimeout(r, 4000));
+            if (blastStatusText) blastStatusText.textContent = `Checking NCBI RID ${rid} status (attempt ${attempts})...`;
+            const pollRes = await currentSeqEngine.pollBlastStatus(rid);
+            if (pollRes.status === 'READY') {
+              isReady = true;
+            } else if (pollRes.status === 'FAILED') {
+              throw new Error('NCBI BLAST search returned status FAILED.');
+            }
+          }
+
+          if (isReady) {
+            if (blastStatusText) blastStatusText.textContent = 'Results ready! Downloading alignments...';
+            const resData = await currentSeqEngine.fetchBlastResults(rid);
+            const hits = Array.isArray(resData) ? resData : currentSeqEngine.parseNcbiTextResults(resData && resData.text ? resData.text : String(resData || ''));
+
+            if (blastHitsTableBody) {
+              if (hits.length === 0) {
+                blastHitsTableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No significant alignments found.</td></tr>`;
+              } else {
+                blastHitsTableBody.innerHTML = hits.map(h => `
+                  <tr>
+                    <td><strong>${h.accession}</strong></td>
+                    <td style="max-width:320px; word-break:break-word;">${h.title}</td>
+                    <td><span class="seq-badge" style="background:#e0f2fe; color:#0369a1;">${h.evalue}</span></td>
+                    <td>${h.bitScore}</td>
+                    <td><a href="${h.genBankUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--color-primary); font-weight:600;">View in GenBank ↗</a></td>
+                  </tr>
+                `).join('');
+              }
+            }
+            if (blastHitsContainer) blastHitsContainer.style.display = 'block';
+            if (blastStatusText) blastStatusText.textContent = `BLAST completed successfully. Top ${hits.length} GenBank matches shown.`;
+          } else {
+            if (blastStatusText) blastStatusText.textContent = `Search is taking longer on NCBI servers. Your RID is ${rid}. You can check directly at blast.ncbi.nlm.nih.gov.`;
+          }
+        } catch (err) {
+          if (blastStatusText) blastStatusText.textContent = `NCBI Error: ${err.message}`;
+          showToast(`BLAST error: ${err.message}`, 'error');
+        }
+      });
+    }
+
+    const seqLoadDnaSampleBtn = document.getElementById('seqLoadDnaSampleBtn');
+    if (seqLoadDnaSampleBtn) {
+      seqLoadDnaSampleBtn.addEventListener('click', () => {
+        if (seqInputText) {
+          seqInputText.value = `>Aequorea_victoria_GFP_Gene (717 bp)
+ATGAGCAAAGGAGAAGAACTTTTCACTGGAGTTGTCCCAATTCTTGTTGAATTAGATGGTGATGTTAATGGGCACAAATTTTCTGTCAGTGGAGAGGGTGAAGGTGATGCAACATACGGAAAACTTACCCTTAAATTTATTTGCACTACTGGAAAACTACCTGTTCCATGGCCAACACTTGTCACTACTTTCTCTTATGGTGTTCAATGCTTTTCAAGATACCCAGATCATATGAAACAGCATGACTTTTTCAAGAGTGCCATGCCCGAAGGTTATGTACAGGAAAGAACTATATTTTTCAAAGATGACGGGAACTACAAGACACGTGCTGAAGTCAAGTTTGAAGGTGATACCCTTGTTAATAGAATCGAGTTAAAAGGTATTGATTTTAAAGAAGATGGAAACATTCTTGGACACAAATTGGAATACAACTATAACTCACACAATGTATACATCATGGCAGACAAACAAAAGAATGGAATCAAAGTTAACTTCAAAATTAGACACAACATTGAAGATGGAAGCGTTCAACTAGCAGACCATTATCAACAAAATACTCCAATTGGCGATGGCCCTGTCCTTTTACCAGACAACCATTACCTGTCCACACAATCTGCCCTTTCGAAAGATCCCAACGAAAAGAGAGACCACATGGTCCTTCTTGAGTTTGTAACAGCTGCTGGGATTACACATGGCATGGATGAACTATACAAATAA`;
+          analyzeSequence();
+        }
+      });
+    }
+
+    const seqLoadProteinSampleBtn = document.getElementById('seqLoadProteinSampleBtn');
+    if (seqLoadProteinSampleBtn) {
+      seqLoadProteinSampleBtn.addEventListener('click', () => {
+        if (seqInputText) {
+          seqInputText.value = `>Homo_sapiens_Insulin_Precursor (110 aa)
+MALWMRLLPLLALLALWGPDPAAAFVNQHLCGSHLVEALYLVCGERGFFYTPKTRREAEDLQVGQVELGGGPGAGSLQPLALEGSLQKRGIVEQCCTSICSLYQLENYCN`;
+          analyzeSequence();
+        }
+      });
+    }
+
+    const seqClearBtn = document.getElementById('seqClearBtn');
+    if (seqClearBtn) {
+      seqClearBtn.addEventListener('click', () => {
+        if (seqInputText) seqInputText.value = '';
+        if (seqMetricsCard) seqMetricsCard.style.display = 'none';
+        if (seqOutputCard) seqOutputCard.style.display = 'none';
+        if (seqOrfCard) seqOrfCard.style.display = 'none';
+        if (seqAlignCard) seqAlignCard.style.display = 'none';
+        if (seqBlastCard) seqBlastCard.style.display = 'none';
+      });
+    }
+
+    const seqFileInput = document.getElementById('seqFileInput');
+    if (seqFileInput) {
+      seqFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          if (seqInputText) {
+            seqInputText.value = ev.target.result;
+            analyzeSequence();
+          }
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    const seqCopyBtn = document.getElementById('seqCopyBtn');
+    if (seqCopyBtn) {
+      seqCopyBtn.addEventListener('click', () => {
+        const text = seqOutputDisplay ? seqOutputDisplay.textContent : '';
+        if (text) {
+          navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard!', 'success'));
+        }
+      });
+    }
+
+    const seqDownloadFastaBtn = document.getElementById('seqDownloadFastaBtn');
+    if (seqDownloadFastaBtn) {
+      seqDownloadFastaBtn.addEventListener('click', () => {
+        const text = seqOutputDisplay ? seqOutputDisplay.textContent : '';
+        if (!text) return;
+        const blob = new Blob([`>BioBuddy_Export\n${text}`], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'biobuddy_sequence.fasta';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+    }
+  }
+
+  // Graph Studio Controller
+  let graphStudioInitialized = false;
+  let currentGraphEngine = null;
+
+  function initGraphStudio() {
+    if (graphStudioInitialized) {
+      if (currentGraphEngine) currentGraphEngine.render();
+      return;
+    }
+    graphStudioInitialized = true;
+
+    if (!window.BioBuddyGraphStudio) return;
+    currentGraphEngine = new window.BioBuddyGraphStudio('gsPlotCanvas');
+    window.graphStudioEngine = currentGraphEngine;
+
+    const gsTitleInput = document.getElementById('gsTitleInput');
+    const gsXLabelInput = document.getElementById('gsXLabelInput');
+    const gsYLabelInput = document.getElementById('gsYLabelInput');
+    const gsTypeSelect = document.getElementById('gsTypeSelect');
+    const gsColorSelect = document.getElementById('gsColorSelect');
+    const gsDataTableBody = document.getElementById('gsDataTableBody');
+    const statN = document.getElementById('statN');
+    const statMean = document.getElementById('statMean');
+    const statMedian = document.getElementById('statMedian');
+    const statSd = document.getElementById('statSd');
+    const statSem = document.getElementById('statSem');
+    const statR2 = document.getElementById('statR2');
+    const statRegressionEquationBox = document.getElementById('statRegressionEquationBox');
+
+    function syncTableFromEngine() {
+      if (!gsDataTableBody) return;
+      gsDataTableBody.innerHTML = '';
+      currentGraphEngine.dataPoints.forEach((p) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><input type="text" class="gs-input gs-cell-x" value="${p.x}"></td>
+          <td><input type="number" step="any" class="gs-input gs-cell-y" value="${p.y}"></td>
+          <td><input type="text" class="gs-input gs-cell-label" value="${p.label || ''}"></td>
+          <td><button type="button" class="btn-sm btn-delete-row" style="color:#ef4444;" title="Delete Row">&times;</button></td>
+        `;
+        tr.querySelector('.btn-delete-row').addEventListener('click', () => {
+          tr.remove();
+        });
+        gsDataTableBody.appendChild(tr);
+      });
+    }
+
+    function readTableToEngine() {
+      if (!gsDataTableBody) return;
+      const rows = gsDataTableBody.querySelectorAll('tr');
+      const points = [];
+      rows.forEach(r => {
+        const xIn = r.querySelector('.gs-cell-x');
+        const yIn = r.querySelector('.gs-cell-y');
+        const labelIn = r.querySelector('.gs-cell-label');
+        if (xIn && yIn) {
+          const rawX = xIn.value.trim();
+          const rawY = parseFloat(yIn.value);
+          if (!isNaN(rawY)) {
+            const numX = parseFloat(rawX);
+            points.push({
+              x: isNaN(numX) ? rawX : numX,
+              y: rawY,
+              label: labelIn ? labelIn.value.trim() : rawX
+            });
+          }
+        }
+      });
+      currentGraphEngine.dataPoints = points;
+      if (gsTitleInput) currentGraphEngine.title = gsTitleInput.value.trim();
+      if (gsXLabelInput) currentGraphEngine.currentXLabel = gsXLabelInput.value.trim();
+      if (gsYLabelInput) currentGraphEngine.currentYLabel = gsYLabelInput.value.trim();
+    }
+
+    function updateStatsAndRender() {
+      const type = gsTypeSelect ? gsTypeSelect.value : 'scatter';
+      const color = gsColorSelect ? gsColorSelect.value : '#10b981';
+      currentGraphEngine.render(type, color);
+
+      const stats = currentGraphEngine.calculateStatistics();
+      if (statN) statN.textContent = stats.count;
+      if (statMean) statMean.textContent = stats.mean.toFixed(2);
+      if (statMedian) statMedian.textContent = stats.median.toFixed(2);
+      if (statSd) statSd.textContent = stats.sd.toFixed(2);
+      if (statSem) statSem.textContent = stats.sem.toFixed(2);
+
+      if (stats.regression && statR2) {
+        statR2.textContent = stats.regression.r2.toFixed(3);
+        if (statRegressionEquationBox) {
+          statRegressionEquationBox.textContent = `Linear Regression Fit: ${stats.regression.equation} (R² = ${stats.regression.r2})`;
+          statRegressionEquationBox.style.display = 'block';
+        }
+      } else {
+        if (statR2) statR2.textContent = '--';
+        if (statRegressionEquationBox) statRegressionEquationBox.style.display = 'none';
+      }
+    }
+
+    // Load initial growth curve preset
+    currentGraphEngine.loadPreset('growthCurve');
+    if (gsTitleInput) gsTitleInput.value = currentGraphEngine.title;
+    if (gsXLabelInput) gsXLabelInput.value = currentGraphEngine.currentXLabel;
+    if (gsYLabelInput) gsYLabelInput.value = currentGraphEngine.currentYLabel;
+    if (gsTypeSelect) gsTypeSelect.value = 'line';
+    syncTableFromEngine();
+    updateStatsAndRender();
+
+    const gsPresetSelect = document.getElementById('gsPresetSelect');
+    if (gsPresetSelect) {
+      gsPresetSelect.addEventListener('change', (e) => {
+        const val = e.target.value;
+        if (!val) return;
+        currentGraphEngine.loadPreset(val);
+        if (gsTitleInput) gsTitleInput.value = currentGraphEngine.title;
+        if (gsXLabelInput) gsXLabelInput.value = currentGraphEngine.currentXLabel;
+        if (gsYLabelInput) gsYLabelInput.value = currentGraphEngine.currentYLabel;
+        if (gsTypeSelect && currentGraphEngine.currentChartType) {
+          gsTypeSelect.value = currentGraphEngine.currentChartType;
+        }
+        syncTableFromEngine();
+        updateStatsAndRender();
+      });
+    }
+
+    if (gsTypeSelect) gsTypeSelect.addEventListener('change', updateStatsAndRender);
+    if (gsColorSelect) gsColorSelect.addEventListener('change', updateStatsAndRender);
+
+    const gsPlotBtn = document.getElementById('gsPlotBtn');
+    if (gsPlotBtn) {
+      gsPlotBtn.addEventListener('click', () => {
+        readTableToEngine();
+        updateStatsAndRender();
+        showToast('Chart and statistical metrics updated!', 'success');
+      });
+    }
+
+    const gsAddRowBtn = document.getElementById('gsAddRowBtn');
+    if (gsAddRowBtn) {
+      gsAddRowBtn.addEventListener('click', () => {
+        if (!gsDataTableBody) return;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><input type="text" class="gs-input gs-cell-x" value=""></td>
+          <td><input type="number" step="any" class="gs-input gs-cell-y" value=""></td>
+          <td><input type="text" class="gs-input gs-cell-label" value=""></td>
+          <td><button type="button" class="btn-sm btn-delete-row" style="color:#ef4444;" title="Delete Row">&times;</button></td>
+        `;
+        tr.querySelector('.btn-delete-row').addEventListener('click', () => tr.remove());
+        gsDataTableBody.appendChild(tr);
+      });
+    }
+
+    const gsClearDataBtn = document.getElementById('gsClearDataBtn');
+    if (gsClearDataBtn) {
+      gsClearDataBtn.addEventListener('click', () => {
+        if (gsDataTableBody) gsDataTableBody.innerHTML = '';
+        currentGraphEngine.dataPoints = [];
+        updateStatsAndRender();
+      });
+    }
+
+    const gsCsvFileInput = document.getElementById('gsCsvFileInput');
+    if (gsCsvFileInput) {
+      gsCsvFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          currentGraphEngine.parseCsv(ev.target.result);
+          if (gsXLabelInput) gsXLabelInput.value = currentGraphEngine.currentXLabel;
+          if (gsYLabelInput) gsYLabelInput.value = currentGraphEngine.currentYLabel;
+          syncTableFromEngine();
+          updateStatsAndRender();
+          showToast('Imported CSV dataset successfully!', 'success');
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    const gsDownloadCsvBtn = document.getElementById('gsDownloadCsvBtn');
+    if (gsDownloadCsvBtn) {
+      gsDownloadCsvBtn.addEventListener('click', () => {
+        readTableToEngine();
+        const csvStr = currentGraphEngine.toCsv();
+        const blob = new Blob([csvStr], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${(currentGraphEngine.title || 'dataset').replace(/\s+/g, '_').toLowerCase()}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+    }
+
+    const gsDownloadPngBtn = document.getElementById('gsDownloadPngBtn');
+    if (gsDownloadPngBtn) {
+      gsDownloadPngBtn.addEventListener('click', () => {
+        const canvas = document.getElementById('gsPlotCanvas');
+        if (!canvas) return;
+        const link = document.createElement('a');
+        link.download = `${(currentGraphEngine.title || 'scientific_plot').replace(/\s+/g, '_').toLowerCase()}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      });
+    }
+
+    const gsAskAiBtn = document.getElementById('gsAskAiBtn');
+    if (gsAskAiBtn) {
+      gsAskAiBtn.addEventListener('click', () => {
+        readTableToEngine();
+        const stats = currentGraphEngine.calculateStatistics();
+        const summary = `I am analyzing scientific data in BioBuddy Graph Studio:
+Chart Title: "${currentGraphEngine.title}"
+X-Axis (${currentGraphEngine.currentXLabel}) vs Y-Axis (${currentGraphEngine.currentYLabel})
+Sample Size (N): ${stats.count}
+Mean: ${stats.mean}, Median: ${stats.median}, Std Dev: ${stats.sd}, SEM: ${stats.sem}
+${stats.regression ? `Linear Regression Fit: ${stats.regression.equation} (R² = ${stats.regression.r2})` : ''}
+
+Please interpret these biological experimental results, explain the biological meaning of this trend/curve, and provide 3 scientific recommendations for next experimental steps.`;
+
+        switchView('askAi');
+        const aiInput = document.getElementById('aiInputPrompt') || document.getElementById('askAiPrompt');
+        if (aiInput) {
+          aiInput.value = summary;
+          aiInput.focus();
+        }
+      });
+    }
+  }
+
+  // BioExcel Controller
+  let bioExcelInitialized = false;
+  let currentExcelEngine = null;
+
+  function initBioExcel() {
+    if (bioExcelInitialized) return;
+    bioExcelInitialized = true;
+
+    if (!window.BioBuddyBioExcel) return;
+    const { BioExcelEngine, REAGENT_PRESETS } = window.BioBuddyBioExcel;
+    currentExcelEngine = new BioExcelEngine(6, 12);
+    window.bioExcelEngine = currentExcelEngine;
+
+    const excelGridHead = document.getElementById('excelGridHead');
+    const excelGridBody = document.getElementById('excelGridBody');
+
+    const tabBtns = document.querySelectorAll('.excel-tab-btn');
+    const tabContents = document.querySelectorAll('.excel-tab-content');
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetTab = btn.getAttribute('data-tab');
+        tabBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        tabContents.forEach(tc => {
+          if (tc.id === `tab${targetTab.charAt(0).toUpperCase() + targetTab.slice(1)}`) {
+            tc.classList.add('active');
+          } else {
+            tc.classList.remove('active');
+          }
+        });
+      });
+    });
+
+    function renderExcelGrid() {
+      if (!excelGridHead || !excelGridBody) return;
+      excelGridHead.innerHTML = `<tr>${currentExcelEngine.columns.map((c, idx) => `<th>${String.fromCharCode(65 + idx)} (${c})</th>`).join('')}</tr>`;
+      excelGridBody.innerHTML = '';
+
+      currentExcelEngine.rows.forEach((row, rIdx) => {
+        const tr = document.createElement('tr');
+        row.forEach((cellVal, cIdx) => {
+          const td = document.createElement('td');
+          const inp = document.createElement('input');
+          inp.type = 'text';
+
+          const raw = cellVal || '';
+          if (raw.startsWith('=')) {
+            const evalResult = currentExcelEngine.evaluateFormula(raw);
+            inp.value = evalResult;
+            inp.title = `Formula: ${raw}`;
+            inp.style.fontWeight = '600';
+            inp.style.color = 'var(--color-primary)';
+          } else {
+            inp.value = raw;
+          }
+
+          inp.addEventListener('focus', () => {
+            inp.value = currentExcelEngine.getCellValue(rIdx, cIdx);
+          });
+
+          inp.addEventListener('blur', () => {
+            currentExcelEngine.setCellValue(rIdx, cIdx, inp.value);
+            renderExcelGrid();
+          });
+
+          inp.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') inp.blur();
+          });
+
+          td.appendChild(inp);
+          tr.appendChild(td);
+        });
+        excelGridBody.appendChild(tr);
+      });
+    }
+
+    const sampleRows = [
+      ['Control (0 uM)', '0.042', '0.045', '0.041', '0.043', 'Negative control baseline'],
+      ['Treatment 10 uM', '0.185', '0.192', '0.179', '0.185', 'Low dose response'],
+      ['Treatment 25 uM', '0.412', '0.408', '0.425', '0.415', 'Sub-maximal induction'],
+      ['Treatment 50 uM', '0.785', '0.792', '0.774', '0.784', 'Half-maximal EC50'],
+      ['Treatment 100 uM', '1.240', '1.232', '1.258', '1.243', 'Plateau peak response']
+    ];
+    sampleRows.forEach((r, idx) => {
+      r.forEach((val, cIdx) => {
+        currentExcelEngine.setCellValue(idx, cIdx, val);
+      });
+    });
+    renderExcelGrid();
+
+    const excelAddRowBtn = document.getElementById('excelAddRowBtn');
+    if (excelAddRowBtn) {
+      excelAddRowBtn.addEventListener('click', () => {
+        const emptyRow = new Array(currentExcelEngine.columns.length).fill('');
+        currentExcelEngine.rows.push(emptyRow);
+        renderExcelGrid();
+      });
+    }
+
+    const excelAddColBtn = document.getElementById('excelAddColBtn');
+    if (excelAddColBtn) {
+      excelAddColBtn.addEventListener('click', () => {
+        const colName = prompt('Enter new column title:', `Col ${currentExcelEngine.columns.length + 1}`);
+        if (colName) {
+          currentExcelEngine.columns.push(colName);
+          currentExcelEngine.rows.forEach(r => r.push(''));
+          renderExcelGrid();
+        }
+      });
+    }
+
+    const excelExportCsvBtn = document.getElementById('excelExportCsvBtn');
+    if (excelExportCsvBtn) {
+      excelExportCsvBtn.addEventListener('click', () => {
+        const csv = currentExcelEngine.toCsv();
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'biobuddy_lab_sheet.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+    }
+
+    const excelExportXlsBtn = document.getElementById('excelExportXlsBtn');
+    if (excelExportXlsBtn) {
+      excelExportXlsBtn.addEventListener('click', () => {
+        const html = currentExcelEngine.toExcelHtml('BioBuddy Lab Experiment');
+        const blob = new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'biobuddy_lab_sheet.xls';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Exported formatted Excel (.xls) spreadsheet!', 'success');
+      });
+    }
+
+    const excelGenReportBtn = document.getElementById('excelGenReportBtn');
+    if (excelGenReportBtn) {
+      excelGenReportBtn.addEventListener('click', () => {
+        const dilBox = document.getElementById('dilutionResultCard');
+        const molBox = document.getElementById('molarityResultCard');
+        const specBox = document.getElementById('specResultCard');
+        const normBox = document.getElementById('normResultCard');
+
+        const reportHtml = currentExcelEngine.generateReport({
+          title: 'Comprehensive Biotechnology Investigation Report',
+          author: (window.BioBuddyAuth && window.BioBuddyAuth.user && window.BioBuddyAuth.user.email) || 'BioBuddy Scholar',
+          dilutionRecipe: dilBox && dilBox.style.display !== 'none' ? dilBox.innerText : null,
+          molarityMass: molBox && molBox.style.display !== 'none' ? molBox.innerText : null,
+          spectroscopy: specBox && specBox.style.display !== 'none' ? specBox.innerText : null,
+          normalization: normBox && normBox.style.display !== 'none' ? {
+            mean: normBox.querySelector('.res-highlight') ? normBox.querySelector('.res-highlight').textContent : ''
+          } : null
+        });
+
+        const reportWin = window.open('', '_blank');
+        if (reportWin) {
+          reportWin.document.write(reportHtml);
+          reportWin.document.close();
+        } else {
+          const blob = new Blob([reportHtml], { type: 'text/html;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'biobuddy_lab_report.html';
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('Downloaded laboratory report HTML!', 'success');
+        }
+      });
+    }
+
+    const excelCsvInput = document.getElementById('excelCsvInput');
+    if (excelCsvInput) {
+      excelCsvInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          currentExcelEngine.loadCsv(ev.target.result);
+          renderExcelGrid();
+          showToast('Imported lab spreadsheet CSV!', 'success');
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    const excelSendGraphBtn = document.getElementById('excelSendGraphBtn');
+    if (excelSendGraphBtn) {
+      excelSendGraphBtn.addEventListener('click', () => {
+        const points = [];
+        currentExcelEngine.rows.forEach(r => {
+          if (r[0] && r[4]) {
+            const rawY = parseFloat(r[4]);
+            if (!isNaN(rawY)) {
+              const numX = parseFloat(r[0]);
+              points.push({
+                x: isNaN(numX) ? r[0] : numX,
+                y: rawY,
+                label: r[0]
+              });
+            }
+          }
+        });
+
+        if (points.length === 0) {
+          showToast('No numeric data found in Sample & Mean columns to plot.', 'info');
+          return;
+        }
+
+        switchView('graphStudio');
+        if (currentGraphEngine) {
+          currentGraphEngine.title = 'Plotted from BioExcel Lab Sheet';
+          currentGraphEngine.currentXLabel = currentExcelEngine.columns[0] || 'X';
+          currentGraphEngine.currentYLabel = currentExcelEngine.columns[4] || 'Y';
+          currentGraphEngine.dataPoints = points;
+          const gsTitleInput = document.getElementById('gsTitleInput');
+          const gsXLabelInput = document.getElementById('gsXLabelInput');
+          const gsYLabelInput = document.getElementById('gsYLabelInput');
+          if (gsTitleInput) gsTitleInput.value = currentGraphEngine.title;
+          if (gsXLabelInput) gsXLabelInput.value = currentGraphEngine.currentXLabel;
+          if (gsYLabelInput) gsYLabelInput.value = currentGraphEngine.currentYLabel;
+          currentGraphEngine.render('scatter', '#10b981');
+        }
+      });
+    }
+
+    const diluteCalcBtn = document.getElementById('diluteCalcBtn');
+    if (diluteCalcBtn) {
+      diluteCalcBtn.addEventListener('click', () => {
+        const c1Val = document.getElementById('dilC1Val').value;
+        const c1Unit = document.getElementById('dilC1Unit').value;
+        const c2Val = document.getElementById('dilC2Val').value;
+        const c2Unit = document.getElementById('dilC2Unit').value;
+        const v2Val = document.getElementById('dilV2Val').value;
+        const v2Unit = document.getElementById('dilV2Unit').value;
+        const resBox = document.getElementById('dilutionResultCard');
+
+        try {
+          const res = currentExcelEngine.calculateDilution(c1Val, c1Unit, c2Val, c2Unit, v2Val, v2Unit);
+          if (resBox) {
+            resBox.innerHTML = `
+              <div style="font-size:0.85rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Required Stock Volume (V₁)</div>
+              <div class="res-highlight">${res.stockVolumeFormatted}</div>
+              <div style="font-size:0.9rem; color:var(--text-main);">Diluent Volume to Add: <strong>${res.diluentVolumeFormatted}</strong> (${res.dilutionFactor} dilution)</div>
+              <div class="res-recipe">💡 <strong>Laboratory Protocol:</strong> ${res.recipe}</div>
+            `;
+            resBox.style.display = 'block';
+          }
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+    }
+
+    const molPresetSelect = document.getElementById('molPresetSelect');
+    if (molPresetSelect && REAGENT_PRESETS) {
+      molPresetSelect.addEventListener('change', (e) => {
+        const rKey = e.target.value;
+        if (REAGENT_PRESETS[rKey]) {
+          const mwInput = document.getElementById('molMwVal');
+          if (mwInput) mwInput.value = REAGENT_PRESETS[rKey].mw;
+        }
+      });
+    }
+
+    const molarityCalcBtn = document.getElementById('molarityCalcBtn');
+    if (molarityCalcBtn) {
+      molarityCalcBtn.addEventListener('click', () => {
+        const mVal = document.getElementById('molMVal').value;
+        const mUnit = document.getElementById('molMUnit').value;
+        const vVal = document.getElementById('molVVal').value;
+        const vUnit = document.getElementById('molVUnit').value;
+        const mwVal = document.getElementById('molMwVal').value;
+        const resBox = document.getElementById('molarityResultCard');
+
+        try {
+          const res = currentExcelEngine.calculateMolarityMass(mVal, mUnit, vVal, vUnit, mwVal);
+          if (resBox) {
+            resBox.innerHTML = `
+              <div style="font-size:0.85rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Required Chemical Mass</div>
+              <div class="res-highlight">${res.display}</div>
+              <div style="font-size:0.9rem; color:var(--text-main);">Equivalent: <strong>${res.massGrams} g</strong> (${res.massMg} mg)</div>
+              <div class="res-recipe">💡 <strong>Preparation Instructions:</strong> ${res.recipe}</div>
+            `;
+            resBox.style.display = 'block';
+          }
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+    }
+
+    const specCalcBtn = document.getElementById('specCalcBtn');
+    if (specCalcBtn) {
+      specCalcBtn.addEventListener('click', () => {
+        const aVal = document.getElementById('specAVal').value;
+        const eVal = document.getElementById('specEVal').value;
+        const lVal = document.getElementById('specLVal').value;
+        const resBox = document.getElementById('specResultCard');
+
+        try {
+          const res = currentExcelEngine.calculateBeerLambert(aVal, eVal, lVal);
+          if (resBox) {
+            resBox.innerHTML = `
+              <div style="font-size:0.85rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Sample Concentration (c = A / εl)</div>
+              <div class="res-highlight">${res.display}</div>
+              <div style="font-size:0.9rem; color:var(--text-main);">Exact Molarity: <strong>${res.concentrationMolar.toExponential(4)} M</strong> (${res.concentrationUMolar} µM)</div>
+              <div class="res-recipe">💡 <strong>Biochemical Principle:</strong> Calculated by Beer-Lambert spectrophotometry law where absorbance A=${res.absorbance} is directly proportional to path length l and sample concentration.</div>
+            `;
+            resBox.style.display = 'block';
+          }
+        } catch (err) {
+          showToast(err.message, 'error');
+        }
+      });
+    }
+
+    const normCalcBtn = document.getElementById('normCalcBtn');
+    if (normCalcBtn) {
+      normCalcBtn.addEventListener('click', () => {
+        const blank = document.getElementById('normBlankVal').value;
+        const rawStr = document.getElementById('normReplicatesVal').value;
+        const resBox = document.getElementById('normResultCard');
+
+        const parts = rawStr.split(',').map(s => parseFloat(s.trim())).filter(n => !isNaN(n));
+        if (parts.length === 0) {
+          showToast('Please enter at least one numeric replicate value.', 'info');
+          return;
+        }
+
+        const res = currentExcelEngine.normalizeReplicates(parts, blank);
+        if (resBox) {
+          resBox.innerHTML = `
+            <div style="font-size:0.85rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Blank-Corrected Replicate Mean</div>
+            <div class="res-highlight">${res.mean} ± ${res.sem}</div>
+            <div style="font-size:0.9rem; color:var(--text-main);">
+              Standard Deviation (SD): <strong>${res.sd}</strong> &bull;
+              Coefficient of Variation (CV%): <strong>${res.cvPercent}%</strong>
+            </div>
+            <div class="res-recipe">
+              Corrected replicates: [${res.correctedValues.join(', ')}] (Baseline blank ${res.blankUsed} subtracted).
+            </div>
+          `;
+          resBox.style.display = 'block';
+        }
+      });
+    }
+  }
+
+  // ----------------------------------------------------------------------------
   // 14. GLOBAL EVENT LISTENERS & ROUTING
   // ----------------------------------------------------------------------------
   navLinks.forEach((link) => {
@@ -3779,6 +4778,9 @@ document.addEventListener('DOMContentLoaded', () => {
       else if (target === 'diagrams' || target === 'diagram-library' || target === 'scientific-diagrams') switchView('diagrams');
       else if (target === 'question-bank') switchView('questionBank');
       else if (target === 'research-finder') switchView('researchFinder');
+      else if (target === 'sequence-lab' || target === 'sequences' || target === 'fasta' || target === 'blast') switchView('sequenceLab');
+      else if (target === 'graph-studio' || target === 'graphs' || target === 'charts' || target === 'plot') switchView('graphStudio');
+      else if (target === 'bio-excel' || target === 'excel' || target === 'spreadsheet') switchView('bioExcel');
       else if (target === 'ask-ai') switchView('askAi');
       else if (target === 'leaderboard') switchView('leaderboard');
       else if (target === 'profile') switchView('profile');
@@ -3813,6 +4815,15 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (dest === 'career' || dest === 'career-opportunities' || dest === 'career-hub') {
       e.preventDefault();
       switchView('career');
+    } else if (dest === 'sequence-lab' || dest === 'sequences' || dest === 'fasta' || dest === 'blast') {
+      e.preventDefault();
+      switchView('sequenceLab');
+    } else if (dest === 'graph-studio' || dest === 'graphs' || dest === 'charts' || dest === 'plot') {
+      e.preventDefault();
+      switchView('graphStudio');
+    } else if (dest === 'bio-excel' || dest === 'excel' || dest === 'spreadsheet') {
+      e.preventDefault();
+      switchView('bioExcel');
     } else if (dest === 'ask-ai') {
       e.preventDefault();
       switchView('askAi');
@@ -3843,6 +4854,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const dockResearchBtn = document.getElementById('dockResearchBtn');
   const dockArcadeBtn = document.getElementById('dockArcadeBtn');
   const dockCareerBtn = document.getElementById('dockCareerBtn');
+  const dockSequenceLabBtn = document.getElementById('dockSequenceLabBtn');
+  const dockGraphStudioBtn = document.getElementById('dockGraphStudioBtn');
+  const dockBioExcelBtn = document.getElementById('dockBioExcelBtn');
   const dockAiBtn = document.getElementById('dockAiBtn');
   const dockLeaderboardBtn = document.getElementById('dockLeaderboardBtn');
 
@@ -3852,6 +4866,9 @@ document.addEventListener('DOMContentLoaded', () => {
   if (dockResearchBtn) dockResearchBtn.addEventListener('click', () => switchView('researchFinder'));
   if (dockArcadeBtn) dockArcadeBtn.addEventListener('click', () => switchView('arcade'));
   if (dockCareerBtn) dockCareerBtn.addEventListener('click', () => switchView('career'));
+  if (dockSequenceLabBtn) dockSequenceLabBtn.addEventListener('click', () => switchView('sequenceLab'));
+  if (dockGraphStudioBtn) dockGraphStudioBtn.addEventListener('click', () => switchView('graphStudio'));
+  if (dockBioExcelBtn) dockBioExcelBtn.addEventListener('click', () => switchView('bioExcel'));
   if (dockAiBtn) dockAiBtn.addEventListener('click', () => switchView('askAi'));
   if (dockLeaderboardBtn) dockLeaderboardBtn.addEventListener('click', () => switchView('leaderboard'));
 
@@ -3901,8 +4918,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (window.BioBuddyAuth && typeof window.BioBuddyAuth.ensureInitialized === 'function') {
       try {
         await window.BioBuddyAuth.ensureInitialized();
-        const resumed = checkAndResumePendingNavigation();
-        if (resumed) return;
       } catch (_) {}
     }
 
@@ -3918,12 +4933,29 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
+    const isAuth = Boolean(window.BioBuddyAuth && window.BioBuddyAuth.isAuthenticated());
+
     if (!raw) {
+      if (!isAuth) {
+        switchView('login');
+        return;
+      }
+      const resumed = checkAndResumePendingNavigation();
+      if (resumed) return;
       switchView('dashboard');
       return;
     }
 
     const lower = raw.toLowerCase();
+
+    if (lower === 'login' || lower === 'signin' || lower === 'sign-in' || lower === 'auth') {
+      if (isAuth) {
+        switchView('dashboard');
+        return;
+      }
+      switchView('login');
+      return;
+    }
 
     // Arcade route: #arcade, #arcade/wordSearch, #puzzle-arcade
     if (lower.startsWith('arcade/')) {
@@ -4039,6 +5071,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (lower === 'profile') {
       switchView('profile');
+      return;
+    }
+
+    if (lower === 'sequence-lab' || lower === 'sequencelab' || lower === 'sequences' || lower === 'fasta' || lower === 'blast') {
+      switchView('sequenceLab');
+      return;
+    }
+
+    if (lower === 'graph-studio' || lower === 'graphstudio' || lower === 'graphs' || lower === 'plot' || lower === 'charts') {
+      switchView('graphStudio');
+      return;
+    }
+
+    if (lower === 'bio-excel' || lower === 'bioexcel' || lower === 'excel' || lower === 'spreadsheet' || lower === 'dilution' || lower === 'molarity') {
+      switchView('bioExcel');
       return;
     }
 

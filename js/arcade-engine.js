@@ -1097,9 +1097,6 @@
         case 'nameDetective':
           this.initNameDetective();
           break;
-        case 'wordSearch':
-          this.initWordSearch();
-          break;
         case 'unscramble':
           this.initUnscramble();
           break;

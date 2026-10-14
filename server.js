@@ -1008,6 +1008,136 @@ function handleAuthConfig(req, res) {
   });
 }
 
+/**
+ * BLAST Backend Proxy Routes:
+ * - POST /api/blast/submit
+ * - GET /api/blast/status
+ * - GET /api/blast/results
+ */
+async function handleBlastSubmit(req, res) {
+  let body;
+  try {
+    body = await parseJsonBody(req);
+  } catch (err) {
+    return sendJson(req, res, 400, { ok: false, error: 'Invalid JSON request body.' });
+  }
+
+  const seq = (body.sequence || '').replace(/[\s\d]/g, '').toUpperCase();
+  const program = body.program || 'blastn';
+  const database = body.database || 'nt';
+
+  if (!seq || seq.length < 15) {
+    return sendJson(req, res, 400, { ok: false, error: 'Sequence must be at least 15 bases long.' });
+  }
+
+  const postData = new URLSearchParams({
+    CMD: 'Put',
+    PROGRAM: program,
+    DATABASE: database,
+    QUERY: seq
+  }).toString();
+
+  const https = require('node:https');
+  const options = {
+    hostname: 'blast.ncbi.nlm.nih.gov',
+    port: 443,
+    path: '/Blast.cgi',
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      'Content-Length': Buffer.byteLength(postData),
+      'User-Agent': 'BioBuddy-Academic/2.5'
+    }
+  };
+
+  const proxyReq = https.request(options, (proxyRes) => {
+    let data = '';
+    proxyRes.on('data', chunk => { data += chunk; });
+    proxyRes.on('end', () => {
+      const ridMatch = data.match(/RID = ([A-Z0-9]+)/);
+      const rtoeMatch = data.match(/RTOE = (\d+)/);
+      if (ridMatch && ridMatch[1]) {
+        return sendJson(req, res, 200, {
+          ok: true,
+          rid: ridMatch[1],
+          rtoe: rtoeMatch ? parseInt(rtoeMatch[1], 10) : 30
+        });
+      }
+      return sendJson(req, res, 502, { ok: false, error: 'NCBI BLAST did not return an RID. Please try again later.' });
+    });
+  });
+
+  proxyReq.on('error', (err) => {
+    sendJson(req, res, 502, { ok: false, error: 'Failed connecting to NCBI BLAST: ' + err.message });
+  });
+
+  proxyReq.write(postData);
+  proxyReq.end();
+}
+
+function handleBlastStatus(req, res, parsedUrl) {
+  const rid = (parsedUrl.searchParams.get('rid') || '').trim();
+  if (!rid) return sendJson(req, res, 400, { ok: false, error: 'Missing rid parameter.' });
+
+  const https = require('node:https');
+  https.get(`https://blast.ncbi.nlm.nih.gov/Blast.cgi?CMD=Get&FORMAT_OBJECT=SearchInfo&RID=${encodeURIComponent(rid)}`, (proxyRes) => {
+    let data = '';
+    proxyRes.on('data', chunk => { data += chunk; });
+    proxyRes.on('end', () => {
+      if (data.includes('Status=WAITING')) return sendJson(req, res, 200, { ok: true, status: 'WAITING' });
+      if (data.includes('Status=READY')) return sendJson(req, res, 200, { ok: true, status: 'READY', hasHits: data.includes('ThereAreHits=yes') });
+      if (data.includes('Status=FAILED') || data.includes('Status=UNKNOWN')) return sendJson(req, res, 200, { ok: true, status: 'FAILED' });
+      return sendJson(req, res, 200, { ok: true, status: 'WAITING' });
+    });
+  }).on('error', err => {
+    sendJson(req, res, 502, { ok: false, error: err.message });
+  });
+}
+
+function handleBlastResults(req, res, parsedUrl) {
+  const rid = (parsedUrl.searchParams.get('rid') || '').trim();
+  if (!rid) return sendJson(req, res, 400, { ok: false, error: 'Missing rid parameter.' });
+
+  const https = require('node:https');
+  https.get(`https://blast.ncbi.nlm.nih.gov/Blast.cgi?CMD=Get&FORMAT_TYPE=Text&ALIGNMENTS=20&RID=${encodeURIComponent(rid)}`, (proxyRes) => {
+    let data = '';
+    proxyRes.on('data', chunk => { data += chunk; });
+    proxyRes.on('end', () => {
+      const hits = [];
+      const lines = data.split(/\r?\n/);
+      let inTable = false;
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (line.includes('Sequences producing significant alignments:')) {
+          inTable = true;
+          continue;
+        }
+        if (inTable) {
+          if (line.startsWith('>') || line.startsWith('ALIGNMENTS') || line.startsWith('Database:')) break;
+          if (!line) continue;
+          const parts = line.split(/\s{2,}/);
+          if (parts.length >= 4) {
+            const desc = parts[0] || 'GenBank Subject Sequence';
+            const accession = parts[parts.length - 1] || 'NCBI';
+            const evalue = parts[parts.length - 2] || '0.0';
+            const bitScore = parts[1] || '100';
+            hits.push({
+              accession,
+              title: desc,
+              evalue,
+              bitScore,
+              genBankUrl: `https://www.ncbi.nlm.nih.gov/nucleotide/${encodeURIComponent(accession)}`
+            });
+          }
+        }
+      }
+      return sendJson(req, res, 200, { ok: true, hits, text: data });
+    });
+  }).on('error', err => {
+    sendJson(req, res, 502, { ok: false, error: err.message });
+  });
+}
+
 // --- 6. Static File Server & Strict Access Control ---
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -1339,6 +1469,19 @@ const server = http.createServer((req, res) => {
   // Supabase Auth Configuration Route
   if (pathname === '/api/auth/config' && method === 'GET') {
     return handleAuthConfig(req, res);
+  }
+
+  // BLAST Sequence Similarity Search Routes
+  if (pathname === '/api/blast/submit' && method === 'POST') {
+    return handleBlastSubmit(req, res);
+  }
+
+  if (pathname === '/api/blast/status' && method === 'GET') {
+    return handleBlastStatus(req, res, parsedUrl);
+  }
+
+  if (pathname === '/api/blast/results' && method === 'GET') {
+    return handleBlastResults(req, res, parsedUrl);
   }
 
   // Reject unsupported methods on API routes

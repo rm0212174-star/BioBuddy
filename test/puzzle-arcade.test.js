@@ -57,29 +57,12 @@ it('Every Name Detective mystery has exactly 4 progressive clues, aliases, and e
   });
 });
 
-// 2. Word Search Packs
-it('Word Search contains multiple themed puzzle packs with valid grids and placements', () => {
-  assert.ok(ARCADE_DATA.wordSearchPacks.length >= 4, `Found ${ARCADE_DATA.wordSearchPacks.length} packs`);
-  ARCADE_DATA.wordSearchPacks.forEach((pack) => {
-    assert.ok(pack.title, 'Pack missing title');
-    assert.ok(pack.gridSize >= 8, 'Grid size must be >= 8');
-    assert.strictEqual(pack.grid.length, pack.gridSize, 'Grid rows match gridSize');
-    pack.grid.forEach(row => assert.strictEqual(row.length, pack.gridSize, 'Grid columns match gridSize'));
-
-    // Check every word placement matches characters in grid
-    pack.wordPlacements.forEach((placement) => {
-      const [r1, c1] = placement.start;
-      const [r2, c2] = placement.end;
-      const dr = Math.sign(r2 - r1);
-      const dc = Math.sign(c2 - c1);
-      const steps = Math.max(Math.abs(r2 - r1), Math.abs(c2 - c1));
-      let wordFromGrid = '';
-      for (let i = 0; i <= steps; i++) {
-        wordFromGrid += pack.grid[r1 + i * dr][c1 + i * dc];
-      }
-      assert.strictEqual(wordFromGrid, placement.word, `Word placement ${placement.word} does not match grid characters`);
-    });
-  });
+// 2. Arcade Game Portfolio (Word Search removed, 4 core games preserved)
+it('Puzzle Arcade preserves the 4 core games with wordSearch cleanly removed', () => {
+  assert.ok(ARCADE_DATA.nameDetective && ARCADE_DATA.nameDetective.length >= 20, 'Name Detective preserved');
+  assert.ok(ARCADE_DATA.unscrambleWords && ARCADE_DATA.unscrambleWords.length >= 15, 'Unscramble preserved');
+  assert.ok(ARCADE_DATA.matchSets && ARCADE_DATA.matchSets.length >= 4, 'Match Connect preserved');
+  assert.ok(ARCADE_DATA.escapeRooms && ARCADE_DATA.escapeRooms.length >= 1, 'Escape Lab preserved');
 });
 
 // 3. Unscramble the Word
@@ -189,7 +172,7 @@ it('index.html contains all required Arcade DOM elements and navigation anchors'
   assert.ok(html.includes('id="dockArcadeBtn"'), 'index.html must have dockArcadeBtn');
   assert.ok(html.includes('id="sidebarArcadeLink"'), 'index.html must have sidebarArcadeLink');
   assert.ok(html.includes('data-arcade-launch="nameDetective"'), 'Must have nameDetective card');
-  assert.ok(html.includes('data-arcade-launch="wordSearch"'), 'Must have wordSearch card');
+  assert.ok(!html.includes('data-arcade-launch="wordSearch"'), 'wordSearch card must be removed');
   assert.ok(html.includes('data-arcade-launch="unscramble"'), 'Must have unscramble card');
   assert.ok(html.includes('data-arcade-launch="matchConnect"'), 'Must have matchConnect card');
   assert.ok(html.includes('data-arcade-launch="escapeLab"'), 'Must have escapeLab card');
