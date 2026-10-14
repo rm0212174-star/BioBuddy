@@ -10791,3 +10791,180 @@ table, .comparison-matrix-table, .opportunity-table {
   padding-top: 0.5rem;
   border-top: 1px solid var(--border-subtle);
 }
+
+
+/* ==========================================================================
+   Modern Lucide Icon System Styles
+   ========================================================================== */
+.bio-icon,
+.lucide,
+[data-lucide] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  flex-shrink: 0;
+  stroke-width: 2px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  transition: transform var(--transition-fast), stroke var(--transition-fast);
+}
+
+.bio-icon svg,
+[data-lucide] svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Sizing variations */
+.icon-xs, .bio-icon.icon-xs { width: 14px; height: 14px; }
+.icon-sm, .bio-icon.icon-sm { width: 16px; height: 16px; }
+.icon-md, .bio-icon.icon-md { width: 20px; height: 20px; }
+.icon-lg, .bio-icon.icon-lg { width: 24px; height: 24px; }
+.icon-xl, .bio-icon.icon-xl { width: 28px; height: 28px; }
+
+/* In buttons & controls */
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 0.45rem;
+  vertical-align: middle;
+}
+
+.btn-icon-right {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 0.45rem;
+  vertical-align: middle;
+}
+
+/* Specific context adjustments */
+.nav-icon .lucide,
+.nav-icon .bio-icon,
+.nav-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.quick-hub-icon .lucide,
+.quick-hub-icon .bio-icon,
+.quick-hub-icon svg {
+  width: 26px;
+  height: 26px;
+  stroke-width: 2.2px;
+}
+
+.stat-metric-icon .lucide,
+.stat-metric-icon .bio-icon,
+.stat-metric-icon svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.2px;
+}
+
+.mobile-bottom-icon .lucide,
+.mobile-bottom-icon .bio-icon,
+.mobile-bottom-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.title-icon,
+.title-icon .lucide,
+.title-icon .bio-icon,
+.title-icon svg {
+  width: 24px;
+  height: 24px;
+  vertical-align: -0.15em;
+  margin-left: 0.4rem;
+  color: var(--color-primary);
+}
+
+.view-icon-badge .lucide,
+.view-icon-badge .bio-icon,
+.view-icon-badge svg {
+  width: 28px;
+  height: 28px;
+}
+
+.bio-inline-icon {
+  width: 16px;
+  height: 16px;
+  vertical-align: -0.15em;
+  margin-right: 0.35rem;
+  color: var(--color-primary);
+}
+
+.toast-svg-icon {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+
+.auth-feature-icon .lucide,
+.auth-feature-icon svg {
+  width: 22px;
+  height: 22px;
+  color: var(--color-primary);
+}
+
+.auth-lock-icon .lucide,
+.auth-lock-icon svg {
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+  vertical-align: middle;
+}
+
+.avatar-preset-btn svg,
+.avatar-preset-btn .lucide {
+  width: 16px;
+  height: 16px;
+  color: var(--text-secondary);
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.avatar-preset-btn:hover svg,
+.avatar-preset-btn:hover .lucide {
+  color: var(--color-primary);
+  transform: scale(1.1);
+}
+
+.theme-icon svg,
+.theme-icon .lucide {
+  width: 14px;
+  height: 14px;
+  vertical-align: middle;
+}
+
+.streak-icon {
+  width: 14px;
+  height: 14px;
+  vertical-align: middle;
+  color: #f97316;
+}
+
+.text-gold { color: #f59e0b; }
+.text-amber { color: #f59e0b; }
+.text-success { color: #10b981; }
+.text-danger { color: #ef4444; }
+.text-muted { color: var(--text-muted); }
+.text-primary { color: var(--color-primary); }
+
+.stat-icon-gold svg,
+.stat-icon-gold .lucide {
+  color: #f59e0b;
+}
+
+.chip-icon svg,
+.chip-icon .lucide {
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+  margin-right: 0.35rem;
+}

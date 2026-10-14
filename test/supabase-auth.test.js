@@ -238,7 +238,7 @@ async function runTests() {
       const htmlPath = path.join(__dirname, '..', 'index.html');
       const html = fs.readFileSync(htmlPath, 'utf8');
       assert.ok(html.includes('id="profileSignOutBtn"'), 'Must have profileSignOutBtn in Student Profile');
-      assert.ok(html.includes('Sign Out 🚪'), 'Must contain Sign Out label');
+      assert.ok(html.includes('Sign Out'), 'Must contain Sign Out label');
     });
 
     function createAuthSandbox(extra = {}) {

@@ -186,13 +186,16 @@ document.addEventListener('DOMContentLoaded', () => {
       .replace(/'/g, '&#39;');
   }
 
-  function showToast(message, icon = 'ℹ️', duration = 3000) {
+  function showToast(message, icon = 'info', duration = 3000) {
     if (!toastContainer) return;
     const toast = document.createElement('div');
     toast.className = 'toast';
     toast.setAttribute('role', 'status');
+    const iconMarkup = (window.BioBuddyIcons && typeof window.BioBuddyIcons.get === 'function')
+      ? window.BioBuddyIcons.get(icon, { size: 18, className: 'toast-svg-icon' })
+      : icon;
     toast.innerHTML = `
-      <span class="toast-icon" aria-hidden="true">${icon}</span>
+      <span class="toast-icon" aria-hidden="true">${iconMarkup}</span>
       <span class="toast-text">${message}</span>
     `;
     toastContainer.appendChild(toast);
@@ -534,6 +537,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Close mobile drawer on navigation
     closeMobileSidebar();
+
+    // Re-hydrate Lucide icons for active view
+    if (window.BioBuddyIcons && typeof window.BioBuddyIcons.render === 'function') {
+      window.BioBuddyIcons.render();
+    }
   }
 
   // ----------------------------------------------------------------------------
@@ -557,8 +565,19 @@ document.addEventListener('DOMContentLoaded', () => {
   function refreshTopbarProfile() {
     const student = getSafeStudent();
     if (topbarPoints) topbarPoints.textContent = `${student.lifetimePoints || 0} pts`;
-    if (topbarStreak) topbarStreak.textContent = `🔥 ${student.streakDays || 1}d`;
-    if (topbarAvatar) topbarAvatar.textContent = student.avatar || '👩‍🔬';
+    if (topbarStreak) {
+      const flameSvg = (window.BioBuddyIcons && typeof window.BioBuddyIcons.get === 'function')
+        ? window.BioBuddyIcons.get('flame', { size: 14, className: 'streak-icon' })
+        : '';
+      topbarStreak.innerHTML = `${flameSvg} ${student.streakDays || 1}d`;
+    }
+    if (topbarAvatar) {
+      if (window.BioBuddyIcons && typeof window.BioBuddyIcons.get === 'function') {
+        topbarAvatar.innerHTML = window.BioBuddyIcons.get(student.avatar || 'user', { size: 16 });
+      } else {
+        topbarAvatar.textContent = student.avatar || '👤';
+      }
+    }
   }
 
   function refreshDashboardWidgets() {
@@ -655,7 +674,7 @@ document.addEventListener('DOMContentLoaded', () => {
             qExplanation.style.display = 'block';
             qExplanation.className = `daily-explanation-alert ${isCorrect ? 'correct' : 'wrong'}`;
             qExplanation.innerHTML = `
-              <strong>${isCorrect ? '✓ Correct Answer!' : '✗ Incorrect!'}</strong>
+              <strong><i data-lucide="${isCorrect ? 'check-circle-2' : 'x-circle'}" class="btn-icon"></i> ${isCorrect ? 'Correct Answer!' : 'Incorrect!'}</strong>
               <p style="margin-top:0.35rem; font-size:0.86rem; line-height:1.5;">${challenge.explanation}</p>
             `;
           }
@@ -680,7 +699,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!top3 || top3.length === 0) {
       container.innerHTML = `
         <div style="text-align:center; padding:1.25rem 0.5rem; color:var(--text-muted); font-size:0.82rem;">
-          <span style="font-size:1.4rem; display:block; margin-bottom:0.25rem;">🏆</span>
+          <span style="display:flex; justify-content:center; margin-bottom:0.25rem;"><i data-lucide="trophy" style="width:24px; height:24px; color:var(--color-amber);"></i></span>
           No leaderboard entries yet.<br>Complete a quiz to earn your podium spot!
         </div>
       `;
@@ -693,7 +712,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 (s) => `
                 <div class="podium-mini-row">
                   <div class="podium-rank-badge rank-${s.rank}">#${s.rank}</div>
-                  <div class="podium-mini-avatar">${s.avatar || '👩‍🔬'}</div>
+                  <div class="podium-mini-avatar">${(window.BioBuddyIcons) ? window.BioBuddyIcons.get(s.avatar || 'user', { size: 16 }) : (s.avatar || '👤')}</div>
                   <div class="podium-mini-meta">
                     <span class="podium-mini-name">${escapeHtml(s.displayName || s.username || 'Scholar')}</span>
                     <span class="podium-mini-pts">${s.score}/${s.totalQuestions} pts</span>
@@ -713,7 +732,7 @@ document.addEventListener('DOMContentLoaded', () => {
         (s) => `
         <div class="podium-mini-row">
           <div class="podium-rank-badge rank-${s.rank}">#${s.rank}</div>
-          <div class="podium-mini-avatar">${s.avatar}</div>
+          <div class="podium-mini-avatar">${(window.BioBuddyIcons) ? window.BioBuddyIcons.get(s.avatar || 'user', { size: 16 }) : (s.avatar || '👤')}</div>
           <div class="podium-mini-meta">
             <span class="podium-mini-name">${escapeHtml(s.name || s.displayName || 'Scholar')}</span>
             <span class="podium-mini-pts">${s.weeklyPoints || s.score || 0} pts</span>
@@ -741,7 +760,7 @@ document.addEventListener('DOMContentLoaded', () => {
       .map(
         (a) => `
         <div class="activity-mini-row">
-          <div class="activity-mini-icon">⚡</div>
+          <div class="activity-mini-icon"><i data-lucide="zap" style="width:14px; height:14px;"></i></div>
           <div class="activity-mini-meta">
             <span class="activity-mini-title">${escapeHtml(a.title)}</span>
             <span class="activity-mini-sub">${escapeHtml(a.timestamp)} &bull; ${escapeHtml(a.detail || a.score || '')}</span>
@@ -916,9 +935,9 @@ document.addEventListener('DOMContentLoaded', () => {
                       <span class="catalog-cat-badge">${escapeHtml(p.journal)}</span>
                       <span style="font-size:0.75rem; font-weight:700; color:var(--text-muted);">${escapeHtml(p.year)}</span>
                       <span style="font-size:0.72rem; font-weight:600; background:var(--bg-app); border:1px solid var(--border-color); color:var(--text-secondary); padding:0.15rem 0.5rem; border-radius:9999px;">Source: ${escapeHtml(p.source)}</span>
-                      ${p.isOpenAccess ? '<span class="rf-badge-oa" style="font-size:0.7rem; font-weight:700; background:rgba(16,185,129,0.15); color:#059669; padding:0.15rem 0.5rem; border-radius:9999px;">✓ Open Access</span>' : ''}
+                      ${p.isOpenAccess ? '<span class="rf-badge-oa" style="font-size:0.7rem; font-weight:700; background:rgba(16,185,129,0.15); color:#059669; padding:0.15rem 0.5rem; border-radius:9999px;"><i data-lucide="check-circle-2" class="btn-icon"></i> Open Access</span>' : ''}
                       ${p.isPreprint ? '<span class="rf-badge-preprint" style="font-size:0.7rem; font-weight:700; background:rgba(245,158,11,0.15); color:#d97706; padding:0.15rem 0.5rem; border-radius:9999px;">Preprint</span>' : ''}
-                      ${p.citationCount !== null ? `<span style="font-size:0.72rem; font-weight:700; color:var(--color-accent);">📊 ${p.citationCount} Citations</span>` : ''}
+                      ${p.citationCount !== null ? `<span style="font-size:0.72rem; font-weight:700; color:var(--color-accent);"><i data-lucide="bar-chart-2" class="btn-icon"></i> ${p.citationCount} Citations</span>` : ''}
                     </div>
                     <h3 style="font-size:1.1rem; font-weight:800; color:var(--text-main); line-height:1.4; margin-bottom:0.4rem;">
                       ${escapeHtml(p.title)}
@@ -932,16 +951,16 @@ document.addEventListener('DOMContentLoaded', () => {
                   </div>
                 </div>
                 <div style="display:flex; gap:0.6rem; flex-wrap:wrap; border-top:1px solid var(--border-color); padding-top:0.75rem; align-items:center;">
-                  ${p.doiUrl ? `<a href="${p.doiUrl}" target="_blank" rel="noopener noreferrer" class="rf-preset-btn" style="color:var(--color-primary); font-weight:700;">🔗 DOI: ${escapeHtml(p.doi)} &nearr;</a>` : ''}
-                  ${p.pubmedUrl ? `<a href="${p.pubmedUrl}" target="_blank" rel="noopener noreferrer" class="rf-preset-btn">📚 PubMed &nearr;</a>` : ''}
-                  ${p.pmcUrl ? `<a href="${p.pmcUrl}" target="_blank" rel="noopener noreferrer" class="rf-preset-btn" style="color:#059669; font-weight:700;">📄 Europe PMC Full Text &nearr;</a>` : ''}
-                  ${p.publisherUrl && p.publisherUrl !== p.doiUrl ? `<a href="${p.publisherUrl}" target="_blank" rel="noopener noreferrer" class="rf-preset-btn">🌐 Publisher &nearr;</a>` : ''}
-                  <a href="https://scholar.google.com/scholar?q=${encodeURIComponent(p.title)}" target="_blank" rel="noopener noreferrer" class="rf-preset-btn">🎓 Google Scholar &nearr;</a>
+                  ${p.doiUrl ? `<a href="${p.doiUrl}" target="_blank" rel="noopener noreferrer" class="rf-preset-btn" style="color:var(--color-primary); font-weight:700;"><i data-lucide="link" class="btn-icon"></i> DOI: ${escapeHtml(p.doi)} &nearr;</a>` : ''}
+                  ${p.pubmedUrl ? `<a href="${p.pubmedUrl}" target="_blank" rel="noopener noreferrer" class="rf-preset-btn"><i data-lucide="book-open" class="btn-icon"></i> PubMed &nearr;</a>` : ''}
+                  ${p.pmcUrl ? `<a href="${p.pmcUrl}" target="_blank" rel="noopener noreferrer" class="rf-preset-btn" style="color:#059669; font-weight:700;"><i data-lucide="file-text" class="btn-icon"></i> Europe PMC Full Text &nearr;</a>` : ''}
+                  ${p.publisherUrl && p.publisherUrl !== p.doiUrl ? `<a href="${p.publisherUrl}" target="_blank" rel="noopener noreferrer" class="rf-preset-btn"><i data-lucide="globe" class="btn-icon"></i> Publisher &nearr;</a>` : ''}
+                  <a href="https://scholar.google.com/scholar?q=${encodeURIComponent(p.title)}" target="_blank" rel="noopener noreferrer" class="rf-preset-btn"><i data-lucide="graduation-cap" class="btn-icon"></i> Google Scholar &nearr;</a>
                   <button type="button" class="view-back-btn copy-apa-btn" data-apa="${escapeHtml(apaCitation)}" style="padding:0.4rem 0.8rem; font-size:0.78rem;">
-                    📋 Copy APA
+                    <i data-lucide="copy" class="btn-icon"></i> Copy APA
                   </button>
                   <button type="button" class="view-back-btn copy-bibtex-btn" data-bibtex="${escapeHtml(bibtexCitation)}" style="padding:0.4rem 0.8rem; font-size:0.78rem;">
-                    📋 Copy BibTeX
+                    <i data-lucide="copy" class="btn-icon"></i> Copy BibTeX
                   </button>
                 </div>
               </article>
@@ -1006,7 +1025,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
           rfResultsList.innerHTML = `
             <div style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:2rem; text-align:center;">
-              <span style="font-size:2rem; display:block; margin-bottom:0.5rem;">🔎</span>
+              <span style="display:flex; justify-content:center; margin-bottom:0.5rem;"><i data-lucide="search" style="width:36px; height:36px; color:var(--text-muted);"></i></span>
               <h4 style="font-size:1.05rem; font-weight:700; color:var(--text-main); margin-bottom:0.35rem;">No direct matches found</h4>
               <p style="font-size:0.85rem; color:var(--text-muted); max-width:500px; margin:0 auto 1.25rem;">
                 Try searching by a broader technical keyword, checking spelling, or immediately launch this query across PubMed and Google Scholar using the links above.
@@ -1108,7 +1127,7 @@ document.addEventListener('DOMContentLoaded', () => {
         aiModalStatusDetail.textContent = 'Backend server is running on port 3000, but GEMINI_API_KEY is not configured in .env. Preset inquiries remain active.';
       } else {
         aiModalStatusBadge.className = 'ai-status-badge badge-checking';
-        aiModalStatusBadge.textContent = '⚪ Server Offline';
+        aiModalStatusBadge.textContent = 'Server Offline';
         aiModalStatusDetail.textContent = 'Backend server unreachable. Start with "npm start" (port 3000) to activate live AI features.';
       }
     }
@@ -1165,11 +1184,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (testRes.live) {
           cfgTestResult.style.background = 'rgba(16, 185, 129, 0.12)';
           cfgTestResult.style.color = '#059669';
-          cfgTestResult.innerHTML = `✅ <strong>Live AI Operational:</strong> Server successfully communicated with Google Gemini API! Latency: ${testRes.latencyMs || '<500'}ms (${aiAssistant.getModel()}).`;
+          cfgTestResult.innerHTML = `<i data-lucide="check-circle-2" class="btn-icon text-success"></i> <strong>Live AI Operational:</strong> Server successfully communicated with Google Gemini API! Latency: ${testRes.latencyMs || '<500'}ms (${aiAssistant.getModel()}).`;
         } else if (testRes.configured) {
           cfgTestResult.style.background = 'rgba(239, 68, 68, 0.12)';
           cfgTestResult.style.color = '#dc2626';
-          cfgTestResult.innerHTML = `⚠️ <strong>Connection Issue:</strong> Server has a key set, but Gemini responded with error: ${escapeHtml(testRes.message || 'Unknown error')}`;
+          cfgTestResult.innerHTML = `<i data-lucide="alert-triangle" class="btn-icon text-amber"></i> <strong>Connection Issue:</strong> Server has a key set, but Gemini responded with error: ${escapeHtml(testRes.message || 'Unknown error')}`;
         } else if (aiAssistant.isOnline()) {
           cfgTestResult.style.background = 'rgba(245, 158, 11, 0.12)';
           cfgTestResult.style.color = '#d97706';
@@ -1177,12 +1196,12 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
           cfgTestResult.style.background = 'rgba(239, 68, 68, 0.12)';
           cfgTestResult.style.color = '#dc2626';
-          cfgTestResult.innerHTML = `❌ <strong>Server Offline:</strong> Could not connect to BioBuddy backend on port 3000. Start it via <code>npm start</code>.`;
+          cfgTestResult.innerHTML = `<i data-lucide="x-circle" class="btn-icon text-danger"></i> <strong>Server Offline:</strong> Could not connect to BioBuddy backend on port 3000. Start it via <code>npm start</code>.`;
         }
       } catch (err) {
         cfgTestResult.style.background = 'rgba(239, 68, 68, 0.12)';
         cfgTestResult.style.color = '#dc2626';
-        cfgTestResult.innerHTML = `❌ <strong>Test Failed:</strong> ${escapeHtml(err.message || 'Network request failed')}`;
+        cfgTestResult.innerHTML = `<i data-lucide="x-circle" class="btn-icon text-danger"></i> <strong>Test Failed:</strong> ${escapeHtml(err.message || 'Network request failed')}`;
       }
     });
   }
@@ -1192,12 +1211,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (aiChatThread) {
       aiChatThread.innerHTML = `
         <div class="ai-msg assistant">
-          <div class="ai-msg-avatar">🤖</div>
+          <div class="ai-msg-avatar"><i data-lucide="bot"></i></div>
           <div class="ai-msg-bubble">
             <p><strong>Hello! I am BioBuddy AI, your academic science and research tutor.</strong></p>
             <p>You can ask me questions across biotechnology, molecular biology, biochemistry, genetics, immunology, bioprocess engineering, chemistry, physics, lab protocols, calculations, or research methods.</p>
             <p style="font-size:0.84rem; color:var(--text-muted); margin-top:0.5rem;">
-              💡 <em>Ask any scientific question for real-time generative tutoring, or select a suggested topic chip above!</em>
+              <i data-lucide="lightbulb" class="btn-icon" style="color:var(--color-primary);"></i> <em>Ask any scientific question for real-time generative tutoring, or select a suggested topic chip above!</em>
             </p>
           </div>
         </div>
@@ -1320,7 +1339,7 @@ document.addEventListener('DOMContentLoaded', () => {
         equipBtn.type = 'button';
         equipBtn.className = 'continue-resume-btn';
         equipBtn.style.cssText = 'padding:0.45rem 0.9rem; font-size:0.82rem;';
-        equipBtn.innerHTML = '🔬 Open Equipment Library';
+        equipBtn.innerHTML = '<i data-lucide="microscope" class="btn-icon"></i> Open Equipment Library';
         equipBtn.addEventListener('click', () => {
           const navEquip = document.querySelector('[data-view="equipment"]');
           if (navEquip) navEquip.click();
@@ -1331,7 +1350,7 @@ document.addEventListener('DOMContentLoaded', () => {
         crisprBtn.type = 'button';
         crisprBtn.className = 'continue-resume-btn';
         crisprBtn.style.cssText = 'padding:0.45rem 0.9rem; font-size:0.82rem; background:rgba(37,99,235,0.12); color:#2563eb; border-color:rgba(37,99,235,0.3);';
-        crisprBtn.innerHTML = '📚 CRISPR-Cas9 Study Guide';
+        crisprBtn.innerHTML = '<i data-lucide="book-open" class="btn-icon"></i> CRISPR-Cas9 Study Guide';
         crisprBtn.addEventListener('click', () => {
           submitAiQuestion('Can you explain CRISPR-Cas9 steps?');
         });
@@ -1343,7 +1362,7 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.type = 'button';
         btn.className = 'continue-resume-btn';
         btn.style.cssText = 'margin-top:0.75rem; padding:0.55rem 1.1rem; font-size:0.84rem;';
-        btn.innerHTML = '⚙️ View Server AI Status';
+        btn.innerHTML = '<i data-lucide="settings" class="btn-icon"></i> View Server AI Status';
         btn.addEventListener('click', () => {
           if (btnOpenAiConfig) btnOpenAiConfig.click();
         });
@@ -1355,7 +1374,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!err.isAborted) {
         const bubbleEl = appendAiMessage(
           'assistant',
-          `<p style="color:#ef4444;">⚠️ <strong>Notice:</strong> ${escapeHtml(err.message || 'Failed to generate response')}</p>`,
+          `<p style="color:#ef4444;"><i data-lucide="alert-triangle" class="btn-icon"></i> <strong>Notice:</strong> ${escapeHtml(err.message || 'Failed to generate response')}</p>`,
           true
         );
 
@@ -1375,7 +1394,7 @@ document.addEventListener('DOMContentLoaded', () => {
               if (remaining <= 0) {
                 clearInterval(intervalId);
                 retryBtn.disabled = false;
-                retryBtn.innerHTML = '🔄 Retry Question';
+                retryBtn.innerHTML = '<i data-lucide="refresh-cw" class="btn-icon"></i> Retry Question';
               } else {
                 retryBtn.innerHTML = `⏳ Retry in ${remaining}s`;
               }
@@ -1389,7 +1408,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const retryBtn = document.createElement('button');
             retryBtn.type = 'button';
             retryBtn.className = 'ai-retry-btn';
-            retryBtn.innerHTML = '🔄 Retry Question';
+            retryBtn.innerHTML = '<i data-lucide="refresh-cw" class="btn-icon"></i> Retry Question';
             retryBtn.addEventListener('click', () => {
               retryBtn.disabled = true;
               submitAiQuestion(prompt);
@@ -1414,7 +1433,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const avatarDiv = document.createElement('div');
     avatarDiv.className = 'ai-msg-avatar';
-    avatarDiv.textContent = role === 'user' ? (gamification ? gamification.profile.avatar : '👤') : '🤖';
+    if (window.BioBuddyIcons) { avatarDiv.innerHTML = role === 'user' ? window.BioBuddyIcons.get('user', { size: 16 }) : window.BioBuddyIcons.get('bot', { size: 16 }); } else { avatarDiv.textContent = role === 'user' ? '👤' : '🤖'; }
 
     const bubbleDiv = document.createElement('div');
     bubbleDiv.className = 'ai-msg-bubble';
@@ -1489,7 +1508,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const searchLabel = query ? ` matching “${activeEquipmentSearch}”` : '';
     resultsBar.innerHTML = `
       <span class="catalog-results-count">Showing <strong>${filtered.length}</strong> of <strong>${equipmentData.length}</strong> instruments in ${categoryLabel}${searchLabel}</span>
-      ${isFiltered ? `<button type="button" class="btn-clear-search" id="btnClearEqFilters">✕ Clear Filters</button>` : ''}
+      ${isFiltered ? `<button type="button" class="btn-clear-search" id="btnClearEqFilters"><i data-lucide="x" class="btn-icon"></i> Clear Filters</button>` : ''}
     `;
     gridContainer.appendChild(resultsBar);
 
@@ -1517,7 +1536,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const emptyCard = document.createElement('div');
       emptyCard.style.cssText = 'grid-column: 1/-1; padding: 3rem 1.5rem; text-align: center; color: var(--text-muted); background: var(--bg-surface); border: 1px dashed var(--border-color); border-radius: var(--radius-lg);';
       emptyCard.innerHTML = `
-        <span style="font-size:2.2rem; display:block; margin-bottom:0.75rem;">🔬</span>
+        <span style="display:flex; justify-content:center; margin-bottom:0.75rem;"><i data-lucide="microscope" style="width:36px; height:36px; color:var(--text-muted);"></i></span>
         <p style="font-size:1.15rem; font-weight:700; color:var(--text-main);">No equipment matched your criteria</p>
         <p style="font-size:0.88rem; margin:0.35rem 0 1.25rem; color:var(--text-secondary);">Try a different search keyword (e.g. “Peltier”, “SYBR”, “HEPA”, “RCF”) or clear category filters.</p>
         <button type="button" class="btn-full-grid-view" id="emptyResetFiltersBtn">Reset Search &amp; Show All 22 Items</button>
@@ -1552,7 +1571,7 @@ document.addEventListener('DOMContentLoaded', () => {
       card.innerHTML = `
         <div class="equipment-card-img-wrap">
           <img src="${item.image}" alt="${item.name} diagram" class="equipment-card-img" loading="lazy" onerror="this.onerror=null; this.src='assets/equipment/laboratory_instruments_full_grid.png';">
-          <span class="equipment-badge-verified">✓ Verified Diagram</span>
+          <span class="equipment-badge-verified"><i data-lucide="check-circle-2" class="btn-icon"></i> Verified Diagram</span>
         </div>
         <div class="equipment-card-meta">
           <span class="catalog-cat-badge">${item.category}</span>
@@ -1561,7 +1580,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <h3 class="equipment-card-title">${item.name}</h3>
         <p class="equipment-card-desc">${item.shortDesc || item.description}</p>
         <div class="equipment-card-footer">
-          <span class="equipment-technique-tag" title="${primaryApp}">🔬 ${primaryApp}</span>
+          <span class="equipment-technique-tag" title="${primaryApp}"><i data-lucide="flask-conical" class="btn-icon"></i> ${primaryApp}</span>
           <span class="equipment-explore-link">Inspect Manual &rarr;</span>
         </div>
       `;
@@ -1617,10 +1636,10 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
         <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
           <button type="button" class="btn-ask-ai-eq" id="btnAskAiAboutEquipment">
-            <span>🤖</span> Ask BioBuddy AI Tutor
+            <i data-lucide="bot" class="btn-icon"></i> Ask BioBuddy AI Tutor
           </button>
           <button type="button" class="btn-full-grid-view" id="detailFullGridBtn">
-            <span>📋</span> Full 22 Master Board
+            <i data-lucide="layout-grid" class="btn-icon"></i> Full 22 Master Board
           </button>
         </div>
       </div>
@@ -1629,7 +1648,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="equipment-detail-header-card">
         <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.4rem; flex-wrap:wrap;">
           <span class="catalog-cat-badge">${item.category}</span>
-          <span class="badge-verified">✓ Verified Master Schematic</span>
+          <span class="badge-verified"><i data-lucide="check-circle-2" class="btn-icon"></i> Verified Master Schematic</span>
           <span style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">Instrument ${item.number || (currentIndex + 1)} of 22</span>
         </div>
         <h1 class="eq-detail-title">${item.name}</h1>
@@ -1637,11 +1656,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         <!-- Quick Meta Stats Row -->
         <div class="eq-quick-stats-row">
-          <span class="eq-stat-pill">🔬 <strong>${partsList.length}</strong> Labeled Parts</span>
-          <span class="eq-stat-pill">🧪 <strong>${appsList.length}</strong> Core Applications</span>
-          <span class="eq-stat-pill">📋 <strong>${sopList.length}</strong> SOP Steps</span>
-          <span class="eq-stat-pill">⚠️ <strong>${safetyList.length}</strong> Safety Precautions</span>
-          <span class="eq-stat-pill">🎤 <strong>${vivaList.length}</strong> Viva Questions</span>
+          <span class="eq-stat-pill"><i data-lucide="microscope" class="btn-icon"></i> <strong>${partsList.length}</strong> Labeled Parts</span>
+          <span class="eq-stat-pill"><i data-lucide="flask-conical" class="btn-icon"></i> <strong>${appsList.length}</strong> Core Applications</span>
+          <span class="eq-stat-pill"><i data-lucide="clipboard-check" class="btn-icon"></i> <strong>${sopList.length}</strong> SOP Steps</span>
+          <span class="eq-stat-pill"><i data-lucide="alert-triangle" class="btn-icon"></i> <strong>${safetyList.length}</strong> Safety Precautions</span>
+          <span class="eq-stat-pill"><i data-lucide="mic" class="btn-icon"></i> <strong>${vivaList.length}</strong> Viva Questions</span>
         </div>
       </div>
 
@@ -1653,7 +1672,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <span style="font-size:0.75rem; color:var(--text-muted);">High-resolution crop preserved from the verified laboratory instruments curriculum board. Click image to enlarge.</span>
           </div>
           <button type="button" class="diagram-zoom-trigger-btn" id="btnZoomIndividualDiagram">
-            <span>🔍</span> Click to Zoom
+            <i data-lucide="zoom-in" class="btn-icon"></i> Click to Zoom
           </button>
         </div>
         <div class="equipment-diagram-frame" id="eqDiagramFrame" title="Click to view full resolution diagram">
@@ -1664,12 +1683,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
       <!-- 6 Tab Buttons -->
       <div class="eq-tabs-bar" role="tablist">
-        <button type="button" class="eq-tab-btn active" data-tab="parts">🔬 Labeled Parts &amp; Anatomy (${partsList.length})</button>
-        <button type="button" class="eq-tab-btn" data-tab="principle">💡 Scientific Principle</button>
-        <button type="button" class="eq-tab-btn" data-tab="apps">🧪 Applications (${appsList.length})</button>
-        <button type="button" class="eq-tab-btn" data-tab="sop">📋 Operating SOP (${sopList.length})</button>
-        <button type="button" class="eq-tab-btn" data-tab="safety">⚠️ Safety &amp; Maintenance</button>
-        <button type="button" class="eq-tab-btn" data-tab="viva">🎤 Viva Voce Q&amp;A (${vivaList.length})</button>
+        <button type="button" class="eq-tab-btn active" data-tab="parts"><i data-lucide="microscope" class="btn-icon"></i> Labeled Parts &amp; Anatomy (${partsList.length})</button>
+        <button type="button" class="eq-tab-btn" data-tab="principle"><i data-lucide="lightbulb" class="btn-icon"></i> Scientific Principle</button>
+        <button type="button" class="eq-tab-btn" data-tab="apps"><i data-lucide="flask-conical" class="btn-icon"></i> Applications (${appsList.length})</button>
+        <button type="button" class="eq-tab-btn" data-tab="sop"><i data-lucide="clipboard-check" class="btn-icon"></i> Operating SOP (${sopList.length})</button>
+        <button type="button" class="eq-tab-btn" data-tab="safety"><i data-lucide="alert-triangle" class="btn-icon"></i> Safety &amp; Maintenance</button>
+        <button type="button" class="eq-tab-btn" data-tab="viva"><i data-lucide="mic" class="btn-icon"></i> Viva Voce Q&amp;A (${vivaList.length})</button>
       </div>
 
       <!-- 6 Panels Container -->
@@ -1741,7 +1760,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <!-- 5. Safety & Maintenance -->
         <div class="eq-panel" id="eqPanel-safety" style="display:none;">
           <div class="panel-card panel-card-safety">
-            <h3 class="panel-heading" style="color:#b91c1c;">⚠️ Safety Precautions &amp; Critical Hazards</h3>
+            <h3 class="panel-heading" style="color:#b91c1c;"><i data-lucide="alert-triangle" class="title-icon"></i> Safety Precautions &amp; Critical Hazards</h3>
             <ul class="safety-points-list" id="eqSafetyList" style="margin:0; padding-left:1.25rem; display:flex; flex-direction:column; gap:0.65rem;">
               ${safetyList.map((sf) => `
                 <li style="font-size:0.9rem; line-height:1.6; color:var(--text-main);">${sf}</li>
@@ -1781,7 +1800,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <p style="font-size:0.86rem; color:var(--text-secondary); margin:0;">Targeted scientific questions frequently asked during laboratory practical examinations and thesis defenses.</p>
               </div>
               <button type="button" class="eq-viva-toggle-btn" id="btnToggleAllVivaAnswers">
-                👁️ Show / Hide All Answers
+                <i data-lucide="eye" class="btn-icon"></i> Show / Hide All Answers
               </button>
             </div>
             <div class="eq-viva-list" id="eqVivaList">
@@ -1824,6 +1843,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Navigation buttons
+    if (window.BioBuddyIcons && typeof window.BioBuddyIcons.render === 'function') window.BioBuddyIcons.render(container);
     const btnBackCatalog = document.getElementById('btnEqNavBackCatalog');
     if (btnBackCatalog) btnBackCatalog.addEventListener('click', () => switchView('equipment'));
 
@@ -1856,7 +1876,7 @@ document.addEventListener('DOMContentLoaded', () => {
           if (allVivaVisible) w.classList.remove('hidden');
           else w.classList.add('hidden');
         });
-        btnToggleAll.textContent = allVivaVisible ? '🙈 Hide All Answers' : '👁️ Show All Answers';
+        btnToggleAll.innerHTML = allVivaVisible ? '<i data-lucide="eye-off" class="btn-icon"></i> Hide All Answers' : '<i data-lucide="eye" class="btn-icon"></i> Show All Answers'; if (window.BioBuddyIcons) window.BioBuddyIcons.render(btnToggleAll);
       });
     }
 
@@ -1981,7 +2001,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     const icon = document.getElementById('bookmarkFilterIcon');
     if (icon) {
-      icon.textContent = count > 0 ? '⭐' : '☆';
+      icon.innerHTML = (window.BioBuddyIcons) ? window.BioBuddyIcons.get('star', { size: 14, className: count > 0 ? 'text-amber' : '' }) : (count > 0 ? '★' : '☆');
     }
     const btn = document.getElementById('btnToggleBookmarkedDiagrams');
     if (btn) {
@@ -2072,7 +2092,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const searchLabel = query ? ` matching “${activeDiagramSearch}”` : '';
     resultsBar.innerHTML = `
       <span class="catalog-results-count">Showing <strong>${filtered.length}</strong> of <strong>${diagramsData.length}</strong> scientific diagrams in ${catLabel}${searchLabel}</span>
-      ${isFiltered ? '<button type="button" class="btn-clear-search" id="btnClearDiagramFilters">✕ Clear Filters</button>' : ''}
+      ${isFiltered ? '<button type="button" class="btn-clear-search" id="btnClearDiagramFilters"><i data-lucide="x" class="btn-icon"></i> Clear Filters</button>' : ''}
     `;
     gridContainer.appendChild(resultsBar);
 
@@ -2102,7 +2122,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const emptyCard = document.createElement('div');
       emptyCard.style.cssText = 'grid-column: 1/-1; padding: 3rem 1.5rem; text-align: center; color: var(--text-muted); background: var(--bg-surface); border: 1px dashed var(--border-color); border-radius: var(--radius-lg);';
       emptyCard.innerHTML = `
-        <span style="font-size:2.2rem; display:block; margin-bottom:0.75rem;">🧬</span>
+        <span style="display:flex; justify-content:center; margin-bottom:0.75rem;"><i data-lucide="layers" style="width:36px; height:36px; color:var(--text-muted);"></i></span>
         <p style="font-size:1.15rem; font-weight:700; color:var(--text-main);">No scientific diagrams matched your search</p>
         <p style="font-size:0.88rem; margin:0.35rem 0 1.25rem; color:var(--text-secondary);">Try a broader scientific keyword (e.g. “CRISPR”, “Polymerase”, “Glycolysis”, “T-cell”, “Chemostat”) or clear active category filters.</p>
         <button type="button" class="btn-full-grid-view" id="emptyResetDiagramFiltersBtn">Reset Filters &amp; Show All 30 Diagrams</button>
@@ -2143,11 +2163,11 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem; gap:0.5rem;">
           <div style="display:flex; align-items:center; gap:0.4rem;">
-            <span class="catalog-cat-badge">${item.categoryIcon || '🧬'} ${escapeHtml(item.category)}</span>
+            <span class="catalog-cat-badge"><i data-lucide="layers" class="btn-icon"></i> ${escapeHtml(item.category)}</span>
             <span class="equipment-item-num">#${item.number || (idx + 1)}</span>
           </div>
-          <button type="button" class="card-bookmark-btn" data-diagram-id="${item.id}" title="${isBookmarked ? 'Remove bookmark' : 'Add to bookmarks'}" style="background:none; border:none; font-size:1.1rem; cursor:pointer; padding:0.2rem;">
-            ${isBookmarked ? '⭐' : '☆'}
+          <button type="button" class="card-bookmark-btn" data-diagram-id="${item.id}" title="${isBookmarked ? 'Remove bookmark' : 'Add to bookmarks'}" style="background:none; border:none; cursor:pointer; padding:0.2rem; display:flex; align-items:center;">
+            ${window.BioBuddyIcons ? window.BioBuddyIcons.get('star', { size: 16, className: isBookmarked ? 'text-amber' : 'text-muted' }) : (isBookmarked ? '★' : '☆')}
           </button>
         </div>
         <h3 class="diagram-card-title">${escapeHtml(item.title)}</h3>
@@ -2155,10 +2175,10 @@ document.addEventListener('DOMContentLoaded', () => {
           ${escapeHtml(item.overview || item.description || '')}
         </p>
         <div style="display:flex; flex-wrap:wrap; gap:0.35rem; margin:0.75rem 0;">
-          ${keywordsSlice.map((k) => `<span class="equipment-technique-tag" style="font-size:0.7rem;">🏷️ ${escapeHtml(k)}</span>`).join('')}
+          ${keywordsSlice.map((k) => `<span class="equipment-technique-tag" style="font-size:0.7rem;"><i data-lucide="tag" class="btn-icon"></i> ${escapeHtml(k)}</span>`).join('')}
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border-color); padding-top:0.75rem; margin-top:auto;">
-          <span style="font-size:0.75rem; font-weight:700; color:var(--text-muted);">🔬 ${componentsCount} Components • 5 MCQs</span>
+          <span style="font-size:0.75rem; font-weight:700; color:var(--text-muted); display:inline-flex; align-items:center; gap:0.3rem;"><i data-lucide="layers" class="btn-icon"></i> ${componentsCount} Components • 5 MCQs</span>
           <span class="equipment-explore-link" style="color:var(--color-primary); font-weight:700; font-size:0.82rem;">Inspect Diagram &rarr;</span>
         </div>
       `;
@@ -2168,7 +2188,7 @@ document.addEventListener('DOMContentLoaded', () => {
         bookmarkBtn.addEventListener('click', (e) => {
           e.stopPropagation();
           const newState = toggleDiagramBookmark(item.id);
-          bookmarkBtn.textContent = newState ? '⭐' : '☆';
+          bookmarkBtn.innerHTML = (window.BioBuddyIcons) ? window.BioBuddyIcons.get('star', { size: 16, className: newState ? 'text-amber' : 'text-muted' }) : (newState ? '★' : '☆');
           bookmarkBtn.title = newState ? 'Remove bookmark' : 'Add to bookmarks';
           if (showOnlyBookmarkedDiagrams) {
             renderDiagramsGrid();
@@ -2212,11 +2232,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const isBookmarked = isDiagramBookmarked(item.id);
       topActions.innerHTML = `
         <button type="button" class="studio-tool-btn" id="btnDetailBookmarkToggle" style="cursor:pointer;">
-          <span id="detailBookmarkIcon">${isBookmarked ? '⭐' : '☆'}</span>
+          <span id="detailBookmarkIcon">${window.BioBuddyIcons ? window.BioBuddyIcons.get('star', { size: 14, className: isBookmarked ? 'text-amber' : '' }) : (isBookmarked ? '★' : '☆')}</span>
           <span id="detailBookmarkText">${isBookmarked ? 'Bookmarked' : 'Bookmark Diagram'}</span>
         </button>
         <button type="button" class="studio-tool-btn" id="btnDetailAskAi" style="cursor:pointer; color:var(--color-primary);">
-          🤖 Ask AI Tutor
+          <i data-lucide="bot" class="btn-icon"></i> Ask AI Tutor
         </button>
       `;
 
@@ -2226,7 +2246,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const nowBookmarked = toggleDiagramBookmark(item.id);
           const icon = document.getElementById('detailBookmarkIcon');
           const text = document.getElementById('detailBookmarkText');
-          if (icon) icon.textContent = nowBookmarked ? '⭐' : '☆';
+          if (icon) icon.innerHTML = window.BioBuddyIcons ? window.BioBuddyIcons.get('star', { size: 14, className: nowBookmarked ? 'text-amber' : '' }) : (nowBookmarked ? '★' : '☆');
           if (text) text.textContent = nowBookmarked ? 'Bookmarked' : 'Bookmark Diagram';
         });
       }
@@ -2261,9 +2281,9 @@ document.addEventListener('DOMContentLoaded', () => {
         <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.75rem;">
           <div>
             <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.5rem; flex-wrap:wrap;">
-              <span class="catalog-cat-badge">${item.categoryIcon || '🧬'} ${escapeHtml(item.category)}</span>
+              <span class="catalog-cat-badge"><i data-lucide="layers" class="btn-icon"></i> ${escapeHtml(item.category)}</span>
               <span class="equipment-item-num">Item ${item.number || (currentIndex + 1)} of 30</span>
-              <span class="equipment-badge-verified">✓ MSc Peer-Reviewed Curriculum</span>
+              <span class="equipment-badge-verified"><i data-lucide="check-circle-2" class="btn-icon"></i> MSc Peer-Reviewed Curriculum</span>
             </div>
             <h1 style="font-size:1.65rem; font-weight:800; color:var(--text-main); line-height:1.3; margin:0 0 0.5rem;">
               ${escapeHtml(item.title)}
@@ -2277,13 +2297,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         <!-- Quick Jump Navigation -->
         <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:1rem; padding-top:0.75rem; border-top:1px solid var(--border-color);">
-          <a href="#section-vector-stage" class="rf-preset-btn" style="font-size:0.78rem;">🔍 Vector Diagram</a>
-          <a href="#section-components" class="rf-preset-btn" style="font-size:0.78rem;">🔬 Components (${components.length})</a>
-          <a href="#section-mechanism" class="rf-preset-btn" style="font-size:0.78rem;">⚙️ Mechanism (${mechanism.length} Steps)</a>
-          <a href="#section-exam-facts" class="rf-preset-btn" style="font-size:0.78rem;">📋 Exam Facts (${keyFacts.length})</a>
-          <a href="#section-mistakes" class="rf-preset-btn" style="font-size:0.78rem;">⚠️ Common Mistakes (${mistakes.length})</a>
-          <a href="#section-mcqs" class="rf-preset-btn" style="font-size:0.78rem; color:var(--color-primary); font-weight:700;">❓ 5 MCQs</a>
-          <a href="#section-viva" class="rf-preset-btn" style="font-size:0.78rem; color:#10b981; font-weight:700;">🎙️ Viva Voce (2 Q&amp;A)</a>
+          <a href="#section-vector-stage" class="rf-preset-btn" style="font-size:0.78rem;"><i data-lucide="zoom-in" class="btn-icon"></i> Vector Diagram</a>
+          <a href="#section-components" class="rf-preset-btn" style="font-size:0.78rem;"><i data-lucide="layers" class="btn-icon"></i> Components (${components.length})</a>
+          <a href="#section-mechanism" class="rf-preset-btn" style="font-size:0.78rem;"><i data-lucide="cog" class="btn-icon"></i> Mechanism (${mechanism.length} Steps)</a>
+          <a href="#section-exam-facts" class="rf-preset-btn" style="font-size:0.78rem;"><i data-lucide="clipboard-check" class="btn-icon"></i> Exam Facts (${keyFacts.length})</a>
+          <a href="#section-mistakes" class="rf-preset-btn" style="font-size:0.78rem;"><i data-lucide="alert-triangle" class="btn-icon"></i> Common Mistakes (${mistakes.length})</a>
+          <a href="#section-mcqs" class="rf-preset-btn" style="font-size:0.78rem; color:var(--color-primary); font-weight:700;"><i data-lucide="help-circle" class="btn-icon"></i> 5 MCQs</a>
+          <a href="#section-viva" class="rf-preset-btn" style="font-size:0.78rem; color:#10b981; font-weight:700;"><i data-lucide="mic" class="btn-icon"></i> Viva Voce (2 Q&amp;A)</a>
         </div>
       </div>
 
@@ -2292,19 +2312,19 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="diagram-studio-toolbar">
           <div class="toolbar-left">
             <span class="studio-status-badge">
-              <span>📐</span> Inline Vector SVG • Infinite Scalability
+              <i data-lucide="activity" class="btn-icon"></i> Inline Vector SVG • Infinite Scalability
             </span>
           </div>
           <div class="toolbar-right">
             <button type="button" class="studio-tool-btn" id="btnDiagZoomOut" title="Zoom Out">
-              <span>➖</span> Zoom Out
+              <i data-lucide="zoom-out" class="btn-icon"></i> Zoom Out
             </button>
             <span class="studio-zoom-display" id="diagZoomDisplay">100%</span>
             <button type="button" class="studio-tool-btn" id="btnDiagZoomIn" title="Zoom In">
-              <span>➕</span> Zoom In
+              <i data-lucide="zoom-in" class="btn-icon"></i> Zoom In
             </button>
             <button type="button" class="studio-tool-btn" id="btnDiagZoomReset" title="Reset to 100%">
-              <span>⟲</span> Reset
+              <i data-lucide="rotate-ccw" class="btn-icon"></i> Reset
             </button>
           </div>
         </div>
@@ -2314,14 +2334,14 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
         </div>
         <div class="diagram-caption-hint" style="padding:0.75rem 1.25rem; font-size:0.8rem; color:var(--text-muted); background:var(--bg-subtle); border-top:1px solid var(--border-color);">
-          💡 Tip: Use the zoom controls above or scroll within the viewport to inspect fine molecular labels, reaction arrows, and chemical groups.
+          <i data-lucide="lightbulb" class="btn-icon"></i> Tip: Use the zoom controls above or scroll within the viewport to inspect fine molecular labels, reaction arrows, and chemical groups.
         </div>
       </section>
 
       <!-- 2. Academic Overview -->
       <section style="margin-top:1.5rem; background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem;">
         <h2 style="font-size:1.15rem; font-weight:700; color:var(--text-main); margin:0 0 0.6rem; display:flex; align-items:center; gap:0.5rem;">
-          <span>📖</span> Academic Overview &amp; Curriculum Significance
+          <i data-lucide="book-open" class="title-icon"></i> Academic Overview &amp; Curriculum Significance
         </h2>
         <p style="font-size:0.92rem; color:var(--text-secondary); line-height:1.65; margin:0;">
           ${escapeHtml(item.overview || item.description || '')}
@@ -2331,7 +2351,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <!-- 3. Key Components Breakdown -->
       <section id="section-components" style="margin-top:1.5rem; background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem;">
         <h2 style="font-size:1.15rem; font-weight:700; color:var(--text-main); margin:0 0 1rem; display:flex; align-items:center; gap:0.5rem;">
-          <span>🔬</span> Major Anatomical &amp; Molecular Components (${components.length})
+          <i data-lucide="layers" class="title-icon"></i> Major Anatomical &amp; Molecular Components (${components.length})
         </h2>
         <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:1rem;">
           ${components.map((c) => `
@@ -2350,7 +2370,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <!-- 4. Step-by-Step Mechanism / Process Flow -->
       <section id="section-mechanism" style="margin-top:1.5rem; background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem;">
         <h2 style="font-size:1.15rem; font-weight:700; color:var(--text-main); margin:0 0 1rem; display:flex; align-items:center; gap:0.5rem;">
-          <span>⚙️</span> Step-by-Step Biochemical Mechanism &amp; Process Sequence
+          <i data-lucide="cog" class="title-icon"></i> Step-by-Step Biochemical Mechanism &amp; Process Sequence
         </h2>
         <div style="display:flex; flex-direction:column; gap:0.75rem;">
           ${mechanism.map((stepText, sIdx) => `
@@ -2369,12 +2389,12 @@ document.addEventListener('DOMContentLoaded', () => {
       <!-- 5. Key Facts for Examinations -->
       <section id="section-exam-facts" style="margin-top:1.5rem; background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem;">
         <h2 style="font-size:1.15rem; font-weight:700; color:var(--text-main); margin:0 0 1rem; display:flex; align-items:center; gap:0.5rem;">
-          <span>📋</span> High-Yield Examination Facts &amp; Quantitative Parameters
+          <i data-lucide="clipboard-check" class="title-icon"></i> High-Yield Examination Facts &amp; Quantitative Parameters
         </h2>
         <div style="display:flex; flex-direction:column; gap:0.6rem;">
           ${keyFacts.map((fact) => `
             <div style="display:flex; align-items:flex-start; gap:0.75rem; background:rgba(14,165,233,0.08); border:1px solid rgba(14,165,233,0.25); border-radius:var(--radius-md); padding:0.8rem 1rem;">
-              <span style="color:var(--color-primary); font-size:1rem; line-height:1;">💡</span>
+              <i data-lucide="lightbulb" class="btn-icon" style="color:var(--color-primary);"></i>
               <p style="font-size:0.86rem; color:var(--text-main); line-height:1.5; margin:0;">
                 ${escapeHtml(fact)}
               </p>
@@ -2386,12 +2406,12 @@ document.addEventListener('DOMContentLoaded', () => {
       <!-- 6. Common Student Mistakes & Traps -->
       <section id="section-mistakes" style="margin-top:1.5rem; background:var(--bg-surface); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem;">
         <h2 style="font-size:1.15rem; font-weight:700; color:var(--text-main); margin:0 0 1rem; display:flex; align-items:center; gap:0.5rem;">
-          <span>⚠️</span> Common Student Misconceptions &amp; Exam Traps
+          <i data-lucide="alert-triangle" class="title-icon"></i> Common Student Misconceptions &amp; Exam Traps
         </h2>
         <div style="display:flex; flex-direction:column; gap:0.6rem;">
           ${mistakes.map((mistake) => `
             <div style="display:flex; align-items:flex-start; gap:0.75rem; background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.25); border-radius:var(--radius-md); padding:0.8rem 1rem;">
-              <span style="color:#ef4444; font-size:1rem; line-height:1;">⛔</span>
+              <i data-lucide="shield-alert" class="btn-icon" style="color:#ef4444;"></i>
               <p style="font-size:0.86rem; color:var(--text-main); line-height:1.5; margin:0;">
                 ${escapeHtml(mistake)}
               </p>
@@ -2405,7 +2425,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
           <div>
             <h2 style="font-size:1.15rem; font-weight:700; color:var(--text-main); margin:0 0 0.25rem; display:flex; align-items:center; gap:0.5rem;">
-              <span>❓</span> Knowledge Verification MCQs (5 Questions)
+              <i data-lucide="help-circle" class="title-icon"></i> Knowledge Verification MCQs (5 Questions)
             </h2>
             <p style="font-size:0.82rem; color:var(--text-muted); margin:0;">Test your understanding. Earn +15 points for every correct answer!</p>
           </div>
@@ -2440,7 +2460,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
           <div>
             <h2 style="font-size:1.15rem; font-weight:700; color:var(--text-main); margin:0 0 0.25rem; display:flex; align-items:center; gap:0.5rem;">
-              <span>🎙️</span> University Viva Voce Defense Questions (2 Questions)
+              <i data-lucide="mic" class="title-icon"></i> University Viva Voce Defense Questions (2 Questions)
             </h2>
             <p style="font-size:0.82rem; color:var(--text-muted); margin:0;">In-depth practical examination and oral defense model responses.</p>
           </div>
@@ -2455,7 +2475,7 @@ document.addEventListener('DOMContentLoaded', () => {
                   <div class="viva-q-title">${escapeHtml(v.question)}</div>
                 </div>
                 <button type="button" class="eq-viva-toggle-btn" style="padding:0.3rem 0.65rem; font-size:0.75rem; flex-shrink:0;">
-                  Reveal Answer 👁️
+                  Reveal Answer <i data-lucide="eye" class="btn-icon-right"></i>
                 </button>
               </div>
               <div class="eq-viva-a-wrapper hidden" id="diagVivaAns-${vIdx}" style="margin-top:0.75rem;">
@@ -2534,7 +2554,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const btn = row.querySelector('.eq-viva-toggle-btn');
         if (ansWrapper) {
           const isHidden = ansWrapper.classList.toggle('hidden');
-          if (btn) btn.textContent = isHidden ? 'Reveal Answer 👁️' : 'Hide Answer 🙈';
+          if (btn) { btn.innerHTML = isHidden ? 'Reveal Answer <i data-lucide="eye" class="btn-icon-right"></i>' : 'Hide Answer <i data-lucide="eye-off" class="btn-icon-right"></i>'; if (window.BioBuddyIcons) window.BioBuddyIcons.render(btn); }
         }
       });
     });
@@ -2613,16 +2633,16 @@ document.addEventListener('DOMContentLoaded', () => {
       card.className = 'qbank-card';
       card.innerHTML = `
         <div class="qbank-card-header">
-          <div class="qbank-card-icon">${subj.icon || '🧬'}</div>
+          <div class="qbank-card-icon">${(window.BioBuddyIcons && typeof window.BioBuddyIcons.get === 'function') ? window.BioBuddyIcons.get(subj.icon || 'dna', { size: 24 }) : subj.icon}</div>
           <span class="${isReady ? 'qbank-badge-ready' : 'qbank-badge-pending'}">
-            ${isReady ? '✓ 100 MCQs Ready' : 'In Development'}
+            ${isReady ? '<i data-lucide="check-circle-2" class="btn-icon"></i> 100 MCQs Ready' : 'In Development'}
           </span>
         </div>
         <h3 class="qbank-card-title">${subj.name}</h3>
         <p class="qbank-card-desc">${subj.description}</p>
         <div class="qbank-card-footer">
           <span class="qbank-count-indicator">
-            <span>📚</span> ${count > 0 ? `${count} Questions` : 'Curriculum Draft'}
+            <i data-lucide="book-open" class="btn-icon"></i> ${count > 0 ? `${count} Questions` : 'Curriculum Draft'}
           </span>
           <button type="button" class="qbank-start-btn" ${count === 0 ? 'disabled' : ''}>
             ${count > 0 ? 'Start Practice &rarr;' : 'Coming Soon'}
@@ -2760,7 +2780,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const verBadge = document.getElementById('quizVerifiedBadge');
     if (verBadge) {
-      verBadge.textContent = isServerMode ? '🛡️ Server Timed' : '📚 Practice Mode';
+      verBadge.innerHTML = isServerMode ? '<i data-lucide="shield-check" class="btn-icon"></i> Server Timed' : '<i data-lucide="book-open" class="btn-icon"></i> Practice Mode';
       verBadge.style.display = 'inline-flex';
     }
 
@@ -2957,18 +2977,18 @@ document.addEventListener('DOMContentLoaded', () => {
       if (selectedBtn) {
         selectedBtn.classList.add('selected-correct');
         const icon = selectedBtn.querySelector('.mcq-option-status-icon');
-        if (icon) icon.textContent = '✓';
+        if (icon) { if (window.BioBuddyIcons) icon.innerHTML = window.BioBuddyIcons.get('check', { size: 14 }); else icon.textContent = '✓'; }
       }
     } else {
       if (selectedBtn) {
         selectedBtn.classList.add('selected-wrong');
         const icon = selectedBtn.querySelector('.mcq-option-status-icon');
-        if (icon) icon.textContent = '✕';
+        if (icon) { if (window.BioBuddyIcons) icon.innerHTML = window.BioBuddyIcons.get('x', { size: 14 }); else icon.textContent = '✕'; }
       }
       if (correctBtn) {
         correctBtn.classList.add('selected-correct');
         const icon = correctBtn.querySelector('.mcq-option-status-icon');
-        if (icon) icon.textContent = '✓';
+        if (icon) { if (window.BioBuddyIcons) icon.innerHTML = window.BioBuddyIcons.get('check', { size: 14 }); else icon.textContent = '✓'; }
       }
 
       quizSession.missedQuestions.push({
@@ -2989,7 +3009,7 @@ document.addEventListener('DOMContentLoaded', () => {
       feedbackBanner.style.display = 'block';
       feedbackBanner.className = `quiz-feedback-banner ${isCorrect ? 'correct' : 'wrong'}`;
 
-      if (feedbackIcon) feedbackIcon.textContent = isCorrect ? '✓' : '✕';
+      if (feedbackIcon) { if (window.BioBuddyIcons) feedbackIcon.innerHTML = window.BioBuddyIcons.get(isCorrect ? 'check' : 'x', { size: 18 }); else feedbackIcon.textContent = isCorrect ? '✓' : '✕'; }
       if (feedbackTitle) feedbackTitle.textContent = isCorrect ? 'Correct Answer!' : 'Incorrect Answer';
 
       const letters = ['A', 'B', 'C', 'D'];
@@ -3097,8 +3117,8 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="missed-item-card">
               <p class="missed-q-text"><strong>Q${idx + 1}.</strong> ${qObj.question}</p>
               <div class="missed-answers-compare">
-                <span class="missed-your-answer">❌ Your Answer: (${letters[m.selectedOptionIdx] || m.selectedOptionIdx + 1}) ${qObj.options[m.selectedOptionIdx]}</span>
-                <span class="missed-correct-answer">✓ Correct Answer: (${letters[m.correctOptionIdx] || m.correctOptionIdx + 1}) ${qObj.options[m.correctOptionIdx]}</span>
+                <span class="missed-your-answer"><i data-lucide="x-circle" class="btn-icon text-danger"></i> Your Answer: (${letters[m.selectedOptionIdx] || m.selectedOptionIdx + 1}) ${qObj.options[m.selectedOptionIdx]}</span>
+                <span class="missed-correct-answer"><i data-lucide="check-circle-2" class="btn-icon text-success"></i> Correct Answer: (${letters[m.correctOptionIdx] || m.correctOptionIdx + 1}) ${qObj.options[m.correctOptionIdx]}</span>
               </div>
               <div class="missed-explanation">
                 <strong>Scientific Rationale:</strong> ${m.explanation || qObj.explanation}
@@ -3179,12 +3199,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const totalPoints = student.lifetimePoints || 0;
     const hasActivity = totalPoints > 0 || (student.quizzesCompleted || 0) > 0;
 
-    if (myRankAvatar) myRankAvatar.textContent = student.avatar || '👩‍🔬';
+    if (myRankAvatar) { if (window.BioBuddyIcons) myRankAvatar.innerHTML = window.BioBuddyIcons.get(student.avatar || 'user', { size: 24 }); else myRankAvatar.textContent = student.avatar || '👤'; }
     if (myRankName) myRankName.textContent = myDisplayName;
     if (myRankTier) {
       myRankTier.textContent = totalPoints >= 1000
-        ? 'Tier: Platinum Scholar 💎'
-        : (totalPoints >= 400 ? 'Tier: Gold Scholar 🥇' : 'Tier: Novice Scholar 🥉');
+        ? 'Tier: Platinum Scholar'
+        : (totalPoints >= 400 ? 'Tier: Gold Scholar' : 'Tier: Novice Scholar');
     }
     if (myRankPos) myRankPos.textContent = hasActivity && student.rank ? `#${student.rank}` : '#--';
     if (myRankPoints) myRankPoints.textContent = totalPoints;
@@ -3245,7 +3265,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (noticeBanner) {
           noticeBanner.innerHTML = `
             <div style="display:flex; align-items:flex-start; gap:0.6rem;">
-              <span style="font-size:1.1rem;">🛡️</span>
+              <i data-lucide="shield-check" class="btn-icon"></i>
               <div>
                 <strong>Genuine Quiz Standings:</strong> Standings in this view are calculated strictly from registered scholars and real completed examination attempts in Supabase. Ties are broken consistently by fastest verified completion time.
                 <div style="margin-top:0.35rem; font-size:0.76rem; color:var(--text-muted);">
@@ -3288,10 +3308,10 @@ document.addEventListener('DOMContentLoaded', () => {
             tableBody.innerHTML = `
               <tr>
                 <td colspan="6" style="text-align:center; padding:3.5rem 1rem; color:var(--text-muted);">
-                  <div style="font-size:2.5rem; margin-bottom:0.6rem;">🏆</div>
+                  <div style="display:flex; justify-content:center; margin-bottom:0.6rem;"><i data-lucide="trophy" style="width:48px; height:48px; color:var(--color-amber);"></i></div>
                   <strong style="font-size:1.1rem; color:var(--text-main); display:block; margin-bottom:0.35rem;">No leaderboard entries yet</strong>
                   <p style="margin:0 0 1rem 0; font-size:0.88rem; color:var(--text-secondary);">Be the first scholar to complete a quiz while signed in and claim the #1 spot on the leaderboard!</p>
-                  <button type="button" class="continue-resume-btn" id="emptyLbStartQuizBtn" style="display:inline-flex; padding:0.5rem 1.25rem; font-size:0.85rem; margin:0 auto;">Start a Quiz 🚀</button>
+                  <button type="button" class="continue-resume-btn" id="emptyLbStartQuizBtn" style="display:inline-flex; align-items:center; gap:0.4rem; padding:0.5rem 1.25rem; font-size:0.85rem; margin:0 auto;">Start a Quiz <i data-lucide="rocket" class="btn-icon-right"></i></button>
                 </td>
               </tr>
             `;
@@ -3307,8 +3327,8 @@ document.addEventListener('DOMContentLoaded', () => {
               const sec = (s.durationSeconds || 0) % 60;
               const durationStr = min > 0 ? `${min}m ${sec}s` : `${sec}s`;
               const integrityBadge = s.flagged
-                ? '<span class="lb-status-badge review" title="Flagged for review">🔍 Review</span>'
-                : '<span class="lb-status-badge verified" title="Server verified attempt">🛡️ Verified</span>';
+                ? '<span class="lb-status-badge review" title="Flagged for review"><i data-lucide="search" class="btn-icon"></i> Review</span>'
+                : '<span class="lb-status-badge verified" title="Server verified attempt"><i data-lucide="shield-check" class="btn-icon"></i> Verified</span>';
 
               if (isUser && myRankPos) {
                 myRankPos.textContent = `#${s.rank}`;
@@ -3319,7 +3339,7 @@ document.addEventListener('DOMContentLoaded', () => {
                   <td style="font-weight:800; color:var(--text-main);">#${s.rank}</td>
                   <td>
                     <div style="display:flex; align-items:center; gap:0.6rem;">
-                      <span class="table-avatar">${s.avatar || '👩‍🔬'}</span>
+                      <span class="table-avatar">${(window.BioBuddyIcons && typeof window.BioBuddyIcons.get === 'function') ? window.BioBuddyIcons.get(s.avatar || 'user', { size: 18 }) : (s.avatar || '👤')}</span>
                       <div>
                         <div style="font-weight:600; color:var(--text-main); display:flex; align-items:center; gap:0.35rem;">
                           <span>${escapeHtml(s.displayName || s.name || 'Scholar')}</span>
@@ -3358,7 +3378,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (noticeBanner) {
         noticeBanner.innerHTML = `
           <div style="display:flex; align-items:flex-start; gap:0.6rem;">
-            <span style="font-size:1.1rem;">🌟</span>
+            <i data-lucide="star" class="btn-icon"></i>
             <div>
               <strong>Scholar XP Standings:</strong> Rankings reflect real lifetime and weekly points earned by registered biotechnology scholars in Supabase.
             </div>
@@ -3389,7 +3409,7 @@ document.addEventListener('DOMContentLoaded', () => {
           tableBody.innerHTML = `
             <tr>
               <td colspan="6" style="text-align:center; padding:3.5rem 1rem; color:var(--text-muted);">
-                <div style="font-size:2.5rem; margin-bottom:0.6rem;">🌟</div>
+                <div style="display:flex; justify-content:center; margin-bottom:0.6rem;"><i data-lucide="star" style="width:48px; height:48px; color:var(--color-amber);"></i></div>
                 <strong style="font-size:1.1rem; color:var(--text-main); display:block; margin-bottom:0.35rem;">No leaderboard entries yet</strong>
                 <p style="margin:0 0 1rem 0; font-size:0.88rem; color:var(--text-secondary);">Complete daily scientific challenges and quizzes to earn XP and rank up!</p>
               </td>
@@ -3405,7 +3425,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <td style="font-weight:800; color:var(--text-main);">#${s.rank}</td>
               <td>
                 <div style="display:flex; align-items:center; gap:0.6rem;">
-                  <span class="table-avatar">${s.avatar || '👩‍🔬'}</span>
+                  <span class="table-avatar">${(window.BioBuddyIcons && typeof window.BioBuddyIcons.get === 'function') ? window.BioBuddyIcons.get(s.avatar || 'user', { size: 18 }) : (s.avatar || '👤')}</span>
                   <div style="display:flex; align-items:center; gap:0.35rem;">
                     <span style="font-weight:600; color:var(--text-main);">${escapeHtml(s.displayName || s.name || 'Scholar')}</span>
                     ${s.isCurrentUser ? '<span class="you-badge" style="background:var(--color-primary-light); color:var(--color-primary); font-size:0.7rem; font-weight:800; padding:0.1rem 0.4rem; border-radius:4px;">YOU</span>' : ''}
@@ -3439,12 +3459,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const strk = document.getElementById('profStreak');
     const acc = document.getElementById('profAccuracy');
 
-    if (avBig) avBig.textContent = prof.avatar || '👩‍🔬';
+    if (avBig) { if (window.BioBuddyIcons) avBig.innerHTML = window.BioBuddyIcons.get(prof.avatar || 'user', { size: 48 }); else avBig.textContent = prof.avatar || '👤'; }
     if (nameDisp) nameDisp.textContent = prof.displayName || 'Alex Chen';
     if (userDisp) userDisp.textContent = `@${prof.username || 'alex_biotech'}`;
     if (ltPts) ltPts.textContent = prof.lifetimePoints || 0;
     if (wkPts) wkPts.textContent = prof.weeklyPoints || 0;
-    if (strk) strk.textContent = `🔥 ${prof.streakDays || 4} Days`;
+    if (strk) { if (window.BioBuddyIcons) strk.innerHTML = `${window.BioBuddyIcons.get('flame', { size: 14, className: 'btn-icon' })} ${prof.streakDays || 4} Days`; else strk.textContent = `🔥 ${prof.streakDays || 4} Days`; }
     if (acc) acc.textContent = `${gamification.getAccuracy()}%`;
 
     // Populate Form Inputs
@@ -3472,13 +3492,15 @@ document.addEventListener('DOMContentLoaded', () => {
     if (shelf) {
       shelf.innerHTML = badges.map((b) => `
         <div class="badge-card ${b.earned ? 'unlocked' : ''}">
-          <div class="badge-medal-icon" style="font-size:2rem; margin-bottom:0.4rem;">${b.icon}</div>
+          <div class="badge-medal-icon" style="margin-bottom:0.4rem; display:flex; align-items:center; justify-content:center;">
+            ${(window.BioBuddyIcons && typeof window.BioBuddyIcons.get === 'function') ? window.BioBuddyIcons.get(b.icon, { size: 36, className: b.earned ? 'text-primary' : 'text-muted' }) : b.icon}
+          </div>
           <div class="badge-info">
             <span class="badge-tier-tag" style="font-size:0.72rem; font-weight:700; color:var(--color-primary);">${b.tier} Tier</span>
             <h4 class="badge-title" style="font-size:0.95rem; font-weight:700; margin:0.2rem 0; color:var(--text-main);">${b.name}</h4>
             <p class="badge-desc" style="font-size:0.8rem; color:var(--text-muted); line-height:1.4;">${b.description}</p>
-            <span style="font-size:0.72rem; color:var(--text-light); margin-top:0.35rem; display:block;">
-              ${b.earned ? '✅ Unlocked' : `🔒 Req: ${b.criteria}`}
+            <span style="font-size:0.72rem; color:var(--text-light); margin-top:0.35rem; display:flex; align-items:center; gap:0.3rem;">
+              ${b.earned ? ((window.BioBuddyIcons && typeof window.BioBuddyIcons.get === 'function') ? window.BioBuddyIcons.get('check-circle-2', { size: 14, className: 'text-success' }) + ' Unlocked' : '✅ Unlocked') : ((window.BioBuddyIcons && typeof window.BioBuddyIcons.get === 'function') ? window.BioBuddyIcons.get('lock', { size: 14, className: 'text-muted' }) + ` Req: ${b.criteria}` : `🔒 Req: ${b.criteria}`)}
             </span>
           </div>
         </div>
@@ -3620,7 +3642,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (profileAuthBadge) {
       if (isAuth) {
         profileAuthBadge.className = 'auth-status-badge authenticated';
-        profileAuthBadge.textContent = 'Cloud Synced ☁️';
+        profileAuthBadge.innerHTML = '<i data-lucide="cloud" class="btn-icon"></i> Cloud Synced';
       } else {
         profileAuthBadge.className = 'auth-status-badge';
         profileAuthBadge.textContent = 'Guest Mode';
@@ -3628,7 +3650,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (profileAuthActionBtn) {
-      profileAuthActionBtn.textContent = isAuth ? 'Manage Account ☁️' : 'Sign In 🚀';
+      profileAuthActionBtn.innerHTML = isAuth ? '<i data-lucide="cloud" class="btn-icon"></i> Manage Account' : '<i data-lucide="log-in" class="btn-icon"></i> Sign In';
     }
 
     const profileSignOutBtn = document.getElementById('profileSignOutBtn');
@@ -3726,7 +3748,7 @@ document.addEventListener('DOMContentLoaded', () => {
         await window.BioBuddyAuth.syncProfileToCloud(gamification.getProfile());
       }
       authSyncNowBtn.disabled = false;
-      authSyncNowBtn.textContent = 'Sync Progress 🔄';
+      authSyncNowBtn.innerHTML = '<i data-lucide="refresh-cw" class="btn-icon"></i> Sync Progress';
       showToast('Cloud sync complete! All progress saved to your account.', '☁️', 3000);
     });
   }
@@ -4661,7 +4683,7 @@ Please interpret these biological experimental results, explain the biological m
               <div style="font-size:0.85rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Required Stock Volume (V₁)</div>
               <div class="res-highlight">${res.stockVolumeFormatted}</div>
               <div style="font-size:0.9rem; color:var(--text-main);">Diluent Volume to Add: <strong>${res.diluentVolumeFormatted}</strong> (${res.dilutionFactor} dilution)</div>
-              <div class="res-recipe">💡 <strong>Laboratory Protocol:</strong> ${res.recipe}</div>
+              <div class="res-recipe"><i data-lucide="lightbulb" class="btn-icon"></i> <strong>Laboratory Protocol:</strong> ${res.recipe}</div>
             `;
             resBox.style.display = 'block';
           }
@@ -4699,7 +4721,7 @@ Please interpret these biological experimental results, explain the biological m
               <div style="font-size:0.85rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Required Chemical Mass</div>
               <div class="res-highlight">${res.display}</div>
               <div style="font-size:0.9rem; color:var(--text-main);">Equivalent: <strong>${res.massGrams} g</strong> (${res.massMg} mg)</div>
-              <div class="res-recipe">💡 <strong>Preparation Instructions:</strong> ${res.recipe}</div>
+              <div class="res-recipe"><i data-lucide="lightbulb" class="btn-icon"></i> <strong>Preparation Instructions:</strong> ${res.recipe}</div>
             `;
             resBox.style.display = 'block';
           }
@@ -4724,7 +4746,7 @@ Please interpret these biological experimental results, explain the biological m
               <div style="font-size:0.85rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Sample Concentration (c = A / εl)</div>
               <div class="res-highlight">${res.display}</div>
               <div style="font-size:0.9rem; color:var(--text-main);">Exact Molarity: <strong>${res.concentrationMolar.toExponential(4)} M</strong> (${res.concentrationUMolar} µM)</div>
-              <div class="res-recipe">💡 <strong>Biochemical Principle:</strong> Calculated by Beer-Lambert spectrophotometry law where absorbance A=${res.absorbance} is directly proportional to path length l and sample concentration.</div>
+              <div class="res-recipe"><i data-lucide="lightbulb" class="btn-icon"></i> <strong>Biochemical Principle:</strong> Calculated by Beer-Lambert spectrophotometry law where absorbance A=${res.absorbance} is directly proportional to path length l and sample concentration.</div>
             `;
             resBox.style.display = 'block';
           }

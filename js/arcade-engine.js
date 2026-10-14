@@ -1157,7 +1157,7 @@
               &larr; Back to Arcade Lobby
             </button>
             <div class="arcade-title-group">
-              <span class="arcade-badge-mode">🔍 Name Detective</span>
+              <span class="arcade-badge-mode"><i data-lucide="search" class="btn-icon"></i> Name Detective</span>
               <span class="arcade-tag-cat">${item.category} • ${item.difficulty}</span>
             </div>
             <div class="arcade-score-badge">
@@ -1166,7 +1166,7 @@
           </div>
 
           <div class="nd-mystery-box">
-            <div class="nd-mystery-avatar">🕵️</div>
+            <div class="nd-mystery-avatar"><i data-lucide="search" style="width:36px; height:36px;"></i></div>
             <h2 class="nd-mystery-mask">${maskedLetters}</h2>
             <p class="nd-category-hint">Category: <strong>${item.category}</strong></p>
           </div>
@@ -1187,10 +1187,10 @@
             ${session.revealedClues < item.clues.length && !session.solved && !session.givenUp ? `
               <div style="margin-top:0.75rem;">
                 <button type="button" class="rf-preset-btn" id="ndNextClueBtn">
-                  💡 Request Next Clue (-100 Max Pts)
+                  <i data-lucide="lightbulb" class="btn-icon"></i> Request Next Clue (-100 Max Pts)
                 </button>
                 <button type="button" class="rf-preset-btn" id="ndRevealLetterBtn">
-                  🔤 Reveal a Letter (-50 Max Pts)
+                  <i data-lucide="type" class="btn-icon"></i> Reveal a Letter (-50 Max Pts)
                 </button>
               </div>
             ` : ''}
@@ -1218,7 +1218,7 @@
 
           ${session.solved ? `
             <div class="arcade-victory-banner">
-              <div style="font-size:3rem; margin-bottom:0.5rem;">🎉</div>
+              <div style="display:flex; justify-content:center; margin-bottom:0.5rem;"><i data-lucide="trophy" style="width:48px; height:48px; color:var(--color-amber);"></i></div>
               <h3 style="font-size:1.4rem; font-weight:800; color:var(--color-primary); margin-bottom:0.25rem;">
                 Brilliant Deduction! Correct: ${item.name}
               </h3>
@@ -1257,6 +1257,7 @@
         </div>
       `;
 
+      if (window.BioBuddyIcons) window.BioBuddyIcons.render(arena);
       this.wireNameDetectiveEvents();
     }
 
@@ -1333,7 +1334,7 @@
             this.manager.audio.error();
             const msg = document.getElementById('ndFeedbackMessage');
             if (msg) {
-              msg.innerHTML = `<span style="color:#ef4444;">❌ Not quite. Review the clues or request another hint!</span>`;
+              msg.innerHTML = `<span style="color:#ef4444; display:flex; align-items:center; gap:0.4rem;"><i data-lucide="x-circle" class="btn-icon"></i> Not quite. Review the clues or request another hint!</span>`;
             }
           }
         });
@@ -1375,7 +1376,7 @@
               &larr; Back to Arcade Lobby
             </button>
             <div class="arcade-title-group">
-              <span class="arcade-badge-mode">🔠 Word Search</span>
+              <span class="arcade-badge-mode"><i data-lucide="type" class="btn-icon"></i> Word Search</span>
               <span class="arcade-tag-cat">${pack.title} • ${pack.difficulty}</span>
             </div>
             <div class="arcade-score-badge">
@@ -1396,7 +1397,7 @@
                     <div class="ws-word-chip ${isFound ? 'found' : ''}" data-word="${w}">
                       <span class="ws-word-dot" style="background:${session.wordColors[idx % 8]};"></span>
                       <span class="ws-word-label">${w}</span>
-                      ${isFound ? '<span class="ws-word-check">✓</span>' : ''}
+                      ${isFound ? '<span class="ws-word-check"><i data-lucide="check" style="width:12px; height:12px;"></i></span>' : ''}
                     </div>
                   `;
                 }).join('')}
@@ -1404,7 +1405,7 @@
 
               <div style="margin-top:1.25rem;">
                 <button type="button" class="rf-preset-btn" id="wsHintBtn">
-                  💡 Hint (Highlight 1st Letter)
+                  <i data-lucide="lightbulb" class="btn-icon"></i> Hint (Highlight 1st Letter)
                 </button>
                 <button type="button" class="view-back-btn" id="wsNextPackBtn" style="margin-top:0.5rem; width:100%; justify-content:center;">
                   Next Puzzle Pack &rarr;
@@ -1432,7 +1433,7 @@
 
           ${session.foundWords.size === pack.words.length ? `
             <div class="arcade-victory-banner" style="margin-top:2rem;">
-              <div style="font-size:3rem; margin-bottom:0.5rem;">🎉</div>
+              <div style="display:flex; justify-content:center; margin-bottom:0.5rem;"><i data-lucide="trophy" style="width:48px; height:48px; color:var(--color-amber);"></i></div>
               <h3 style="font-size:1.4rem; font-weight:800; color:var(--color-primary); margin-bottom:0.25rem;">
                 Word Search Complete! All ${pack.words.length} terms discovered.
               </h3>
@@ -1452,6 +1453,7 @@
         </div>
       `;
 
+      if (window.BioBuddyIcons) window.BioBuddyIcons.render(arena);
       this.wireWordSearchEvents();
       this.reapplyFoundHighlights();
     }
@@ -1600,7 +1602,7 @@
               &larr; Back to Arcade Lobby
             </button>
             <div class="arcade-title-group">
-              <span class="arcade-badge-mode">🧩 Unscramble the Word</span>
+              <span class="arcade-badge-mode"><i data-lucide="puzzle" class="btn-icon"></i> Unscramble the Word</span>
               <span class="arcade-tag-cat">${item.category} • ${item.difficulty}</span>
             </div>
             <div class="arcade-score-badge">
@@ -1638,20 +1640,20 @@
             <!-- Controls -->
             <div class="uns-controls-bar">
               <button type="button" class="view-back-btn" id="unsClearBtn">
-                🔄 Clear All
+                <i data-lucide="rotate-ccw" class="btn-icon"></i> Clear All
               </button>
               <button type="button" class="view-back-btn" id="unsShuffleBtn">
-                🔀 Shuffle
+                <i data-lucide="shuffle" class="btn-icon"></i> Shuffle
               </button>
               <button type="button" class="rf-preset-btn" id="unsHintBtn">
-                💡 Reveal Next Letter
+                <i data-lucide="lightbulb" class="btn-icon"></i> Reveal Next Letter
               </button>
             </div>
           </div>
 
           ${session.solved ? `
             <div class="arcade-victory-banner" style="margin-top:2rem;">
-              <div style="font-size:3rem; margin-bottom:0.5rem;">🎉</div>
+              <div style="display:flex; justify-content:center; margin-bottom:0.5rem;"><i data-lucide="trophy" style="width:48px; height:48px; color:var(--color-amber);"></i></div>
               <h3 style="font-size:1.4rem; font-weight:800; color:var(--color-primary); margin-bottom:0.25rem;">
                 Excellent! You unscrambled: ${item.word}
               </h3>
@@ -1671,6 +1673,7 @@
         </div>
       `;
 
+      if (window.BioBuddyIcons) window.BioBuddyIcons.render(arena);
       this.wireUnscrambleEvents();
     }
 
@@ -1793,7 +1796,7 @@
               &larr; Back to Arcade Lobby
             </button>
             <div class="arcade-title-group">
-              <span class="arcade-badge-mode">🔗 Match &amp; Connect</span>
+              <span class="arcade-badge-mode"><i data-lucide="link" class="btn-icon"></i> Match &amp; Connect</span>
               <span class="arcade-tag-cat">${set.title}</span>
             </div>
             <div class="arcade-score-badge">
@@ -1808,7 +1811,7 @@
           <div class="mc-columns-layout">
             <!-- Left Column: Terms -->
             <div class="mc-column">
-              <h4 class="mc-column-heading">🔬 Scientific Entity / Term</h4>
+              <h4 class="mc-column-heading"><i data-lucide="microscope" class="btn-icon"></i> Scientific Entity / Term</h4>
               <div class="mc-cards-stack">
                 ${set.pairs.map((pair) => {
                   const isMatched = session.matchedPairs.has(pair.term);
@@ -1821,7 +1824,7 @@
                       ${isMatched ? 'disabled' : ''}
                     >
                       <span class="mc-card-title">${pair.term}</span>
-                      ${isMatched ? '<span class="mc-status-icon">✓</span>' : ''}
+                      ${isMatched ? '<span class="mc-status-icon"><i data-lucide="check" style="width:12px; height:12px;"></i></span>' : ''}
                     </button>
                   `;
                 }).join('')}
@@ -1830,7 +1833,7 @@
 
             <!-- Right Column: Principles / Functions -->
             <div class="mc-column">
-              <h4 class="mc-column-heading">⚙️ Operational Principle / Application</h4>
+              <h4 class="mc-column-heading"><i data-lucide="cog" class="btn-icon"></i> Operational Principle / Application</h4>
               <div class="mc-cards-stack">
                 ${session.shuffledPrinciples.map((principle) => {
                   // Find if principle belongs to any matched term
@@ -1847,7 +1850,7 @@
                       ${isMatched ? 'disabled' : ''}
                     >
                       <span class="mc-card-desc">${principle}</span>
-                      ${isMatched ? '<span class="mc-status-icon">✓</span>' : ''}
+                      ${isMatched ? '<span class="mc-status-icon"><i data-lucide="check" style="width:12px; height:12px;"></i></span>' : ''}
                     </button>
                   `;
                 }).join('')}
@@ -1857,7 +1860,7 @@
 
           ${session.matchedPairs.size === set.pairs.length ? `
             <div class="arcade-victory-banner" style="margin-top:2rem;">
-              <div style="font-size:3rem; margin-bottom:0.5rem;">🎉</div>
+              <div style="display:flex; justify-content:center; margin-bottom:0.5rem;"><i data-lucide="trophy" style="width:48px; height:48px; color:var(--color-amber);"></i></div>
               <h3 style="font-size:1.4rem; font-weight:800; color:var(--color-primary); margin-bottom:0.25rem;">
                 All Pairs Matched Successfully!
               </h3>
@@ -1877,6 +1880,7 @@
         </div>
       `;
 
+      if (window.BioBuddyIcons) window.BioBuddyIcons.render(arena);
       this.wireMatchConnectEvents();
     }
 
@@ -1961,7 +1965,7 @@
               &larr; Back to Arcade Lobby
             </button>
             <div class="arcade-title-group">
-              <span class="arcade-badge-mode" style="background:rgba(239,68,68,0.15); color:#ef4444;">🚨 Escape the Lab</span>
+              <span class="arcade-badge-mode" style="background:rgba(239,68,68,0.15); color:#ef4444;"><i data-lucide="shield-alert" class="btn-icon"></i> Escape the Lab</span>
               <span class="arcade-tag-cat">${room.title}</span>
             </div>
             <div class="arcade-score-badge">
@@ -1973,7 +1977,7 @@
           <div class="escape-stepper">
             ${room.stations.map((s, idx) => `
               <div class="escape-step ${idx === session.currentStationIdx ? 'active' : ''} ${idx < session.currentStationIdx ? 'completed' : ''}">
-                <span class="escape-step-num">${idx < session.currentStationIdx ? '✓' : idx + 1}</span>
+                <span class="escape-step-num">${idx < session.currentStationIdx ? '<i data-lucide="check" style="width:12px; height:12px;"></i>' : idx + 1}</span>
                 <span class="escape-step-label">Station ${idx + 1}</span>
               </div>
             `).join('')}
@@ -1981,7 +1985,7 @@
 
           <div class="escape-station-card">
             <div class="escape-alert-banner">
-              ⚠️ ${station.location} — ${station.title}
+              <i data-lucide="alert-triangle" class="btn-icon"></i> ${station.location} — ${station.title}
             </div>
 
             <p class="escape-scenario-text">${station.scenario}</p>
@@ -2010,7 +2014,7 @@
 
             <div style="margin-top:1.25rem; display:flex; gap:0.6rem; align-items:center;">
               <button type="button" class="rf-preset-btn" id="escapeHintBtn">
-                💡 Review Scientific Clue Notebook
+                <i data-lucide="book-open" class="btn-icon"></i> Review Scientific Clue Notebook
               </button>
               <span id="escapeHintDisplay" style="font-size:0.85rem; color:var(--text-muted); display:none;">
                 ${station.hint}
@@ -2020,7 +2024,7 @@
 
           ${session.escaped ? `
             <div class="arcade-victory-banner" style="margin-top:2rem;">
-              <div style="font-size:3rem; margin-bottom:0.5rem;">🏆</div>
+              <div style="display:flex; justify-content:center; margin-bottom:0.5rem;"><i data-lucide="trophy" style="width:48px; height:48px; color:var(--color-amber);"></i></div>
               <h3 style="font-size:1.4rem; font-weight:800; color:var(--color-primary); margin-bottom:0.25rem;">
                 Containment Airlock Unlocked! Lab Evacuated Safely.
               </h3>
@@ -2083,7 +2087,7 @@
             this.manager.audio.error();
             const fb = document.getElementById('escapeFeedback');
             if (fb) {
-              fb.innerHTML = `<span style="color:#ef4444;">❌ Access code rejected. Check your stoichiometry, unit, or biochemical facts!</span>`;
+              fb.innerHTML = `<span style="color:#ef4444; display:flex; align-items:center; gap:0.4rem;"><i data-lucide="x-circle" class="btn-icon"></i> Access code rejected. Check your stoichiometry, unit, or biochemical facts!</span>`;
             }
           }
         });
@@ -2130,7 +2134,7 @@
               &larr; Back to Arcade Lobby
             </button>
             <div class="arcade-title-group">
-              <span class="arcade-badge-mode" style="background:rgba(245,158,11,0.15); color:#d97706;">🔥 Daily Puzzle Challenge</span>
+              <span class="arcade-badge-mode" style="background:rgba(245,158,11,0.15); color:#d97706;"><i data-lucide="flame" class="btn-icon"></i> Daily Puzzle Challenge</span>
               <span class="arcade-tag-cat">${session.today} • Streak: ${status.streak} Days</span>
             </div>
             <div class="arcade-score-badge">
@@ -2140,7 +2144,7 @@
 
           ${status.isCompletedToday ? `
             <div class="arcade-victory-banner" style="margin-top:1.5rem;">
-              <div style="font-size:3rem; margin-bottom:0.5rem;">🌟</div>
+              <div style="display:flex; justify-content:center; margin-bottom:0.5rem;"><i data-lucide="star" style="width:48px; height:48px; color:var(--color-amber);"></i></div>
               <h3 style="font-size:1.4rem; font-weight:800; color:var(--color-primary); margin-bottom:0.25rem;">
                 Today\'s Daily Challenge Complete!
               </h3>
@@ -2170,10 +2174,10 @@
                     id="dailyMysteryInput" 
                     class="escape-terminal-input" 
                     placeholder="Enter entity name..." 
-                    ${session.mysterySolved ? 'disabled value="✓ Solved!"' : 'required'} 
+                    ${session.mysterySolved ? 'disabled value="Solved"' : 'required'}
                   />
                   <button type="submit" class="rf-search-btn" ${session.mysterySolved ? 'disabled' : ''}>
-                    ${session.mysterySolved ? 'Completed ✓' : 'Submit'}
+                    ${session.mysterySolved ? 'Completed' : 'Submit'}
                   </button>
                 </form>
               </div>
@@ -2193,10 +2197,10 @@
                     id="dailyScrambleInput" 
                     class="escape-terminal-input" 
                     placeholder="Unscramble the word..." 
-                    ${session.scrambleSolved ? 'disabled value="✓ Solved!"' : 'required'} 
+                    ${session.scrambleSolved ? 'disabled value="Solved"' : 'required'}
                   />
                   <button type="submit" class="rf-search-btn" ${session.scrambleSolved ? 'disabled' : ''}>
-                    ${session.scrambleSolved ? 'Completed ✓' : 'Submit'}
+                    ${session.scrambleSolved ? 'Completed' : 'Submit'}
                   </button>
                 </form>
               </div>
@@ -2205,6 +2209,7 @@
         </div>
       `;
 
+      if (window.BioBuddyIcons) window.BioBuddyIcons.render(arena);
       this.wireDailyChallengeEvents();
     }
 
@@ -2278,7 +2283,7 @@
       if (soundBtn) {
         soundBtn.addEventListener('click', () => {
           const enabled = this.manager.toggleSound();
-          soundBtn.textContent = enabled ? '🔊 Sound: On' : '🔇 Sound: Muted';
+          soundBtn.innerHTML = enabled ? '<i data-lucide="volume-2" class="btn-icon"></i> Sound: On' : '<i data-lucide="volume-x" class="btn-icon"></i> Sound: Muted'; if (window.BioBuddyIcons) window.BioBuddyIcons.render(soundBtn);
         });
       }
     }
