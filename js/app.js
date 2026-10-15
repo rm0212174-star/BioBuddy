@@ -186,24 +186,59 @@ document.addEventListener('DOMContentLoaded', () => {
       .replace(/'/g, '&#39;');
   }
 
-  function showToast(message, icon = 'info', duration = 3000) {
+  function showToast(message, icon = 'info', duration = 3000, type = null) {
     if (!toastContainer) return;
+
+    // Dismiss existing toasts of the same type if specified (e.g. rapid theme switching)
+    if (type) {
+      const existing = toastContainer.querySelectorAll(`.toast[data-toast-type="${type}"]`);
+      existing.forEach((t) => t.remove());
+    }
+
     const toast = document.createElement('div');
     toast.className = 'toast';
     toast.setAttribute('role', 'status');
+    if (type) {
+      toast.setAttribute('data-toast-type', type);
+    }
+
     const iconMarkup = (window.BioBuddyIcons && typeof window.BioBuddyIcons.get === 'function')
       ? window.BioBuddyIcons.get(icon, { size: 18, className: 'toast-svg-icon' })
       : icon;
+
+    const closeIconMarkup = (window.BioBuddyIcons && typeof window.BioBuddyIcons.get === 'function')
+      ? window.BioBuddyIcons.get('x', { size: 14, className: 'toast-close-icon' })
+      : '&times;';
+
     toast.innerHTML = `
       <span class="toast-icon" aria-hidden="true">${iconMarkup}</span>
       <span class="toast-text">${message}</span>
+      <button type="button" class="toast-close-btn" aria-label="Close notification">${closeIconMarkup}</button>
     `;
+
+    let removeTimeout = null;
+    let isRemoved = false;
+    const dismiss = () => {
+      if (isRemoved) return;
+      isRemoved = true;
+      if (removeTimeout) clearTimeout(removeTimeout);
+      toast.classList.remove('show');
+      setTimeout(() => {
+        if (toast.parentNode) toast.remove();
+      }, 250);
+    };
+
+    const closeBtn = toast.querySelector('.toast-close-btn');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        dismiss();
+      });
+    }
+
     toastContainer.appendChild(toast);
     requestAnimationFrame(() => toast.classList.add('show'));
-    setTimeout(() => {
-      toast.classList.remove('show');
-      toast.addEventListener('transitionend', () => toast.remove());
-    }, duration);
+    removeTimeout = setTimeout(dismiss, duration);
   }
 
   // ----------------------------------------------------------------------------
@@ -218,11 +253,9 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.addEventListener('click', () => {
           const selected = btn.getAttribute('data-set-theme');
           applyTheme(selected);
-          showToast(
-            `Theme changed to ${selected === 'study' ? 'Study Mode (Warm Sepia)' : selected === 'night' ? 'Night Mode (Dark Navy)' : 'Light Biotech Mode'}.`,
-            '🎨',
-            2000
-          );
+          const themeLabel = selected === 'study' ? 'Study Mode (Warm Sepia)' : selected === 'night' ? 'Night Mode (Dark Navy)' : 'Light Biotech Mode';
+          const themeIcon = selected === 'study' ? 'book-open' : selected === 'night' ? 'moon' : 'sun';
+          showToast(`Theme changed to ${themeLabel}.`, themeIcon, 2500, 'theme');
         });
       });
     }

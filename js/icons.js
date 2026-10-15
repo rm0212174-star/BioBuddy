@@ -206,7 +206,13 @@
     handshake: 'Handshake',
     grid: 'LayoutGrid',
     logout: 'LogOut',
-    login: 'LogIn'
+    login: 'LogIn',
+    palette: 'Palette',
+    info: 'Info',
+    success: 'CheckCircle2',
+    warning: 'AlertTriangle',
+    error: 'AlertCircle',
+    x: 'X'
   };
 
   const BioBuddyIcons = {
