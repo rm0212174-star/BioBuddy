@@ -27,7 +27,7 @@
   } catch (_) {}
 
   const STORAGE_KEY_MODEL = 'biobuddy_gemini_model';
-  const DEFAULT_MODEL = 'gemini-3.5-flash';
+  const DEFAULT_MODEL = 'gemini-2.5-flash';
 
   // Curated educational answers for preset scientific inquiries
   const OFFLINE_CURATED_TOPICS = {
@@ -143,9 +143,69 @@ $$\\text{Mass} = 1.0\\text{ mol/L} \\times 1.0\\text{ L} \\times 121.14\\text{ g
         rateLimit: { maxPerMinute: 15, windowSeconds: 60 },
         message: 'Checking status...'
       };
+      this.allowance = {
+        checked: false,
+        remaining: 10,
+        total: 10,
+        used: 0,
+        allowed: true,
+        message: '10 of 10 questions remaining today'
+      };
 
       // Perform non-blocking server discovery on startup
       this.checkServerStatus();
+      this.checkAllowance();
+    }
+
+    /**
+     * Checks the user's daily 10-question AI allowance from /api/ai/allowance.
+     */
+    async checkAllowance() {
+      try {
+        await this.resolveApiBaseUrl();
+        const headers = { 'Accept': 'application/json' };
+        if (typeof window !== 'undefined' && window.BioBuddyAuth) {
+          const session = typeof window.BioBuddyAuth.getSession === 'function' ? window.BioBuddyAuth.getSession() : null;
+          if (session && session.access_token) {
+            headers['Authorization'] = `Bearer ${session.access_token}`;
+          }
+          const user = typeof window.BioBuddyAuth.getUser === 'function' ? window.BioBuddyAuth.getUser() : null;
+          if (user && user.id) {
+            headers['x-biobuddy-user-id'] = user.id;
+          }
+        }
+
+        const res = await fetch(`${this.apiBaseUrl}/api/ai/allowance`, {
+          method: 'GET',
+          headers
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          this.allowance = {
+            checked: true,
+            remaining: typeof data.remaining === 'number' ? data.remaining : 10,
+            total: typeof data.total === 'number' ? data.total : 10,
+            used: typeof data.used === 'number' ? data.used : 0,
+            allowed: data.allowed !== false,
+            message: data.message || `${data.remaining || 10} of 10 questions remaining today`,
+            date: data.date,
+            timeZone: data.timeZone
+          };
+
+          if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+            window.dispatchEvent(new CustomEvent('biobuddy:aiAllowanceChanged', {
+              detail: { ...this.allowance }
+            }));
+          }
+          return this.allowance;
+        }
+      } catch (_) {}
+      return this.allowance;
+    }
+
+    getAllowance() {
+      return { ...this.allowance };
     }
 
     /**
@@ -447,17 +507,32 @@ $$\\text{Mass} = 1.0\\text{ mol/L} \\times 1.0\\text{ L} \\times 121.14\\text{ g
         if (this.serverStatus.online && this.serverStatus.configured) {
           const controller = new AbortController();
           this.activeAbortController = controller;
-          const timeoutId = setTimeout(() => controller.abort(), 30000); // 30s client timeout
+          const timeoutId = setTimeout(() => controller.abort(), 45000); // 45s client timeout
 
           try {
+            const headers = {
+              'Content-Type': 'application/json'
+            };
+            let userId = null;
+            if (typeof window !== 'undefined' && window.BioBuddyAuth) {
+              const session = typeof window.BioBuddyAuth.getSession === 'function' ? window.BioBuddyAuth.getSession() : null;
+              if (session && session.access_token) {
+                headers['Authorization'] = `Bearer ${session.access_token}`;
+              }
+              const user = typeof window.BioBuddyAuth.getUser === 'function' ? window.BioBuddyAuth.getUser() : null;
+              if (user && user.id) {
+                userId = user.id;
+                headers['x-biobuddy-user-id'] = user.id;
+              }
+            }
+
             const response = await fetch(`${this.apiBaseUrl}/api/ai/chat`, {
               method: 'POST',
-              headers: {
-                'Content-Type': 'application/json'
-              },
+              headers,
               body: JSON.stringify({
                 prompt: trimmed,
                 model: this.model,
+                userId: userId,
                 history: this.history.slice(-10)
               }),
               signal: controller.signal
@@ -468,7 +543,32 @@ $$\\text{Mass} = 1.0\\text{ mol/L} \\times 1.0\\text{ L} \\times 121.14\\text{ g
 
             if (!response.ok) {
               if (response.status === 429) {
-                // Check if this 429 represents daily quota exhaustion
+                // Check if user daily 10-question allowance is exhausted
+                if (data.error === 'DAILY_ALLOWANCE_EXCEEDED') {
+                  this.allowance = {
+                    checked: true,
+                    remaining: 0,
+                    total: 10,
+                    used: 10,
+                    allowed: false,
+                    message: data.message || "You've used all 10 AI questions for today. Your allowance will renew tomorrow."
+                  };
+                  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+                    window.dispatchEvent(new CustomEvent('biobuddy:aiAllowanceChanged', {
+                      detail: { ...this.allowance }
+                    }));
+                  }
+                  const lockText = `### 🔒 Daily AI Question Limit Reached\n\n**You've used all 10 AI questions for today. Your allowance will renew tomorrow.**\n\n*Your 10-question student allowance refreshes automatically every midnight in the Asia/Kolkata (IST) time zone. In the meantime, you can continue studying using BioBuddy's offline curriculum, question banks, and scientific diagram library.*`;
+                  this.history.push({ role: 'model', parts: [{ text: lockText }] });
+                  return {
+                    text: lockText,
+                    isLive: false,
+                    isDailyAllowanceLocked: true,
+                    retryable: false
+                  };
+                }
+
+                // Check if upstream provider daily quota represents exhaustion
                 if (data.error === 'DAILY_QUOTA_EXCEEDED' || data.quotaType === 'daily') {
                   this.dailyQuotaExhausted = true;
                   this.serverStatus.dailyQuotaExhausted = true;
@@ -512,6 +612,23 @@ $$\\text{Mass} = 1.0\\text{ mol/L} \\times 1.0\\text{ L} \\times 121.14\\text{ g
                 throw new Error(data.message || `Server error (${response.status})`);
               }
             } else if (data.ok && data.text) {
+              // Update allowance if returned by server
+              if (data.allowance) {
+                this.allowance = {
+                  checked: true,
+                  remaining: typeof data.allowance.remaining === 'number' ? data.allowance.remaining : 10,
+                  total: typeof data.allowance.total === 'number' ? data.allowance.total : 10,
+                  used: typeof data.allowance.used === 'number' ? data.allowance.used : 0,
+                  allowed: data.allowance.remaining > 0,
+                  message: data.allowance.message || `${data.allowance.remaining} of ${data.allowance.total} questions remaining today`
+                };
+                if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+                  window.dispatchEvent(new CustomEvent('biobuddy:aiAllowanceChanged', {
+                    detail: { ...this.allowance }
+                  }));
+                }
+              }
+
               // Append assistant response to history
               this.history.push({
                 role: 'model',
@@ -521,7 +638,8 @@ $$\\text{Mass} = 1.0\\text{ mol/L} \\times 1.0\\text{ L} \\times 121.14\\text{ g
               return {
                 text: data.text,
                 isLive: true,
-                model: data.model || this.model
+                model: data.model || this.model,
+                allowance: this.allowance
               };
             }
           } catch (err) {

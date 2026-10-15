@@ -42,24 +42,26 @@ const EXPECTED_CATEGORIES = [
   'Biotechnology Techniques',
   'Biochemistry and Metabolism',
   'Cell Biology and Immunology',
-  'Microbiology and Bioprocessing'
+  'Microbiology and Bioprocessing',
+  'Environmental Biotechnology'
 ];
 
 const EXPECTED_COUNTS_BY_CATEGORY = {
   'Molecular Biology and Genetics': 6,
   'Biotechnology Techniques': 9,
   'Biochemistry and Metabolism': 5,
-  'Cell Biology and Immunology': 6,
-  'Microbiology and Bioprocessing': 4
+  'Cell Biology and Immunology': 17,
+  'Microbiology and Bioprocessing': 11,
+  'Environmental Biotechnology': 8
 };
 
 // Test Suite: Library Totals & Category Integrity
-runTest('Exactly 30 verified scientific diagrams defined in master dataset', () => {
+runTest('Exactly 56 verified scientific diagrams defined in master dataset', () => {
   assert.ok(Array.isArray(diagrams), 'BIOBUDDY_DIAGRAMS must be an array');
-  assert.strictEqual(diagrams.length, 30, `Expected exactly 30 diagrams, got ${diagrams.length}`);
+  assert.strictEqual(diagrams.length, 56, `Expected exactly 56 diagrams, got ${diagrams.length}`);
 });
 
-runTest('Diagram categories defined with exactly 6 elements starting with "All"', () => {
+runTest('Diagram categories defined with exactly 7 elements starting with "All"', () => {
   assert.ok(Array.isArray(categories), 'BIOBUDDY_DIAGRAM_CATEGORIES must be an array');
   assert.deepStrictEqual(categories, EXPECTED_CATEGORIES);
 });
@@ -75,20 +77,20 @@ runTest('Category distribution matches curriculum mandate', () => {
   });
 });
 
-runTest('Diagram lookup map contains all 30 diagrams indexed by unique ID', () => {
+runTest('Diagram lookup map contains all 56 diagrams indexed by unique ID', () => {
   assert.ok(map && typeof map === 'object', 'BIOBUDDY_DIAGRAM_MAP must be an object');
-  assert.strictEqual(Object.keys(map).length, 30);
+  assert.strictEqual(Object.keys(map).length, 56);
   diagrams.forEach(d => {
     assert.ok(d.id, 'Every diagram must have an id');
     assert.strictEqual(map[d.id], d, `Map lookup for ${d.id} must return matching diagram object`);
   });
 });
 
-runTest('Unique numbering from 1 to 30 with no duplicates', () => {
+runTest('Unique numbering from 1 to 56 with no duplicates', () => {
   const numbers = diagrams.map(d => d.number);
   const uniqueNumbers = new Set(numbers);
-  assert.strictEqual(uniqueNumbers.size, 30, 'Each diagram must have a unique number');
-  for (let i = 1; i <= 30; i++) {
+  assert.strictEqual(uniqueNumbers.size, 56, 'Each diagram must have a unique number');
+  for (let i = 1; i <= 56; i++) {
     assert.ok(numbers.includes(i), `Number ${i} must exist in diagrams`);
   }
 });
@@ -100,7 +102,7 @@ const requiredFields = [
   'commonMistakes', 'mcqs', 'vivaQuestions'
 ];
 
-runTest('All 30 diagrams possess required fields and valid schema', () => {
+runTest('All 56 diagrams possess required fields and valid schema', () => {
   diagrams.forEach(d => {
     requiredFields.forEach(field => {
       assert.ok(
@@ -114,7 +116,7 @@ runTest('All 30 diagrams possess required fields and valid schema', () => {
   });
 });
 
-runTest('All 30 diagrams have valid, responsive inline SVG strings', () => {
+runTest('All 56 diagrams have valid, responsive inline SVG strings', () => {
   diagrams.forEach(d => {
     const svg = d.svg.trim();
     assert.ok(svg.startsWith('<svg'), `Diagram "${d.id}" SVG does not start with <svg`);
@@ -126,7 +128,7 @@ runTest('All 30 diagrams have valid, responsive inline SVG strings', () => {
   });
 });
 
-runTest('All 30 diagrams have >= 4 detailed anatomical/molecular components', () => {
+runTest('All 56 diagrams have >= 4 detailed anatomical/molecular components', () => {
   diagrams.forEach(d => {
     assert.ok(Array.isArray(d.components), `Components must be an array for ${d.id}`);
     assert.ok(d.components.length >= 4, `Expected >= 4 components for "${d.id}", got ${d.components.length}`);
@@ -137,7 +139,7 @@ runTest('All 30 diagrams have >= 4 detailed anatomical/molecular components', ()
   });
 });
 
-runTest('All 30 diagrams have >= 4 sequential mechanism steps', () => {
+runTest('All 56 diagrams have >= 4 sequential mechanism steps', () => {
   diagrams.forEach(d => {
     assert.ok(Array.isArray(d.mechanism), `Mechanism must be an array for ${d.id}`);
     assert.ok(d.mechanism.length >= 4, `Expected >= 4 mechanism steps for "${d.id}", got ${d.mechanism.length}`);
@@ -147,7 +149,7 @@ runTest('All 30 diagrams have >= 4 sequential mechanism steps', () => {
   });
 });
 
-runTest('All 30 diagrams have >= 3 exam key facts and >= 2 student mistakes', () => {
+runTest('All 56 diagrams have >= 3 exam key facts and >= 2 student mistakes', () => {
   diagrams.forEach(d => {
     assert.ok(Array.isArray(d.keyFacts), `Key facts must be an array for ${d.id}`);
     assert.ok(d.keyFacts.length >= 3, `Expected >= 3 key facts for "${d.id}", got ${d.keyFacts.length}`);
@@ -157,7 +159,7 @@ runTest('All 30 diagrams have >= 3 exam key facts and >= 2 student mistakes', ()
 });
 
 // Test Suite: MCQs and Viva Questions
-runTest('All 30 diagrams have exactly 5 MCQs (150 total) with 4 options and valid answer indices', () => {
+runTest('All 56 diagrams have exactly 5 MCQs (280 total) with 4 options and valid answer indices', () => {
   let totalMcqs = 0;
   diagrams.forEach(d => {
     assert.ok(Array.isArray(d.mcqs), `MCQs must be an array for ${d.id}`);
@@ -174,10 +176,10 @@ runTest('All 30 diagrams have exactly 5 MCQs (150 total) with 4 options and vali
       assert.ok(typeof mcq.explanation === 'string' && mcq.explanation.trim().length > 15, `MCQ ${idx + 1} explanation missing in ${d.id}`);
     });
   });
-  assert.strictEqual(totalMcqs, 150, `Expected 150 total MCQs across 30 diagrams, got ${totalMcqs}`);
+  assert.strictEqual(totalMcqs, 280, `Expected 280 total MCQs across 56 diagrams, got ${totalMcqs}`);
 });
 
-runTest('All 30 diagrams have exactly 2 Viva Voce defense questions (60 total) with model answers', () => {
+runTest('All 56 diagrams have exactly 2 Viva Voce defense questions (112 total) with model answers', () => {
   let totalViva = 0;
   diagrams.forEach(d => {
     assert.ok(Array.isArray(d.vivaQuestions), `Viva questions must be an array for ${d.id}`);
@@ -188,7 +190,7 @@ runTest('All 30 diagrams have exactly 2 Viva Voce defense questions (60 total) w
       assert.ok(typeof viva.answer === 'string' && viva.answer.trim().length > 30, `Viva ${idx + 1} answer missing in ${d.id}`);
     });
   });
-  assert.strictEqual(totalViva, 60, `Expected 60 total Viva questions across 30 diagrams, got ${totalViva}`);
+  assert.strictEqual(totalViva, 112, `Expected 112 total Viva questions across 56 diagrams, got ${totalViva}`);
 });
 
 // Test Suite: Curriculum-Specific Scientific Accuracy Audits

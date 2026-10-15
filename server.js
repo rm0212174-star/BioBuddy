@@ -60,10 +60,15 @@ const MAX_PROMPT_LENGTH = parseInt(process.env.MAX_PROMPT_LENGTH, 10) || 3000;
 const MAX_PAYLOAD_BYTES = 100 * 1024; // 100 KB max request body
 
 const ALLOWED_MODELS = [
-  'gemini-3.5-flash',
   'gemini-2.5-flash',
-  'gemini-2.5-flash-lite',
-  'gemini-3.8-flash',
+  'gemini-2.0-flash',
+  'gemini-1.5-flash',
+  'gemini-2.5-pro',
+  'gemini-3.5-flash'
+];
+
+const MODEL_CASCADE = [
+  'gemini-2.5-flash',
   'gemini-2.0-flash',
   'gemini-1.5-flash'
 ];
@@ -73,9 +78,9 @@ if (envModel && !ALLOWED_MODELS.includes(envModel)) {
   ALLOWED_MODELS.unshift(envModel);
 }
 
-const DEFAULT_MODEL = envModel || 'gemini-3.5-flash';
+const DEFAULT_MODEL = envModel || 'gemini-2.5-flash';
 
-// State tracking for upstream provider daily quota (20 requests/day free tier)
+// State tracking for upstream provider daily quota (free tier rate/daily limit)
 let isDailyQuotaExhausted = false;
 let dailyQuotaDetectedDate = '';
 
@@ -98,6 +103,83 @@ function markDailyQuotaExhausted() {
 function clearDailyQuotaExhausted() {
   isDailyQuotaExhausted = false;
   dailyQuotaDetectedDate = '';
+}
+
+// -----------------------------------------------------------------------------
+// Daily Student AI Question Allowance (10 Questions/Day Reset at Midnight IST)
+// -----------------------------------------------------------------------------
+const DAILY_AI_QUESTION_LIMIT = 10;
+const aiUserDailyUsage = new Map(); // key: `${userKey}_${kolkataDate}` -> { count: number, lastPrompt: string, lastSuccessAt: number }
+
+function getKolkataDateString() {
+  try {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+  } catch (_) {
+    const istOffset = 5.5 * 60 * 60 * 1000;
+    return new Date(Date.now() + istOffset).toISOString().slice(0, 10);
+  }
+}
+
+function getUserIdFromRequest(req, body = {}) {
+  // 1. Check custom user identity headers
+  const headerUserId = req.headers['x-biobuddy-user-id'] || req.headers['x-user-id'];
+  if (headerUserId && typeof headerUserId === 'string' && headerUserId.trim()) {
+    return headerUserId.trim();
+  }
+
+  // 2. Check JSON body fields
+  if (body && typeof body === 'object') {
+    if (typeof body.userId === 'string' && body.userId.trim()) return body.userId.trim();
+    if (typeof body.userEmail === 'string' && body.userEmail.trim()) return body.userEmail.trim().toLowerCase();
+  }
+
+  // 3. Inspect Authorization header (Supabase JWT payload)
+  const authHeader = req.headers.authorization || req.headers.Authorization;
+  if (authHeader && typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
+    const token = authHeader.slice(7).trim();
+    try {
+      const parts = token.split('.');
+      if (parts.length === 3) {
+        const payloadStr = Buffer.from(parts[1], 'base64url').toString('utf8');
+        const payload = JSON.parse(payloadStr);
+        if (payload.sub) return payload.sub;
+        if (payload.email) return String(payload.email).toLowerCase();
+      }
+    } catch (_) {}
+  }
+
+  // 4. Fallback to client IP address
+  const clientIp = getClientIp(req);
+  return `guest_${clientIp}`;
+}
+
+function getUserDailyUsage(userKey, dateStr = getKolkataDateString()) {
+  const compositeKey = `${userKey}_${dateStr}`;
+  const record = aiUserDailyUsage.get(compositeKey) || { count: 0, lastPrompt: '', lastSuccessAt: 0 };
+  const remaining = Math.max(0, DAILY_AI_QUESTION_LIMIT - record.count);
+  return {
+    compositeKey,
+    count: record.count,
+    lastPrompt: record.lastPrompt,
+    remaining,
+    total: DAILY_AI_QUESTION_LIMIT,
+    date: dateStr,
+    allowed: record.count < DAILY_AI_QUESTION_LIMIT
+  };
+}
+
+function recordUserQuestionSuccess(userKey, prompt, dateStr = getKolkataDateString()) {
+  const compositeKey = `${userKey}_${dateStr}`;
+  const record = aiUserDailyUsage.get(compositeKey) || { count: 0, lastPrompt: '', lastSuccessAt: 0 };
+  record.count += 1;
+  record.lastPrompt = prompt;
+  record.lastSuccessAt = Date.now();
+  aiUserDailyUsage.set(compositeKey, record);
+  return {
+    count: record.count,
+    remaining: Math.max(0, DAILY_AI_QUESTION_LIMIT - record.count),
+    total: DAILY_AI_QUESTION_LIMIT
+  };
 }
 
 // Broad, academically rigorous system prompt covering science, research, pedagogy & safety
@@ -338,6 +420,21 @@ function parseGeminiError(err) {
   let isPerMinuteQuota = false;
   let isOverloaded = false;
 
+  const msgLowerEarly = rawMessage.toLowerCase();
+  if (err?.name === 'AbortError' || msgLowerEarly.includes('abort') || msgLowerEarly.includes('timeout') || msgLowerEarly.includes('etimedout')) {
+    return {
+      status: 504,
+      is429: false,
+      is503: false,
+      isOverloaded: false,
+      isDailyQuota: false,
+      isPerMinuteQuota: false,
+      isTimeout: true,
+      retryDelaySeconds: 5,
+      sanitizedMessage: 'Request timed out while waiting for AI model response.'
+    };
+  }
+
   // Extract structured JSON if embedded in error message
   try {
     const jsonStart = rawMessage.indexOf('{');
@@ -517,6 +614,7 @@ async function callGeminiApi(apiKey, model, contents, signal, allowRetry = true)
   const ai = new GoogleGenAI({
     apiKey,
     httpOptions: {
+      timeout: 40000,
       retryOptions: {
         attempts: 1 // BioBuddy manages bounded retries explicitly to prevent quota exhaustion
       }
@@ -541,6 +639,7 @@ async function callGeminiApi(apiKey, model, contents, signal, allowRetry = true)
       ok: true,
       status: 200,
       text: responseText,
+      model: model,
       json: async () => ({
         candidates: [{
           content: {
@@ -558,9 +657,8 @@ async function callGeminiApi(apiKey, model, contents, signal, allowRetry = true)
     }
 
     // Bounded retry: retry for temporary per-minute rate limits OR temporary 503 high-demand spikes
-    // and only if we haven't retried yet and request is not aborted
-    if (allowRetry && !signal?.aborted && (parsed.isPerMinuteQuota || parsed.isOverloaded)) {
-      const waitSeconds = Math.min(parsed.retryDelaySeconds || (parsed.isOverloaded ? 2 : 2), 4);
+    if (allowRetry && !signal?.aborted && !parsed.isTimeout && (parsed.isPerMinuteQuota || parsed.isOverloaded || parsed.status === 503)) {
+      const waitSeconds = Math.min(parsed.retryDelaySeconds || 2, 4);
       const reason = parsed.isOverloaded ? '503 model demand spike' : '429 rate limit burst';
       console.warn(`[Gemini Retry] Temporary ${reason}. Executing single bounded retry in ${waitSeconds}s...`);
       await new Promise(r => setTimeout(r, waitSeconds * 1000));
@@ -586,8 +684,36 @@ async function callGeminiApi(apiKey, model, contents, signal, allowRetry = true)
 }
 
 /**
+ * GET or POST /api/ai/allowance
+ * Reports the student's daily 10-question allowance in Asia/Kolkata (IST) time zone.
+ */
+async function handleAiAllowance(req, res, parsedUrl) {
+  let body = {};
+  if (req.method === 'POST') {
+    try {
+      body = await parseJsonBody(req);
+    } catch (_) {}
+  }
+  const userKey = getUserIdFromRequest(req, body);
+  const usage = getUserDailyUsage(userKey);
+  return sendJson(req, res, 200, {
+    ok: true,
+    allowed: usage.allowed,
+    remaining: usage.remaining,
+    total: usage.total,
+    used: usage.count,
+    date: usage.date,
+    timeZone: 'Asia/Kolkata',
+    resetsAt: 'Midnight IST',
+    message: usage.allowed
+      ? `${usage.remaining} of ${usage.total} questions remaining today`
+      : "You've used all 10 AI questions for today. Your allowance will renew tomorrow."
+  });
+}
+
+/**
  * POST /api/ai/chat
- * Secure generative AI tutor endpoint with rate limiting, validation, and error shielding.
+ * Secure generative AI tutor endpoint with rate limiting, validation, daily allowance, and error shielding.
  */
 async function handleChat(req, res) {
   const clientIp = getClientIp(req);
@@ -627,6 +753,21 @@ async function handleChat(req, res) {
       ok: false,
       error: 'INVALID_JSON',
       message: 'Request body must be valid JSON.'
+    });
+  }
+
+  // Enforce 10-question daily student allowance in Asia/Kolkata (midnight IST reset)
+  const userKey = getUserIdFromRequest(req, body);
+  const userUsage = getUserDailyUsage(userKey);
+  if (!userUsage.allowed) {
+    return sendJson(req, res, 429, {
+      ok: false,
+      error: 'DAILY_ALLOWANCE_EXCEEDED',
+      quotaType: 'user_daily_allowance',
+      retryable: false,
+      remaining: 0,
+      total: DAILY_AI_QUESTION_LIMIT,
+      message: "You've used all 10 AI questions for today. Your allowance will renew tomorrow."
     });
   }
 
@@ -697,22 +838,21 @@ async function handleChat(req, res) {
 
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 28000); // 28s timeout
+    const timeout = setTimeout(() => controller.abort(), 45000); // 45s timeout
 
     let upstreamResponse = await callGeminiApi(apiKey, targetModel, safeContents, controller.signal);
 
-    // Dynamic model fallback on 404 (retired model) or 503 (high demand)
-    if (!upstreamResponse.ok && (upstreamResponse.status === 404 || upstreamResponse.status === 503) && !controller.signal.aborted) {
-      const fallbackModel = (targetModel !== DEFAULT_MODEL)
-        ? DEFAULT_MODEL
-        : (targetModel === 'gemini-3.5-flash' ? 'gemini-2.5-flash' : 'gemini-3.5-flash');
-      
-      if (fallbackModel !== targetModel) {
+    // Dynamic model fallback on 404 (retired model) or 503 (high demand) or 502 (upstream error)
+    if (!upstreamResponse.ok && (upstreamResponse.status === 404 || upstreamResponse.status === 503 || upstreamResponse.status === 502) && !controller.signal.aborted) {
+      const candidates = MODEL_CASCADE.filter(m => m !== targetModel);
+      for (const fallbackModel of candidates) {
+        if (controller.signal.aborted) break;
         console.warn(`[Gemini Fallback] Model ${targetModel} returned ${upstreamResponse.status}. Attempting fallback to ${fallbackModel}...`);
         const fallbackResponse = await callGeminiApi(apiKey, fallbackModel, safeContents, controller.signal, false);
         if (fallbackResponse.ok) {
           upstreamResponse = fallbackResponse;
           targetModel = fallbackModel;
+          break;
         }
       }
     }
@@ -786,17 +926,26 @@ async function handleChat(req, res) {
       });
     }
 
+    // Deduct user daily allowance ONLY upon successful question answer generation
+    const updatedUsage = recordUserQuestionSuccess(userKey, rawPrompt);
+
     return sendJson(req, res, 200, {
       ok: true,
       text: responseText,
-      model: targetModel
+      model: targetModel,
+      allowance: {
+        used: updatedUsage.count,
+        remaining: updatedUsage.remaining,
+        total: updatedUsage.total,
+        message: `${updatedUsage.remaining} of ${updatedUsage.total} questions remaining today`
+      }
     });
   } catch (err) {
     if (err.name === 'AbortError') {
       return sendJson(req, res, 504, {
         ok: false,
         error: 'TIMEOUT',
-        message: 'AI response timed out after 28 seconds.'
+        message: 'AI response timed out after 45 seconds.'
       });
     }
 
@@ -1437,6 +1586,10 @@ const server = http.createServer((req, res) => {
     return handleChat(req, res);
   }
 
+  if (pathname === '/api/ai/allowance' && (method === 'GET' || method === 'POST')) {
+    return handleAiAllowance(req, res, parsedUrl);
+  }
+
   if (pathname === '/api/ai/test' && method === 'POST') {
     return handleTest(req, res);
   }
@@ -1541,5 +1694,12 @@ module.exports = {
   markDailyQuotaExhausted,
   clearDailyQuotaExhausted,
   ALLOWED_MODELS,
-  DEFAULT_MODEL
+  DEFAULT_MODEL,
+  MODEL_CASCADE,
+  DAILY_AI_QUESTION_LIMIT,
+  getUserDailyUsage,
+  recordUserQuestionSuccess,
+  getKolkataDateString,
+  aiUserDailyUsage,
+  handleAiAllowance
 };

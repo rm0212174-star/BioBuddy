@@ -515,6 +515,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (views.askAi) views.askAi.style.display = 'block';
         if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Ask BioBuddy AI';
         updateAiStatus();
+        if (aiAssistant && typeof aiAssistant.checkAllowance === 'function') {
+          aiAssistant.checkAllowance().then(updateAiAllowanceUI).catch(() => {});
+        }
         break;
 
       case 'leaderboard':
@@ -572,7 +575,9 @@ document.addEventListener('DOMContentLoaded', () => {
       topbarStreak.innerHTML = `${flameSvg} ${student.streakDays || 1}d`;
     }
     if (topbarAvatar) {
-      if (window.BioBuddyIcons && typeof window.BioBuddyIcons.get === 'function') {
+      if (student.avatar && (student.avatar.startsWith('data:image/') || student.avatar.startsWith('http'))) {
+        topbarAvatar.innerHTML = `<img src="${student.avatar}" alt="Avatar" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" />`;
+      } else if (window.BioBuddyIcons && typeof window.BioBuddyIcons.get === 'function') {
         topbarAvatar.innerHTML = window.BioBuddyIcons.get(student.avatar || 'user', { size: 16 });
       } else {
         topbarAvatar.textContent = student.avatar || '👤';
@@ -1144,6 +1149,82 @@ document.addEventListener('DOMContentLoaded', () => {
   updateAiStatus();
   window.addEventListener('biobuddy:aiStatusChanged', updateAiStatus);
 
+  const aiAllowancePill = document.getElementById('aiAllowancePill');
+  const aiAllowanceText = document.getElementById('aiAllowanceText');
+  const aiAllowanceLockedBanner = document.getElementById('aiAllowanceLockedBanner');
+  const aiAllowanceLockedMessage = document.getElementById('aiAllowanceLockedMessage');
+
+  function updateAiAllowanceUI(allowance) {
+    if (!allowance) return;
+    const remaining = typeof allowance.remaining === 'number' ? allowance.remaining : 10;
+    const total = allowance.total || 10;
+    const isExhausted = remaining <= 0 || allowance.allowed === false;
+
+    if (aiAllowanceText) {
+      aiAllowanceText.textContent = `${remaining} of ${total} questions remaining today`;
+    }
+
+    if (aiAllowancePill) {
+      if (isExhausted) {
+        aiAllowancePill.classList.add('exhausted');
+        aiAllowancePill.style.background = 'rgba(239, 68, 68, 0.15)';
+        aiAllowancePill.style.borderColor = 'rgba(239, 68, 68, 0.4)';
+        aiAllowancePill.style.color = '#ef4444';
+      } else if (remaining <= 3) {
+        aiAllowancePill.classList.remove('exhausted');
+        aiAllowancePill.style.background = 'rgba(245, 158, 11, 0.15)';
+        aiAllowancePill.style.borderColor = 'rgba(245, 158, 11, 0.4)';
+        aiAllowancePill.style.color = '#f59e0b';
+      } else {
+        aiAllowancePill.classList.remove('exhausted');
+        aiAllowancePill.style.background = '';
+        aiAllowancePill.style.borderColor = '';
+        aiAllowancePill.style.color = '';
+      }
+    }
+
+    if (aiAllowanceLockedBanner) {
+      if (isExhausted) {
+        aiAllowanceLockedBanner.style.display = 'flex';
+        if (aiAllowanceLockedMessage) {
+          aiAllowanceLockedMessage.textContent = "You've used all 10 AI questions for today. Your allowance will renew tomorrow.";
+        }
+      } else {
+        aiAllowanceLockedBanner.style.display = 'none';
+      }
+    }
+
+    if (aiInputText) {
+      if (isExhausted) {
+        aiInputText.disabled = true;
+        aiInputText.placeholder = "You've used all 10 AI questions for today. Your allowance will renew tomorrow.";
+      } else if (!isAiGenerating) {
+        aiInputText.disabled = false;
+        aiInputText.placeholder = "Ask any science or research question... (Enter to send, Shift+Enter for new line)";
+      }
+    }
+
+    if (aiSendBtn) {
+      if (isExhausted) {
+        aiSendBtn.disabled = true;
+        aiSendBtn.title = "Daily question allowance reached (10/10)";
+      } else if (!isAiGenerating) {
+        aiSendBtn.disabled = false;
+        aiSendBtn.title = "Send question";
+      }
+    }
+
+    document.querySelectorAll('.ai-prompt-chip').forEach((chip) => {
+      chip.style.opacity = isExhausted ? '0.5' : '1';
+      chip.style.cursor = isExhausted ? 'not-allowed' : 'pointer';
+    });
+  }
+
+  window.addEventListener('biobuddy:aiAllowanceChanged', (e) => updateAiAllowanceUI(e.detail));
+  if (aiAssistant && typeof aiAssistant.checkAllowance === 'function') {
+    aiAssistant.checkAllowance().then(updateAiAllowanceUI).catch(() => {});
+  }
+
   if (btnOpenAiConfig && aiConfigModal) {
     btnOpenAiConfig.addEventListener('click', () => {
       aiConfigModal.classList.add('open');
@@ -1306,6 +1387,13 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     if (!aiAssistant || !prompt || isAiGenerating || aiAssistant.isRequestInProgress) return;
+
+    const curAllowance = (typeof aiAssistant.getAllowance === 'function') ? aiAssistant.getAllowance() : null;
+    if (curAllowance && curAllowance.checked && (curAllowance.remaining <= 0 || curAllowance.allowed === false)) {
+      updateAiAllowanceUI(curAllowance);
+      showToast("You've used all 10 AI questions for today. Your allowance will renew tomorrow.", '⏳', 4000);
+      return;
+    }
     
     isAiGenerating = true;
     if (aiInputText) {
@@ -1420,7 +1508,11 @@ document.addEventListener('DOMContentLoaded', () => {
     } finally {
       isAiGenerating = false;
       if (aiStopBtn) aiStopBtn.style.display = 'none';
-      if (aiSendBtn) aiSendBtn.disabled = false;
+      if (aiAssistant && typeof aiAssistant.getAllowance === 'function') {
+        updateAiAllowanceUI(aiAssistant.getAllowance());
+      } else {
+        if (aiSendBtn) aiSendBtn.disabled = false;
+      }
       document.querySelectorAll('.ai-prompt-chip').forEach(c => c.style.pointerEvents = '');
       if (aiChatThread) aiChatThread.scrollTop = aiChatThread.scrollHeight;
     }
@@ -2125,7 +2217,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <span style="display:flex; justify-content:center; margin-bottom:0.75rem;"><i data-lucide="layers" style="width:36px; height:36px; color:var(--text-muted);"></i></span>
         <p style="font-size:1.15rem; font-weight:700; color:var(--text-main);">No scientific diagrams matched your search</p>
         <p style="font-size:0.88rem; margin:0.35rem 0 1.25rem; color:var(--text-secondary);">Try a broader scientific keyword (e.g. “CRISPR”, “Polymerase”, “Glycolysis”, “T-cell”, “Chemostat”) or clear active category filters.</p>
-        <button type="button" class="btn-full-grid-view" id="emptyResetDiagramFiltersBtn">Reset Filters &amp; Show All 30 Diagrams</button>
+        <button type="button" class="btn-full-grid-view" id="emptyResetDiagramFiltersBtn">Reset Filters &amp; Show All ${window.BIOBUDDY_DIAGRAMS ? window.BIOBUDDY_DIAGRAMS.length : 56} Diagrams</button>
       `;
       gridContainer.appendChild(emptyCard);
       const resetBtn = emptyCard.querySelector('#emptyResetDiagramFiltersBtn');
@@ -2282,7 +2374,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <div>
             <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.5rem; flex-wrap:wrap;">
               <span class="catalog-cat-badge"><i data-lucide="layers" class="btn-icon"></i> ${escapeHtml(item.category)}</span>
-              <span class="equipment-item-num">Item ${item.number || (currentIndex + 1)} of 30</span>
+              <span class="equipment-item-num">Item ${item.number || (currentIndex + 1)} of ${(window.BIOBUDDY_DIAGRAMS ? window.BIOBUDDY_DIAGRAMS.length : 56)}</span>
               <span class="equipment-badge-verified"><i data-lucide="check-circle-2" class="btn-icon"></i> MSc Peer-Reviewed Curriculum</span>
             </div>
             <h1 style="font-size:1.65rem; font-weight:800; color:var(--text-main); line-height:1.3; margin:0 0 0.5rem;">
@@ -3458,30 +3550,68 @@ document.addEventListener('DOMContentLoaded', () => {
     const avBig = document.getElementById('profileAvatarBig');
     const nameDisp = document.getElementById('profileNameDisplay');
     const userDisp = document.getElementById('profileUsernameDisplay');
+    const emailDisp = document.getElementById('profileEmailDisplay');
     const ltPts = document.getElementById('profLifetimePoints');
     const wkPts = document.getElementById('profWeeklyPoints');
     const strk = document.getElementById('profStreak');
     const acc = document.getElementById('profAccuracy');
+    const quizzesComp = document.getElementById('profQuizzesCompleted');
+    const questionsAns = document.getElementById('profQuestionsAnswered');
+    const btnRemovePhoto = document.getElementById('btnRemovePhoto');
 
-    if (avBig) { if (window.BioBuddyIcons) avBig.innerHTML = window.BioBuddyIcons.get(prof.avatar || 'user', { size: 48 }); else avBig.textContent = prof.avatar || '👤'; }
-    if (nameDisp) nameDisp.textContent = prof.displayName || 'Alex Chen';
-    if (userDisp) userDisp.textContent = `@${prof.username || 'alex_biotech'}`;
+    const hasCustomPhoto = prof.avatar && (prof.avatar.startsWith('data:image/') || prof.avatar.startsWith('http'));
+    if (avBig) {
+      if (hasCustomPhoto) {
+        avBig.innerHTML = `<img src="${prof.avatar}" alt="Profile Photo" id="profileAvatarImg" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" />`;
+      } else if (window.BioBuddyIcons && typeof window.BioBuddyIcons.get === 'function') {
+        avBig.innerHTML = window.BioBuddyIcons.get(prof.avatar || 'user', { size: 48 });
+      } else {
+        avBig.textContent = prof.avatar || '👤';
+      }
+    }
+
+    if (btnRemovePhoto) {
+      btnRemovePhoto.style.display = hasCustomPhoto ? 'inline-flex' : 'none';
+    }
+
+    const authUser = (window.BioBuddyAuth && typeof window.BioBuddyAuth.getUser === 'function') ? window.BioBuddyAuth.getUser() : null;
+    const isAuth = Boolean(window.BioBuddyAuth && typeof window.BioBuddyAuth.isAuthenticated === 'function' && window.BioBuddyAuth.isAuthenticated());
+    const userEmail = (authUser && authUser.email) ? authUser.email : '';
+
+    if (nameDisp) nameDisp.textContent = prof.displayName || 'Scholar';
+    if (userDisp) userDisp.textContent = `@${prof.username || 'scholar'}`;
+    if (emailDisp) {
+      if (isAuth && userEmail) {
+        emailDisp.innerHTML = `<i data-lucide="check-circle-2" class="btn-icon" style="color:#10b981;"></i> ${escapeHtml(userEmail)}`;
+      } else {
+        emailDisp.innerHTML = `<i data-lucide="mail" class="btn-icon"></i> Guest Mode (Unlinked)`;
+      }
+    }
+
     if (ltPts) ltPts.textContent = prof.lifetimePoints || 0;
     if (wkPts) wkPts.textContent = prof.weeklyPoints || 0;
-    if (strk) { if (window.BioBuddyIcons) strk.innerHTML = `${window.BioBuddyIcons.get('flame', { size: 14, className: 'btn-icon' })} ${prof.streakDays || 4} Days`; else strk.textContent = `🔥 ${prof.streakDays || 4} Days`; }
+    if (strk) { if (window.BioBuddyIcons) strk.innerHTML = `${window.BioBuddyIcons.get('flame', { size: 14, className: 'btn-icon' })} ${prof.streakDays || 1} Day${(prof.streakDays || 1) === 1 ? '' : 's'}`; else strk.textContent = `🔥 ${prof.streakDays || 1} Day`; }
     if (acc) acc.textContent = `${gamification.getAccuracy()}%`;
+    if (quizzesComp) quizzesComp.textContent = prof.quizzesCompleted || 0;
+    if (questionsAns) questionsAns.textContent = prof.quizzesTotalQuestions || ((prof.quizzesCompleted || 0) * 5) || 0;
 
     // Populate Form Inputs
     const inName = document.getElementById('profInputDisplayName');
     const inUser = document.getElementById('profInputUsername');
+    const inEmail = document.getElementById('profInputEmail');
     const inCourse = document.getElementById('profInputCourse');
+    const inSpec = document.getElementById('profInputSpecialization');
+    const inGrad = document.getElementById('profInputGradYear');
     const inInst = document.getElementById('profInputInstitution');
     const inBio = document.getElementById('profInputBio');
     const inInt = document.getElementById('profInputInterests');
 
     if (inName) inName.value = prof.displayName || '';
     if (inUser) inUser.value = prof.username || '';
+    if (inEmail) inEmail.value = isAuth && userEmail ? userEmail : 'Guest Scholar (Sign in with Google to sync)';
     if (inCourse) inCourse.value = prof.course || '';
+    if (inSpec) inSpec.value = prof.specialization || '';
+    if (inGrad) inGrad.value = prof.gradYear || '';
     if (inInst) inInst.value = prof.institution || '';
     if (inBio) inBio.value = prof.bio || '';
     if (inInt) inInt.value = prof.interests || '';
@@ -3526,15 +3656,105 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // Photo Upload & Remove Handlers
+  const btnUploadPhoto = document.getElementById('btnUploadPhoto');
+  const profilePhotoInput = document.getElementById('profilePhotoInput');
+  const btnRemovePhoto = document.getElementById('btnRemovePhoto');
+  const btnCancelProfile = document.getElementById('btnCancelProfile');
+
+  if (btnUploadPhoto && profilePhotoInput) {
+    btnUploadPhoto.addEventListener('click', () => {
+      profilePhotoInput.click();
+    });
+
+    profilePhotoInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      if (file.size > 5 * 1024 * 1024) {
+        showToast('Image file too large (max 5MB). Please choose a smaller photo.', '⚠️', 3500);
+        profilePhotoInput.value = '';
+        return;
+      }
+
+      const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
+      if (!validTypes.includes(file.type)) {
+        showToast('Please select a valid image file (JPG, PNG, or WebP).', '⚠️', 3500);
+        profilePhotoInput.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (loadEvt) => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = 200;
+            canvas.height = 200;
+            const ctx = canvas.getContext('2d');
+            const minDim = Math.min(img.width, img.height);
+            const sx = (img.width - minDim) / 2;
+            const sy = (img.height - minDim) / 2;
+            ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, 200, 200);
+            const compressed = canvas.toDataURL('image/jpeg', 0.85);
+
+            if (gamification) {
+              gamification.profile.avatar = compressed;
+              gamification.saveProfile();
+              if (window.BioBuddyAuth && window.BioBuddyAuth.isAuthenticated()) {
+                window.BioBuddyAuth.syncProfileToCloud(gamification.profile);
+              }
+              renderProfile();
+              refreshTopbarProfile();
+              showToast('Profile photo updated successfully!', '📷', 2500);
+            }
+          } catch (err) {
+            showToast('Failed to process image. Please try another file.', '⚠️', 3000);
+          }
+        };
+        img.onerror = () => {
+          showToast('Failed to load image file.', '⚠️', 3000);
+        };
+        img.src = loadEvt.target.result;
+      };
+      reader.readAsDataURL(file);
+      profilePhotoInput.value = '';
+    });
+  }
+
+  if (btnRemovePhoto) {
+    btnRemovePhoto.addEventListener('click', () => {
+      if (!gamification) return;
+      gamification.profile.avatar = 'user';
+      gamification.saveProfile();
+      if (window.BioBuddyAuth && window.BioBuddyAuth.isAuthenticated()) {
+        window.BioBuddyAuth.syncProfileToCloud(gamification.profile);
+      }
+      renderProfile();
+      refreshTopbarProfile();
+      showToast('Profile photo removed. Reverted to default avatar.', '👤', 2000);
+    });
+  }
+
+  if (btnCancelProfile) {
+    btnCancelProfile.addEventListener('click', () => {
+      renderProfile();
+      showToast('Profile changes discarded.', 'ℹ️', 2000);
+    });
+  }
+
   // Profile Form Submit
   const profileForm = document.getElementById('profileForm');
   if (profileForm) {
     profileForm.addEventListener('submit', (e) => {
       e.preventDefault();
       if (!gamification) return;
-      gamification.profile.displayName = document.getElementById('profInputDisplayName')?.value.trim() || 'Student';
+      gamification.profile.displayName = document.getElementById('profInputDisplayName')?.value.trim() || 'Scholar';
       gamification.profile.username = document.getElementById('profInputUsername')?.value.trim() || 'scholar';
       gamification.profile.course = document.getElementById('profInputCourse')?.value.trim() || '';
+      gamification.profile.specialization = document.getElementById('profInputSpecialization')?.value.trim() || '';
+      gamification.profile.gradYear = document.getElementById('profInputGradYear')?.value.trim() || '';
       gamification.profile.institution = document.getElementById('profInputInstitution')?.value.trim() || '';
       gamification.profile.bio = document.getElementById('profInputBio')?.value.trim() || '';
       gamification.profile.interests = document.getElementById('profInputInterests')?.value.trim() || '';

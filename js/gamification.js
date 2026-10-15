@@ -107,6 +107,8 @@
     avatar: '👩‍🔬',
     bio: 'Biotechnology & Life Sciences scholar.',
     course: 'B.Sc. Biotechnology',
+    specialization: '',
+    gradYear: '',
     institution: '',
     interests: 'Molecular Biology, Genetics, Bioinformatics',
     lifetimePoints: 0,

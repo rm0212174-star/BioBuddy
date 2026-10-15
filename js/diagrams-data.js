@@ -2,7 +2,7 @@
  * ==============================================================================
  * BioBuddy - Scientific Diagram Library Data Store
  * MSc Biotechnology Interactive Vector Diagram Database
- * Total Diagrams: 30 Across 5 Curated Domains
+ * Total Diagrams: 56 Across 6 Curated Domains
  * All MCQs and Viva Questions Simplified for Beginner Understanding
  * ==============================================================================
  */
@@ -16,7 +16,8 @@
   "Biotechnology Techniques",
   "Biochemistry and Metabolism",
   "Cell Biology and Immunology",
-  "Microbiology and Bioprocessing"
+  "Microbiology and Bioprocessing",
+  "Environmental Biotechnology"
 ];
 
   const DIAGRAMS = [
@@ -4670,6 +4671,3697 @@
       "Industrial Standard: Fed-batch is the dominant operating mode for recombinant therapeutics, industrial enzymes, and mammalian monoclonal antibody production (CHO cell titers exceeding 5–10 g/L).",
       "Crabtree Effect (Glucose Repression): In Saccharomyces cerevisiae, excess glucose (>0.1 g/L) represses respiration and forces aerobic ethanol fermentation; fed-batch feeding maintains glucose <0.05 g/L to force purely oxidative high-biomass growth.",
       "Volumetric Productivity Comparison: Continuous culture offers the highest volumetric productivity (g product / L·hr) because downtime for cleaning and sterilization is eliminated, but risks genetic instability and contamination over extended runs."
+    ]
+  },
+  {
+    "id": "gram-pos-vs-gram-neg-cell-wall",
+    "number": 31,
+    "title": "Gram-Positive vs Gram-Negative Cell Wall Architecture",
+    "category": "Microbiology and Bioprocessing",
+    "categoryIcon": "🧫",
+    "keywords": [
+      "peptidoglycan",
+      "lipopolysaccharide",
+      "LPS",
+      "teichoic acid",
+      "outer membrane",
+      "periplasmic space",
+      "Gram stain",
+      "crystal violet",
+      "lipid A"
+    ],
+    "overview": "The bacterial cell wall provides structural integrity and osmotic protection, fundamentally categorizing eubacteria into Gram-positive and Gram-negative phyla based on envelope architecture. Gram-positive cell walls comprise a thick, multilayered peptidoglycan mesh (20–80 nm) rich in lipoteichoic and wall teichoic acids. Gram-negative envelopes feature a much thinner peptidoglycan layer (2–7 nm) housed within an expansive periplasmic space and surrounded by an asymmetric outer membrane containing lipopolysaccharide (LPS), porins, and Braun's lipoprotein.",
+    "components": [
+      {
+        "name": "Thick Peptidoglycan (Gram+)",
+        "function": "A 20-80 nm rigid polymeric matrix composed of alternating beta-1,4-linked NAG and NAM glycans cross-linked by pentaglycine peptide bridges, retaining crystal violet-iodine complexes."
+      },
+      {
+        "name": "Teichoic & Lipoteichoic Acids",
+        "function": "Glycerol or ribitol phosphate polymers conferring negative charge, sequestering Mg2+ cations, and anchoring the cell wall to the inner plasma membrane."
+      },
+      {
+        "name": "Outer Membrane & Porins (Gram-)",
+        "function": "Asymmetric lipid bilayer serving as a selective permeability barrier; trimetric porin proteins allow passive diffusion of hydrophilic solutes <600 Da."
+      },
+      {
+        "name": "Lipopolysaccharide (LPS / Endotoxin)",
+        "function": "Outer leaflet glycolipid comprising O-antigen polysaccharide, core oligosaccharide, and toxic Lipid A anchor responsible for septic shock induction."
+      },
+      {
+        "name": "Periplasmic Space",
+        "function": "Gel-like enzymatic compartment between inner and outer membranes (20-40% of cell volume) containing nutrient-binding proteins, beta-lactamases, and chaperones."
+      }
+    ],
+    "mechanism": [
+      "Crystal Violet Penetration: The cationic dye enters both Gram-positive and Gram-negative cells, staining cytoplasm deep purple.",
+      "Iodine Mordant Complexation: Gram's iodine enters and forms an insoluble, bulky Crystal Violet-Iodine (CV-I) crystal precipitate within both cells.",
+      "Ethanol Decolorization: Alcohol extracts lipids from the Gram-negative outer membrane and thins the thin peptidoglycan, allowing CV-I complexes to wash out. Conversely, alcohol dehydrates the thick Gram-positive peptidoglycan, shrinking pores and trapping CV-I.",
+      "Safranin Counterstaining: Decolorized Gram-negative cells bind the red/pink counterstain safranin, while Gram-positive cells remain intensely purple/violet."
+    ],
+    "keyFacts": [
+      "Gram-positive peptidoglycan comprises up to 90% of the dry cell wall weight, whereas Gram-negative peptidoglycan accounts for only 5–10%.",
+      "Lipid A of LPS is an endotoxin recognized by mammalian TLR4-MD2 receptors, triggering massive pro-inflammatory cytokine release (TNF-alpha, IL-1).",
+      "Penicillin selectively inhibits DD-transpeptidases that catalyze cross-linking of D-Ala-D-Ala stem peptides in peptidoglycan synthesis."
+    ],
+    "commonMistakes": [
+      "Assuming Gram-negative bacteria have no peptidoglycan (they possess a thin 2-7 nm layer in the periplasm).",
+      "Confusing endotoxins (heat-stable LPS constituent of outer membrane) with protein exotoxins (secreted by living cells)."
+    ],
+    "mcqs": [
+      {
+        "question": "Which component of the Gram-negative cell wall is responsible for endotoxic shock?",
+        "options": [
+          "O-antigen polysaccharide",
+          "Core oligosaccharide",
+          "Lipid A",
+          "Braun lipoprotein"
+        ],
+        "answerIndex": 2,
+        "explanation": "Lipid A is the hydrophobic glucosamine disaccharide lipid anchor of LPS that acts as a potent endotoxin binding TLR4."
+      },
+      {
+        "question": "Why do Gram-positive bacteria retain the Crystal Violet-Iodine (CV-I) complex during decolorization?",
+        "options": [
+          "Alcohol dehydrates thick peptidoglycan pores, trapping the bulky insoluble CV-I complex",
+          "Outer membrane prevents alcohol entry",
+          "Teichoic acids covalently bind crystal violet",
+          "Gram-positive cells lack plasma membranes"
+        ],
+        "answerIndex": 0,
+        "explanation": "Alcohol treatment dehydrates the multilayered peptidoglycan mesh, reducing intercellular pore size and permanently trapping the large CV-I crystal complex."
+      },
+      {
+        "question": "What is the structural linkage between alternating NAG and NAM units in the glycan backbone?",
+        "options": [
+          "alpha-1,4-glycosidic bond",
+          "beta-1,4-glycosidic bond",
+          "beta-1,6-glycosidic bond",
+          "alpha-1,6-glycosidic bond"
+        ],
+        "answerIndex": 1,
+        "explanation": "N-acetylglucosamine (NAG) and N-acetylmuramic acid (NAM) are linked by beta-1,4-glycosidic bonds, which are cleaved by lysozyme."
+      },
+      {
+        "question": "Which polymer is uniquely found in Gram-positive cell walls and absent in Gram-negative envelopes?",
+        "options": [
+          "Lipopolysaccharide",
+          "Porin proteins",
+          "Teichoic acid",
+          "Periplasmic alkaline phosphatase"
+        ],
+        "answerIndex": 2,
+        "explanation": "Teichoic and lipoteichoic acids are polyol phosphate polymers exclusive to Gram-positive cell walls."
+      },
+      {
+        "question": "What function does Braun's lipoprotein perform in Gram-negative bacteria?",
+        "options": [
+          "Covalently links the outer membrane to the underlying peptidoglycan layer",
+          "Transports glucose across the inner membrane",
+          "Synthesizes lipid A",
+          "Hydrolyzes beta-lactam antibiotics"
+        ],
+        "answerIndex": 0,
+        "explanation": "Braun's lipoprotein is the most abundant protein in Gram-negative cells, covalently anchoring the outer membrane to the murein layer."
+      }
+    ],
+    "vivaQuestions": [
+      {
+        "question": "Explain why lysozyme is far more effective at lysing Gram-positive bacteria than intact Gram-negative bacteria.",
+        "answer": "Lysozyme hydrolyzes the beta-1,4-glycosidic bonds between NAM and NAG. In Gram-positive bacteria, the peptidoglycan is directly exposed on the cell surface. In Gram-negative bacteria, the impermeable outer membrane physically shields the periplasmic peptidoglycan unless permeabilized by chelators like EDTA."
+      },
+      {
+        "question": "Why do over-decolorized Gram-positive cultures sometimes appear Gram-negative under the microscope?",
+        "answer": "Prolonged exposure to 95% ethanol excessively dissolves and strips cell walls, or older/stationary phase cultures with autolyzed peptidoglycan fail to trap the CV-I complex, causing false Gram-negative (pink) staining."
+      }
+    ],
+    "svg": "<svg viewBox=\"0 0 900 520\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Gram-Positive vs Gram-Negative Cell Wall Architecture\">\n  <rect width=\"900\" height=\"520\" rx=\"16\" fill=\"#0b1120\"/>\n  <text x=\"450\" y=\"38\" fill=\"#38bdf8\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\">Gram-Positive vs Gram-Negative Cell Wall Architecture</text>\n  <text x=\"450\" y=\"60\" fill=\"#94a3b8\" font-size=\"12\" text-anchor=\"middle\">Comparative Molecular Ultrastructure and Envelope Stratification</text>\n\n  <!-- Left: Gram-Positive -->\n  <rect x=\"35\" y=\"80\" width=\"400\" height=\"400\" rx=\"12\" fill=\"#111827\" stroke=\"#8b5cf6\" stroke-width=\"2\"/>\n  <rect x=\"55\" y=\"95\" width=\"360\" height=\"30\" rx=\"6\" fill=\"#8b5cf6\" fill-opacity=\"0.2\"/>\n  <text x=\"235\" y=\"116\" fill=\"#c084fc\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">GRAM-POSITIVE ENVELOPE (Retains Purple)</text>\n\n  <!-- Thick Peptidoglycan (multilayers) -->\n  <g>\n    <rect x=\"55\" y=\"140\" width=\"360\" height=\"150\" rx=\"8\" fill=\"#4c1d95\" fill-opacity=\"0.45\" stroke=\"#a855f7\" stroke-width=\"1.5\"/>\n    <text x=\"235\" y=\"195\" fill=\"#f3e8ff\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Thick Peptidoglycan Mesh (20–80 nm)</text>\n    <text x=\"235\" y=\"215\" fill=\"#d8b4fe\" font-size=\"11\" text-anchor=\"middle\">Multilayered NAG-NAM Glycan Strands (up to 90% dry wt)</text>\n    <line x1=\"80\" y1=\"170\" x2=\"390\" y2=\"170\" stroke=\"#c084fc\" stroke-width=\"2\" stroke-dasharray=\"6,4\"/>\n    <line x1=\"80\" y1=\"230\" x2=\"390\" y2=\"230\" stroke=\"#c084fc\" stroke-width=\"2\" stroke-dasharray=\"6,4\"/>\n    <!-- Teichoic acids vertical threads -->\n    <line x1=\"120\" y1=\"130\" x2=\"120\" y2=\"330\" stroke=\"#f59e0b\" stroke-width=\"4\"/>\n    <circle cx=\"120\" cy=\"130\" r=\"5\" fill=\"#f59e0b\"/>\n    <text x=\"120\" y=\"120\" fill=\"#fde68a\" font-size=\"10\" text-anchor=\"middle\">Lipoteichoic Acid</text>\n    <line x1=\"280\" y1=\"145\" x2=\"280\" y2=\"285\" stroke=\"#ec4899\" stroke-width=\"3\"/>\n    <circle cx=\"280\" cy=\"145\" r=\"4\" fill=\"#ec4899\"/>\n    <text x=\"280\" y=\"138\" fill=\"#fbcfe8\" font-size=\"10\" text-anchor=\"middle\">Wall Teichoic Acid</text>\n  </g>\n\n  <!-- Periplasmic space (narrow) -->\n  <rect x=\"55\" y=\"295\" width=\"360\" height=\"20\" fill=\"#1e293b\"/>\n  <text x=\"235\" y=\"310\" fill=\"#94a3b8\" font-size=\"10\" text-anchor=\"middle\">Narrow Periplasmic Space (~2–5 nm)</text>\n\n  <!-- Plasma Membrane -->\n  <rect x=\"55\" y=\"320\" width=\"360\" height=\"50\" rx=\"6\" fill=\"#0f766e\" fill-opacity=\"0.6\" stroke=\"#14b8a6\" stroke-width=\"1.5\"/>\n  <text x=\"235\" y=\"350\" fill=\"#ccfbf1\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">Inner Plasma Membrane (Phospholipid Bilayer)</text>\n\n  <!-- Key characteristics summary box -->\n  <rect x=\"55\" y=\"385\" width=\"360\" height=\"80\" rx=\"6\" fill=\"#1e1b4b\" stroke=\"#6366f1\"/>\n  <text x=\"65\" y=\"405\" fill=\"#a5b4fc\" font-size=\"11\" font-weight=\"bold\">Key Gram-Positive Features:</text>\n  <text x=\"65\" y=\"423\" fill=\"#e0e7ff\" font-size=\"10\">• High teichoic acid content sequestering cations (Mg²⁺)</text>\n  <text x=\"65\" y=\"439\" fill=\"#e0e7ff\" font-size=\"10\">• No Outer Membrane • No Lipopolysaccharide (LPS)</text>\n  <text x=\"65\" y=\"455\" fill=\"#e0e7ff\" font-size=\"10\">• Highly susceptible to lysozyme and beta-lactam penicillins</text>\n\n  <!-- Right: Gram-Negative -->\n  <rect x=\"465\" y=\"80\" width=\"400\" height=\"400\" rx=\"12\" fill=\"#111827\" stroke=\"#f43f5e\" stroke-width=\"2\"/>\n  <rect x=\"485\" y=\"95\" width=\"360\" height=\"30\" rx=\"6\" fill=\"#f43f5e\" fill-opacity=\"0.2\"/>\n  <text x=\"665\" y=\"116\" fill=\"#fda4af\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">GRAM-NEGATIVE ENVELOPE (Counterstains Pink)</text>\n\n  <!-- LPS Outer leaflet -->\n  <g>\n    <!-- Outer membrane -->\n    <rect x=\"485\" y=\"140\" width=\"360\" height=\"45\" rx=\"6\" fill=\"#991b1b\" fill-opacity=\"0.5\" stroke=\"#ef4444\" stroke-width=\"1.5\"/>\n    <text x=\"665\" y=\"165\" fill=\"#fecaca\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">Outer Membrane (Asymmetric Bilayer)</text>\n    <!-- LPS bristles -->\n    <line x1=\"530\" y1=\"140\" x2=\"530\" y2=\"125\" stroke=\"#10b981\" stroke-width=\"3\"/>\n    <line x1=\"560\" y1=\"140\" x2=\"560\" y2=\"125\" stroke=\"#10b981\" stroke-width=\"3\"/>\n    <line x1=\"720\" y1=\"140\" x2=\"720\" y2=\"125\" stroke=\"#10b981\" stroke-width=\"3\"/>\n    <line x1=\"750\" y1=\"140\" x2=\"750\" y2=\"125\" stroke=\"#10b981\" stroke-width=\"3\"/>\n    <text x=\"735\" y=\"120\" fill=\"#6ee7b7\" font-size=\"10\" text-anchor=\"middle\">LPS (Lipid A + Core + O-Antigen)</text>\n    <!-- Porin -->\n    <rect x=\"615\" y=\"137\" width=\"35\" height=\"50\" rx=\"4\" fill=\"#0284c7\" stroke=\"#38bdf8\"/>\n    <text x=\"632\" y=\"165\" fill=\"#f8fafc\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">Porin</text>\n  </g>\n\n  <!-- Periplasm and Thin Peptidoglycan -->\n  <rect x=\"485\" y=\"195\" width=\"360\" height=\"115\" rx=\"6\" fill=\"#1e293b\" stroke=\"#475569\"/>\n  <text x=\"665\" y=\"215\" fill=\"#94a3b8\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">Broad Periplasmic Space (20–40% Cell Volume)</text>\n  <!-- Thin peptidoglycan -->\n  <rect x=\"505\" y=\"235\" width=\"320\" height=\"18\" rx=\"4\" fill=\"#a855f7\" stroke=\"#c084fc\"/>\n  <text x=\"665\" y=\"248\" fill=\"#f5f3ff\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">Thin Peptidoglycan Layer (2–7 nm, 5–10% dry wt)</text>\n  <!-- Braun's Lipoprotein -->\n  <line x1=\"560\" y1=\"185\" x2=\"560\" y2=\"235\" stroke=\"#f59e0b\" stroke-width=\"3\"/>\n  <text x=\"560\" y=\"220\" fill=\"#fde68a\" font-size=\"9\" text-anchor=\"middle\">Braun's LP</text>\n\n  <!-- Plasma Membrane -->\n  <rect x=\"485\" y=\"320\" width=\"360\" height=\"50\" rx=\"6\" fill=\"#0f766e\" fill-opacity=\"0.6\" stroke=\"#14b8a6\" stroke-width=\"1.5\"/>\n  <text x=\"665\" y=\"350\" fill=\"#ccfbf1\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">Inner Plasma Membrane (Phospholipid Bilayer)</text>\n\n  <!-- Key characteristics summary box -->\n  <rect x=\"485\" y=\"385\" width=\"360\" height=\"80\" rx=\"6\" fill=\"#450a0a\" stroke=\"#b91c1c\"/>\n  <text x=\"495\" y=\"405\" fill=\"#fca5a5\" font-size=\"11\" font-weight=\"bold\">Key Gram-Negative Features:</text>\n  <text x=\"495\" y=\"423\" fill=\"#fee2e2\" font-size=\"10\">• Toxic Lipid A Endotoxin triggering septic cascades</text>\n  <text x=\"495\" y=\"439\" fill=\"#fee2e2\" font-size=\"10\">• Outer membrane barrier restricts hydrophobic antibiotics</text>\n  <text x=\"495\" y=\"455\" fill=\"#fee2e2\" font-size=\"10\">• Periplasm harbors detoxifying enzymes (beta-lactamases)</text>\n</svg>",
+    "description": "Structural stratification comparing the thick, teichoic-acid-rich peptidoglycan envelope of Gram-positive bacteria to the dual-membrane, lipopolysaccharide-bearing architecture of Gram-negative bacteria.",
+    "keyLabels": [
+      "Peptidoglycan Mesh",
+      "Lipoteichoic Acid",
+      "Outer Membrane",
+      "Lipopolysaccharide (LPS)",
+      "Porin",
+      "Periplasmic Space",
+      "Braun Lipoprotein"
+    ],
+    "educationalNotes": [
+      "Crystal violet and iodine form a large water-insoluble complex inside cells.",
+      "Ethanol dehydrates the thick Gram-positive wall, trapping crystal violet, while dissolving the lipid-rich Gram-negative outer membrane and washing out dye.",
+      "Lipid A endotoxin is heat stable and responsible for toxic shock in bacteremia."
+    ]
+  },
+  {
+    "id": "bacterial-binary-fission",
+    "number": 32,
+    "title": "Bacterial Binary Fission & FtsZ Z-Ring Cytokinesis",
+    "category": "Microbiology and Bioprocessing",
+    "categoryIcon": "🧫",
+    "keywords": [
+      "binary fission",
+      "FtsZ ring",
+      "divisome",
+      "septum",
+      "chromosome replication",
+      "cell division",
+      "Min system",
+      "nucleoid occlusion"
+    ],
+    "overview": "Binary fission is the predominant asexual reproductive mechanism of prokaryotes, generating two genetically identical daughter cells through coordinated DNA replication, cell elongation, and divisome-mediated cross-wall synthesis. The tubulin homolog FtsZ polymerizes into a dynamic contractile Z-ring precisely at midcell, orchestrating inward invagination of the cell envelope and peptidoglycan remodeling.",
+    "components": [
+      {
+        "name": "FtsZ GTPase & Z-Ring",
+        "function": "Tubulin-like GTPase that polymerizes into a dynamic ring scaffold at the division plane to constrict the membrane."
+      },
+      {
+        "name": "MinCDE Spatial Regulatory System",
+        "function": "Pole-to-pole oscillating protein complex that prevents aberrant FtsZ assembly at cell poles, directing division strictly to midcell."
+      },
+      {
+        "name": "Nucleoid Occlusion (Noc / SlmA)",
+        "function": "DNA-binding proteins that physically prevent Z-ring constriction over unsegregated chromosomes, preventing DNA guillotine cleavage."
+      },
+      {
+        "name": "Divisome Peptidoglycan Synthases (FtsI/PBP3)",
+        "function": "Septal transpeptidases and transglycosylases that synthesize inward septal peptidoglycan cross-walls."
+      }
+    ],
+    "mechanism": [
+      "Replication Initiation: Bi-directional chromosomal DNA replication initiates at the single origin of replication (oriC) and terminates at ter.",
+      "Cell Elongation: The bacterium elongates via lateral peptidoglycan insertion governed by the actin homolog MreB.",
+      "Z-Ring Assembly: Following chromosome segregation, FtsZ polymerizes at the midcell division plane guided by MinCDE oscillation and SlmA clearance.",
+      "Septum Invagination & Cell Separation: The divisome synthesizes septal cell wall inward, followed by amidase cleavage to liberate two daughter cells."
+    ],
+    "keyFacts": [
+      "FtsZ is universally conserved across bacteria and archaea and uses GTP hydrolysis to generate constriction force.",
+      "Bacterial generation time (doubling time) is defined as G = t / n, where n = log2(N / N0).",
+      "In Escherichia coli under nutrient-rich conditions, round-the-clock multifork replication allows doubling in 20 minutes despite replication requiring 40 minutes."
+    ],
+    "commonMistakes": [
+      "Confusing bacterial binary fission with eukaryotic mitosis (bacteria lack spindles, centrioles, and nuclear envelopes).",
+      "Believing the septum forms before chromosome segregation is complete (nucleoid occlusion prevents premature constriction)."
+    ],
+    "mcqs": [
+      {
+        "question": "Which eukaryotic cytoskeletal protein is homologous to bacterial FtsZ?",
+        "options": [
+          "Actin",
+          "Tubulin",
+          "Keratin",
+          "Vimentin"
+        ],
+        "answerIndex": 1,
+        "explanation": "FtsZ shares structural and biochemical homology with eukaryotic tubulin, polymerizing in a GTP-dependent manner."
+      },
+      {
+        "question": "What is the primary role of the MinCDE protein system in E. coli division?",
+        "options": [
+          "Replicates chromosomal DNA at oriC",
+          "Oscillates pole-to-pole to prevent minicell division and ensure Z-ring placement at midcell",
+          "Cross-links pentaglycine peptide bridges",
+          "Lyses the bacterial outer membrane"
+        ],
+        "answerIndex": 1,
+        "explanation": "MinCDE oscillates between cell poles to maintain lowest inhibitor concentrations at midcell, ensuring midcell Z-ring assembly."
+      },
+      {
+        "question": "What prevents the Z-ring from constricting through unsegregated chromosomal DNA?",
+        "options": [
+          "Nucleoid occlusion mediated by SlmA or Noc",
+          "GTP depletion",
+          "SOS response",
+          "Sigma factor 70"
+        ],
+        "answerIndex": 0,
+        "explanation": "Nucleoid occlusion proteins (SlmA in E. coli, Noc in B. subtilis) bind specific DNA motifs and inhibit FtsZ polymerization over DNA."
+      },
+      {
+        "question": "If a bacterial culture starts with 1,000 cells and undergoes 5 generations, what is the final population size?",
+        "options": [
+          "5,000",
+          "16,000",
+          "32,000",
+          "64,000"
+        ],
+        "answerIndex": 2,
+        "explanation": "N = N0 * 2^n = 1,000 * 2^5 = 1,000 * 32 = 32,000 cells."
+      },
+      {
+        "question": "Which specific enzyme is inhibited by aztreonam, blocking septal peptidoglycan synthesis during binary fission?",
+        "options": [
+          "FtsZ GTPase",
+          "FtsI (Penicillin-Binding Protein 3)",
+          "DNA Gyrase",
+          "MurA"
+        ],
+        "answerIndex": 1,
+        "explanation": "FtsI (PBP3) is the septal transpeptidase responsible for division-specific peptidoglycan cross-linking."
+      }
+    ],
+    "vivaQuestions": [
+      {
+        "question": "What phenotypic anomaly occurs if the minC or minD genes are deleted in Escherichia coli?",
+        "answer": "Without MinCD pole inhibition, FtsZ rings assemble aberrantly at cell poles, producing anucleated small minicells alongside abnormally elongated filamentous cells."
+      },
+      {
+        "question": "How can bacteria divide every 20 minutes when their circular chromosome requires 40 minutes to duplicate?",
+        "answer": "Bacteria employ multifork replication: a new round of bidirectional replication initiates at daughter oriC sites before the preceding round has completed at the terminus."
+      }
+    ],
+    "svg": "<svg viewBox=\"0 0 900 520\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Bacterial Binary Fission & FtsZ Z-Ring Cytokinesis\">\n  <rect width=\"900\" height=\"520\" rx=\"16\" fill=\"#0b1120\"/>\n  <text x=\"450\" y=\"38\" fill=\"#38bdf8\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\">Bacterial Binary Fission &amp; FtsZ Z-Ring Cytokinesis</text>\n  <text x=\"450\" y=\"60\" fill=\"#94a3b8\" font-size=\"12\" text-anchor=\"middle\">Chromosomal Replication, Min System Dynamics, and Septum Constriction</text>\n\n  <!-- Step 1: Elongation & Replication -->\n  <g transform=\"translate(40, 85)\">\n    <rect width=\"250\" height=\"175\" rx=\"10\" fill=\"#111827\" stroke=\"#334155\"/>\n    <text x=\"125\" y=\"24\" fill=\"#38bdf8\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">1. DNA Replication &amp; Elongation</text>\n    <rect x=\"25\" y=\"45\" width=\"200\" height=\"70\" rx=\"35\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n    <!-- Chromosomes duplicating -->\n    <path d=\"M 60,80 Q 90,60 110,80 T 140,80\" fill=\"none\" stroke=\"#ef4444\" stroke-width=\"3\"/>\n    <path d=\"M 120,80 Q 140,60 160,80 T 190,80\" fill=\"none\" stroke=\"#f59e0b\" stroke-width=\"3\"/>\n    <circle cx=\"65\" cy=\"80\" r=\"4\" fill=\"#10b981\"/>\n    <circle cx=\"185\" cy=\"80\" r=\"4\" fill=\"#10b981\"/>\n    <text x=\"125\" y=\"145\" fill=\"#cbd5e1\" font-size=\"10\" text-anchor=\"middle\">• Bidirectional replication from oriC</text>\n    <text x=\"125\" y=\"160\" fill=\"#cbd5e1\" font-size=\"10\" text-anchor=\"middle\">• MreB guides lateral wall elongation</text>\n  </g>\n\n  <!-- Step 2: Chromosome Segregation & Z-Ring Formation -->\n  <g transform=\"translate(325, 85)\">\n    <rect width=\"250\" height=\"175\" rx=\"10\" fill=\"#111827\" stroke=\"#334155\"/>\n    <text x=\"125\" y=\"24\" fill=\"#a855f7\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">2. Segregation &amp; Z-Ring Assembly</text>\n    <rect x=\"15\" y=\"45\" width=\"220\" height=\"70\" rx=\"35\" fill=\"#1e293b\" stroke=\"#a855f7\" stroke-width=\"2\"/>\n    <!-- Two separated nucleoids -->\n    <circle cx=\"65\" cy=\"80\" r=\"18\" fill=\"#ef4444\" fill-opacity=\"0.25\" stroke=\"#ef4444\" stroke-width=\"1.5\"/>\n    <circle cx=\"185\" cy=\"80\" r=\"18\" fill=\"#f59e0b\" fill-opacity=\"0.25\" stroke=\"#f59e0b\" stroke-width=\"1.5\"/>\n    <!-- Z-Ring at midcell -->\n    <line x1=\"125\" y1=\"45\" x2=\"125\" y2=\"115\" stroke=\"#10b981\" stroke-width=\"4\" stroke-dasharray=\"4,2\"/>\n    <text x=\"125\" y=\"40\" fill=\"#34d399\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">FtsZ Ring</text>\n    <text x=\"125\" y=\"145\" fill=\"#cbd5e1\" font-size=\"10\" text-anchor=\"middle\">• MinCDE inhibits pole rings</text>\n    <text x=\"125\" y=\"160\" fill=\"#cbd5e1\" font-size=\"10\" text-anchor=\"middle\">• SlmA clears midcell for FtsZ</text>\n  </g>\n\n  <!-- Step 3: Septum Constriction & Divisome -->\n  <g transform=\"translate(610, 85)\">\n    <rect width=\"250\" height=\"175\" rx=\"10\" fill=\"#111827\" stroke=\"#334155\"/>\n    <text x=\"125\" y=\"24\" fill=\"#ec4899\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">3. Septum Invagination</text>\n    <!-- Constricting cell -->\n    <path d=\"M 20,80 Q 20,45 60,45 L 115,45 Q 125,65 125,75 Q 125,65 135,45 L 190,45 Q 230,45 230,80 Q 230,115 190,115 L 135,115 Q 125,95 125,85 Q 125,95 115,115 L 60,115 Q 20,115 20,80 Z\" fill=\"#1e293b\" stroke=\"#ec4899\" stroke-width=\"2\"/>\n    <line x1=\"125\" y1=\"65\" x2=\"125\" y2=\"95\" stroke=\"#10b981\" stroke-width=\"5\"/>\n    <text x=\"125\" y=\"145\" fill=\"#cbd5e1\" font-size=\"10\" text-anchor=\"middle\">• FtsI (PBP3) builds septal wall</text>\n    <text x=\"125\" y=\"160\" fill=\"#cbd5e1\" font-size=\"10\" text-anchor=\"middle\">• GTP hydrolysis drives constriction</text>\n  </g>\n\n  <!-- Step 4: Separation into 2 Daughters -->\n  <g transform=\"translate(180, 290)\">\n    <rect width=\"540\" height=\"195\" rx=\"10\" fill=\"#111827\" stroke=\"#10b981\" stroke-width=\"1.5\"/>\n    <text x=\"270\" y=\"26\" fill=\"#10b981\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">4. Cell Separation: Two Identical Daughter Cells</text>\n    <!-- Cell A -->\n    <rect x=\"50\" y=\"45\" width=\"180\" height=\"65\" rx=\"32\" fill=\"#1e293b\" stroke=\"#10b981\" stroke-width=\"2\"/>\n    <circle cx=\"140\" cy=\"77\" r=\"16\" fill=\"#ef4444\" fill-opacity=\"0.3\" stroke=\"#ef4444\" stroke-width=\"1.5\"/>\n    <text x=\"140\" y=\"82\" fill=\"#fca5a5\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">DNA A</text>\n    <!-- Cell B -->\n    <rect x=\"310\" y=\"45\" width=\"180\" height=\"65\" rx=\"32\" fill=\"#1e293b\" stroke=\"#10b981\" stroke-width=\"2\"/>\n    <circle cx=\"400\" cy=\"77\" r=\"16\" fill=\"#f59e0b\" fill-opacity=\"0.3\" stroke=\"#f59e0b\" stroke-width=\"1.5\"/>\n    <text x=\"400\" y=\"82\" fill=\"#fde68a\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">DNA B</text>\n    <!-- Amidase split arrow -->\n    <path d=\"M 245,77 L 295,77\" stroke=\"#38bdf8\" stroke-width=\"3\" stroke-dasharray=\"3,3\"/>\n    <text x=\"270\" y=\"70\" fill=\"#38bdf8\" font-size=\"9\" text-anchor=\"middle\">Amidase</text>\n\n    <!-- Formula & Quantitative Box -->\n    <rect x=\"30\" y=\"125\" width=\"480\" height=\"55\" rx=\"6\" fill=\"#0f172a\" stroke=\"#334155\"/>\n    <text x=\"270\" y=\"145\" fill=\"#38bdf8\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">Exponential Growth Kinetics: N = N₀ · 2ⁿ   |   Generations n = (log₁₀ N - log₁₀ N₀) / 0.301</text>\n    <text x=\"270\" y=\"165\" fill=\"#94a3b8\" font-size=\"10\" text-anchor=\"middle\">Doubling Time G = t / n  •  Specific Growth Rate μ = ln(2) / G = 0.693 / G</text>\n  </g>\n</svg>",
+    "description": "Biochemical progression of bacterial binary fission from chromosome replication at oriC, to MinCDE and nucleoid occlusion-mediated FtsZ Z-ring placement, inward divisome septation, and cell separation.",
+    "keyLabels": [
+      "oriC Origin",
+      "FtsZ Ring",
+      "MinCDE Oscillator",
+      "Nucleoid Occlusion (SlmA)",
+      "Divisome Complex",
+      "Septum",
+      "FtsI / PBP3"
+    ],
+    "educationalNotes": [
+      "FtsZ is universally conserved in bacteria and is the target of novel antibacterial drug candidates.",
+      "The Min system oscillates from pole to pole to keep FtsZ inhibitors highest at poles and lowest at the exact center.",
+      "Bacterial population growth is logarithmic: 1 cell becomes over 1 billion cells in 30 generations."
+    ]
+  },
+  {
+    "id": "bacterial-conjugation-transformation",
+    "title": "Bacterial Genetic Transfer: Conjugation & Transformation",
+    "category": "Microbiology and Bioprocessing",
+    "categoryIcon": "🧫",
+    "keywords": [
+      "conjugation",
+      "transformation",
+      "horizontal gene transfer",
+      "F plasmid",
+      "sex pilus",
+      "relaxosome",
+      "competence",
+      "transformasome"
+    ],
+    "overview": "Horizontal gene transfer (HGT) is the primary engine of bacterial evolution, antimicrobial resistance dissemination, and adaptation. Conjugation is a contact-dependent process mediated by a conjugative F-pilus and relaxosome complex transferring single-stranded plasmid DNA from donor (F+) to recipient (F-). Natural transformation is the active physiological uptake and stable genomic recombination of exogenous naked environmental DNA by competent recipient bacteria.",
+    "components": [
+      {
+        "name": "F-Pilus (Sex Pilus)",
+        "function": "A dynamic hollow tubular filament composed of pilin subunits that tethers donor to recipient and retracts to bring membranes into close contact."
+      },
+      {
+        "name": "Relaxosome & TraI Relaxase",
+        "function": "Protein complex that introduces a site-specific nick at the origin of transfer (oriT) and covalently attaches to the 5'-end of the transferring T-strand."
+      },
+      {
+        "name": "Type IV Secretion System (T4SS)",
+        "function": "Membrane-spanning multi-protein translocation channel that exports the relaxase-DNA nucleoprotein complex into the recipient."
+      },
+      {
+        "name": "Competence Translocation Complex (Com/Transformasome)",
+        "function": "Membrane machinery (ComEA, ComEC) that binds double-stranded DNA, degrades one strand, and imports single-stranded DNA into the cytoplasm."
+      },
+      {
+        "name": "RecA Recombinase",
+        "function": "Catalyzes homologous recombination and strand invasion of imported foreign single-stranded DNA into the recipient bacterial chromosome."
+      }
+    ],
+    "mechanism": [
+      "Pilus Tethering: The F+ donor extends a sex pilus that recognizes outer membrane receptors on an F- recipient and retracts.",
+      "Relaxosome Cleavage at oriT: TraI relaxase introduces a single-stranded nick at the plasmid origin of transfer (oriT).",
+      "Rolling-Circle Transfer via T4SS: The 5' end of the nicked T-strand is displaced and translocated through the Type IV Secretion System into the recipient.",
+      "Complementary Strand Synthesis: Both donor and recipient synthesize complementary strands using DNA polymerase, converting recipient into an F+ donor.",
+      "Competence & DNA Uptake: In transformation, competent bacteria bind extracellular DNA, degrade one strand via a nuclease, and import ssDNA for RecA recombination."
+    ],
+    "keyFacts": [
+      "Hfr (High Frequency of Recombination) strains arise when an F-plasmid integrates into the host bacterial chromosome via homologous insertion sequences.",
+      "Natural competence in Streptococcus pneumoniae is regulated by a quorum-sensing competence-stimulating peptide (CSP) two-component system.",
+      "Artificial transformation in the laboratory relies on chemical CaCl2 heat-shock or high-voltage electroporation to transiently permeabilize bacterial envelopes."
+    ],
+    "commonMistakes": [
+      "Thinking double-stranded DNA enters the cytoplasm during natural transformation (one strand is degraded; only ssDNA enters).",
+      "Believing the entire bacterial chromosome transfers during an ordinary F+ x F- mating (only the F-plasmid transfers; chromosome transfer requires Hfr strains)."
+    ],
+    "mcqs": [
+      {
+        "question": "Which enzyme nicks the origin of transfer (oriT) and guides the single-stranded DNA through the Type IV Secretion System?",
+        "options": [
+          "TraI Relaxase",
+          "DNA Gyrase",
+          "RecA",
+          "DNA Ligase"
+        ],
+        "answerIndex": 0,
+        "explanation": "TraI is the bifunctional relaxase/helicase that cleaves oriT and remains covalently bound to the 5' end of the transferring strand."
+      },
+      {
+        "question": "What differentiates an Hfr donor strain from an ordinary F+ donor strain?",
+        "options": [
+          "Hfr has the F-plasmid integrated into the circular host bacterial chromosome",
+          "Hfr lacks a sex pilus",
+          "Hfr only transfers antibiotic resistance to viruses",
+          "Hfr cannot transfer genetic material"
+        ],
+        "answerIndex": 0,
+        "explanation": "An Hfr cell possesses the F-plasmid episomally integrated into the bacterial chromosome, enabling transfer of chromosomal genes."
+      },
+      {
+        "question": "During natural bacterial transformation, what form of DNA enters the cytoplasm through the ComEC channel?",
+        "options": [
+          "Intact double-stranded plasmid",
+          "Single-stranded DNA (ssDNA)",
+          "Circular triple-helix DNA",
+          "RNA-DNA hybrid"
+        ],
+        "answerIndex": 1,
+        "explanation": "Surface nucleases degrade one strand of the external dsDNA, allowing only single-stranded DNA to cross the inner membrane into the cytoplasm."
+      },
+      {
+        "question": "Which protein mediates homologous strand invasion of internalized transforming DNA into the bacterial chromosome?",
+        "options": [
+          "RecA",
+          "FtsZ",
+          "MreB",
+          "Topoisomerase IV"
+        ],
+        "answerIndex": 0,
+        "explanation": "RecA polymerizes along single-stranded DNA, searches for homologous chromosomal sequences, and promotes D-loop strand exchange."
+      },
+      {
+        "question": "What is an F' (F-prime) plasmid?",
+        "options": [
+          "An F-plasmid that has excised abnormally from an Hfr chromosome, carrying adjacent host chromosomal genes",
+          "A mutated non-functional F-plasmid",
+          "A phage genome disguised as a plasmid",
+          "A synthetic cloning vector with no oriT"
+        ],
+        "answerIndex": 0,
+        "explanation": "Imprecise excision of an integrated F-plasmid carries flanking chromosomal genes, generating an F' (F-prime) plasmid."
+      }
+    ],
+    "vivaQuestions": [
+      {
+        "question": "How did Wollman and Jacob use interrupted mating experiments with Hfr strains to map the E. coli chromosome?",
+        "answer": "By blending mating cultures at timed intervals, they sheared the fragile conjugative bridge and scored for recipient acquisition of donor genetic markers, establishing that genes transfer sequentially in linear order based on time of entry in minutes."
+      },
+      {
+        "question": "Why does an ordinary F+ x F- conjugation convert the recipient into an F+ cell, whereas an Hfr x F- mating rarely converts the recipient to F+?",
+        "answer": "In an F+ mating, the entire small plasmid transfers and recircularizes. In an Hfr mating, the transfer origin is in the middle of the integrated plasmid; the entire bacterial chromosome (~100 minutes) must transfer before the remaining F-factor genes are transferred, which almost always breaks prematurely."
+      }
+    ],
+    "svg": "<svg viewBox=\"0 0 900 520\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Bacterial Conjugation and Transformation\">\n  <rect width=\"900\" height=\"520\" rx=\"16\" fill=\"#0b1120\"/>\n  <text x=\"450\" y=\"38\" fill=\"#38bdf8\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\">Bacterial Genetic Transfer: Conjugation &amp; Transformation</text>\n  <text x=\"450\" y=\"60\" fill=\"#94a3b8\" font-size=\"12\" text-anchor=\"middle\">Horizontal Gene Transfer Mechanisms for Plasmid Dissemination and Natural Competence</text>\n\n  <!-- Left: Conjugation -->\n  <g transform=\"translate(35, 80)\">\n    <rect width=\"400\" height=\"400\" rx=\"12\" fill=\"#111827\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n    <text x=\"200\" y=\"28\" fill=\"#38bdf8\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">1. Bacterial Conjugation (Contact-Dependent)</text>\n    \n    <!-- Donor F+ -->\n    <rect x=\"25\" y=\"55\" width=\"145\" height=\"180\" rx=\"20\" fill=\"#1e293b\" stroke=\"#0ea5e9\" stroke-width=\"2\"/>\n    <text x=\"97\" y=\"80\" fill=\"#38bdf8\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">Donor (F⁺)</text>\n    <circle cx=\"97\" cy=\"120\" r=\"28\" fill=\"none\" stroke=\"#ef4444\" stroke-width=\"2.5\"/>\n    <text x=\"97\" y=\"124\" fill=\"#fca5a5\" font-size=\"9\" text-anchor=\"middle\">Chromosome</text>\n    <circle cx=\"97\" cy=\"180\" r=\"16\" fill=\"#0284c7\" fill-opacity=\"0.3\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n    <text x=\"97\" y=\"184\" fill=\"#bae6fd\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">F-Plasmid</text>\n\n    <!-- Pilus / T4SS bridge -->\n    <rect x=\"170\" y=\"130\" width=\"60\" height=\"14\" rx=\"4\" fill=\"#0284c7\" stroke=\"#38bdf8\"/>\n    <line x1=\"170\" y1=\"137\" x2=\"230\" y2=\"137\" stroke=\"#f59e0b\" stroke-width=\"3\"/>\n    <text x=\"200\" y=\"122\" fill=\"#fde68a\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">TraI Relaxase</text>\n\n    <!-- Recipient F- -->\n    <rect x=\"230\" y=\"55\" width=\"145\" height=\"180\" rx=\"20\" fill=\"#1e293b\" stroke=\"#64748b\" stroke-width=\"2\"/>\n    <text x=\"302\" y=\"80\" fill=\"#94a3b8\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">Recipient (F⁻)</text>\n    <circle cx=\"302\" cy=\"120\" r=\"28\" fill=\"none\" stroke=\"#ef4444\" stroke-width=\"2.5\"/>\n    <text x=\"302\" y=\"124\" fill=\"#fca5a5\" font-size=\"9\" text-anchor=\"middle\">Chromosome</text>\n    <path d=\"M 230,137 Q 260,150 285,175\" fill=\"none\" stroke=\"#f59e0b\" stroke-width=\"2.5\" stroke-dasharray=\"3,3\"/>\n    <text x=\"302\" y=\"185\" fill=\"#fde68a\" font-size=\"9\" text-anchor=\"middle\">Incoming ssDNA</text>\n\n    <!-- Conjugation Notes Box -->\n    <rect x=\"25\" y=\"255\" width=\"350\" height=\"125\" rx=\"6\" fill=\"#0f172a\" stroke=\"#1e293b\"/>\n    <text x=\"35\" y=\"278\" fill=\"#38bdf8\" font-size=\"11\" font-weight=\"bold\">• Rolling-Circle Replication Mechanism:</text>\n    <text x=\"35\" y=\"296\" fill=\"#cbd5e1\" font-size=\"10\">1. TraI nick at oriT releases 5'-single strand.</text>\n    <text x=\"35\" y=\"312\" fill=\"#cbd5e1\" font-size=\"10\">2. Type IV Secretion System pumps nucleoprotein.</text>\n    <text x=\"35\" y=\"328\" fill=\"#cbd5e1\" font-size=\"10\">3. DNA Polymerase synthesizes complementary strand.</text>\n    <text x=\"35\" y=\"344\" fill=\"#cbd5e1\" font-size=\"10\">4. Recipient is converted into infectious F⁺ donor!</text>\n    <text x=\"35\" y=\"365\" fill=\"#10b981\" font-size=\"10\" font-weight=\"bold\">Primary mode of Multi-Drug Resistance (MDR) spread</text>\n  </g>\n\n  <!-- Right: Transformation -->\n  <g transform=\"translate(465, 80)\">\n    <rect width=\"400\" height=\"400\" rx=\"12\" fill=\"#111827\" stroke=\"#10b981\" stroke-width=\"2\"/>\n    <text x=\"200\" y=\"28\" fill=\"#10b981\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">2. Natural Bacterial Transformation</text>\n\n    <!-- Competent Recipient Cell -->\n    <rect x=\"40\" y=\"55\" width=\"320\" height=\"180\" rx=\"24\" fill=\"#1e293b\" stroke=\"#10b981\" stroke-width=\"2\"/>\n    <text x=\"200\" y=\"80\" fill=\"#6ee7b7\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">Competent Recipient (e.g. S. pneumoniae)</text>\n\n    <!-- Extracellular naked DNA -->\n    <path d=\"M 60,35 Q 80,15 110,35 T 150,35\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"3\"/>\n    <text x=\"105\" y=\"15\" fill=\"#38bdf8\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">Naked dsDNA</text>\n\n    <!-- ComEA / ComEC Channel -->\n    <rect x=\"90\" y=\"50\" width=\"30\" height=\"20\" rx=\"3\" fill=\"#059669\" stroke=\"#10b981\"/>\n    <text x=\"105\" y=\"64\" fill=\"#ffffff\" font-size=\"8\" font-weight=\"bold\" text-anchor=\"middle\">Com</text>\n    <!-- Degraded strand fragments -->\n    <circle cx=\"130\" cy=\"55\" r=\"2\" fill=\"#ef4444\"/>\n    <circle cx=\"135\" cy=\"50\" r=\"2\" fill=\"#ef4444\"/>\n    <text x=\"175\" y=\"55\" fill=\"#ef4444\" font-size=\"9\">Nuclease degrades 1 strand</text>\n\n    <!-- Imported ssDNA inside -->\n    <path d=\"M 105,70 Q 120,110 150,130\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"2.5\"/>\n    <circle cx=\"150\" cy=\"130\" r=\"5\" fill=\"#f59e0b\"/>\n    <text x=\"180\" y=\"134\" fill=\"#fde68a\" font-size=\"9\" font-weight=\"bold\">RecA Nucleoprotein</text>\n\n    <!-- Host Chromosome with D-loop recombination -->\n    <ellipse cx=\"230\" cy=\"170\" rx=\"70\" ry=\"35\" fill=\"none\" stroke=\"#a855f7\" stroke-width=\"2.5\"/>\n    <text x=\"230\" y=\"174\" fill=\"#d8b4fe\" font-size=\"10\" text-anchor=\"middle\">Host Chromosome</text>\n    <path d=\"M 180,165 L 210,165\" stroke=\"#38bdf8\" stroke-width=\"4\"/>\n    <text x=\"230\" y=\"195\" fill=\"#38bdf8\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">Homologous Recombination</text>\n\n    <!-- Transformation Notes Box -->\n    <rect x=\"25\" y=\"255\" width=\"350\" height=\"125\" rx=\"6\" fill=\"#0f172a\" stroke=\"#1e293b\"/>\n    <text x=\"35\" y=\"278\" fill=\"#10b981\" font-size=\"11\" font-weight=\"bold\">• Transformation &amp; Griffith's Principle:</text>\n    <text x=\"35\" y=\"296\" fill=\"#cbd5e1\" font-size=\"10\">1. Cells express competence regulon via quorum sensing.</text>\n    <text x=\"35\" y=\"312\" fill=\"#cbd5e1\" font-size=\"10\">2. External dsDNA binds surface receptors (ComEA).</text>\n    <text x=\"35\" y=\"328\" fill=\"#cbd5e1\" font-size=\"10\">3. Nuclease degrades one strand; ssDNA enters (ComEC).</text>\n    <text x=\"35\" y=\"344\" fill=\"#cbd5e1\" font-size=\"10\">4. RecA promotes strand invasion and allelic integration.</text>\n    <text x=\"35\" y=\"365\" fill=\"#f59e0b\" font-size=\"10\" font-weight=\"bold\">Historical proof that DNA is the transforming genetic material</text>\n  </g>\n</svg>",
+    "description": "Molecular mechanisms of bacterial horizontal gene transfer comparing plasmid-driven contact-dependent conjugation via the Type IV Secretion System with competence-mediated DNA transformation and RecA recombination.",
+    "keyLabels": [
+      "Sex Pilus",
+      "TraI Relaxase",
+      "Type IV Secretion System",
+      "Competence Pseudopilus",
+      "ComEC Channel",
+      "RecA Recombinase",
+      "oriT Origin"
+    ],
+    "number": 33,
+    "educationalNotes": [
+      "Hfr (High Frequency of Recombination) strains arise when an F-plasmid integrates into the host bacterial chromosome via homologous insertion sequences.",
+      "Natural competence in Streptococcus pneumoniae is regulated by a quorum-sensing competence-stimulating peptide (CSP) two-component system.",
+      "Artificial transformation in the laboratory relies on chemical CaCl2 heat-shock or high-voltage electroporation to transiently permeabilize bacterial envelopes."
+    ]
+  },
+  {
+    "id": "lytic-lysogenic-cycles",
+    "title": "Bacteriophage Lytic and Lysogenic Life Cycles",
+    "category": "Microbiology and Bioprocessing",
+    "categoryIcon": "🧫",
+    "keywords": [
+      "bacteriophage",
+      "lytic cycle",
+      "lysogeny",
+      "prophage",
+      "lambda phage",
+      "cI repressor",
+      "Cro protein",
+      "induction",
+      "endolysin"
+    ],
+    "overview": "Temperate bacteriophages such as Escherichia coli phage lambda exhibit two alternative developmental pathways: the lytic cycle, which produces progeny virions and bursts the host cell, and the lysogenic cycle, where the viral genome integrates quiescently as a prophage. The genetic switch is governed by antagonistic transcription factors: the cI repressor maintains lysogeny, while Cro and the RecA-mediated SOS response trigger induction toward lytic development.",
+    "components": [
+      {
+        "name": "Phage Capsid & Tail Machinery",
+        "function": "Icosahedral protein shell housing double-stranded DNA and contractile/non-contractile tail responsible for host surface receptor adsorption and genome injection."
+      },
+      {
+        "name": "cI Repressor Protein",
+        "function": "Binds cooperatively to operators OR1, OR2, and OL to silence lytic promoters (pR, pL) and maintain the stable lysogenic state."
+      },
+      {
+        "name": "Cro Transcription Factor",
+        "function": "Antagonist of cI that binds OR3 to repress cI transcription, locking the phage into irreversible lytic cascade activation."
+      },
+      {
+        "name": "Integrase & Excisionase (Int/Xis)",
+        "function": "Site-specific tyrosine recombinases that catalyze integration at attB/attP sites and excision during SOS induction."
+      },
+      {
+        "name": "Holin-Endolysin Lytic Complex",
+        "function": "Holin forms lethal micron-scale pores in the inner membrane, allowing endolysin access to degrade the peptidoglycan cell wall."
+      }
+    ],
+    "mechanism": [
+      "Adsorption & DNA Injection: Phage tail fibers bind LamB/maltose porin on the host outer membrane, injecting linear dsDNA through the envelope.",
+      "Circularization via Cos Sites: Cohesive 12-base 5' single-stranded cohesive ends (cos sites) anneal and are covalently sealed by host DNA ligase.",
+      "The cII/cI vs Cro Decision: High nutrient/multiplicity of infection favors cII stability, inducing cI transcription and driving integration into the attB locus as a prophage.",
+      "Lysogenic Maintenance & Immunity: Host bacteria replicate the integrated prophage stably through division; cI repressor provides immunity against superinfection.",
+      "SOS Induction & Lytic Shift: UV radiation triggers host RecA coprotease activity, inducing auto-cleavage of cI repressor, activating excisionase and lytic replication.",
+      "Lytic Assembly & Host Lysis: Phage structural proteins assemble, packaging concatemer rolling-circle DNA; holin and endolysin rupture the cell wall releasing ~100 virions."
+    ],
+    "keyFacts": [
+      "Lambda phage integrates specifically between the gal and bio operons at the 15-bp bacterial attB core sequence.",
+      "Bacteriophage holins act as molecular timers, triggering membrane permeabilization at a strictly programmed post-infection time.",
+      "Lysogenic conversion can endow non-pathogenic bacteria with lethal toxins (e.g. Vibrio cholerae cholera toxin CTXphi, Corynebacterium diphtheriae diphtheria toxin)."
+    ],
+    "commonMistakes": [
+      "Assuming virulent phages (like T4) can undergo lysogeny (virulent phages exclusively undergo the lytic cycle).",
+      "Believing the prophage damages host cell division during steady-state lysogeny (it replicates silently alongside the host chromosome)."
+    ],
+    "mcqs": [
+      {
+        "question": "Which regulatory protein maintains the lysogenic dormant state in bacteriophage lambda by repressing lytic promoters pR and pL?",
+        "options": [
+          "cI Repressor",
+          "Cro protein",
+          "cII activator",
+          "N antiterminator"
+        ],
+        "answerIndex": 0,
+        "explanation": "The cI repressor binds operator sites OR and OL to repress transcription from promoters pR and pL, maintaining lysogeny."
+      },
+      {
+        "question": "How does the bacterial SOS response trigger phage lambda prophage induction after UV damage?",
+        "options": [
+          "Activated RecA stimulates self-cleavage of the cI repressor",
+          "DNA polymerase I degrades the prophage",
+          "Ribosomes fail to translate Cro",
+          "The outer membrane bursts spontaneously"
+        ],
+        "answerIndex": 0,
+        "explanation": "Activated RecA acting as a coprotease stimulates autocatalytic cleavage of cI repressor, de-repressing lytic promoters and activating Xis/Int excision."
+      },
+      {
+        "question": "What term describes the acquisition of bacterial virulence factors encoded by an integrated prophage?",
+        "options": [
+          "Lysogenic conversion",
+          "Transduction abortive",
+          "Specialized recombination",
+          "Restriction modification"
+        ],
+        "answerIndex": 0,
+        "explanation": "Lysogenic conversion (phage conversion) occurs when a prophage confers new phenotypic traits, such as Shiga toxin in E. coli O157:H7 or botulinum toxin."
+      },
+      {
+        "question": "What are the cohesive single-stranded ends of the mature linear lambda phage genome called?",
+        "options": [
+          "cos sites",
+          "attP sites",
+          "oriT sites",
+          "LoxP sites"
+        ],
+        "answerIndex": 0,
+        "explanation": "Cos (cohesive end) sites are 12-nucleotide complementary 5' single-stranded overhangs that base pair inside the host to circularize the DNA."
+      },
+      {
+        "question": "Which two phage proteins coordinate the enzymatic destruction of the host cell envelope during lytic burst?",
+        "options": [
+          "Holin and Endolysin",
+          "Integrase and Excisionase",
+          "Capsid and Tail",
+          "Cro and cI"
+        ],
+        "answerIndex": 0,
+        "explanation": "Holin creates timed pores in the inner membrane, allowing endolysin to enter the periplasm and hydrolyze the peptidoglycan mesh."
+      }
+    ],
+    "vivaQuestions": [
+      {
+        "question": "Explain why bacteriophages form clear plaques on a bacterial lawn, whereas temperate phages produce turbid plaques.",
+        "answer": "Virulent lytic phages lyse 100% of infected cells, creating completely transparent (clear) plaques. Temperate phages enter lysogeny in a fraction of cells; these surviving lysogens grow within the plaque zone, imparting a cloudy (turbid) appearance."
+      },
+      {
+        "question": "What molecular mechanism prevents a lambda lysogen from being superinfected and killed by another lambda phage from the outside?",
+        "answer": "The high intracellular concentration of cI repressor synthesized by the resident prophage immediately binds to the operators of any incoming lambda genome, extinguishing lytic promoter transcription and conferring superinfection immunity."
+      }
+    ],
+    "svg": "<svg viewBox=\"0 0 900 520\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Bacteriophage Lytic and Lysogenic Life Cycles\">\n  <rect width=\"900\" height=\"520\" rx=\"16\" fill=\"#0b1120\"/>\n  <text x=\"450\" y=\"38\" fill=\"#38bdf8\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\">Bacteriophage Lytic and Lysogenic Life Cycles</text>\n  <text x=\"450\" y=\"60\" fill=\"#94a3b8\" font-size=\"12\" text-anchor=\"middle\">The Lambda Genetic Switch: Lytic Virion Burst vs Prophage Integration &amp; SOS Induction</text>\n\n  <!-- Central Phage Injection Point -->\n  <g transform=\"translate(370, 75)\">\n    <rect width=\"160\" height=\"80\" rx=\"12\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n    <text x=\"80\" y=\"24\" fill=\"#38bdf8\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">1. Attachment &amp; Entry</text>\n    <text x=\"80\" y=\"42\" fill=\"#cbd5e1\" font-size=\"10\" text-anchor=\"middle\">Linear dsDNA Injected</text>\n    <text x=\"80\" y=\"58\" fill=\"#a855f7\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">cos Ends Circularize</text>\n    <!-- Phage schematic on top -->\n    <polygon points=\"80,1 68,18 92,18\" fill=\"#0284c7\" stroke=\"#38bdf8\"/>\n    <line x1=\"80\" y1=\"18\" x2=\"80\" y2=\"35\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n  </g>\n\n  <!-- Left Branch: Lytic Cycle -->\n  <g transform=\"translate(35, 140)\">\n    <rect width=\"360\" height=\"340\" rx=\"12\" fill=\"#111827\" stroke=\"#ef4444\" stroke-width=\"2\"/>\n    <text x=\"180\" y=\"30\" fill=\"#ef4444\" font-size=\"16\" font-weight=\"bold\" text-anchor=\"middle\">LYTIC PATHWAY (Cro Active)</text>\n    <text x=\"180\" y=\"50\" fill=\"#94a3b8\" font-size=\"10\" text-anchor=\"middle\">Host Replication Machinery Hijacked • Cell Lysis</text>\n\n    <!-- Stage 2A: Host DNA degraded & rolling-circle replication -->\n    <rect x=\"25\" y=\"65\" width=\"310\" height=\"70\" rx=\"8\" fill=\"#1e293b\" stroke=\"#334155\"/>\n    <text x=\"35\" y=\"88\" fill=\"#fca5a5\" font-size=\"11\" font-weight=\"bold\">2A. Viral Gene Expression &amp; Rolling Circle:</text>\n    <text x=\"35\" y=\"106\" fill=\"#cbd5e1\" font-size=\"10\">• Cro silences cI repressor; pR &amp; pL active</text>\n    <text x=\"35\" y=\"122\" fill=\"#cbd5e1\" font-size=\"10\">• Concatemer DNA copied by rolling circle</text>\n\n    <!-- Stage 3A: Assembly -->\n    <rect x=\"25\" y=\"145\" width=\"310\" height=\"70\" rx=\"8\" fill=\"#1e293b\" stroke=\"#334155\"/>\n    <text x=\"35\" y=\"168\" fill=\"#fca5a5\" font-size=\"11\" font-weight=\"bold\">3A. Virion Capsid Assembly &amp; DNA Packaging:</text>\n    <text x=\"35\" y=\"186\" fill=\"#cbd5e1\" font-size=\"10\">• Prohead capsids formed, terminase cuts cos</text>\n    <text x=\"35\" y=\"202\" fill=\"#cbd5e1\" font-size=\"10\">• Tail fibers attached to packaging motor</text>\n\n    <!-- Stage 4A: Lysis -->\n    <rect x=\"25\" y=\"225\" width=\"310\" height=\"95\" rx=\"8\" fill=\"#450a0a\" stroke=\"#b91c1c\"/>\n    <text x=\"35\" y=\"248\" fill=\"#ef4444\" font-size=\"11\" font-weight=\"bold\">4A. Host Cell Lysis &amp; Burst Release:</text>\n    <text x=\"35\" y=\"266\" fill=\"#fee2e2\" font-size=\"10\">• Holin forms inner membrane lethal pores</text>\n    <text x=\"35\" y=\"282\" fill=\"#fee2e2\" font-size=\"10\">• Endolysin digests peptidoglycan meshwork</text>\n    <text x=\"35\" y=\"298\" fill=\"#fca5a5\" font-size=\"10\" font-weight=\"bold\">• Burst Size: ~100–200 infectious progeny virions</text>\n  </g>\n\n  <!-- Right Branch: Lysogenic Cycle -->\n  <g transform=\"translate(505, 140)\">\n    <rect width=\"360\" height=\"340\" rx=\"12\" fill=\"#111827\" stroke=\"#10b981\" stroke-width=\"2\"/>\n    <text x=\"180\" y=\"30\" fill=\"#10b981\" font-size=\"16\" font-weight=\"bold\" text-anchor=\"middle\">LYSOGENIC PATHWAY (cI Repressor)</text>\n    <text x=\"180\" y=\"50\" fill=\"#94a3b8\" font-size=\"10\" text-anchor=\"middle\">Prophage Integration • Stable Inheritance • Immunity</text>\n\n    <!-- Stage 2B: Integration -->\n    <rect x=\"25\" y=\"65\" width=\"310\" height=\"70\" rx=\"8\" fill=\"#1e293b\" stroke=\"#334155\"/>\n    <text x=\"35\" y=\"88\" fill=\"#6ee7b7\" font-size=\"11\" font-weight=\"bold\">2B. Site-Specific Integration at attB/P:</text>\n    <text x=\"35\" y=\"106\" fill=\"#cbd5e1\" font-size=\"10\">• High cII stabilizes cI repressor transcription</text>\n    <text x=\"35\" y=\"122\" fill=\"#cbd5e1\" font-size=\"10\">• Integrase (Int) recombines DNA into chromosome</text>\n\n    <!-- Stage 3B: Stable Prophage -->\n    <rect x=\"25\" y=\"145\" width=\"310\" height=\"70\" rx=\"8\" fill=\"#1e293b\" stroke=\"#334155\"/>\n    <text x=\"35\" y=\"168\" fill=\"#6ee7b7\" font-size=\"11\" font-weight=\"bold\">3B. Quiescent Prophage Maintenance:</text>\n    <text x=\"35\" y=\"186\" fill=\"#cbd5e1\" font-size=\"10\">• cI repressor maintains superinfection immunity</text>\n    <text x=\"35\" y=\"202\" fill=\"#cbd5e1\" font-size=\"10\">• Prophage replicates silently during division</text>\n\n    <!-- Stage 4B: Induction to Lytic -->\n    <rect x=\"25\" y=\"225\" width=\"310\" height=\"95\" rx=\"8\" fill=\"#064e3b\" stroke=\"#047857\"/>\n    <text x=\"35\" y=\"248\" fill=\"#34d399\" font-size=\"11\" font-weight=\"bold\">4B. Environmental Induction (SOS Response):</text>\n    <text x=\"35\" y=\"266\" fill=\"#a7f3d0\" font-size=\"10\">• UV light or DNA damage activates RecA coprotease</text>\n    <text x=\"35\" y=\"282\" fill=\"#a7f3d0\" font-size=\"10\">• cI autodigests; Excisionase (Xis) cuts prophage out</text>\n    <text x=\"35\" y=\"298\" fill=\"#fde68a\" font-size=\"10\" font-weight=\"bold\">• Switches irrevocably into Lytic Burst cycle</text>\n  </g>\n\n  <!-- Connective Decision Arrows -->\n  <path d=\"M 400,155 Q 350,180 300,180\" fill=\"none\" stroke=\"#ef4444\" stroke-width=\"2.5\" stroke-dasharray=\"4,3\"/>\n  <text x=\"340\" y=\"170\" fill=\"#ef4444\" font-size=\"10\" font-weight=\"bold\">Cro (Lytic)</text>\n  <path d=\"M 500,155 Q 550,180 600,180\" fill=\"none\" stroke=\"#10b981\" stroke-width=\"2.5\" stroke-dasharray=\"4,3\"/>\n  <text x=\"560\" y=\"170\" fill=\"#10b981\" font-size=\"10\" font-weight=\"bold\">cI (Lysogeny)</text>\n</svg>",
+    "description": "Bifurcating life cycle of temperate lambda bacteriophage showing molecular regulation between lytic replication/holin lysis and cI-mediated prophage integration and SOS excision.",
+    "keyLabels": [
+      "cI Repressor",
+      "Cro Protein",
+      "attB/attP Integration",
+      "Holin",
+      "Endolysin",
+      "Prophage",
+      "cos Sites"
+    ],
+    "number": 34,
+    "educationalNotes": [
+      "Lambda phage integrates specifically between the gal and bio operons at the 15-bp bacterial attB core sequence.",
+      "Bacteriophage holins act as molecular timers, triggering membrane permeabilization at a strictly programmed post-infection time.",
+      "Lysogenic conversion can endow non-pathogenic bacteria with lethal toxins (e.g. Vibrio cholerae cholera toxin CTXphi, Corynebacterium diphtheriae diphtheria toxin)."
+    ]
+  },
+  {
+    "id": "biofilm-architecture-development",
+    "title": "Biofilm Architecture & Developmental Life Cycle",
+    "category": "Microbiology and Bioprocessing",
+    "categoryIcon": "🧫",
+    "keywords": [
+      "biofilm",
+      "extracellular polymeric substance",
+      "EPS",
+      "quorum sensing",
+      "c-di-GMP",
+      "pseudomonas aeruginosa",
+      "microcolony",
+      "dispersal"
+    ],
+    "overview": "Biofilms are structured, surface-attached multicellular microbial consortia encapsulated within a self-produced matrix of Extracellular Polymeric Substances (EPS). Biofilm ontogeny progresses through five continuous stages: reversible initial attachment, irreversible adhesin anchoring, microcolony proliferation, 3D architectural maturation with nutrient channels, and active enzymatic dispersal. The transition from planktonic to sessile lifestyle is governed by intracellular cyclic-di-GMP (c-di-GMP) second messenger signaling and density-dependent quorum sensing.",
+    "components": [
+      {
+        "name": "Extracellular Polymeric Substances (EPS)",
+        "function": "Hydrated matrix composed of exopolysaccharides (alginate, Pel, Psl), extracellular DNA (eDNA), proteins, and lipids providing mechanical stability and antimicrobial resistance."
+      },
+      {
+        "name": "Cyclic-di-GMP (c-di-GMP) Signaling",
+        "function": "Bacterial second messenger; high c-di-GMP levels repress flagellar motility and trigger EPS synthesis, locking cells into a sessile biofilm state."
+      },
+      {
+        "name": "Quorum Sensing Signal Cascades (AHLs / AIPs)",
+        "function": "Autoinducer molecules that coordinate population-wide gene expression, virulence, and architectural void formation once cell threshold density is reached."
+      },
+      {
+        "name": "Water & Nutrient Channels",
+        "function": "Porous circulatory voids within the 3D mushroom-like macrocolonies facilitating convective mass transfer of oxygen, nutrients, and metabolic waste."
+      },
+      {
+        "name": "Dispersal Glycoside Hydrolases (e.g. Alginate Lyase)",
+        "function": "Enzymes that degrade the EPS matrix during nutrient starvation, releasing free-swimming planktonic seeds to colonize new niches."
+      }
+    ],
+    "mechanism": [
+      "Reversible Primary Adsorption: Free-swimming planktonic cells encounter a conditioned abiotic or biotic surface via van der Waals, electrostatic, and hydrodynamic forces.",
+      "Irreversible Sessile Adhesion: Flagellar motility ceases; Type IV pili and adhesins anchor cells securely to the substratum; diguanylate cyclases elevate intracellular c-di-GMP.",
+      "Microcolony Proliferation: Bacteria divide clonally and secrete exopolysaccharides, forming dense multilayered microcolonies.",
+      "3D Matrix Maturation: The EPS matures into characteristic mushroom-shaped towers interspersed with open liquid circulatory channels.",
+      "Phenotypic Dispersion: Nutrient depletion or phosphodiesterase-mediated c-di-GMP reduction activates matrix-cleaving enzymes, releasing motile planktonic cells."
+    ],
+    "keyFacts": [
+      "Biofilm-embedded bacteria exhibit 100 to 1,000-fold higher resistance to antimicrobial agents compared to planktonic cells due to matrix diffusion barriers and dormant persister cells.",
+      "Extracellular DNA (eDNA) provides structural scaffolding and chelates antimicrobial cationic peptides in Pseudomonas aeruginosa biofilms.",
+      "Over 80% of human chronic microbial infections and indwelling medical device failures (catheters, artificial joints) are biofilm-mediated."
+    ],
+    "commonMistakes": [
+      "Assuming biofilms are inert slime layers without internal organization (they contain organized circulatory channels and metabolic gradients).",
+      "Confusing biofilm resistance with genetic plasmid mutations (biofilm recalcitrance is largely phenotypic and physiological)."
+    ],
+    "mcqs": [
+      {
+        "question": "Which bacterial second messenger molecule directly drives the switch from motile planktonic growth to sessile biofilm formation?",
+        "options": [
+          "cyclic-di-GMP (c-di-GMP)",
+          "cyclic AMP (cAMP)",
+          "ppGpp",
+          "cGMP"
+        ],
+        "answerIndex": 0,
+        "explanation": "Elevated intracellular levels of c-di-GMP stimulate exopolysaccharide matrix production and inhibit flagellar motors, locking bacteria into biofilms."
+      },
+      {
+        "question": "What is the primary role of extracellular DNA (eDNA) within the mature biofilm matrix?",
+        "options": [
+          "Provides structural matrix tensile stability, horizontal gene transfer, and antimicrobial resistance",
+          "Translates ribosomal proteins",
+          "Serves as the exclusive energy source",
+          "Inhibits quorum sensing"
+        ],
+        "answerIndex": 0,
+        "explanation": "eDNA acts as an essential structural polymer binding matrix components, promotes gene exchange, and neutralizes cationic antimicrobial peptides."
+      },
+      {
+        "question": "Why do sub-populations of persister cells inside deep biofilm layers survive high-dose antibiotic treatments?",
+        "options": [
+          "They enter an ultra-low metabolic, non-dividing dormant state unaffected by cell-wall or transcription inhibitors",
+          "They mutate all target genes within minutes",
+          "They lack outer membranes",
+          "They produce extreme heat"
+        ],
+        "answerIndex": 0,
+        "explanation": "Persisters are phenotypic dormant variants that do not synthesize cell walls or replicate DNA during treatment, surviving until antibiotics clear."
+      },
+      {
+        "question": "Which enzyme is actively produced during the final dispersal stage to dissolve the exopolysaccharide matrix in Pseudomonas biofilms?",
+        "options": [
+          "Alginate lyase",
+          "Catalase",
+          "DNA polymerase",
+          "Taq polymerase"
+        ],
+        "answerIndex": 0,
+        "explanation": "Alginate lyase and endoglucanases cleave matrix polysaccharides, permitting bacteria to detach and disperse."
+      },
+      {
+        "question": "What architectural feature of mature 3D biofilms enables nutrient and oxygen penetration into deep cell clusters?",
+        "options": [
+          "Primitive circulatory interstitial water channels",
+          "Blood vessels",
+          "Microtubules",
+          "Gap junctions"
+        ],
+        "answerIndex": 0,
+        "explanation": "Porous water channels traverse the mature mushroom-shaped clusters, enabling convective fluid flow of nutrients and gases."
+      }
+    ],
+    "vivaQuestions": [
+      {
+        "question": "Describe three distinct mechanisms that confer extreme antibiotic recalcitrance to bacterial biofilms.",
+        "answer": "(1) Physical/chemical diffusion barrier: Negatively charged EPS matrix binds or neutralizes positively charged antibiotics; (2) Microenvironmental gradients: Deep layers experience hypoxia, nutrient starvation, and low pH, antagonizing drug efficacy; (3) Persister cells: Slow-growing dormant cells are refractory to antibiotics that target active cellular processes."
+      },
+      {
+        "question": "How can quorum-sensing inhibitors (QSIs) be used as therapeutic anti-biofilm agents?",
+        "answer": "QSIs do not kill bacteria directly (reducing selective pressure for resistance), but prevent autoinducer reception, blunting virulence factor secretion and preventing microcolonies from consolidating into mature, antibiotic-shielded biofilms."
+      }
+    ],
+    "svg": "<svg viewBox=\"0 0 900 520\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Biofilm Architecture and Developmental Life Cycle\">\n  <rect width=\"900\" height=\"520\" rx=\"16\" fill=\"#0b1120\"/>\n  <text x=\"450\" y=\"38\" fill=\"#38bdf8\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\">Biofilm Architecture &amp; Developmental Life Cycle</text>\n  <text x=\"450\" y=\"60\" fill=\"#94a3b8\" font-size=\"12\" text-anchor=\"middle\">From Planktonic Attachment to 3D EPS Mushroom Architecture &amp; Enzymatic Dispersal</text>\n\n  <!-- Substratum Surface Line -->\n  <line x1=\"40\" y1=\"360\" x2=\"860\" y2=\"360\" stroke=\"#475569\" stroke-width=\"4\"/>\n  <rect x=\"40\" y=\"364\" width=\"820\" height=\"40\" fill=\"#1e293b\"/>\n  <text x=\"450\" y=\"388\" fill=\"#64748b\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">Solid Substratum (Abiotic Medical Device / Biotic Epithelial Surface)</text>\n\n  <!-- Stage 1: Reversible Attachment -->\n  <g transform=\"translate(60, 110)\">\n    <rect width=\"130\" height=\"240\" rx=\"8\" fill=\"#111827\" stroke=\"#38bdf8\" stroke-dasharray=\"3,3\"/>\n    <text x=\"65\" y=\"22\" fill=\"#38bdf8\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">Stage 1</text>\n    <text x=\"65\" y=\"38\" fill=\"#cbd5e1\" font-size=\"10\" text-anchor=\"middle\">Reversible</text>\n    <!-- Planktonic cells settling -->\n    <ellipse cx=\"65\" cy=\"80\" rx=\"12\" ry=\"6\" fill=\"#38bdf8\" transform=\"rotate(30, 65, 80)\"/>\n    <ellipse cx=\"45\" cy=\"150\" rx=\"12\" ry=\"6\" fill=\"#38bdf8\" transform=\"rotate(-20, 45, 150)\"/>\n    <ellipse cx=\"75\" cy=\"220\" rx=\"12\" ry=\"6\" fill=\"#38bdf8\"/>\n    <path d=\"M 65,90 L 65,130\" stroke=\"#38bdf8\" stroke-width=\"1.5\" stroke-dasharray=\"2,2\"/>\n    <text x=\"65\" y=\"270\" fill=\"#94a3b8\" font-size=\"9\" text-anchor=\"middle\">Van der Waals &amp; Pili</text>\n  </g>\n\n  <!-- Stage 2: Irreversible Adhesion -->\n  <g transform=\"translate(210, 110)\">\n    <rect width=\"130\" height=\"240\" rx=\"8\" fill=\"#111827\" stroke=\"#0ea5e9\"/>\n    <text x=\"65\" y=\"22\" fill=\"#0ea5e9\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">Stage 2</text>\n    <text x=\"65\" y=\"38\" fill=\"#cbd5e1\" font-size=\"10\" text-anchor=\"middle\">Irreversible</text>\n    <!-- Flattened cells with slime -->\n    <rect x=\"25\" y=\"220\" width=\"80\" height=\"25\" rx=\"12\" fill=\"#0284c7\" fill-opacity=\"0.3\"/>\n    <ellipse cx=\"45\" cy=\"230\" rx=\"10\" ry=\"5\" fill=\"#0ea5e9\"/>\n    <ellipse cx=\"75\" cy=\"232\" rx=\"10\" ry=\"5\" fill=\"#0ea5e9\"/>\n    <text x=\"65\" y=\"180\" fill=\"#38bdf8\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">↑ c-di-GMP</text>\n    <text x=\"65\" y=\"196\" fill=\"#94a3b8\" font-size=\"9\" text-anchor=\"middle\">Flagella off, EPS on</text>\n  </g>\n\n  <!-- Stage 3: Microcolony Proliferation -->\n  <g transform=\"translate(360, 110)\">\n    <rect width=\"150\" height=\"240\" rx=\"8\" fill=\"#111827\" stroke=\"#a855f7\"/>\n    <text x=\"75\" y=\"22\" fill=\"#a855f7\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">Stage 3</text>\n    <text x=\"75\" y=\"38\" fill=\"#cbd5e1\" font-size=\"10\" text-anchor=\"middle\">Microcolonies</text>\n    <!-- Cluster of bacteria -->\n    <path d=\"M 20,245 Q 25,180 75,175 Q 125,180 130,245 Z\" fill=\"#7e22ce\" fill-opacity=\"0.35\"/>\n    <ellipse cx=\"50\" cy=\"230\" rx=\"8\" ry=\"4\" fill=\"#c084fc\"/>\n    <ellipse cx=\"75\" cy=\"220\" rx=\"8\" ry=\"4\" fill=\"#c084fc\"/>\n    <ellipse cx=\"95\" cy=\"235\" rx=\"8\" ry=\"4\" fill=\"#c084fc\"/>\n    <ellipse cx=\"65\" cy=\"200\" rx=\"8\" ry=\"4\" fill=\"#c084fc\"/>\n    <ellipse cx=\"85\" cy=\"205\" rx=\"8\" ry=\"4\" fill=\"#c084fc\"/>\n    <text x=\"75\" y=\"150\" fill=\"#c084fc\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">Quorum Sensing</text>\n    <text x=\"75\" y=\"165\" fill=\"#94a3b8\" font-size=\"9\" text-anchor=\"middle\">AHL Autoinducers</text>\n  </g>\n\n  <!-- Stage 4: Mature 3D Mushroom Architecture -->\n  <g transform=\"translate(530, 80)\">\n    <rect width=\"180\" height=\"270\" rx=\"8\" fill=\"#111827\" stroke=\"#10b981\" stroke-width=\"2\"/>\n    <text x=\"90\" y=\"22\" fill=\"#10b981\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">Stage 4: Mature Biofilm</text>\n    <text x=\"90\" y=\"38\" fill=\"#cbd5e1\" font-size=\"10\" text-anchor=\"middle\">Mushroom 3D Towers</text>\n    <!-- Mushroom cap -->\n    <path d=\"M 30,270 L 60,150 Q 15,100 90,85 Q 165,100 120,150 L 150,270 Z\" fill=\"#059669\" fill-opacity=\"0.4\" stroke=\"#10b981\" stroke-width=\"1.5\"/>\n    <!-- Water channel void inside -->\n    <path d=\"M 75,270 Q 90,180 90,140 Q 105,180 105,270 Z\" fill=\"#0b1120\"/>\n    <text x=\"90\" y=\"210\" fill=\"#38bdf8\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">Water</text>\n    <text x=\"90\" y=\"222\" fill=\"#38bdf8\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">Channel</text>\n    <!-- Persister cells inside base -->\n    <circle cx=\"50\" cy=\"255\" r=\"4\" fill=\"#f59e0b\"/>\n    <circle cx=\"130\" cy=\"255\" r=\"4\" fill=\"#f59e0b\"/>\n    <text x=\"90\" y=\"60\" fill=\"#6ee7b7\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">EPS Matrix: Alginate + eDNA</text>\n  </g>\n\n  <!-- Stage 5: Active Dispersal -->\n  <g transform=\"translate(730, 110)\">\n    <rect width=\"130\" height=\"240\" rx=\"8\" fill=\"#111827\" stroke=\"#ec4899\"/>\n    <text x=\"65\" y=\"22\" fill=\"#ec4899\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">Stage 5</text>\n    <text x=\"65\" y=\"38\" fill=\"#cbd5e1\" font-size=\"10\" text-anchor=\"middle\">Dispersal</text>\n    <!-- Lyse opening and free cells escaping -->\n    <path d=\"M 15,245 Q 25,190 65,185 Q 105,190 115,245 Z\" fill=\"#be185d\" fill-opacity=\"0.3\"/>\n    <ellipse cx=\"65\" cy=\"140\" rx=\"10\" ry=\"5\" fill=\"#f43f5e\" transform=\"rotate(-30, 65, 140)\"/>\n    <ellipse cx=\"85\" cy=\"90\" rx=\"10\" ry=\"5\" fill=\"#f43f5e\" transform=\"rotate(45, 85, 90)\"/>\n    <text x=\"65\" y=\"70\" fill=\"#fb7185\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">Planktonic Seeds</text>\n    <text x=\"65\" y=\"215\" fill=\"#fbcfe8\" font-size=\"9\" text-anchor=\"middle\">Alginate Lyase</text>\n  </g>\n\n  <!-- Bottom Explanatory Row -->\n  <rect x=\"40\" y=\"420\" width=\"820\" height=\"75\" rx=\"8\" fill=\"#0f172a\" stroke=\"#334155\"/>\n  <text x=\"55\" y=\"442\" fill=\"#38bdf8\" font-size=\"11\" font-weight=\"bold\">Biofilm Tolerance Hallmarks:</text>\n  <text x=\"55\" y=\"460\" fill=\"#cbd5e1\" font-size=\"10\">• 100–1000x Antibiotic Recalcitrance: Physical diffusion barrier, enzyme sequestration, and eDNA polyanionic neutralization.</text>\n  <text x=\"55\" y=\"478\" fill=\"#cbd5e1\" font-size=\"10\">• Persister Phenotype: Metabolic dormancy in anaerobic, nutrient-depleted core zones evades beta-lactam and aminoglycoside killing.</text>\n</svg>",
+    "description": "Multistage developmental progression of microbial biofilms from reversible planktonic settlement to cyclic-di-GMP-driven irreversible attachment, quorum-sensing mediated microcolony maturation with liquid circulatory channels, and enzymatic matrix dispersal.",
+    "keyLabels": [
+      "Planktonic Phase",
+      "Irreversible Attachment",
+      "c-di-GMP Trigger",
+      "Extracellular Polymeric Substance (EPS)",
+      "Water Circulatory Channels",
+      "Persister Cells",
+      "Alginate Lyase Dispersal"
+    ],
+    "number": 35,
+    "educationalNotes": [
+      "Biofilm-embedded bacteria exhibit 100 to 1,000-fold higher resistance to antimicrobial agents compared to planktonic cells due to matrix diffusion barriers and dormant persister cells.",
+      "Extracellular DNA (eDNA) provides structural scaffolding and chelates antimicrobial cationic peptides in Pseudomonas aeruginosa biofilms.",
+      "Over 80% of human chronic microbial infections and indwelling medical device failures (catheters, artificial joints) are biofilm-mediated."
+    ]
+  },
+  {
+    "id": "bacterial-endospore-formation",
+    "number": 36,
+    "title": "Bacterial Endospore Formation & Structure",
+    "category": "Microbiology and Bioprocessing",
+    "categoryIcon": "🧫",
+    "keywords": [
+      "endospore",
+      "sporulation",
+      "dipicolinic acid",
+      "SASPs",
+      "bacillus",
+      "clostridium",
+      "cortex",
+      "exosporium",
+      "spore coat"
+    ],
+    "overview": "Endospores are cryptobiotic, highly resistant differentiated dormant cell types produced by Firmicutes (Bacillus, Clostridium) during severe nutrient starvation. Endospores withstand extreme boiling (100°C), UV radiation, chemical disinfectants, desiccation, and millions of years of dormancy. Resistance stems from an ultra-dehydrated core containing calcium-dipicolinate (Ca-DPA) and Small Acid-Soluble Proteins (SASPs), wrapped within thick peptidoglycan cortex and multilayered protein coat shells.",
+    "components": [
+      {
+        "name": "Dehydrated Core (10–25% water)",
+        "function": "Houses the bacterial chromosome saturated with protective alpha/beta-type SASPs, inert enzymes, and high concentrations of calcium dipicolinate."
+      },
+      {
+        "name": "Calcium Dipicolinate (Ca-DPA, ~10% dry wt)",
+        "function": "Intercalates between DNA bases, displaces free water to prevent protein denaturation, and confers extreme thermal and wet-heat resistance."
+      },
+      {
+        "name": "Small Acid-Soluble Spore Proteins (SASPs)",
+        "function": "Bind non-specifically to DNA, transitioning B-DNA into the compact, UV-photoproduct-resistant A-like conformation."
+      },
+      {
+        "name": "Cortex Peptidoglycan Layer",
+        "function": "Thick, modified peptidoglycan layer containing muramic delta-lactam that maintains core dehydration through osmotic mechanical contraction."
+      },
+      {
+        "name": "Multilayered Spore Coat & Exosporium",
+        "function": "Extensively cross-linked hydrophobic protein shells rich in disulfide and dityrosine bonds, providing enzymatic and chemical impermeability."
+      }
+    ],
+    "mechanism": [
+      "Stage I & II (Asymmetric Septation): Phosphorylated master regulator Spo0A triggers asymmetric division, forming a larger mother cell and smaller forespore.",
+      "Stage III (Engulfment): The mother cell membrane migrates around the forespore, pinching off to envelop it within two opposing lipid bilayers.",
+      "Stage IV (Cortex Synthesis): Specialized, loosely cross-linked peptidoglycan (bearing muramic delta-lactam) is synthesized between the two membranes.",
+      "Stage V & VI (Coat Deposition & Maturation): Outer protein coat layers assemble; Ca2+-dipicolinate enters the core as water is mechanically excluded.",
+      "Stage VII (Mother Cell Lysis): The mother cell lyses, liberating the mature, cryptobiotic endospore into the environment."
+    ],
+    "keyFacts": [
+      "Autoclaving parameters (121°C at 15 psi for 15–20 min) are internationally calibrated specifically to kill Geobacillus stearothermophilus endospores.",
+      "SASPs alter DNA photochemistry, preventing lethal cyclobutane pyrimidine dimers and generating the repairable 'spore photoproduct' (5-thyminyl-5,6-dihydrothymine).",
+      "Muramic delta-lactam constitutes ~50% of cortex muramic acid residues and is recognized specifically by cortex-lytic germination enzymes."
+    ],
+    "commonMistakes": [
+      "Thinking sporulation is a reproductive mechanism (1 vegetative cell yields exactly 1 endospore; population does not increase).",
+      "Believing endospores are metabolically active (they exhibit undetectable respiration and zero ATP turnover until germination)."
+    ],
+    "mcqs": [
+      {
+        "question": "Which chemical complex makes up approximately 10% of the dry weight of an endospore and confers extreme wet-heat resistance?",
+        "options": [
+          "Calcium Dipicolinate (Ca-DPA)",
+          "Poly-beta-hydroxybutyrate (PHB)",
+          "Lipopolysaccharide (LPS)",
+          "Peptidoglycan monomer"
+        ],
+        "answerIndex": 0,
+        "explanation": "Calcium dipicolinate accumulates in the core, displacing water and stabilizing proteins and nucleic acids against heat denaturation."
+      },
+      {
+        "question": "How do alpha/beta-type Small Acid-Soluble Spore Proteins (SASPs) protect endospore DNA from UV radiation damage?",
+        "options": [
+          "They induce an A-like DNA conformation that prevents cyclobutane pyrimidine dimer formation",
+          "They actively repair double-strand breaks using ATP",
+          "They synthesize a melanin pigment shield",
+          "They degrade the incoming ultraviolet rays into infrared heat"
+        ],
+        "answerIndex": 0,
+        "explanation": "SASPs bind the minor groove of DNA, altering its geometry to an A-like conformation that forms the easily repairable spore photoproduct instead of pyrimidine dimers."
+      },
+      {
+        "question": "What autoclaving conditions are mandated globally to achieve reliable terminal sterilization against bacterial endospores?",
+        "options": [
+          "121°C at 15 psi for 15–20 minutes",
+          "100°C for 5 minutes",
+          "80°C for 30 minutes",
+          "160°C at 0 psi for 2 minutes"
+        ],
+        "answerIndex": 0,
+        "explanation": "121°C under 15 psi pressurized saturated steam for 15-20 minutes is the international standard to destroy thermophilic endospores."
+      },
+      {
+        "question": "Which master transcriptional response regulator initiates the cascade of endospore formation in Bacillus subtilis?",
+        "options": [
+          "Spo0A-P",
+          "cAMP-CAP",
+          "LacI",
+          "DnaA"
+        ],
+        "answerIndex": 0,
+        "explanation": "A phosphorelay activates the master regulator Spo0A via phosphorylation (Spo0A-P), launching the sporulation gene expression cascade."
+      },
+      {
+        "question": "What modified sugar residue is unique to the spore cortex and essential for germination enzymes to distinguish it from vegetative cell walls?",
+        "options": [
+          "Muramic delta-lactam",
+          "N-acetylglucosamine",
+          "Neuraminic acid",
+          "Galactosamine"
+        ],
+        "answerIndex": 0,
+        "explanation": "Muramic delta-lactam replaces approximately 50% of the muramic acid residues in the cortex, guiding germination-specific cortex lytic enzymes."
+      }
+    ],
+    "vivaQuestions": [
+      {
+        "question": "Explain the biological function of the forespore engulfment stage (Stage III) during sporulation.",
+        "answer": "Engulfment wraps the forespore in a second, outer membrane of opposite topological polarity derived from the mother cell. This enables the mother cell to directly nourish the developing forespore and synthesize the thick cortex between the two membranes."
+      },
+      {
+        "question": "What sequence of events occurs during endospore germination when favorable nutrients reappear?",
+        "answer": "(1) Activation by heat or sublethal trigger; (2) Germinant receptors bind amino acids (e.g. L-alanine); (3) Calcium dipicolinate is released and water re-enters; (4) Cortex-lytic enzymes degrade the cortex; (5) Core swelling, outgrowth, and resumption of vegetative metabolism."
+      }
+    ],
+    "svg": "<svg viewBox=\"0 0 900 520\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Bacterial Endospore Formation and Structure\">\n  <rect width=\"900\" height=\"520\" rx=\"16\" fill=\"#0b1120\"/>\n  <text x=\"450\" y=\"38\" fill=\"#38bdf8\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\">Bacterial Endospore Formation &amp; Structure</text>\n  <text x=\"450\" y=\"60\" fill=\"#94a3b8\" font-size=\"12\" text-anchor=\"middle\">Cryptobiotic Survival Stratification: Calcium Dipicolinate Core, Cortex &amp; Protein Coat</text>\n\n  <!-- Left: Endospore Anatomy Cross-Section -->\n  <g transform=\"translate(40, 80)\">\n    <rect width=\"380\" height=\"400\" rx=\"12\" fill=\"#111827\" stroke=\"#f59e0b\" stroke-width=\"2\"/>\n    <text x=\"190\" y=\"30\" fill=\"#f59e0b\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Endospore Concentric Ultrastructure</text>\n\n    <!-- Concentric Shells -->\n    <!-- Exosporium / Outer Coat -->\n    <ellipse cx=\"190\" cy=\"180\" rx=\"150\" ry=\"110\" fill=\"#451a03\" stroke=\"#f59e0b\" stroke-width=\"3\"/>\n    <text x=\"190\" y=\"85\" fill=\"#fde68a\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">Exosporium &amp; Outer Protein Coat (Insoluble Dityrosine Shell)</text>\n\n    <!-- Inner Coat -->\n    <ellipse cx=\"190\" cy=\"180\" rx=\"125\" ry=\"90\" fill=\"#78350f\" stroke=\"#d97706\" stroke-width=\"2\"/>\n    \n    <!-- Cortex Peptidoglycan Layer -->\n    <ellipse cx=\"190\" cy=\"180\" rx=\"100\" ry=\"70\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"2.5\"/>\n    <text x=\"190\" y=\"125\" fill=\"#bae6fd\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">Peptidoglycan Cortex (Muramic delta-lactam)</text>\n\n    <!-- Core Wall & Inner Membrane -->\n    <ellipse cx=\"190\" cy=\"180\" rx=\"70\" ry=\"48\" fill=\"#064e3b\" stroke=\"#10b981\" stroke-width=\"2\"/>\n\n    <!-- Central Dehydrated Core -->\n    <ellipse cx=\"190\" cy=\"180\" rx=\"48\" ry=\"32\" fill=\"#047857\" stroke=\"#34d399\" stroke-width=\"2\"/>\n    <text x=\"190\" y=\"175\" fill=\"#ecfdf5\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">Dehydrated Core</text>\n    <text x=\"190\" y=\"190\" fill=\"#a7f3d0\" font-size=\"9\" text-anchor=\"middle\">Ca²⁺-DPA • SASPs • DNA</text>\n\n    <!-- Callout Legend Box -->\n    <rect x=\"20\" y=\"305\" width=\"340\" height=\"80\" rx=\"6\" fill=\"#0f172a\" stroke=\"#334155\"/>\n    <text x=\"30\" y=\"325\" fill=\"#f59e0b\" font-size=\"10\" font-weight=\"bold\">Core Resistance Machinery:</text>\n    <text x=\"30\" y=\"342\" fill=\"#cbd5e1\" font-size=\"9\">• 10–25% Water Content: Enforces complete metabolic dormancy</text>\n    <text x=\"30\" y=\"357\" fill=\"#cbd5e1\" font-size=\"9\">• Ca²⁺-Dipicolinate (10% dry wt): Protects against boiling wet heat</text>\n    <text x=\"30\" y=\"372\" fill=\"#cbd5e1\" font-size=\"9\">• SASPs: Lock DNA in A-like conformation resistant to UV</text>\n  </g>\n\n  <!-- Right: 7 Stages of Sporulation Cascade -->\n  <g transform=\"translate(450, 80)\">\n    <rect width=\"410\" height=\"400\" rx=\"12\" fill=\"#111827\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n    <text x=\"205\" y=\"30\" fill=\"#38bdf8\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">7 Stages of Endospore Morphogenesis</text>\n\n    <!-- Stage Row 1 -->\n    <g transform=\"translate(20, 50)\">\n      <rect width=\"370\" height=\"40\" rx=\"6\" fill=\"#1e293b\" stroke=\"#334155\"/>\n      <text x=\"15\" y=\"24\" fill=\"#38bdf8\" font-size=\"11\" font-weight=\"bold\">Stage I &amp; II:</text>\n      <text x=\"95\" y=\"24\" fill=\"#cbd5e1\" font-size=\"10\">Axial DNA filament &amp; Asymmetric Septation (Spo0A-P)</text>\n    </g>\n\n    <!-- Stage Row 2 -->\n    <g transform=\"translate(20, 100)\">\n      <rect width=\"370\" height=\"40\" rx=\"6\" fill=\"#1e293b\" stroke=\"#334155\"/>\n      <text x=\"15\" y=\"24\" fill=\"#38bdf8\" font-size=\"11\" font-weight=\"bold\">Stage III:</text>\n      <text x=\"95\" y=\"24\" fill=\"#cbd5e1\" font-size=\"10\">Forespore Engulfment by Mother Cell (Double Membrane)</text>\n    </g>\n\n    <!-- Stage Row 3 -->\n    <g transform=\"translate(20, 150)\">\n      <rect width=\"370\" height=\"40\" rx=\"6\" fill=\"#1e293b\" stroke=\"#334155\"/>\n      <text x=\"15\" y=\"24\" fill=\"#38bdf8\" font-size=\"11\" font-weight=\"bold\">Stage IV:</text>\n      <text x=\"95\" y=\"24\" fill=\"#cbd5e1\" font-size=\"10\">Cortex Peptidoglycan Synthesis between dual membranes</text>\n    </g>\n\n    <!-- Stage Row 4 -->\n    <g transform=\"translate(20, 200)\">\n      <rect width=\"370\" height=\"40\" rx=\"6\" fill=\"#1e293b\" stroke=\"#334155\"/>\n      <text x=\"15\" y=\"24\" fill=\"#38bdf8\" font-size=\"11\" font-weight=\"bold\">Stage V &amp; VI:</text>\n      <text x=\"95\" y=\"24\" fill=\"#cbd5e1\" font-size=\"10\">Protein Coat Deposition &amp; Ca²⁺-DPA Dehydration</text>\n    </g>\n\n    <!-- Stage Row 5 -->\n    <g transform=\"translate(20, 250)\">\n      <rect width=\"370\" height=\"40\" rx=\"6\" fill=\"#1e293b\" stroke=\"#334155\"/>\n      <text x=\"15\" y=\"24\" fill=\"#10b981\" font-size=\"11\" font-weight=\"bold\">Stage VII:</text>\n      <text x=\"95\" y=\"24\" fill=\"#6ee7b7\" font-size=\"10\">Mother Cell Lysis &amp; Release of Mature Cryptobiotic Spore</text>\n    </g>\n\n    <!-- Industrial Significance Card -->\n    <rect x=\"20\" y=\"305\" width=\"370\" height=\"80\" rx=\"6\" fill=\"#0f172a\" stroke=\"#059669\"/>\n    <text x=\"30\" y=\"325\" fill=\"#34d399\" font-size=\"10\" font-weight=\"bold\">Sterilization &amp; Industrial Relevance:</text>\n    <text x=\"30\" y=\"342\" fill=\"#cbd5e1\" font-size=\"9\">• Thermal death reference: Geobacillus stearothermophilus</text>\n    <text x=\"30\" y=\"357\" fill=\"#cbd5e1\" font-size=\"9\">• Autoclave testing benchmark: 121°C saturated steam for 15–20 min</text>\n    <text x=\"30\" y=\"372\" fill=\"#cbd5e1\" font-size=\"9\">• Pathogens of concern: Clostridium botulinum, Bacillus anthracis</text>\n  </g>\n</svg>",
+    "description": "Anatomical concentric layering of bacterial endospores (core, cortex, coat, exosporium) and sequential seven-stage sporulation morphogenesis illustrating mechanisms of extreme environmental recalcitrance.",
+    "keyLabels": [
+      "Dehydrated Core",
+      "Calcium Dipicolinate",
+      "SASPs",
+      "Cortex Layer",
+      "Spore Coat",
+      "Engulfment",
+      "Asymmetric Septation"
+    ],
+    "educationalNotes": [
+      "Autoclaving parameters (121°C at 15 psi for 15–20 min) are internationally calibrated specifically to kill Geobacillus stearothermophilus endospores.",
+      "SASPs alter DNA photochemistry, preventing lethal cyclobutane pyrimidine dimers and generating the repairable 'spore photoproduct' (5-thyminyl-5,6-dihydrothymine).",
+      "Muramic delta-lactam constitutes ~50% of cortex muramic acid residues and is recognized specifically by cortex-lytic germination enzymes."
+    ]
+  },
+  {
+    "id": "bacterial-transduction",
+    "title": "Bacterial Transduction: Generalized vs Specialized Transduction",
+    "category": "Microbiology and Bioprocessing",
+    "categoryIcon": "🧫",
+    "keywords": [
+      "transduction",
+      "bacteriophage",
+      "generalized transduction",
+      "specialized transduction",
+      "phage P1",
+      "phage lambda",
+      "pseudovirion",
+      "attB site"
+    ],
+    "overview": "Transduction is the bacteriophage-mediated transfer of host bacterial chromosomal DNA from a donor cell to a recipient cell. Generalized transduction occurs during virulent lytic packaging (e.g., phage P1) where random bacterial genomic fragments are accidentally packaged into pseudo-virions. Specialized transduction occurs during aberrant excision of an integrated temperate prophage (e.g., phage lambda) carrying flanking bacterial genes (gal or bio) into all progeny capsids.",
+    "components": [
+      {
+        "name": "Phage Head & Pac/Cos Sites",
+        "function": "Protein capsid that packages DNA via a headful mechanism or sequence-specific cos/pac cleavage sites."
+      },
+      {
+        "name": "Generalized Transducing Particle (Pseudovirion)",
+        "function": "A capsid erroneously packed with ~100 kb of fragmented donor bacterial DNA and zero viral genes."
+      },
+      {
+        "name": "Temperate Prophage & att Sites",
+        "function": "Integrated viral genome flanked by hybrid attL and attR attachment sites formed by recombination between attP and bacterial attB."
+      },
+      {
+        "name": "Aberrant Excisionase Complex",
+        "function": "Imprecise excision event looping out flanking bacterial operons (galactose utilization or biotin biosynthesis) while leaving some phage genes behind."
+      },
+      {
+        "name": "RecA Recombinase in Recipient",
+        "function": "Catalyzes homologous recombination to integrate transduced donor genetic markers into recipient chromosome."
+      }
+    ],
+    "mechanism": [
+      "Generalized: Lytic phage infects donor, shears host chromosome into random fragments, and mistakenly packages host DNA into a phage head.",
+      "Generalized Delivery: The pseudovirion binds an uninfected recipient, injecting bacterial DNA; RecA integrates the donor allele without viral replication or lysis.",
+      "Specialized: Lambda prophage resides silently at attB between gal and bio operons on the E. coli chromosome.",
+      "Specialized Aberrant Loop: SOS induction triggers excision; an illegitimate crossover excises flanking gal or bio genes, generating lambda-dgal or lambda-dbio.",
+      "Specialized Delivery: Progeny virions carry both viral and bacterial markers, stably integrating into recipient cells via specialized recombination."
+    ],
+    "keyFacts": [
+      "Generalized transduction can transfer ANY genetic marker across the bacterial chromosome at a frequency of ~1 in 10,000 phage.",
+      "Specialized transduction transfers ONLY restricted genes immediately adjacent to the prophage insertion site (e.g., gal or bio for lambda).",
+      "Transduction was discovered in Salmonella typhimurium by Norton Zinder and Joshua Lederberg in 1952 using U-tube experiments."
+    ],
+    "commonMistakes": [
+      "Assuming generalized transducing phages carry a mix of viral and host DNA (they contain 100% bacterial DNA inside a viral capsid).",
+      "Believing specialized transduction can transfer any bacterial gene (it transfers only flanking chromosomal genes)."
+    ],
+    "mcqs": [
+      {
+        "question": "Which bacteriophage is classically used as a model for generalized transduction in Escherichia coli?",
+        "options": [
+          "Bacteriophage P1",
+          "Bacteriophage Lambda",
+          "Bacteriophage T4",
+          "Bacteriophage M13"
+        ],
+        "answerIndex": 0,
+        "explanation": "Phage P1 uses a headful packaging mechanism that packages random fragments of sheared bacterial chromosome, making it the classic generalized transducing phage."
+      },
+      {
+        "question": "Which bacterial operons flank the lambda prophage integration site (attB) on the E. coli chromosome?",
+        "options": [
+          "gal and bio",
+          "lac and trp",
+          "his and leu",
+          "ara and mal"
+        ],
+        "answerIndex": 0,
+        "explanation": "Lambda phage integrates specifically between the galactose (gal) and biotin (bio) operons at the attB locus."
+      },
+      {
+        "question": "Why do cells infected with generalized transducing particles NOT undergo viral lysis?",
+        "options": [
+          "The transducing particle contains exclusively bacterial DNA and lacks phage viral genes",
+          "The phage tail is detached",
+          "RecA destroys the capsid",
+          "The host cell lacks ATP"
+        ],
+        "answerIndex": 0,
+        "explanation": "Pseudovirions contain purely host chromosomal DNA packed into the capsid shell; no viral genes enter the cell to orchestrate a lytic cycle."
+      },
+      {
+        "question": "Who discovered bacteriophage transduction in Salmonella using the famous Davis U-tube apparatus?",
+        "options": [
+          "Norton Zinder and Joshua Lederberg",
+          "Hershey and Chase",
+          "Meselson and Stahl",
+          "Avery, MacLeod, and McCarty"
+        ],
+        "answerIndex": 0,
+        "explanation": "Zinder and Lederberg discovered transduction in 1952, showing that a filterable agent (phage P22) carried genetic markers across a glass filter."
+      },
+      {
+        "question": "What is the primary cellular enzyme required to recombine injected transduced DNA into the recipient genome?",
+        "options": [
+          "RecA",
+          "DNA Ligase IV",
+          "Transposase",
+          "Reverse Transcriptase"
+        ],
+        "answerIndex": 0,
+        "explanation": "RecA catalyzes homologous pairing and strand invasion, integrating linear transduced donor DNA into the circular recipient chromosome."
+      }
+    ],
+    "vivaQuestions": [
+      {
+        "question": "How did the Davis U-tube experiment prove that transduction did not require direct cell-to-cell contact?",
+        "answer": "Two auxotrophic bacterial strains were placed on opposite sides of a sintered glass filter impermeable to bacteria but permeable to viral particles and liquid media; prototrophs were recovered only when filterable temperate phage traversed the barrier."
+      },
+      {
+        "question": "What is a 'defective' specialized transducing phage (such as lambda-dgal)?",
+        "answer": "A phage that has excised host genes (gal) at the expense of essential viral head and tail genes, meaning it can only replicate and produce infectious particles in the presence of a wild-type 'helper' phage."
+      }
+    ],
+    "svg": "<svg viewBox=\"0 0 900 520\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Bacterial Transduction\">\n  <rect width=\"900\" height=\"520\" rx=\"16\" fill=\"#0b1120\"/>\n  <text x=\"450\" y=\"38\" fill=\"#38bdf8\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\">Bacterial Transduction: Generalized vs Specialized</text>\n  <text x=\"450\" y=\"60\" fill=\"#94a3b8\" font-size=\"12\" text-anchor=\"middle\">Phage-Mediated Horizontal Gene Transfer via Pseudo-Virions and Aberrant Prophage Excision</text>\n\n  <!-- Left: Generalized Transduction -->\n  <g transform=\"translate(35, 80)\">\n    <rect width=\"400\" height=\"400\" rx=\"12\" fill=\"#111827\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n    <text x=\"200\" y=\"28\" fill=\"#38bdf8\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">1. GENERALIZED TRANSDUCTION (e.g. Phage P1)</text>\n\n    <!-- Phage packaging host DNA -->\n    <rect x=\"25\" y=\"45\" width=\"350\" height=\"150\" rx=\"8\" fill=\"#1e293b\" stroke=\"#334155\"/>\n    <text x=\"35\" y=\"68\" fill=\"#7dd3fc\" font-size=\"11\" font-weight=\"bold\">Lytic Packaging Error:</text>\n    <text x=\"35\" y=\"86\" fill=\"#cbd5e1\" font-size=\"10\">• Host bacterial chromosome degraded into fragments</text>\n    <text x=\"35\" y=\"102\" fill=\"#cbd5e1\" font-size=\"10\">• Headful packaging mistakenly encapsulates host fragment</text>\n    \n    <!-- Schematic donor cell bursting -->\n    <path d=\"M 50,140 Q 70,120 120,120 Q 170,120 190,140\" fill=\"none\" stroke=\"#ef4444\" stroke-width=\"2\" stroke-dasharray=\"4,2\"/>\n    <!-- Pseudovirion -->\n    <polygon points=\"120,135 110,150 130,150\" fill=\"#0284c7\" stroke=\"#38bdf8\"/>\n    <line x1=\"120\" y1=\"150\" x2=\"120\" y2=\"165\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n    <line x1=\"120\" y1=\"142\" x2=\"120\" y2=\"148\" stroke=\"#f59e0b\" stroke-width=\"2\"/>\n    <text x=\"210\" y=\"145\" fill=\"#fde68a\" font-size=\"10\" font-weight=\"bold\">Pseudovirion</text>\n    <text x=\"210\" y=\"160\" fill=\"#94a3b8\" font-size=\"9\">(Contains purely bacterial DNA)</text>\n\n    <!-- Recipient integration -->\n    <rect x=\"25\" y=\"210\" width=\"350\" height=\"170\" rx=\"8\" fill=\"#0f172a\" stroke=\"#1e293b\"/>\n    <text x=\"35\" y=\"235\" fill=\"#38bdf8\" font-size=\"11\" font-weight=\"bold\">Injection into Recipient &amp; Recombination:</text>\n    <ellipse cx=\"200\" cy=\"290\" rx=\"140\" ry=\"40\" fill=\"#1e293b\" stroke=\"#64748b\" stroke-width=\"1.5\"/>\n    <text x=\"200\" y=\"285\" fill=\"#cbd5e1\" font-size=\"10\" text-anchor=\"middle\">Recipient Chromosome</text>\n    <!-- RecA crossover -->\n    <path d=\"M 170,270 L 230,270\" stroke=\"#f59e0b\" stroke-width=\"4\"/>\n    <text x=\"200\" y=\"315\" fill=\"#fde68a\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">RecA Homologous Integration</text>\n    <text x=\"35\" y=\"355\" fill=\"#10b981\" font-size=\"10\" font-weight=\"bold\">• ANY bacterial gene can be transferred (~1/10⁴)</text>\n    <text x=\"35\" y=\"370\" fill=\"#cbd5e1\" font-size=\"9\">• No viral replication • Recipient survives with new allele</text>\n  </g>\n\n  <!-- Right: Specialized Transduction -->\n  <g transform=\"translate(465, 80)\">\n    <rect width=\"400\" height=\"400\" rx=\"12\" fill=\"#111827\" stroke=\"#10b981\" stroke-width=\"2\"/>\n    <text x=\"200\" y=\"28\" fill=\"#10b981\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">2. SPECIALIZED TRANSDUCTION (e.g. Phage λ)</text>\n\n    <!-- Aberrant Prophage Excision -->\n    <rect x=\"25\" y=\"45\" width=\"350\" height=\"150\" rx=\"8\" fill=\"#1e293b\" stroke=\"#334155\"/>\n    <text x=\"35\" y=\"68\" fill=\"#6ee7b7\" font-size=\"11\" font-weight=\"bold\">Aberrant Prophage Excision at attB:</text>\n    <!-- Chromosome locus line -->\n    <line x1=\"50\" y1=\"105\" x2=\"350\" y2=\"105\" stroke=\"#94a3b8\" stroke-width=\"3\"/>\n    <!-- gal operon -->\n    <rect x=\"60\" y=\"93\" width=\"55\" height=\"24\" rx=\"4\" fill=\"#6366f1\"/>\n    <text x=\"87\" y=\"109\" fill=\"#ffffff\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">gal</text>\n    <!-- lambda prophage -->\n    <rect x=\"130\" y=\"93\" width=\"130\" height=\"24\" rx=\"4\" fill=\"#047857\"/>\n    <text x=\"195\" y=\"109\" fill=\"#ffffff\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">λ Prophage</text>\n    <!-- bio operon -->\n    <rect x=\"275\" y=\"93\" width=\"55\" height=\"24\" rx=\"4\" fill=\"#f59e0b\"/>\n    <text x=\"302\" y=\"109\" fill=\"#ffffff\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">bio</text>\n\n    <!-- Illegitimate loop -->\n    <path d=\"M 90,130 Q 170,165 240,130\" fill=\"none\" stroke=\"#ef4444\" stroke-width=\"2\" stroke-dasharray=\"3,3\"/>\n    <text x=\"200\" y=\"150\" fill=\"#ef4444\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">Illegitimate Crossover Loop</text>\n    <text x=\"35\" y=\"180\" fill=\"#cbd5e1\" font-size=\"10\">• Carries flanking gal or bio genes into progeny phages</text>\n\n    <!-- Specialized Recipient Integration -->\n    <rect x=\"25\" y=\"210\" width=\"350\" height=\"170\" rx=\"8\" fill=\"#0f172a\" stroke=\"#1e293b\"/>\n    <text x=\"35\" y=\"235\" fill=\"#10b981\" font-size=\"11\" font-weight=\"bold\">Lysogenic Conversion of Recipient:</text>\n    <text x=\"35\" y=\"255\" fill=\"#cbd5e1\" font-size=\"10\">• ALL progeny carry the specialized recombinant DNA</text>\n    <text x=\"35\" y=\"275\" fill=\"#cbd5e1\" font-size=\"10\">• Phage integrase inserts λ-dgal into recipient attB</text>\n    <!-- Stable Merodiploid -->\n    <rect x=\"45\" y=\"295\" width=\"310\" height=\"40\" rx=\"6\" fill=\"#064e3b\" stroke=\"#10b981\"/>\n    <text x=\"200\" y=\"315\" fill=\"#a7f3d0\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">Stable Partial Diploid (Merodiploid: gal⁺ / gal⁻)</text>\n    <text x=\"35\" y=\"355\" fill=\"#f59e0b\" font-size=\"10\" font-weight=\"bold\">• RESTRICTED: Transmits ONLY genes bordering attB</text>\n    <text x=\"35\" y=\"370\" fill=\"#cbd5e1\" font-size=\"9\">• Basis for specialized vector cloning and genetic mapping</text>\n  </g>\n</svg>",
+    "description": "Detailed comparative diagram of generalized transduction (packaging random host DNA fragments into pseudo-virions via headful packaging) versus specialized transduction (aberrant excision of temperate prophage carrying flanking gal or bio loci).",
+    "keyLabels": [
+      "Generalized Pseudovirion",
+      "Headful Packaging",
+      "RecA Recombination",
+      "Specialized attB Site",
+      "gal and bio Operons",
+      "Aberrant Prophage Excision",
+      "Merodiploid"
+    ],
+    "number": 37,
+    "educationalNotes": [
+      "Generalized transduction can transfer ANY genetic marker across the bacterial chromosome at a frequency of ~1 in 10,000 phage.",
+      "Specialized transduction transfers ONLY restricted genes immediately adjacent to the prophage insertion site (e.g., gal or bio for lambda).",
+      "Transduction was discovered in Salmonella typhimurium by Norton Zinder and Joshua Lederberg in 1952 using U-tube experiments."
+    ]
+  },
+  {
+    "id": "mitosis-stages",
+    "number": 38,
+    "title": "Mitosis Stages: Prophase through Cytokinesis",
+    "category": "Cell Biology and Immunology",
+    "categoryIcon": "🔬",
+    "keywords": [
+      "mitosis",
+      "prophase",
+      "metaphase",
+      "anaphase",
+      "telophase",
+      "cytokinesis",
+      "kinetochore",
+      "spindle apparatus",
+      "cleavage furrow"
+    ],
+    "overview": "Mitosis is the eukaryotic equational cell division process that partitions duplicated sister chromatids equally into two genetically identical diploid daughter nuclei. Progression through Prophase, Prometaphase, Metaphase, Anaphase, Telophase, and Cytokinesis is orchestrated by the dynamic microtubule mitotic spindle and the anaphase-promoting complex/cyclosome (APC/C).",
+    "components": [
+      {
+        "name": "Centrosomes & Astral Microtubules",
+        "function": "Microtubule-organizing centers that duplicate in S-phase and migrate to opposite poles to establish the bipolar mitotic spindle."
+      },
+      {
+        "name": "Kinetochores & K-fibers",
+        "function": "Large multiprotein complexes assembled on centromeric heterochromatin that capture kinetochore microtubules and generate tension."
+      },
+      {
+        "name": "Sister Chromatid Cohesin Rings",
+        "function": "Multi-subunit protein complexes (Scc1, Smc1/3) that physically hold sister chromatids together until anaphase onset."
+      },
+      {
+        "name": "Anaphase-Promoting Complex (APC/C-Cdc20)",
+        "function": "Ubiquitin ligase that targets securin for proteasomal degradation, liberating separase to cleave cohesin."
+      },
+      {
+        "name": "Actin-Myosin II Contractile Ring",
+        "function": "Submembranous actomyosin ring that constricts the cleavage furrow during cytokinesis to pinch animal cells into two."
+      }
+    ],
+    "mechanism": [
+      "Prophase Condensation: Chromatin condenses into visible paired chromatids; nucleolus disassembles; centrosomes move toward opposing poles.",
+      "Prometaphase Spindle Capture: Nuclear envelope breaks down; kinetochores attach dynamically to spindle microtubules in an amphitelic bioriented fashion.",
+      "Metaphase Equator Alignment: High-tension forces align all chromosomes along the planar metaphase plate; spindle assembly checkpoint (SAC) verifies tension.",
+      "Anaphase Sister Chromatid Separation: Separase cleaves cohesin rings; Anaphase A moves chromosomes to poles while Anaphase B elongates the spindle.",
+      "Telophase & Cytokinesis: Nuclear envelopes reassemble around decondensing chromatin; contractile ring constricts the cleavage furrow, creating two identical cells."
+    ],
+    "keyFacts": [
+      "Anaphase A involves depolymerization of kinetochore microtubules at both plus and minus ends, pulling chromosomes toward spindle poles.",
+      "Anaphase B involves kinesin-5 motor sliding of overlapping interpolar microtubules and dynein pulling on astral microtubules, pushing poles apart.",
+      "Taxol (paclitaxel) stabilizes microtubules, preventing depolymerization and arresting cells in metaphase, acting as an anticancer agent."
+    ],
+    "commonMistakes": [
+      "Confusing homologous chromosomes with sister chromatids (mitosis separates identical sister chromatids; homologous pairs do not synapse).",
+      "Believing cytokinesis is part of telophase (cytokinesis is the division of cytoplasm, which overlaps with anaphase and telophase)."
+    ],
+    "mcqs": [
+      {
+        "question": "Which protease is directly responsible for cleaving cohesin to trigger sister chromatid separation at anaphase onset?",
+        "options": [
+          "Separase",
+          "Securin",
+          "Caspase-3",
+          "Thrombin"
+        ],
+        "answerIndex": 0,
+        "explanation": "Separase is the endopeptidase that cleaves the Scc1 cohesin subunit, dissolving cohesion between sister chromatids."
+      },
+      {
+        "question": "What signal satisfies the Spindle Assembly Checkpoint (SAC), permitting APC/C activation?",
+        "options": [
+          "Bipolar tension across all kinetochore pairs aligned at the metaphase plate",
+          "Replication of the mitochondrial genome",
+          "Nuclear envelope reformation",
+          "ATP depletion"
+        ],
+        "answerIndex": 0,
+        "explanation": "The SAC monitors kinetochore tension and microtubule occupancy; once all chromosomes achieve amphitelic biorientation, Mad2 releases Cdc20."
+      },
+      {
+        "question": "What mechanical cytoskeletal structure drives cleavage furrow invagination during animal cell cytokinesis?",
+        "options": [
+          "Actin-myosin II contractile ring",
+          "Tubulin protofilaments",
+          "Keratin intermediate filaments",
+          "Collagen fibers"
+        ],
+        "answerIndex": 0,
+        "explanation": "An actomyosin contractile ring immediately beneath the plasma membrane constricts inward to pinch daughter cells apart."
+      },
+      {
+        "question": "In which phase of mitosis does the nuclear envelope break down into cytoplasmic membrane vesicles?",
+        "options": [
+          "Prometaphase",
+          "Telophase",
+          "Anaphase",
+          "Interphase"
+        ],
+        "answerIndex": 0,
+        "explanation": "Phosphorylation of nuclear lamins by Cdk1-Cyclin B triggers nuclear envelope breakdown during early prometaphase."
+      },
+      {
+        "question": "Colchicine inhibits cell division by which mechanism?",
+        "options": [
+          "Binding tubulin dimers and preventing microtubule polymerization, arresting cells in metaphase",
+          "Inhibiting DNA polymerase",
+          "Cleaving histone tails",
+          "Preventing ATP synthesis"
+        ],
+        "answerIndex": 0,
+        "explanation": "Colchicine depolymerizes microtubules, abolishing spindle formation and arresting mitotic cells in metaphase (used for karyotyping)."
+      }
+    ],
+    "vivaQuestions": [
+      {
+        "question": "Differentiate between Anaphase A and Anaphase B movements during mitotic chromosome segregation.",
+        "answer": "Anaphase A is the movement of daughter chromosomes toward opposing poles driven by kinetochore microtubule shortening (depolymerization). Anaphase B is the physical elongation and separation of the spindle poles themselves, driven by motor proteins (kinesin-5 sliding interpolar microtubules and dynein pulling astral microtubules)."
+      },
+      {
+        "question": "How does cytokinesis differ fundamentally between animal cells and plant cells?",
+        "answer": "Animal cells divide from outside-in via a contractile actomyosin ring creating a cleavage furrow. Plant cells have rigid cell walls and divide from inside-out: Golgi-derived vesicles coalesce along the phragmoplast microtubule scaffold to synthesize a new cell plate."
+      }
+    ],
+    "svg": "<svg viewBox=\"0 0 900 520\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Mitosis Stages: Prophase through Cytokinesis\">\n  <rect width=\"900\" height=\"520\" rx=\"16\" fill=\"#0b1120\"/>\n  <text x=\"450\" y=\"38\" fill=\"#38bdf8\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\">Mitosis Stages: Prophase through Cytokinesis</text>\n  <text x=\"450\" y=\"60\" fill=\"#94a3b8\" font-size=\"12\" text-anchor=\"middle\">Sequential Equational Division, Bipolar Spindle Tension &amp; Actomyosin Cytokinesis</text>\n\n  <!-- Prophase -->\n  <g transform=\"translate(30, 85)\">\n    <rect width=\"125\" height=\"230\" rx=\"10\" fill=\"#111827\" stroke=\"#38bdf8\" stroke-width=\"1.5\"/>\n    <text x=\"62\" y=\"24\" fill=\"#38bdf8\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">1. Prophase</text>\n    <circle cx=\"62\" cy=\"100\" r=\"45\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-dasharray=\"4,2\"/>\n    <!-- Condensing chromosomes -->\n    <path d=\"M 45,85 L 55,105 M 55,85 L 45,105\" stroke=\"#ec4899\" stroke-width=\"3\"/>\n    <path d=\"M 70,95 L 80,115 M 80,95 L 70,115\" stroke=\"#a855f7\" stroke-width=\"3\"/>\n    <circle cx=\"35\" cy=\"65\" r=\"4\" fill=\"#10b981\"/>\n    <circle cx=\"85\" cy=\"65\" r=\"4\" fill=\"#10b981\"/>\n    <text x=\"62\" y=\"165\" fill=\"#cbd5e1\" font-size=\"9\" text-anchor=\"middle\">• Chromatin condenses</text>\n    <text x=\"62\" y=\"180\" fill=\"#cbd5e1\" font-size=\"9\" text-anchor=\"middle\">• Centrosomes separate</text>\n    <text x=\"62\" y=\"195\" fill=\"#cbd5e1\" font-size=\"9\" text-anchor=\"middle\">• Nucleolus fades</text>\n  </g>\n\n  <!-- Prometaphase -->\n  <g transform=\"translate(170, 85)\">\n    <rect width=\"125\" height=\"230\" rx=\"10\" fill=\"#111827\" stroke=\"#0ea5e9\" stroke-width=\"1.5\"/>\n    <text x=\"62\" y=\"24\" fill=\"#0ea5e9\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">2. Prometaphase</text>\n    <circle cx=\"62\" cy=\"100\" r=\"45\" fill=\"#1e293b\" stroke=\"#64748b\" stroke-dasharray=\"2,2\"/>\n    <circle cx=\"20\" cy=\"100\" r=\"4\" fill=\"#10b981\"/>\n    <circle cx=\"105\" cy=\"100\" r=\"4\" fill=\"#10b981\"/>\n    <!-- Spindle fibers grabbing kinetochores -->\n    <line x1=\"20\" y1=\"100\" x2=\"50\" y2=\"95\" stroke=\"#10b981\" stroke-width=\"1.5\"/>\n    <line x1=\"105\" y1=\"100\" x2=\"75\" y2=\"105\" stroke=\"#10b981\" stroke-width=\"1.5\"/>\n    <path d=\"M 50,90 L 58,105 M 58,90 L 50,105\" stroke=\"#ec4899\" stroke-width=\"3\"/>\n    <path d=\"M 68,95 L 76,110 M 76,95 L 68,110\" stroke=\"#a855f7\" stroke-width=\"3\"/>\n    <text x=\"62\" y=\"165\" fill=\"#cbd5e1\" font-size=\"9\" text-anchor=\"middle\">• Envelope breaks down</text>\n    <text x=\"62\" y=\"180\" fill=\"#cbd5e1\" font-size=\"9\" text-anchor=\"middle\">• Kinetochore capture</text>\n    <text x=\"62\" y=\"195\" fill=\"#cbd5e1\" font-size=\"9\" text-anchor=\"middle\">• Biorientation begins</text>\n  </g>\n\n  <!-- Metaphase -->\n  <g transform=\"translate(310, 85)\">\n    <rect width=\"130\" height=\"230\" rx=\"10\" fill=\"#111827\" stroke=\"#10b981\" stroke-width=\"2\"/>\n    <text x=\"65\" y=\"24\" fill=\"#10b981\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">3. Metaphase</text>\n    <ellipse cx=\"65\" cy=\"100\" rx=\"55\" ry=\"45\" fill=\"#1e293b\" stroke=\"#10b981\"/>\n    <circle cx=\"15\" cy=\"100\" r=\"4\" fill=\"#10b981\"/>\n    <circle cx=\"115\" cy=\"100\" r=\"4\" fill=\"#10b981\"/>\n    <!-- Aligned chromosomes at equator -->\n    <line x1=\"15\" y1=\"100\" x2=\"65\" y2=\"80\" stroke=\"#10b981\" stroke-width=\"1\"/>\n    <line x1=\"115\" y1=\"100\" x2=\"65\" y2=\"80\" stroke=\"#10b981\" stroke-width=\"1\"/>\n    <line x1=\"15\" y1=\"100\" x2=\"65\" y2=\"100\" stroke=\"#10b981\" stroke-width=\"1\"/>\n    <line x1=\"115\" y1=\"100\" x2=\"65\" y2=\"100\" stroke=\"#10b981\" stroke-width=\"1\"/>\n    <line x1=\"15\" y1=\"100\" x2=\"65\" y2=\"120\" stroke=\"#10b981\" stroke-width=\"1\"/>\n    <line x1=\"115\" y1=\"100\" x2=\"65\" y2=\"120\" stroke=\"#10b981\" stroke-width=\"1\"/>\n    <rect x=\"62\" y=\"75\" width=\"6\" height=\"50\" rx=\"2\" fill=\"#ec4899\"/>\n    <text x=\"65\" y=\"165\" fill=\"#cbd5e1\" font-size=\"9\" text-anchor=\"middle\">• Metaphase plate line</text>\n    <text x=\"65\" y=\"180\" fill=\"#cbd5e1\" font-size=\"9\" text-anchor=\"middle\">• Bipolar spindle tension</text>\n    <text x=\"65\" y=\"195\" fill=\"#34d399\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">SAC Cleared (Mad2 off)</text>\n  </g>\n\n  <!-- Anaphase -->\n  <g transform=\"translate(455, 85)\">\n    <rect width=\"135\" height=\"230\" rx=\"10\" fill=\"#111827\" stroke=\"#f59e0b\" stroke-width=\"2\"/>\n    <text x=\"67\" y=\"24\" fill=\"#f59e0b\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">4. Anaphase</text>\n    <ellipse cx=\"67\" cy=\"100\" rx=\"60\" ry=\"42\" fill=\"#1e293b\" stroke=\"#f59e0b\"/>\n    <circle cx=\"12\" cy=\"100\" r=\"4\" fill=\"#10b981\"/>\n    <circle cx=\"122\" cy=\"100\" r=\"4\" fill=\"#10b981\"/>\n    <!-- Separating V-shaped chromatids -->\n    <path d=\"M 40,85 L 32,95 L 40,105\" fill=\"none\" stroke=\"#ec4899\" stroke-width=\"3\"/>\n    <path d=\"M 94,85 L 102,95 L 94,105\" fill=\"none\" stroke=\"#ec4899\" stroke-width=\"3\"/>\n    <line x1=\"12\" y1=\"100\" x2=\"32\" y2=\"95\" stroke=\"#10b981\" stroke-width=\"1.5\"/>\n    <line x1=\"122\" y1=\"100\" x2=\"102\" y2=\"95\" stroke=\"#10b981\" stroke-width=\"1.5\"/>\n    <text x=\"67\" y=\"165\" fill=\"#cbd5e1\" font-size=\"9\" text-anchor=\"middle\">• Cohesin cleaved</text>\n    <text x=\"67\" y=\"180\" fill=\"#cbd5e1\" font-size=\"9\" text-anchor=\"middle\">• Separase activated</text>\n    <text x=\"67\" y=\"195\" fill=\"#fde68a\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">Anaphase A &amp; B</text>\n  </g>\n\n  <!-- Telophase & Cytokinesis -->\n  <g transform=\"translate(605, 85)\">\n    <rect width=\"265\" height=\"230\" rx=\"10\" fill=\"#111827\" stroke=\"#ec4899\" stroke-width=\"2\"/>\n    <text x=\"132\" y=\"24\" fill=\"#ec4899\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">5. Telophase &amp; Cytokinesis</text>\n    <!-- Cleavage furrow pinching cell -->\n    <path d=\"M 20,100 Q 20,60 65,60 Q 110,60 125,85 Q 140,60 185,60 Q 230,60 230,100 Q 230,140 185,140 Q 140,140 125,115 Q 110,140 65,140 Q 20,140 20,100 Z\" fill=\"#1e293b\" stroke=\"#ec4899\" stroke-width=\"2\"/>\n    <!-- Two nuclei forming -->\n    <circle cx=\"70\" cy=\"100\" r=\"22\" fill=\"#1e1b4b\" stroke=\"#8b5cf6\" stroke-dasharray=\"3,2\"/>\n    <circle cx=\"180\" cy=\"100\" r=\"22\" fill=\"#1e1b4b\" stroke=\"#8b5cf6\" stroke-dasharray=\"3,2\"/>\n    <!-- Furrow arrow -->\n    <line x1=\"125\" y1=\"70\" x2=\"125\" y2=\"82\" stroke=\"#f43f5e\" stroke-width=\"3\"/>\n    <line x1=\"125\" y1=\"130\" x2=\"125\" y2=\"118\" stroke=\"#f43f5e\" stroke-width=\"3\"/>\n    <text x=\"132\" y=\"165\" fill=\"#cbd5e1\" font-size=\"9\" text-anchor=\"middle\">• Actomyosin furrow ring</text>\n    <text x=\"132\" y=\"180\" fill=\"#cbd5e1\" font-size=\"9\" text-anchor=\"middle\">• Envelope reassembles</text>\n    <text x=\"132\" y=\"195\" fill=\"#fca5a5\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">2 Diploid Identical Cells (2n)</text>\n  </g>\n\n  <!-- Bottom Regulatory Pathway Strip -->\n  <rect x=\"30\" y=\"335\" width=\"840\" height=\"150\" rx=\"10\" fill=\"#0f172a\" stroke=\"#334155\"/>\n  <text x=\"450\" y=\"360\" fill=\"#38bdf8\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\">Molecular Machinery of the Mitotic Transition (Metaphase-to-Anaphase Trigger)</text>\n  \n  <g transform=\"translate(60, 375)\">\n    <rect width=\"180\" height=\"85\" rx=\"6\" fill=\"#1e293b\" stroke=\"#10b981\"/>\n    <text x=\"90\" y=\"24\" fill=\"#34d399\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">1. Bioriented Tension</text>\n    <text x=\"90\" y=\"44\" fill=\"#cbd5e1\" font-size=\"9\" text-anchor=\"middle\">All kinetochores attached</text>\n    <text x=\"90\" y=\"58\" fill=\"#cbd5e1\" font-size=\"9\" text-anchor=\"middle\">Mad2 leaves kinetochores</text>\n    <text x=\"90\" y=\"72\" fill=\"#a7f3d0\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">Cdc20 liberated</text>\n  </g>\n\n  <text x=\"270\" y=\"420\" fill=\"#94a3b8\" font-size=\"18\" text-anchor=\"middle\">→</text>\n\n  <g transform=\"translate(300, 375)\">\n    <rect width=\"180\" height=\"85\" rx=\"6\" fill=\"#1e293b\" stroke=\"#f59e0b\"/>\n    <text x=\"90\" y=\"24\" fill=\"#fde68a\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">2. APC/C Ubiquitination</text>\n    <text x=\"90\" y=\"44\" fill=\"#cbd5e1\" font-size=\"9\" text-anchor=\"middle\">APC/C-Cdc20 ubiquitinates</text>\n    <text x=\"90\" y=\"58\" fill=\"#cbd5e1\" font-size=\"9\" text-anchor=\"middle\">Securin &amp; Cyclin B</text>\n    <text x=\"90\" y=\"72\" fill=\"#fde68a\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">26S Proteasomal Destruction</text>\n  </g>\n\n  <text x=\"510\" y=\"420\" fill=\"#94a3b8\" font-size=\"18\" text-anchor=\"middle\">→</text>\n\n  <g transform=\"translate(540, 375)\">\n    <rect width=\"280\" height=\"85\" rx=\"6\" fill=\"#1e293b\" stroke=\"#ec4899\"/>\n    <text x=\"140\" y=\"24\" fill=\"#fca5a5\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">3. Cohesin Cleavage &amp; Anaphase</text>\n    <text x=\"140\" y=\"44\" fill=\"#cbd5e1\" font-size=\"9\" text-anchor=\"middle\">Free Separase cleaves Scc1 subunit</text>\n    <text x=\"140\" y=\"58\" fill=\"#cbd5e1\" font-size=\"9\" text-anchor=\"middle\">Sister chromatids part under poleward pull</text>\n    <text x=\"140\" y=\"72\" fill=\"#fca5a5\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">Equal 2n Genome Segregation</text>\n  </g>\n</svg>",
+    "description": "Detailed progression of the stages of somatic mitosis (Prophase, Prometaphase, Metaphase, Anaphase, Telophase, and Cytokinesis) detailing kinetochore microtubule capture, Spindle Assembly Checkpoint, and cohesin cleavage.",
+    "keyLabels": [
+      "Prophase",
+      "Metaphase Plate",
+      "Kinetochore",
+      "Spindle Assembly Checkpoint",
+      "Anaphase A & B",
+      "Separase",
+      "Cleavage Furrow"
+    ],
+    "educationalNotes": [
+      "Anaphase A involves depolymerization of kinetochore microtubules at both plus and minus ends, pulling chromosomes toward spindle poles.",
+      "Anaphase B involves kinesin-5 motor sliding of overlapping interpolar microtubules and dynein pulling on astral microtubules, pushing poles apart.",
+      "Taxol (paclitaxel) stabilizes microtubules, preventing depolymerization and arresting cells in metaphase, acting as an anticancer agent."
+    ]
+  },
+  {
+    "id": "meiosis-stages",
+    "number": 39,
+    "title": "Meiosis I and Meiosis II: Reductional & Equational Division",
+    "category": "Cell Biology and Immunology",
+    "categoryIcon": "🔬",
+    "keywords": [
+      "meiosis",
+      "synapsis",
+      "chiasmata",
+      "crossing over",
+      "synaptonemal complex",
+      "reductional division",
+      "equational division",
+      "gametogenesis",
+      "independent assortment"
+    ],
+    "overview": "Meiosis is a specialized germline cell division program consisting of two successive nuclear divisions following a single round of DNA replication, producing four genetically distinct haploid (1n) gametes from one diploid (2n) germ cell. Meiosis I is reductional, featuring homologous chromosome pairing, crossing over across the synaptonemal complex, and segregation of homologs. Meiosis II is equational, segregating sister chromatids similarly to mitosis.",
+    "components": [
+      {
+        "name": "Synaptonemal Complex & Chiasmata",
+        "function": "Proteinaceous zipper-like lattice (SYCP1/2/3) that stabilizes homologous bivalent pairs during pachytene, enabling homologous recombination and crossing over."
+      },
+      {
+        "name": "Spo11 Endonuclease",
+        "function": "Introduces deliberate, programmed double-strand breaks (DSBs) to initiate homologous recombination in leptonema."
+      },
+      {
+        "name": "Dmc1 / Rad51 Recombinases",
+        "function": "Catalyze non-sister chromatid strand invasion into homologous duplex DNA, generating physical crossover chiasmata."
+      },
+      {
+        "name": "Shugoshin / PP2A Protection Complex",
+        "function": "Protects centromeric cohesin (Rec8) from separase cleavage during Anaphase I, ensuring sister chromatids remain united until Anaphase II."
+      },
+      {
+        "name": "Monopolar Kinetochore Attachment",
+        "function": "Arrangement in Meiosis I where both sister kinetochores attach to microtubules from the SAME pole, directing homologous pairs to opposite poles."
+      }
+    ],
+    "mechanism": [
+      "Prophase I Sub-stages: Leptotene (condensation), Zygotene (synaptonemal complex zipping), Pachytene (crossing over), Diplotene (desynapsis, chiasmata visible), Diakinesis (terminalization).",
+      "Metaphase I & Independent Assortment: Bivalents align randomly along the metaphase plate; maternal and paternal homologs orient independently (2^n combinations).",
+      "Anaphase I (Reductional Division): Homologous chromosomes separate to opposing poles; centromeric cohesin is preserved by Shugoshin; cell ploidy drops from 2n to 1n.",
+      "Interkinesis: Brief resting period without intervening S-phase or DNA replication.",
+      "Meiosis II (Equational Division): Sister kinetochores achieve bipolar orientation; Shugoshin degrades; sister chromatids separate in Anaphase II, yielding 4 unique 1n gametes."
+    ],
+    "keyFacts": [
+      "In human meiosis, independent assortment (2^23 combinations) and crossing over generate virtually infinite gametic genetic diversity.",
+      "Nondisjunction during Anaphase I results in 100% abnormal gametes (two trisomic, two monosomic after fertilization).",
+      "During female oogenesis, asymmetric cytokinesis produces one functional ovum and three non-functional polar bodies."
+    ],
+    "commonMistakes": [
+      "Believing DNA replication occurs between Meiosis I and Meiosis II (there is NO S-phase during interkinesis).",
+      "Confusing Meiosis I (which separates homologous chromosomes) with Meiosis II (which separates sister chromatids)."
+    ],
+    "mcqs": [
+      {
+        "question": "In which sub-stage of Prophase I does reciprocal genetic recombination (crossing over) take place between non-sister chromatids?",
+        "options": [
+          "Pachytene",
+          "Leptotene",
+          "Zygotene",
+          "Diakinesis"
+        ],
+        "answerIndex": 0,
+        "explanation": "Crossing over occurs during Pachytene once the synaptonemal complex is fully assembled across paired homologous chromosomes."
+      },
+      {
+        "question": "What preserves centromeric sister chromatid cohesion during Anaphase I, preventing premature chromatid separation?",
+        "options": [
+          "Shugoshin recruiting protein phosphatase 2A (PP2A) to prevent Rec8 phosphorylation",
+          "Separase degradation",
+          "Caspase-9 activation",
+          "Centrosome duplication"
+        ],
+        "answerIndex": 0,
+        "explanation": "Shugoshin-PP2A dephosphorylates centromeric Rec8 cohesin, shielding it from separase cleavage so that sisters remain joined through Meiosis I."
+      },
+      {
+        "question": "Why is Meiosis I specifically referred to as a 'reductional division'?",
+        "options": [
+          "The chromosome number is reduced from diploid (2n) to haploid (1n)",
+          "Cell size is reduced by half",
+          "DNA is completely degraded",
+          "The number of ribosomes decreases"
+        ],
+        "answerIndex": 0,
+        "explanation": "Meiosis I separates homologous chromosomes into different daughter nuclei, reducing the ploidy from diploid (2n) to haploid (1n)."
+      },
+      {
+        "question": "What is the consequence of homologous nondisjunction occurring during Meiosis I?",
+        "options": [
+          "All four resulting gametes have abnormal chromosome numbers (2 with n+1, 2 with n-1)",
+          "Only 50% of gametes are abnormal",
+          "All gametes remain diploid",
+          "Gametes undergo immediate apoptosis"
+        ],
+        "answerIndex": 0,
+        "explanation": "Nondisjunction in Meiosis I results in 100% abnormal gametes: two gametes with n+1 (leading to trisomy) and two with n-1 (monosomy)."
+      },
+      {
+        "question": "Which enzyme introduces programmed double-strand DNA breaks to initiate meiotic crossing over?",
+        "options": [
+          "Spo11",
+          "Cas9",
+          "EcoRI",
+          "Topoisomerase I"
+        ],
+        "answerIndex": 0,
+        "explanation": "Spo11 is a specialized topoisomerase-like transesterase that generates deliberate double-strand breaks in leptotene to catalyze crossing over."
+      }
+    ],
+    "vivaQuestions": [
+      {
+        "question": "How do chiasmata fulfill both a genetic and a mechanical role during Meiosis I?",
+        "answer": "Genetically, chiasmata are the physical manifestations of crossing over, creating new allele combinations. Mechanically, chiasmata hold homologous chromosomes together as a bivalent unit, enabling them to establish opposing tension against the spindle at the Metaphase I plate."
+      },
+      {
+        "question": "Why does maternal age drastically increase the incidence of chromosomal trisomies such as Down syndrome (Trisomy 21)?",
+        "answer": "Human oocytes arrest in Prophase I (dictyotene) during fetal development and remain dormant for decades. Over decades, cohesin complexes gradually decay, leading to premature separation of bivalents, faulty kinetochore attachments, and high rates of nondisjunction."
+      }
+    ],
+    "svg": "<svg viewBox=\"0 0 900 520\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Meiosis I and Meiosis II: Reductional and Equational Division\">\n  <rect width=\"900\" height=\"520\" rx=\"16\" fill=\"#0b1120\"/>\n  <text x=\"450\" y=\"38\" fill=\"#38bdf8\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\">Meiosis I &amp; Meiosis II: Reductional and Equational Division</text>\n  <text x=\"450\" y=\"60\" fill=\"#94a3b8\" font-size=\"12\" text-anchor=\"middle\">Homologous Pairing, Chiasmata Crossing Over &amp; Generation of 4 Unique Haploid Gametes</text>\n\n  <!-- Left Side: Meiosis I (Reductional) -->\n  <g transform=\"translate(35, 80)\">\n    <rect width=\"400\" height=\"400\" rx=\"12\" fill=\"#111827\" stroke=\"#8b5cf6\" stroke-width=\"2\"/>\n    <text x=\"200\" y=\"28\" fill=\"#c084fc\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\">MEIOSIS I: Reductional Division (2n → 1n)</text>\n\n    <!-- Prophase I Chiasma Box -->\n    <rect x=\"25\" y=\"45\" width=\"350\" height=\"100\" rx=\"8\" fill=\"#1e293b\" stroke=\"#334155\"/>\n    <text x=\"35\" y=\"68\" fill=\"#c084fc\" font-size=\"11\" font-weight=\"bold\">Prophase I: Synaptonemal Complex &amp; Crossing Over</text>\n    <!-- Homolog 1 (Paternal Blue) -->\n    <path d=\"M 50,105 L 140,105\" stroke=\"#38bdf8\" stroke-width=\"5\"/>\n    <!-- Homolog 2 (Maternal Pink) -->\n    <path d=\"M 50,120 L 140,120\" stroke=\"#f43f5e\" stroke-width=\"5\"/>\n    <!-- Crossover X chiasma -->\n    <path d=\"M 85,105 L 105,120 M 85,120 L 105,105\" stroke=\"#f59e0b\" stroke-width=\"3\"/>\n    <text x=\"95\" y=\"98\" fill=\"#fde68a\" font-size=\"9\" text-anchor=\"middle\">Chiasma</text>\n    <text x=\"160\" y=\"105\" fill=\"#cbd5e1\" font-size=\"10\">• Pachytene: Spo11 DSBs &amp; Dmc1</text>\n    <text x=\"160\" y=\"122\" fill=\"#cbd5e1\" font-size=\"10\">• Non-sister chromatid exchange</text>\n\n    <!-- Metaphase I & Anaphase I -->\n    <rect x=\"25\" y=\"155\" width=\"350\" height=\"110\" rx=\"8\" fill=\"#1e293b\" stroke=\"#334155\"/>\n    <text x=\"35\" y=\"178\" fill=\"#c084fc\" font-size=\"11\" font-weight=\"bold\">Anaphase I: Homologs Part • Shugoshin Protects Sisters</text>\n    <!-- Cell drawing dividing homologs -->\n    <ellipse cx=\"100\" cy=\"225\" rx=\"55\" ry=\"32\" fill=\"#0f172a\" stroke=\"#8b5cf6\"/>\n    <!-- Homolog left -->\n    <line x1=\"75\" y1=\"210\" x2=\"75\" y2=\"240\" stroke=\"#38bdf8\" stroke-width=\"4\"/>\n    <line x1=\"75\" y1=\"230\" x2=\"75\" y2=\"240\" stroke=\"#f43f5e\" stroke-width=\"4\"/>\n    <!-- Homolog right -->\n    <line x1=\"125\" y1=\"210\" x2=\"125\" y2=\"240\" stroke=\"#f43f5e\" stroke-width=\"4\"/>\n    <line x1=\"125\" y1=\"210\" x2=\"125\" y2=\"220\" stroke=\"#38bdf8\" stroke-width=\"4\"/>\n    <text x=\"175\" y=\"215\" fill=\"#cbd5e1\" font-size=\"10\">• Monopolar kinetochore pull</text>\n    <text x=\"175\" y=\"232\" fill=\"#cbd5e1\" font-size=\"10\">• Sister chromatids STAY united</text>\n    <text x=\"175\" y=\"248\" fill=\"#34d399\" font-size=\"10\" font-weight=\"bold\">• Sgo1-PP2A preserves centromere</text>\n\n    <!-- Meiosis I Result -->\n    <rect x=\"25\" y=\"275\" width=\"350\" height=\"105\" rx=\"8\" fill=\"#2e1065\" stroke=\"#7c3aed\"/>\n    <text x=\"35\" y=\"298\" fill=\"#e9d5ff\" font-size=\"11\" font-weight=\"bold\">Telophase I Outcome (Interkinesis):</text>\n    <text x=\"35\" y=\"320\" fill=\"#ddd6fe\" font-size=\"10\">• Produces 2 Haploid (1n) Daughter Cells</text>\n    <text x=\"35\" y=\"338\" fill=\"#ddd6fe\" font-size=\"10\">• Each chromosome has 2 recombinant sister chromatids</text>\n    <text x=\"35\" y=\"356\" fill=\"#fde68a\" font-size=\"10\" font-weight=\"bold\">• CRITICAL: NO DNA REPLICATION (No S-phase) before Meiosis II!</text>\n  </g>\n\n  <!-- Right Side: Meiosis II (Equational) -->\n  <g transform=\"translate(465, 80)\">\n    <rect width=\"400\" height=\"400\" rx=\"12\" fill=\"#111827\" stroke=\"#10b981\" stroke-width=\"2\"/>\n    <text x=\"200\" y=\"28\" fill=\"#34d399\" font-size=\"15\" font-weight=\"bold\" text-anchor=\"middle\">MEIOSIS II: Equational Division (1n → 1n)</text>\n\n    <!-- Metaphase II & Anaphase II -->\n    <rect x=\"25\" y=\"45\" width=\"350\" height=\"140\" rx=\"8\" fill=\"#1e293b\" stroke=\"#334155\"/>\n    <text x=\"35\" y=\"68\" fill=\"#34d399\" font-size=\"11\" font-weight=\"bold\">Metaphase II &amp; Anaphase II: Sister Chromatid Split</text>\n    <text x=\"35\" y=\"90\" fill=\"#cbd5e1\" font-size=\"10\">• Similar mechanics to Mitosis, but operating on 1n cells</text>\n    <text x=\"35\" y=\"106\" fill=\"#cbd5e1\" font-size=\"10\">• Shugoshin degraded; Bipolar kinetochore tension</text>\n    <text x=\"35\" y=\"122\" fill=\"#cbd5e1\" font-size=\"10\">• Separase cleaves remaining centromeric cohesin</text>\n    <!-- Sister chromatids parting -->\n    <path d=\"M 60,145 L 80,165 M 100,165 L 120,145\" stroke=\"#38bdf8\" stroke-width=\"3\"/>\n    <path d=\"M 220,145 L 240,165 M 260,165 L 280,145\" stroke=\"#f43f5e\" stroke-width=\"3\"/>\n    <text x=\"180\" y=\"160\" fill=\"#fde68a\" font-size=\"10\" text-anchor=\"middle\">Separase</text>\n\n    <!-- 4 Gametes Showcase -->\n    <rect x=\"25\" y=\"195\" width=\"350\" height=\"185\" rx=\"8\" fill=\"#064e3b\" stroke=\"#059669\"/>\n    <text x=\"35\" y=\"220\" fill=\"#a7f3d0\" font-size=\"12\" font-weight=\"bold\">Final Product: 4 Non-Identical Haploid Gametes (1n)</text>\n    \n    <!-- 4 Gamete circles -->\n    <circle cx=\"65\" cy=\"275\" r=\"28\" fill=\"#0f172a\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n    <line x1=\"65\" y1=\"260\" x2=\"65\" y2=\"290\" stroke=\"#38bdf8\" stroke-width=\"3\"/>\n    <text x=\"65\" y=\"318\" fill=\"#bae6fd\" font-size=\"9\" text-anchor=\"middle\">Gamete 1 (1n)</text>\n\n    <circle cx=\"145\" cy=\"275\" r=\"28\" fill=\"#0f172a\" stroke=\"#0ea5e9\" stroke-width=\"2\"/>\n    <line x1=\"145\" y1=\"260\" x2=\"145\" y2=\"278\" stroke=\"#38bdf8\" stroke-width=\"3\"/>\n    <line x1=\"145\" y1=\"278\" x2=\"145\" y2=\"290\" stroke=\"#f43f5e\" stroke-width=\"3\"/>\n    <text x=\"145\" y=\"318\" fill=\"#bae6fd\" font-size=\"9\" text-anchor=\"middle\">Recombinant</text>\n\n    <circle cx=\"225\" cy=\"275\" r=\"28\" fill=\"#0f172a\" stroke=\"#f43f5e\" stroke-width=\"2\"/>\n    <line x1=\"225\" y1=\"260\" x2=\"225\" y2=\"278\" stroke=\"#f43f5e\" stroke-width=\"3\"/>\n    <line x1=\"225\" y1=\"278\" x2=\"225\" y2=\"290\" stroke=\"#38bdf8\" stroke-width=\"3\"/>\n    <text x=\"225\" y=\"318\" fill=\"#fca5a5\" font-size=\"9\" text-anchor=\"middle\">Recombinant</text>\n\n    <circle cx=\"305\" cy=\"275\" r=\"28\" fill=\"#0f172a\" stroke=\"#ec4899\" stroke-width=\"2\"/>\n    <line x1=\"305\" y1=\"260\" x2=\"305\" y2=\"290\" stroke=\"#f43f5e\" stroke-width=\"3\"/>\n    <text x=\"305\" y=\"318\" fill=\"#fca5a5\" font-size=\"9\" text-anchor=\"middle\">Gamete 4 (1n)</text>\n\n    <text x=\"180\" y=\"365\" fill=\"#fde68a\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">Independent Assortment + Crossing Over = Infinite Genetic Diversity</text>\n  </g>\n</svg>",
+    "description": "Detailed two-stage progression of meiosis comparing reductional segregation of homologous bivalents in Meiosis I with equational division of recombinant sister chromatids in Meiosis II.",
+    "keyLabels": [
+      "Synaptonemal Complex",
+      "Pachytene Chiasma",
+      "Bivalent Homologs",
+      "Shugoshin Protection",
+      "Reductional Division",
+      "Equational Division",
+      "Haploid Gametes"
+    ],
+    "educationalNotes": [
+      "In human meiosis, independent assortment (2^23 combinations) and crossing over generate virtually infinite gametic genetic diversity.",
+      "Nondisjunction during Anaphase I results in 100% abnormal gametes (two trisomic, two monosomic after fertilization).",
+      "During female oogenesis, asymmetric cytokinesis produces one functional ovum and three non-functional polar bodies."
+    ]
+  },
+  {
+    "id": "cell-cycle-checkpoints",
+    "title": "Eukaryotic Cell Cycle Checkpoints & Cyclin-CDK Regulation",
+    "category": "Cell Biology and Immunology",
+    "categoryIcon": "🔬",
+    "keywords": [
+      "cell cycle",
+      "checkpoints",
+      "cyclin",
+      "CDK",
+      "p53",
+      "Rb protein",
+      "p21",
+      "restriction point",
+      "spindle assembly checkpoint",
+      "ATM ATR"
+    ],
+    "overview": "The eukaryotic cell cycle is regulated by surveillance pathways termed checkpoints that ensure genome integrity before permitting phase transitions: the G1/S Restriction Point (DNA damage, mitogenic signals), the G2/M Checkpoint (DNA replication completion and repair), and the Metaphase/Anaphase Spindle Assembly Checkpoint (SAC, tension and biorientation). Transitions are propelled by cyclin-dependent kinases (CDKs) partnered with phase-specific cyclins and held in check by CDK inhibitors (CKIs) and tumor suppressors like p53 and pRb.",
+    "components": [
+      {
+        "name": "G1 Cyclin D-CDK4/6 & Cyclin E-CDK2",
+        "function": "Phosphorylates Retinoblastoma protein (pRb), releasing E2F transcription factors to drive S-phase entry."
+      },
+      {
+        "name": "p53 Tumor Suppressor ('Guardian of Genome')",
+        "function": "Transcription factor stabilized by ATM/ATR kinases upon DNA damage, inducing p21 CIP1/WAF1 expression and cell cycle arrest."
+      },
+      {
+        "name": "p21 CKI (CDK Inhibitor)",
+        "function": "Directly binds and inhibits G1/S CDK complexes, blocking pRb phosphorylation and enforcing G1/S arrest."
+      },
+      {
+        "name": "Wee1 Kinase & Cdc25 Phosphatase",
+        "function": "Wee1 places inhibitory phosphorylation (Tyr15) on CDK1; Cdc25 removes it at G2/M to trigger rapid mitosis entry."
+      },
+      {
+        "name": "Spindle Assembly Checkpoint (Mad2/BubR1/Bub3)",
+        "function": "Inhibits Cdc20 at unattached kinetochores, preventing APC/C activation and premature cohesin destruction."
+      }
+    ],
+    "mechanism": [
+      "Mitogen Signaling & G1 Entry: Growth factors induce Cyclin D; Cyclin D-CDK4/6 partially phosphorylates pocket protein pRb.",
+      "Passing the Restriction Point: Free E2F induces Cyclin E and S-phase replication genes; phosphorylation becomes irreversible.",
+      "DNA Damage Surveillance: Double-strand breaks activate ATM; ATM phosphorylates Chk2 and p53; p53 transactivates p21, blocking CDK2.",
+      "G2/M Transition: Cyclin B-CDK1 (MPF) accumulates; Cdc25 dephosphorylates CDK1, triggering nuclear envelope breakdown.",
+      "Spindle Checkpoint Verification: Tension across all kinetochores releases Mad2-Cdc20 inhibition; APC/C degrades securin, starting Anaphase."
+    ],
+    "keyFacts": [
+      "The Restriction Point (R-point) in late G1 is the point of no return: beyond R, cells are committed to division independent of external mitogens.",
+      "Over 50% of all human cancers harbor inactivating mutations in the TP53 gene, disabling DNA damage arrest and apoptosis.",
+      "Cyclin protein levels oscillate cyclically throughout the cell cycle via ubiquitin-mediated proteasomal degradation, while CDK protein levels remain constant."
+    ],
+    "commonMistakes": [
+      "Believing CDK concentrations fluctuate during the cell cycle (CDK levels are constant; only activating Cyclin partners oscillate).",
+      "Confusing p53 with p21 (p53 is a transcription factor; p21 is the CKI translated upon p53 induction)."
+    ],
+    "mcqs": [
+      {
+        "question": "Phosphorylation of which tumor suppressor protein releases E2F transcription factors to cross the G1/S restriction point?",
+        "options": [
+          "Retinoblastoma protein (pRb)",
+          "p53",
+          "BRCA1",
+          "PTEN"
+        ],
+        "answerIndex": 0,
+        "explanation": "Hypophosphorylated pRb sequesters E2F; hyperphosphorylation by Cyclin D-CDK4/6 and Cyclin E-CDK2 releases active E2F."
+      },
+      {
+        "question": "Which kinase phosphorylates and inhibits CDK1 at Tyrosine-15 to prevent premature entry into mitosis?",
+        "options": [
+          "Wee1 Kinase",
+          "Cdc25 Phosphatase",
+          "CAK",
+          "ATM"
+        ],
+        "answerIndex": 0,
+        "explanation": "Wee1 kinase places an inhibitory phosphate on Tyr15 of CDK1; this inhibition is reversed by Cdc25 phosphatase at the G2/M transition."
+      },
+      {
+        "question": "Which checkpoint protein localizes to unattached kinetochores to prevent Cdc20 from activating APC/C?",
+        "options": [
+          "Mad2",
+          "p21",
+          "E2F",
+          "Cyclin B"
+        ],
+        "answerIndex": 0,
+        "explanation": "Mad2 forms part of the Mitotic Checkpoint Complex (MCC) at unattached kinetochores, sequestering Cdc20 until all chromosomes achieve bipolar tension."
+      },
+      {
+        "question": "Double-strand DNA breaks predominantly activate which master sensory checkpoint kinase?",
+        "options": [
+          "ATM (Ataxia Telangiectasia Mutated)",
+          "ATR",
+          "MAPK",
+          "PKA"
+        ],
+        "answerIndex": 0,
+        "explanation": "ATM kinase is recruited to double-strand DNA breaks via the MRN complex, phosphorylating Chk2, p53, and H2AX."
+      },
+      {
+        "question": "What is the primary cellular function of the p21 protein in response to p53 activation?",
+        "options": [
+          "Binds and inhibits Cyclin-CDK complexes to enforce cell cycle arrest",
+          "Synthesizes nuclear DNA",
+          "Cleaves mitotic cohesin",
+          "Repairs pyrimidine dimers directly"
+        ],
+        "answerIndex": 0,
+        "explanation": "p21 (CIP1/WAF1) is a universal Cyclin-CDK inhibitor that arrests the cell cycle in G1 or G2 to allow time for DNA repair."
+      }
+    ],
+    "vivaQuestions": [
+      {
+        "question": "Why is the G1 restriction point (R-point) of monumental importance in human oncology?",
+        "answer": "The R-point is the gatekeeper of proliferation: once passed, cells enter division autonomously. Defects in R-point controls (e.g. Rb mutation, Cyclin D amplification, p16INK4a loss) occur in virtually all human malignancies, driving uncontrolled division."
+      },
+      {
+        "question": "How does the Spindle Assembly Checkpoint (SAC) prevent aneuploidy in daughter cells?",
+        "answer": "The SAC monitors physical kinetochore-microtubule attachment and inter-kinetochore tension. If even a single kinetochore remains unattached, Mad2/BubR1 blocks APC/C activation, preventing premature chromatid separation and unequal chromosomal distribution."
+      }
+    ],
+    "svg": "<svg viewBox=\"0 0 900 520\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Cell Cycle Checkpoints & Cyclin-CDK Regulation\">\n  <rect width=\"900\" height=\"520\" rx=\"16\" fill=\"#0b1120\"/>\n  <text x=\"450\" y=\"38\" fill=\"#38bdf8\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\">Eukaryotic Cell Cycle Checkpoints &amp; Cyclin-CDK Network</text>\n  <text x=\"450\" y=\"60\" fill=\"#94a3b8\" font-size=\"12\" text-anchor=\"middle\">Surveillance Mechanisms Enforcing G1/S Restriction, G2/M Arrest, and Spindle Biorientation</text>\n\n  <!-- Large Central Circular Cycle Diagram -->\n  <g transform=\"translate(180, 260)\">\n    <!-- Cycle ring segments -->\n    <!-- G1 phase (teal) -->\n    <path d=\"M 0,-140 A 140,140 0 0,1 140,0\" fill=\"none\" stroke=\"#0ea5e9\" stroke-width=\"26\"/>\n    <!-- S phase (amber) -->\n    <path d=\"M 140,0 A 140,140 0 0,1 0,140\" fill=\"none\" stroke=\"#f59e0b\" stroke-width=\"26\"/>\n    <!-- G2 phase (purple) -->\n    <path d=\"M 0,140 A 140,140 0 0,1 -120,70\" fill=\"none\" stroke=\"#8b5cf6\" stroke-width=\"26\"/>\n    <!-- M phase (rose) -->\n    <path d=\"M -120,70 A 140,140 0 0,1 0,-140\" fill=\"none\" stroke=\"#f43f5e\" stroke-width=\"26\"/>\n\n    <!-- Labels inside phases -->\n    <text x=\"80\" y=\"-80\" fill=\"#bae6fd\" font-size=\"16\" font-weight=\"bold\">G1</text>\n    <text x=\"80\" y=\"90\" fill=\"#fde68a\" font-size=\"16\" font-weight=\"bold\">S</text>\n    <text x=\"-70\" y=\"110\" fill=\"#ddd6fe\" font-size=\"16\" font-weight=\"bold\">G2</text>\n    <text x=\"-90\" y=\"-50\" fill=\"#fecdd3\" font-size=\"16\" font-weight=\"bold\">M</text>\n\n    <!-- Center Hub -->\n    <circle cx=\"0\" cy=\"0\" r=\"50\" fill=\"#1e293b\" stroke=\"#334155\"/>\n    <text x=\"0\" y=\"-8\" fill=\"#e2e8f0\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">CDK</text>\n    <text x=\"0\" y=\"10\" fill=\"#38bdf8\" font-size=\"9\" text-anchor=\"middle\">Oscillating</text>\n    <text x=\"0\" y=\"24\" fill=\"#38bdf8\" font-size=\"9\" text-anchor=\"middle\">Cyclins</text>\n  </g>\n\n  <!-- Checkpoint 1: G1/S Restriction Point -->\n  <g transform=\"translate(430, 80)\">\n    <rect width=\"435\" height=\"120\" rx=\"10\" fill=\"#111827\" stroke=\"#0ea5e9\" stroke-width=\"2\"/>\n    <text x=\"15\" y=\"24\" fill=\"#38bdf8\" font-size=\"12\" font-weight=\"bold\">1. G1/S Restriction Point (Point of No Return)</text>\n    <text x=\"15\" y=\"44\" fill=\"#cbd5e1\" font-size=\"10\">• Regulators: Cyclin D-CDK4/6 &amp; Cyclin E-CDK2</text>\n    <text x=\"15\" y=\"60\" fill=\"#cbd5e1\" font-size=\"10\">• Mechanism: Hyperphosphorylation of pRb releases active E2F</text>\n    <text x=\"15\" y=\"78\" fill=\"#fca5a5\" font-size=\"10\">• DNA Damage Arrest: ATM/ATR → p53 → p21 CKI blocks CDKs</text>\n    <rect x=\"15\" y=\"88\" width=\"405\" height=\"22\" rx=\"4\" fill=\"#0f172a\"/>\n    <text x=\"217\" y=\"103\" fill=\"#38bdf8\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">Gatekeeper: Prevents replication of damaged templates</text>\n  </g>\n\n  <!-- Checkpoint 2: G2/M Checkpoint -->\n  <g transform=\"translate(430, 215)\">\n    <rect width=\"435\" height=\"120\" rx=\"10\" fill=\"#111827\" stroke=\"#8b5cf6\" stroke-width=\"2\"/>\n    <text x=\"15\" y=\"24\" fill=\"#c084fc\" font-size=\"12\" font-weight=\"bold\">2. G2/M Transition Checkpoint (MPF Activation)</text>\n    <text x=\"15\" y=\"44\" fill=\"#cbd5e1\" font-size=\"10\">• Regulators: Cyclin B-CDK1 (Maturation Promoting Factor)</text>\n    <text x=\"15\" y=\"60\" fill=\"#cbd5e1\" font-size=\"10\">• Switch: Wee1 kinase (inhibition) vs Cdc25 phosphatase (activation)</text>\n    <text x=\"15\" y=\"78\" fill=\"#fde68a\" font-size=\"10\">• DNA Damage Surveillance: Chk1 blocks Cdc25, holding CDK1 inactive</text>\n    <rect x=\"15\" y=\"88\" width=\"405\" height=\"22\" rx=\"4\" fill=\"#0f172a\"/>\n    <text x=\"217\" y=\"103\" fill=\"#c084fc\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">Verification: Assures complete DNA replication prior to mitosis</text>\n  </g>\n\n  <!-- Checkpoint 3: Spindle Assembly Checkpoint -->\n  <g transform=\"translate(430, 350)\">\n    <rect width=\"435\" height=\"135\" rx=\"10\" fill=\"#111827\" stroke=\"#f43f5e\" stroke-width=\"2\"/>\n    <text x=\"15\" y=\"24\" fill=\"#fb7185\" font-size=\"12\" font-weight=\"bold\">3. Spindle Assembly Checkpoint (SAC at Metaphase)</text>\n    <text x=\"15\" y=\"44\" fill=\"#cbd5e1\" font-size=\"10\">• Regulators: Mad2, BubR1, Bub3, Mps1 (Mitotic Checkpoint Complex)</text>\n    <text x=\"15\" y=\"60\" fill=\"#cbd5e1\" font-size=\"10\">• Target: Sequosters Cdc20 to block APC/C E3 ubiquitin ligase</text>\n    <text x=\"15\" y=\"78\" fill=\"#a7f3d0\" font-size=\"10\">• Satisfaction: Bilateral tension clears Mad2 → APC/C destroys Securin</text>\n    <text x=\"15\" y=\"94\" fill=\"#cbd5e1\" font-size=\"10\">• Outcome: Free Separase cleaves cohesin rings → Anaphase A onset</text>\n    <rect x=\"15\" y=\"104\" width=\"405\" height=\"22\" rx=\"4\" fill=\"#450a0a\"/>\n    <text x=\"217\" y=\"119\" fill=\"#fda4af\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">Aneuploidy Shield: Prevents premature chromatid non-disjunction</text>\n  </g>\n</svg>",
+    "description": "Holistic schematic of eukaryotic cell cycle checkpoints detailing Cyclin-CDK network oscillation, G1/S pRb-E2F-p53 regulation, G2/M Wee1/Cdc25 antagonism, and Metaphase Spindle Assembly Checkpoint (SAC) Mad2-APC/C surveillance.",
+    "keyLabels": [
+      "Restriction Point",
+      "Cyclin D-CDK4/6",
+      "pRb Hyperphosphorylation",
+      "p53-p21 Axis",
+      "Cyclin B-CDK1 (MPF)",
+      "Wee1 vs Cdc25",
+      "Spindle Assembly Checkpoint (Mad2)"
+    ],
+    "number": 40,
+    "educationalNotes": [
+      "The Restriction Point (R-point) in late G1 is the point of no return: beyond R, cells are committed to division independent of external mitogens.",
+      "Over 50% of all human cancers harbor inactivating mutations in the TP53 gene, disabling DNA damage arrest and apoptosis.",
+      "Cyclin protein levels oscillate cyclically throughout the cell cycle via ubiquitin-mediated proteasomal degradation, while CDK protein levels remain constant."
+    ]
+  },
+  {
+    "id": "mitochondrial-structure-atp",
+    "title": "Mitochondrial Ultrastructure & F0F1 ATP Synthase Rotary Catalysis",
+    "category": "Cell Biology and Immunology",
+    "categoryIcon": "🔬",
+    "keywords": [
+      "mitochondria",
+      "cristae",
+      "proton gradient",
+      "ATP synthase",
+      "F0F1 complex",
+      "rotary catalysis",
+      "chemiosmosis",
+      "electron transport",
+      "cardiolipin"
+    ],
+    "overview": "Mitochondria are double-membraned organelles that produce the majority of eukaryotic cellular ATP through oxidative phosphorylation. The highly folded inner mitochondrial membrane (IMM) forms cristae that concentrate Electron Transport Chain (ETC) complexes I–IV, pumping protons from the matrix into the narrow cristae lumen to build a proton motive force (delta-mu-H+). Protons flow back into the matrix exclusively through the membrane-embedded F0 rotor of ATP Synthase, driving mechanical rotation of the central gamma-stalk to synthesize ATP from ADP and Pi via Boyer's binding-change rotary mechanism.",
+    "components": [
+      {
+        "name": "Outer Membrane & Porins (VDAC)",
+        "function": "Permeable outer membrane with Voltage-Dependent Anion Channels allowing passage of molecules <5 kDa."
+      },
+      {
+        "name": "Cristae & Cardiolipin Domains",
+        "function": "Invaginated inner membrane specialized lipid microdomains rich in diphosphatidylglycerol (cardiolipin) organizing respiratory supercomplexes."
+      },
+      {
+        "name": "Intermembrane & Cristae Lumen Space",
+        "function": "Restricted compartment where pumped protons concentrate, creating an electrochemical proton gradient (delta-pH and delta-psi)."
+      },
+      {
+        "name": "F0 Subunit (c-Ring & a-Channel)",
+        "function": "Hydrophobic membrane rotor ring of c-subunits that rotates as protons traverse two offset half-channels in subunit a."
+      },
+      {
+        "name": "F1 Catalytic Domain (alpha3-beta3 & gamma-Stalk)",
+        "function": "Soluble catalytic head in matrix undergoing Open, Loose, and Tight conformational transitions to synthesize ATP."
+      }
+    ],
+    "mechanism": [
+      "ETC Proton Extrusion: Complexes I, III, and IV pump protons from matrix across the IMM into the cristae lumen.",
+      "Proton Motive Force (pmf): Generates ~180-200 mV membrane potential and a 0.5–1.0 unit pH difference.",
+      "Proton Entry into F0 a-Subunit: Protons enter the cytosolic half-channel and protonate Asp61 (or Glu) on a c-subunit.",
+      "c-Ring Rotation: Uncharged c-subunit rotates into lipid bilayer; complete 360 rotation delivers protons to matrix half-channel.",
+      "Conformational Catalysis (Boyer's Engine): Rotation of asymmetric gamma-stalk forces beta subunits through Open (release), Loose (ADP+Pi bind), and Tight (ATP synthesis) states."
+    ],
+    "keyFacts": [
+      "The complete rotation of the c-ring (typically 8–10 c-subunits in mammals) synthesizes exactly 3 ATP molecules.",
+      "Cardiolipin constitutes ~20% of inner mitochondrial membrane lipids and is structurally vital for stabilizing respiratory supercomplexes.",
+      "Uncoupling Protein 1 (UCP1 / Thermogenin) dissipates the proton gradient in brown adipose tissue to produce non-shivering thermogenesis."
+    ],
+    "commonMistakes": [
+      "Thinking protons pump into the cytoplasm (protons pump strictly into the mitochondrial intermembrane space and cristae junctions).",
+      "Believing the alpha3-beta3 hexamer rotates (the head is stationary, held by the stator stalk; only the central gamma stalk rotates)."
+    ],
+    "mcqs": [
+      {
+        "question": "Which component of the F0F1 ATP synthase complex rotates mechanically during proton translocation?",
+        "options": [
+          "c-ring rotor and gamma central stalk",
+          "alpha3-beta3 hexamer head",
+          "b2-delta stator arm",
+          "Porin channel"
+        ],
+        "answerIndex": 0,
+        "explanation": "The hydrophobic c-ring in the membrane and the attached central gamma-stalk rotate together as a rotor within the stationary stator."
+      },
+      {
+        "question": "According to Boyer's binding change mechanism, in which conformational state does ATP synthesis take place?",
+        "options": [
+          "Tight (T) state",
+          "Loose (L) state",
+          "Open (O) state",
+          "Relaxed (R) state"
+        ],
+        "answerIndex": 0,
+        "explanation": "In the Tight (T) state, ADP and Pi are bound with extremely high affinity, forcing spontaneous condensation into ATP."
+      },
+      {
+        "question": "Which unique phospholipid is concentrated in the inner mitochondrial membrane to stabilize respirasomes?",
+        "options": [
+          "Cardiolipin (diphosphatidylglycerol)",
+          "Phosphatidylcholine",
+          "Sphingomyelin",
+          "Phosphatidylserine"
+        ],
+        "answerIndex": 0,
+        "explanation": "Cardiolipin possesses four acyl chains and two phosphates, forming specialized cristae curvature and stabilizing ETC supercomplexes."
+      },
+      {
+        "question": "What chemical toxin binds the F0 subunit, directly blocking proton flow and ATP synthesis?",
+        "options": [
+          "Oligomycin",
+          "Cyanide",
+          "Rotenone",
+          "Antimycin A"
+        ],
+        "answerIndex": 0,
+        "explanation": "Oligomycin binds the c-subunit of the F0 rotor, physically blocking proton translocation and arresting ATP synthesis."
+      },
+      {
+        "question": "What is the primary driver of the mitochondrial proton motive force (pmf)?",
+        "options": [
+          "Membrane electrical potential (delta-psi) and chemical proton gradient (delta-pH)",
+          "Osmotic sodium influx",
+          "Calcium efflux via MCU",
+          "Glucose gradient"
+        ],
+        "answerIndex": 0,
+        "explanation": "pmf = delta-psi - (2.3 RT/F) * delta-pH; the electrical membrane potential (~160-180 mV) provides ~80% of the driving force."
+      }
+    ],
+    "vivaQuestions": [
+      {
+        "question": "Explain the experimental evidence demonstrating that the F1 gamma subunit genuinely rotates in real time.",
+        "answer": "In 1997, Noji, Yoshida, and Kinosita immobilized the alpha3-beta3 head to a nickel-coated coverslip, attached a fluorescent actin filament to the central gamma stalk, added ATP, and directly visualized ATP-hydrolysis-driven counterclockwise rotation under a fluorescence microscope."
+      },
+      {
+        "question": "How does 2,4-dinitrophenol (DNP) act as an uncoupler of oxidative phosphorylation?",
+        "answer": "DNP is a lipophilic weak acid that binds protons in the intermembrane space, crosses the inner membrane, and releases protons into the matrix, collapsing the proton motive force so oxygen is consumed at maximum rate without generating any ATP, dissipating energy purely as heat."
+      }
+    ],
+    "svg": "<svg viewBox=\"0 0 900 520\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Mitochondrial Ultrastructure & ATP Synthase\">\n  <rect width=\"900\" height=\"520\" rx=\"16\" fill=\"#0b1120\"/>\n  <text x=\"450\" y=\"38\" fill=\"#38bdf8\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\">Mitochondrial Ultrastructure &amp; F₀F₁ ATP Synthase Rotary Engine</text>\n  <text x=\"450\" y=\"60\" fill=\"#94a3b8\" font-size=\"12\" text-anchor=\"middle\">Chemiosmotic Proton Motive Force and Boyer's Binding-Change Mechanical Catalysis</text>\n\n  <!-- Left: Mitochondrial Ultrastructure -->\n  <g transform=\"translate(35, 80)\">\n    <rect width=\"380\" height=\"400\" rx=\"12\" fill=\"#111827\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n    <text x=\"190\" y=\"28\" fill=\"#38bdf8\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Mitochondrial Architecture &amp; Gradient</text>\n\n    <!-- Mitochondrion bean shape -->\n    <path d=\"M 40,180 C 40,90 340,90 340,180 C 340,290 40,290 40,180 Z\" fill=\"#1e293b\" stroke=\"#0ea5e9\" stroke-width=\"3\"/>\n    \n    <!-- Cristae invaginations -->\n    <path d=\"M 70,180 Q 140,140 180,180 Q 220,220 270,180\" fill=\"none\" stroke=\"#f59e0b\" stroke-width=\"4\"/>\n    <path d=\"M 100,140 Q 140,110 180,140\" fill=\"none\" stroke=\"#f59e0b\" stroke-width=\"3\"/>\n    <path d=\"M 120,220 Q 180,240 240,210\" fill=\"none\" stroke=\"#f59e0b\" stroke-width=\"3\"/>\n\n    <!-- Labels -->\n    <text x=\"190\" y=\"85\" fill=\"#38bdf8\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">Outer Membrane (Porins/VDAC)</text>\n    <text x=\"190\" y=\"125\" fill=\"#fde68a\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">Cristae Lumen (High H⁺, pH ~6.8)</text>\n    <text x=\"190\" y=\"245\" fill=\"#cbd5e1\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">Mitochondrial Matrix (Low H⁺, pH ~7.8)</text>\n\n    <!-- Detail Box -->\n    <rect x=\"25\" y=\"280\" width=\"330\" height=\"100\" rx=\"6\" fill=\"#0f172a\" stroke=\"#1e293b\"/>\n    <text x=\"35\" y=\"302\" fill=\"#38bdf8\" font-size=\"11\" font-weight=\"bold\">• Proton Motive Force (pmf):</text>\n    <text x=\"35\" y=\"320\" fill=\"#cbd5e1\" font-size=\"10\">Δp = ΔΨ (~160–180 mV) + 60ΔpH (~1.0 unit)</text>\n    <text x=\"35\" y=\"336\" fill=\"#cbd5e1\" font-size=\"10\">• ETC Complexes I, III, IV pump 10 H⁺ per NADH</text>\n    <text x=\"35\" y=\"354\" fill=\"#10b981\" font-size=\"10\" font-weight=\"bold\">• Cardiolipin microdomains focus H⁺ at synthase apex</text>\n    <text x=\"35\" y=\"370\" fill=\"#94a3b8\" font-size=\"9\">ATP Synthase dimers shape the cristae ridge curvatures</text>\n  </g>\n\n  <!-- Right: F0F1 ATP Synthase Rotary Catalysis -->\n  <g transform=\"translate(445, 80)\">\n    <rect width=\"420\" height=\"400\" rx=\"12\" fill=\"#111827\" stroke=\"#10b981\" stroke-width=\"2\"/>\n    <text x=\"210\" y=\"28\" fill=\"#10b981\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">F₀F₁ ATP Synthase Mechanical Rotary Engine</text>\n\n    <!-- Inner Membrane Bilayer -->\n    <rect x=\"30\" y=\"70\" width=\"360\" height=\"50\" rx=\"6\" fill=\"#0f766e\" fill-opacity=\"0.4\" stroke=\"#14b8a6\"/>\n    <text x=\"210\" y=\"60\" fill=\"#94a3b8\" font-size=\"10\" text-anchor=\"middle\">Intermembrane Space / Cristae (H⁺ Reservoir)</text>\n\n    <!-- F0 Rotor in membrane -->\n    <rect x=\"160\" y=\"70\" width=\"80\" height=\"50\" rx=\"4\" fill=\"#0284c7\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n    <text x=\"200\" y=\"98\" fill=\"#ffffff\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">F₀ c-Ring</text>\n    <!-- Stator a subunit -->\n    <rect x=\"245\" y=\"70\" width=\"35\" height=\"50\" rx=\"4\" fill=\"#64748b\" stroke=\"#94a3b8\"/>\n    <text x=\"262\" y=\"98\" fill=\"#ffffff\" font-size=\"9\" text-anchor=\"middle\">a</text>\n    <!-- Stator stalk b2-delta -->\n    <line x1=\"262\" y1=\"120\" x2=\"262\" y2=\"210\" stroke=\"#94a3b8\" stroke-width=\"4\"/>\n\n    <!-- Central gamma stalk -->\n    <line x1=\"200\" y1=\"120\" x2=\"200\" y2=\"200\" stroke=\"#f59e0b\" stroke-width=\"6\"/>\n    <text x=\"175\" y=\"160\" fill=\"#fde68a\" font-size=\"10\" font-weight=\"bold\">γ Stalk</text>\n\n    <!-- F1 Catalytic Hexamer (alpha3 beta3) in matrix -->\n    <ellipse cx=\"200\" cy=\"210\" rx=\"65\" ry=\"45\" fill=\"#4c1d95\" stroke=\"#a855f7\" stroke-width=\"2\"/>\n    <text x=\"200\" y=\"205\" fill=\"#ffffff\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">F₁ Head (α₃β₃)</text>\n    <text x=\"200\" y=\"225\" fill=\"#d8b4fe\" font-size=\"9\" text-anchor=\"middle\">Catalytic Beta Subunits</text>\n\n    <!-- Synthesis arrow in matrix -->\n    <text x=\"200\" y=\"275\" fill=\"#38bdf8\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">ADP + Pᵢ  →  ATP</text>\n\n    <!-- Boyer's Binding Change Box -->\n    <rect x=\"25\" y=\"295\" width=\"370\" height=\"85\" rx=\"6\" fill=\"#0f172a\" stroke=\"#1e293b\"/>\n    <text x=\"35\" y=\"315\" fill=\"#10b981\" font-size=\"11\" font-weight=\"bold\">Boyer's 3-State Binding Mechanism:</text>\n    <text x=\"35\" y=\"332\" fill=\"#cbd5e1\" font-size=\"10\">• Open (O): Low affinity; ATP is released.</text>\n    <text x=\"35\" y=\"348\" fill=\"#cbd5e1\" font-size=\"10\">• Loose (L): Medium affinity; ADP and Pᵢ bind reversibly.</text>\n    <text x=\"35\" y=\"364\" fill=\"#cbd5e1\" font-size=\"10\">• Tight (T): High affinity; catalytic condensation to form ATP.</text>\n  </g>\n</svg>",
+    "description": "Detailed molecular diagram of mitochondrial cristae ultrastructure and the electrochemical proton motive force driving the rotary F0 c-ring and F1 alpha3-beta3 ATP synthesis engine.",
+    "keyLabels": [
+      "Outer Membrane Porins",
+      "Cristae Junctions",
+      "Proton Motive Force",
+      "F0 c-Ring Rotor",
+      "Central gamma Stalk",
+      "F1 alpha3-beta3 Head",
+      "Boyer's Binding Change"
+    ],
+    "number": 41,
+    "educationalNotes": [
+      "The complete rotation of the c-ring (typically 8–10 c-subunits in mammals) synthesizes exactly 3 ATP molecules.",
+      "Cardiolipin constitutes ~20% of inner mitochondrial membrane lipids and is structurally vital for stabilizing respiratory supercomplexes.",
+      "Uncoupling Protein 1 (UCP1 / Thermogenin) dissipates the proton gradient in brown adipose tissue to produce non-shivering thermogenesis."
+    ]
+  },
+  {
+    "id": "endocytosis-exocytosis",
+    "title": "Vesicular Trafficking: Endocytosis & SNARE-Mediated Exocytosis",
+    "category": "Cell Biology and Immunology",
+    "categoryIcon": "🔬",
+    "keywords": [
+      "endocytosis",
+      "exocytosis",
+      "clathrin",
+      "dynamin",
+      "SNARE complex",
+      "v-SNARE",
+      "t-SNARE",
+      "synaptotagmin",
+      "phagocytosis",
+      "pinocytosis"
+    ],
+    "overview": "Eukaryotic cells transport macromolecules and bulk cargo across the plasma membrane via vesicular trafficking. Endocytosis imports extracellular material through clathrin-mediated endocytosis, caveolae, pinocytosis, or phagocytosis, routing cargo through early and late endosomes to lysosomes for degradation or recycling. Exocytosis delivers secretory vesicles from the trans-Golgi network to the plasma membrane, where vesicular v-SNAREs (VAMP/synaptobrevin) interlock with target membrane t-SNAREs (syntaxin-1, SNAP-25) into a four-helix bundle that pulls bilayers together to drive membrane fusion.",
+    "components": [
+      {
+        "name": "Clathrin Triskelions & AP2 Adaptor",
+        "function": "Forms a polygonal lattice coating plasma membrane invaginations to cluster cargo receptors into coated pits."
+      },
+      {
+        "name": "Dynamin GTPase",
+        "function": "Polymerizes into a helical collar around the invaginated vesicle neck, hydrolyzing GTP to constrict and scission the vesicle."
+      },
+      {
+        "name": "Endosomal Sorting Complex (ESCRT)",
+        "function": "Orchestrates inward membrane budding into multivesicular bodies (MVBs) targeting ubiquitinated receptors for lysosomal destruction."
+      },
+      {
+        "name": "v-SNARE (Synaptobrevin / VAMP)",
+        "function": "Vesicle membrane transmembrane protein that zips with target membrane t-SNAREs to overcome electrostatic repulsion."
+      },
+      {
+        "name": "t-SNARE Complex (Syntaxin-1 & SNAP-25)",
+        "function": "Target plasma membrane SNARE proteins that form a stable four-helix coiled-coil bundle with v-SNARE."
+      },
+      {
+        "name": "Synaptotagmin Ca2+ Sensor",
+        "function": "Binds calcium ions during regulated exocytosis, releasing complexin clamping and triggering instantaneous fusion pore opening."
+      }
+    ],
+    "mechanism": [
+      "Receptor Clathrin Assembly: Ligand binds receptor; AP2 recruits clathrin triskelions, deforming the membrane into a clathrin-coated pit.",
+      "Dynamin Neck Scission: Dynamin GTPase assembles around the constricted stalk; GTP hydrolysis pinches off the vesicle.",
+      "Uncoating & Endosomal Routing: Auxilin and Hsc70 strip the clathrin coat; naked vesicle fuses with Rab5-positive early endosomes.",
+      "Vesicle Tethering & Priming: Rab-GTPases tether secretory vesicles; Munc18 primes syntaxin for SNARE zippering.",
+      "SNARE Zippering & Bilayer Fusion: v-SNARE and t-SNARE zip from N- to C-terminus into a trans-SNAREpin, overcoming hydration barriers to open a fusion pore."
+    ],
+    "keyFacts": [
+      "Botulinum and tetanus neurotoxins are zinc-dependent metalloproteases that selectively cleave SNARE proteins, causing flaccid and spastic paralysis.",
+      "The four-helix SNARE core complex consists of one helix from syntaxin, one from synaptobrevin, and two from SNAP-25.",
+      "Low-density lipoprotein (LDL) receptor endocytosis won Michael Brown and Joseph Goldstein the 1985 Nobel Prize in Medicine."
+    ],
+    "commonMistakes": [
+      "Confusing clathrin with SNAREs (clathrin forms coats for vesicle bud formation; SNAREs catalyze vesicle fusion).",
+      "Assuming exocytosis only occurs in neurons (constitutive exocytosis occurs continuously in all cells for membrane proteins and ECM)."
+    ],
+    "mcqs": [
+      {
+        "question": "Which large GTPase mechanochemically pinches off clathrin-coated vesicle necks from the plasma membrane?",
+        "options": [
+          "Dynamin",
+          "Ras",
+          "Rab5",
+          "Ran"
+        ],
+        "answerIndex": 0,
+        "explanation": "Dynamin forms a helical ring around the neck of budding coated pits, using GTP hydrolysis to pinch off the membrane vesicle."
+      },
+      {
+        "question": "What is the stoichiometric composition of the canonical neuronal SNARE four-helix bundle?",
+        "options": [
+          "1 Synaptobrevin : 1 Syntaxin : 2 SNAP-25 helices",
+          "2 Synaptobrevin : 2 Syntaxin",
+          "4 Clathrin helices",
+          "1 Dynamin : 3 Rab proteins"
+        ],
+        "answerIndex": 0,
+        "explanation": "The stable core SNARE complex is a four-helix coiled-coil formed by 1 helix from v-SNARE (synaptobrevin), 1 from syntaxin, and 2 from SNAP-25."
+      },
+      {
+        "question": "Which bacterial neurotoxin acts by proteolytically cleaving SNARE proteins at neuromuscular junctions?",
+        "options": [
+          "Botulinum neurotoxin",
+          "Cholera toxin",
+          "Diphtheria toxin",
+          "Pertussis toxin"
+        ],
+        "answerIndex": 0,
+        "explanation": "Botulinum toxin light chain is a zinc endopeptidase that cleaves SNAP-25, syntaxin, or synaptobrevin, blocking acetylcholine exocytosis."
+      },
+      {
+        "question": "What primary calcium sensor triggers vesicle fusion pore opening during rapid regulated neurotransmitter release?",
+        "options": [
+          "Synaptotagmin",
+          "Calmodulin",
+          "Troponin C",
+          "Complexin"
+        ],
+        "answerIndex": 0,
+        "explanation": "Synaptotagmin binds Ca2+ via its C2 domains, displacing inhibitory complexin and allowing full SNARE zippering to merge lipid bilayers."
+      },
+      {
+        "question": "What protein chaperone complex disassembles the cis-SNARE bundle post-fusion using ATP hydrolysis?",
+        "options": [
+          "NSF and alpha-SNAP",
+          "Hsp70 and Auxilin",
+          "ESCRT-III",
+          "Sec61 translocon"
+        ],
+        "answerIndex": 0,
+        "explanation": "N-ethylmaleimide-sensitive factor (NSF) ATPase and alpha-SNAP disassemble spent cis-SNARE bundles to recycle individual SNAREs."
+      }
+    ],
+    "vivaQuestions": [
+      {
+        "question": "Explain why familial hypercholesterolemia occurs due to mutations in the cytosolic tail of the LDL receptor.",
+        "answer": "Mutations in the NPXY internalization motif on the cytoplasmic tail of the LDL receptor prevent binding to the AP2 adaptor complex, leaving receptors unable to concentrate in clathrin-coated pits and resulting in massive accumulation of circulating LDL in blood."
+      },
+      {
+        "question": "Distinguish between constitutive exocytosis and regulated exocytosis.",
+        "answer": "Constitutive exocytosis is continuous and non-selective, supplying newly synthesized membrane lipids and extracellular matrix components without requiring external signals. Regulated exocytosis (e.g. insulin or neurotransmitter secretion) stores cargo in dense-core granules, awaiting a specific trigger like intracellular Ca2+ elevation."
+      }
+    ],
+    "svg": "<svg viewBox=\"0 0 900 520\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Endocytosis and Exocytosis\">\n  <rect width=\"900\" height=\"520\" rx=\"16\" fill=\"#0b1120\"/>\n  <text x=\"450\" y=\"38\" fill=\"#38bdf8\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\">Vesicular Trafficking: Endocytosis &amp; SNARE Exocytosis</text>\n  <text x=\"450\" y=\"60\" fill=\"#94a3b8\" font-size=\"12\" text-anchor=\"middle\">Clathrin-Coated Pit Internalization, Dynamin Scission, and the SNARE Four-Helix Fusion Engine</text>\n\n  <!-- Left: Endocytosis Pathway -->\n  <g transform=\"translate(35, 80)\">\n    <rect width=\"400\" height=\"400\" rx=\"12\" fill=\"#111827\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n    <text x=\"200\" y=\"28\" fill=\"#38bdf8\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">1. CLATHRIN-MEDIATED ENDOCYTOSIS</text>\n\n    <!-- Plasma membrane bilayer -->\n    <rect x=\"25\" y=\"50\" width=\"350\" height=\"16\" fill=\"#0f766e\" rx=\"4\"/>\n    <text x=\"200\" y=\"44\" fill=\"#94a3b8\" font-size=\"10\" text-anchor=\"middle\">Extracellular Space</text>\n\n    <!-- Step 1: Cargo recruitment -->\n    <path d=\"M 60,50 Q 80,90 100,50\" fill=\"none\" stroke=\"#0ea5e9\" stroke-width=\"4\"/>\n    <polygon points=\"80,42 75,50 85,50\" fill=\"#f59e0b\"/>\n    <text x=\"80\" y=\"30\" fill=\"#fde68a\" font-size=\"9\" text-anchor=\"middle\">Cargo</text>\n    <!-- Clathrin coat outside pit -->\n    <path d=\"M 55,55 Q 80,105 105,55\" fill=\"none\" stroke=\"#ec4899\" stroke-width=\"4\" stroke-dasharray=\"3,2\"/>\n    <text x=\"80\" y=\"118\" fill=\"#f472b6\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">Clathrin Coat</text>\n\n    <!-- Step 2: Dynamin Collar Scission -->\n    <circle cx=\"200\" cy=\"110\" r=\"28\" fill=\"#1e293b\" stroke=\"#0ea5e9\" stroke-width=\"2.5\"/>\n    <!-- Dynamin neck ring -->\n    <ellipse cx=\"200\" cy=\"72\" rx=\"12\" ry=\"5\" fill=\"#ef4444\" stroke=\"#f87171\"/>\n    <text x=\"200\" y=\"65\" fill=\"#fca5a5\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">Dynamin GTPase</text>\n    <text x=\"200\" y=\"114\" fill=\"#cbd5e1\" font-size=\"9\" text-anchor=\"middle\">Budding Pit</text>\n\n    <!-- Step 3: Uncoated vesicle to Early Endosome -->\n    <circle cx=\"310\" cy=\"150\" r=\"24\" fill=\"#1e293b\" stroke=\"#10b981\" stroke-width=\"2\"/>\n    <text x=\"310\" y=\"154\" fill=\"#a7f3d0\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">Endosome</text>\n    <text x=\"310\" y=\"185\" fill=\"#94a3b8\" font-size=\"9\" text-anchor=\"middle\">Hsc70 Uncoats</text>\n\n    <!-- Flow summary box -->\n    <rect x=\"25\" y=\"210\" width=\"350\" height=\"170\" rx=\"8\" fill=\"#0f172a\" stroke=\"#1e293b\"/>\n    <text x=\"35\" y=\"235\" fill=\"#38bdf8\" font-size=\"11\" font-weight=\"bold\">• Endocytic Routing Sequence:</text>\n    <text x=\"35\" y=\"255\" fill=\"#cbd5e1\" font-size=\"10\">1. AP2 adaptor recognizes NPXY cargo motifs.</text>\n    <text x=\"35\" y=\"272\" fill=\"#cbd5e1\" font-size=\"10\">2. Clathrin triskelions polymerize into geodesic cage.</text>\n    <text x=\"35\" y=\"289\" fill=\"#cbd5e1\" font-size=\"10\">3. Dynamin GTPase helical scission pinches neck.</text>\n    <text x=\"35\" y=\"306\" fill=\"#cbd5e1\" font-size=\"10\">4. Auxilin/Hsc70 strips clathrin in ATP-dependent manner.</text>\n    <text x=\"35\" y=\"323\" fill=\"#cbd5e1\" font-size=\"10\">5. Cargo delivered to Early Endosome (Rab5⁺).</text>\n    <text x=\"35\" y=\"342\" fill=\"#f59e0b\" font-size=\"10\" font-weight=\"bold\">• ESCRT complex packages cargo into MVBs for lysosome</text>\n  </g>\n\n  <!-- Right: SNARE-Mediated Exocytosis -->\n  <g transform=\"translate(465, 80)\">\n    <rect width=\"400\" height=\"400\" rx=\"12\" fill=\"#111827\" stroke=\"#10b981\" stroke-width=\"2\"/>\n    <text x=\"200\" y=\"28\" fill=\"#10b981\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">2. SNARE-DRIVEN VESICLE EXOCYTOSIS</text>\n\n    <!-- Target Plasma Membrane -->\n    <rect x=\"25\" y=\"240\" width=\"350\" height=\"16\" fill=\"#0f766e\" rx=\"4\"/>\n    <text x=\"200\" y=\"275\" fill=\"#94a3b8\" font-size=\"10\" text-anchor=\"middle\">Plasma Membrane (Syntaxin + SNAP-25 t-SNAREs)</text>\n\n    <!-- Secretory Vesicle -->\n    <circle cx=\"200\" cy=\"110\" r=\"45\" fill=\"#1e293b\" stroke=\"#f59e0b\" stroke-width=\"2.5\"/>\n    <text x=\"200\" y=\"105\" fill=\"#fde68a\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">Secretory</text>\n    <text x=\"200\" y=\"120\" fill=\"#fde68a\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">Vesicle</text>\n\n    <!-- v-SNARE on vesicle -->\n    <path d=\"M 175,150 L 175,240\" stroke=\"#f59e0b\" stroke-width=\"4\"/>\n    <text x=\"135\" y=\"195\" fill=\"#fde68a\" font-size=\"9\" font-weight=\"bold\">v-SNARE</text>\n\n    <!-- t-SNARE on target membrane -->\n    <path d=\"M 215,240 L 215,165\" stroke=\"#10b981\" stroke-width=\"4\"/>\n    <path d=\"M 225,240 L 225,175\" stroke=\"#38bdf8\" stroke-width=\"3\"/>\n    <text x=\"245\" y=\"195\" fill=\"#6ee7b7\" font-size=\"9\" font-weight=\"bold\">t-SNARE (4-helix)</text>\n\n    <!-- Ca2+ Synaptotagmin Trigger -->\n    <circle cx=\"195\" cy=\"195\" r=\"7\" fill=\"#ef4444\"/>\n    <text x=\"195\" y=\"199\" fill=\"#ffffff\" font-size=\"8\" font-weight=\"bold\" text-anchor=\"middle\">Ca²⁺</text>\n    <text x=\"195\" y=\"222\" fill=\"#fca5a5\" font-size=\"9\" text-anchor=\"middle\">Synaptotagmin</text>\n\n    <!-- Fusion details box -->\n    <rect x=\"25\" y=\"295\" width=\"350\" height=\"85\" rx=\"6\" fill=\"#0f172a\" stroke=\"#1e293b\"/>\n    <text x=\"35\" y=\"315\" fill=\"#10b981\" font-size=\"11\" font-weight=\"bold\">SNARE Machinery &amp; Botulinum Sensitivity:</text>\n    <text x=\"35\" y=\"332\" fill=\"#cbd5e1\" font-size=\"10\">• 4-Helix Bundle: 1 Synaptobrevin + 1 Syntaxin + 2 SNAP-25.</text>\n    <text x=\"35\" y=\"348\" fill=\"#cbd5e1\" font-size=\"10\">• Fusion pore opens, releasing cargo in microseconds.</text>\n    <text x=\"35\" y=\"364\" fill=\"#ef4444\" font-size=\"10\" font-weight=\"bold\">• Botulinum/Tetanus toxins cleave SNAREs, paralyzing fusion</text>\n  </g>\n</svg>",
+    "description": "Comprehensive diagram of cellular vesicle trafficking comparing receptor-mediated clathrin/dynamin endocytosis with Ca2+-synaptotagmin and v-SNARE/t-SNARE four-helix fusion pore exocytosis.",
+    "keyLabels": [
+      "Clathrin Triskelion",
+      "AP2 Adaptor",
+      "Dynamin GTPase",
+      "Early Endosome",
+      "v-SNARE (Synaptobrevin)",
+      "t-SNARE (Syntaxin & SNAP-25)",
+      "Synaptotagmin Ca2+ Sensor",
+      "Fusion Pore"
+    ],
+    "number": 42,
+    "educationalNotes": [
+      "Botulinum and tetanus neurotoxins are zinc-dependent metalloproteases that selectively cleave SNARE proteins, causing flaccid and spastic paralysis.",
+      "The four-helix SNARE core complex consists of one helix from syntaxin, one from synaptobrevin, and two from SNAP-25.",
+      "Low-density lipoprotein (LDL) receptor endocytosis won Michael Brown and Joseph Goldstein the 1985 Nobel Prize in Medicine."
+    ]
+  },
+  {
+    "id": "apoptosis-vs-necrosis",
+    "title": "Apoptosis vs Necrosis: Programmed Cell Death vs Lytic Rupture",
+    "category": "Cell Biology and Immunology",
+    "categoryIcon": "🔬",
+    "keywords": [
+      "apoptosis",
+      "necrosis",
+      "caspases",
+      "cytochrome c",
+      "apoptosome",
+      "Bcl-2",
+      "Bax",
+      "Bak",
+      "Fas receptor",
+      "pyroptosis",
+      "necroptosis"
+    ],
+    "overview": "Cell death occurs via two fundamentally distinct modalities: Apoptosis, an orchestrated physiological programmed cell death mechanism that disposes of cells cleanly without inflammation, and Necrosis, an unprogrammed pathological death resulting from acute trauma or ATP depletion characterized by cell swelling and plasma membrane lysis that spills cellular contents to elicit vigorous inflammation.",
+    "components": [
+      {
+        "name": "Mitochondrial Outer Membrane Permeabilization (MOMP)",
+        "function": "Bax/Bak oligomerize in outer mitochondrial membrane, forming macropores that release Cytochrome c into cytoplasm."
+      },
+      {
+        "name": "Apaf-1 & Apoptosome Wheel",
+        "function": "Cytochrome c and dATP induce heptamerization of Apaf-1 into a 7-spoked apoptosome wheel that recruits and activates Procaspase-9."
+      },
+      {
+        "name": "Executioner Caspases (Caspase-3, -6, -7)",
+        "function": "Effector cysteine proteases that cleave ICAD (liberating CAD endonuclease to fragment DNA into 180-bp nucleosomal ladders) and cytoskeletal lamins."
+      },
+      {
+        "name": "Phosphatidylserine 'Eat-Me' Signal",
+        "function": "Scramblase translocates phosphatidylserine from inner to outer plasma membrane leaflet, signaling phagocytic clearance by macrophages."
+      },
+      {
+        "name": "Necrotic Membrane Rupture & DAMPs",
+        "function": "Loss of ion homeostasis (Na+/K+ ATPase failure) causes cellular swelling, blebbing, rupture, and release of HMGB1 and heat shock proteins (DAMPs)."
+      }
+    ],
+    "mechanism": [
+      "Intrinsic (Mitochondrial) Apoptosis: DNA damage or stress tilts Bcl-2/Bax balance; Bax/Bak pores release Cytochrome c.",
+      "Apoptosome Assembly: Cytochrome c binds Apaf-1 + dATP, forming the 7-spoked apoptosome; recruits Procaspase-9.",
+      "Executioner Caspase Activation: Caspase-9 cleaves Procaspase-3; active Caspase-3 degrades cellular targets, forming apoptotic bodies.",
+      "Phagocytic Clearance: Phosphatidylserine on outer leaflet binds macrophage scavenger receptors, mediating anti-inflammatory engulfment.",
+      "Necrosis Cascade: Acute energy failure shuts down ATP pumps; catastrophic water influx causes oncosis, lysis, and massive pro-inflammatory DAMP release."
+    ],
+    "keyFacts": [
+      "Apoptosis produces a characteristic internucleosomal DNA fragmentation 'ladder' in 180–200 bp multiples on agarose gel; necrosis causes a continuous smeared smear.",
+      "Bcl-2 and Bcl-xL are anti-apoptotic guardians that bind and neutralize pro-apoptotic Bax and Bak.",
+      "Necroptosis is a regulated form of necrotic death governed by RIPK1, RIPK3, and MLKL kinases."
+    ],
+    "commonMistakes": [
+      "Confusing Caspase-8 (extrinsic initiator) and Caspase-9 (intrinsic initiator) with Caspase-3 (executioner).",
+      "Believing apoptosis triggers inflammation (apoptosis is immunologically silent; necrosis triggers intense inflammatory cascades)."
+    ],
+    "mcqs": [
+      {
+        "question": "Which molecule released from the mitochondrial intermembrane space triggers apoptosome assembly in intrinsic apoptosis?",
+        "options": [
+          "Cytochrome c",
+          "ATP Synthase",
+          "Pyruvate",
+          "NADH"
+        ],
+        "answerIndex": 0,
+        "explanation": "Cytochrome c release through Bax/Bak pores into the cytosol binds Apaf-1 in the presence of dATP to assemble the apoptosome."
+      },
+      {
+        "question": "What biochemical hallmark on the outer leaflet of the apoptotic plasma membrane serves as an 'eat-me' signal for macrophages?",
+        "options": [
+          "Phosphatidylserine",
+          "Phosphatidylcholine",
+          "Cholesterol",
+          "Sphingomyelin"
+        ],
+        "answerIndex": 0,
+        "explanation": "Phosphatidylserine is normally restricted to the inner leaflet by flippases; scramblase exposes it on the outer leaflet as a phagocytic clearance signal."
+      },
+      {
+        "question": "What pattern of DNA degradation is observed on an agarose gel during apoptosis versus necrosis?",
+        "options": [
+          "Apoptosis displays a sharp 180-200 bp nucleosomal ladder; necrosis displays a continuous diffuse smear",
+          "Apoptosis displays a smear; necrosis displays a single band",
+          "Both show identical 10 kb fragments",
+          "DNA remains completely intact in both"
+        ],
+        "answerIndex": 0,
+        "explanation": "Caspase-Activated DNase (CAD) cleaves accessible linker DNA between nucleosomes, yielding regular 180–200 bp multimers, whereas random necrotic lysis smears DNA."
+      },
+      {
+        "question": "Which family of proteins serves as the master rheostat controlling outer mitochondrial membrane permeabilization (MOMP)?",
+        "options": [
+          "Bcl-2 family",
+          "Ras family",
+          "SNARE family",
+          "Caspase family"
+        ],
+        "answerIndex": 0,
+        "explanation": "The Bcl-2 family encompasses pro-survival members (Bcl-2, Bcl-xL), pro-apoptotic effectors (Bax, Bak), and BH3-only sensors (Bid, Bim, Bad)."
+      },
+      {
+        "question": "What term describes the programmed, regulated form of necrotic cell death driven by RIPK1, RIPK3, and MLKL?",
+        "options": [
+          "Necroptosis",
+          "Autophagy",
+          "Senescence",
+          "Mitophagy"
+        ],
+        "answerIndex": 0,
+        "explanation": "Necroptosis is a genetically programmed necrotic pathway mediated by the necrosome (RIPK1/RIPK3) that phosphorylates MLKL to puncture the plasma membrane."
+      }
+    ],
+    "vivaQuestions": [
+      {
+        "question": "Why is Annexin V combined with Propidium Iodide (PI) used in flow cytometry to distinguish viable, early apoptotic, and late apoptotic/necrotic cells?",
+        "answer": "Annexin V binds externalized phosphatidylserine with high affinity; Propidium Iodide is a membrane-impermeant dye that stains DNA only when plasma membranes rupture. Early apoptotic cells are Annexin V+/PI- (intact membrane, external PS); late apoptotic/necrotic cells are Annexin V+/PI+; viable cells are Annexin V-/PI-."
+      },
+      {
+        "question": "How do initiator caspases differ from executioner caspases in structure and activation mechanism?",
+        "answer": "Initiator caspases (Caspase-8, -9) possess long N-terminal prodomains (DED or CARD) that mediate recruitment into multimeric activation platforms (DISC or apoptosome), undergoing proximity-induced dimerization. Executioner caspases (Caspase-3, -7) exist as preformed inactive dimers that require cleavage at an internal aspartate linker by initiator caspases to reorganize their catalytic active sites."
+      }
+    ],
+    "svg": "<svg viewBox=\"0 0 900 520\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Apoptosis vs Necrosis\">\n  <rect width=\"900\" height=\"520\" rx=\"16\" fill=\"#0b1120\"/>\n  <text x=\"450\" y=\"38\" fill=\"#38bdf8\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\">Apoptosis vs Necrosis: Programmed Suicide vs Traumatic Lysis</text>\n  <text x=\"450\" y=\"60\" fill=\"#94a3b8\" font-size=\"12\" text-anchor=\"middle\">Intrinsic/Extrinsic Caspase Cascades vs Osmotic Oncosis, Membrane Rupture, and DAMP Release</text>\n\n  <!-- Left: Apoptosis (Programmed & Clean) -->\n  <g transform=\"translate(35, 80)\">\n    <rect width=\"400\" height=\"400\" rx=\"12\" fill=\"#111827\" stroke=\"#10b981\" stroke-width=\"2\"/>\n    <text x=\"200\" y=\"28\" fill=\"#10b981\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">APOPTOSIS (Programmed &amp; Immunologically Silent)</text>\n\n    <!-- Cell shrinking & blebbing -->\n    <g transform=\"translate(200, 115)\">\n      <path d=\"M -40,-25 Q -60,0 -40,30 Q 0,50 35,25 Q 60,-10 30,-35 Q 0,-45 -40,-25 Z\" fill=\"#1e293b\" stroke=\"#10b981\" stroke-width=\"2\"/>\n      <!-- Fragmented nucleus -->\n      <circle cx=\"-15\" cy=\"-5\" r=\"8\" fill=\"#a855f7\"/>\n      <circle cx=\"15\" cy=\"10\" r=\"6\" fill=\"#a855f7\"/>\n      <text x=\"0\" y=\"4\" fill=\"#ffffff\" font-size=\"8\" text-anchor=\"middle\">CAD</text>\n      <!-- Apoptotic body blebs -->\n      <circle cx=\"55\" cy=\"-25\" r=\"10\" fill=\"#064e3b\" stroke=\"#34d399\"/>\n      <circle cx=\"-50\" cy=\"28\" r=\"8\" fill=\"#064e3b\" stroke=\"#34d399\"/>\n    </g>\n    <text x=\"200\" y=\"180\" fill=\"#6ee7b7\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">Cell Shrinkage, Blebbing &amp; Intact Organelles</text>\n\n    <!-- Apoptosis details box -->\n    <rect x=\"25\" y=\"200\" width=\"350\" height=\"180\" rx=\"8\" fill=\"#0f172a\" stroke=\"#1e293b\"/>\n    <text x=\"35\" y=\"222\" fill=\"#10b981\" font-size=\"11\" font-weight=\"bold\">• Molecular Characteristics:</text>\n    <text x=\"35\" y=\"240\" fill=\"#cbd5e1\" font-size=\"10\">1. Intrinsic: Bax/Bak pores → Cytochrome c → Apoptosome.</text>\n    <text x=\"35\" y=\"256\" fill=\"#cbd5e1\" font-size=\"10\">2. Extrinsic: FasL/TRAIL → DISC → Caspase-8 activation.</text>\n    <text x=\"35\" y=\"272\" fill=\"#cbd5e1\" font-size=\"10\">3. Executioner: Caspase-3/7 cleave ICAD, vimentin, lamins.</text>\n    <text x=\"35\" y=\"288\" fill=\"#cbd5e1\" font-size=\"10\">4. DNA: 180–200 bp internucleosomal ladder.</text>\n    <text x=\"35\" y=\"304\" fill=\"#cbd5e1\" font-size=\"10\">5. Phosphatidylserine flips to outer leaflet ('Eat-Me').</text>\n    <rect x=\"35\" y=\"325\" width=\"330\" height=\"40\" rx=\"4\" fill=\"#064e3b\"/>\n    <text x=\"200\" y=\"342\" fill=\"#a7f3d0\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">Phagocytosis by Macrophages with ZERO Inflammation</text>\n    <text x=\"200\" y=\"356\" fill=\"#6ee7b7\" font-size=\"9\" text-anchor=\"middle\">Anti-inflammatory cytokines secreted (TGF-β, IL-10)</text>\n  </g>\n\n  <!-- Right: Necrosis (Traumatic & Lytic) -->\n  <g transform=\"translate(465, 80)\">\n    <rect width=\"400\" height=\"400\" rx=\"12\" fill=\"#111827\" stroke=\"#ef4444\" stroke-width=\"2\"/>\n    <text x=\"200\" y=\"28\" fill=\"#ef4444\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">NECROSIS (Uncontrolled Lysis &amp; Inflammation)</text>\n\n    <!-- Swelling oncosis & ruptured membrane -->\n    <g transform=\"translate(200, 115)\">\n      <path d=\"M -60,-40 C -80,10 -60,50 0,55 C 40,55 70,30 65,-10 C 60,-40 20,-55 -30,-50\" fill=\"#1e293b\" stroke=\"#ef4444\" stroke-width=\"2.5\" stroke-dasharray=\"10,4\"/>\n      <!-- Exploding contents / DAMPs -->\n      <polygon points=\"50,-30 65,-45 70,-30\" fill=\"#f59e0b\"/>\n      <polygon points=\"70,10 90,5 80,25\" fill=\"#f59e0b\"/>\n      <text x=\"85\" y=\"-15\" fill=\"#fde68a\" font-size=\"9\" font-weight=\"bold\">DAMPs</text>\n      <!-- Swollen lysed nucleus -->\n      <circle cx=\"-10\" cy=\"5\" r=\"24\" fill=\"#7f1d1d\" stroke=\"#ef4444\" stroke-dasharray=\"3,3\"/>\n      <text x=\"-10\" y=\"8\" fill=\"#fecaca\" font-size=\"8\" text-anchor=\"middle\">Pyknosis</text>\n    </g>\n    <text x=\"200\" y=\"180\" fill=\"#fca5a5\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">Oncosis Swelling, Membrane Lysis &amp; Spillage</text>\n\n    <!-- Necrosis details box -->\n    <rect x=\"25\" y=\"200\" width=\"350\" height=\"180\" rx=\"8\" fill=\"#0f172a\" stroke=\"#1e293b\"/>\n    <text x=\"35\" y=\"222\" fill=\"#ef4444\" font-size=\"11\" font-weight=\"bold\">• Molecular Characteristics:</text>\n    <text x=\"35\" y=\"240\" fill=\"#cbd5e1\" font-size=\"10\">1. Trigger: Acute ischemia, trauma, severe ATP depletion.</text>\n    <text x=\"35\" y=\"256\" fill=\"#cbd5e1\" font-size=\"10\">2. Ion Pump Failure: Na⁺/K⁺ ATPase arrest → massive water influx.</text>\n    <text x=\"35\" y=\"272\" fill=\"#cbd5e1\" font-size=\"10\">3. Organelles swell; lysosomal hydrolases rupture into cytosol.</text>\n    <text x=\"35\" y=\"288\" fill=\"#cbd5e1\" font-size=\"10\">4. DNA: Random non-specific smearing on gel.</text>\n    <text x=\"35\" y=\"304\" fill=\"#cbd5e1\" font-size=\"10\">5. DAMPs released: HMGB1, ATP, heat shock proteins.</text>\n    <rect x=\"35\" y=\"325\" width=\"330\" height=\"40\" rx=\"4\" fill=\"#450a0a\"/>\n    <text x=\"200\" y=\"342\" fill=\"#fda4af\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">Massive Neutrophil Infiltration &amp; Tissue Inflammation</text>\n    <text x=\"200\" y=\"356\" fill=\"#fca5a5\" font-size=\"9\" text-anchor=\"middle\">Collateral damage to adjacent healthy cells</text>\n  </g>\n</svg>",
+    "description": "Detailed cellular comparison between apoptotic programmed cell death (caspases, apoptosome, DNA laddering, and non-inflammatory clearance) and necrotic cell death (ATP collapse, oncosis, membrane rupture, and DAMP inflammation).",
+    "keyLabels": [
+      "Apoptosome Wheel",
+      "Cytochrome c Release",
+      "Caspase Cascade",
+      "Phosphatidylserine 'Eat-Me'",
+      "Oncosis",
+      "Membrane Lysis",
+      "DAMPs Release"
+    ],
+    "number": 43,
+    "educationalNotes": [
+      "Apoptosis produces a characteristic internucleosomal DNA fragmentation 'ladder' in 180–200 bp multiples on agarose gel; necrosis causes a continuous smeared smear.",
+      "Bcl-2 and Bcl-xL are anti-apoptotic guardians that bind and neutralize pro-apoptotic Bax and Bak.",
+      "Necroptosis is a regulated form of necrotic death governed by RIPK1, RIPK3, and MLKL kinases."
+    ]
+  },
+  {
+    "id": "gpcr-signaling-pathway",
+    "title": "G-Protein Coupled Receptor (GPCR) & Adenylate Cyclase-cAMP-PKA Pathway",
+    "category": "Cell Biology and Immunology",
+    "categoryIcon": "🔬",
+    "keywords": [
+      "GPCR",
+      "heterotrimeric G-protein",
+      "adenylate cyclase",
+      "cAMP",
+      "PKA",
+      "CREB",
+      "Galpha-s",
+      "Galpha-i",
+      "beta-arrestin",
+      "phosphodiesterase"
+    ],
+    "overview": "G-Protein Coupled Receptors (GPCRs) represent the largest family of eukaryotic cell-surface signaling receptors, characterized by a seven-transmembrane (7-TM) alpha-helical architecture. Ligand binding stabilizes an active receptor conformation that functions as a guanine nucleotide exchange factor (GEF) for heterotrimeric G-proteins (Galpha-beta-gamma). Active Galpha-s stimulates Adenylate Cyclase to convert ATP into cyclic AMP (cAMP), activating Protein Kinase A (PKA) to phosphorylate cytosolic metabolic enzymes and nuclear transcription factors such as CREB.",
+    "components": [
+      {
+        "name": "7-Transmembrane GPCR",
+        "function": "Integral membrane receptor that senses hormones, neurotransmitters, and photons, undergoing conformational shift to activate G-proteins."
+      },
+      {
+        "name": "Heterotrimeric G-Protein (Galpha, Gbeta, Ggamma)",
+        "function": "Molecular switch; Galpha exchanges GDP for GTP and dissociates from the Gbeta-gamma dimer to regulate downstream effectors."
+      },
+      {
+        "name": "Adenylate Cyclase (AC)",
+        "function": "12-transmembrane effector enzyme stimulated by Galpha-s (and inhibited by Galpha-i) that cyclizes ATP into 3',5'-cyclic AMP."
+      },
+      {
+        "name": "Protein Kinase A (PKA)",
+        "function": "Holoenzyme with 2 regulatory and 2 catalytic subunits; binding of 4 cAMP molecules to regulatory subunits releases active catalytic kinases."
+      },
+      {
+        "name": "CREB Transcription Factor",
+        "function": "Nuclear transcription factor phosphorylated at Ser133 by PKA catalytic subunit, recruiting CBP/p300 to activate CRE target genes."
+      }
+    ],
+    "mechanism": [
+      "Agonist Binding: Ligand (e.g., epinephrine, glucagon) binds extracellular pocket of 7-TM GPCR.",
+      "GEF Activation: GPCR induces Galpha-s to discharge GDP and bind GTP; Galpha-s-GTP dissociates from Gbeta-gamma.",
+      "cAMP Generation: Galpha-s-GTP activates Adenylate Cyclase, catalyzing rapid burst synthesis of cAMP second messenger.",
+      "PKA Activation: Two cAMP molecules bind each PKA regulatory subunit (total 4 cAMP), releasing free catalytic subunits (C).",
+      "Nuclear Translocation & Signal Termination: PKA translocates to nucleus to phosphorylate CREB; intrinsic GTPase of Galpha-s hydrolyzes GTP to GDP (accelerated by RGS proteins), reassembling inactive heterotrimer."
+    ],
+    "keyFacts": [
+      "Cholera toxin catalyzes ADP-ribosylation of Galpha-s, locking it permanently in the active GTP-bound state, causing massive intestinal cAMP accumulation and watery diarrhea.",
+      "Pertussis toxin ADP-ribosylates Galpha-i, preventing it from inhibiting adenylate cyclase, resulting in prolonged whooping cough cascades.",
+      "Phosphodiesterases (PDEs) degrade cAMP into 5'-AMP to extinguish the signaling cascade; PDE inhibitors like caffeine and theophylline prolong PKA signaling."
+    ],
+    "commonMistakes": [
+      "Thinking cAMP phosphorylates targets directly (cAMP is an allosteric regulator; PKA is the kinase that transfers phosphates).",
+      "Confusing Galpha-s (stimulatory to adenylate cyclase) with Galpha-q (which stimulates Phospholipase C)."
+    ],
+    "mcqs": [
+      {
+        "question": "How many molecules of cyclic AMP (cAMP) must bind to the PKA regulatory dimer to release active catalytic subunits?",
+        "options": [
+          "4 molecules",
+          "2 molecules",
+          "1 molecule",
+          "8 molecules"
+        ],
+        "answerIndex": 0,
+        "explanation": "PKA contains 2 regulatory subunits each possessing two tandem cAMP-binding domains, requiring a total of 4 cAMP molecules to activate the tetramer."
+      },
+      {
+        "question": "What is the biochemical action of Cholera Toxin on Galpha-s?",
+        "options": [
+          "ADP-ribosylates Galpha-s, inhibiting intrinsic GTPase activity and locking it in an active state",
+          "Degrades adenylate cyclase",
+          "Blocks ligand binding to GPCR",
+          "Cleaves PKA catalytic subunits"
+        ],
+        "answerIndex": 0,
+        "explanation": "Cholera toxin transfers ADP-ribose from NAD+ to Arg201 of Galpha-s, abolishing its intrinsic GTPase and locking Adenylate Cyclase constantly ON."
+      },
+      {
+        "question": "Which enzyme hydrolyzes cyclic AMP (cAMP) into inactive 5'-AMP to terminate GPCR signaling?",
+        "options": [
+          "Phosphodiesterase (PDE)",
+          "Adenylate Cyclase",
+          "Protein Phosphatase 1 (PP1)",
+          "GTPase Activating Protein (GAP)"
+        ],
+        "answerIndex": 0,
+        "explanation": "Phosphodiesterases (PDEs) cleave the 3',5'-cyclic phosphate ring of cAMP to produce linear 5'-AMP, extinguishing second messenger signals."
+      },
+      {
+        "question": "Which nuclear protein is phosphorylated at Ser133 by PKA to drive cyclic AMP Response Element (CRE) transcription?",
+        "options": [
+          "CREB",
+          "p53",
+          "c-Myc",
+          "NF-kappaB"
+        ],
+        "answerIndex": 0,
+        "explanation": "Phosphorylation of CREB at Serine-133 allows it to recruit the histone acetyltransferase coactivator CBP/p300 to activate transcription."
+      },
+      {
+        "question": "What protein family phosphorylates activated GPCRs to recruit beta-arrestin and promote receptor desensitization/internalization?",
+        "options": [
+          "GRKs (G-protein Coupled Receptor Kinases)",
+          "PKA",
+          "MAPK",
+          "Janus Kinases"
+        ],
+        "answerIndex": 0,
+        "explanation": "GRKs phosphorylate the C-terminal tail of active GPCRs, creating a docking site for beta-arrestin which physically uncouples G-proteins and drives endocytosis."
+      }
+    ],
+    "vivaQuestions": [
+      {
+        "question": "How do Robert Lefkowitz and Brian Kobilka's Nobel Prize-winning discoveries explain the structural dynamics of GPCR activation?",
+        "answer": "They determined high-resolution crystal structures of the beta2-adrenergic receptor-Gs complex, proving that agonist binding induces a dramatic outward tilt of transmembrane helix 6 (TM6), opening an intracellular hydrophobic cavity that docks the C-terminal alpha5 helix of Galpha to trigger GDP ejection."
+      },
+      {
+        "question": "Contrast the physiological outcomes of Galpha-s versus Galpha-i activation.",
+        "answer": "Galpha-s stimulates adenylate cyclase, elevating intracellular cAMP and activating PKA (e.g. cardiac contractility, glycogen breakdown). Galpha-i inhibits adenylate cyclase, depressing intracellular cAMP levels (e.g. acetylcholine slowing heart rate via muscarinic M2 receptors), and releases Gbeta-gamma to activate GIRK potassium channels."
+      }
+    ],
+    "svg": "<svg viewBox=\"0 0 900 520\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"GPCR and cAMP-PKA Signaling Cascade\">\n  <rect width=\"900\" height=\"520\" rx=\"16\" fill=\"#0b1120\"/>\n  <text x=\"450\" y=\"38\" fill=\"#38bdf8\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\">G-Protein Coupled Receptor (GPCR) &amp; cAMP-PKA Pathway</text>\n  <text x=\"450\" y=\"60\" fill=\"#94a3b8\" font-size=\"12\" text-anchor=\"middle\">7-TM Receptor Activation, Heterotrimeric G-Protein Switch, Adenylate Cyclase, and Nuclear CREB</text>\n\n  <!-- Plasma Membrane Bilayer across width -->\n  <rect x=\"35\" y=\"120\" width=\"830\" height=\"28\" rx=\"6\" fill=\"#0f766e\" fill-opacity=\"0.4\" stroke=\"#14b8a6\"/>\n  <text x=\"70\" y=\"112\" fill=\"#94a3b8\" font-size=\"10\">Extracellular Space</text>\n  <text x=\"70\" y=\"165\" fill=\"#94a3b8\" font-size=\"10\">Cytoplasm</text>\n\n  <!-- Step 1: 7-TM GPCR with Ligand -->\n  <g transform=\"translate(100, 75)\">\n    <!-- Ligand -->\n    <circle cx=\"45\" cy=\"20\" r=\"12\" fill=\"#ef4444\" stroke=\"#f87171\"/>\n    <text x=\"45\" y=\"24\" fill=\"#ffffff\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">Ligand</text>\n    <!-- 7-TM serpentine bars -->\n    <path d=\"M 15,45 L 15,80 M 25,45 L 25,80 M 35,45 L 35,80 M 45,45 L 45,80 M 55,45 L 55,80 M 65,45 L 65,80 M 75,45 L 75,80\" stroke=\"#0ea5e9\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n    <text x=\"45\" y=\"105\" fill=\"#38bdf8\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">7-TM GPCR</text>\n  </g>\n\n  <!-- Step 2: Heterotrimeric G-Protein (Galpha-s + Gbeta-gamma) -->\n  <g transform=\"translate(230, 155)\">\n    <!-- Galpha-s -->\n    <ellipse cx=\"40\" cy=\"25\" rx=\"30\" ry=\"20\" fill=\"#0284c7\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n    <text x=\"40\" y=\"24\" fill=\"#ffffff\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">Gαₛ</text>\n    <text x=\"40\" y=\"36\" fill=\"#fde68a\" font-size=\"8\" font-weight=\"bold\" text-anchor=\"middle\">GTP</text>\n    <!-- Gbeta-gamma -->\n    <circle cx=\"85\" cy=\"18\" r=\"16\" fill=\"#475569\" stroke=\"#94a3b8\"/>\n    <text x=\"85\" y=\"22\" fill=\"#cbd5e1\" font-size=\"9\" text-anchor=\"middle\">Gβγ</text>\n  </g>\n\n  <!-- Transition Arrow to Adenylate Cyclase -->\n  <path d=\"M 310,175 L 370,175\" stroke=\"#38bdf8\" stroke-width=\"3\" stroke-dasharray=\"4,2\"/>\n\n  <!-- Step 3: Adenylate Cyclase (AC) -->\n  <g transform=\"translate(390, 105)\">\n    <rect width=\"90\" height=\"70\" rx=\"8\" fill=\"#1e1b4b\" stroke=\"#8b5cf6\" stroke-width=\"2\"/>\n    <text x=\"45\" y=\"28\" fill=\"#c084fc\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">Adenylate</text>\n    <text x=\"45\" y=\"44\" fill=\"#c084fc\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">Cyclase</text>\n    <text x=\"45\" y=\"60\" fill=\"#fde68a\" font-size=\"9\" text-anchor=\"middle\">ATP → cAMP</text>\n  </g>\n\n  <!-- Step 4: cAMP Second Messenger Burst -->\n  <g transform=\"translate(510, 175)\">\n    <path d=\"M 0,0 Q 30,30 60,0\" fill=\"none\" stroke=\"#f59e0b\" stroke-width=\"3\"/>\n    <circle cx=\"30\" cy=\"15\" r=\"14\" fill=\"#d97706\" stroke=\"#fde68a\"/>\n    <text x=\"30\" y=\"19\" fill=\"#ffffff\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">cAMP</text>\n    <text x=\"30\" y=\"42\" fill=\"#fde68a\" font-size=\"9\" text-anchor=\"middle\">× 4</text>\n  </g>\n\n  <!-- Step 5: PKA Holoenzyme Activation -->\n  <g transform=\"translate(600, 160)\">\n    <rect width=\"130\" height=\"75\" rx=\"8\" fill=\"#1e293b\" stroke=\"#f59e0b\" stroke-width=\"2\"/>\n    <rect x=\"15\" y=\"15\" width=\"45\" height=\"22\" rx=\"4\" fill=\"#b45309\"/>\n    <text x=\"37\" y=\"30\" fill=\"#fef3c7\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">Reg (R)</text>\n    <rect x=\"70\" y=\"15\" width=\"45\" height=\"22\" rx=\"4\" fill=\"#b45309\"/>\n    <text x=\"92\" y=\"30\" fill=\"#fef3c7\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">Reg (R)</text>\n    <!-- Active Catalytic subunits released -->\n    <circle cx=\"45\" cy=\"55\" r=\"14\" fill=\"#10b981\" stroke=\"#34d399\"/>\n    <text x=\"45\" y=\"59\" fill=\"#ffffff\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">C</text>\n    <circle cx=\"85\" cy=\"55\" r=\"14\" fill=\"#10b981\" stroke=\"#34d399\"/>\n    <text x=\"85\" y=\"59\" fill=\"#ffffff\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">C</text>\n    <text x=\"65\" y=\"85\" fill=\"#6ee7b7\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">Active PKA Catalytic</text>\n  </g>\n\n  <!-- Nuclear Membrane & CREB Box at Bottom -->\n  <g transform=\"translate(80, 290)\">\n    <rect width=\"740\" height=\"195\" rx=\"12\" fill=\"#111827\" stroke=\"#6366f1\" stroke-width=\"2\"/>\n    <text x=\"370\" y=\"28\" fill=\"#a5b4fc\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">Cellular &amp; Nuclear Response: PKA Target Phosphorylation</text>\n\n    <!-- Cytoplasm effects -->\n    <rect x=\"25\" y=\"45\" width=\"330\" height=\"135\" rx=\"8\" fill=\"#1e1b4b\" stroke=\"#334155\"/>\n    <text x=\"35\" y=\"70\" fill=\"#c084fc\" font-size=\"11\" font-weight=\"bold\">Cytosolic Metabolic Regulation:</text>\n    <text x=\"35\" y=\"90\" fill=\"#cbd5e1\" font-size=\"10\">• Phosphorylates Glycogen Phosphorylase Kinase (GPK)</text>\n    <text x=\"35\" y=\"106\" fill=\"#cbd5e1\" font-size=\"10\">• Inactivates Glycogen Synthase (GS)</text>\n    <text x=\"35\" y=\"122\" fill=\"#cbd5e1\" font-size=\"10\">• Stimulates Hormone-Sensitive Lipase (HSL) in adipocytes</text>\n    <text x=\"35\" y=\"142\" fill=\"#fde68a\" font-size=\"10\" font-weight=\"bold\">Net: Immediate fuel mobilization (Glucose &amp; Free Fatty Acids)</text>\n\n    <!-- Nuclear transcription effects -->\n    <rect x=\"385\" y=\"45\" width=\"330\" height=\"135\" rx=\"8\" fill=\"#0f172a\" stroke=\"#334155\"/>\n    <text x=\"395\" y=\"70\" fill=\"#38bdf8\" font-size=\"11\" font-weight=\"bold\">Nuclear Gene Transcription (CREB Axis):</text>\n    <text x=\"395\" y=\"90\" fill=\"#cbd5e1\" font-size=\"10\">• Free PKA C-subunit translocates via nuclear pore</text>\n    <text x=\"395\" y=\"106\" fill=\"#cbd5e1\" font-size=\"10\">• Phosphorylates CREB at Ser133</text>\n    <text x=\"395\" y=\"122\" fill=\"#cbd5e1\" font-size=\"10\">• Recruits CBP/p300 histone acetyltransferase</text>\n    <text x=\"395\" y=\"142\" fill=\"#10b981\" font-size=\"10\" font-weight=\"bold\">Transcription of somatostatin, gluconeogenic enzymes</text>\n    <text x=\"395\" y=\"160\" fill=\"#fca5a5\" font-size=\"9\">Terminated by PDE (cAMP hydrolysis) and PP1 (dephosphorylation)</text>\n  </g>\n</svg>",
+    "description": "Detailed signal transduction cascade of G-Protein Coupled Receptors showing 7-TM ligand binding, Galpha-s nucleotide exchange, Adenylate Cyclase activation, cAMP allosteric release of active PKA, and downstream cytoplasmic and nuclear CREB responses.",
+    "keyLabels": [
+      "7-TM GPCR",
+      "Heterotrimeric G-Protein",
+      "Galpha-s-GTP",
+      "Adenylate Cyclase",
+      "cAMP Second Messenger",
+      "PKA Holoenzyme",
+      "CREB Ser133",
+      "Phosphodiesterase"
+    ],
+    "number": 44,
+    "educationalNotes": [
+      "Cholera toxin catalyzes ADP-ribosylation of Galpha-s, locking it permanently in the active GTP-bound state, causing massive intestinal cAMP accumulation and watery diarrhea.",
+      "Pertussis toxin ADP-ribosylates Galpha-i, preventing it from inhibiting adenylate cyclase, resulting in prolonged whooping cough cascades.",
+      "Phosphodiesterases (PDEs) degrade cAMP into 5'-AMP to extinguish the signaling cascade; PDE inhibitors like caffeine and theophylline prolong PKA signaling."
+    ]
+  },
+  {
+    "id": "rtk-mapk-erk-cascade",
+    "title": "Receptor Tyrosine Kinase (RTK) & Ras-Raf-MEK-ERK MAPK Cascade",
+    "category": "Cell Biology and Immunology",
+    "categoryIcon": "🔬",
+    "keywords": [
+      "RTK",
+      "EGFR",
+      "autophosphorylation",
+      "Grb2",
+      "SOS",
+      "Ras GTPase",
+      "Raf",
+      "MEK",
+      "ERK",
+      "MAPK",
+      "mitogen"
+    ],
+    "overview": "Receptor Tyrosine Kinases (RTKs), such as the Epidermal Growth Factor Receptor (EGFR), govern cellular growth, proliferation, and differentiation. Extracellular growth factor binding induces receptor dimerization, stimulating intrinsic kinase domains to trans-autophosphorylate specific tyrosine residues. Phosphotyrosines dock SH2-containing adaptor proteins like Grb2, which recruits the SOS guanine nucleotide exchange factor to load Ras with GTP. Active Ras recruits Raf-1 (MAPKKK), triggering the sequential phosphorylation cascade: Raf phosphorylates MEK1/2 (MAPKK), which phosphorylates ERK1/2 (MAPK), which translocates to the nucleus to induce immediate-early transcription factors like c-Fos and c-Myc.",
+    "components": [
+      {
+        "name": "RTK Dimer & Tyrosine Kinase Domains",
+        "function": "Binds growth factors, undergoes conformational reorientation, and trans-autophosphorylates cytoplasmic tyrosine tails."
+      },
+      {
+        "name": "Grb2 Adaptor (SH2 & SH3 Domains)",
+        "function": "SH2 domain binds phosphotyrosine on RTK; tandem SH3 domains bind proline-rich motifs on the SOS GEF."
+      },
+      {
+        "name": "SOS (Son of Sevenless) GEF",
+        "function": "Catalyzes GDP displacement by GTP on membrane-anchored Ras small GTPase."
+      },
+      {
+        "name": "Ras Small GTPase (K-Ras, H-Ras, N-Ras)",
+        "function": "Lipidated membrane-associated binary switch; GTP-bound Ras binds the Ras-Binding Domain (RBD) of Raf."
+      },
+      {
+        "name": "Raf-1 Kinase (MAPKKK)",
+        "function": "Serine/threonine kinase activated at the plasma membrane by Ras-GTP, dimerizing to phosphorylate MEK1/2."
+      },
+      {
+        "name": "MEK1/2 Dual-Specificity Kinase (MAPKK)",
+        "function": "Phosphorylates both Threonine and Tyrosine within the Thr-Glu-Tyr (TEY) activation loop of ERK1/2."
+      },
+      {
+        "name": "ERK1/2 MAPK",
+        "function": "Effector kinase that phosphorylates p90RSK in the cytosol and translocates into the nucleus to activate Elk-1, c-Fos, and c-Jun."
+      }
+    ],
+    "mechanism": [
+      "Ligand-Induced Dimerization: EGF binds two monomeric EGFR chains, inducing asymmetric kinase domain dimerization.",
+      "Trans-Autophosphorylation: Receiver kinase domain phosphorylates tyrosine residues on the activator kinase C-terminal tail.",
+      "Adaptor Recruitment: Grb2 SH2 domain binds pY; Grb2 SH3 domains recruit SOS to the plasma membrane.",
+      "Ras Nucleotide Exchange: SOS induces Ras to eject GDP and bind GTP, undergoing switch I/II conformational activation.",
+      "Kinase Cascade Relay: Ras-GTP recruits Raf-1 → Raf phosphorylates MEK1/2 (Ser218/222) → MEK phosphorylates ERK1/2 (Thr202/Tyr204).",
+      "Nuclear Proliferation Response: Phosphorylated ERK1/2 homodimerizes, enters the nucleus, and phosphorylates Elk-1, inducing Cyclin D1 expression."
+    ],
+    "keyFacts": [
+      "Oncogenic KRAS mutations (e.g. G12D, G12V) impair intrinsic GTP hydrolysis and GAP binding, locking Ras in an immortal ON state in ~90% of pancreatic cancers.",
+      "BRAF V600E point mutation causes constitutive kinase activity independent of Ras, targeted clinically by dabrafenib and vemurafenib in melanoma.",
+      "Dual-specificity phosphatases (DUSPs) dephosphorylate the TEY motif of ERK to terminate MAPK signaling."
+    ],
+    "commonMistakes": [
+      "Believing Ras is a kinase (Ras is a small G-protein GTPase, not a kinase; it recruits Raf kinase to the membrane).",
+      "Thinking MEK only phosphorylates serines (MEK is a dual-specificity kinase that phosphorylates both Thr and Tyr on ERK)."
+    ],
+    "mcqs": [
+      {
+        "question": "Which adaptor protein connects the autophosphorylated RTK to the Ras GEF (SOS)?",
+        "options": [
+          "Grb2",
+          "PI3K",
+          "STAT3",
+          "Beta-arrestin"
+        ],
+        "answerIndex": 0,
+        "explanation": "Grb2 uses its SH2 domain to dock to phosphotyrosines on the RTK and its SH3 domains to bind the proline-rich motifs of SOS."
+      },
+      {
+        "question": "What specific amino acid mutation in BRAF is most prevalent in human malignant melanoma, conferring constitutive kinase activity?",
+        "options": [
+          "V600E (Valine to Glutamate)",
+          "G12D (Glycine to Aspartate)",
+          "R175H",
+          "T790M"
+        ],
+        "answerIndex": 0,
+        "explanation": "BRAF V600E introduces a negatively charged glutamate that mimics regulatory phosphorylation, locking the kinase domain in an active conformation."
+      },
+      {
+        "question": "Which motif within the activation loop of ERK1/2 is phosphorylated by the dual-specificity kinase MEK?",
+        "options": [
+          "Thr-Glu-Tyr (TEY)",
+          "Thr-Gly-Tyr (TGY)",
+          "Thr-Pro-Arg",
+          "Ser-Ser-Asp"
+        ],
+        "answerIndex": 0,
+        "explanation": "MEK phosphorylates the Thr-Glu-Tyr (TEY) motif on ERK; both threonine and tyrosine must be phosphorylated for full catalytic activity."
+      },
+      {
+        "question": "Which protein acts as a GTPase Activating Protein (GAP) accelerating intrinsic GTP hydrolysis of Ras to turn it OFF?",
+        "options": [
+          "p120-RasGAP / Neurofibromin (NF1)",
+          "SOS",
+          "Grb2",
+          "Raf-1"
+        ],
+        "answerIndex": 0,
+        "explanation": "Ras-GAPs such as Neurofibromin (NF1) insert an 'arginine finger' into the Ras catalytic cleft, accelerating GTP hydrolysis by >100,000-fold."
+      },
+      {
+        "question": "What structural domain specifically recognizes and binds phosphorylated tyrosine (pTyr) residues on activated RTKs?",
+        "options": [
+          "SH2 (Src Homology 2) domain",
+          "SH3 domain",
+          "PH (Pleckstrin Homology) domain",
+          "PDZ domain"
+        ],
+        "answerIndex": 0,
+        "explanation": "SH2 domains (and PTB domains) specifically dock with high affinity to phosphotyrosine-containing peptide motifs on RTKs."
+      }
+    ],
+    "vivaQuestions": [
+      {
+        "question": "Explain the biochemical consequence of the KRAS G12D mutation and why it has historically been difficult to drug.",
+        "answer": "The Gly12 to Asp mutation introduces a bulky charged side chain that sterically prevents the insertion of the arginine finger from RasGAPs, freezing Ras in the GTP-bound active state. It was historically considered 'undruggable' because Ras lacks deep allosteric hydrophobic binding pockets, until recent covalent switch-II pocket inhibitors (like sotorasib for G12C)."
+      },
+      {
+        "question": "How does scaffold protein KSR (Kinase Suppressor of Ras) ensure signaling specificity within the MAPK cascade?",
+        "answer": "KSR physically tethers Raf, MEK, and ERK in precise spatial orientation at the plasma membrane, facilitating rapid sequential phosphorylation while insulating the core cascade from cross-talk with parallel MAPK modules (such as p38 or JNK)."
+      }
+    ],
+    "svg": "<svg viewBox=\"0 0 900 520\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"RTK & Ras-Raf-MEK-ERK MAPK Cascade\">\n  <rect width=\"900\" height=\"520\" rx=\"16\" fill=\"#0b1120\"/>\n  <text x=\"450\" y=\"38\" fill=\"#38bdf8\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\">Receptor Tyrosine Kinase (RTK) &amp; MAPK/ERK Cascade</text>\n  <text x=\"450\" y=\"60\" fill=\"#94a3b8\" font-size=\"12\" text-anchor=\"middle\">EGFR Dimerization, Grb2/SOS Adaptors, Ras Binary Switch, and the Raf-MEK-ERK Relay</text>\n\n  <!-- Membrane -->\n  <rect x=\"35\" y=\"115\" width=\"830\" height=\"26\" rx=\"6\" fill=\"#0f766e\" fill-opacity=\"0.4\" stroke=\"#14b8a6\"/>\n  <text x=\"70\" y=\"108\" fill=\"#94a3b8\" font-size=\"10\">Extracellular (EGF)</text>\n\n  <!-- RTK Dimer -->\n  <g transform=\"translate(90, 65)\">\n    <!-- Ligand EGF -->\n    <ellipse cx=\"40\" cy=\"20\" rx=\"22\" ry=\"12\" fill=\"#ec4899\" stroke=\"#f472b6\"/>\n    <text x=\"40\" y=\"24\" fill=\"#ffffff\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">EGF Dimer</text>\n    <!-- RTK Monomer A & B -->\n    <rect x=\"25\" y=\"45\" width=\"12\" height=\"90\" rx=\"4\" fill=\"#0284c7\" stroke=\"#38bdf8\"/>\n    <rect x=\"45\" y=\"45\" width=\"12\" height=\"90\" rx=\"4\" fill=\"#0284c7\" stroke=\"#38bdf8\"/>\n    <!-- Phosphotyrosines -->\n    <circle cx=\"20\" cy=\"115\" r=\"7\" fill=\"#f59e0b\"/>\n    <circle cx=\"62\" cy=\"115\" r=\"7\" fill=\"#f59e0b\"/>\n    <circle cx=\"62\" cy=\"130\" r=\"7\" fill=\"#f59e0b\"/>\n    <text x=\"20\" y=\"118\" fill=\"#000000\" font-size=\"8\" font-weight=\"bold\" text-anchor=\"middle\">P</text>\n    <text x=\"62\" y=\"118\" fill=\"#000000\" font-size=\"8\" font-weight=\"bold\" text-anchor=\"middle\">P</text>\n    <text x=\"62\" y=\"133\" fill=\"#000000\" font-size=\"8\" font-weight=\"bold\" text-anchor=\"middle\">P</text>\n    <text x=\"40\" y=\"152\" fill=\"#38bdf8\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">EGFR Dimer</text>\n  </g>\n\n  <!-- Grb2 + SOS Complex -->\n  <g transform=\"translate(220, 150)\">\n    <rect width=\"65\" height=\"35\" rx=\"6\" fill=\"#4c1d95\" stroke=\"#a855f7\"/>\n    <text x=\"32\" y=\"18\" fill=\"#e9d5ff\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">Grb2</text>\n    <text x=\"32\" y=\"28\" fill=\"#d8b4fe\" font-size=\"8\" text-anchor=\"middle\">SH2-SH3</text>\n    <!-- SOS GEF -->\n    <ellipse cx=\"95\" cy=\"18\" rx=\"25\" ry=\"18\" fill=\"#701a75\" stroke=\"#ec4899\"/>\n    <text x=\"95\" y=\"22\" fill=\"#ffffff\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">SOS</text>\n    <line x1=\"65\" y1=\"18\" x2=\"70\" y2=\"18\" stroke=\"#a855f7\" stroke-width=\"2\"/>\n  </g>\n\n  <!-- Ras GTPase -->\n  <g transform=\"translate(370, 145)\">\n    <circle cx=\"30\" cy=\"22\" r=\"22\" fill=\"#b91c1c\" stroke=\"#ef4444\" stroke-width=\"2\"/>\n    <text x=\"30\" y=\"20\" fill=\"#ffffff\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">Ras</text>\n    <text x=\"30\" y=\"32\" fill=\"#fde68a\" font-size=\"8\" font-weight=\"bold\" text-anchor=\"middle\">GTP</text>\n  </g>\n\n  <!-- The Kinase Cascade Vertical Ladder -->\n  <g transform=\"translate(480, 120)\">\n    <!-- Raf (MAPKKK) -->\n    <rect width=\"110\" height=\"40\" rx=\"8\" fill=\"#1e293b\" stroke=\"#f59e0b\" stroke-width=\"2\"/>\n    <text x=\"55\" y=\"20\" fill=\"#fde68a\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">Raf-1 (MAPKKK)</text>\n    <text x=\"55\" y=\"32\" fill=\"#cbd5e1\" font-size=\"8\" text-anchor=\"middle\">Serine/Threonine Kinase</text>\n\n    <!-- Arrow down -->\n    <line x1=\"55\" y1=\"40\" x2=\"55\" y2=\"65\" stroke=\"#f59e0b\" stroke-width=\"3\"/>\n    <polygon points=\"55,70 51,62 59,62\" fill=\"#f59e0b\"/>\n\n    <!-- MEK1/2 (MAPKK) -->\n    <g transform=\"translate(0, 70)\">\n      <rect width=\"110\" height=\"40\" rx=\"8\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n      <text x=\"55\" y=\"20\" fill=\"#38bdf8\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">MEK1/2 (MAPKK)</text>\n      <text x=\"55\" y=\"32\" fill=\"#cbd5e1\" font-size=\"8\" text-anchor=\"middle\">Dual-Specificity Kinase</text>\n    </g>\n\n    <!-- Arrow down -->\n    <line x1=\"55\" y1=\"110\" x2=\"55\" y2=\"135\" stroke=\"#38bdf8\" stroke-width=\"3\"/>\n    <polygon points=\"55,140 51,132 59,132\" fill=\"#38bdf8\"/>\n\n    <!-- ERK1/2 (MAPK) -->\n    <g transform=\"translate(0, 140)\">\n      <rect width=\"110\" height=\"40\" rx=\"8\" fill=\"#1e293b\" stroke=\"#10b981\" stroke-width=\"2\"/>\n      <text x=\"55\" y=\"20\" fill=\"#34d399\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">ERK1/2 (MAPK)</text>\n      <text x=\"55\" y=\"32\" fill=\"#a7f3d0\" font-size=\"8\" text-anchor=\"middle\">TEY Phosphorylation</text>\n    </g>\n  </g>\n\n  <!-- Nuclear Entry & Transcription Box -->\n  <g transform=\"translate(630, 120)\">\n    <rect width=\"235\" height=\"180\" rx=\"10\" fill=\"#0f172a\" stroke=\"#6366f1\" stroke-width=\"2\"/>\n    <text x=\"117\" y=\"24\" fill=\"#a5b4fc\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">Nuclear Proliferation</text>\n    <text x=\"15\" y=\"48\" fill=\"#cbd5e1\" font-size=\"10\">• ERK translocates via pore</text>\n    <text x=\"15\" y=\"66\" fill=\"#cbd5e1\" font-size=\"10\">• Phosphorylates Elk-1 TF</text>\n    <text x=\"15\" y=\"84\" fill=\"#cbd5e1\" font-size=\"10\">• Activates c-Fos &amp; c-Myc</text>\n    <text x=\"15\" y=\"102\" fill=\"#cbd5e1\" font-size=\"10\">• Induces Cyclin D1 expression</text>\n    <rect x=\"15\" y=\"120\" width=\"205\" height=\"45\" rx=\"4\" fill=\"#312e81\"/>\n    <text x=\"117\" y=\"137\" fill=\"#e0e7ff\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">Drives G1 → S Cell Division</text>\n    <text x=\"117\" y=\"152\" fill=\"#c7d2fe\" font-size=\"8\" text-anchor=\"middle\">Primary cancer oncogene axis</text>\n  </g>\n\n  <!-- Bottom Oncogenic & Drug Target Summary -->\n  <g transform=\"translate(35, 360)\">\n    <rect width=\"830\" height=\"120\" rx=\"10\" fill=\"#111827\" stroke=\"#334155\"/>\n    <text x=\"25\" y=\"26\" fill=\"#fca5a5\" font-size=\"12\" font-weight=\"bold\">Clinical Pharmacology &amp; Oncogenic Vulnerabilities in the RTK-MAPK Pathway:</text>\n    <text x=\"25\" y=\"48\" fill=\"#cbd5e1\" font-size=\"10\">• EGFR Inhibitors: Monoclonal antibodies (Cetuximab, Panitumumab) and TKIs (Gefitinib, Erlotinib, Osimertinib) in lung/colon cancers.</text>\n    <text x=\"25\" y=\"66\" fill=\"#cbd5e1\" font-size=\"10\">• KRAS Mutations: Mutated in 90% pancreatic, 40% colorectal, 30% NSCLC; locked in GTP state; targeted by allele-specific drugs (Sotorasib G12C).</text>\n    <text x=\"25\" y=\"84\" fill=\"#cbd5e1\" font-size=\"10\">• BRAF V600E &amp; MEK Inhibitors: Targeted by Vemurafenib/Dabrafenib (BRAF) combined with Trametinib (MEK) in metastatic melanoma.</text>\n    <text x=\"25\" y=\"102\" fill=\"#38bdf8\" font-size=\"10\" font-weight=\"bold\">• Negative Feedback: ERK induces DUSP phosphatases and Sprouty proteins to extinguish signalling in healthy cells.</text>\n  </g>\n</svg>",
+    "description": "Detailed molecular cascade of Receptor Tyrosine Kinase activation, Grb2/SOS guanine nucleotide exchange, Ras GTPase binary switch, and the downstream Raf-MEK-ERK phosphorylation relay driving nuclear transcription.",
+    "keyLabels": [
+      "EGFR Dimerization",
+      "Phosphotyrosine",
+      "Grb2 (SH2-SH3)",
+      "SOS GEF",
+      "Ras-GTP Binary Switch",
+      "Raf-1 Kinase",
+      "MEK1/2 Dual Kinase",
+      "ERK1/2 MAPK",
+      "Nuclear Elk-1"
+    ],
+    "number": 45,
+    "educationalNotes": [
+      "Oncogenic KRAS mutations (e.g. G12D, G12V) impair intrinsic GTP hydrolysis and GAP binding, locking Ras in an immortal ON state in ~90% of pancreatic cancers.",
+      "BRAF V600E point mutation causes constitutive kinase activity independent of Ras, targeted clinically by dabrafenib and vemurafenib in melanoma.",
+      "Dual-specificity phosphatases (DUSPs) dephosphorylate the TEY motif of ERK to terminate MAPK signaling."
+    ]
+  },
+  {
+    "id": "jak-stat-pathway",
+    "title": "JAK-STAT Signalling Pathway: Cytokine Receptors to Direct Gene Transcription",
+    "category": "Cell Biology and Immunology",
+    "categoryIcon": "🔬",
+    "keywords": [
+      "JAK-STAT",
+      "cytokine receptor",
+      "Janus kinase",
+      "STAT",
+      "interferon",
+      "interleukin",
+      "SH2 domain",
+      "SOCS",
+      "PIAS"
+    ],
+    "overview": "The Janus Kinase / Signal Transducer and Activator of Transcription (JAK-STAT) pathway is the primary signaling mechanism for cytokines, interferons, and growth factors (e.g. EPO, GH, prolactin, IL-6, IFN-gamma). Cytokine binding brings receptor chains together, juxtaposing receptor-associated Janus Kinases (JAK1, JAK2, JAK3, Tyk2) which trans-phosphorylate each other. Active JAKs phosphorylate specific tyrosine docking sites on the receptor intracellular tails, recruiting monomeric STAT proteins via their SH2 domains. JAKs phosphorylate a critical tyrosine on the STAT tail, inducing reciprocal SH2-phosphotyrosine dimerization and rapid nuclear translocation to directly activate target gene transcription without secondary messengers.",
+    "components": [
+      {
+        "name": "Cytokine Receptor Complex",
+        "function": "Lacks intrinsic kinase activity; constitutively associates with JAKs via membrane-proximal Box1/Box2 motifs."
+      },
+      {
+        "name": "Janus Kinases (JAK1, JAK2, JAK3, Tyk2)",
+        "function": "Possess tandem kinase domains (catalytic JH1 and regulatory pseudokinase JH2); trans-autophosphorylate upon ligand binding."
+      },
+      {
+        "name": "STAT Proteins (STAT1 through STAT6)",
+        "function": "Latent cytoplasmic transcription factors with SH2, DNA-binding, and C-terminal transactivation domains."
+      },
+      {
+        "name": "Reciprocal STAT Dimer",
+        "function": "Head-to-tail antiparallel dimer mediated by mutual SH2-phosphotyrosine interactions; exposes nuclear localization signal (NLS)."
+      },
+      {
+        "name": "Negative Regulators (SOCS & PIAS)",
+        "function": "SOCS proteins target JAKs for proteasomal degradation via an E3 ligase box; PIAS blocks STAT DNA binding."
+      }
+    ],
+    "mechanism": [
+      "Cytokine Binding: Interferon or interleukin binds extracellular receptor domains, inducing receptor multimerization.",
+      "JAK Cross-Phosphorylation: Bound JAKs undergo trans-autophosphorylation on activation loops (JH1 domains).",
+      "Receptor Phosphorylation: Active JAKs phosphorylate specific tyrosine residues on the receptor intracellular tails.",
+      "STAT Recruitment: Latent cytoplasmic STATs dock to receptor phosphotyrosines via their conserved SH2 domains.",
+      "STAT Phosphorylation & Dimerization: JAK phosphorylates STAT at a single C-terminal tyrosine (e.g., Tyr701 on STAT1); STAT dissociates and forms a stable reciprocal dimer.",
+      "Nuclear Import & Gene Induction: Importin-alpha5 translocates the STAT dimer through nuclear pores to bind Gamma-Activated Sites (GAS) or ISRE promoters."
+    ],
+    "keyFacts": [
+      "JAK2 V617F gain-of-function mutation in the pseudokinase (JH2) domain occurs in >95% of patients with Polycythemia Vera, driving uncontrolled erythropoiesis.",
+      "JAK inhibitors ('jakinibs' like tofacitinib and ruxolitinib) are approved therapies for rheumatoid arthritis, myelofibrosis, and severe ulcerative colitis.",
+      "Severe Combined Immunodeficiency (SCID) can result from mutations in the common gamma chain cytokine receptor or JAK3, causing complete lack of T and NK cells."
+    ],
+    "commonMistakes": [
+      "Believing cytokine receptors have intrinsic kinase activity like RTKs (they strictly lack kinase domains; they rely on associated JAKs).",
+      "Assuming STAT requires a second messenger like cAMP or calcium (STAT is directly phosphorylated and directly enters the nucleus)."
+    ],
+    "mcqs": [
+      {
+        "question": "What unique structural feature distinguishes Janus Kinases (JAKs), giving them the name 'two-faced' Roman god Janus?",
+        "options": [
+          "They possess tandem kinase domains: a catalytic JH1 domain and a regulatory pseudokinase JH2 domain",
+          "They have two distinct DNA binding domains",
+          "They function only as dimers across two membranes",
+          "They phosphorylate both lipids and proteins"
+        ],
+        "answerIndex": 0,
+        "explanation": "JAKs possess tandem kinase domains: the catalytic JH1 domain and the inhibitory regulatory pseudokinase JH2 domain."
+      },
+      {
+        "question": "What high-frequency point mutation in the JAK2 pseudokinase domain is the hallmark driver of Polycythemia Vera?",
+        "options": [
+          "V617F (Valine to Phenylalanine)",
+          "G12D",
+          "V600E",
+          "T790M"
+        ],
+        "answerIndex": 0,
+        "explanation": "The JAK2 V617F mutation disrupts autoinhibition by the JH2 pseudokinase domain, causing constitutive kinase activity independent of erythropoietin."
+      },
+      {
+        "question": "Which protein family acts as a classic negative-feedback inhibitor by binding JAKs and targeting them for proteasomal degradation via an E3 ubiquitin ligase?",
+        "options": [
+          "SOCS (Suppressor of Cytokine Signaling)",
+          "PIAS",
+          "Grb2",
+          "Bcl-2"
+        ],
+        "answerIndex": 0,
+        "explanation": "SOCS proteins are induced by active STATs, binding to phosphorylated JAKs and recruiting elongin BC-cullin complexes for degradation."
+      },
+      {
+        "question": "How do active phosphorylated STAT monomers associate into a stable dimer before entering the nucleus?",
+        "options": [
+          "Reciprocal intermolecular binding between the SH2 domain of one monomer and the phosphotyrosine of the other",
+          "Disulfide bonds between cysteine residues",
+          "Coiled-coil leucine zippers",
+          "Ubiquitin linkages"
+        ],
+        "answerIndex": 0,
+        "explanation": "The SH2 domain of each STAT monomer binds specifically to the phosphorylated C-terminal tyrosine of the partner monomer, forming a reciprocal dimer."
+      },
+      {
+        "question": "Which nuclear import receptor recognizes the exposed nuclear localization signal (NLS) on the STAT dimer to mediate translocation across the nuclear pore complex?",
+        "options": [
+          "Importin-alpha5 / Importin-beta1",
+          "Exportin-1 (CRM1)",
+          "Karyopherin-alpha",
+          "Ran-GTP alone"
+        ],
+        "answerIndex": 0,
+        "explanation": "The conformational change upon STAT dimerization exposes a non-classical NLS recognized by Importin-alpha5 and Importin-beta1 for nuclear entry."
+      }
+    ],
+    "vivaQuestions": [
+      {
+        "question": "Explain why mutations in the common gamma chain (gamma-c) of cytokine receptors cause X-linked Severe Combined Immunodeficiency (X-SCID).",
+        "answer": "The common gamma chain is shared by receptors for IL-2, IL-4, IL-7, IL-9, IL-15, and IL-21, all of which signal via JAK3. Defective gamma-c prevents JAK3 activation and halts IL-7 signaling (essential for T-cell development in thymus) and IL-15 signaling (essential for NK-cell maturation), causing a total absence of T cells and NK cells."
+      },
+      {
+        "question": "How does the JAK-STAT pathway achieve signaling specificity despite utilizing only 4 JAKs and 7 STATs across dozens of cytokines?",
+        "answer": "Specificity is governed by the specific phosphotyrosine motifs on the cytoplasmic tails of cytokine receptors: only particular STAT SH2 domains dock to specific receptor tyrosine motifs (e.g. IFN-gamma receptor recruits STAT1; IL-4 receptor recruits STAT6), ensuring ligand-specific gene induction."
+      }
+    ],
+    "svg": "<svg viewBox=\"0 0 900 520\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"JAK-STAT Signalling Pathway\">\n  <rect width=\"900\" height=\"520\" rx=\"16\" fill=\"#0b1120\"/>\n  <text x=\"450\" y=\"38\" fill=\"#38bdf8\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\">JAK-STAT Signalling: Cytokine Receptor to Direct Gene Transcription</text>\n  <text x=\"450\" y=\"60\" fill=\"#94a3b8\" font-size=\"12\" text-anchor=\"middle\">Janus Kinase Trans-Phosphorylation, STAT SH2 Dimerization, and Nuclear Response</text>\n\n  <!-- Plasma Membrane -->\n  <rect x=\"35\" y=\"115\" width=\"830\" height=\"26\" rx=\"6\" fill=\"#0f766e\" fill-opacity=\"0.4\" stroke=\"#14b8a6\"/>\n  <text x=\"70\" y=\"108\" fill=\"#94a3b8\" font-size=\"10\">Extracellular (Cytokines / Interferons)</text>\n\n  <!-- Cytokine Binding & Receptor Dimer -->\n  <g transform=\"translate(100, 65)\">\n    <!-- Cytokine ligand -->\n    <circle cx=\"45\" cy=\"20\" r=\"14\" fill=\"#a855f7\" stroke=\"#c084fc\"/>\n    <text x=\"45\" y=\"24\" fill=\"#ffffff\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">IL / IFN</text>\n    <!-- Receptor chains -->\n    <rect x=\"30\" y=\"45\" width=\"10\" height=\"90\" rx=\"4\" fill=\"#0284c7\" stroke=\"#38bdf8\"/>\n    <rect x=\"50\" y=\"45\" width=\"10\" height=\"90\" rx=\"4\" fill=\"#0284c7\" stroke=\"#38bdf8\"/>\n    <!-- Associated JAKs -->\n    <circle cx=\"15\" cy=\"115\" r=\"16\" fill=\"#b45309\" stroke=\"#f59e0b\"/>\n    <text x=\"15\" y=\"119\" fill=\"#ffffff\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">JAK</text>\n    <circle cx=\"75\" cy=\"115\" r=\"16\" fill=\"#b45309\" stroke=\"#f59e0b\"/>\n    <text x=\"75\" y=\"119\" fill=\"#ffffff\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">JAK</text>\n    <!-- Phosphates on tails -->\n    <circle cx=\"35\" cy=\"130\" r=\"6\" fill=\"#f59e0b\"/>\n    <circle cx=\"55\" cy=\"130\" r=\"6\" fill=\"#f59e0b\"/>\n    <text x=\"35\" y=\"133\" fill=\"#000\" font-size=\"7\" font-weight=\"bold\" text-anchor=\"middle\">P</text>\n    <text x=\"55\" y=\"133\" fill=\"#000\" font-size=\"7\" font-weight=\"bold\" text-anchor=\"middle\">P</text>\n    <text x=\"45\" y=\"152\" fill=\"#38bdf8\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">Cytokine Receptor</text>\n  </g>\n\n  <!-- Step 2: STAT Recruitment via SH2 -->\n  <g transform=\"translate(260, 160)\">\n    <path d=\"M 0,20 L 40,20\" stroke=\"#f59e0b\" stroke-width=\"3\" stroke-dasharray=\"4,2\"/>\n    <rect x=\"45\" y=\"0\" width=\"75\" height=\"40\" rx=\"6\" fill=\"#1e293b\" stroke=\"#10b981\" stroke-width=\"2\"/>\n    <text x=\"82\" y=\"18\" fill=\"#6ee7b7\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">STAT</text>\n    <text x=\"82\" y=\"30\" fill=\"#a7f3d0\" font-size=\"8\" text-anchor=\"middle\">SH2 Domain</text>\n    <!-- Phosphate from JAK -->\n    <circle cx=\"120\" cy=\"20\" r=\"7\" fill=\"#f59e0b\"/>\n    <text x=\"120\" y=\"23\" fill=\"#000\" font-size=\"8\" font-weight=\"bold\" text-anchor=\"middle\">P</text>\n  </g>\n\n  <!-- Step 3: Reciprocal STAT Dimerization -->\n  <g transform=\"translate(440, 150)\">\n    <rect width=\"110\" height=\"60\" rx=\"10\" fill=\"#1e1b4b\" stroke=\"#a855f7\" stroke-width=\"2\"/>\n    <text x=\"55\" y=\"24\" fill=\"#e9d5ff\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">Active STAT Dimer</text>\n    <text x=\"55\" y=\"38\" fill=\"#d8b4fe\" font-size=\"9\" text-anchor=\"middle\">Reciprocal SH2-pTyr</text>\n    <text x=\"55\" y=\"52\" fill=\"#fde68a\" font-size=\"8\" font-weight=\"bold\" text-anchor=\"middle\">Exposes NLS Motif</text>\n  </g>\n\n  <!-- Arrow entering nucleus -->\n  <path d=\"M 550,180 Q 600,180 620,210\" fill=\"none\" stroke=\"#a855f7\" stroke-width=\"3\"/>\n  <polygon points=\"620,215 613,205 625,208\" fill=\"#a855f7\"/>\n\n  <!-- Nuclear Compartment (Bottom Right) -->\n  <g transform=\"translate(560, 220)\">\n    <rect width=\"300\" height=\"260\" rx=\"12\" fill=\"#0f172a\" stroke=\"#6366f1\" stroke-width=\"2\"/>\n    <text x=\"150\" y=\"28\" fill=\"#a5b4fc\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\">Nuclear Transcription (No 2nd Messengers)</text>\n\n    <!-- DNA Strand -->\n    <path d=\"M 25,90 Q 75,70 150,90 T 275,90\" fill=\"none\" stroke=\"#38bdf8\" stroke-width=\"4\"/>\n    <rect x=\"110\" y=\"70\" width=\"80\" height=\"35\" rx=\"6\" fill=\"#4c1d95\" stroke=\"#c084fc\"/>\n    <text x=\"150\" y=\"92\" fill=\"#ffffff\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">STAT Dimer</text>\n\n    <text x=\"150\" y=\"130\" fill=\"#fde68a\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">Binds GAS / ISRE Elements</text>\n    <text x=\"25\" y=\"160\" fill=\"#cbd5e1\" font-size=\"10\">• Induces Antiviral Mx1, OAS1, PKR</text>\n    <text x=\"25\" y=\"180\" fill=\"#cbd5e1\" font-size=\"10\">• Regulates Hematopoiesis (EPO / G-CSF)</text>\n    <text x=\"25\" y=\"200\" fill=\"#cbd5e1\" font-size=\"10\">• Drives Th1 / Th2 Immune Differentiation</text>\n    <text x=\"25\" y=\"222\" fill=\"#fca5a5\" font-size=\"9\">• Negative Feedback: Induces SOCS1/3 to shut down JAKs</text>\n    <text x=\"25\" y=\"240\" fill=\"#a7f3d0\" font-size=\"9\">• Drug Target: Tofacitinib, Ruxolitinib (JAKinibs)</text>\n  </g>\n\n  <!-- Left Bottom Clinical Box -->\n  <g transform=\"translate(35, 230)\">\n    <rect width=\"500\" height=\"250\" rx=\"10\" fill=\"#111827\" stroke=\"#334155\"/>\n    <text x=\"25\" y=\"28\" fill=\"#38bdf8\" font-size=\"13\" font-weight=\"bold\">The JAK-STAT Family Architecture &amp; Pathologies:</text>\n    <text x=\"25\" y=\"55\" fill=\"#fde68a\" font-size=\"11\" font-weight=\"bold\">4 Janus Kinases (JAK1, JAK2, JAK3, Tyk2):</text>\n    <text x=\"25\" y=\"75\" fill=\"#cbd5e1\" font-size=\"10\">• JAK1/Tyk2: Type I/II Interferons (Antiviral defense)</text>\n    <text x=\"25\" y=\"93\" fill=\"#cbd5e1\" font-size=\"10\">• JAK2: Erythropoietin (EPO), Thrombopoietin (TPO); JAK2 V617F causes Polycythemia Vera</text>\n    <text x=\"25\" y=\"111\" fill=\"#cbd5e1\" font-size=\"10\">• JAK3: Associates exclusively with common gamma chain (γc); loss causes SCID</text>\n\n    <text x=\"25\" y=\"140\" fill=\"#6ee7b7\" font-size=\"11\" font-weight=\"bold\">7 STAT Transcription Factors (STAT1–6):</text>\n    <text x=\"25\" y=\"160\" fill=\"#cbd5e1\" font-size=\"10\">• STAT1: IFN-γ signaling, macrophage activation, antimicrobial defense</text>\n    <text x=\"25\" y=\"178\" fill=\"#cbd5e1\" font-size=\"10\">• STAT3: IL-6, survival, oncogenic progression, anti-inflammatory IL-10</text>\n    <text x=\"25\" y=\"196\" fill=\"#cbd5e1\" font-size=\"10\">• STAT5a/b: Prolactin (lactation) and IL-2 (T-regulatory cell homeostasis)</text>\n    <text x=\"25\" y=\"214\" fill=\"#cbd5e1\" font-size=\"10\">• STAT6: IL-4/IL-13 signaling driving B-cell class-switching to IgE (allergy)</text>\n  </g>\n</svg>",
+    "description": "Detailed mechanism of the cytokine receptor JAK-STAT pathway showing ligand-induced Janus Kinase cross-phosphorylation, STAT recruitment and reciprocal SH2 dimerization, direct nuclear import, and SOCS negative feedback.",
+    "keyLabels": [
+      "Cytokine Receptor",
+      "Janus Kinases (JH1/JH2)",
+      "Receptor Phosphotyrosines",
+      "STAT SH2 Domain",
+      "Reciprocal STAT Dimer",
+      "GAS/ISRE Promoter Elements",
+      "SOCS Negative Feedback",
+      "Jakinib Target"
+    ],
+    "number": 46,
+    "educationalNotes": [
+      "JAK2 V617F gain-of-function mutation in the pseudokinase (JH2) domain occurs in >95% of patients with Polycythemia Vera, driving uncontrolled erythropoiesis.",
+      "JAK inhibitors ('jakinibs' like tofacitinib and ruxolitinib) are approved therapies for rheumatoid arthritis, myelofibrosis, and severe ulcerative colitis.",
+      "Severe Combined Immunodeficiency (SCID) can result from mutations in the common gamma chain cytokine receptor or JAK3, causing complete lack of T and NK cells."
+    ]
+  },
+  {
+    "id": "pi3k-akt-mtor-pathway",
+    "title": "PI3K-Akt-mTOR Signalling Pathway: Survival, Growth & Metabolism",
+    "category": "Cell Biology and Immunology",
+    "categoryIcon": "🔬",
+    "keywords": [
+      "PI3K",
+      "Akt",
+      "PKB",
+      "mTOR",
+      "mTORC1",
+      "PTEN",
+      "PIP3",
+      "PDK1",
+      "TSC1 TSC2",
+      "Rheb",
+      "survival"
+    ],
+    "overview": "The Phosphoinositide 3-Kinase (PI3K) / Akt / mechanistic Target of Rapamycin (mTOR) pathway is the primary intracellular signaling axis governing cell survival, nutrient sensing, protein synthesis, and metabolic homeostasis. Growth factor stimulation activates Class IA PI3K to phosphorylate membrane PIP2 into PIP3. PIP3 recruits both Akt (Protein Kinase B) and PDK1 to the membrane via their Pleckstrin Homology (PH) domains. PDK1 and mTORC2 phosphorylate Akt at Thr308 and Ser473 respectively for maximal kinase activation. Active Akt phosphorylates and inactivates pro-apoptotic effectors (Bad, FoxO, GSK-3beta) and relieves inhibition on Rheb by phosphorylating TSC2, unlocking mTORC1 to promote ribosome biogenesis and cap-dependent mRNA translation via S6K1 and 4E-BP1.",
+    "components": [
+      {
+        "name": "Class IA PI3K (p85 / p110)",
+        "function": "Heterodimer of regulatory p85 and catalytic p110 subunits; converts membrane PI(4,5)P2 into lipid second messenger PI(3,4,5)P3."
+      },
+      {
+        "name": "PTEN Phosphatase (Tumor Suppressor)",
+        "function": "Dephosphorylates PIP3 back to PIP2, acting as the critical master brake shutting off Akt signaling."
+      },
+      {
+        "name": "PDK1 (3-Phosphoinositide-Dependent Kinase 1)",
+        "function": "Recruited by PIP3 via its PH domain; phosphorylates Akt at Threonine-308 in the activation loop."
+      },
+      {
+        "name": "Akt / Protein Kinase B (PKB)",
+        "function": "Serine/threonine kinase master regulator of cell survival; phosphorylated at Thr308 (PDK1) and Ser473 (mTORC2)."
+      },
+      {
+        "name": "TSC1/TSC2 Complex (Tuberous Sclerosis)",
+        "function": "GTPase Activating Protein for Rheb; phosphorylation by Akt disassembles TSC complex, leaving Rheb-GTP active."
+      },
+      {
+        "name": "mTORC1 (mTOR-Raptor Complex)",
+        "function": "Nutrient and energy sensor kinase that phosphorylates S6K1 and 4E-BP1 to drive global translation and cell growth; inhibited by rapamycin."
+      }
+    ],
+    "mechanism": [
+      "Receptor Activation: Insulin or growth factors activate RTKs, docking the p85 regulatory subunit of PI3K.",
+      "PIP3 Generation: The catalytic p110 subunit phosphorylates membrane PIP2 to PIP3 second messenger.",
+      "Membrane Colocalization: Both Akt and PDK1 dock to PIP3 via their Pleckstrin Homology (PH) domains.",
+      "Dual Akt Phosphorylation: PDK1 phosphorylates Thr308; mTORC2 phosphorylates Ser473, activating Akt fully.",
+      "Pro-Survival Substrate Phosphorylation: Akt phosphorylates Bad (freeing Bcl-2), FoxO (causing cytosolic sequestration by 14-3-3), and GSK-3beta (stimulating glycogen synthesis).",
+      "mTORC1 Activation: Akt phosphorylates TSC2, releasing Rheb-GTP to directly stimulate mTORC1, which phosphorylates S6K1 and 4E-BP1."
+    ],
+    "keyFacts": [
+      "PTEN is the second most frequently mutated or deleted tumor suppressor gene in human malignancies after TP53, causing uncontrolled hyperactivation of Akt.",
+      "Rapamycin (Sirolimus) forms an inhibitory complex with FKBP12 that allosterically binds and blocks mTORC1, used as an immunosuppressant and anti-proliferative drug.",
+      "Akt phosphorylation of Bad at Ser136 creates a binding site for 14-3-3 proteins, uncoupling Bad from Bcl-xL and blocking mitochondrial apoptosis."
+    ],
+    "commonMistakes": [
+      "Confusing mTORC1 (Raptor-containing, rapamycin-sensitive, downstream of Akt) with mTORC2 (Rictor-containing, insensitive to acute rapamycin, phosphorylates Akt Ser473).",
+      "Thinking PTEN is an oncogene (PTEN is a tumor suppressor phosphatase; loss of PTEN promotes cancer)."
+    ],
+    "mcqs": [
+      {
+        "question": "Which lipid second messenger is produced by PI3K through phosphorylation of PI(4,5)P2?",
+        "options": [
+          "PI(3,4,5)P3 (PIP3)",
+          "Diacylglycerol (DAG)",
+          "IP3",
+          "Phosphatidylserine"
+        ],
+        "answerIndex": 0,
+        "explanation": "Class I PI3K phosphorylates the 3-position of phosphatidylinositol 4,5-bisphosphate to generate phosphatidylinositol 3,4,5-trisphosphate (PIP3)."
+      },
+      {
+        "question": "Which protein domain enables both Akt and PDK1 to anchor specifically to PIP3 in the plasma membrane?",
+        "options": [
+          "Pleckstrin Homology (PH) domain",
+          "SH2 domain",
+          "SH3 domain",
+          "C2 domain"
+        ],
+        "answerIndex": 0,
+        "explanation": "Pleckstrin Homology (PH) domains bind specifically to the phosphorylated inositol headgroup of PIP3."
+      },
+      {
+        "question": "What is the biochemical function of the PTEN tumor suppressor?",
+        "options": [
+          "Lipid phosphatase that removes the 3-phosphate from PIP3, converting it back to PIP2",
+          "Kinase that phosphorylates Akt",
+          "Ubiquitin ligase that destroys mTOR",
+          "GTPase that activates Ras"
+        ],
+        "answerIndex": 0,
+        "explanation": "PTEN is a 3-phosphatase that counteracts PI3K by dephosphorylating PIP3 into PIP2, functioning as a vital tumor suppressor."
+      },
+      {
+        "question": "Which two specific amino acid residues must be phosphorylated for full enzymatic activation of Akt/PKB?",
+        "options": [
+          "Threonine-308 (by PDK1) and Serine-473 (by mTORC2)",
+          "Tyrosine-204 and Threonine-202",
+          "Serine-133 and Serine-10",
+          "Threonine-14 and Tyrosine-15"
+        ],
+        "answerIndex": 0,
+        "explanation": "PDK1 phosphorylates Thr308 in the activation loop, while mTORC2 phosphorylates Ser473 in the hydrophobic motif for maximal catalytic activity."
+      },
+      {
+        "question": "How does active Akt stimulate the mechanistic Target of Rapamycin Complex 1 (mTORC1)?",
+        "options": [
+          "Phosphorylates and inhibits the TSC1/TSC2 GAP complex, allowing Rheb-GTP to activate mTORC1",
+          "Directly phosphorylates 4E-BP1",
+          "Binds FKBP12",
+          "Translocates into the nucleus"
+        ],
+        "answerIndex": 0,
+        "explanation": "Akt phosphorylates TSC2 (tuberin), inhibiting its GAP activity toward Rheb; GTP-loaded Rheb directly binds and activates mTORC1."
+      }
+    ],
+    "vivaQuestions": [
+      {
+        "question": "Explain how phosphorylation of the pro-apoptotic protein Bad by Akt promotes cell survival.",
+        "answer": "Unphosphorylated Bad heterodimerizes with anti-apoptotic Bcl-2 and Bcl-xL at the outer mitochondrial membrane, neutralizing them and permitting Bax/Bak pore formation. Akt phosphorylates Bad at Ser136, causing Bad to dissociate from Bcl-xL and bind cytoplasmic 14-3-3 scaffold proteins, liberating Bcl-xL to maintain mitochondrial membrane integrity."
+      },
+      {
+        "question": "Contrast the functional architectures and drug sensitivities of mTORC1 versus mTORC2.",
+        "answer": "mTORC1 contains the scaffold protein Raptor, is activated by nutrients, amino acids, and Rheb-GTP, controls protein synthesis via S6K1 and 4E-BP1, and is acutely inhibited by rapamycin. mTORC2 contains Rictor, is activated by growth factors, phosphorylates Akt at Ser473 and cytoskeletal regulators, and is insensitive to acute rapamycin treatment."
+      }
+    ],
+    "svg": "<svg viewBox=\"0 0 900 520\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"PI3K-Akt-mTOR Signalling Pathway\">\n  <rect width=\"900\" height=\"520\" rx=\"16\" fill=\"#0b1120\"/>\n  <text x=\"450\" y=\"38\" fill=\"#38bdf8\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\">PI3K-Akt-mTOR Signalling: Cell Survival, Growth &amp; Protein Synthesis</text>\n  <text x=\"450\" y=\"60\" fill=\"#94a3b8\" font-size=\"12\" text-anchor=\"middle\">PIP3 Lipid Generation, PTEN Phosphatase Brake, Dual Akt Phosphorylation, and mTORC1</text>\n\n  <!-- Plasma Membrane Bilayer -->\n  <rect x=\"35\" y=\"115\" width=\"830\" height=\"26\" rx=\"6\" fill=\"#0f766e\" fill-opacity=\"0.4\" stroke=\"#14b8a6\"/>\n  <text x=\"70\" y=\"108\" fill=\"#94a3b8\" font-size=\"10\">Extracellular (Insulin / IGF-1)</text>\n\n  <!-- Left: PI3K & PTEN Lipid Equilibrium -->\n  <g transform=\"translate(60, 75)\">\n    <!-- RTK / IRS -->\n    <rect x=\"25\" y=\"30\" width=\"16\" height=\"80\" rx=\"4\" fill=\"#0284c7\" stroke=\"#38bdf8\"/>\n    <!-- PI3K p85/p110 -->\n    <ellipse cx=\"65\" cy=\"80\" rx=\"28\" ry=\"18\" fill=\"#4c1d95\" stroke=\"#a855f7\"/>\n    <text x=\"65\" y=\"84\" fill=\"#ffffff\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">PI3K</text>\n    \n    <!-- PIP2 to PIP3 conversion on membrane -->\n    <text x=\"145\" y=\"65\" fill=\"#fde68a\" font-size=\"10\" font-weight=\"bold\">PIP₂  →  PIP₃</text>\n    <!-- PTEN counter-arrow -->\n    <rect x=\"130\" y=\"80\" width=\"55\" height=\"24\" rx=\"4\" fill=\"#7f1d1d\" stroke=\"#ef4444\"/>\n    <text x=\"157\" y=\"96\" fill=\"#fecaca\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">PTEN</text>\n    <text x=\"157\" y=\"116\" fill=\"#ef4444\" font-size=\"8\" text-anchor=\"middle\">(Brake)</text>\n  </g>\n\n  <!-- Center: PDK1 and Akt Recruitment via PH Domain -->\n  <g transform=\"translate(290, 145)\">\n    <!-- PDK1 -->\n    <circle cx=\"20\" cy=\"15\" r=\"16\" fill=\"#0f766e\" stroke=\"#14b8a6\"/>\n    <text x=\"20\" y=\"18\" fill=\"#ffffff\" font-size=\"8\" font-weight=\"bold\" text-anchor=\"middle\">PDK1</text>\n    <!-- Akt / PKB -->\n    <rect x=\"50\" y=\"0\" width=\"85\" height=\"40\" rx=\"8\" fill=\"#1e293b\" stroke=\"#f59e0b\" stroke-width=\"2\"/>\n    <text x=\"92\" y=\"18\" fill=\"#fde68a\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">Akt / PKB</text>\n    <text x=\"92\" y=\"32\" fill=\"#cbd5e1\" font-size=\"8\" text-anchor=\"middle\">PH Domain Docked</text>\n    <!-- Dual Phosphorylation points -->\n    <circle cx=\"65\" cy=\"-8\" r=\"6\" fill=\"#10b981\"/>\n    <text x=\"65\" y=\"-5\" fill=\"#000\" font-size=\"7\" font-weight=\"bold\" text-anchor=\"middle\">P</text>\n    <text x=\"65\" y=\"-18\" fill=\"#a7f3d0\" font-size=\"8\" text-anchor=\"middle\">Thr308</text>\n    <circle cx=\"120\" cy=\"-8\" r=\"6\" fill=\"#10b981\"/>\n    <text x=\"120\" y=\"-5\" fill=\"#000\" font-size=\"7\" font-weight=\"bold\" text-anchor=\"middle\">P</text>\n    <text x=\"120\" y=\"-18\" fill=\"#a7f3d0\" font-size=\"8\" text-anchor=\"middle\">Ser473 (mTORC2)</text>\n  </g>\n\n  <!-- Right: TSC1/2 Rheb to mTORC1 Engine -->\n  <g transform=\"translate(480, 130)\">\n    <!-- Arrow from Akt -->\n    <path d=\"M 0,25 L 30,25\" stroke=\"#f59e0b\" stroke-width=\"3\"/>\n    <!-- TSC1/2 (Inhibited by Akt) -->\n    <rect x=\"35\" y=\"10\" width=\"75\" height=\"30\" rx=\"6\" fill=\"#450a0a\" stroke=\"#b91c1c\"/>\n    <text x=\"72\" y=\"28\" fill=\"#fca5a5\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">TSC1/TSC2</text>\n    <line x1=\"110\" y1=\"25\" x2=\"135\" y2=\"25\" stroke=\"#ef4444\" stroke-width=\"2\"/>\n    <text x=\"122\" y=\"18\" fill=\"#ef4444\" font-size=\"11\" font-weight=\"bold\">⊣</text>\n    \n    <!-- Rheb-GTP -->\n    <circle cx=\"155\" cy=\"25\" r=\"15\" fill=\"#0284c7\" stroke=\"#38bdf8\"/>\n    <text x=\"155\" y=\"28\" fill=\"#ffffff\" font-size=\"8\" font-weight=\"bold\" text-anchor=\"middle\">Rheb</text>\n\n    <!-- Arrow to mTORC1 -->\n    <line x1=\"170\" y1=\"25\" x2=\"195\" y2=\"25\" stroke=\"#38bdf8\" stroke-width=\"3\"/>\n\n    <!-- mTORC1 Complex -->\n    <rect x=\"200\" y=\"5\" width=\"130\" height=\"45\" rx=\"8\" fill=\"#1e1b4b\" stroke=\"#8b5cf6\" stroke-width=\"2\"/>\n    <text x=\"265\" y=\"24\" fill=\"#c084fc\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">mTORC1 (Raptor)</text>\n    <text x=\"265\" y=\"38\" fill=\"#d8b4fe\" font-size=\"8\" text-anchor=\"middle\">Rapamycin Sensitive</text>\n  </g>\n\n  <!-- Downstream Biological Outcomes Split Panel -->\n  <g transform=\"translate(35, 230)\">\n    <!-- Left: Akt Pro-Survival Targets -->\n    <rect width=\"400\" height=\"250\" rx=\"10\" fill=\"#111827\" stroke=\"#10b981\" stroke-width=\"1.5\"/>\n    <text x=\"200\" y=\"28\" fill=\"#10b981\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\">1. Akt Pro-Survival &amp; Anti-Apoptosis Effectors</text>\n\n    <rect x=\"20\" y=\"45\" width=\"360\" height=\"55\" rx=\"6\" fill=\"#0f172a\" stroke=\"#334155\"/>\n    <text x=\"30\" y=\"66\" fill=\"#fde68a\" font-size=\"11\" font-weight=\"bold\">Bad Phosphorylation (Ser136):</text>\n    <text x=\"30\" y=\"84\" fill=\"#cbd5e1\" font-size=\"10\">• Bad binds 14-3-3; frees Bcl-xL/Bcl-2 to block Bax/Bak pores.</text>\n\n    <rect x=\"20\" y=\"110\" width=\"360\" height=\"55\" rx=\"6\" fill=\"#0f172a\" stroke=\"#334155\"/>\n    <text x=\"30\" y=\"131\" fill=\"#fde68a\" font-size=\"11\" font-weight=\"bold\">FoxO Transcription Factor Inactivation:</text>\n    <text x=\"30\" y=\"149\" fill=\"#cbd5e1\" font-size=\"10\">• Phosphorylated FoxO sequestered in cytosol; shuts off FasL &amp; Bim.</text>\n\n    <rect x=\"20\" y=\"175\" width=\"360\" height=\"60\" rx=\"6\" fill=\"#0f172a\" stroke=\"#334155\"/>\n    <text x=\"30\" y=\"196\" fill=\"#fde68a\" font-size=\"11\" font-weight=\"bold\">GSK-3β Inactivation &amp; MDM2 Activation:</text>\n    <text x=\"30\" y=\"214\" fill=\"#cbd5e1\" font-size=\"10\">• Inactivates GSK-3β (glycogen synthesis); activates MDM2 to degrade p53.</text>\n  </g>\n\n  <!-- Right: mTORC1 Translation & Growth Targets -->\n  <g transform=\"translate(465, 230)\">\n    <rect width=\"400\" height=\"250\" rx=\"10\" fill=\"#111827\" stroke=\"#8b5cf6\" stroke-width=\"1.5\"/>\n    <text x=\"200\" y=\"28\" fill=\"#c084fc\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\">2. mTORC1 Protein Synthesis &amp; Autophagy Block</text>\n\n    <rect x=\"20\" y=\"45\" width=\"360\" height=\"55\" rx=\"6\" fill=\"#0f172a\" stroke=\"#334155\"/>\n    <text x=\"30\" y=\"66\" fill=\"#a5b4fc\" font-size=\"11\" font-weight=\"bold\">p70 S6 Kinase 1 (S6K1) Phosphorylation:</text>\n    <text x=\"30\" y=\"84\" fill=\"#cbd5e1\" font-size=\"10\">• Phosphorylates ribosomal protein S6 and eIF4B to boost translation.</text>\n\n    <rect x=\"20\" y=\"110\" width=\"360\" height=\"55\" rx=\"6\" fill=\"#0f172a\" stroke=\"#334155\"/>\n    <text x=\"30\" y=\"131\" fill=\"#a5b4fc\" font-size=\"11\" font-weight=\"bold\">4E-BP1 Phosphorylation (eIF4E Release):</text>\n    <text x=\"30\" y=\"149\" fill=\"#cbd5e1\" font-size=\"10\">• Dissociates 4E-BP1 from eIF4E, unlocking 5'-cap mRNA translation.</text>\n\n    <rect x=\"20\" y=\"175\" width=\"360\" height=\"60\" rx=\"6\" fill=\"#0f172a\" stroke=\"#334155\"/>\n    <text x=\"30\" y=\"196\" fill=\"#a5b4fc\" font-size=\"11\" font-weight=\"bold\">ULK1 Inactivation (Autophagy Suppression):</text>\n    <text x=\"30\" y=\"214\" fill=\"#cbd5e1\" font-size=\"10\">• Phosphorylates ULK1 kinase complex to block macroautophagy in nutrient abundance.</text>\n  </g>\n</svg>",
+    "description": "Detailed molecular pathway of PI3K-Akt-mTOR signaling detailing PIP3 generation, PTEN tumor suppressor negative regulation, dual Akt phosphorylation, and branching downstream effectors governing pro-survival Bad/FoxO inhibition and mTORC1 translation.",
+    "keyLabels": [
+      "Class IA PI3K",
+      "PIP3 Lipid Messenger",
+      "PTEN Phosphatase",
+      "PDK1 (Thr308)",
+      "mTORC2 (Ser473)",
+      "Akt / PKB",
+      "TSC1/TSC2 Complex",
+      "Rheb-GTP",
+      "mTORC1 (S6K1 / 4E-BP1)"
+    ],
+    "number": 47,
+    "educationalNotes": [
+      "PTEN is the second most frequently mutated or deleted tumor suppressor gene in human malignancies after TP53, causing uncontrolled hyperactivation of Akt.",
+      "Rapamycin (Sirolimus) forms an inhibitory complex with FKBP12 that allosterically binds and blocks mTORC1, used as an immunosuppressant and anti-proliferative drug.",
+      "Akt phosphorylation of Bad at Ser136 creates a binding site for 14-3-3 proteins, uncoupling Bad from Bcl-xL and blocking mitochondrial apoptosis."
+    ]
+  },
+  {
+    "id": "calcium-second-messenger",
+    "title": "Calcium & Phospholipase C (PLC-IP3-DAG) Second Messenger Signalling",
+    "category": "Cell Biology and Immunology",
+    "categoryIcon": "🔬",
+    "keywords": [
+      "calcium",
+      "PLC",
+      "IP3",
+      "DAG",
+      "calmodulin",
+      "CaMKII",
+      "PKC",
+      "ryanodine receptor",
+      "SERCA",
+      "STIM1 Orai1"
+    ],
+    "overview": "Calcium ion (Ca2+) is a universal intracellular second messenger that regulates muscle contraction, neurotransmitter release, fertilisation, gene transcription, and enzyme catalysis. In resting cells, active extrusion by plasma membrane Ca2+-ATPases (PMCA) and sequestration into the endoplasmic reticulum (ER) lumen by SERCA pumps maintain resting cytosolic [Ca2+] at an ultra-low concentration (~100 nM). Stimulation of Gq-coupled GPCRs or RTKs activates Phospholipase C (PLC), cleaving PIP2 into Inositol 1,4,5-trisphosphate (IP3) and Diacylglycerol (DAG). IP3 diffuses to bind IP3 receptors on the ER membrane, releasing massive stores of Ca2+ into the cytosol (~1000 nM) to activate Protein Kinase C (with DAG) and Calmodulin/CaMKII.",
+    "components": [
+      {
+        "name": "Phospholipase C (PLC-beta / PLC-gamma)",
+        "function": "Phosphodiesterase activated by Galpha-q or RTKs that hydrolyzes membrane PIP2 into soluble IP3 and membrane-bound DAG."
+      },
+      {
+        "name": "Inositol 1,4,5-Trisphosphate (IP3)",
+        "function": "Small water-soluble second messenger that diffuses rapidly through the cytoplasm to bind ligand-gated Ca2+ channels on the ER."
+      },
+      {
+        "name": "IP3 Receptor (IP3R Ca2+ Channel)",
+        "function": "Tetrameric Ca2+ release channel embedded in the ER membrane activated cooperatively by IP3 and cytosolic Ca2+."
+      },
+      {
+        "name": "Diacylglycerol (DAG) & PKC",
+        "function": "Hydrophobic lipid remaining in the membrane that recruits Protein Kinase C (PKC) alongside Ca2+ for catalytic activation."
+      },
+      {
+        "name": "Calmodulin (CaM) & CaMKII",
+        "function": "Ubiquitous dumbbell-shaped sensor with 4 EF-hand Ca2+-binding motifs; undergoes conformational change to wrap around and activate CaMKII."
+      },
+      {
+        "name": "SERCA Pump & STIM1-Orai1 (SOCE)",
+        "function": "SERCA re-sequesters Ca2+ into the ER; ER depletion causes STIM1 oligomers to activate plasma membrane Orai1 channels (Store-Operated Ca2+ Entry)."
+      }
+    ],
+    "mechanism": [
+      "Receptor Coupling: Agonist binds Gq-GPCR or RTK, stimulating PLC-beta (via Galpha-q) or PLC-gamma (via SH2 domains).",
+      "PIP2 Hydrolysis: Active PLC cleaves PI(4,5)P2 into soluble IP3 and lipophilic membrane DAG.",
+      "ER Ca2+ Efflux: IP3 binds IP3R on ER membrane; channel opens, releasing luminal Ca2+ into cytoplasm down a 10,000-fold gradient.",
+      "Dual PKC Activation: Ca2+ binds the C2 domain of conventional PKC (cPKC), recruiting it to the plasma membrane where DAG activates its kinase domain.",
+      "Calmodulin-CaMKII Transduction: 4 Ca2+ ions bind Calmodulin; Ca2+/CaM activates CaMKII, inducing autophosphorylation at Thr286 for autonomous activity.",
+      "Clearance & Refilling: SERCA pumps Ca2+ back into ER (inhibited by thapsigargin); STIM1 senses luminal depletion and opens Orai1 to refill stores."
+    ],
+    "keyFacts": [
+      "Resting cytosolic free [Ca2+] is ~100 nM (0.0001 mM), whereas extracellular and ER luminal [Ca2+] are ~1–2 mM (a 10,000-fold gradient).",
+      "Phorbol esters (e.g. PMA/TPA) are potent tumor promoters that mimic DAG, irreversibly activating PKC without requiring second messenger synthesis.",
+      "CaMKII functions as a molecular 'memory device' in neuronal synapses (Long-Term Potentiation) because autophosphorylation locks it ON long after Ca2+ levels drop."
+    ],
+    "commonMistakes": [
+      "Confusing IP3 (water-soluble, diffuses to ER) with DAG (hydrophobic lipid, stays in the plasma membrane).",
+      "Believing Ca2+ stores are empty when resting (the ER lumen is packed with 1-2 mM calcium bound to calreticulin and calsequestrin)."
+    ],
+    "mcqs": [
+      {
+        "question": "Which enzyme hydrolyzes PIP2 into the twin second messengers IP3 and Diacylglycerol (DAG)?",
+        "options": [
+          "Phospholipase C (PLC)",
+          "Phospholipase A2",
+          "Adenylate Cyclase",
+          "Phosphatidylinositol 3-Kinase (PI3K)"
+        ],
+        "answerIndex": 0,
+        "explanation": "Phospholipase C (PLC) cleaves the phosphodiester bond of PIP2 to generate water-soluble IP3 and membrane-anchored DAG."
+      },
+      {
+        "question": "What is the typical concentration gradient of free calcium between the extracellular/ER space (~1-2 mM) and resting cytosol (~100 nM)?",
+        "options": [
+          "~10,000-fold gradient",
+          "~10-fold gradient",
+          "~100-fold gradient",
+          "They are equal in concentration"
+        ],
+        "answerIndex": 0,
+        "explanation": "Resting cytosol contains ~100 nM Ca2+, while extracellular fluid and ER lumen contain ~1-2 mM Ca2+, establishing a ~10,000-fold electrochemical gradient."
+      },
+      {
+        "question": "How many EF-hand motifs does a single Calmodulin protein contain to coordinate calcium ions?",
+        "options": [
+          "4 EF-hands",
+          "2 EF-hands",
+          "1 EF-hand",
+          "8 EF-hands"
+        ],
+        "answerIndex": 0,
+        "explanation": "Calmodulin has two globular domains connected by a flexible helix, each containing two EF-hand motifs, binding a total of 4 Ca2+ ions."
+      },
+      {
+        "question": "Which chemical compound specifically inhibits the SERCA calcium pump, preventing re-uptake of Ca2+ into the endoplasmic reticulum?",
+        "options": [
+          "Thapsigargin",
+          "Ouabain",
+          "Oligomycin",
+          "Bafilomycin"
+        ],
+        "answerIndex": 0,
+        "explanation": "Thapsigargin is a potent plant sesquiterpene lactone that selectively blocks the SERCA pump, depleting ER calcium stores."
+      },
+      {
+        "question": "What mechanism refills depleted endoplasmic reticulum calcium stores when STIM1 senses luminal Ca2+ depletion?",
+        "options": [
+          "Store-Operated Calcium Entry (SOCE) via plasma membrane Orai1 channels",
+          "Mitochondrial permeability transition pore",
+          "Reverse transcription",
+          "Nuclear pore opening"
+        ],
+        "answerIndex": 0,
+        "explanation": "When ER Ca2+ drops, EF-hands of ER transmembrane protein STIM1 lose Ca2+, causing STIM1 to cluster at junctions and open Orai1 channels (SOCE)."
+      }
+    ],
+    "vivaQuestions": [
+      {
+        "question": "Why does cytosolic calcium signaling occur in rapid oscillatory waves and sparks rather than a sustained plateau?",
+        "answer": "IP3 receptors exhibit biphasic calcium regulation: low cytosolic Ca2+ stimulates channel opening (positive feedback), but high cytosolic Ca2+ (>300-500 nM) binds an inhibitory site and shuts the channel (negative feedback), creating self-limiting regenerative Ca2+ waves."
+      },
+      {
+        "question": "How does CaMKII achieve autonomous activity and function as a molecular memory molecule during synaptic plasticity?",
+        "answer": "CaMKII is a 12-subunit dodecameric holoenzyme. When Ca2+/Calmodulin binds adjacent subunits, one subunit trans-phosphorylates its neighbor at Threonine-286. This autophosphorylation prevents the autoinhibitory domain from rebinding, trapping the kinase in a persistently active state even after Ca2+/CaM dissociates."
+      }
+    ],
+    "svg": "<svg viewBox=\"0 0 900 520\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Calcium & Phospholipase C Second Messenger Signalling\">\n  <rect width=\"900\" height=\"520\" rx=\"16\" fill=\"#0b1120\"/>\n  <text x=\"450\" y=\"38\" fill=\"#38bdf8\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\">Calcium &amp; Phospholipase C (PLC-IP₃-DAG) Signalling</text>\n  <text x=\"450\" y=\"60\" fill=\"#94a3b8\" font-size=\"12\" text-anchor=\"middle\">PIP₂ Hydrolysis, ER Calcium Store Release, Calmodulin-CaMKII Sensor, and PKC Activation</text>\n\n  <!-- Plasma Membrane Bilayer -->\n  <rect x=\"35\" y=\"115\" width=\"830\" height=\"26\" rx=\"6\" fill=\"#0f766e\" fill-opacity=\"0.4\" stroke=\"#14b8a6\"/>\n  <text x=\"70\" y=\"108\" fill=\"#94a3b8\" font-size=\"10\">Extracellular (Resting [Ca²⁺] ~1–2 mM)</text>\n\n  <!-- Receptor + Gq + PLC -->\n  <g transform=\"translate(60, 75)\">\n    <!-- Gq GPCR -->\n    <rect x=\"25\" y=\"35\" width=\"16\" height=\"75\" rx=\"4\" fill=\"#0284c7\" stroke=\"#38bdf8\"/>\n    <ellipse cx=\"65\" cy=\"80\" rx=\"20\" ry=\"14\" fill=\"#0369a1\"/>\n    <text x=\"65\" y=\"84\" fill=\"#ffffff\" font-size=\"8\" font-weight=\"bold\" text-anchor=\"middle\">Gαq</text>\n    <!-- PLC-beta -->\n    <rect x=\"95\" y=\"65\" width=\"60\" height=\"35\" rx=\"6\" fill=\"#1e1b4b\" stroke=\"#8b5cf6\" stroke-width=\"2\"/>\n    <text x=\"125\" y=\"82\" fill=\"#c084fc\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">PLC-β</text>\n    <text x=\"125\" y=\"94\" fill=\"#d8b4fe\" font-size=\"7\" text-anchor=\"middle\">Cleaves PIP₂</text>\n  </g>\n\n  <!-- Second Messengers Split: DAG in membrane, IP3 into cytosol -->\n  <!-- DAG (Stays in membrane) -->\n  <g transform=\"translate(240, 105)\">\n    <rect width=\"45\" height=\"20\" rx=\"4\" fill=\"#b45309\" stroke=\"#f59e0b\"/>\n    <text x=\"22\" y=\"14\" fill=\"#ffffff\" font-size=\"8\" font-weight=\"bold\" text-anchor=\"middle\">DAG</text>\n    <line x1=\"45\" y1=\"15\" x2=\"70\" y2=\"15\" stroke=\"#f59e0b\" stroke-width=\"2\"/>\n    <!-- PKC at membrane -->\n    <rect x=\"75\" y=\"0\" width=\"75\" height=\"35\" rx=\"6\" fill=\"#1e293b\" stroke=\"#f59e0b\" stroke-width=\"2\"/>\n    <text x=\"112\" y=\"18\" fill=\"#fde68a\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">Active PKC</text>\n    <text x=\"112\" y=\"28\" fill=\"#cbd5e1\" font-size=\"7\" text-anchor=\"middle\">DAG + Ca²⁺ Bound</text>\n  </g>\n\n  <!-- IP3 (Diffuses down to ER) -->\n  <g transform=\"translate(200, 175)\">\n    <ellipse cx=\"30\" cy=\"15\" rx=\"25\" ry=\"15\" fill=\"#4c1d95\" stroke=\"#c084fc\"/>\n    <text x=\"30\" y=\"19\" fill=\"#ffffff\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">IP₃</text>\n    <text x=\"30\" y=\"42\" fill=\"#d8b4fe\" font-size=\"8\" text-anchor=\"middle\">Diffuses</text>\n    <!-- Arrow down to ER -->\n    <path d=\"M 30,30 L 30,85\" stroke=\"#c084fc\" stroke-width=\"3\" stroke-dasharray=\"4,2\"/>\n    <polygon points=\"30,90 26,82 34,82\" fill=\"#c084fc\"/>\n  </g>\n\n  <!-- Endoplasmic Reticulum (ER) Lumen -->\n  <g transform=\"translate(60, 275)\">\n    <rect width=\"360\" height=\"150\" rx=\"12\" fill=\"#1e293b\" stroke=\"#6366f1\" stroke-width=\"2\"/>\n    <text x=\"180\" y=\"24\" fill=\"#a5b4fc\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">Endoplasmic Reticulum Lumen ([Ca²⁺] ~1–2 mM)</text>\n\n    <!-- IP3 Receptor Channel in ER membrane -->\n    <rect x=\"140\" y=\"0\" width=\"80\" height=\"25\" rx=\"4\" fill=\"#0284c7\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n    <text x=\"180\" y=\"16\" fill=\"#ffffff\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">IP₃R Channel</text>\n    <!-- Massive Ca2+ efflux arrow -->\n    <path d=\"M 180,0 L 180,-45\" stroke=\"#ef4444\" stroke-width=\"4\"/>\n    <polygon points=\"180,-50 175,-42 185,-42\" fill=\"#ef4444\"/>\n    <text x=\"210\" y=\"-20\" fill=\"#fca5a5\" font-size=\"10\" font-weight=\"bold\">Ca²⁺ Efflux</text>\n\n    <!-- SERCA Pump in ER membrane -->\n    <rect x=\"250\" y=\"0\" width=\"60\" height=\"25\" rx=\"4\" fill=\"#0f766e\" stroke=\"#14b8a6\"/>\n    <text x=\"280\" y=\"16\" fill=\"#ffffff\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">SERCA</text>\n    <!-- Uptake arrow into ER -->\n    <path d=\"M 280,-30 L 280,0\" stroke=\"#14b8a6\" stroke-width=\"3\"/>\n    <text x=\"310\" y=\"-12\" fill=\"#a7f3d0\" font-size=\"8\">Pumps Ca²⁺ In</text>\n\n    <!-- Calreticulin buffer inside ER -->\n    <text x=\"180\" y=\"65\" fill=\"#cbd5e1\" font-size=\"10\" text-anchor=\"middle\">Ca²⁺ buffered by Calreticulin &amp; Calsequestrin</text>\n    <text x=\"180\" y=\"85\" fill=\"#fca5a5\" font-size=\"10\" text-anchor=\"middle\">• Depletion triggers STIM1 clustering</text>\n    <text x=\"180\" y=\"105\" fill=\"#38bdf8\" font-size=\"10\" text-anchor=\"middle\">• Activates Orai1 channel (Store-Operated Ca²⁺ Entry)</text>\n    <text x=\"180\" y=\"130\" fill=\"#fde68a\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">Thapsigargin selectively blocks SERCA pump</text>\n  </g>\n\n  <!-- Right: Cytoplasmic Ca2+ Effectors (Calmodulin & CaMKII) -->\n  <g transform=\"translate(460, 160)\">\n    <rect width=\"405\" height=\"265\" rx=\"12\" fill=\"#111827\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n    <text x=\"202\" y=\"26\" fill=\"#38bdf8\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\">Cytoplasmic Ca²⁺ Transducers &amp; Decoding</text>\n\n    <!-- Calmodulin Dumbbell -->\n    <g transform=\"translate(30, 45)\">\n      <rect width=\"345\" height=\"60\" rx=\"8\" fill=\"#1e1b4b\" stroke=\"#8b5cf6\"/>\n      <ellipse cx=\"60\" cy=\"30\" rx=\"18\" ry=\"14\" fill=\"#4c1d95\"/>\n      <ellipse cx=\"140\" cy=\"30\" rx=\"18\" ry=\"14\" fill=\"#4c1d95\"/>\n      <line x1=\"78\" y1=\"30\" x2=\"122\" y2=\"30\" stroke=\"#c084fc\" stroke-width=\"3\"/>\n      <text x=\"100\" y=\"24\" fill=\"#e9d5ff\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">Calmodulin</text>\n      <text x=\"100\" y=\"38\" fill=\"#fde68a\" font-size=\"8\" text-anchor=\"middle\">4 EF-Hands</text>\n      <!-- Ca2+ ions bound -->\n      <circle cx=\"50\" cy=\"22\" r=\"5\" fill=\"#ef4444\"/>\n      <circle cx=\"70\" cy=\"22\" r=\"5\" fill=\"#ef4444\"/>\n      <circle cx=\"130\" cy=\"22\" r=\"5\" fill=\"#ef4444\"/>\n      <circle cx=\"150\" cy=\"22\" r=\"5\" fill=\"#ef4444\"/>\n      <text x=\"245\" y=\"25\" fill=\"#cbd5e1\" font-size=\"9\">• 4 Ca²⁺ ions bind cooperatively</text>\n      <text x=\"245\" y=\"42\" fill=\"#cbd5e1\" font-size=\"9\">• Wraps amphipathic target helices</text>\n    </g>\n\n    <!-- CaMKII Molecular Memory Engine -->\n    <g transform=\"translate(30, 120)\">\n      <rect width=\"345\" height=\"65\" rx=\"8\" fill=\"#0f172a\" stroke=\"#10b981\"/>\n      <text x=\"15\" y=\"22\" fill=\"#6ee7b7\" font-size=\"11\" font-weight=\"bold\">CaMKII Kinase Dodecamer (Memory Engine):</text>\n      <text x=\"15\" y=\"40\" fill=\"#cbd5e1\" font-size=\"10\">• Ca²⁺/CaM displaces autoinhibitory domain.</text>\n      <text x=\"15\" y=\"56\" fill=\"#fde68a\" font-size=\"10\" font-weight=\"bold\">• Autophosphorylation at Thr286 locks kinase ON autonomously!</text>\n    </g>\n\n    <!-- Broad Cellular Outcomes -->\n    <g transform=\"translate(30, 195)\">\n      <rect width=\"345\" height=\"55\" rx=\"6\" fill=\"#1e293b\"/>\n      <text x=\"15\" y=\"20\" fill=\"#38bdf8\" font-size=\"10\" font-weight=\"bold\">Primary Downstream Physiological Responses:</text>\n      <text x=\"15\" y=\"34\" fill=\"#cbd5e1\" font-size=\"9\">• Muscle: Troponin C Ca²⁺ binding exposes actin myosin sites.</text>\n      <text x=\"15\" y=\"47\" fill=\"#cbd5e1\" font-size=\"9\">• Synapse: Calcineurin / CaMKII regulate LTP/LTD learning states.</text>\n    </g>\n  </g>\n\n  <!-- Bottom Stats bar -->\n  <rect x=\"35\" y=\"445\" width=\"830\" height=\"45\" rx=\"8\" fill=\"#111827\" stroke=\"#334155\"/>\n  <text x=\"450\" y=\"465\" fill=\"#38bdf8\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">Resting Cytosolic [Ca²⁺]: ~100 nM   →   Activated Peak [Ca²⁺]: ~1,000–5,000 nM (10–50× Spike)</text>\n  <text x=\"450\" y=\"480\" fill=\"#94a3b8\" font-size=\"9\" text-anchor=\"middle\">Tight spatial microdomains (sparks, puffs) decode frequency and amplitude into specific transcriptional signatures</text>\n</svg>",
+    "description": "Comprehensive diagram of intracellular calcium dynamics and the Phospholipase C cascade showing PIP2 hydrolysis into DAG and IP3, ER Ca2+ release via IP3 receptors, Calmodulin-CaMKII molecular memory activation, and SERCA clearance.",
+    "keyLabels": [
+      "Phospholipase C (PLC)",
+      "PIP2 Cleavage",
+      "IP3 Second Messenger",
+      "Diacylglycerol (DAG)",
+      "IP3R Ca2+ Channel",
+      "SERCA Pump",
+      "Calmodulin (4 EF-Hands)",
+      "CaMKII Thr286",
+      "Protein Kinase C"
+    ],
+    "number": 48,
+    "educationalNotes": [
+      "Resting cytosolic free [Ca2+] is ~100 nM (0.0001 mM), whereas extracellular and ER luminal [Ca2+] are ~1–2 mM (a 10,000-fold gradient).",
+      "Phorbol esters (e.g. PMA/TPA) are potent tumor promoters that mimic DAG, irreversibly activating PKC without requiring second messenger synthesis.",
+      "CaMKII functions as a molecular 'memory device' in neuronal synapses (Long-Term Potentiation) because autophosphorylation locks it ON long after Ca2+ levels drop."
+    ]
+  },
+  {
+    "id": "activated-sludge-process",
+    "title": "Activated Sludge Biological Wastewater Treatment & Floc Dynamics",
+    "category": "Environmental Biotechnology",
+    "categoryIcon": "🌱",
+    "keywords": [
+      "activated sludge",
+      "aeration basin",
+      "secondary clarifier",
+      "RAS",
+      "WAS",
+      "mixed liquor suspended solids",
+      "MLSS",
+      "BOD removal",
+      "zoogloea"
+    ],
+    "overview": "The activated sludge process is the most widely deployed aerobic biological wastewater treatment technology in the world. Primary effluent containing dissolved organic carbon enters an aeration basin where oxygen is continuously injected. Heterotrophic bacteria, protozoa, and rotifers form suspended aggregates termed 'flocs' bound by an extracellular polymer matrix that rapidly adsorb and oxidize dissolved biochemical oxygen demand (BOD). Mixed liquor then flows to a secondary clarifier where biomass settles by gravity; a portion is recycled back as Return Activated Sludge (RAS) to maintain high biocatalyst concentration, while excess biomass is purged as Waste Activated Sludge (WAS).",
+    "components": [
+      {
+        "name": "Aeration Basin",
+        "function": "Bioreactor tank with bubble diffusers or mechanical aerators supplying dissolved oxygen (1.5–3.0 mg/L) to maintain aerobic respiration."
+      },
+      {
+        "name": "Microbial Floc Consortium",
+        "function": "Colloidal clusters of bacteria (Zoogloea ramigera, Pseudomonas), stalked ciliates (Vorticella), and rotifers bound by exopolysaccharides that bio-flocculate and settle readily."
+      },
+      {
+        "name": "Secondary Clarifier (Sedimentation Tank)",
+        "function": "Quiescent settling tank separating clarified treated effluent overflow from dense biological sludge underflow."
+      },
+      {
+        "name": "Return Activated Sludge (RAS) Line",
+        "function": "Pumps concentrated settled floc back to the aeration basin inlet to maintain desired Mixed Liquor Suspended Solids (MLSS: 2,000–4,000 mg/L)."
+      },
+      {
+        "name": "Waste Activated Sludge (WAS) Line",
+        "function": "Purges surplus microbial biomass from the system to control mean cell residence time (MCRT or sludge age, typically 5–15 days)."
+      }
+    ],
+    "mechanism": [
+      "Influent Mixing: Screened wastewater joins returned microbial floc (RAS) at the aeration basin head, forming Mixed Liquor.",
+      "Bio-Oxidation & Synthesis: Floc heterotrophs consume soluble organic matter (BOD), converting it to CO2, H2O, and new bacterial cells: Organics + O2 + NH4+ → Biomass + CO2 + H2O.",
+      "Bio-Adsorption & Flocculation: Exocellular slime (Zoogloea polymers) traps colloidal non-settleable particles within settling flocs.",
+      "Clarification & Phase Separation: Mixed liquor enters the secondary clarifier; quiescent conditions allow heavy flocs to settle into a blanket while clear water overflows weir troughs.",
+      "Recycling & Purging: RAS preserves basin MLSS while WAS is sent to anaerobic digesters for sludge dewatering."
+    ],
+    "keyFacts": [
+      "The activated sludge process removes 85% to 95% of influent Biochemical Oxygen Demand (BOD5) and Total Suspended Solids (TSS).",
+      "Filamentous bulking (e.g. excessive proliferation of Sphaerotilus natans or Microthrix parvicella) impairs sludge settling, causing Sludge Volume Index (SVI) to exceed 150 mL/g.",
+      "Protozoan bioindicators such as stalked ciliates (Vorticella) indicate excellent sludge age and stable operational performance."
+    ],
+    "commonMistakes": [
+      "Believing activated sludge is a chemical treatment (it is an entirely biological process driven by living microbial ecosystems).",
+      "Confusing RAS (recycled back to tank to keep bacteria high) with WAS (waste sludge removed permanently)."
+    ],
+    "mcqs": [
+      {
+        "question": "What is the primary function of the Return Activated Sludge (RAS) pump line?",
+        "options": [
+          "Recycles active settled microbial biomass to the aeration basin to maintain optimal MLSS concentration",
+          "Transports waste to landfills",
+          "Injects pure oxygen",
+          "Removes heavy metals"
+        ],
+        "answerIndex": 0,
+        "explanation": "RAS recycles active microbial floc back into the aeration basin inlet to maintain Mixed Liquor Suspended Solids (MLSS) between 2,000–4,000 mg/L."
+      },
+      {
+        "question": "Which bacterial genus is classically recognized as the primary builder of biological slime matrix and zoogloeal flocs in activated sludge?",
+        "options": [
+          "Zoogloea (e.g. Zoogloea ramigera)",
+          "Escherichia",
+          "Bacillus",
+          "Clostridium"
+        ],
+        "answerIndex": 0,
+        "explanation": "Zoogloea ramigera synthesizes gelatinous exopolysaccharide finger-like projections that entrap other bacteria, creating stable floc aggregates."
+      },
+      {
+        "question": "What operational pathology occurs when filamentous bacteria outcompete floc-formers, preventing sludge from compacting and settling?",
+        "options": [
+          "Sludge Bulking",
+          "Denitrification floating",
+          "Pinpoint floc",
+          "Anaerobic foaming"
+        ],
+        "answerIndex": 0,
+        "explanation": "Sludge bulking occurs when filamentous bacteria (Sphaerotilus, Microthrix) extend beyond flocs, causing low settling velocity and high SVI (>150 mL/g)."
+      },
+      {
+        "question": "What metric expresses the volume in milliliters occupied by 1 gram of activated sludge after 30 minutes of settling in a 1-liter cylinder?",
+        "options": [
+          "Sludge Volume Index (SVI)",
+          "Food-to-Microorganism ratio (F/M)",
+          "Mixed Liquor Volatile Suspended Solids (MLVSS)",
+          "Hydraulic Retention Time (HRT)"
+        ],
+        "answerIndex": 0,
+        "explanation": "SVI (mL/g) = (Settled Sludge Volume in mL/L after 30 min * 1,000) / MLSS in mg/L. Optimal values range from 80 to 120 mL/g."
+      },
+      {
+        "question": "Which microscopic organisms in the aeration basin indicate a healthy, mature, well-settling activated sludge ecosystem?",
+        "options": [
+          "Stalked and crawling ciliates (e.g. Vorticella, Aspidisca)",
+          "Amoebae and flagellates exclusively",
+          "Nematodes and maggots",
+          "Blue-green cyanobacteria"
+        ],
+        "answerIndex": 0,
+        "explanation": "Stalked and crawling ciliates feed on free dispersed bacteria, clarifying the liquor and indicating a mature, stable floc population."
+      }
+    ],
+    "vivaQuestions": [
+      {
+        "question": "What is the Food-to-Microorganism (F/M) ratio, and how does it influence plant operation?",
+        "answer": "F/M ratio = (Influent BOD5 in kg/day) / (MLVSS in aeration tank in kg). High F/M (>0.5 day^-1) causes rapid bacterial growth, incomplete BOD removal, and turbid effluent. Low F/M (0.2–0.4 day^-1) ensures starved, mature flocs that bio-flocculate efficiently and yield crystal-clear treated effluent."
+      },
+      {
+        "question": "Why does 'sludge rising' occur in the secondary clarifier, and how is it distinct from sludge bulking?",
+        "answer": "Sludge rising occurs when excessive denitrification happens in the anoxic clarifier sludge blanket: denitrifying bacteria reduce nitrate into nitrogen gas (N2) bubbles. The microbubbles attach to well-settled flocs and float them to the surface as a brown scum blanket. Bulking is structural/filamentous, whereas rising is gaseous."
+      }
+    ],
+    "svg": "<svg viewBox=\"0 0 900 520\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Activated Sludge Process\">\n  <rect width=\"900\" height=\"520\" rx=\"16\" fill=\"#0b1120\"/>\n  <text x=\"450\" y=\"38\" fill=\"#38bdf8\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\">Activated Sludge Biological Wastewater Treatment</text>\n  <text x=\"450\" y=\"60\" fill=\"#94a3b8\" font-size=\"12\" text-anchor=\"middle\">Aerobic Degradation Basin, Floc Ecology, Secondary Clarifier, and RAS/WAS Hydraulics</text>\n\n  <!-- Flow Schematic Container -->\n  <g transform=\"translate(35, 80)\">\n    <!-- Influent Pipe -->\n    <path d=\"M 0,90 L 70,90\" stroke=\"#f59e0b\" stroke-width=\"6\"/>\n    <polygon points=\"75,90 65,85 65,95\" fill=\"#f59e0b\"/>\n    <text x=\"35\" y=\"80\" fill=\"#fde68a\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">Primary</text>\n    <text x=\"35\" y=\"112\" fill=\"#fde68a\" font-size=\"9\" text-anchor=\"middle\">Effluent</text>\n\n    <!-- 1. Aeration Basin -->\n    <rect x=\"75\" y=\"30\" width=\"340\" height=\"180\" rx=\"10\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"2.5\"/>\n    <text x=\"245\" y=\"55\" fill=\"#38bdf8\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">1. Aerobic Aeration Basin (MLSS ~3,000 mg/L)</text>\n    \n    <!-- Bubble diffusers on floor -->\n    <line x1=\"95\" y1=\"180\" x2=\"395\" y2=\"180\" stroke=\"#0ea5e9\" stroke-width=\"4\"/>\n    <circle cx=\"120\" cy=\"150\" r=\"4\" fill=\"#38bdf8\"/>\n    <circle cx=\"150\" cy=\"120\" r=\"5\" fill=\"#38bdf8\"/>\n    <circle cx=\"210\" cy=\"140\" r=\"4\" fill=\"#38bdf8\"/>\n    <circle cx=\"280\" cy=\"110\" r=\"6\" fill=\"#38bdf8\"/>\n    <circle cx=\"340\" cy=\"130\" r=\"4\" fill=\"#38bdf8\"/>\n    <text x=\"245\" y=\"170\" fill=\"#7dd3fc\" font-size=\"9\" text-anchor=\"middle\">Fine Bubble Diffused Aeration (DO ~2.0 mg/L)</text>\n\n    <!-- Microbial floc drawings -->\n    <g transform=\"translate(140, 75)\">\n      <circle cx=\"20\" cy=\"20\" r=\"14\" fill=\"#78350f\" fill-opacity=\"0.6\" stroke=\"#f59e0b\"/>\n      <text x=\"20\" y=\"24\" fill=\"#ffffff\" font-size=\"8\" text-anchor=\"middle\">Floc</text>\n      <circle cx=\"50\" cy=\"30\" r=\"16\" fill=\"#78350f\" fill-opacity=\"0.6\" stroke=\"#f59e0b\"/>\n      <circle cx=\"80\" cy=\"15\" r=\"12\" fill=\"#78350f\" fill-opacity=\"0.6\" stroke=\"#f59e0b\"/>\n      <text x=\"50\" y=\"58\" fill=\"#fde68a\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">Zoogloea Bio-Matrix</text>\n    </g>\n\n    <!-- Mixed Liquor Pipe to Clarifier -->\n    <path d=\"M 415,90 L 485,90\" stroke=\"#38bdf8\" stroke-width=\"6\"/>\n    <polygon points=\"490,90 480,85 480,95\" fill=\"#38bdf8\"/>\n    <text x=\"450\" y=\"80\" fill=\"#bae6fd\" font-size=\"9\" text-anchor=\"middle\">Mixed</text>\n    <text x=\"450\" y=\"112\" fill=\"#bae6fd\" font-size=\"9\" text-anchor=\"middle\">Liquor</text>\n\n    <!-- 2. Secondary Clarifier (Hopper bottom) -->\n    <path d=\"M 490,30 L 780,30 L 780,140 L 635,210 L 490,140 Z\" fill=\"#1e293b\" stroke=\"#10b981\" stroke-width=\"2.5\"/>\n    <text x=\"635\" y=\"55\" fill=\"#10b981\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">2. Secondary Sedimentation Clarifier</text>\n\n    <!-- Clarified treated water top layer -->\n    <rect x=\"505\" y=\"65\" width=\"260\" height=\"40\" rx=\"4\" fill=\"#0284c7\" fill-opacity=\"0.25\"/>\n    <text x=\"635\" y=\"88\" fill=\"#38bdf8\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">Clarified Liquid Zone (90–95% BOD Removed)</text>\n\n    <!-- Treated Effluent overflow pipe -->\n    <path d=\"M 780,75 L 825,75\" stroke=\"#10b981\" stroke-width=\"6\"/>\n    <polygon points=\"830,75 820,70 820,80\" fill=\"#10b981\"/>\n    <text x=\"805\" y=\"65\" fill=\"#a7f3d0\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">Treated</text>\n    <text x=\"805\" y=\"98\" fill=\"#a7f3d0\" font-size=\"9\" text-anchor=\"middle\">Effluent</text>\n\n    <!-- Sludge Blanket in hopper -->\n    <path d=\"M 540,150 L 730,150 L 635,210 Z\" fill=\"#78350f\" fill-opacity=\"0.8\" stroke=\"#f59e0b\"/>\n    <text x=\"635\" y=\"180\" fill=\"#fef3c7\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">Compacted Sludge Blanket</text>\n\n    <!-- Underflow pipe from hopper bottom -->\n    <path d=\"M 635,210 L 635,270 L 220,270 L 220,215\" stroke=\"#f59e0b\" stroke-width=\"5\" fill=\"none\"/>\n    <polygon points=\"220,210 215,220 225,220\" fill=\"#f59e0b\"/>\n    <text x=\"420\" y=\"260\" fill=\"#fde68a\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">Return Activated Sludge (RAS) Line  (Recycles 50–100% Q)</text>\n\n    <!-- Waste Activated Sludge (WAS) branch -->\n    <path d=\"M 500,270 L 500,320 L 550,320\" stroke=\"#ef4444\" stroke-width=\"5\" fill=\"none\"/>\n    <polygon points=\"555,320 545,315 545,325\" fill=\"#ef4444\"/>\n    <text x=\"665\" y=\"325\" fill=\"#fca5a5\" font-size=\"11\" font-weight=\"bold\">Waste Activated Sludge (WAS) → Anaerobic Digestion</text>\n  </g>\n\n  <!-- Bottom Detailed Parameters Box -->\n  <g transform=\"translate(35, 420)\">\n    <rect width=\"830\" height=\"85\" rx=\"8\" fill=\"#111827\" stroke=\"#334155\"/>\n    <text x=\"25\" y=\"24\" fill=\"#38bdf8\" font-size=\"11\" font-weight=\"bold\">Key Biological &amp; Operational Design Parameters:</text>\n    <text x=\"25\" y=\"44\" fill=\"#cbd5e1\" font-size=\"10\">• Hydraulic Retention Time (HRT): 4–8 hours  |  Mean Cell Residence Time (Sludge Age / MCRT θc): 5–15 days</text>\n    <text x=\"25\" y=\"60\" fill=\"#cbd5e1\" font-size=\"10\">• Food-to-Microorganism Ratio (F/M): 0.2–0.5 kg BOD₅ / (kg MLVSS · day)  |  DO Setpoint: 1.5–2.5 mg O₂/L</text>\n    <text x=\"25\" y=\"76\" fill=\"#10b981\" font-size=\"10\" font-weight=\"bold\">• Sludge Volume Index (SVI): 80–120 mL/g (Healthy)  |  SVI &gt; 150 mL/g indicates filamentous bulking pathology</text>\n  </g>\n</svg>",
+    "description": "Engineering and biological schematic of the conventional activated sludge process illustrating the aeration basin, zoogloeal floc bio-oxidation, secondary clarifier phase separation, and RAS/WAS recycle loops.",
+    "keyLabels": [
+      "Aeration Basin",
+      "Fine Bubble Diffuser",
+      "Zoogloea Floc",
+      "Mixed Liquor Suspended Solids (MLSS)",
+      "Secondary Clarifier",
+      "Sludge Blanket",
+      "Return Activated Sludge (RAS)",
+      "Waste Activated Sludge (WAS)",
+      "Sludge Volume Index"
+    ],
+    "number": 49,
+    "educationalNotes": [
+      "The activated sludge process removes 85% to 95% of influent Biochemical Oxygen Demand (BOD5) and Total Suspended Solids (TSS).",
+      "Filamentous bulking (e.g. excessive proliferation of Sphaerotilus natans or Microthrix parvicella) impairs sludge settling, causing Sludge Volume Index (SVI) to exceed 150 mL/g.",
+      "Protozoan bioindicators such as stalked ciliates (Vorticella) indicate excellent sludge age and stable operational performance."
+    ]
+  },
+  {
+    "id": "wastewater-treatment-stages",
+    "title": "Comprehensive Wastewater Treatment Stages: Primary, Secondary & Tertiary",
+    "category": "Environmental Biotechnology",
+    "categoryIcon": "🌱",
+    "keywords": [
+      "wastewater",
+      "preliminary",
+      "primary sedimentation",
+      "secondary treatment",
+      "tertiary treatment",
+      "nutrient removal",
+      "nitrification",
+      "disinfection",
+      "coagulation"
+    ],
+    "overview": "Municipal and industrial wastewater treatment comprises three progressive stages to remove pollutants before environmental discharge or water reuse. Preliminary and Primary treatment uses physical unit operations (screens, grit chambers, primary clarifiers) to remove gross debris and 50–70% of settleable suspended solids. Secondary treatment employs aerobic biological processes (activated sludge or trickling filters) to degrade 85–95% of soluble organic carbon (BOD). Tertiary (advanced) treatment removes residual nutrients (nitrogen and phosphorus) via biological nitrification-denitrification and chemical precipitation, followed by sand filtration and disinfection (chlorination or UV irradiation) to destroy pathogens.",
+    "components": [
+      {
+        "name": "Preliminary Bar Screens & Grit Chambers",
+        "function": "Physical filtration removing large debris (plastics, rags) and dense inorganic particles (sand, gravel) to protect downstream pumps."
+      },
+      {
+        "name": "Primary Sedimentation Clarifiers",
+        "function": "Quiescent tanks utilizing gravity to settle raw sludge at the bottom while floating scum and grease are skimmed from the surface."
+      },
+      {
+        "name": "Secondary Biological Reactor & Secondary Clarifier",
+        "function": "Aerobic microbial consortia consume dissolved organic carbon, converting BOD into carbon dioxide and settleable biomass."
+      },
+      {
+        "name": "Tertiary Nutrient Removal (Bardenpho / A2O)",
+        "function": "Anoxic and anaerobic bioreactors carrying out biological nitrogen removal (nitrification/denitrification) and enhanced biological phosphorus removal (EBPR)."
+      },
+      {
+        "name": "Tertiary Disinfection (UV Radiation / Ozone / Cl2)",
+        "function": "Destroys waterborne pathogenic viruses, bacteria, and cysts; UV cross-links pyrimidine dimers in microbial genomes without toxic chemical residuals."
+      }
+    ],
+    "mechanism": [
+      "Preliminary Pretreatment: Raw sewage passes through coarse bar screens and vortex grit chambers, removing inorganic solids.",
+      "Primary Clarification: Heavy organic solids settle into primary sludge (removing ~60% TSS and ~35% BOD) with hydraulic retention time of 1.5–2.5 hours.",
+      "Secondary Biological Oxidation: Microorganisms in aeration tanks oxidize remaining dissolved organics to clean effluent (removing >90% BOD).",
+      "Biological Nutrient Removal (BNR): Internal recirculation of nitrified mixed liquor to an anoxic zone converts nitrate to inert nitrogen gas (N2); anaerobic zones stimulate Polyphosphate Accumulating Organisms (PAOs) to uptake phosphate.",
+      "Tertiary Polishing & Disinfection: Media filtration removes residual turbidity, followed by germicidal ultraviolet irradiation (254 nm) before river discharge."
+    ],
+    "keyFacts": [
+      "Preliminary and primary treatments are physical processes; secondary is biological; tertiary is chemical and microbiological.",
+      "Biological phosphorus removal relies on PAOs (e.g. Accumulibacter phosphatis) taking up polyphosphate in luxury quantities under alternating anaerobic/aerobic conditions.",
+      "UV disinfection operates at 254 nm wavelength, forming cyclobutane pyrimidine dimers (CPDs) that prevent microbial DNA replication."
+    ],
+    "commonMistakes": [
+      "Assuming primary treatment removes dissolved sugars and amino acids (primary removes only physical settleable solids; biological secondary removes dissolved organics).",
+      "Confusing disinfection with sterilization (disinfection reduces pathogens to safe environmental limits; sterilization kills 100% of all life forms)."
+    ],
+    "mcqs": [
+      {
+        "question": "Which treatment stage is responsible for removing the majority of dissolved Biochemical Oxygen Demand (BOD)?",
+        "options": [
+          "Secondary (Biological) Treatment",
+          "Primary Physical Sedimentation",
+          "Bar Screen Preliminary Pretreatment",
+          "Chlorine Disinfection"
+        ],
+        "answerIndex": 0,
+        "explanation": "Secondary biological treatment (activated sludge, biofilters) relies on microorganisms to metabolize and remove 85–95% of dissolved organic BOD."
+      },
+      {
+        "question": "What physical mechanism governs primary clarification in wastewater treatment plants?",
+        "options": [
+          "Gravitational settling of settleable suspended solids",
+          "Membrane nanofiltration",
+          "Centrifugal spinning",
+          "Reverse osmosis"
+        ],
+        "answerIndex": 0,
+        "explanation": "Primary clarifiers rely on quiescent gravity settling to separate heavy settleable solids as primary sludge and floatable fats/oils as scum."
+      },
+      {
+        "question": "In tertiary treatment, what two-step biological process removes nitrogen from wastewater?",
+        "options": [
+          "Aerobic Nitrification (NH4+ to NO3-) followed by Anoxic Denitrification (NO3- to N2 gas)",
+          "Hydrolysis followed by Methanogenesis",
+          "Glycolysis followed by Fermentation",
+          "Phytostabilization followed by Biosorption"
+        ],
+        "answerIndex": 0,
+        "explanation": "Autotrophs (Nitrosomonas/Nitrobacter) oxidize ammonium to nitrate aerobically, after which heterotrophs (Pseudomonas) reduce nitrate to N2 gas under anoxic conditions."
+      },
+      {
+        "question": "What is the primary advantage of Ultraviolet (UV) disinfection over chlorination in tertiary wastewater treatment?",
+        "options": [
+          "Does not produce carcinogenic disinfection by-products (e.g. trihalomethanes) and leaves no toxic chemical residue",
+          "Is completely free of electrical cost",
+          "Kills bacteria by boiling the water",
+          "Removes heavy metals"
+        ],
+        "answerIndex": 0,
+        "explanation": "UV light damages microbial DNA directly through photochemical dimerization without generating toxic organochlorine byproducts like trihalomethanes."
+      },
+      {
+        "question": "What group of bacteria carries out Enhanced Biological Phosphorus Removal (EBPR) in tertiary wastewater systems?",
+        "options": [
+          "Polyphosphate Accumulating Organisms (PAOs, e.g. Candidatus Accumulibacter)",
+          "Methanogens",
+          "Sulfur oxidizing bacteria",
+          "Lactic acid bacteria"
+        ],
+        "answerIndex": 0,
+        "explanation": "PAOs store luxury amounts of intracellular polyphosphate under alternating anaerobic/aerobic cycles, allowing phosphorus removal via wasted sludge."
+      }
+    ],
+    "vivaQuestions": [
+      {
+        "question": "Describe the function of the anaerobic-anoxic-aerobic (A2O) process for simultaneous nitrogen and phosphorus removal.",
+        "answer": "The A2O configuration features: (1) an Anaerobic zone where PAOs release phosphate and consume volatile fatty acids, (2) an Anoxic zone where nitrate from the aerobic zone is recycled and reduced to N2 gas (denitrification), and (3) an Aerobic zone where ammonium is nitrified to nitrate and PAOs achieve luxury uptake of surplus phosphate."
+      },
+      {
+        "question": "Why must wastewater be de-chlorinated with sulfur dioxide or sodium bisulfite if chlorine is used as a tertiary disinfectant before discharging into rivers?",
+        "answer": "Residual free chlorine (hypochlorous acid) and chloramines are extremely toxic to aquatic life, particularly fish gills and benthic fauna, at concentrations as low as 0.01 mg/L. Sulfur dioxide reduces chlorine immediately to harmless chloride ions."
+      }
+    ],
+    "svg": "<svg viewBox=\"0 0 900 520\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Wastewater Treatment Stages\">\n  <rect width=\"900\" height=\"520\" rx=\"16\" fill=\"#0b1120\"/>\n  <text x=\"450\" y=\"38\" fill=\"#38bdf8\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\">Wastewater Treatment Stages: Primary, Secondary &amp; Tertiary</text>\n  <text x=\"450\" y=\"60\" fill=\"#94a3b8\" font-size=\"12\" text-anchor=\"middle\">Unit Operations: Physical Clarification, Biological Oxidation, Nutrient Removal, and UV Disinfection</text>\n\n  <!-- Stage 1: Preliminary & Primary -->\n  <g transform=\"translate(35, 80)\">\n    <rect width=\"260\" height=\"300\" rx=\"10\" fill=\"#111827\" stroke=\"#f59e0b\" stroke-width=\"2\"/>\n    <rect x=\"15\" y=\"15\" width=\"230\" height=\"28\" rx=\"6\" fill=\"#78350f\" fill-opacity=\"0.4\"/>\n    <text x=\"130\" y=\"34\" fill=\"#fde68a\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">1. PRIMARY TREATMENT</text>\n    <text x=\"130\" y=\"58\" fill=\"#94a3b8\" font-size=\"10\" text-anchor=\"middle\">Physical Unit Operations</text>\n\n    <!-- Bar screens and grit chamber -->\n    <rect x=\"25\" y=\"75\" width=\"210\" height=\"65\" rx=\"6\" fill=\"#1e293b\" stroke=\"#334155\"/>\n    <text x=\"35\" y=\"95\" fill=\"#fde68a\" font-size=\"10\" font-weight=\"bold\">Bar Screen &amp; Grit Chamber:</text>\n    <text x=\"35\" y=\"112\" fill=\"#cbd5e1\" font-size=\"9\">• Screens: Rags, plastics, debris (&gt;10 mm)</text>\n    <text x=\"35\" y=\"126\" fill=\"#cbd5e1\" font-size=\"9\">• Grit: Sand &amp; gravel (protects pumps)</text>\n\n    <!-- Primary Clarifier -->\n    <rect x=\"25\" y=\"150\" width=\"210\" height=\"85\" rx=\"6\" fill=\"#1e293b\" stroke=\"#334155\"/>\n    <text x=\"35\" y=\"170\" fill=\"#fde68a\" font-size=\"10\" font-weight=\"bold\">Primary Sedimentation Basin:</text>\n    <text x=\"35\" y=\"188\" fill=\"#cbd5e1\" font-size=\"9\">• Gravitational settling (HRT ~2 hrs)</text>\n    <text x=\"35\" y=\"204\" fill=\"#cbd5e1\" font-size=\"9\">• 50–70% Settleable TSS Removed</text>\n    <text x=\"35\" y=\"220\" fill=\"#cbd5e1\" font-size=\"9\">• 30–40% Raw BOD Removed</text>\n\n    <!-- Output to sludge -->\n    <text x=\"130\" y=\"265\" fill=\"#fca5a5\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">Primary Sludge → Anaerobic Digestion</text>\n  </g>\n\n  <!-- Arrow 1 -> 2 -->\n  <path d=\"M 295,230 L 325,230\" stroke=\"#38bdf8\" stroke-width=\"4\"/>\n  <polygon points=\"330,230 322,225 322,235\" fill=\"#38bdf8\"/>\n\n  <!-- Stage 2: Secondary Biological -->\n  <g transform=\"translate(330, 80)\">\n    <rect width=\"260\" height=\"300\" rx=\"10\" fill=\"#111827\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n    <rect x=\"15\" y=\"15\" width=\"230\" height=\"28\" rx=\"6\" fill=\"#0369a1\" fill-opacity=\"0.4\"/>\n    <text x=\"130\" y=\"34\" fill=\"#7dd3fc\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">2. SECONDARY TREATMENT</text>\n    <text x=\"130\" y=\"58\" fill=\"#94a3b8\" font-size=\"10\" text-anchor=\"middle\">Aerobic Biological Oxidation</text>\n\n    <!-- Aeration Tank -->\n    <rect x=\"25\" y=\"75\" width=\"210\" height=\"75\" rx=\"6\" fill=\"#1e293b\" stroke=\"#334155\"/>\n    <text x=\"35\" y=\"95\" fill=\"#38bdf8\" font-size=\"10\" font-weight=\"bold\">Aeration Basin (Activated Sludge):</text>\n    <text x=\"35\" y=\"112\" fill=\"#cbd5e1\" font-size=\"9\">• Aerobic heterotrophs consume BOD</text>\n    <text x=\"35\" y=\"126\" fill=\"#cbd5e1\" font-size=\"9\">• Continuous dissolved O₂ sparging</text>\n    <text x=\"35\" y=\"140\" fill=\"#cbd5e1\" font-size=\"9\">• Soluble Organics → CO₂ + Biomass</text>\n\n    <!-- Secondary Clarifier -->\n    <rect x=\"25\" y=\"160\" width=\"210\" height=\"75\" rx=\"6\" fill=\"#1e293b\" stroke=\"#334155\"/>\n    <text x=\"35\" y=\"180\" fill=\"#38bdf8\" font-size=\"10\" font-weight=\"bold\">Secondary Sedimentation:</text>\n    <text x=\"35\" y=\"198\" fill=\"#cbd5e1\" font-size=\"9\">• Settles bio-floc biomass</text>\n    <text x=\"35\" y=\"212\" fill=\"#cbd5e1\" font-size=\"9\">• RAS line recycles floc to basin</text>\n    <text x=\"35\" y=\"226\" fill=\"#a7f3d0\" font-size=\"9\" font-weight=\"bold\">• 85–95% Cumulative BOD Removed</text>\n\n    <!-- WAS line -->\n    <text x=\"130\" y=\"265\" fill=\"#fca5a5\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">WAS Purged → Dewatering</text>\n  </g>\n\n  <!-- Arrow 2 -> 3 -->\n  <path d=\"M 590,230 L 620,230\" stroke=\"#38bdf8\" stroke-width=\"4\"/>\n  <polygon points=\"625,230 617,225 617,235\" fill=\"#38bdf8\"/>\n\n  <!-- Stage 3: Tertiary Advanced & Disinfection -->\n  <g transform=\"translate(625, 80)\">\n    <rect width=\"240\" height=\"300\" rx=\"10\" fill=\"#111827\" stroke=\"#10b981\" stroke-width=\"2\"/>\n    <rect x=\"15\" y=\"15\" width=\"210\" height=\"28\" rx=\"6\" fill=\"#064e3b\" fill-opacity=\"0.4\"/>\n    <text x=\"120\" y=\"34\" fill=\"#6ee7b7\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">3. TERTIARY ADVANCED</text>\n    <text x=\"120\" y=\"58\" fill=\"#94a3b8\" font-size=\"10\" text-anchor=\"middle\">Nutrients &amp; Disinfection</text>\n\n    <!-- Biological Nutrient Removal -->\n    <rect x=\"20\" y=\"75\" width=\"200\" height=\"75\" rx=\"6\" fill=\"#1e293b\" stroke=\"#334155\"/>\n    <text x=\"30\" y=\"95\" fill=\"#10b981\" font-size=\"10\" font-weight=\"bold\">Nutrient Removal (BNR):</text>\n    <text x=\"30\" y=\"112\" fill=\"#cbd5e1\" font-size=\"9\">• Nitrification: NH₄⁺ → NO₃⁻</text>\n    <text x=\"30\" y=\"126\" fill=\"#cbd5e1\" font-size=\"9\">• Denitrification: NO₃⁻ → N₂ gas</text>\n    <text x=\"30\" y=\"140\" fill=\"#cbd5e1\" font-size=\"9\">• EBPR: PAOs remove Phosphorus</text>\n\n    <!-- Filtration & UV -->\n    <rect x=\"20\" y=\"160\" width=\"200\" height=\"75\" rx=\"6\" fill=\"#1e293b\" stroke=\"#334155\"/>\n    <text x=\"30\" y=\"180\" fill=\"#10b981\" font-size=\"10\" font-weight=\"bold\">Filtration &amp; Disinfection:</text>\n    <text x=\"30\" y=\"198\" fill=\"#cbd5e1\" font-size=\"9\">• Sand/Disk media filtration</text>\n    <text x=\"30\" y=\"212\" fill=\"#cbd5e1\" font-size=\"9\">• Germicidal UV irradiation (254 nm)</text>\n    <text x=\"30\" y=\"226\" fill=\"#a7f3d0\" font-size=\"9\" font-weight=\"bold\">• Inactivates 99.99% pathogens</text>\n\n    <text x=\"120\" y=\"265\" fill=\"#38bdf8\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">Discharge / Industrial Reuse Water</text>\n  </g>\n\n  <!-- Bottom Comparison Strip -->\n  <g transform=\"translate(35, 400)\">\n    <rect width=\"830\" height=\"95\" rx=\"10\" fill=\"#111827\" stroke=\"#334155\"/>\n    <text x=\"25\" y=\"24\" fill=\"#38bdf8\" font-size=\"11\" font-weight=\"bold\">Comparative Unit Operation Efficiency:</text>\n    <text x=\"25\" y=\"44\" fill=\"#cbd5e1\" font-size=\"10\">• Primary Effluent Quality: TSS ~60 mg/L, BOD₅ ~120 mg/L (High turbidity, pathogens present)</text>\n    <text x=\"25\" y=\"60\" fill=\"#cbd5e1\" font-size=\"10\">• Secondary Effluent Quality: TSS ~15 mg/L, BOD₅ ~10 mg/L (Clear, but carries Total Nitrogen ~25 mg/L and Phosphorus ~6 mg/L)</text>\n    <text x=\"25\" y=\"78\" fill=\"#10b981\" font-size=\"10\" font-weight=\"bold\">• Tertiary Polished Water: TSS &lt; 2 mg/L, BOD₅ &lt; 2 mg/L, Total N &lt; 3 mg/L, Total P &lt; 0.1 mg/L, E. coli &lt; 1 CFU/100 mL (Safe for direct environmental discharge)</text>\n  </g>\n</svg>",
+    "description": "Multi-stage wastewater treatment diagram comparing Preliminary physical screening, Primary gravitational clarification, Secondary aerobic biological oxidation, and Tertiary nutrient removal and germicidal UV disinfection.",
+    "keyLabels": [
+      "Bar Screens",
+      "Primary Clarifier",
+      "Aeration Basin",
+      "Secondary Clarifier",
+      "Biological Nutrient Removal (BNR)",
+      "Nitrification/Denitrification",
+      "Enhanced Bio-P Removal (EBPR)",
+      "UV Disinfection (254 nm)"
+    ],
+    "number": 50,
+    "educationalNotes": [
+      "Preliminary and primary treatments are physical processes; secondary is biological; tertiary is chemical and microbiological.",
+      "Biological phosphorus removal relies on PAOs (e.g. Accumulibacter phosphatis) taking up polyphosphate in luxury quantities under alternating anaerobic/aerobic conditions.",
+      "UV disinfection operates at 254 nm wavelength, forming cyclobutane pyrimidine dimers (CPDs) that prevent microbial DNA replication."
+    ]
+  },
+  {
+    "id": "petroleum-bioremediation",
+    "title": "Petroleum Hydrocarbon Bioremediation: Alkane Monooxygenase & Biosurfactants",
+    "category": "Environmental Biotechnology",
+    "categoryIcon": "🌱",
+    "keywords": [
+      "bioremediation",
+      "petroleum",
+      "hydrocarbons",
+      "alkane monooxygenase",
+      "Alkanivorax",
+      "biosurfactants",
+      "rhamnolipids",
+      "bio-sparging",
+      "bioventing"
+    ],
+    "overview": "Petroleum hydrocarbon spills contaminate aquatic and terrestrial ecosystems with complex mixtures of aliphatics, cycloalkanes, and polycyclic aromatic hydrocarbons (PAHs). Specialized hydrocarbonoclastic bacteria (e.g. Alkanivorax borkumensis, Pseudomonas putida) biodegrade these toxic compounds into harmless carbon dioxide and water. Bacteria secrete glycolipid biosurfactants (such as rhamnolipids) that emulsify hydrophobic oil droplets, increasing interfacial surface area. Membrane-bound Alkane Hydroxylase (AlkB) complexes insert molecular oxygen into terminal alkanes to initiate fatty acid beta-oxidation.",
+    "components": [
+      {
+        "name": "Biosurfactants (Rhamnolipids & Sophorolipids)",
+        "function": "Amphiphilic glycolipids that lower interfacial tension, emulsifying crude oil into microdroplets to enhance bacterial bioavailability."
+      },
+      {
+        "name": "AlkB Alkane Monooxygenase System",
+        "function": "Membrane non-heme diiron enzyme working with rubredoxin (RubA) and rubredoxin reductase (RubB) to hydroxylate terminal methyl groups into primary alcohols."
+      },
+      {
+        "name": "Alcohol & Aldehyde Dehydrogenases",
+        "function": "Sequential dehydrogenases converting primary alcohols into fatty acids for entry into cellular beta-oxidation."
+      },
+      {
+        "name": "Bioventing & Biosparging Systems",
+        "function": "Engineering techniques delivering controlled oxygen and nutrient feeds (N and P fertilizers) to contaminated soil and groundwater without volatilizing toxics."
+      },
+      {
+        "name": "Hydrocarbonoclastic Bacteria (HCB)",
+        "function": "Obligate oil-degrading marine and soil bacteria that bloom rapidly following crude oil spills (Alkanivorax, Cycloclasticus)."
+      }
+    ],
+    "mechanism": [
+      "Biosurfactant Emulsification: Bacteria secrete rhamnolipids, reducing water-oil interfacial tension from 72 to <30 mN/m, dispersing slicks into microdroplets.",
+      "Membrane Adherence: Hydrophobic bacterial cell envelopes adhere directly to emulsified hydrocarbon droplets.",
+      "Terminal Alkane Hydroxylation: AlkB monooxygenase uses molecular O2 and NADH (via rubredoxin) to convert alkane (R-CH3) to primary alcohol (R-CH2OH).",
+      "Dehydrogenation to Fatty Acids: Alcohol dehydrogenase yields an aldehyde, which aldehyde dehydrogenase oxidizes to a fatty acid.",
+      "Beta-Oxidation to Acetyl-CoA: Fatty acyl-CoA synthetase primes the fatty acid, which undergoes mitochondrial/peroxisomal beta-oxidation, feeding acetyl-CoA into the Krebs cycle for biomass and CO2."
+    ],
+    "keyFacts": [
+      "Alkanivorax borkumensis accounts for <1% of natural unpolluted seawater microbial communities but expands to >80–90% of the entire bacterial population after an oil spill.",
+      "Biostimulation relies on adding limiting inorganic nutrients: the optimal atomic C:N:P stoichiometry for petroleum bioremediation is approximately 100:10:1.",
+      "Polycyclic aromatic hydrocarbons (PAHs) with 4 or more fused benzene rings (e.g. benzo[a]pyrene) are recalcitrant and require ring-hydroxylating dioxygenases."
+    ],
+    "commonMistakes": [
+      "Assuming oil degrades anaerobically at the same rate as aerobically (aerobic degradation via monooxygenases is orders of magnitude faster).",
+      "Believing chemical dispersants digest oil (chemical dispersants merely break oil into droplets; living bacteria must digest the hydrocarbons)."
+    ],
+    "mcqs": [
+      {
+        "question": "Which bacterial species is world-renowned as an obligate marine hydrocarbonoclastic bacterium that blooms after crude oil spills?",
+        "options": [
+          "Alkanivorax borkumensis",
+          "Escherichia coli",
+          "Streptococcus pneumoniae",
+          "Lactobacillus acidophilus"
+        ],
+        "answerIndex": 0,
+        "explanation": "Alkanivorax borkumensis is an obligate hydrocarbon-degrading bacterium that uses aliphatic hydrocarbons as its primary carbon and energy source."
+      },
+      {
+        "question": "What is the biochemical role of bacterial biosurfactants like rhamnolipids in petroleum bioremediation?",
+        "options": [
+          "They lower interfacial tension, emulsifying hydrophobic oil into microdroplets to increase microbial bioavailability",
+          "They neutralize bacterial toxins",
+          "They freeze the oil into solid blocks",
+          "They convert petroleum directly into alcohol"
+        ],
+        "answerIndex": 0,
+        "explanation": "Biosurfactants emulsify insoluble hydrocarbon layers into high-surface-area micro-emulsions, allowing bacteria to physically dock and digest them."
+      },
+      {
+        "question": "Which multi-protein enzyme system oxidizes terminal methyl groups of linear alkanes into primary alcohols?",
+        "options": [
+          "AlkB Alkane Monooxygenase / Rubredoxin complex",
+          "DNA Polymerase I",
+          "Amylase",
+          "Ribulose-1,5-bisphosphate carboxylase"
+        ],
+        "answerIndex": 0,
+        "explanation": "The AlkB system (AlkB hydroxylase + rubredoxin + rubredoxin reductase) inserts an oxygen atom from O2 into the alkane to yield a primary alcohol."
+      },
+      {
+        "question": "What inorganic nutrient ratio (C:N:P) is generally supplemented during environmental biostimulation of petroleum-contaminated soils?",
+        "options": [
+          "~100 : 10 : 1",
+          "~1 : 1 : 1",
+          "~1000 : 1 : 0.01",
+          "~10 : 100 : 50"
+        ],
+        "answerIndex": 0,
+        "explanation": "Because petroleum contains massive organic carbon with negligible nitrogen or phosphorus, supplementing N and P at ~100:10:1 overcomes nutrient limitation."
+      },
+      {
+        "question": "What is the primary difference between bioventing and biosparging in field environmental engineering?",
+        "options": [
+          "Bioventing injects air into the unsaturated vadose zone; biosparging injects air into the saturated groundwater zone",
+          "Bioventing uses plants; biosparging uses fungi",
+          "Bioventing removes heavy metals; biosparging removes acids",
+          "They are completely identical"
+        ],
+        "answerIndex": 0,
+        "explanation": "Bioventing aerates unsaturated soils above the water table, while biosparging injects pressurized air into the groundwater zone below the water table."
+      }
+    ],
+    "vivaQuestions": [
+      {
+        "question": "Distinguish between biostimulation and bioaugmentation in the context of marine oil spill cleanups.",
+        "answer": "Biostimulation involves adding limiting inorganic nutrients (nitrogen, phosphorus, iron) to stimulate indigenous hydrocarbon-degrading bacteria already adapted to the local marine environment. Bioaugmentation involves introducing exogenous laboratory-cultured or engineered strains; biostimulation is generally far more effective in open marine environments because native microbes outcompete introduced foreign strains."
+      },
+      {
+        "question": "Why are high-molecular-weight Polycyclic Aromatic Hydrocarbons (PAHs) significantly more hazardous and recalcitrant than linear n-alkanes?",
+        "answer": "PAHs feature multiple conjugated aromatic rings with high resonance stabilization energy, extreme hydrophobicity (very high Kow), and low water solubility, limiting microbial uptake. Furthermore, mammalian metabolic activation of PAHs (via Cytochrome P450 into reactive epoxides) produces potent DNA-adduct carcinogens (e.g. benzo[a]pyrene diol epoxide)."
+      }
+    ],
+    "svg": "<svg viewBox=\"0 0 900 520\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Petroleum Hydrocarbon Bioremediation\">\n  <rect width=\"900\" height=\"520\" rx=\"16\" fill=\"#0b1120\"/>\n  <text x=\"450\" y=\"38\" fill=\"#38bdf8\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\">Petroleum Hydrocarbon Bioremediation</text>\n  <text x=\"450\" y=\"60\" fill=\"#94a3b8\" font-size=\"12\" text-anchor=\"middle\">Alkane Monooxygenase Biochemistry, Rhamnolipid Emulsification, and Biostimulation Kinetics</text>\n\n  <!-- Left: Physical Emulsification by Biosurfactants -->\n  <g transform=\"translate(35, 80)\">\n    <rect width=\"400\" height=\"400\" rx=\"12\" fill=\"#111827\" stroke=\"#f59e0b\" stroke-width=\"2\"/>\n    <text x=\"200\" y=\"28\" fill=\"#fde68a\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">1. Biosurfactant Emulsification &amp; Docking</text>\n\n    <!-- Crude oil slick floating on water -->\n    <rect x=\"25\" y=\"45\" width=\"350\" height=\"35\" rx=\"6\" fill=\"#451a03\" stroke=\"#78350f\"/>\n    <text x=\"200\" y=\"68\" fill=\"#fef3c7\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">Insoluble Crude Oil Slick (Hydrophobic)</text>\n\n    <!-- Biosurfactants break into microdroplets -->\n    <g transform=\"translate(35, 100)\">\n      <!-- Microdroplet 1 -->\n      <circle cx=\"50\" cy=\"50\" r=\"35\" fill=\"#78350f\" stroke=\"#f59e0b\" stroke-width=\"2\"/>\n      <text x=\"50\" y=\"54\" fill=\"#ffffff\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">Alkane Core</text>\n      <!-- Surfactant tails -->\n      <line x1=\"50\" y1=\"15\" x2=\"50\" y2=\"5\" stroke=\"#10b981\" stroke-width=\"3\"/>\n      <circle cx=\"50\" cy=\"5\" r=\"3\" fill=\"#10b981\"/>\n      <line x1=\"85\" y1=\"50\" x2=\"95\" y2=\"50\" stroke=\"#10b981\" stroke-width=\"3\"/>\n      <circle cx=\"95\" cy=\"50\" r=\"3\" fill=\"#10b981\"/>\n\n      <!-- Microdroplet 2 with bacterium attached -->\n      <circle cx=\"210\" cy=\"50\" r=\"40\" fill=\"#78350f\" stroke=\"#f59e0b\" stroke-width=\"2\"/>\n      <!-- Attached Alkanivorax cell -->\n      <rect x=\"235\" y=\"25\" width=\"60\" height=\"30\" rx=\"15\" fill=\"#0369a1\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n      <text x=\"265\" y=\"43\" fill=\"#ffffff\" font-size=\"8\" font-weight=\"bold\" text-anchor=\"middle\">Alkanivorax</text>\n    </g>\n\n    <text x=\"200\" y=\"210\" fill=\"#34d399\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">Rhamnolipids lower interfacial tension &gt;60%</text>\n\n    <!-- Biostimulation details box -->\n    <rect x=\"25\" y=\"230\" width=\"350\" height=\"150\" rx=\"8\" fill=\"#0f172a\" stroke=\"#1e293b\"/>\n    <text x=\"35\" y=\"252\" fill=\"#38bdf8\" font-size=\"11\" font-weight=\"bold\">• Biostimulation Principles:</text>\n    <text x=\"35\" y=\"272\" fill=\"#cbd5e1\" font-size=\"10\">• Natural limiting factors: Nitrogen (N) &amp; Phosphorus (P).</text>\n    <text x=\"35\" y=\"290\" fill=\"#cbd5e1\" font-size=\"10\">• Supplementation Stoichiometry: C : N : P = 100 : 10 : 1.</text>\n    <text x=\"35\" y=\"308\" fill=\"#cbd5e1\" font-size=\"10\">• Bioventing delivers O₂ into vadose soil without volatilization.</text>\n    <text x=\"35\" y=\"326\" fill=\"#cbd5e1\" font-size=\"10\">• Biosparging injects air bubbles into saturated groundwater.</text>\n    <text x=\"35\" y=\"350\" fill=\"#10b981\" font-size=\"10\" font-weight=\"bold\">Achieves &gt;90% degradation of linear C10–C30 alkanes</text>\n  </g>\n\n  <!-- Right: AlkB Biochemical Degradation Pathway -->\n  <g transform=\"translate(465, 80)\">\n    <rect width=\"400\" height=\"400\" rx=\"12\" fill=\"#111827\" stroke=\"#10b981\" stroke-width=\"2\"/>\n    <text x=\"200\" y=\"28\" fill=\"#10b981\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">2. Alkane Monooxygenase (AlkB) Pathway</text>\n\n    <!-- Step 1: n-Alkane -->\n    <rect x=\"30\" y=\"50\" width=\"340\" height=\"40\" rx=\"6\" fill=\"#1e293b\" stroke=\"#334155\"/>\n    <text x=\"45\" y=\"74\" fill=\"#fde68a\" font-size=\"11\" font-weight=\"bold\">n-Alkane:  R—CH₂—CH₂—CH₃</text>\n\n    <!-- Reaction 1: AlkB Hydroxylation -->\n    <path d=\"M 200,90 L 200,120\" stroke=\"#38bdf8\" stroke-width=\"3\"/>\n    <polygon points=\"200,125 195,117 205,117\" fill=\"#38bdf8\"/>\n    <text x=\"270\" y=\"112\" fill=\"#38bdf8\" font-size=\"9\" font-weight=\"bold\">AlkB + O₂ + NADH</text>\n\n    <!-- Step 2: Primary Alcohol -->\n    <rect x=\"30\" y=\"125\" width=\"340\" height=\"40\" rx=\"6\" fill=\"#1e293b\" stroke=\"#334155\"/>\n    <text x=\"45\" y=\"149\" fill=\"#7dd3fc\" font-size=\"11\" font-weight=\"bold\">Primary Alcohol:  R—CH₂—CH₂—CH₂OH</text>\n\n    <!-- Reaction 2: Alcohol Dehydrogenase -->\n    <path d=\"M 200,165 L 200,195\" stroke=\"#38bdf8\" stroke-width=\"3\"/>\n    <polygon points=\"200,200 195,192 205,192\" fill=\"#38bdf8\"/>\n    <text x=\"260\" y=\"187\" fill=\"#cbd5e1\" font-size=\"9\">Alcohol Dehydrogenase</text>\n\n    <!-- Step 3: Aldehyde -->\n    <rect x=\"30\" y=\"200\" width=\"340\" height=\"40\" rx=\"6\" fill=\"#1e293b\" stroke=\"#334155\"/>\n    <text x=\"45\" y=\"224\" fill=\"#a5b4fc\" font-size=\"11\" font-weight=\"bold\">Aliphatic Aldehyde:  R—CH₂—CH₂—CHO</text>\n\n    <!-- Reaction 3: Aldehyde Dehydrogenase -->\n    <path d=\"M 200,240 L 200,270\" stroke=\"#38bdf8\" stroke-width=\"3\"/>\n    <polygon points=\"200,275 195,267 205,267\" fill=\"#38bdf8\"/>\n    <text x=\"260\" y=\"262\" fill=\"#cbd5e1\" font-size=\"9\">Aldehyde Dehydrogenase</text>\n\n    <!-- Step 4: Fatty Acid -->\n    <rect x=\"30\" y=\"275\" width=\"340\" height=\"40\" rx=\"6\" fill=\"#1e293b\" stroke=\"#334155\"/>\n    <text x=\"45\" y=\"299\" fill=\"#6ee7b7\" font-size=\"11\" font-weight=\"bold\">Fatty Acid:  R—CH₂—CH₂—COOH</text>\n\n    <!-- Final Outcome Box -->\n    <rect x=\"30\" y=\"325\" width=\"340\" height=\"55\" rx=\"6\" fill=\"#064e3b\" stroke=\"#10b981\"/>\n    <text x=\"200\" y=\"346\" fill=\"#a7f3d0\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">Beta-Oxidation Pathway → Acetyl-CoA</text>\n    <text x=\"200\" y=\"364\" fill=\"#ffffff\" font-size=\"10\" text-anchor=\"middle\">Enters TCA Cycle to yield CO₂ + H₂O + Cellular Energy</text>\n  </g>\n</svg>",
+    "description": "Detailed biochemistry of petroleum hydrocarbon bioremediation illustrating rhamnolipid biosurfactant emulsification by Alkanivorax, biostimulation stoichiometry, and the AlkB alkane monooxygenase beta-oxidation cascade.",
+    "keyLabels": [
+      "Hydrocarbon Slick",
+      "Rhamnolipid Biosurfactants",
+      "Alkanivorax borkumensis",
+      "Biostimulation (C:N:P 100:10:1)",
+      "AlkB Monooxygenase",
+      "Alcohol Dehydrogenase",
+      "Fatty Acid Beta-Oxidation",
+      "Bioventing/Biosparging"
+    ],
+    "number": 51,
+    "educationalNotes": [
+      "Alkanivorax borkumensis accounts for <1% of natural unpolluted seawater microbial communities but expands to >80–90% of the entire bacterial population after an oil spill.",
+      "Biostimulation relies on adding limiting inorganic nutrients: the optimal atomic C:N:P stoichiometry for petroleum bioremediation is approximately 100:10:1.",
+      "Polycyclic aromatic hydrocarbons (PAHs) with 4 or more fused benzene rings (e.g. benzo[a]pyrene) are recalcitrant and require ring-hydroxylating dioxygenases."
+    ]
+  },
+  {
+    "id": "phytoremediation-mechanisms",
+    "title": "Phytoremediation: Plant-Based Environmental Decontamination Mechanisms",
+    "category": "Environmental Biotechnology",
+    "categoryIcon": "🌱",
+    "keywords": [
+      "phytoremediation",
+      "phytoextraction",
+      "phytostabilization",
+      "rhizofiltration",
+      "phytodegradation",
+      "phytovolatilization",
+      "hyperaccumulators",
+      "metallothioneins",
+      "phytochelatins"
+    ],
+    "overview": "Phytoremediation is an in situ, solar-driven green biotechnology utilizing green plants, trees, and associated rhizosphere microorganisms to remediate environmental soils, sludges, and groundwaters contaminated by toxic heavy metals, radionuclides, pesticides, and organic xenobiotics. Mechanisms are partitioned based on pollutant fate: Phytoextraction (translocation of metals to harvestable shoots by hyperaccumulators), Phytostabilization (immobilization in roots/rhizosphere to prevent leaching), Rhizofiltration (root adsorption from aqueous streams), Phytodegradation (enzymatic breakdown by plant dehalogenases), and Phytovolatilization (transpiration of volatile modified elements like mercury or selenium).",
+    "components": [
+      {
+        "name": "Hyperaccumulator Plants (e.g. Thlaspi / Noccaea)",
+        "function": "Specialized flora that bioconcentrate toxic heavy metals (Zn, Cd, Ni, Pb) in shoot tissues >100–1000 times higher than non-accumulating plants without toxicity."
+      },
+      {
+        "name": "Phytochelatins & Metallothioneins",
+        "function": "Cysteine-rich heavy metal-chelating peptides (synthesized from glutathione by phytochelatin synthase) that sequester toxic ions into root vacuoles."
+      },
+      {
+        "name": "Rhizosphere Microbial Consortia (Plant Growth-Promoting Rhizobacteria)",
+        "function": "Root-associated microbes that secrete siderophores and organic acids, solubilizing mineral-bound metals or degrading organic contaminants."
+      },
+      {
+        "name": "Plant Intracellular Xenobiotic Enzymes",
+        "function": "Cytochrome P450 monooxygenases, glutathione S-transferases (GSTs), and peroxidases that metabolize organic xenobiotics ('Green Liver' model)."
+      },
+      {
+        "name": "Volatilization Transpirational Stream",
+        "function": "Xylem vascular conduits that transport methylated selenium or elemental mercury vapor (Hg0) to stomata for atmospheric dispersion."
+      }
+    ],
+    "mechanism": [
+      "Phytoextraction: Roots absorb bioavailable soil metals (e.g. Cd, Ni, Zn); xylem translocates ions upward; metals complex with phytochelatins and store safely in leaf vacuoles. Biomass is subsequently harvested and incinerated.",
+      "Phytostabilization: Plant roots secrete exudates that precipitate heavy metals (e.g., Lead as insoluble lead pyromorphite), reducing bioavailability and halting groundwater plume migration.",
+      "Rhizofiltration: Hydroponically cultivated plant root networks (e.g. Helianthus annuus) adsorb radioactive isotopes (Cs-137, Sr-90) and heavy metals from contaminated wastewater effluents.",
+      "Phytodegradation: Plant-produced enzymes (nitroreductases, dehalogenases) metabolize organic contaminants (TNT, PCBs, atrazine) into harmless cellular building blocks.",
+      "Phytovolatilization: Plants absorb selenium or toxic mercury (Hg2+), use mercuric reductase to reduce it to volatile elemental Hg0, and transpire it into the air at low, diffuse concentrations."
+    ],
+    "keyFacts": [
+      "A hyperaccumulator plant is formally defined as accumulating >1,000 mg/kg dry weight of Ni, Pb, or Cu, or >10,000 mg/kg of Zn, or >100 mg/kg of Cd.",
+      "The 'Green Liver Model' describes plant metabolism of organic xenobiotics through Phase I (transformation via P450s), Phase II (conjugation via glutathione), and Phase III (vacuolar sequestration).",
+      "Sunflowers (Helianthus annuus) and Brassica juncea (Indian mustard) were famously deployed at Chernobyl to extract radioactive Cesium-137 and Strontium-90 from pond water."
+    ],
+    "commonMistakes": [
+      "Assuming plants destroy heavy metals (elements cannot be destroyed; metals are either concentrated in shoots or immobilized in roots).",
+      "Confusing phytostabilization with phytoextraction (phytostabilization leaves metals trapped in soil roots; phytoextraction exports metals into harvestable foliage)."
+    ],
+    "mcqs": [
+      {
+        "question": "Which phytoremediation mechanism involves the uptake and concentration of toxic metals into harvestable aerial plant shoots?",
+        "options": [
+          "Phytoextraction",
+          "Phytostabilization",
+          "Phytovolatilization",
+          "Bio-sparging"
+        ],
+        "answerIndex": 0,
+        "explanation": "Phytoextraction uses hyperaccumulator roots to absorb metals and translocate them into aboveground stems and leaves, which are then harvested."
+      },
+      {
+        "question": "Which cysteine-rich peptide synthesized from glutathione sequesters toxic heavy metals (Cd, Pb) into plant cell vacuoles?",
+        "options": [
+          "Phytochelatins",
+          "Phytochromes",
+          "Auxins",
+          "Phytoalexins"
+        ],
+        "answerIndex": 0,
+        "explanation": "Phytochelatins (gamma-Glu-Cys)n-Gly are non-protein peptides that chelate heavy metal cations via thiol groups and transport them into vacuoles."
+      },
+      {
+        "question": "What term describes the use of plant roots grown in aquatic hydroponic systems to filter metals and radionuclides from contaminated water?",
+        "options": [
+          "Rhizofiltration",
+          "Bioventing",
+          "Composting",
+          "Biomining"
+        ],
+        "answerIndex": 0,
+        "explanation": "Rhizofiltration is the adsorption and precipitation of aqueous contaminants onto the root systems of hydroponically cultivated plants."
+      },
+      {
+        "question": "In the 'Green Liver' model of plant xenobiotic metabolism, what occurs during Phase II?",
+        "options": [
+          "Conjugation of activated xenobiotics to glutathione or glucose for vacuolar storage",
+          "Oxidation by Cytochrome P450",
+          "Photosynthetic carbon fixation",
+          "Transpiration through stomata"
+        ],
+        "answerIndex": 0,
+        "explanation": "Phase II conjugates Phase I-activated electrophilic metabolites to hydrophilic moieties (glutathione via GSTs, or glucose) to prepare them for sequestration."
+      },
+      {
+        "question": "Which plant was extensively deployed at the Chernobyl nuclear disaster site to rhizofilter radioactive Cesium-137 and Strontium-90?",
+        "options": [
+          "Helianthus annuus (Sunflower)",
+          "Zea mays (Corn)",
+          "Arabidopsis thaliana",
+          "Oryza sativa (Rice)"
+        ],
+        "answerIndex": 0,
+        "explanation": "Sunflowers (Helianthus annuus) possess expansive fibrous root systems that efficiently bio-accumulate radioisotopes like 137-Cs and 90-Sr."
+      }
+    ],
+    "vivaQuestions": [
+      {
+        "question": "What are the major ecological limitations of phytoremediation compared to excavation and physical soil washing?",
+        "answer": "Phytoremediation is limited by: (1) root depth penetration (typically restricted to the top 1–2 meters of soil), (2) long time horizons required (often 3 to 10+ growing seasons), (3) phytotoxicity if contaminant concentrations are too lethal for plant survival, and (4) risk of metal-laden foliage entering the herbivore food chain."
+      },
+      {
+        "question": "How does genetic engineering enhance phytoremediation capabilities?",
+        "answer": "By transgenically expressing bacterial detoxification genes in plants: for example, expressing the bacterial merA (mercuric ion reductase) and merB (organomercurial lyase) genes in plants allows them to degrade toxic methylmercury into volatile, less toxic elemental mercury (Hg0)."
+      }
+    ],
+    "svg": "<svg viewBox=\"0 0 900 520\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Phytoremediation Mechanisms\">\n  <rect width=\"900\" height=\"520\" rx=\"16\" fill=\"#0b1120\"/>\n  <text x=\"450\" y=\"38\" fill=\"#38bdf8\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\">Phytoremediation: Plant-Based Environmental Decontamination</text>\n  <text x=\"450\" y=\"60\" fill=\"#94a3b8\" font-size=\"12\" text-anchor=\"middle\">Five Core Modalities: Extraction, Stabilization, Rhizofiltration, Degradation &amp; Volatilization</text>\n\n  <!-- Central Schematic Tree/Plant on Soil Horizon -->\n  <g transform=\"translate(40, 80)\">\n    <!-- Soil Line -->\n    <rect x=\"0\" y=\"220\" width=\"460\" height=\"170\" fill=\"#1e1b4b\" fill-opacity=\"0.5\" stroke=\"#475569\"/>\n    <text x=\"230\" y=\"240\" fill=\"#94a3b8\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">Contaminated Soil &amp; Groundwater Horizon</text>\n\n    <!-- Tree Stem & Canopy -->\n    <!-- Trunk -->\n    <rect x=\"215\" y=\"100\" width=\"30\" height=\"120\" fill=\"#78350f\" rx=\"4\"/>\n    <!-- Canopy Foliage -->\n    <ellipse cx=\"230\" cy=\"70\" rx=\"90\" ry=\"55\" fill=\"#047857\" stroke=\"#10b981\" stroke-width=\"2\"/>\n    <ellipse cx=\"190\" cy=\"55\" rx=\"50\" ry=\"40\" fill=\"#059669\"/>\n    <ellipse cx=\"270\" cy=\"55\" rx=\"50\" ry=\"40\" fill=\"#059669\"/>\n    <text x=\"230\" y=\"75\" fill=\"#f0fdf4\" font-size=\"12\" font-weight=\"bold\" text-anchor=\"middle\">Harvestable Shoots</text>\n\n    <!-- Root System Network -->\n    <path d=\"M 230,220 Q 200,280 140,320 M 230,220 Q 250,290 320,330 M 230,220 L 230,350 M 215,250 Q 170,270 110,280 M 245,260 Q 290,280 350,290\" stroke=\"#f59e0b\" stroke-width=\"4\" fill=\"none\"/>\n    <text x=\"230\" y=\"375\" fill=\"#fde68a\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">Deep Root &amp; Mycorrhizal Network</text>\n\n    <!-- Heavy metal markers in soil -->\n    <circle cx=\"80\" cy=\"270\" r=\"8\" fill=\"#ef4444\"/>\n    <text x=\"80\" y=\"274\" fill=\"#ffffff\" font-size=\"8\" font-weight=\"bold\" text-anchor=\"middle\">Pb</text>\n    <circle cx=\"160\" cy=\"300\" r=\"8\" fill=\"#ef4444\"/>\n    <text x=\"160\" y=\"304\" fill=\"#ffffff\" font-size=\"8\" font-weight=\"bold\" text-anchor=\"middle\">Cd</text>\n    <circle cx=\"360\" cy=\"270\" r=\"8\" fill=\"#ef4444\"/>\n    <text x=\"360\" y=\"274\" fill=\"#ffffff\" font-size=\"8\" font-weight=\"bold\" text-anchor=\"middle\">Ni</text>\n    <circle cx=\"300\" cy=\"310\" r=\"8\" fill=\"#ef4444\"/>\n    <text x=\"300\" y=\"314\" fill=\"#ffffff\" font-size=\"8\" font-weight=\"bold\" text-anchor=\"middle\">As</text>\n\n    <!-- Xylem Translocation Arrows upward -->\n    <path d=\"M 225,210 L 225,120\" stroke=\"#38bdf8\" stroke-width=\"3\" stroke-dasharray=\"3,2\"/>\n    <polygon points=\"225,115 221,123 229,123\" fill=\"#38bdf8\"/>\n    <text x=\"175\" y=\"160\" fill=\"#38bdf8\" font-size=\"9\" font-weight=\"bold\">Phytoextraction</text>\n\n    <!-- Stomatal Volatilization vapor -->\n    <path d=\"M 280,30 Q 310,10 340,25\" fill=\"none\" stroke=\"#a855f7\" stroke-width=\"2\" stroke-dasharray=\"3,3\"/>\n    <text x=\"340\" y=\"15\" fill=\"#c084fc\" font-size=\"9\" font-weight=\"bold\">Phytovolatilization (Hg⁰, Se)</text>\n  </g>\n\n  <!-- Right: The 5 Modalities Definition Cards -->\n  <g transform=\"translate(520, 80)\">\n    <!-- 1. Phytoextraction -->\n    <rect width=\"345\" height=\"68\" rx=\"8\" fill=\"#111827\" stroke=\"#10b981\" stroke-width=\"1.5\"/>\n    <text x=\"15\" y=\"20\" fill=\"#34d399\" font-size=\"11\" font-weight=\"bold\">1. Phytoextraction (Phytoaccumulation)</text>\n    <text x=\"15\" y=\"38\" fill=\"#cbd5e1\" font-size=\"9\">• Hyperaccumulators (Noccaea, Alyssum) take up metals.</text>\n    <text x=\"15\" y=\"52\" fill=\"#cbd5e1\" font-size=\"9\">• Translocated via xylem to shoots; foliage harvested &amp; burned.</text>\n\n    <!-- 2. Phytostabilization -->\n    <g transform=\"translate(0, 78)\">\n      <rect width=\"345\" height=\"68\" rx=\"8\" fill=\"#111827\" stroke=\"#f59e0b\" stroke-width=\"1.5\"/>\n      <text x=\"15\" y=\"20\" fill=\"#fde68a\" font-size=\"11\" font-weight=\"bold\">2. Phytostabilization</text>\n      <text x=\"15\" y=\"38\" fill=\"#cbd5e1\" font-size=\"9\">• Root exudates immobilize metals (Pb, Cr) in the rhizosphere.</text>\n      <text x=\"15\" y=\"52\" fill=\"#cbd5e1\" font-size=\"9\">• Halts groundwater leaching and windblown dust migration.</text>\n    </g>\n\n    <!-- 3. Rhizofiltration -->\n    <g transform=\"translate(0, 156)\">\n      <rect width=\"345\" height=\"68\" rx=\"8\" fill=\"#111827\" stroke=\"#38bdf8\" stroke-width=\"1.5\"/>\n      <text x=\"15\" y=\"20\" fill=\"#38bdf8\" font-size=\"11\" font-weight=\"bold\">3. Rhizofiltration</text>\n      <text x=\"15\" y=\"38\" fill=\"#cbd5e1\" font-size=\"9\">• Hydroponic roots filter heavy metals from aqueous effluents.</text>\n      <text x=\"15\" y=\"52\" fill=\"#cbd5e1\" font-size=\"9\">• Sunflowers filtered ¹³⁷Cs &amp; ⁹⁰Sr at Chernobyl ponds.</text>\n    </g>\n\n    <!-- 4. Phytodegradation & 5. Volatilization -->\n    <g transform=\"translate(0, 234)\">\n      <rect width=\"345\" height=\"85\" rx=\"8\" fill=\"#111827\" stroke=\"#a855f7\" stroke-width=\"1.5\"/>\n      <text x=\"15\" y=\"20\" fill=\"#c084fc\" font-size=\"11\" font-weight=\"bold\">4. Phytodegradation &amp; 5. Phytovolatilization</text>\n      <text x=\"15\" y=\"38\" fill=\"#cbd5e1\" font-size=\"9\">• Green Liver Model: P450s &amp; GSTs digest pesticides &amp; TNT.</text>\n      <text x=\"15\" y=\"52\" fill=\"#cbd5e1\" font-size=\"9\">• Phytovolatilization: Enzymatic conversion into volatile forms</text>\n      <text x=\"15\" y=\"66\" fill=\"#a7f3d0\" font-size=\"9\" font-weight=\"bold\">(e.g. bacterial merA/B plants convert methylmercury to Hg⁰ vapor)</text>\n    </g>\n  </g>\n\n  <!-- Bottom Summary Strip -->\n  <rect x=\"35\" y=\"420\" width=\"830\" height=\"80\" rx=\"8\" fill=\"#111827\" stroke=\"#334155\"/>\n  <text x=\"25\" y=\"24\" fill=\"#38bdf8\" font-size=\"11\" font-weight=\"bold\">Cellular Sequestration Machinery: Phytochelatins &amp; Metallothioneins:</text>\n  <text x=\"25\" y=\"44\" fill=\"#cbd5e1\" font-size=\"10\">• Heavy metals (Cd²⁺, As³⁺) trigger Phytochelatin Synthase to polymerize glutathione into (γ-Glu-Cys)ₙ-Gly.</text>\n  <text x=\"25\" y=\"62\" fill=\"#cbd5e1\" font-size=\"10\">• Thiol (-SH) groups bind metals into stable complexes; ABC-transporters pump complexes into the central vacuole for lifetime storage.</text>\n</svg>",
+    "description": "Overview of phytoremediation strategies illustrating the plant-soil-atmosphere interface for phytoextraction, phytostabilization, rhizofiltration, phytodegradation, and phytovolatilization with vacuolar phytochelatin storage.",
+    "keyLabels": [
+      "Hyperaccumulator Plant",
+      "Phytoextraction",
+      "Phytostabilization",
+      "Rhizofiltration",
+      "Phytodegradation (Green Liver)",
+      "Phytovolatilization",
+      "Phytochelatins",
+      "Vacuolar Sequestration"
+    ],
+    "number": 52,
+    "educationalNotes": [
+      "A hyperaccumulator plant is formally defined as accumulating >1,000 mg/kg dry weight of Ni, Pb, or Cu, or >10,000 mg/kg of Zn, or >100 mg/kg of Cd.",
+      "The 'Green Liver Model' describes plant metabolism of organic xenobiotics through Phase I (transformation via P450s), Phase II (conjugation via glutathione), and Phase III (vacuolar sequestration).",
+      "Sunflowers (Helianthus annuus) and Brassica juncea (Indian mustard) were famously deployed at Chernobyl to extract radioactive Cesium-137 and Strontium-90 from pond water."
+    ]
+  },
+  {
+    "id": "bioaugmentation-biosorption",
+    "title": "Bioaugmentation vs Biosorption: Active Living Catalysis vs Biomass Adsorption",
+    "category": "Environmental Biotechnology",
+    "categoryIcon": "🌱",
+    "keywords": [
+      "bioaugmentation",
+      "biosorption",
+      "heavy metals",
+      "adsorption isotherm",
+      "Langmuir",
+      "Freundlich",
+      "chitosan",
+      "alginate",
+      "inactive biomass",
+      "dead biomass"
+    ],
+    "overview": "Remediation of industrial effluents relies on two distinct biotechnological strategies: Bioaugmentation, the introduction of specific, highly adapted or genetically engineered live microbial cultures into an existing treatment system to accelerate biodegradation of recalcitrant pollutants; and Biosorption, the passive physicochemical binding and sequestration of heavy metal ions or dyes by non-living, inactive microbial, fungal, or algal biomass through surface functional groups (carboxyl, phosphate, amino, sulfate) independent of cellular metabolism.",
+    "components": [
+      {
+        "name": "Bioaugmentation Inoculum (Specialized Consortia)",
+        "function": "Living bacterial consortia (e.g. Dehalococcoides for PCE/TCE dechlorination) introduced to seed bioreactors lacking competent native degraders."
+      },
+      {
+        "name": "Plasmid-Borne Catabolic Enzymes",
+        "function": "Catabolic plasmids (TOL, NAH, CAM) that disseminate multi-step degradation operons through horizontal gene transfer."
+      },
+      {
+        "name": "Biosorbent Biomass (Fungi, Algae, Chitosan)",
+        "function": "Inexpensive waste biomass (Saccharomyces, Aspergillus niger, brown algae Sargassum) treated with alkali/acid to expose high-affinity metal binding sites."
+      },
+      {
+        "name": "Surface Functional Groups (-COOH, -PO4, -NH2)",
+        "function": "Negatively charged ligands on cell wall peptidoglycan, chitin, and alginates that bind cationic heavy metals via ion exchange and complexation."
+      },
+      {
+        "name": "Desorption & Biomass Regeneration",
+        "function": "Dilute acid (HCl, EDTA) stripping that recovers concentrated valuable metals and recharges the biosorbent column for multiple cycles."
+      }
+    ],
+    "mechanism": [
+      "Bioaugmentation Inoculation: Specialized live microbes are dosed into contaminated bioreactors or groundwater plumes.",
+      "Ecological Acclimatization & Colonization: Inoculated strains survive predation, outcompete natives, and express catabolic enzymes to mineralize recalcitrant toxics (e.g. chlorinated solvents to harmless ethene).",
+      "Biosorption Surface Complexation: Inactive biomass encounters metal-laden industrial effluent (Pb2+, Cu2+, Cr6+, Au3+).",
+      "Electrostatic Binding & Ion Exchange: Divalent metal cations displace light counter-ions (Ca2+, Mg2+, K+) on cell wall carboxyl and amino groups in minutes without requiring ATP or nutrients.",
+      "Elution & Recovery: Acid wash protonates ligands, stripping bound heavy metals into a concentrated volume for metal refining."
+    ],
+    "keyFacts": [
+      "Dehalococcoides mccartyi is the quintessential bioaugmentation bacterium: the only known organism capable of complete reductive dehalogenation of toxic tetrachloroethene (PCE) to harmless ethene.",
+      "Biosorption uses dead/inactive biomass, eliminating problems of metal toxicity, nutrient addition, and biological contamination.",
+      "Biosorption equilibrium is quantitatively modeled by Langmuir (monolayer adsorption with finite identical sites) and Freundlich (heterogeneous multilayer) isotherms."
+    ],
+    "commonMistakes": [
+      "Confusing biosorption with bioaccumulation (biosorption is passive surface adsorption onto dead or live cells; bioaccumulation is active intracellular transport and storage in living cells).",
+      "Assuming bioaugmentation always succeeds (introduced foreign strains frequently die off due to protozoan grazing, bacteriophage lysis, or inability to compete with indigenous flora)."
+    ],
+    "mcqs": [
+      {
+        "question": "Which obligate organohalide-respiring bacterium is widely bioaugmented into aquifers to dechlorinate toxic PCE/TCE to harmless ethene?",
+        "options": [
+          "Dehalococcoides mccartyi",
+          "Escherichia coli",
+          "Nitrosomonas europaea",
+          "Bacillus subtilis"
+        ],
+        "answerIndex": 0,
+        "explanation": "Dehalococcoides mccartyi is the benchmark bioaugmentation strain possessing reductive dehalogenases that convert chlorinated ethenes into non-toxic ethene."
+      },
+      {
+        "question": "What is a profound advantage of using inactive (dead) biomass over live cultures in industrial biosorption columns?",
+        "options": [
+          "Not subject to metal toxicity, requires no nutrient supply, and can be easily regenerated with acid stripping",
+          "Can synthesize new enzymes continuously",
+          "Consumes carbon dioxide",
+          "Divides every 20 minutes"
+        ],
+        "answerIndex": 0,
+        "explanation": "Dead biomass cannot be poisoned by high toxic metal concentrations, needs zero nutrient feeds or oxygen, and behaves as an inert, reusable ion-exchange resin."
+      },
+      {
+        "question": "Which adsorption isotherm assumes monolayer coverage on a structurally uniform surface with no lateral interactions between adsorbed molecules?",
+        "options": [
+          "Langmuir Isotherm",
+          "Freundlich Isotherm",
+          "BET Isotherm",
+          "Michaelis-Menten Equation"
+        ],
+        "answerIndex": 0,
+        "explanation": "The Langmuir isotherm model: qe = (qmax * b * Ce) / (1 + b * Ce) assumes finite, identical, equivalent monolayer binding sites."
+      },
+      {
+        "question": "Which biopolymer extracted from brown marine algae (Sargassum, Kelp) exhibits extraordinary biosorption capacity for heavy metals due to guluronic acid carboxyl groups?",
+        "options": [
+          "Alginate",
+          "Cellulose",
+          "Starch",
+          "Glycogen"
+        ],
+        "answerIndex": 0,
+        "explanation": "Alginates possess abundant guluronic and mannuronic acid residues with high affinity for divalent heavy metal cations via egg-box coordination."
+      },
+      {
+        "question": "What is the primary cause of failure when bioaugmenting uncharacterized commercial bacterial cultures into native contaminated sites?",
+        "options": [
+          "Competitive exclusion by indigenous microbes and predation by native protozoans/phages",
+          "Excessive oxygen",
+          "Too much nutrient",
+          "Mutational reversion of all genes"
+        ],
+        "answerIndex": 0,
+        "explanation": "Introduced microbes often fail to establish stable ecological niches due to predation by native protozoa, competition with adapted indigenous species, or abiotic stress."
+      }
+    ],
+    "vivaQuestions": [
+      {
+        "question": "Compare the mathematical formulations and assumptions of the Langmuir and Freundlich biosorption isotherms.",
+        "answer": "Langmuir: qe = (qmax * b * Ce) / (1 + b * Ce) assumes homogeneous monolayer adsorption onto finite identical sites with zero interaction between adsorbate molecules. Freundlich: qe = Kf * Ce^(1/n) is an empirical model assuming a heterogeneous surface with exponential distribution of site affinities and multilayer capacity, where n indicates adsorption favorability (1 < n < 10 is favorable)."
+      },
+      {
+        "question": "How does biosorption provide an economic and environmental advantage over conventional chemical precipitation (e.g. lime precipitation) for metal removal?",
+        "answer": "Chemical precipitation generates enormous volumes of toxic, water-laden hazardous chemical sludge that is expensive to dewater and landfill. Biosorption operates at low metal concentrations (<100 mg/L) where precipitation fails, produces minimal sludge, allows selective metal recovery and recycling via acid desorption, and uses inexpensive agricultural or fermentation waste."
+      }
+    ],
+    "svg": "<svg viewBox=\"0 0 900 520\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Bioaugmentation vs Biosorption\">\n  <rect width=\"900\" height=\"520\" rx=\"16\" fill=\"#0b1120\"/>\n  <text x=\"450\" y=\"38\" fill=\"#38bdf8\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\">Bioaugmentation vs Biosorption Technology</text>\n  <text x=\"450\" y=\"60\" fill=\"#94a3b8\" font-size=\"12\" text-anchor=\"middle\">Active Microbial Inoculation &amp; Gene Transfer vs Inactive Biomass Ion-Exchange Surface Chemistry</text>\n\n  <!-- Left: Bioaugmentation (Living Inoculum) -->\n  <g transform=\"translate(35, 80)\">\n    <rect width=\"400\" height=\"400\" rx=\"12\" fill=\"#111827\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n    <text x=\"200\" y=\"28\" fill=\"#38bdf8\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">1. BIOAUGMENTATION (Living Inoculum)</text>\n\n    <!-- Bioreactor schematic with specialized cells -->\n    <rect x=\"30\" y=\"45\" width=\"340\" height=\"150\" rx=\"10\" fill=\"#1e293b\" stroke=\"#334155\"/>\n    <text x=\"45\" y=\"68\" fill=\"#7dd3fc\" font-size=\"11\" font-weight=\"bold\">Inoculation of Specialized Degraders:</text>\n\n    <!-- Specialized bacterium -->\n    <g transform=\"translate(60, 80)\">\n      <rect width=\"110\" height=\"45\" rx=\"22\" fill=\"#0369a1\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n      <text x=\"55\" y=\"22\" fill=\"#ffffff\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">Dehalococcoides</text>\n      <text x=\"55\" y=\"34\" fill=\"#bae6fd\" font-size=\"8\" text-anchor=\"middle\">Reductive Dehalogenase</text>\n    </g>\n\n    <!-- Catabolic Plasmid Transfer -->\n    <g transform=\"translate(210, 80)\">\n      <circle cx=\"40\" cy=\"22\" r=\"14\" fill=\"#4c1d95\" stroke=\"#a855f7\" stroke-width=\"2\"/>\n      <text x=\"40\" y=\"26\" fill=\"#fde68a\" font-size=\"8\" font-weight=\"bold\" text-anchor=\"middle\">TOL</text>\n      <text x=\"40\" y=\"48\" fill=\"#d8b4fe\" font-size=\"8\" text-anchor=\"middle\">Catabolic Plasmid</text>\n    </g>\n\n    <!-- Transformation text -->\n    <text x=\"200\" y=\"160\" fill=\"#fde68a\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">Toxics (TCE / Dioxins)  →  Harmless Ethene + Cl⁻</text>\n    <text x=\"200\" y=\"180\" fill=\"#cbd5e1\" font-size=\"9\" text-anchor=\"middle\">Horizontal gene transfer endows indigenous flora with catabolic genes</text>\n\n    <!-- Bioaugmentation parameters box -->\n    <rect x=\"30\" y=\"210\" width=\"340\" height=\"170\" rx=\"8\" fill=\"#0f172a\" stroke=\"#1e293b\"/>\n    <text x=\"40\" y=\"235\" fill=\"#38bdf8\" font-size=\"11\" font-weight=\"bold\">• Key Practical Considerations:</text>\n    <text x=\"40\" y=\"255\" fill=\"#cbd5e1\" font-size=\"10\">• Used when native microbial degrading population is absent.</text>\n    <text x=\"40\" y=\"272\" fill=\"#cbd5e1\" font-size=\"10\">• Primary hurdle: Protozoan predation &amp; phage infection.</text>\n    <text x=\"40\" y=\"289\" fill=\"#cbd5e1\" font-size=\"10\">• Microencapsulation protects cells in alginate/polyurethane beads.</text>\n    <text x=\"40\" y=\"310\" fill=\"#10b981\" font-size=\"10\" font-weight=\"bold\">• Classic benchmark: Dehalococcoides mccartyi (KB-1 consortium)</text>\n    <text x=\"40\" y=\"330\" fill=\"#cbd5e1\" font-size=\"9\">Degrades carcinogenic chlorinated ethenes completely to ethene</text>\n    <text x=\"40\" y=\"355\" fill=\"#fca5a5\" font-size=\"9\">Requires live cell viability and monitoring via qPCR</text>\n  </g>\n\n  <!-- Right: Biosorption (Inactive Biomass) -->\n  <g transform=\"translate(465, 80)\">\n    <rect width=\"400\" height=\"400\" rx=\"12\" fill=\"#111827\" stroke=\"#10b981\" stroke-width=\"2\"/>\n    <text x=\"200\" y=\"28\" fill=\"#10b981\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">2. BIOSORPTION (Inactive Dead Biomass)</text>\n\n    <!-- Dead cell wall adsorbent schematic -->\n    <rect x=\"30\" y=\"45\" width=\"340\" height=\"150\" rx=\"10\" fill=\"#1e293b\" stroke=\"#334155\"/>\n    <text x=\"45\" y=\"68\" fill=\"#6ee7b7\" font-size=\"11\" font-weight=\"bold\">Cell Wall Physicochemical Ion-Exchange:</text>\n\n    <!-- Biomass wall -->\n    <rect x=\"50\" y=\"85\" width=\"200\" height=\"40\" rx=\"6\" fill=\"#064e3b\" stroke=\"#10b981\" stroke-width=\"2\"/>\n    <text x=\"150\" y=\"105\" fill=\"#a7f3d0\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">Dead Fungal / Algal Wall Matrix</text>\n    <text x=\"150\" y=\"118\" fill=\"#cbd5e1\" font-size=\"8\" text-anchor=\"middle\">Abundant -COOH, -NH₂, -PO₄³⁻ Ligands</text>\n\n    <!-- Bound heavy metal ions -->\n    <circle cx=\"280\" cy=\"95\" r=\"10\" fill=\"#ef4444\"/>\n    <text x=\"280\" y=\"99\" fill=\"#ffffff\" font-size=\"8\" font-weight=\"bold\" text-anchor=\"middle\">Pb²⁺</text>\n    <circle cx=\"310\" cy=\"115\" r=\"10\" fill=\"#ef4444\"/>\n    <text x=\"310\" y=\"119\" fill=\"#ffffff\" font-size=\"8\" font-weight=\"bold\" text-anchor=\"middle\">Cd²⁺</text>\n    <line x1=\"250\" y1=\"95\" x2=\"270\" y2=\"95\" stroke=\"#ef4444\" stroke-width=\"2\" stroke-dasharray=\"2,2\"/>\n    <line x1=\"250\" y1=\"115\" x2=\"300\" y2=\"115\" stroke=\"#ef4444\" stroke-width=\"2\" stroke-dasharray=\"2,2\"/>\n\n    <!-- Reversible arrow with acid -->\n    <text x=\"200\" y=\"165\" fill=\"#fde68a\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">Adsorption (Fast, &lt;30 min)  ⇄  Desorption (0.1 M HCl / EDTA)</text>\n    <text x=\"200\" y=\"180\" fill=\"#cbd5e1\" font-size=\"9\" text-anchor=\"middle\">Biomass regenerated for 10+ repeated industrial cycles</text>\n\n    <!-- Biosorption details box -->\n    <rect x=\"30\" y=\"210\" width=\"340\" height=\"170\" rx=\"8\" fill=\"#0f172a\" stroke=\"#1e293b\"/>\n    <text x=\"40\" y=\"235\" fill=\"#10b981\" font-size=\"11\" font-weight=\"bold\">• Biosorption Mathematical Isotherms:</text>\n    <text x=\"40\" y=\"255\" fill=\"#cbd5e1\" font-size=\"10\">• Langmuir Model: qₑ = (qₘₐₓ · b · Cₑ) / (1 + b · Cₑ)</text>\n    <text x=\"40\" y=\"272\" fill=\"#cbd5e1\" font-size=\"10\">• Freundlich Model: qₑ = K_f · Cₑ^(1/n)  (Heterogeneous sites)</text>\n    <text x=\"40\" y=\"290\" fill=\"#cbd5e1\" font-size=\"10\">• Zero toxicity limitations; works at extreme pH or salinity.</text>\n    <text x=\"40\" y=\"310\" fill=\"#fde68a\" font-size=\"10\" font-weight=\"bold\">• Waste biomass: Brewers yeast, crab shell chitosan, kelp.</text>\n    <text x=\"40\" y=\"330\" fill=\"#cbd5e1\" font-size=\"9\">Recovers precious metals (Au, Pt, Pd) and detoxifies effluents</text>\n    <text x=\"40\" y=\"355\" fill=\"#38bdf8\" font-size=\"9\">Passive: ZERO nutrient or energy inputs required!</text>\n  </g>\n</svg>",
+    "description": "Engineering comparison of bioaugmentation (introducing live specialized catabolic cultures like Dehalococcoides) with biosorption (passive surface functional group coordination of heavy metals on inactive biomass modeled by Langmuir and Freundlich isotherms).",
+    "keyLabels": [
+      "Bioaugmentation",
+      "Dehalococcoides mccartyi",
+      "Catabolic Plasmids",
+      "Biosorption",
+      "Inactive Biomass",
+      "Surface Functional Groups",
+      "Langmuir Isotherm",
+      "Desorption & Recovery"
+    ],
+    "number": 53,
+    "educationalNotes": [
+      "Dehalococcoides mccartyi is the quintessential bioaugmentation bacterium: the only known organism capable of complete reductive dehalogenation of toxic tetrachloroethene (PCE) to harmless ethene.",
+      "Biosorption uses dead/inactive biomass, eliminating problems of metal toxicity, nutrient addition, and biological contamination.",
+      "Biosorption equilibrium is quantitatively modeled by Langmuir (monolayer adsorption with finite identical sites) and Freundlich (heterogeneous multilayer) isotherms."
+    ]
+  },
+  {
+    "id": "anaerobic-digestion-stages",
+    "title": "Four-Stage Anaerobic Digestion & Biogas (CH4 + CO2) Production",
+    "category": "Environmental Biotechnology",
+    "categoryIcon": "🌱",
+    "keywords": [
+      "anaerobic digestion",
+      "biogas",
+      "hydrolysis",
+      "acidogenesis",
+      "acetogenesis",
+      "methanogenesis",
+      "methanogens",
+      "syntrophy",
+      "volatile fatty acids",
+      "VFA"
+    ],
+    "overview": "Anaerobic digestion is the multi-species biochemical conversion of complex particulate organic matter (sludge, manure, food waste) into renewable biogas (55–70% methane CH4 and 30–45% carbon dioxide CO2) and nutrient-rich digestate under strict anoxic conditions. The biochemical cascade progresses through four sequentially dependent microbiological stages: Hydrolysis (extracellular cleavage of polymers to monomers), Acidogenesis (fermentation to volatile fatty acids and alcohols), Acetogenesis (obligate syntrophic oxidation of VFAs to acetate, H2, and CO2), and Methanogenesis (archaeal reduction of acetate and H2/CO2 to methane).",
+    "components": [
+      {
+        "name": "Hydrolytic Bacteria (Bacteroidetes, Firmicutes)",
+        "function": "Secrete extracellular hydrolytic enzymes (cellulases, proteases, lipases) to break insolubles into soluble sugars, amino acids, and fatty acids."
+      },
+      {
+        "name": "Acidogenic Fermenters (Clostridium, Enterobacter)",
+        "function": "Ferment soluble monomers into volatile fatty acids (propionate, butyrate, lactate), alcohols, H2, and CO2."
+      },
+      {
+        "name": "Syntrophic Acetogenic Bacteria (Syntrophobacter, Syntrophomonas)",
+        "function": "Convert propionate and butyrate into acetate and H2; thermodynamically feasible only when methanogens keep partial pressure of H2 ultra-low."
+      },
+      {
+        "name": "Acetoclastic Methanogens (Methanosarcina, Methanosaeta)",
+        "function": "Cleave acetate into methane and carbon dioxide: CH3COOH → CH4 + CO2 (produces ~70% of total biogas methane)."
+      },
+      {
+        "name": "Hydrogenotrophic Methanogens (Methanobacterium, Methanobrevibacter)",
+        "function": "Reduce CO2 using H2 electron donor: 4 H2 + CO2 → CH4 + 2 H2O (scavenges H2, driving upstream syntrophy)."
+      }
+    ],
+    "mechanism": [
+      "Stage 1 - Hydrolysis: Complex biopolymers (cellulose, starch, proteins) are cleaved into soluble monomers by extracellular enzymes. Rate-limiting for particulate solids.",
+      "Stage 2 - Acidogenesis: Fermentative bacteria metabolize monomers into short-chain volatile fatty acids (VFAs), CO2, H2, and ammonia.",
+      "Stage 3 - Acetogenesis: Obligate syntrophs oxidize VFAs (propionate, butyrate) into acetate, H2, and CO2: CH3CH2COO- + 2 H2O → CH3COO- + 3 H2 + CO2.",
+      "Interspecies Hydrogen Transfer: Methanogens rapidly consume H2, pulling the thermodynamically unfavorable acetogenesis reaction forward (delta-G becomes negative).",
+      "Stage 4 - Methanogenesis: Acetoclastic archaea cleave acetate into CH4 and CO2, while hydrogenotrophic archaea reduce CO2 with H2, generating rich biogas."
+    ],
+    "keyFacts": [
+      "Biogas typically comprises 55–70% Methane (CH4), 30–45% Carbon Dioxide (CO2), with trace amounts of H2S and moisture.",
+      "Methane yields approximately 21–25 MJ/m^3 of calorific energy and can be upgraded to renewable natural gas (biomethane >97% CH4).",
+      "Methanogens are strictly anaerobic Archaea belonging to the phylum Euryarchaeota; they are poisoned by trace oxygen, low pH (<6.5), and unionized volatile fatty acids."
+    ],
+    "commonMistakes": [
+      "Thinking methanogens are bacteria (methanogens are strictly domain Archaea possessing ether-linked isoprenoid membrane lipids).",
+      "Assuming acidogens and methanogens have the same growth rates (acidogens double in hours; methanogens require days and are easily 'soured' by VFA overload)."
+    ],
+    "mcqs": [
+      {
+        "question": "Which of the four stages of anaerobic digestion is typically the rate-limiting step for complex particulate solid waste (e.g. lignocellulose)?",
+        "options": [
+          "Hydrolysis",
+          "Acidogenesis",
+          "Acetogenesis",
+          "Methanogenesis"
+        ],
+        "answerIndex": 0,
+        "explanation": "Hydrolysis is the rate-limiting step for particulate substrates because extracellular enzymes must physically access and depolymerize recalcitrant structures."
+      },
+      {
+        "question": "Which group of methanogenic archaea generates approximately 70% of the total methane produced in commercial anaerobic digesters?",
+        "options": [
+          "Acetoclastic methanogens (e.g. Methanosaeta, Methanosarcina)",
+          "Hydrogenotrophic methanogens",
+          "Methylotrophic methanogens",
+          "Acidogenic clostridia"
+        ],
+        "answerIndex": 0,
+        "explanation": "Acetoclastic methanogens cleave acetate into CH4 and CO2 (CH3COOH → CH4 + CO2), generating ~70% of total biogenic methane."
+      },
+      {
+        "question": "What biochemical phenomenon makes the conversion of propionate to acetate thermodynamically favorable?",
+        "options": [
+          "Interspecies Hydrogen Transfer maintaining ultra-low hydrogen partial pressure (pH2 < 10^-4 atm)",
+          "High oxygen concentration",
+          "Excess glucose addition",
+          "Extreme acidic pH"
+        ],
+        "answerIndex": 0,
+        "explanation": "Acetogenesis from propionate has a positive standard Gibbs free energy; rapid H2 consumption by hydrogenotrophic methanogens pulls the reaction forward."
+      },
+      {
+        "question": "What operational crisis occurs when organic loading rate exceeds methanogenic capacity, causing VFAs to accumulate and pH to drop below 6.5?",
+        "options": [
+          "Digester Soured (Acidification / VFA Stuck)",
+          "Sludge Bulking",
+          "Thermal runaway",
+          "Eutrophication"
+        ],
+        "answerIndex": 0,
+        "explanation": "'Sour digester' occurs when fast acidogens produce VFAs faster than slow methanogens can consume them, crashing pH and inhibiting methanogenesis."
+      },
+      {
+        "question": "What is the typical composition of raw biogas produced by an optimally operating municipal sludge anaerobic digester?",
+        "options": [
+          "~60-65% Methane (CH4) and ~35-40% Carbon Dioxide (CO2)",
+          "100% pure Hydrogen gas",
+          "50% Oxygen and 50% Nitrogen",
+          "80% Carbon Monoxide and 20% Methane"
+        ],
+        "answerIndex": 0,
+        "explanation": "Anaerobic biogas typically consists of 55–70% CH4, 30–45% CO2, with minor moisture and trace H2S (20–2000 ppm)."
+      }
+    ],
+    "vivaQuestions": [
+      {
+        "question": "Explain the biochemical basis of syntrophy between Syntrophobacter and hydrogenotrophic methanogens.",
+        "answer": "Syntrophobacter oxidizes propionate into acetate, CO2, and 3 H2 with a standard Gibbs free energy delta-G°' of +76.1 kJ/mol (thermodynamically impossible under standard conditions). However, hydrogenotrophic methanogens consume H2 (delta-G°' = -131 kJ/mol) so rapidly that partial pressure of H2 drops below 10^-4 atm, rendering the net coupled reaction exergonic (delta-G negative)."
+      },
+      {
+        "question": "What parameters are monitored daily in commercial biogas plants to detect early digester instability before catastrophic failure?",
+        "answer": "The VFA/Alkalinity ratio (FOS/TAC ratio): when volatile fatty acids rise relative to bicarbonate alkalinity (>0.3–0.4), it indicates imminent acidification long before pH meters register a change, because bicarbonate buffers the pH until it is completely exhausted."
+      }
+    ],
+    "svg": "<svg viewBox=\"0 0 900 520\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Four-Stage Anaerobic Digestion\">\n  <rect width=\"900\" height=\"520\" rx=\"16\" fill=\"#0b1120\"/>\n  <text x=\"450\" y=\"38\" fill=\"#38bdf8\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\">Four-Stage Anaerobic Digestion &amp; Biogas Production</text>\n  <text x=\"450\" y=\"60\" fill=\"#94a3b8\" font-size=\"12\" text-anchor=\"middle\">Microbial Syntrophy: Hydrolysis, Acidogenesis, Acetogenesis, and Archaeal Methanogenesis</text>\n\n  <!-- Stage 1: Hydrolysis -->\n  <g transform=\"translate(35, 80)\">\n    <rect width=\"190\" height=\"320\" rx=\"10\" fill=\"#111827\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n    <rect x=\"15\" y=\"15\" width=\"160\" height=\"28\" rx=\"6\" fill=\"#0284c7\" fill-opacity=\"0.3\"/>\n    <text x=\"95\" y=\"34\" fill=\"#38bdf8\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">1. HYDROLYSIS</text>\n    <text x=\"95\" y=\"58\" fill=\"#94a3b8\" font-size=\"9\" text-anchor=\"middle\">Rate-Limiting Step</text>\n\n    <!-- Biopolymers box -->\n    <rect x=\"15\" y=\"75\" width=\"160\" height=\"70\" rx=\"6\" fill=\"#1e293b\" stroke=\"#334155\"/>\n    <text x=\"25\" y=\"95\" fill=\"#fde68a\" font-size=\"10\" font-weight=\"bold\">Complex Polymers:</text>\n    <text x=\"25\" y=\"112\" fill=\"#cbd5e1\" font-size=\"9\">• Cellulose / Lignin</text>\n    <text x=\"25\" y=\"126\" fill=\"#cbd5e1\" font-size=\"9\">• Proteins &amp; Lipids</text>\n\n    <text x=\"95\" y=\"165\" fill=\"#38bdf8\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">Extracellular Enzymes</text>\n    <text x=\"95\" y=\"180\" fill=\"#cbd5e1\" font-size=\"8\" text-anchor=\"middle\">(Cellulase, Protease, Lipase)</text>\n\n    <!-- Monomers box -->\n    <rect x=\"15\" y=\"195\" width=\"160\" height=\"70\" rx=\"6\" fill=\"#1e293b\" stroke=\"#334155\"/>\n    <text x=\"25\" y=\"215\" fill=\"#7dd3fc\" font-size=\"10\" font-weight=\"bold\">Soluble Monomers:</text>\n    <text x=\"25\" y=\"232\" fill=\"#cbd5e1\" font-size=\"9\">• Glucose &amp; Xylose</text>\n    <text x=\"25\" y=\"246\" fill=\"#cbd5e1\" font-size=\"9\">• Amino &amp; Fatty Acids</text>\n\n    <text x=\"95\" y=\"295\" fill=\"#a7f3d0\" font-size=\"9\" text-anchor=\"middle\">Bacteroidetes &amp; Firmicutes</text>\n  </g>\n\n  <!-- Arrow 1 -> 2 -->\n  <path d=\"M 225,230 L 255,230\" stroke=\"#38bdf8\" stroke-width=\"4\"/>\n  <polygon points=\"260,230 252,225 252,235\" fill=\"#38bdf8\"/>\n\n  <!-- Stage 2: Acidogenesis -->\n  <g transform=\"translate(260, 80)\">\n    <rect width=\"190\" height=\"320\" rx=\"10\" fill=\"#111827\" stroke=\"#f59e0b\" stroke-width=\"2\"/>\n    <rect x=\"15\" y=\"15\" width=\"160\" height=\"28\" rx=\"6\" fill=\"#b45309\" fill-opacity=\"0.3\"/>\n    <text x=\"95\" y=\"34\" fill=\"#fde68a\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">2. ACIDOGENESIS</text>\n    <text x=\"95\" y=\"58\" fill=\"#94a3b8\" font-size=\"9\" text-anchor=\"middle\">Fermentation Phase</text>\n\n    <!-- VFAs -->\n    <rect x=\"15\" y=\"75\" width=\"160\" height=\"110\" rx=\"6\" fill=\"#1e293b\" stroke=\"#334155\"/>\n    <text x=\"25\" y=\"95\" fill=\"#fde68a\" font-size=\"10\" font-weight=\"bold\">Fermentation Products:</text>\n    <text x=\"25\" y=\"114\" fill=\"#cbd5e1\" font-size=\"9\">• Propionic Acid</text>\n    <text x=\"25\" y=\"130\" fill=\"#cbd5e1\" font-size=\"9\">• Butyric Acid</text>\n    <text x=\"25\" y=\"146\" fill=\"#cbd5e1\" font-size=\"9\">• Lactic Acid &amp; Ethanol</text>\n    <text x=\"25\" y=\"162\" fill=\"#cbd5e1\" font-size=\"9\">• CO₂ and H₂ gas</text>\n\n    <!-- Microbes -->\n    <rect x=\"15\" y=\"200\" width=\"160\" height=\"65\" rx=\"6\" fill=\"#1e293b\" stroke=\"#334155\"/>\n    <text x=\"25\" y=\"220\" fill=\"#fde68a\" font-size=\"10\" font-weight=\"bold\">Acidogenic Flora:</text>\n    <text x=\"25\" y=\"238\" fill=\"#cbd5e1\" font-size=\"9\">• Clostridium spp.</text>\n    <text x=\"25\" y=\"252\" fill=\"#cbd5e1\" font-size=\"9\">• Enterobacteriaceae</text>\n\n    <text x=\"95\" y=\"295\" fill=\"#fca5a5\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">Fast Doubling (~Few Hours)</text>\n  </g>\n\n  <!-- Arrow 2 -> 3 -->\n  <path d=\"M 450,230 L 480,230\" stroke=\"#f59e0b\" stroke-width=\"4\"/>\n  <polygon points=\"485,230 477,225 477,235\" fill=\"#f59e0b\"/>\n\n  <!-- Stage 3: Acetogenesis -->\n  <g transform=\"translate(485, 80)\">\n    <rect width=\"185\" height=\"320\" rx=\"10\" fill=\"#111827\" stroke=\"#a855f7\" stroke-width=\"2\"/>\n    <rect x=\"15\" y=\"15\" width=\"155\" height=\"28\" rx=\"6\" fill=\"#701a75\" fill-opacity=\"0.3\"/>\n    <text x=\"92\" y=\"34\" fill=\"#d8b4fe\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">3. ACETOGENESIS</text>\n    <text x=\"92\" y=\"58\" fill=\"#94a3b8\" font-size=\"9\" text-anchor=\"middle\">Syntrophic Oxidation</text>\n\n    <!-- Precursors to Acetate -->\n    <rect x=\"15\" y=\"75\" width=\"155\" height=\"110\" rx=\"6\" fill=\"#1e293b\" stroke=\"#334155\"/>\n    <text x=\"25\" y=\"95\" fill=\"#c084fc\" font-size=\"10\" font-weight=\"bold\">VFA Conversion:</text>\n    <text x=\"25\" y=\"114\" fill=\"#cbd5e1\" font-size=\"9\">• Propionate → Acetate</text>\n    <text x=\"25\" y=\"130\" fill=\"#cbd5e1\" font-size=\"9\">• Butyrate → Acetate</text>\n    <text x=\"25\" y=\"146\" fill=\"#cbd5e1\" font-size=\"9\">• Produces H₂ + CO₂</text>\n    <text x=\"25\" y=\"162\" fill=\"#fde68a\" font-size=\"9\" font-weight=\"bold\">Direct CH₃COOH Pool</text>\n\n    <!-- Syntrophs -->\n    <rect x=\"15\" y=\"200\" width=\"155\" height=\"65\" rx=\"6\" fill=\"#1e293b\" stroke=\"#334155\"/>\n    <text x=\"25\" y=\"220\" fill=\"#c084fc\" font-size=\"10\" font-weight=\"bold\">Obligate Syntrophs:</text>\n    <text x=\"25\" y=\"238\" fill=\"#cbd5e1\" font-size=\"9\">• Syntrophobacter</text>\n    <text x=\"25\" y=\"252\" fill=\"#cbd5e1\" font-size=\"9\">• Syntrophomonas</text>\n\n    <text x=\"92\" y=\"295\" fill=\"#fde68a\" font-size=\"8\" font-weight=\"bold\" text-anchor=\"middle\">Requires Low pH₂ (&lt;10⁻⁴ atm)</text>\n  </g>\n\n  <!-- Arrow 3 -> 4 -->\n  <path d=\"M 670,230 L 700,230\" stroke=\"#a855f7\" stroke-width=\"4\"/>\n  <polygon points=\"705,230 697,225 697,235\" fill=\"#a855f7\"/>\n\n  <!-- Stage 4: Methanogenesis -->\n  <g transform=\"translate(705, 80)\">\n    <rect width=\"160\" height=\"320\" rx=\"10\" fill=\"#111827\" stroke=\"#10b981\" stroke-width=\"2\"/>\n    <rect x=\"15\" y=\"15\" width=\"130\" height=\"28\" rx=\"6\" fill=\"#064e3b\" fill-opacity=\"0.4\"/>\n    <text x=\"80\" y=\"34\" fill=\"#6ee7b7\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">4. METHANOGENESIS</text>\n    <text x=\"80\" y=\"58\" fill=\"#94a3b8\" font-size=\"9\" text-anchor=\"middle\">Domain Archaea</text>\n\n    <!-- Pathways -->\n    <rect x=\"15\" y=\"75\" width=\"130\" height=\"110\" rx=\"6\" fill=\"#1e293b\" stroke=\"#334155\"/>\n    <text x=\"20\" y=\"95\" fill=\"#10b981\" font-size=\"9\" font-weight=\"bold\">1. Acetoclastic (~70%):</text>\n    <text x=\"20\" y=\"110\" fill=\"#a7f3d0\" font-size=\"8\">Acetate → CH₄ + CO₂</text>\n    <text x=\"20\" y=\"125\" fill=\"#94a3b8\" font-size=\"7\">(Methanosaeta)</text>\n    <text x=\"20\" y=\"145\" fill=\"#38bdf8\" font-size=\"9\" font-weight=\"bold\">2. Hydrogenotrophic:</text>\n    <text x=\"20\" y=\"160\" fill=\"#bae6fd\" font-size=\"8\">4H₂ + CO₂ → CH₄</text>\n    <text x=\"20\" y=\"175\" fill=\"#94a3b8\" font-size=\"7\">(Methanobacterium)</text>\n\n    <!-- Biogas Bubble -->\n    <rect x=\"15\" y=\"200\" width=\"130\" height=\"75\" rx=\"6\" fill=\"#064e3b\" stroke=\"#10b981\"/>\n    <text x=\"80\" y=\"222\" fill=\"#a7f3d0\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">BIOGAS</text>\n    <text x=\"80\" y=\"240\" fill=\"#ffffff\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">60–70% CH₄</text>\n    <text x=\"80\" y=\"258\" fill=\"#cbd5e1\" font-size=\"9\" text-anchor=\"middle\">30–40% CO₂</text>\n\n    <text x=\"80\" y=\"295\" fill=\"#fde68a\" font-size=\"8\" font-weight=\"bold\" text-anchor=\"middle\">Calorific: ~23 MJ/m³</text>\n  </g>\n\n  <!-- Bottom Operational Window Bar -->\n  <g transform=\"translate(35, 420)\">\n    <rect width=\"830\" height=\"80\" rx=\"8\" fill=\"#111827\" stroke=\"#334155\"/>\n    <text x=\"25\" y=\"24\" fill=\"#38bdf8\" font-size=\"11\" font-weight=\"bold\">Operational Stability Constraints for Anaerobic Digestion:</text>\n    <text x=\"25\" y=\"44\" fill=\"#cbd5e1\" font-size=\"10\">• Optimal pH Range: 6.8 – 7.4 (pH &lt; 6.5 halts methanogenesis)  |  Mesophilic (35–37 °C) or Thermophilic (55 °C)</text>\n    <text x=\"25\" y=\"62\" fill=\"#fde68a\" font-size=\"10\" font-weight=\"bold\">• Interspecies Hydrogen Transfer: Acetogenesis ΔG &gt; 0 unless Methanogens keep pH₂ &lt; 10⁻⁴ atm, pulling reaction forward.</text>\n  </g>\n</svg>",
+    "description": "Biochemical breakdown of four-stage anaerobic digestion detailing hydrolytic depolymerization, acidogenic VFA fermentation, obligate syntrophic acetogenesis with interspecies hydrogen transfer, and archaeal methanogenesis producing methane biogas.",
+    "keyLabels": [
+      "Hydrolysis (Extracellular Enzymes)",
+      "Acidogenesis (VFAs)",
+      "Acetogenesis (Syntrophobacter)",
+      "Interspecies Hydrogen Transfer",
+      "Acetoclastic Methanogens",
+      "Hydrogenotrophic Methanogens",
+      "Biogas (CH4 + CO2)",
+      "pH 6.8–7.4 Operating Window"
+    ],
+    "number": 54,
+    "educationalNotes": [
+      "Biogas typically comprises 55–70% Methane (CH4), 30–45% Carbon Dioxide (CO2), with trace amounts of H2S and moisture.",
+      "Methane yields approximately 21–25 MJ/m^3 of calorific energy and can be upgraded to renewable natural gas (biomethane >97% CH4).",
+      "Methanogens are strictly anaerobic Archaea belonging to the phylum Euryarchaeota; they are poisoned by trace oxygen, low pH (<6.5), and unionized volatile fatty acids."
+    ]
+  },
+  {
+    "id": "nitrogen-carbon-biotech-cycles",
+    "title": "Biotechnological Nitrogen & Carbon Cycles: Nitrification, Denitrification & Anammox",
+    "category": "Environmental Biotechnology",
+    "categoryIcon": "🌱",
+    "keywords": [
+      "nitrogen cycle",
+      "carbon cycle",
+      "nitrification",
+      "denitrification",
+      "Anammox",
+      "Nitrosomonas",
+      "Nitrobacter",
+      "ladderane lipids",
+      "greenhouse gas",
+      "N2O"
+    ],
+    "overview": "Biotechnological nutrient cycles mediate the global transformation of chemical elements between biological reservoirs, water bodies, and the atmosphere. The nitrogen cycle encompasses biological Nitrogen Fixation (nitrogenase), two-step aerobic Nitrification (ammonia oxidation by Nitrosomonas followed by nitrite oxidation by Nitrobacter), heterotrophic anoxic Denitrification (sequential reduction of NO3- to N2 gas by Pseudomonas), and Anaerobic Ammonium Oxidation (Anammox), where Brocadia bacteria combine ammonium and nitrite inside ladderane lipid-walled anammoxosomes to form N2 gas with zero carbon addition and 60% less aeration energy.",
+    "components": [
+      {
+        "name": "Nitrogenase Holoenzyme (Mo-Fe Protein)",
+        "function": "Oxygen-sensitive metalloenzyme in diazotrophs (Rhizobium, Azotobacter) that reduces atmospheric N2 to NH3: N2 + 8 H+ + 8 e- + 16 ATP → 2 NH3 + H2 + 16 ADP."
+      },
+      {
+        "name": "Ammonia & Nitrite Oxidizers (AOB / NOB)",
+        "function": "Chemolithoautotrophs: Nitrosomonas oxidizes NH4+ to NO2- via ammonia monooxygenase (AMO); Nitrobacter oxidizes NO2- to NO3- via nitrite oxidoreductase."
+      },
+      {
+        "name": "Denitrifying Heterotrophs (Pseudomonas, Paracoccus)",
+        "function": "Facultative anaerobes utilizing nitrate as terminal electron acceptor: NO3- → NO2- → NO → N2O → N2 gas."
+      },
+      {
+        "name": "Anammox Bacteria (Candidatus Brocadia anammoxidans)",
+        "function": "Planctomycetes performing anaerobic oxidation: NH4+ + NO2- → N2 + 2 H2O via hydrazine (N2H4) intermediate."
+      },
+      {
+        "name": "Ladderane Lipids & Anammoxosome",
+        "function": "Dense fused cyclobutane rings that seal the anammoxosome membrane to prevent toxic hydrazine (rocket fuel) diffusion."
+      }
+    ],
+    "mechanism": [
+      "Biological Nitrogen Fixation: Diazotrophs convert atmospheric N2 into bioavailable ammonium (NH4+) using 16 ATP per N2 fixed.",
+      "Aerobic Nitrification: Ammonia-Oxidizing Bacteria (AOB) oxidize NH4+ to NO2-; Nitrite-Oxidizing Bacteria (NOB) oxidize NO2- to NO3- in the presence of dissolved O2.",
+      "Heterotrophic Denitrification: Under anoxic conditions with organic carbon (methanol/acetate), denitrifiers reduce NO3- through NO2-, NO, and N2O to N2 gas.",
+      "The Anammox Bypass: In low-carbon, high-ammonia wastewater (sidestreams, sludge liquor), partial nitritation converts 50% NH4+ to NO2-; Anammox bacteria combine equimolar NH4+ + NO2- directly into N2 gas.",
+      "Carbon Biosequestration: Photosynthetic cyanobacteria, microalgae, and chemolithotrophs fix CO2 via RuBisCO into stable cellular biomass."
+    ],
+    "keyFacts": [
+      "Anammox produces hydrazine (N2H4, rocket propellant) as a free metabolic intermediate, unique in the biological world.",
+      "The Anammox process reduces wastewater aeration energy costs by >60% and completely eliminates external organic carbon (methanol) requirements.",
+      "Incomplete denitrification releases Nitrous Oxide (N2O), a greenhouse gas with ~300 times greater global warming potential than CO2."
+    ],
+    "commonMistakes": [
+      "Assuming nitrification destroys nitrogen (nitrification merely oxidizes ammonia to nitrate; denitrification or Anammox is required to convert it into N2 gas).",
+      "Believing Anammox requires organic carbon (Anammox bacteria are chemolithoautotrophs that fix CO2 using nitrite as electron donor)."
+    ],
+    "mcqs": [
+      {
+        "question": "Which unique chemical intermediate—famously used as rocket fuel—is produced during the Anammox reaction inside the anammoxosome?",
+        "options": [
+          "Hydrazine (N2H4)",
+          "Ammonia",
+          "Hydrogen cyanide",
+          "Nitroglycerin"
+        ],
+        "answerIndex": 0,
+        "explanation": "Anammox bacteria synthesize hydrazine (N2H4) as an obligate intermediate during the reaction of ammonium with nitric oxide, catalyzed by hydrazine synthase."
+      },
+      {
+        "question": "Which bacterial genus oxidizes ammonium (NH4+) into nitrite (NO2-) during the first stage of aerobic nitrification?",
+        "options": [
+          "Nitrosomonas",
+          "Nitrobacter",
+          "Pseudomonas",
+          "Rhizobium"
+        ],
+        "answerIndex": 0,
+        "explanation": "Nitrosomonas is the classic Ammonia-Oxidizing Bacterium (AOB) that catalyzes the oxidation of NH4+ to NO2- via Ammonia Monooxygenase (AMO)."
+      },
+      {
+        "question": "What is the primary operational advantage of the deammonification (Partial Nitritation / Anammox) process in wastewater treatment?",
+        "options": [
+          "Saves >60% aeration oxygen and requires ZERO supplemental organic carbon (e.g. methanol)",
+          "Produces edible protein",
+          "Destroys heavy metals",
+          "Generates radioactive isotopes"
+        ],
+        "answerIndex": 0,
+        "explanation": "Anammox directly combines NH4+ and NO2- into N2 gas, bypassing full nitrate oxidation and eliminating the need for expensive external carbon feeds."
+      },
+      {
+        "question": "What structural feature of the anammoxosome membrane prevents toxic hydrazine from leaking into the cytoplasm?",
+        "options": [
+          "Ladderane lipids composed of fused cyclobutane hydrocarbon rings",
+          "Peptidoglycan cross-links",
+          "Lipopolysaccharide layer",
+          "Cholesterol rafts"
+        ],
+        "answerIndex": 0,
+        "explanation": "Ladderane lipids consist of 3 to 5 linearly fused cyclobutane rings that pack with extreme density, creating an impermeable barrier against hydrazine diffusion."
+      },
+      {
+        "question": "What enzyme catalyzes the biological fixation of atmospheric N2 into ammonia in diazotrophic bacteria?",
+        "options": [
+          "Nitrogenase",
+          "Nitrate Reductase",
+          "Urease",
+          "Nitrite Oxidoreductase"
+        ],
+        "answerIndex": 0,
+        "explanation": "Nitrogenase is a dual-component Mo-Fe metalloenzyme complex that reduces N2 to 2 NH3 at the cost of 16 ATP molecules per N2 molecule."
+      }
+    ],
+    "vivaQuestions": [
+      {
+        "question": "Why is Nitrous Oxide (N2O) emission a critical operational concern in biological nitrogen removal facilities?",
+        "answer": "Nitrous oxide is an obligate intermediate of denitrification (NO → N2O → N2). If dissolved oxygen, low pH, or insufficient carbon inhibits Nitrous Oxide Reductase (NosZ), N2O gas escapes into the atmosphere. N2O is a potent greenhouse gas with ~300 times the global warming potential of CO2 and the primary ozone-depleting substance emitted today."
+      },
+      {
+        "question": "How do legume root nodules protect the oxygen-labile nitrogenase enzyme from irreversible inactivation while maintaining high respiration for ATP synthesis?",
+        "answer": "Legumes synthesize leghemoglobin, a high-affinity oxygen-binding hemoprotein. Leghemoglobin buffers free dissolved O2 in the bacteroid zone to nanomolar concentrations (preventing nitrogenase inactivation) while simultaneously delivering a rapid flux of bound oxygen to the bacterial high-affinity terminal oxidases for oxidative phosphorylation."
+      }
+    ],
+    "svg": "<svg viewBox=\"0 0 900 520\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Biotechnological Nitrogen and Carbon Cycles\">\n  <rect width=\"900\" height=\"520\" rx=\"16\" fill=\"#0b1120\"/>\n  <text x=\"450\" y=\"38\" fill=\"#38bdf8\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\">Biotechnological Nitrogen &amp; Carbon Nutrient Cycles</text>\n  <text x=\"450\" y=\"60\" fill=\"#94a3b8\" font-size=\"12\" text-anchor=\"middle\">Nitrification, Heterotrophic Denitrification, and the Anammox Hydrazine Bypass</text>\n\n  <!-- Large Central Flow Cycle Diagram -->\n  <g transform=\"translate(60, 90)\">\n    <!-- Atmospheric N2 Reservoir -->\n    <rect x=\"250\" y=\"10\" width=\"280\" height=\"45\" rx=\"8\" fill=\"#1e1b4b\" stroke=\"#8b5cf6\" stroke-width=\"2\"/>\n    <text x=\"390\" y=\"32\" fill=\"#c084fc\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\">Atmospheric N₂ Gas (78% of Atmosphere)</text>\n    <text x=\"390\" y=\"46\" fill=\"#ddd6fe\" font-size=\"9\" text-anchor=\"middle\">Triple Covalent Bond (N≡N, 945 kJ/mol)</text>\n\n    <!-- Arrow down to NH4+ (Nitrogen Fixation) -->\n    <path d=\"M 300,55 L 140,115\" stroke=\"#38bdf8\" stroke-width=\"3\"/>\n    <polygon points=\"135,117 141,109 146,118\" fill=\"#38bdf8\"/>\n    <text x=\"180\" y=\"85\" fill=\"#38bdf8\" font-size=\"9\" font-weight=\"bold\">N₂ Fixation</text>\n    <text x=\"180\" y=\"98\" fill=\"#94a3b8\" font-size=\"8\">(Nitrogenase / 16 ATP)</text>\n\n    <!-- Node 1: Ammonium (NH4+) -->\n    <rect x=\"50\" y=\"120\" width=\"160\" height=\"65\" rx=\"8\" fill=\"#1e293b\" stroke=\"#38bdf8\" stroke-width=\"2\"/>\n    <text x=\"130\" y=\"145\" fill=\"#38bdf8\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\">Ammonium (NH₄⁺)</text>\n    <text x=\"130\" y=\"165\" fill=\"#cbd5e1\" font-size=\"9\" text-anchor=\"middle\">Primary Wastewater Pollutant</text>\n\n    <!-- Aerobic Nitrification Step 1: NH4+ to NO2- -->\n    <path d=\"M 130,185 L 130,230\" stroke=\"#f59e0b\" stroke-width=\"3\"/>\n    <polygon points=\"130,235 125,227 135,227\" fill=\"#f59e0b\"/>\n    <text x=\"130\" y=\"210\" fill=\"#fde68a\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">Nitrosomonas (AMO)</text>\n\n    <!-- Node 2: Nitrite (NO2-) -->\n    <rect x=\"50\" y=\"240\" width=\"160\" height=\"65\" rx=\"8\" fill=\"#1e293b\" stroke=\"#f59e0b\" stroke-width=\"2\"/>\n    <text x=\"130\" y=\"265\" fill=\"#fde68a\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\">Nitrite (NO₂⁻)</text>\n    <text x=\"130\" y=\"285\" fill=\"#cbd5e1\" font-size=\"9\" text-anchor=\"middle\">Toxic Intermediate</text>\n\n    <!-- Aerobic Nitrification Step 2: NO2- to NO3- -->\n    <path d=\"M 210,272 L 310,272\" stroke=\"#f59e0b\" stroke-width=\"3\"/>\n    <polygon points=\"315,272 307,267 307,277\" fill=\"#f59e0b\"/>\n    <text x=\"262\" y=\"262\" fill=\"#fde68a\" font-size=\"9\" font-weight=\"bold\" text-anchor=\"middle\">Nitrobacter (NXR)</text>\n\n    <!-- Node 3: Nitrate (NO3-) -->\n    <rect x=\"320\" y=\"240\" width=\"160\" height=\"65\" rx=\"8\" fill=\"#1e293b\" stroke=\"#10b981\" stroke-width=\"2\"/>\n    <text x=\"400\" y=\"265\" fill=\"#6ee7b7\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\">Nitrate (NO₃⁻)</text>\n    <text x=\"400\" y=\"285\" fill=\"#cbd5e1\" font-size=\"9\" text-anchor=\"middle\">Eutrophication Nutrient</text>\n\n    <!-- Denitrification Pathway: NO3- up to N2 -->\n    <path d=\"M 440,240 Q 520,160 480,55\" fill=\"none\" stroke=\"#10b981\" stroke-width=\"3\"/>\n    <polygon points=\"480,55 487,62 478,65\" fill=\"#10b981\"/>\n    <text x=\"560\" y=\"150\" fill=\"#10b981\" font-size=\"10\" font-weight=\"bold\">Heterotrophic Denitrification</text>\n    <text x=\"560\" y=\"165\" fill=\"#cbd5e1\" font-size=\"9\">NO₃⁻ → NO₂⁻ → NO → N₂O → N₂</text>\n    <text x=\"560\" y=\"180\" fill=\"#a7f3d0\" font-size=\"9\">Pseudomonas + Carbon Feed</text>\n\n    <!-- Central ANAMMOX SHORTCUT (Diagonal bypass) -->\n    <g transform=\"translate(160, 150)\">\n      <path d=\"M 50,0 Q 180,60 270,-90\" fill=\"none\" stroke=\"#ef4444\" stroke-width=\"4\" stroke-dasharray=\"6,3\"/>\n      <polygon points=\"270,-90 260,-85 268,-78\" fill=\"#ef4444\"/>\n      <rect x=\"120\" y=\"-15\" width=\"180\" height=\"55\" rx=\"6\" fill=\"#450a0a\" stroke=\"#ef4444\" stroke-width=\"1.5\"/>\n      <text x=\"210\" y=\"5\" fill=\"#fca5a5\" font-size=\"10\" font-weight=\"bold\" text-anchor=\"middle\">ANAMMOX BYPASS</text>\n      <text x=\"210\" y=\"18\" fill=\"#fee2e2\" font-size=\"9\" text-anchor=\"middle\">NH₄⁺ + NO₂⁻ → N₂ + 2H₂O</text>\n      <text x=\"210\" y=\"32\" fill=\"#fde68a\" font-size=\"8\" font-weight=\"bold\" text-anchor=\"middle\">Via Hydrazine (N₂H₄) Rocket Fuel!</text>\n    </g>\n  </g>\n\n  <!-- Bottom Comparison Cards -->\n  <g transform=\"translate(35, 410)\">\n    <rect width=\"830\" height=\"95\" rx=\"10\" fill=\"#111827\" stroke=\"#334155\"/>\n    <text x=\"25\" y=\"24\" fill=\"#38bdf8\" font-size=\"11\" font-weight=\"bold\">Biotechnological Engineering Comparison:</text>\n    <text x=\"25\" y=\"44\" fill=\"#cbd5e1\" font-size=\"10\">• Conventional Nitrification-Denitrification: Requires 4.57 g O₂ / g NH₄⁺-N oxidized + 3–5 g Methanol carbon feed / g NO₃⁻-N reduced.</text>\n    <text x=\"25\" y=\"60\" fill=\"#10b981\" font-size=\"10\" font-weight=\"bold\">• Anammox (Deammonification / DEMON / Sharon-Anammox): Eliminates 100% of external carbon feed and reduces aeration energy by &gt;60%.</text>\n    <text x=\"25\" y=\"78\" fill=\"#fde68a\" font-size=\"10\">• Anammoxosome Architecture: Surrounded by unique dense ladderane lipids that seal the organelle against dangerous hydrazine leakage.</text>\n  </g>\n</svg>",
+    "description": "Biochemical diagram of the environmental nitrogen cycle illustrating aerobic two-step nitrification (Nitrosomonas/Nitrobacter), heterotrophic denitrification, and the energy-saving Anammox pathway with its ladderane-lipid anammoxosome.",
+    "keyLabels": [
+      "Atmospheric N2",
+      "Nitrogenase",
+      "Ammonium (NH4+)",
+      "Nitrosomonas (AMO)",
+      "Nitrite (NO2-)",
+      "Nitrobacter (NXR)",
+      "Nitrate (NO3-)",
+      "Heterotrophic Denitrification",
+      "Anammox Bypass",
+      "Hydrazine Intermediate"
+    ],
+    "number": 55,
+    "educationalNotes": [
+      "Anammox produces hydrazine (N2H4, rocket propellant) as a free metabolic intermediate, unique in the biological world.",
+      "The Anammox process reduces wastewater aeration energy costs by >60% and completely eliminates external organic carbon (methanol) requirements.",
+      "Incomplete denitrification releases Nitrous Oxide (N2O), a greenhouse gas with ~300 times greater global warming potential than CO2."
+    ]
+  },
+  {
+    "id": "xenobiotic-pollutant-degradation",
+    "title": "Microbial Catabolism & Cleavage Pathways of Xenobiotic Aromatics",
+    "category": "Environmental Biotechnology",
+    "categoryIcon": "🌱",
+    "keywords": [
+      "xenobiotics",
+      "aromatic ring cleavage",
+      "catechol",
+      "protocatechuate",
+      "ortho cleavage",
+      "meta cleavage",
+      "dioxygenase",
+      "PCB",
+      "benzene",
+      "bioremediation"
+    ],
+    "overview": "Xenobiotics are synthetic chemical compounds (pesticides, polychlorinated biphenyls [PCBs], chlorinated aromatics, explosive TNT, plastics) that do not naturally occur in biological ecosystems. Soil and aquatic microorganisms have evolved catabolic pathways that converge diverse mono- and poly-aromatic contaminants into central dihydroxylated intermediates, predominantly Catechol and Protocatechuate. Central ring-cleavage dioxygenases then rupture the resonance-stabilized benzene ring via two distinct routes: the Ortho-Cleavage (intradiol) Pathway using Catechol 1,2-Dioxygenase to yield beta-ketoadipate, or the Meta-Cleavage (extradiol) Pathway using Catechol 2,3-Dioxygenase to produce 2-hydroxymuconic semialdehyde, channeling toxic pollutants into the Krebs cycle.",
+    "components": [
+      {
+        "name": "Upper Peripheral Catabolic Enzymes",
+        "function": "Mono- and dioxygenases (e.g. toluene dioxygenase, biphenyl dioxygenase) that hydroxylate xenobiotic rings to yield central catechol intermediates."
+      },
+      {
+        "name": "Catechol 1,2-Dioxygenase (Intradiol / Ortho Cleavage)",
+        "function": "Non-heme Fe(III) enzyme that cleaves the carbon-carbon bond BETWEEN the two hydroxyl groups (C1-C2), forming cis,cis-muconate."
+      },
+      {
+        "name": "Catechol 2,3-Dioxygenase (Extradiol / Meta Cleavage)",
+        "function": "Non-heme Fe(II) enzyme that cleaves the carbon-carbon bond ADJACENT to the two hydroxyl groups (C2-C3), forming 2-hydroxymuconic semialdehyde."
+      },
+      {
+        "name": "beta-Ketoadipate Pathway",
+        "function": "Conserved metabolic convergence route in Pseudomonas, Acinetobacter, and Rhodococcus converting muconate into succinyl-CoA and acetyl-CoA."
+      },
+      {
+        "name": "Reductive Dehalogenases",
+        "function": "Corrinoid-containing enzymes in anaerobic organohalide-respiring bacteria that remove chlorine atoms from polychlorinated biphenyls (PCBs) and dioxins."
+      }
+    ],
+    "mechanism": [
+      "Peripheral Funneling: Diverse pollutants (benzene, toluene, naphthalene, chlorobenzenes) are converted by peripheral enzymes into dihydroxy aromatic catechols.",
+      "Activation of Molecular Oxygen: Ring-cleaving dioxygenases use active-site non-heme iron to coordinate both atoms of molecular O2 and the aromatic substrate.",
+      "Ortho (Intradiol) Fission: Catechol 1,2-Dioxygenase cleaves between C1 and C2, yielding cis,cis-muconic acid.",
+      "Muconate to beta-Ketoadipate: Muconate cycloisomerase forms muconolactone, which isomerizes into beta-ketoadipate enol-lactone and beta-ketoadipate.",
+      "Meta (Extradiol) Fission Alternative: Catechol 2,3-Dioxygenase cleaves between C2 and C3, yielding yellow 2-hydroxymuconic semialdehyde.",
+      "Terminal Mineralization: Central products are hydrolyzed into succinate, pyruvate, and acetyl-CoA, completely mineralizing the toxic pollutant to CO2 and H2O in the TCA cycle."
+    ],
+    "keyFacts": [
+      "The beta-ketoadipate pathway is so universally conserved across soil actinobacteria and proteobacteria that it is termed the 'Krebs cycle of aromatic metabolism'.",
+      "Ortho-cleavage dioxygenases feature an active-site ferric iron (Fe3+) that imparts an intense red/burgundy color to the purified enzyme.",
+      "Meta-cleavage dioxygenases contain active-site ferrous iron (Fe2+) and are irreversibly inactivated by chlorinated catechols (suicide substrates)."
+    ],
+    "commonMistakes": [
+      "Confusing ortho cleavage (cleavage between the two hydroxyls) with meta cleavage (cleavage adjacent to one of the hydroxyls).",
+      "Assuming all xenobiotics require genetically engineered microbes (wild-type soil Pseudomonas and Rhodococcus rapidly evolve catabolic operons via mobile transposons and plasmids)."
+    ],
+    "mcqs": [
+      {
+        "question": "Which enzyme performs intradiol (ortho) ring cleavage by cutting directly BETWEEN the two adjacent hydroxyl groups of catechol?",
+        "options": [
+          "Catechol 1,2-Dioxygenase",
+          "Catechol 2,3-Dioxygenase",
+          "Amylase",
+          "DNA Ligase"
+        ],
+        "answerIndex": 0,
+        "explanation": "Catechol 1,2-Dioxygenase is the intradiol (ortho) enzyme that cleaves the C1-C2 bond between the two hydroxylated carbons, yielding cis,cis-muconate."
+      },
+      {
+        "question": "What central conserved intermediate pathway connects ortho-cleaved muconate to the TCA cycle intermediates succinyl-CoA and acetyl-CoA?",
+        "options": [
+          "beta-Ketoadipate pathway",
+          "Pentose phosphate pathway",
+          "Entner-Doudoroff pathway",
+          "Glyoxylate shunt"
+        ],
+        "answerIndex": 0,
+        "explanation": "The beta-ketoadipate pathway is the canonical convergence funnel that converts muconate into succinate and acetyl-CoA."
+      },
+      {
+        "question": "What oxidation state of non-heme iron is present in the catalytic center of Catechol 1,2-Dioxygenase (ortho) versus Catechol 2,3-Dioxygenase (meta)?",
+        "options": [
+          "Fe(III) in Catechol 1,2-Dioxygenase and Fe(II) in Catechol 2,3-Dioxygenase",
+          "Fe(II) in both",
+          "Zinc in both",
+          "Copper in both"
+        ],
+        "answerIndex": 0,
+        "explanation": "Intradiol 1,2-dioxygenases require high-spin Fe(III) (ferric), while extradiol 2,3-dioxygenases require Fe(II) (ferrous) iron."
+      },
+      {
+        "question": "Why do chlorinated aromatic pollutants (e.g. 3-chlorocatechol) frequently act as 'suicide substrates' for meta-cleavage dioxygenases?",
+        "options": [
+          "They oxidize the catalytic Fe(II) to inactive Fe(III) and form irreversible acyl chloride adducts",
+          "They freeze the enzyme in ice",
+          "They convert into glucose",
+          "They induce cell division"
+        ],
+        "answerIndex": 0,
+        "explanation": "Chlorocatechols partition into the meta-cleavage pocket and cause adventitious oxidation of active-site Fe(II) to Fe(III), permanently inactivating the enzyme."
+      },
+      {
+        "question": "What term describes synthetic chemical substances foreign to biological ecosystems, such as synthetic pesticides, Teflon, and PCBs?",
+        "options": [
+          "Xenobiotics",
+          "Endobiotics",
+          "Metabolites",
+          "Phytoalexins"
+        ],
+        "answerIndex": 0,
+        "explanation": "Xenobiotics (from Greek 'xenos' = strange/foreign) are synthetic chemicals with no natural evolutionary precedent in the biosphere."
+      }
+    ],
+    "vivaQuestions": [
+      {
+        "question": "Explain the concept of 'catabolic funneling' in microbial degradation of complex environmental pollutants.",
+        "answer": "A multitude of diverse aromatic pollutants (benzene, toluene, xylenes, naphthalene, phenanthrene, biphenyl) with varying side chains are first acted upon by specialized peripheral enzymes that hydroxylate and remodel them into just a few central diphenolic intermediates—predominantly Catechol or Protocatechuate. Central ring-cleavage dioxygenases then process these few intermediates through the universal beta-ketoadipate pathway into the TCA cycle, maximizing metabolic efficiency."
+      },
+      {
+        "question": "How do bacteria overcome the high resonance stabilization energy of the benzene ring to achieve ring cleavage?",
+        "answer": "The resonance stabilization energy of benzene (~150 kJ/mol) makes direct cleavage energetically unfavorable. Aerobic bacteria first activate the ring by introducing two adjacent electron-donating hydroxyl groups (-OH) using ring-hydroxylating mono- or dioxygenases to form catechol. The lone-pair electrons on the hydroxyl oxygens destabilize the aromatic resonance, enabling ring-cleaving dioxygenases to insert molecular oxygen and rupture the aromatic ring."
+      }
+    ],
+    "svg": "<svg viewBox=\"0 0 900 520\" xmlns=\"http://www.w3.org/2000/svg\" role=\"img\" aria-label=\"Microbial Xenobiotic & Pollutant Degradation\">\n  <rect width=\"900\" height=\"520\" rx=\"16\" fill=\"#0b1120\"/>\n  <text x=\"450\" y=\"38\" fill=\"#38bdf8\" font-size=\"20\" font-weight=\"bold\" text-anchor=\"middle\">Microbial Degradation &amp; Aromatic Ring Cleavage Pathways</text>\n  <text x=\"450\" y=\"60\" fill=\"#94a3b8\" font-size=\"12\" text-anchor=\"middle\">Catabolic Funneling of Xenobiotics: Ortho (Intradiol) vs Meta (Extradiol) Fission</text>\n\n  <!-- Top Funnel of Diverse Pollutants -->\n  <g transform=\"translate(150, 75)\">\n    <rect width=\"600\" height=\"45\" rx=\"8\" fill=\"#1e1b4b\" stroke=\"#6366f1\"/>\n    <text x=\"300\" y=\"24\" fill=\"#a5b4fc\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">Diverse Xenobiotic Pollutants: Benzene, Toluene, Biphenyl, Phenol, Naphthalene</text>\n    <text x=\"300\" y=\"38\" fill=\"#cbd5e1\" font-size=\"9\" text-anchor=\"middle\">Peripheral Upper Enzymes (Toluene/Biphenyl Dioxygenases) Funnel Compounds Downward</text>\n  </g>\n\n  <!-- Arrow down to Central Intermediate -->\n  <path d=\"M 450,120 L 450,150\" stroke=\"#38bdf8\" stroke-width=\"3\"/>\n  <polygon points=\"450,155 445,147 455,147\" fill=\"#38bdf8\"/>\n\n  <!-- Central Intermediate: CATECHOL -->\n  <g transform=\"translate(350, 155)\">\n    <rect width=\"200\" height=\"75\" rx=\"10\" fill=\"#1e293b\" stroke=\"#f59e0b\" stroke-width=\"2.5\"/>\n    <text x=\"100\" y=\"28\" fill=\"#fde68a\" font-size=\"14\" font-weight=\"bold\" text-anchor=\"middle\">CATECHOL</text>\n    <text x=\"100\" y=\"46\" fill=\"#ffffff\" font-size=\"10\" text-anchor=\"middle\">1,2-Dihydroxybenzene</text>\n    <text x=\"100\" y=\"62\" fill=\"#cbd5e1\" font-size=\"9\" text-anchor=\"middle\">Central Convergence Hub</text>\n  </g>\n\n  <!-- Left Branch: ORTHO (Intradiol) Pathway -->\n  <g transform=\"translate(35, 235)\">\n    <rect width=\"390\" height=\"250\" rx=\"12\" fill=\"#111827\" stroke=\"#10b981\" stroke-width=\"2\"/>\n    <text x=\"195\" y=\"26\" fill=\"#10b981\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\">1. ORTHO (Intradiol) FISSION PATHWAY</text>\n    <text x=\"195\" y=\"44\" fill=\"#94a3b8\" font-size=\"9\" text-anchor=\"middle\">Cleavage BETWEEN the two -OH groups (C1–C2)</text>\n\n    <!-- Enzyme Box -->\n    <rect x=\"25\" y=\"55\" width=\"340\" height=\"40\" rx=\"6\" fill=\"#064e3b\" stroke=\"#10b981\"/>\n    <text x=\"195\" y=\"75\" fill=\"#a7f3d0\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">Catechol 1,2-Dioxygenase  [Fe³⁺ Ferric Active Site]</text>\n    <text x=\"195\" y=\"88\" fill=\"#ffffff\" font-size=\"8\" text-anchor=\"middle\">O₂ Insertion at C1–C2 bond</text>\n\n    <!-- Intermediate cis,cis-muconate -->\n    <text x=\"195\" y=\"115\" fill=\"#38bdf8\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">↓   cis,cis-Muconic Acid</text>\n    <text x=\"195\" y=\"132\" fill=\"#cbd5e1\" font-size=\"9\" text-anchor=\"middle\">Muconate cycloisomerase converts to muconolactone</text>\n\n    <!-- The beta-ketoadipate pathway -->\n    <rect x=\"25\" y=\"145\" width=\"340\" height=\"85\" rx=\"6\" fill=\"#0f172a\" stroke=\"#1e293b\"/>\n    <text x=\"35\" y=\"168\" fill=\"#10b981\" font-size=\"11\" font-weight=\"bold\">The β-Ketoadipate Pathway:</text>\n    <text x=\"35\" y=\"188\" fill=\"#cbd5e1\" font-size=\"10\">• Universally conserved in soil Pseudomonas &amp; Rhodococcus</text>\n    <text x=\"35\" y=\"206\" fill=\"#fde68a\" font-size=\"10\" font-weight=\"bold\">• Yields: Succinyl-CoA + Acetyl-CoA → Krebs TCA Cycle</text>\n    <text x=\"35\" y=\"222\" fill=\"#94a3b8\" font-size=\"9\">Total mineralization to carbon dioxide (CO₂) and water (H₂O)</text>\n  </g>\n\n  <!-- Right Branch: META (Extradiol) Pathway -->\n  <g transform=\"translate(475, 235)\">\n    <rect width=\"390\" height=\"250\" rx=\"12\" fill=\"#111827\" stroke=\"#ef4444\" stroke-width=\"2\"/>\n    <text x=\"195\" y=\"26\" fill=\"#ef4444\" font-size=\"13\" font-weight=\"bold\" text-anchor=\"middle\">2. META (Extradiol) FISSION PATHWAY</text>\n    <text x=\"195\" y=\"44\" fill=\"#94a3b8\" font-size=\"9\" text-anchor=\"middle\">Cleavage ADJACENT to the two -OH groups (C2–C3)</text>\n\n    <!-- Enzyme Box -->\n    <rect x=\"25\" y=\"55\" width=\"340\" height=\"40\" rx=\"6\" fill=\"#450a0a\" stroke=\"#ef4444\"/>\n    <text x=\"195\" y=\"75\" fill=\"#fca5a5\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">Catechol 2,3-Dioxygenase  [Fe²⁺ Ferrous Active Site]</text>\n    <text x=\"195\" y=\"88\" fill=\"#ffffff\" font-size=\"8\" text-anchor=\"middle\">O₂ Insertion at C2–C3 bond</text>\n\n    <!-- Intermediate semialdehyde -->\n    <text x=\"195\" y=\"115\" fill=\"#fde68a\" font-size=\"11\" font-weight=\"bold\" text-anchor=\"middle\">↓   2-Hydroxymuconic Semialdehyde (Bright Yellow)</text>\n    <text x=\"195\" y=\"132\" fill=\"#cbd5e1\" font-size=\"9\" text-anchor=\"middle\">Characteristic spectrophotometric peak at 375 nm</text>\n\n    <!-- Meta pathway details -->\n    <rect x=\"25\" y=\"145\" width=\"340\" height=\"85\" rx=\"6\" fill=\"#0f172a\" stroke=\"#1e293b\"/>\n    <text x=\"35\" y=\"168\" fill=\"#ef4444\" font-size=\"11\" font-weight=\"bold\">Meta Catabolic Fission Route:</text>\n    <text x=\"35\" y=\"188\" fill=\"#cbd5e1\" font-size=\"10\">• Hydrolase and aldolase cleave the yellow semialdehyde</text>\n    <text x=\"35\" y=\"206\" fill=\"#fde68a\" font-size=\"10\" font-weight=\"bold\">• Yields: Pyruvate + Acetaldehyde → Acetyl-CoA</text>\n    <text x=\"35\" y=\"222\" fill=\"#fca5a5\" font-size=\"9\">Sensitive: Chlorinated catechols act as suicide inhibitors of Fe²⁺</text>\n  </g>\n\n  <!-- Connective Arrows from Catechol -->\n  <path d=\"M 400,230 L 260,255\" stroke=\"#10b981\" stroke-width=\"3\"/>\n  <path d=\"M 500,230 L 640,255\" stroke=\"#ef4444\" stroke-width=\"3\"/>\n</svg>",
+    "description": "Biochemical breakdown of microbial xenobiotic catabolism illustrating peripheral funneling into catechol, intradiol (ortho) cleavage via Catechol 1,2-Dioxygenase into the beta-ketoadipate pathway, and extradiol (meta) cleavage via Catechol 2,3-Dioxygenase into pyruvate.",
+    "keyLabels": [
+      "Xenobiotics",
+      "Catechol Convergence",
+      "Catechol 1,2-Dioxygenase (Fe3+)",
+      "Ortho Cleavage",
+      "cis,cis-Muconate",
+      "beta-Ketoadipate Pathway",
+      "Catechol 2,3-Dioxygenase (Fe2+)",
+      "Meta Cleavage",
+      "2-Hydroxymuconic Semialdehyde"
+    ],
+    "number": 56,
+    "educationalNotes": [
+      "The beta-ketoadipate pathway is so universally conserved across soil actinobacteria and proteobacteria that it is termed the 'Krebs cycle of aromatic metabolism'.",
+      "Ortho-cleavage dioxygenases feature an active-site ferric iron (Fe3+) that imparts an intense red/burgundy color to the purified enzyme.",
+      "Meta-cleavage dioxygenases contain active-site ferrous iron (Fe2+) and are irreversibly inactivated by chlorinated catechols (suicide substrates)."
     ]
   }
 ];

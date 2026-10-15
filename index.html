@@ -105,7 +105,7 @@
               <a href="#diagrams" class="nav-link" data-nav="diagrams" id="sidebarDiagramsLink">
                 <span class="nav-icon" data-lucide="layers" aria-hidden="true"></span>
                 <span class="nav-label">Scientific Diagrams</span>
-                <span class="nav-badge nav-badge-cyan">30 Diagrams</span>
+                <span class="nav-badge nav-badge-cyan">56 Diagrams</span>
               </a>
             </li>
             <li class="nav-item">
@@ -364,7 +364,7 @@
                   <span class="auth-feature-icon" data-lucide="microscope" aria-hidden="true"></span>
                   <div>
                     <strong>Interactive Labs &amp; Diagrams</strong>
-                    <p>Standard operating procedures for 22 laboratory instruments and 30 diagrams.</p>
+                    <p>Standard operating procedures for 22 laboratory instruments and 56 diagrams.</p>
                   </div>
                 </div>
                 <div class="auth-feature-item">
@@ -495,7 +495,7 @@
             <button class="quick-hub-btn" id="dockDiagramsBtn" type="button" data-nav="diagrams">
               <span class="quick-hub-icon" data-lucide="layers"></span>
               <span class="quick-hub-name">Scientific Diagrams</span>
-              <span class="quick-hub-sub">30 MSc Vector Diagrams</span>
+              <span class="quick-hub-sub">56 MSc Vector Diagrams</span>
             </button>
             <button class="quick-hub-btn" id="dockQuestionBankBtn" type="button" data-nav="question-bank">
               <span class="quick-hub-icon" data-lucide="book-open"></span>
@@ -799,7 +799,7 @@
 
           <!-- Diagrams Grid Container -->
           <div class="diagrams-grid" id="diagramsGrid">
-            <!-- Populated dynamically via JS with all 30 diagrams -->
+            <!-- Populated dynamically via JS with all 56 diagrams -->
           </div>
         </div> <!-- /#view-diagrams -->
 
@@ -2251,6 +2251,10 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
                     <span class="status-dot"></span>
                     <span id="aiStatusText">Checking AI Status...</span>
                   </span>
+                  <span class="ai-allowance-pill" id="aiAllowancePill" title="Daily question allowance resets at midnight Asia/Kolkata (IST)">
+                    <i data-lucide="sparkles" class="btn-icon"></i>
+                    <span id="aiAllowanceText">10 of 10 questions remaining today</span>
+                  </span>
                   <button type="button" class="ai-btn-sm" id="btnNewAiChat" title="Start a fresh conversation">
                     <i data-lucide="plus-circle" class="btn-icon"></i> New Chat
                   </button>
@@ -2297,6 +2301,15 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
               </div>
 
               <!-- Input Bar -->
+              <!-- Daily AI Allowance Lock Banner (Hidden by default) -->
+              <div id="aiAllowanceLockedBanner" class="ai-allowance-locked-banner" style="display:none; padding:0.85rem 1.25rem; margin:0 1rem 0.75rem; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.35); border-radius:var(--radius-md); color:#fca5a5; font-size:0.9rem; align-items:center; gap:0.6rem;">
+                <i data-lucide="lock" class="btn-icon" style="color:#ef4444; flex-shrink:0;"></i>
+                <div style="flex:1;">
+                  <strong style="color:#f87171; display:block; margin-bottom:0.15rem;">Daily AI Limit Reached</strong>
+                  <span id="aiAllowanceLockedMessage">You've used all 10 AI questions for today. Your allowance will renew tomorrow.</span>
+                  <span id="aiAllowanceResetTime" style="display:block; font-size:0.8rem; color:var(--text-muted); margin-top:0.25rem;">Next reset: Midnight IST (Asia/Kolkata)</span>
+                </div>
+              </div>
               <form class="ai-chat-input-bar" id="aiChatForm">
                 <div class="ai-input-wrap">
                   <textarea 
@@ -2429,8 +2442,18 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
             <!-- Profile Sidebar Card -->
             <div class="profile-sidebar-card">
               <div class="profile-avatar-giant" id="profileAvatarBig"><i data-lucide="user" style="width:48px; height:48px;"></i></div>
-              <h2 id="profileNameDisplay" style="font-size:1.35rem; font-weight:800; color:var(--text-main); margin-bottom:0.2rem;">Alex Chen</h2>
-              <span id="profileUsernameDisplay" style="font-size:0.82rem; color:var(--text-muted); margin-bottom:1rem;">@alex_biotech</span>
+              <div class="profile-photo-actions" style="display:flex; gap:0.4rem; justify-content:center; margin-top:0.4rem; margin-bottom:0.75rem; flex-wrap:wrap;">
+                <input type="file" id="profilePhotoInput" accept="image/png, image/jpeg, image/webp" style="display:none;" aria-label="Upload profile photo">
+                <button type="button" class="ai-btn-sm" id="btnUploadPhoto" title="Upload avatar photo from device (JPG, PNG, WebP)">
+                  <i data-lucide="camera" class="btn-icon"></i> Upload Photo
+                </button>
+                <button type="button" class="ai-btn-sm" id="btnRemovePhoto" title="Remove custom photo and use icon avatar" style="display:none;">
+                  <i data-lucide="trash-2" class="btn-icon"></i> Remove
+                </button>
+              </div>
+              <h2 id="profileNameDisplay" style="font-size:1.35rem; font-weight:800; color:var(--text-main); margin-bottom:0.2rem;">Scholar</h2>
+              <span id="profileUsernameDisplay" style="font-size:0.82rem; color:var(--text-muted); margin-bottom:0.25rem;">@scholar</span>
+              <span id="profileEmailDisplay" style="font-size:0.8rem; color:var(--color-primary); margin-bottom:1rem; word-break:break-all; display:flex; align-items:center; gap:0.3rem;"><i data-lucide="mail" class="btn-icon"></i> Guest Mode</span>
 
               <!-- Preset Avatar Selectors -->
               <span style="font-size:0.75rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:0.4rem;">Choose Avatar:</span>
@@ -2456,9 +2479,17 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
                   <span style="color:var(--text-muted);">Study Streak:</span>
                   <strong style="color:var(--color-amber);" id="profStreak"><i data-lucide="flame" class="btn-icon"></i> 1 Day</strong>
                 </div>
-                <div style="display:flex; justify-content:space-between; font-size:0.85rem;">
+                <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:0.4rem;">
                   <span style="color:var(--text-muted);">Accuracy:</span>
                   <strong id="profAccuracy">100%</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom:0.4rem;">
+                  <span style="color:var(--text-muted);">Quizzes Completed:</span>
+                  <strong id="profQuizzesCompleted">0</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:0.85rem;">
+                  <span style="color:var(--text-muted);">Questions Answered:</span>
+                  <strong id="profQuestionsAnswered">0</strong>
                 </div>
               </div>
             </div>
@@ -2498,8 +2529,20 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
                     <input type="text" id="profInputUsername" class="profile-form-input" value="scholar" required>
                   </div>
                   <div class="profile-form-group">
-                    <label class="profile-form-label" for="profInputCourse">Program / Course</label>
-                    <input type="text" id="profInputCourse" class="profile-form-input" value="B.Sc. Biotechnology">
+                    <label class="profile-form-label" for="profInputEmail">Verified Account Email</label>
+                    <input type="text" id="profInputEmail" class="profile-form-input" value="" readonly style="background:var(--bg-card-subtle); cursor:not-allowed;">
+                  </div>
+                  <div class="profile-form-group">
+                    <label class="profile-form-label" for="profInputCourse">Degree / Academic Program</label>
+                    <input type="text" id="profInputCourse" class="profile-form-input" value="B.Sc. Biotechnology" placeholder="e.g. B.Sc. / M.Sc. Biotechnology">
+                  </div>
+                  <div class="profile-form-group">
+                    <label class="profile-form-label" for="profInputSpecialization">Specialization / Major</label>
+                    <input type="text" id="profInputSpecialization" class="profile-form-input" value="" placeholder="e.g. Molecular Biology, Genetic Engineering">
+                  </div>
+                  <div class="profile-form-group">
+                    <label class="profile-form-label" for="profInputGradYear">Expected Graduation Year</label>
+                    <input type="text" id="profInputGradYear" class="profile-form-input" value="" placeholder="e.g. 2026">
                   </div>
                   <div class="profile-form-group">
                     <label class="profile-form-label" for="profInputInstitution">University / Institution</label>
@@ -2513,8 +2556,9 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
                     <label class="profile-form-label" for="profInputInterests">Biotechnology Interests</label>
                     <input type="text" id="profInputInterests" class="profile-form-input" value="Molecular Biology, CRISPR Therapeutics, Structural Bioinformatics, Fermentation">
                   </div>
-                  <div class="profile-form-group full-width" style="margin-top:0.5rem;">
-                    <button type="submit" class="continue-resume-btn" style="padding:0.75rem 1.5rem; align-self:flex-start;">Save Profile Changes</button>
+                  <div class="profile-form-group full-width" style="margin-top:0.5rem; display:flex; gap:0.75rem; flex-wrap:wrap;">
+                    <button type="submit" class="continue-resume-btn" style="padding:0.75rem 1.5rem;">Save Profile Changes</button>
+                    <button type="button" class="ai-btn-sm" id="btnCancelProfile" style="padding:0.75rem 1.25rem;">Cancel</button>
                   </div>
                 </form>
               </div>

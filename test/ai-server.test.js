@@ -448,6 +448,115 @@ async function runTests() {
       assert.ok(callCount >= 2, 'Should have executed retry or fallback before returning 503');
     });
 
+    // Test 19: GET /api/ai/allowance reports 10 questions/day allowance in Asia/Kolkata
+    await test('GET /api/ai/allowance returns accurate initial student allowance in Asia/Kolkata', async () => {
+      const res = await makeRequest('GET', '/api/ai/allowance', null, {
+        'x-biobuddy-user-id': 'student_test_alpha'
+      });
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.json.ok, true);
+      assert.strictEqual(res.json.total, 10);
+      assert.strictEqual(res.json.remaining, 10);
+      assert.strictEqual(res.json.used, 0);
+      assert.strictEqual(res.json.allowed, true);
+      assert.strictEqual(res.json.timeZone, 'Asia/Kolkata');
+      assert.strictEqual(res.json.message, '10 of 10 questions remaining today');
+    });
+
+    // Test 20: Successful AI response decrements user daily allowance; failed attempts do NOT deduct
+    await test('Successful AI response decrements allowance; failed attempts do NOT deduct quota', async () => {
+      const testUserId = 'student_test_beta';
+
+      // 1. Failed request (unconfigured key) should NOT deduct
+      const failedRes = await makeRequest('POST', '/api/ai/chat', {
+        prompt: 'What is CRISPR?',
+        userId: testUserId
+      }, { 'x-forwarded-for': '198.51.100.110' });
+      assert.strictEqual(failedRes.status, 503);
+
+      const check1 = await makeRequest('GET', '/api/ai/allowance', null, {
+        'x-biobuddy-user-id': testUserId
+      });
+      assert.strictEqual(check1.json.remaining, 10, 'Failed query must not deduct from 10 allowance');
+
+      // 2. Successful request DOES deduct exactly 1
+      const originalFetch = global.fetch;
+      global.fetch = async () => {
+        return new Response(JSON.stringify({
+          candidates: [{ content: { parts: [{ text: 'CRISPR is a gene-editing mechanism.' }] } }]
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      };
+
+      process.env.GEMINI_API_KEY = 'AIzaSy_MOCK_TEST_KEY_123456';
+      clearDailyQuotaExhausted();
+
+      const successRes = await makeRequest('POST', '/api/ai/chat', {
+        prompt: 'What is CRISPR?',
+        userId: testUserId
+      }, { 'x-forwarded-for': '198.51.100.111' });
+
+      global.fetch = originalFetch;
+      delete process.env.GEMINI_API_KEY;
+
+      assert.strictEqual(successRes.status, 200);
+      assert.strictEqual(successRes.json.allowance.remaining, 9);
+      assert.strictEqual(successRes.json.allowance.used, 1);
+
+      const check2 = await makeRequest('GET', '/api/ai/allowance', null, {
+        'x-biobuddy-user-id': testUserId
+      });
+      assert.strictEqual(check2.json.remaining, 9);
+      assert.strictEqual(check2.json.used, 1);
+      assert.strictEqual(check2.json.message, '9 of 10 questions remaining today');
+    });
+
+    // Test 21: Exhausting 10 questions rejects subsequent requests with exact lock message
+    await test('Exhausting all 10 questions locks endpoint with exact renewal message', async () => {
+      const testUserId = 'student_test_gamma';
+      const originalFetch = global.fetch;
+      global.fetch = async () => {
+        return new Response(JSON.stringify({
+          candidates: [{ content: { parts: [{ text: 'Answer for science.' }] } }]
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      };
+
+      process.env.GEMINI_API_KEY = 'AIzaSy_MOCK_TEST_KEY_123456';
+      clearDailyQuotaExhausted();
+
+      // Submit 10 questions
+      for (let i = 1; i <= 10; i++) {
+        const res = await makeRequest('POST', '/api/ai/chat', {
+          prompt: `Question number ${i}`,
+          userId: testUserId
+        }, { 'x-forwarded-for': `198.51.100.${120 + i}` });
+        assert.strictEqual(res.status, 200);
+        assert.strictEqual(res.json.allowance.used, i);
+        assert.strictEqual(res.json.allowance.remaining, 10 - i);
+      }
+
+      // 11th request must be blocked
+      const blockedRes = await makeRequest('POST', '/api/ai/chat', {
+        prompt: 'Question number 11',
+        userId: testUserId
+      }, { 'x-forwarded-for': '198.51.100.135' });
+
+      global.fetch = originalFetch;
+      delete process.env.GEMINI_API_KEY;
+
+      assert.strictEqual(blockedRes.status, 429);
+      assert.strictEqual(blockedRes.json.error, 'DAILY_ALLOWANCE_EXCEEDED');
+      assert.strictEqual(blockedRes.json.remaining, 0);
+      assert.strictEqual(blockedRes.json.message, "You've used all 10 AI questions for today. Your allowance will renew tomorrow.");
+
+      // Check allowance endpoint
+      const allowanceRes = await makeRequest('GET', '/api/ai/allowance', null, {
+        'x-biobuddy-user-id': testUserId
+      });
+      assert.strictEqual(allowanceRes.json.allowed, false);
+      assert.strictEqual(allowanceRes.json.remaining, 0);
+      assert.strictEqual(allowanceRes.json.message, "You've used all 10 AI questions for today. Your allowance will renew tomorrow.");
+    });
+
   } finally {
     server.close();
   }

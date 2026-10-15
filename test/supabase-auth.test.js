@@ -852,6 +852,41 @@ async function runTests() {
       assert.ok(appJs.includes("promptProtectedFeatureVerification('researchFinder')"), 'executeResearchSearch must enforce authentication');
     });
 
+    // Test 39: index.html contains complete student profile photo upload, email display, and academic details
+    test('index.html contains profile photo upload/remove, email display, and academic details', () => {
+      const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+      assert.ok(html.includes('id="btnUploadPhoto"'), 'Must have upload photo button');
+      assert.ok(html.includes('id="btnRemovePhoto"'), 'Must have remove photo button');
+      assert.ok(html.includes('id="profilePhotoInput"'), 'Must have file input for photo upload');
+      assert.ok(html.includes('id="profileEmailDisplay"'), 'Must display scholar email in sidebar');
+      assert.ok(html.includes('id="profInputEmail"'), 'Must have email field in form');
+      assert.ok(html.includes('id="profInputSpecialization"'), 'Must have specialization field');
+      assert.ok(html.includes('id="profInputGradYear"'), 'Must have expected grad year field');
+      assert.ok(html.includes('id="btnCancelProfile"'), 'Must have cancel profile edit button');
+      assert.ok(html.includes('id="profQuizzesCompleted"'), 'Must show quizzes completed metric');
+      assert.ok(html.includes('id="profQuestionsAnswered"'), 'Must show questions answered metric');
+    });
+
+    // Test 40: index.html and app.js support 10-question AI allowance UI and lock banner
+    test('AI Assistant UI includes 10-question daily allowance pill and locked banner', () => {
+      const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+      assert.ok(html.includes('id="aiAllowancePill"'), 'Must have #aiAllowancePill in AI chat header');
+      assert.ok(html.includes('id="aiAllowanceText"'), 'Must have #aiAllowanceText in pill');
+      assert.ok(html.includes('id="aiAllowanceLockedBanner"'), 'Must have #aiAllowanceLockedBanner');
+      assert.ok(html.includes("You've used all 10 AI questions for today. Your allowance will renew tomorrow."), 'Must have exact 10-question lock message');
+
+      const appJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'app.js'), 'utf8');
+      assert.ok(appJs.includes('updateAiAllowanceUI'), 'Must define updateAiAllowanceUI');
+      assert.ok(appJs.includes('biobuddy:aiAllowanceChanged'), 'Must listen for biobuddy:aiAllowanceChanged event');
+    });
+
+    // Test 41: gamification DEFAULT_PROFILE includes specialization and gradYear fields
+    test('gamification DEFAULT_PROFILE includes specialization and gradYear fields', () => {
+      const gamificationJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'gamification.js'), 'utf8');
+      assert.ok(gamificationJs.includes('specialization:'), 'DEFAULT_PROFILE must have specialization');
+      assert.ok(gamificationJs.includes('gradYear:'), 'DEFAULT_PROFILE must have gradYear');
+    });
+
   } finally {
     await new Promise(resolve => server.close(resolve));
   }

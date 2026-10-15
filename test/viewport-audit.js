@@ -17,8 +17,8 @@ delete process.env.GOOGLE_API_KEY;
 
 const { server } = require('../server.js');
 
-const VIEWPORTS = [320, 360, 375, 390, 414, 430, 768, 1024, 1440];
-const VIEWS = ['#dashboard', '#equipment', '#diagrams', '#question-bank', '#career', '#research-finder', '#arcade', '#leaderboard', '#profile', '#sequence-lab', '#graph-studio', '#bio-excel'];
+const VIEWPORTS = [320, 360, 375, 390, 412, 414, 430, 768, 1024, 1440];
+const VIEWS = ['#dashboard', '#equipment', '#diagrams', '#question-bank', '#career', '#research-finder', '#arcade', '#leaderboard', '#profile', '#sequence-lab', '#graph-studio', '#bio-excel', '#ask-ai'];
 
 function findBrowserBinary() {
   const edgePath = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
@@ -160,44 +160,49 @@ async function runAudit() {
     console.log(`  ${mark}: Dashboard at ${width}px | Scroll: ${info?.scrollW}px, Viewport: ${info?.innerW}px`);
   }
 
-  // 2. Audit All Views at Compact Mobile Width (360px)
-  console.log('\n--- Testing All Views at Mobile 360px ---');
-  await sendCdp('Emulation.setDeviceMetricsOverride', {
-    width: 360,
-    height: 850,
-    deviceScaleFactor: 1,
-    mobile: true
-  });
-  await sleep(100);
-
-  for (const viewHash of VIEWS) {
-    totalChecked++;
-    await sendCdp('Runtime.evaluate', {
-      expression: `window.location.hash = '${viewHash}'; window.dispatchEvent(new Event('hashchange'));`
+  // 2. Audit All Views across Android Viewports (320, 360, 375, 390, 412px)
+  const ANDROID_WIDTHS = [320, 360, 375, 390, 412];
+  for (const mWidth of ANDROID_WIDTHS) {
+    console.log(`\n--- Testing All Views at Android Mobile ${mWidth}px ---`);
+    await sendCdp('Emulation.setDeviceMetricsOverride', {
+      width: mWidth,
+      height: 850,
+      deviceScaleFactor: 1,
+      mobile: true
     });
-    await sleep(120);
+    await sleep(80);
 
-    const evalRes = await sendCdp('Runtime.evaluate', {
-      expression: `(() => {
-        const doc = document.documentElement;
-        const maxScroll = Math.max(doc.scrollWidth, document.body ? document.body.scrollWidth : 0);
-        const innerW = window.innerWidth;
-        return {
-          view: '${viewHash}',
-          scrollW: maxScroll,
-          innerW,
-          isOverflow: maxScroll > innerW + 2
-        };
-      })()`,
-      returnByValue: true
-    });
+    for (const viewHash of VIEWS) {
+      totalChecked++;
+      await sendCdp('Runtime.evaluate', {
+        expression: `window.location.hash = '${viewHash}'; window.dispatchEvent(new Event('hashchange'));`
+      });
+      await sleep(100);
 
-    const info = evalRes?.result?.value;
-    const passed = info && !info.isOverflow;
-    if (passed) totalPassed++;
+      const evalRes = await sendCdp('Runtime.evaluate', {
+        expression: `(() => {
+          const doc = document.documentElement;
+          const maxScroll = Math.max(doc.scrollWidth, document.body ? document.body.scrollWidth : 0);
+          const innerW = window.innerWidth;
+          return {
+            view: '${viewHash}',
+            scrollW: maxScroll,
+            innerW,
+            isOverflow: maxScroll > innerW + 2
+          };
+        })()`,
+        returnByValue: true
+      });
 
-    const mark = passed ? '✅ PASS' : '❌ FAIL';
-    console.log(`  ${mark}: View ${viewHash.padEnd(18)} at 360px | Scroll: ${info?.scrollW}px, Viewport: ${info?.innerW}px`);
+      const info = evalRes?.result?.value;
+      const passed = info && !info.isOverflow;
+      if (passed) totalPassed++;
+
+      const mark = passed ? '✅ PASS' : '❌ FAIL';
+      if (!passed || mWidth === 360 || mWidth === 320) {
+        console.log(`  ${mark}: View ${viewHash.padEnd(18)} at ${mWidth}px | Scroll: ${info?.scrollW}px, Viewport: ${info?.innerW}px`);
+      }
+    }
   }
 
   // Cleanup
