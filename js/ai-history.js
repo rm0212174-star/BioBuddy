@@ -25,6 +25,7 @@
       this.activeConversationId = null;
       this.conversationsCache = [];
       this.messagesCache = new Map();
+      this.cloudSyncSucceeded = false;
     }
 
     /**
@@ -48,6 +49,21 @@
         return Boolean(window.BioBuddyAuth.configured && window.BioBuddyAuth.client && this.getUserId() !== 'guest');
       }
       return false;
+    }
+
+    /**
+     * Provides a truthful status description of active storage mode.
+     * Failsafe: never claims cloud sync unless a cloud query genuinely succeeded.
+     * @returns {string}
+     */
+    getStorageStatusDescription() {
+      if (this.cloudSyncSucceeded) {
+        return 'Cloud Synced with Scholar Account';
+      }
+      if (this.getUserId() !== 'guest') {
+        return 'Saved Locally (Cloud sync unavailable)';
+      }
+      return 'Saved Locally in Guest Mode';
     }
 
     /**
@@ -93,13 +109,20 @@
             .order('updated_at', { ascending: false });
 
           if (!error && Array.isArray(data)) {
+            this.cloudSyncSucceeded = true;
             this.conversationsCache = data;
             try {
               localStorage.setItem(localKey, JSON.stringify(data));
             } catch (_) {}
             return data;
+          } else {
+            this.cloudSyncSucceeded = false;
           }
-        } catch (_) {}
+        } catch (_) {
+          this.cloudSyncSucceeded = false;
+        }
+      } else {
+        this.cloudSyncSucceeded = false;
       }
 
       // 2. Fall back to localStorage
@@ -140,6 +163,7 @@
             .order('created_at', { ascending: true });
 
           if (!error && Array.isArray(data)) {
+            this.cloudSyncSucceeded = true;
             this.messagesCache.set(conversationId, data);
             try {
               localStorage.setItem(localKey, JSON.stringify(data));

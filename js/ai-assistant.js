@@ -27,7 +27,15 @@
   } catch (_) {}
 
   const STORAGE_KEY_MODEL = 'biobuddy_gemini_model';
-  const DEFAULT_MODEL = 'gemini-2.5-flash';
+  const DEFAULT_MODEL = 'gemini-3.8-flash';
+
+  // Migrate deprecated model preference if user had old gemini-2.5-flash cached
+  try {
+    const cachedModel = localStorage.getItem(STORAGE_KEY_MODEL);
+    if (cachedModel === 'gemini-2.5-flash' || cachedModel === 'gemini-3.5-flash') {
+      localStorage.setItem(STORAGE_KEY_MODEL, DEFAULT_MODEL);
+    }
+  } catch (_) {}
 
   // Curated educational answers for preset scientific inquiries
   const OFFLINE_CURATED_TOPICS = {

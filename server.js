@@ -60,15 +60,16 @@ const MAX_PROMPT_LENGTH = parseInt(process.env.MAX_PROMPT_LENGTH, 10) || 3000;
 const MAX_PAYLOAD_BYTES = 100 * 1024; // 100 KB max request body
 
 const ALLOWED_MODELS = [
-  'gemini-2.5-flash',
+  'gemini-3.8-flash',
   'gemini-2.0-flash',
   'gemini-1.5-flash',
+  'gemini-2.5-flash',
   'gemini-2.5-pro',
   'gemini-3.5-flash'
 ];
 
 const MODEL_CASCADE = [
-  'gemini-2.5-flash',
+  'gemini-3.8-flash',
   'gemini-2.0-flash',
   'gemini-1.5-flash'
 ];
@@ -78,7 +79,7 @@ if (envModel && !ALLOWED_MODELS.includes(envModel)) {
   ALLOWED_MODELS.unshift(envModel);
 }
 
-const DEFAULT_MODEL = envModel || 'gemini-2.5-flash';
+const DEFAULT_MODEL = envModel || 'gemini-3.8-flash';
 
 // State tracking for upstream provider daily quota (free tier rate/daily limit)
 let isDailyQuotaExhausted = false;
@@ -566,12 +567,36 @@ async function handleTest(req, res) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10000); // 10s test timeout
 
-    const upstreamRes = await ai.models.generateContent({
-      model: DEFAULT_MODEL,
-      contents: [{ role: 'user', parts: [{ text: 'Ping test. Reply with OK.' }] }],
-      config: { maxOutputTokens: 10 }
-    });
+    const testCandidates = [DEFAULT_MODEL, ...MODEL_CASCADE.filter(m => m !== DEFAULT_MODEL)];
+    let upstreamRes = null;
+    let liveModel = DEFAULT_MODEL;
+    let lastErr = null;
+
+    for (const testModel of testCandidates) {
+      if (controller.signal.aborted) break;
+      try {
+        upstreamRes = await ai.models.generateContent({
+          model: testModel,
+          contents: [{ role: 'user', parts: [{ text: 'Ping test. Reply with OK.' }] }],
+          config: { maxOutputTokens: 10 }
+        });
+        liveModel = testModel;
+        break;
+      } catch (err) {
+        lastErr = err;
+        const parsed = parseGeminiError(err);
+        const msg = String(parsed.sanitizedMessage || '').toLowerCase();
+        // Only try next candidate if error is specific to model availability
+        if (!msg.includes('no longer available') && !msg.includes('not supported') && !msg.includes('deprecated') && parsed.status !== 404 && parsed.status !== 400) {
+          break;
+        }
+      }
+    }
     clearTimeout(timeout);
+
+    if (!upstreamRes) {
+      throw lastErr || new Error('All model candidates failed');
+    }
 
     // If test succeeded, clear daily quota flag
     clearDailyQuotaExhausted();
@@ -582,8 +607,8 @@ async function handleTest(req, res) {
       configured: true,
       live: true,
       latencyMs,
-      model: DEFAULT_MODEL,
-      message: 'Google Gemini API connection test succeeded.'
+      model: liveModel,
+      message: `Google Gemini API connection test succeeded (${liveModel}).`
     });
   } catch (err) {
     const parsed = parseGeminiError(err);
@@ -842,8 +867,21 @@ async function handleChat(req, res) {
 
     let upstreamResponse = await callGeminiApi(apiKey, targetModel, safeContents, controller.signal);
 
-    // Dynamic model fallback on 404 (retired model) or 503 (high demand) or 502 (upstream error)
-    if (!upstreamResponse.ok && (upstreamResponse.status === 404 || upstreamResponse.status === 503 || upstreamResponse.status === 502) && !controller.signal.aborted) {
+    // Dynamic model fallback on 404 (retired model), 503 (high demand), 502 (upstream error),
+    // or 400 when model is no longer available / deprecated / not supported
+    const isModelRetiredOrError = !upstreamResponse.ok && (
+      upstreamResponse.status === 404 ||
+      upstreamResponse.status === 503 ||
+      upstreamResponse.status === 502 ||
+      (upstreamResponse.status === 400 && (
+        String(upstreamResponse.parsedError?.sanitizedMessage || '').toLowerCase().includes('no longer available') ||
+        String(upstreamResponse.parsedError?.sanitizedMessage || '').toLowerCase().includes('not supported') ||
+        String(upstreamResponse.parsedError?.sanitizedMessage || '').toLowerCase().includes('deprecated') ||
+        String(upstreamResponse.parsedError?.sanitizedMessage || '').toLowerCase().includes('not found')
+      ))
+    );
+
+    if (isModelRetiredOrError && !controller.signal.aborted) {
       const candidates = MODEL_CASCADE.filter(m => m !== targetModel);
       for (const fallbackModel of candidates) {
         if (controller.signal.aborted) break;

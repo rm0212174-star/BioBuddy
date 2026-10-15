@@ -385,6 +385,43 @@ document.addEventListener('DOMContentLoaded', () => {
           if (window.location.hash && window.location.hash !== '#dashboard') {
             window.history.replaceState(null, '', '#dashboard');
           }
+        } else if (viewName === 'askAi') {
+          if (window.location.hash !== '#ask-ai' && window.location.hash !== '#askai') {
+            window.history.pushState(null, '', '#ask-ai');
+          }
+        } else if (viewName === 'arcade') {
+          const targetHash = payload ? `#arcade/${payload}` : '#arcade';
+          if (window.location.hash !== targetHash) {
+            window.history.pushState(null, '', targetHash);
+          }
+        } else if (viewName === 'sequenceLab') {
+          if (window.location.hash !== '#sequence-lab') {
+            window.history.pushState(null, '', '#sequence-lab');
+          }
+        } else if (viewName === 'graphStudio') {
+          if (window.location.hash !== '#graph-studio') {
+            window.history.pushState(null, '', '#graph-studio');
+          }
+        } else if (viewName === 'bioExcel') {
+          if (window.location.hash !== '#bio-excel') {
+            window.history.pushState(null, '', '#bio-excel');
+          }
+        } else if (viewName === 'researchFinder') {
+          if (window.location.hash !== '#research-finder') {
+            window.history.pushState(null, '', '#research-finder');
+          }
+        } else if (viewName === 'questionBank') {
+          if (window.location.hash !== '#question-bank') {
+            window.history.pushState(null, '', '#question-bank');
+          }
+        } else if (viewName === 'leaderboard') {
+          if (window.location.hash !== '#leaderboard') {
+            window.history.pushState(null, '', '#leaderboard');
+          }
+        } else if (viewName === 'profile') {
+          if (window.location.hash !== '#profile') {
+            window.history.pushState(null, '', '#profile');
+          }
         } else if (viewName === 'diagrams') {
           if (window.location.hash !== '#diagrams' && window.location.hash !== '#diagram-library') {
             window.history.pushState(null, '', '#diagrams');
@@ -409,6 +446,10 @@ document.addEventListener('DOMContentLoaded', () => {
             window.history.pushState(null, '', targetHash);
           }
         }
+      } catch (e) {}
+    } else if (isBackAction && viewName === 'dashboard' && window.location.hash && window.location.hash !== '#dashboard') {
+      try {
+        window.history.replaceState(null, '', '#dashboard');
       } catch (e) {}
     }
 
@@ -592,6 +633,12 @@ document.addEventListener('DOMContentLoaded', () => {
         updateAiStatus();
         if (aiAssistant && typeof aiAssistant.checkAllowance === 'function') {
           aiAssistant.checkAllowance().then(updateAiAllowanceUI).catch(() => {});
+        }
+        if (window.BioBuddyAiHistory && aiChatThread) {
+          const activeId = window.BioBuddyAiHistory.getActiveConversationId();
+          if (activeId && (!aiAssistant || !aiAssistant.history || aiAssistant.history.length === 0)) {
+            loadAndResumeConversation(activeId).catch(() => {});
+          }
         }
         break;
 
@@ -1283,7 +1330,7 @@ document.addEventListener('DOMContentLoaded', () => {
         aiInputText.placeholder = "You've used all 10 AI questions for today. Your allowance will renew tomorrow.";
       } else if (!isAiGenerating) {
         aiInputText.disabled = false;
-        aiInputText.placeholder = "Ask any science or research question... (Enter to send, Shift+Enter for new line)";
+        aiInputText.placeholder = "Ask any science or research question...";
       }
     }
 
@@ -1420,7 +1467,7 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         msgs.forEach((m) => {
           if (m.role === 'user') {
-            appendAiMessage('user', escapeHtml(m.content));
+            appendAiMessage('user', m.content);
           } else {
             const formatted = aiAssistant ? aiAssistant.formatMarkdown(m.content) : escapeHtml(m.content);
             appendAiMessage('assistant', formatted, true);
@@ -1439,14 +1486,18 @@ document.addEventListener('DOMContentLoaded', () => {
     aiHistoryDrawer.style.display = 'flex';
     aiHistoryDrawer.setAttribute('aria-hidden', 'false');
 
-    if (aiHistoryStorageStatus && window.BioBuddyAiHistory) {
-      const isCloud = window.BioBuddyAiHistory.isCloudSyncAvailable();
-      aiHistoryStorageStatus.textContent = isCloud
-        ? 'Cloud Synced with Scholar Account'
-        : 'Saved Locally in Guest Mode';
-    }
-
     await renderAiHistoryList();
+
+    if (aiHistoryStorageStatus && window.BioBuddyAiHistory) {
+      if (typeof window.BioBuddyAiHistory.getStorageStatusDescription === 'function') {
+        aiHistoryStorageStatus.textContent = window.BioBuddyAiHistory.getStorageStatusDescription();
+      } else {
+        const isCloud = window.BioBuddyAiHistory.isCloudSyncAvailable();
+        aiHistoryStorageStatus.textContent = isCloud
+          ? 'Cloud Synced with Scholar Account'
+          : 'Saved Locally in Guest Mode';
+      }
+    }
   }
 
   function closeAiHistoryDrawer() {
@@ -1643,7 +1694,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (aiSendBtn) aiSendBtn.disabled = true;
     document.querySelectorAll('.ai-prompt-chip').forEach(c => c.style.pointerEvents = 'none');
 
-    appendAiMessage('user', escapeHtml(prompt));
+    appendAiMessage('user', prompt);
 
     let convId = window.BioBuddyAiHistory ? window.BioBuddyAiHistory.getActiveConversationId() : null;
     if (!convId && window.BioBuddyAiHistory) {
@@ -4091,8 +4142,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (topbarAuthBtn && topbarUserControl) {
       if (isAuth) {
-        topbarAuthBtn.style.display = 'none';
-        topbarUserControl.style.display = 'inline-flex';
+        topbarAuthBtn.style.setProperty('display', 'none', 'important');
+        topbarUserControl.style.setProperty('display', 'inline-flex', 'important');
         const displayName = (student && student.displayName && student.displayName !== 'Scholar')
           ? student.displayName
           : ((student && student.username && student.username !== 'scholar')
@@ -4102,8 +4153,8 @@ document.addEventListener('DOMContentLoaded', () => {
           topbarUserName.textContent = displayName;
         }
       } else {
-        topbarAuthBtn.style.display = 'inline-flex';
-        topbarUserControl.style.display = 'none';
+        topbarAuthBtn.style.setProperty('display', 'inline-flex', 'important');
+        topbarUserControl.style.setProperty('display', 'none', 'important');
       }
     } else if (topbarAuthBtn) {
       if (isAuth) {
@@ -5372,17 +5423,18 @@ Please interpret these biological experimental results, explain the biological m
   if (dockAiBtn) dockAiBtn.addEventListener('click', () => switchView('askAi'));
   if (dockLeaderboardBtn) dockLeaderboardBtn.addEventListener('click', () => switchView('leaderboard'));
 
-  // View back buttons
-  document.querySelectorAll('.view-back-btn, .ai-header-back-btn').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      const backTo = btn.getAttribute('data-back-to');
-      if (backTo === 'diagrams' || backTo === 'diagram-library') switchView('diagrams');
-      else if (backTo === 'equipment') switchView('equipment');
-      else if (backTo === 'arcade') switchView('arcade');
-      else if (backTo === 'dashboard') switchView('dashboard');
-      else goBack();
-    });
+  // View back buttons with delegated click support
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.view-back-btn, .ai-header-back-btn, [data-back-to]');
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const backTo = btn.getAttribute('data-back-to');
+    if (backTo === 'diagrams' || backTo === 'diagram-library') switchView('diagrams', null, true);
+    else if (backTo === 'equipment') switchView('equipment', null, true);
+    else if (backTo === 'arcade') switchView('arcade', null, true);
+    else if (backTo === 'dashboard') switchView('dashboard', null, true);
+    else goBack();
   });
 
   const equipmentBackBtn = document.getElementById('equipmentBackBtn');
