@@ -202,6 +202,33 @@ document.addEventListener('DOMContentLoaded', () => {
       toast.setAttribute('data-toast-type', type);
     }
 
+    // Determine current theme and bind directly to toast for failsafe CSS specificity
+    const currentTheme = document.documentElement.getAttribute('data-theme')
+      || document.body.getAttribute('data-theme')
+      || ((document.body.classList.contains('night-theme') || document.body.classList.contains('dark-theme')) ? 'night'
+        : (document.body.classList.contains('study-theme') ? 'study' : 'light'));
+    toast.setAttribute('data-theme', currentTheme);
+
+    // If icon or type represents a status state, set data-toast-status for accessible styling
+    const statusMap = {
+      'check': 'success',
+      'check-circle': 'success',
+      'checkcircle2': 'success',
+      'success': 'success',
+      'alert': 'warning',
+      'alert-triangle': 'warning',
+      'alerttriangle': 'warning',
+      'warning': 'warning',
+      'error': 'error',
+      'alert-circle': 'error',
+      'alertcircle': 'error',
+      'info': 'info'
+    };
+    const resolvedStatus = statusMap[String(icon).toLowerCase()] || (type && statusMap[String(type).toLowerCase()]);
+    if (resolvedStatus) {
+      toast.setAttribute('data-toast-status', resolvedStatus);
+    }
+
     const iconMarkup = (window.BioBuddyIcons && typeof window.BioBuddyIcons.get === 'function')
       ? window.BioBuddyIcons.get(icon, { size: 18, className: 'toast-svg-icon' })
       : icon;
@@ -262,13 +289,23 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function applyTheme(theme) {
-    const valid = ['light', 'study', 'night'].includes(theme) ? theme : 'light';
+    let normalized = String(theme || '').toLowerCase().trim();
+    if (normalized === 'dark') normalized = 'night';
+    const valid = ['light', 'study', 'night'].includes(normalized) ? normalized : 'light';
     document.documentElement.setAttribute('data-theme', valid);
     document.body.setAttribute('data-theme', valid);
     document.body.className = valid + '-theme';
 
     localStorage.setItem('biobuddy_theme', valid);
     localStorage.setItem('biobuddy_academic_theme', valid);
+
+    // Reactively update toast container and all currently visible toast notifications
+    if (toastContainer) {
+      toastContainer.setAttribute('data-theme', valid);
+      toastContainer.querySelectorAll('.toast').forEach((t) => {
+        t.setAttribute('data-theme', valid);
+      });
+    }
 
     if (gamification && gamification.profile) {
       gamification.profile.theme = valid;

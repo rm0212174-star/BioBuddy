@@ -97,6 +97,18 @@ report('CSS includes explicit [data-theme="study"] .toast rules', hasExplicitStu
 const hasExplicitNight = cssContent.includes('[data-theme="night"] .toast') && cssContent.includes('.night-theme .toast');
 report('CSS includes explicit [data-theme="night"] .toast rules', hasExplicitNight);
 
+const hasDarkAlias = cssContent.includes('[data-theme="dark"] .toast') && cssContent.includes('.dark-theme .toast');
+report('CSS includes explicit [data-theme="dark"] and .dark-theme alias selectors', hasDarkAlias);
+
+const hasDirectToastTheme = cssContent.includes('.toast[data-theme="night"]') && cssContent.includes('.toast[data-theme="light"]');
+report('CSS includes direct .toast[data-theme="..."] element selectors for failsafe specificity', hasDirectToastTheme);
+
+const hasExplicitToastText = cssContent.includes('[data-theme="night"] .toast .toast-text') && cssContent.includes('[data-theme="light"] .toast .toast-text');
+report('CSS defines explicit .toast-text contrast enforcement across themes', hasExplicitToastText);
+
+const hasStatusVariants = cssContent.includes('.toast[data-toast-status="success"]') && cssContent.includes('.toast[data-toast-status="error"]');
+report('CSS includes explicit status variants (success, warning, error, info) across themes', hasStatusVariants);
+
 // Verify icon, close button, and mobile media queries
 const hasCloseBtnRules = cssContent.includes('.toast-close-btn') && cssContent.includes('.toast-close-icon');
 report('CSS includes .toast-close-btn and .toast-close-icon styles', hasCloseBtnRules);
@@ -378,12 +390,13 @@ async function runBrowserVerification() {
   const closedCount = await evaluate(`document.querySelectorAll('.toast').length`);
   report('Clicking close button successfully dismisses toast', closedCount === 0, `Remaining: ${closedCount}`);
 
-  // Test 6: Android Viewport Alignment (320px, 360px, 390px, 414px)
-  console.log('\n--- 5. Android Viewport Alignment Checks (320, 360, 390, 414px) ---');
-  const ANDROID_WIDTHS = [320, 360, 390, 414];
+  // Test 6: Multi-Viewport Alignment Checks (320px, 360px, 375px, 390px, 412px, 414px, 430px, 768px, 1024px, 1440px)
+  console.log('\n--- 5. Android & Multi-Viewport Alignment Checks (320px - 1440px) ---');
+  const ALL_VIEWPORTS = [320, 360, 375, 390, 412, 414, 430, 768, 1024, 1440];
 
-  for (const w of ANDROID_WIDTHS) {
-    await setViewport(w, 750);
+  for (const w of ALL_VIEWPORTS) {
+    const isMobile = w <= 768;
+    await setViewport(w, 800);
     // Trigger toast at this width
     await evaluate(`
       document.querySelector('[data-set-theme="night"]').click();
@@ -411,11 +424,46 @@ async function runBrowserVerification() {
     `);
 
     const noOverflow = metrics && !metrics.hasOverflow && metrics.toastWidth <= w;
-    report(`Android ${w}px: Toast fits within viewport with zero overflow`, noOverflow, JSON.stringify(metrics));
+    report(`Viewport ${w}px: Toast fits within viewport with zero overflow`, noOverflow, JSON.stringify(metrics));
 
-    const sitsAboveDock = metrics && metrics.toastBottom <= metrics.bottomNavTop + 5;
-    report(`Android ${w}px: Toast is positioned comfortably above bottom navigation bar`, sitsAboveDock, JSON.stringify(metrics));
+    if (isMobile) {
+      const sitsAboveDock = metrics && metrics.toastBottom <= metrics.bottomNavTop + 5;
+      report(`Android/Mobile ${w}px: Toast is positioned comfortably above bottom navigation bar`, sitsAboveDock, JSON.stringify(metrics));
+    } else {
+      const sitsAtBottomRight = metrics && metrics.toastRight <= w && metrics.toastLeft > 0;
+      report(`Desktop/Tablet ${w}px: Toast anchors gracefully at bottom right with desktop styling`, sitsAtBottomRight, JSON.stringify(metrics));
+    }
   }
+
+  // Test 7: Direct Status Variants Live Contrast Check
+  console.log('\n--- 6. Status Variants (Success, Warning, Error, Info) Live Rendering ---');
+  const statusColors = await evaluate(`
+    (() => {
+      // Create temporary toast with success status
+      const container = document.getElementById('toastContainer');
+      const sToast = document.createElement('div');
+      sToast.className = 'toast show';
+      sToast.setAttribute('data-theme', 'night');
+      sToast.setAttribute('data-toast-status', 'success');
+      sToast.innerHTML = '<span class="toast-icon">✓</span><span class="toast-text">Success message</span>';
+      container.appendChild(sToast);
+
+      const cs = window.getComputedStyle(sToast);
+      const textCs = window.getComputedStyle(sToast.querySelector('.toast-text'));
+      const iconCs = window.getComputedStyle(sToast.querySelector('.toast-icon'));
+      const res = {
+        bg: cs.backgroundColor,
+        textColor: textCs.color,
+        iconColor: iconCs.color
+      };
+      sToast.remove();
+      return res;
+    })()
+  `);
+
+  report('Status toast has dark navy background (rgb(17, 26, 46))', statusColors && statusColors.bg === 'rgb(17, 26, 46)', JSON.stringify(statusColors));
+  report('Status toast text has high contrast readable color (rgb(248, 250, 252))', statusColors && statusColors.textColor === 'rgb(248, 250, 252)', JSON.stringify(statusColors));
+  report('Success status toast icon has bright emerald accent (rgb(52, 211, 153))', statusColors && statusColors.iconColor === 'rgb(52, 211, 153)', JSON.stringify(statusColors));
 
   // Cleanup browser
   try {

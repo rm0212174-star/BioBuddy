@@ -233,8 +233,14 @@
     }
 
     setTheme(themeName, persist = true) {
-      const valid = ['light', 'study', 'night'].includes(themeName) ? themeName : 'light';
+      let normalized = String(themeName || '').toLowerCase().trim();
+      if (normalized === 'dark') normalized = 'night';
+      const valid = ['light', 'study', 'night'].includes(normalized) ? normalized : 'light';
       document.documentElement.setAttribute('data-theme', valid);
+      if (typeof document !== 'undefined' && document.body) {
+        document.body.setAttribute('data-theme', valid);
+        document.body.className = valid + '-theme';
+      }
       if (persist) {
         try {
           localStorage.setItem(this.THEME_KEY, valid);

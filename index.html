@@ -11,6 +11,19 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
+  <!-- Early Theme Initialization (Prevents FOUC and ensures immediate dark/night/study theme tokens) -->
+  <script>
+    (function() {
+      try {
+        var t = localStorage.getItem('biobuddy_theme') || localStorage.getItem('biobuddy_academic_theme');
+        if (t === 'dark') t = 'night';
+        if (t && ['light', 'study', 'night'].indexOf(t) !== -1) {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
   <!-- BioBuddy Stylesheet -->
   <link rel="stylesheet" href="css/style.css?v=2.2.0">
 
