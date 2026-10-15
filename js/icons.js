@@ -176,6 +176,8 @@
     refresh: 'RefreshCw',
     repeat: 'Repeat',
     target: 'Target',
+    history: 'History',
+    message: 'MessageSquare',
     zap: 'Zap',
     star: 'Star',
     flame: 'Flame',

@@ -1869,14 +1869,16 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
              VIEW: GRAPH STUDIO (SCIENTIFIC PLOTTER & STATISTICS)
              =================================================================== -->
         <div id="view-graph-studio" class="app-view" style="display: none;">
-          <div class="view-header-back-bar">
-            <button type="button" class="back-btn view-back-btn" data-back-to="dashboard">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="19" y1="12" x2="5" y2="12"></line>
-                <polyline points="12 19 5 12 12 5"></polyline>
-              </svg>
-              <span>Dashboard</span>
-            </button>
+          <div class="view-header-back-bar gs-header-bar">
+            <div class="view-header-back-row">
+              <button type="button" class="back-btn view-back-btn" data-back-to="dashboard">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="19" y1="12" x2="5" y2="12"></line>
+                  <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                <span>Dashboard</span>
+              </button>
+            </div>
             <div class="view-header-title-wrap">
               <span class="view-icon-badge" data-lucide="line-chart"></span>
               <div>
@@ -1885,7 +1887,7 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
               </div>
             </div>
             <div class="view-header-actions">
-              <select id="gsPresetSelect" class="seq-select">
+              <select id="gsPresetSelect" class="seq-select" aria-label="Load Preset Dataset">
                 <option value="">Load Preset Dataset...</option>
                 <option value="growthCurve">E. coli Growth Curve (OD600)</option>
                 <option value="enzymeKinetics">Enzyme Kinetics (Michaelis-Menten)</option>
@@ -2274,6 +2276,9 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
                     <i data-lucide="sparkles" class="btn-icon"></i>
                     <span id="aiAllowanceText"><span class="ai-allowance-full">10 of 10 questions remaining today</span><span class="ai-allowance-compact">10/10 remaining</span></span>
                   </span>
+                  <button type="button" class="ai-btn-sm" id="btnOpenAiHistory" title="View past conversation history">
+                    <i data-lucide="history" class="btn-icon"></i> <span class="ai-btn-text">History</span>
+                  </button>
                   <button type="button" class="ai-btn-sm" id="btnNewAiChat" title="Start a fresh conversation">
                     <i data-lucide="plus-circle" class="btn-icon"></i> <span class="ai-btn-text">New Chat</span>
                   </button>
@@ -2346,6 +2351,46 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
                   <span>&rarr;</span>
                 </button>
               </form>
+            </div>
+          </div>
+
+          <!-- Persistent AI Chat History Drawer / Modal -->
+          <div id="aiHistoryDrawer" class="ai-history-drawer" style="display:none;" aria-hidden="true">
+            <div class="ai-history-backdrop" id="aiHistoryBackdrop"></div>
+            <div class="ai-history-panel" role="dialog" aria-modal="true" aria-labelledby="aiHistoryHeading">
+              <div class="ai-history-header">
+                <div class="ai-history-title-wrap">
+                  <div class="ai-history-icon-badge"><i data-lucide="history"></i></div>
+                  <div style="min-width: 0; flex: 1;">
+                    <h3 id="aiHistoryHeading" class="ai-history-title">Chat History</h3>
+                    <p class="ai-history-subtitle">Past scientific discussions</p>
+                  </div>
+                </div>
+                <div class="ai-history-header-actions">
+                  <button type="button" class="ai-btn-sm ai-btn-primary" id="btnDrawerNewChat" title="Start new conversation">
+                    <i data-lucide="plus" class="btn-icon"></i> <span>New Chat</span>
+                  </button>
+                  <button type="button" class="ai-history-close-btn" id="btnCloseAiHistory" aria-label="Close Chat History">
+                    &times;
+                  </button>
+                </div>
+              </div>
+              <div class="ai-history-body" id="aiHistoryList">
+                <div class="ai-history-empty" id="aiHistoryEmpty">
+                  <i data-lucide="message-square" class="ai-history-empty-icon"></i>
+                  <h4>No Past Conversations Yet</h4>
+                  <p>Ask a scientific question to start your first research dialogue with BioBuddy AI.</p>
+                </div>
+              </div>
+              <div class="ai-history-footer">
+                <div class="ai-history-storage-info" id="aiHistoryStorageInfo">
+                  <i data-lucide="shield-check" class="btn-icon"></i>
+                  <span id="aiHistoryStorageStatus">Cloud Synced with Scholar Account</span>
+                </div>
+                <button type="button" class="ai-history-clear-btn" id="btnClearAllAiHistory" title="Delete all conversation threads">
+                  <i data-lucide="trash-2" class="btn-icon"></i> <span>Clear All</span>
+                </button>
+              </div>
             </div>
           </div>
         </div> <!-- /#view-ask-ai -->
@@ -2830,6 +2875,7 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
   <script src="js/sequence-lab.js?v=2.5.0"></script>
   <script src="js/graph-studio.js?v=2.5.0"></script>
   <script src="js/bio-excel.js?v=2.5.0"></script>
+  <script src="js/ai-history.js?v=2.6.0"></script>
   <script src="js/ai-assistant.js?v=2.2.0"></script>
   <script src="js/app.js?v=2.2.0"></script>
   <script>

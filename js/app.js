@@ -422,6 +422,11 @@ document.addEventListener('DOMContentLoaded', () => {
       if (v) v.style.display = 'none';
     });
 
+    // Toggle dedicated full-screen AI tutor state
+    if (typeof document !== 'undefined' && document.body) {
+      document.body.classList.toggle('ai-tutor-active', viewName === 'askAi');
+    }
+
     // Update Sidebar active link highlight
     navLinks.forEach((link) => {
       const navTarget = link.getAttribute('data-nav');
@@ -1159,6 +1164,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const aiModalStatusBadge = document.getElementById('aiModalStatusBadge');
   const aiModalStatusDetail = document.getElementById('aiModalStatusDetail');
   const cfgRateLimitVal = document.getElementById('cfgRateLimitVal');
+  const btnOpenAiHistory = document.getElementById('btnOpenAiHistory');
+  const btnCloseAiHistory = document.getElementById('btnCloseAiHistory');
+  const aiHistoryBackdrop = document.getElementById('aiHistoryBackdrop');
+  const aiHistoryDrawer = document.getElementById('aiHistoryDrawer');
+  const aiHistoryList = document.getElementById('aiHistoryList');
+  const btnDrawerNewChat = document.getElementById('btnDrawerNewChat');
+  const btnClearAllAiHistory = document.getElementById('btnClearAllAiHistory');
+  const aiHistoryStorageStatus = document.getElementById('aiHistoryStorageStatus');
 
   let isAiGenerating = false;
 
@@ -1372,22 +1385,169 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
         </div>
       `;
+      if (window.BioBuddyIcons) window.BioBuddyIcons.render(aiChatThread);
     }
   }
 
-  if (btnNewAiChat) {
-    btnNewAiChat.addEventListener('click', () => {
-      resetChatThread();
-      showToast('New scientific conversation started.', '✨');
-      if (aiInputText) aiInputText.focus();
+  function startNewAiConversation() {
+    if (window.BioBuddyAiHistory) {
+      window.BioBuddyAiHistory.setActiveConversationId(null);
+    }
+    resetChatThread();
+    showToast('New scientific conversation started.', '✨');
+    if (aiInputText) aiInputText.focus();
+  }
+
+  async function loadAndResumeConversation(convId) {
+    if (!window.BioBuddyAiHistory || !convId) return;
+    const msgs = await window.BioBuddyAiHistory.loadMessages(convId);
+    window.BioBuddyAiHistory.setActiveConversationId(convId);
+
+    if (aiAssistant) {
+      aiAssistant.clearHistory();
+      msgs.forEach((m) => {
+        aiAssistant.history.push({
+          role: m.role,
+          parts: [{ text: m.content }]
+        });
+      });
+    }
+
+    if (aiChatThread) {
+      aiChatThread.innerHTML = '';
+      if (msgs.length === 0) {
+        resetChatThread();
+      } else {
+        msgs.forEach((m) => {
+          if (m.role === 'user') {
+            appendAiMessage('user', escapeHtml(m.content));
+          } else {
+            const formatted = aiAssistant ? aiAssistant.formatMarkdown(m.content) : escapeHtml(m.content);
+            appendAiMessage('assistant', formatted, true);
+          }
+        });
+      }
+    }
+
+    closeAiHistoryDrawer();
+    showToast('Resumed conversation thread.', '💬');
+    if (aiChatThread) aiChatThread.scrollTop = aiChatThread.scrollHeight;
+  }
+
+  async function openAiHistoryDrawer() {
+    if (!aiHistoryDrawer) return;
+    aiHistoryDrawer.style.display = 'flex';
+    aiHistoryDrawer.setAttribute('aria-hidden', 'false');
+
+    if (aiHistoryStorageStatus && window.BioBuddyAiHistory) {
+      const isCloud = window.BioBuddyAiHistory.isCloudSyncAvailable();
+      aiHistoryStorageStatus.textContent = isCloud
+        ? 'Cloud Synced with Scholar Account'
+        : 'Saved Locally in Guest Mode';
+    }
+
+    await renderAiHistoryList();
+  }
+
+  function closeAiHistoryDrawer() {
+    if (!aiHistoryDrawer) return;
+    aiHistoryDrawer.style.display = 'none';
+    aiHistoryDrawer.setAttribute('aria-hidden', 'true');
+  }
+
+  async function renderAiHistoryList() {
+    if (!aiHistoryList || !window.BioBuddyAiHistory) return;
+    const convs = await window.BioBuddyAiHistory.loadConversations();
+    const activeId = window.BioBuddyAiHistory.getActiveConversationId();
+
+    if (!convs || convs.length === 0) {
+      aiHistoryList.innerHTML = `
+        <div class="ai-history-empty" id="aiHistoryEmpty">
+          <i data-lucide="message-square" class="ai-history-empty-icon"></i>
+          <h4>No Past Conversations Yet</h4>
+          <p>Ask a scientific question to start your first research dialogue with BioBuddy AI.</p>
+        </div>
+      `;
+      if (window.BioBuddyIcons) window.BioBuddyIcons.render(aiHistoryList);
+      return;
+    }
+
+    aiHistoryList.innerHTML = '';
+    convs.forEach((conv) => {
+      const item = document.createElement('div');
+      item.className = `ai-history-item ${conv.id === activeId ? 'active' : ''}`;
+
+      const contentWrap = document.createElement('div');
+      contentWrap.className = 'ai-history-item-content';
+
+      const titleEl = document.createElement('div');
+      titleEl.className = 'ai-history-item-title';
+      titleEl.textContent = conv.title || 'Conversation';
+
+      const metaEl = document.createElement('div');
+      metaEl.className = 'ai-history-item-meta';
+      const timeStr = conv.updated_at ? new Date(conv.updated_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+      metaEl.innerHTML = `<i data-lucide="clock" class="btn-icon"></i> <span>${timeStr}</span>`;
+
+      contentWrap.appendChild(titleEl);
+      contentWrap.appendChild(metaEl);
+
+      contentWrap.addEventListener('click', () => {
+        loadAndResumeConversation(conv.id);
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'ai-history-item-del-btn';
+      delBtn.title = 'Delete conversation';
+      delBtn.setAttribute('aria-label', `Delete conversation ${conv.title}`);
+      delBtn.innerHTML = '<i data-lucide="trash-2" class="btn-icon"></i>';
+      delBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        if (confirm(`Delete conversation "${conv.title}"?`)) {
+          await window.BioBuddyAiHistory.deleteConversation(conv.id);
+          if (activeId === conv.id) {
+            startNewAiConversation();
+          }
+          await renderAiHistoryList();
+          showToast('Conversation deleted.', '🗑️');
+        }
+      });
+
+      item.appendChild(contentWrap);
+      item.appendChild(delBtn);
+      aiHistoryList.appendChild(item);
+    });
+
+    if (window.BioBuddyIcons) window.BioBuddyIcons.render(aiHistoryList);
+  }
+
+  if (btnOpenAiHistory) btnOpenAiHistory.addEventListener('click', openAiHistoryDrawer);
+  if (btnCloseAiHistory) btnCloseAiHistory.addEventListener('click', closeAiHistoryDrawer);
+  if (aiHistoryBackdrop) aiHistoryBackdrop.addEventListener('click', closeAiHistoryDrawer);
+  if (btnDrawerNewChat) btnDrawerNewChat.addEventListener('click', () => {
+    closeAiHistoryDrawer();
+    startNewAiConversation();
+  });
+  if (btnClearAllAiHistory) {
+    btnClearAllAiHistory.addEventListener('click', async () => {
+      if (confirm('Are you sure you want to delete all past conversation history? This cannot be undone.')) {
+        if (window.BioBuddyAiHistory) {
+          await window.BioBuddyAiHistory.clearAll();
+        }
+        startNewAiConversation();
+        await renderAiHistoryList();
+        showToast('All chat history cleared.', '🗑️');
+      }
     });
   }
 
+  if (btnNewAiChat) {
+    btnNewAiChat.addEventListener('click', startNewAiConversation);
+  }
+
   if (btnClearAiChat) {
-    btnClearAiChat.addEventListener('click', () => {
-      resetChatThread();
-      showToast('Chat history cleared.', '🗑️');
-    });
+    btnClearAiChat.addEventListener('click', startNewAiConversation);
   }
 
   if (aiStopBtn) {
@@ -1485,6 +1645,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     appendAiMessage('user', escapeHtml(prompt));
 
+    let convId = window.BioBuddyAiHistory ? window.BioBuddyAiHistory.getActiveConversationId() : null;
+    if (!convId && window.BioBuddyAiHistory) {
+      try {
+        const newConv = await window.BioBuddyAiHistory.createConversation(prompt);
+        if (newConv) convId = newConv.id;
+      } catch (_) {}
+    }
+
+    if (window.BioBuddyAiHistory && convId) {
+      window.BioBuddyAiHistory.saveMessage(convId, 'user', prompt).catch(() => {});
+    }
+
     if (aiTypingIndicator) aiTypingIndicator.style.display = 'flex';
     if (aiStopBtn) aiStopBtn.style.display = 'inline-flex';
     if (aiChatThread) aiChatThread.scrollTop = aiChatThread.scrollHeight;
@@ -1495,6 +1667,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const formattedHtml = aiAssistant.formatMarkdown(res.text);
       const bubbleEl = appendAiMessage('assistant', formattedHtml, true);
+
+      if (window.BioBuddyAiHistory && convId && res && res.text) {
+        window.BioBuddyAiHistory.saveMessage(convId, 'model', res.text).catch(() => {});
+      }
 
       if (res.isDailyQuota && bubbleEl) {
         updateAiStatus();
@@ -5197,13 +5373,14 @@ Please interpret these biological experimental results, explain the biological m
   if (dockLeaderboardBtn) dockLeaderboardBtn.addEventListener('click', () => switchView('leaderboard'));
 
   // View back buttons
-  document.querySelectorAll('.view-back-btn').forEach((btn) => {
+  document.querySelectorAll('.view-back-btn, .ai-header-back-btn').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       const backTo = btn.getAttribute('data-back-to');
       if (backTo === 'diagrams' || backTo === 'diagram-library') switchView('diagrams');
       else if (backTo === 'equipment') switchView('equipment');
       else if (backTo === 'arcade') switchView('arcade');
+      else if (backTo === 'dashboard') switchView('dashboard');
       else goBack();
     });
   });

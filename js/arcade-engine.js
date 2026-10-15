@@ -2108,11 +2108,26 @@
       const dailyMystery = this.data.nameDetective[seed % this.data.nameDetective.length];
       const dailyScramble = this.data.unscrambleWords[(seed + 3) % this.data.unscrambleWords.length];
 
+      // Deterministic anagram scramble based on seed so it stays consistent throughout session
+      const origWord = dailyScramble.word.toUpperCase();
+      let letters = origWord.split('');
+      for (let i = letters.length - 1; i > 0; i--) {
+        const j = Math.floor(((seed * (i + 1) * 31) % 1000) / 1000 * (i + 1));
+        const temp = letters[i];
+        letters[i] = letters[j];
+        letters[j] = temp;
+      }
+      if (letters.join('') === origWord) {
+        letters.reverse();
+      }
+      const scrambledLetters = letters.join(' ');
+
       this.gameSession = {
         today,
         dailyStatus,
         dailyMystery,
         dailyScramble,
+        scrambledLetters,
         mysterySolved: false,
         scrambleSolved: false
       };
@@ -2146,7 +2161,7 @@
             <div class="arcade-victory-banner" style="margin-top:1.5rem;">
               <div style="display:flex; justify-content:center; margin-bottom:0.5rem;"><i data-lucide="star" style="width:48px; height:48px; color:var(--color-amber);"></i></div>
               <h3 style="font-size:1.4rem; font-weight:800; color:var(--color-primary); margin-bottom:0.25rem;">
-                Today\'s Daily Challenge Complete!
+                Today's Daily Challenge Complete!
               </h3>
               <p style="font-size:0.92rem; color:var(--text-secondary); margin-bottom:1rem;">
                 Your streak is currently at <strong>${status.streak} Days</strong>. Come back tomorrow for a fresh daily mystery!
@@ -2158,48 +2173,51 @@
               </div>
             </div>
           ` : `
-            <div class="daily-challenges-wrapper" style="display:flex; flex-direction:column; gap:1.5rem; margin-top:1rem;">
+            <div class="daily-challenges-wrapper">
               <!-- Challenge 1: Daily Mystery -->
-              <div class="daily-challenge-card" style="background:var(--bg-app); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem; display:flex; flex-direction:column; gap:0.5rem;">
-                <span class="arcade-badge-mode">Part 1: Daily Mystery Entity</span>
-                <h3 style="font-size:1.15rem; font-weight:700; color:var(--text-main); margin:0.5rem 0;">
-                  Category: ${session.dailyMystery.category}
+              <div class="daily-challenge-card">
+                <span class="arcade-badge-mode"><i data-lucide="help-circle" class="btn-icon"></i> Part 1: Daily Mystery Entity</span>
+                <h3 class="daily-challenge-heading">
+                  Category: <span>${session.dailyMystery.category}</span>
                 </h3>
-                <p style="font-size:0.92rem; color:var(--text-secondary); margin-bottom:0.75rem;">
+                <p class="daily-challenge-clue">
                   Clue: <em>${session.dailyMystery.clues[0]}</em>
                 </p>
-                <form id="dailyMysteryForm" class="arcade-inline-form" style="display:flex; gap:0.6rem; flex-wrap:wrap;">
-                  <input 
-                    type="text" 
-                    id="dailyMysteryInput" 
-                    class="escape-terminal-input" 
-                    placeholder="Enter entity name..." 
+                <form id="dailyMysteryForm" class="arcade-inline-form daily-challenge-form">
+                  <input
+                    type="text"
+                    id="dailyMysteryInput"
+                    class="escape-terminal-input daily-challenge-input"
+                    placeholder="Enter entity name..."
+                    autocomplete="off"
                     ${session.mysterySolved ? 'disabled value="Solved"' : 'required'}
                   />
-                  <button type="submit" class="rf-search-btn" ${session.mysterySolved ? 'disabled' : ''}>
+                  <button type="submit" class="rf-search-btn daily-challenge-btn" ${session.mysterySolved ? 'disabled' : ''}>
                     ${session.mysterySolved ? 'Completed' : 'Submit'}
                   </button>
                 </form>
               </div>
 
               <!-- Challenge 2: Daily Anagram -->
-              <div class="daily-challenge-card" style="background:var(--bg-app); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem; display:flex; flex-direction:column; gap:0.5rem;">
-                <span class="arcade-badge-mode">Part 2: Daily Word Anagram</span>
-                <h3 style="font-size:1.15rem; font-weight:700; color:var(--text-main); margin:0.5rem 0;">
-                  Scrambled: ${session.dailyScramble.word.split('').sort(() => 0.5 - Math.random()).join(' ')}
-                </h3>
-                <p style="font-size:0.92rem; color:var(--text-secondary); margin-bottom:0.75rem;">
+              <div class="daily-challenge-card">
+                <span class="arcade-badge-mode"><i data-lucide="shuffle" class="btn-icon"></i> Part 2: Daily Word Anagram</span>
+                <div class="daily-challenge-scramble-wrap">
+                  <span class="daily-scramble-label">Scrambled Letters:</span>
+                  <div class="daily-scrambled-letters">${session.scrambledLetters}</div>
+                </div>
+                <p class="daily-challenge-clue">
                   Definition: <em>${session.dailyScramble.definition}</em>
                 </p>
-                <form id="dailyScrambleForm" class="arcade-inline-form" style="display:flex; gap:0.6rem; flex-wrap:wrap;">
-                  <input 
-                    type="text" 
-                    id="dailyScrambleInput" 
-                    class="escape-terminal-input" 
-                    placeholder="Unscramble the word..." 
+                <form id="dailyScrambleForm" class="arcade-inline-form daily-challenge-form">
+                  <input
+                    type="text"
+                    id="dailyScrambleInput"
+                    class="escape-terminal-input daily-challenge-input"
+                    placeholder="Unscramble the word..."
+                    autocomplete="off"
                     ${session.scrambleSolved ? 'disabled value="Solved"' : 'required'}
                   />
-                  <button type="submit" class="rf-search-btn" ${session.scrambleSolved ? 'disabled' : ''}>
+                  <button type="submit" class="rf-search-btn daily-challenge-btn" ${session.scrambleSolved ? 'disabled' : ''}>
                     ${session.scrambleSolved ? 'Completed' : 'Submit'}
                   </button>
                 </form>

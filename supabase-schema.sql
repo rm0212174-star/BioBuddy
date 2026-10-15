@@ -1,5 +1,5 @@
 -- ==============================================================================
--- BioBuddy — Supabase Database Migration (Zero-Drop Edition)
+-- BioBuddy â€” Supabase Database Migration (Zero-Drop Edition)
 -- Project URL: https://ydcksomyjcgpkytgafzn.supabase.co
 -- Description: 100% additive & idempotent schema with ZERO DROP statements.
 --              Safely creates or updates tables, RLS policies, and triggers
@@ -12,7 +12,7 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   display_name text not null default 'Scholar',
   username text not null default 'scholar',
-  avatar text not null default '👩‍🔬',
+  avatar text not null default 'ðŸ‘©â€ðŸ”¬',
   bio text default '',
   course text default '',
   institution text default '',
@@ -28,7 +28,7 @@ alter table public.profiles enable row level security;
 do $$
 begin
   if not exists (
-    select 1 from pg_policies 
+    select 1 from pg_policies
     where schemaname = 'public' and tablename = 'profiles' and policyname = 'Public profiles are viewable by everyone'
   ) then
     create policy "Public profiles are viewable by everyone"
@@ -41,7 +41,7 @@ begin
   end if;
 
   if not exists (
-    select 1 from pg_policies 
+    select 1 from pg_policies
     where schemaname = 'public' and tablename = 'profiles' and policyname = 'Users can insert own profile'
   ) then
     create policy "Users can insert own profile"
@@ -54,7 +54,7 @@ begin
   end if;
 
   if not exists (
-    select 1 from pg_policies 
+    select 1 from pg_policies
     where schemaname = 'public' and tablename = 'profiles' and policyname = 'Users can update own profile'
   ) then
     create policy "Users can update own profile"
@@ -94,7 +94,7 @@ alter table public.learning_progress enable row level security;
 do $$
 begin
   if not exists (
-    select 1 from pg_policies 
+    select 1 from pg_policies
     where schemaname = 'public' and tablename = 'learning_progress' and policyname = 'Learning progress is viewable for leaderboard'
   ) then
     create policy "Learning progress is viewable for leaderboard"
@@ -107,7 +107,7 @@ begin
   end if;
 
   if not exists (
-    select 1 from pg_policies 
+    select 1 from pg_policies
     where schemaname = 'public' and tablename = 'learning_progress' and policyname = 'Users can insert own learning progress'
   ) then
     create policy "Users can insert own learning progress"
@@ -120,7 +120,7 @@ begin
   end if;
 
   if not exists (
-    select 1 from pg_policies 
+    select 1 from pg_policies
     where schemaname = 'public' and tablename = 'learning_progress' and policyname = 'Users can update own learning progress'
   ) then
     create policy "Users can update own learning progress"
@@ -161,7 +161,7 @@ alter table public.quiz_scores enable row level security;
 do $$
 begin
   if not exists (
-    select 1 from pg_policies 
+    select 1 from pg_policies
     where schemaname = 'public' and tablename = 'quiz_scores' and policyname = 'Quiz scores are viewable for leaderboard'
   ) then
     create policy "Quiz scores are viewable for leaderboard"
@@ -174,7 +174,7 @@ begin
   end if;
 
   if not exists (
-    select 1 from pg_policies 
+    select 1 from pg_policies
     where schemaname = 'public' and tablename = 'quiz_scores' and policyname = 'Users can insert own quiz scores'
   ) then
     create policy "Users can insert own quiz scores"
@@ -204,7 +204,7 @@ alter table public.user_badges enable row level security;
 do $$
 begin
   if not exists (
-    select 1 from pg_policies 
+    select 1 from pg_policies
     where schemaname = 'public' and tablename = 'user_badges' and policyname = 'Users can view own badges'
   ) then
     create policy "Users can view own badges"
@@ -217,7 +217,7 @@ begin
   end if;
 
   if not exists (
-    select 1 from pg_policies 
+    select 1 from pg_policies
     where schemaname = 'public' and tablename = 'user_badges' and policyname = 'Users can insert own badges'
   ) then
     create policy "Users can insert own badges"
@@ -230,7 +230,7 @@ begin
   end if;
 
   if not exists (
-    select 1 from pg_policies 
+    select 1 from pg_policies
     where schemaname = 'public' and tablename = 'user_badges' and policyname = 'Users can update own badges'
   ) then
     create policy "Users can update own badges"
@@ -304,3 +304,161 @@ grant select on public.quiz_scores to anon, authenticated;
 grant insert on public.quiz_scores to authenticated;
 
 grant select, insert, update on public.user_badges to authenticated;
+
+
+-- ==============================================================================
+-- 7. Persistent AI Chat History (Conversations & Thread Messages)
+-- ==============================================================================
+
+-- Conversations metadata table
+create table if not exists public.ai_chat_conversations (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  title text not null default 'New Conversation',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- Index for fast user conversation listing
+create index if not exists idx_ai_conversations_user on public.ai_chat_conversations(user_id, updated_at desc);
+
+-- Enable RLS on ai_chat_conversations
+alter table public.ai_chat_conversations enable row level security;
+
+-- ai_chat_conversations RLS Policies
+do $$
+begin
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'ai_chat_conversations' and policyname = 'Users can select own ai conversations'
+  ) then
+    create policy "Users can select own ai conversations"
+      on public.ai_chat_conversations for select
+      using (auth.uid() = user_id);
+  else
+    alter policy "Users can select own ai conversations"
+      on public.ai_chat_conversations
+      using (auth.uid() = user_id);
+  end if;
+
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'ai_chat_conversations' and policyname = 'Users can insert own ai conversations'
+  ) then
+    create policy "Users can insert own ai conversations"
+      on public.ai_chat_conversations for insert
+      with check (auth.uid() = user_id);
+  else
+    alter policy "Users can insert own ai conversations"
+      on public.ai_chat_conversations
+      with check (auth.uid() = user_id);
+  end if;
+
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'ai_chat_conversations' and policyname = 'Users can update own ai conversations'
+  ) then
+    create policy "Users can update own ai conversations"
+      on public.ai_chat_conversations for update
+      using (auth.uid() = user_id)
+      with check (auth.uid() = user_id);
+  else
+    alter policy "Users can update own ai conversations"
+      on public.ai_chat_conversations
+      using (auth.uid() = user_id)
+      with check (auth.uid() = user_id);
+  end if;
+
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'ai_chat_conversations' and policyname = 'Users can delete own ai conversations'
+  ) then
+    create policy "Users can delete own ai conversations"
+      on public.ai_chat_conversations for delete
+      using (auth.uid() = user_id);
+  else
+    alter policy "Users can delete own ai conversations"
+      on public.ai_chat_conversations
+      using (auth.uid() = user_id);
+  end if;
+end $$;
+
+
+-- Messages content table
+create table if not exists public.ai_chat_messages (
+  id uuid primary key default gen_random_uuid(),
+  conversation_id uuid not null references public.ai_chat_conversations(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  role text not null check (role in ('user', 'model', 'assistant')),
+  content text not null,
+  created_at timestamptz not null default now()
+);
+
+-- Indexes for fast conversation thread retrieval and user security checks
+create index if not exists idx_ai_messages_conv on public.ai_chat_messages(conversation_id, created_at asc);
+create index if not exists idx_ai_messages_user on public.ai_chat_messages(user_id);
+
+-- Enable RLS on ai_chat_messages
+alter table public.ai_chat_messages enable row level security;
+
+-- ai_chat_messages RLS Policies
+do $$
+begin
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'ai_chat_messages' and policyname = 'Users can select own ai messages'
+  ) then
+    create policy "Users can select own ai messages"
+      on public.ai_chat_messages for select
+      using (auth.uid() = user_id);
+  else
+    alter policy "Users can select own ai messages"
+      on public.ai_chat_messages
+      using (auth.uid() = user_id);
+  end if;
+
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'ai_chat_messages' and policyname = 'Users can insert own ai messages'
+  ) then
+    create policy "Users can insert own ai messages"
+      on public.ai_chat_messages for insert
+      with check (auth.uid() = user_id);
+  else
+    alter policy "Users can insert own ai messages"
+      on public.ai_chat_messages
+      with check (auth.uid() = user_id);
+  end if;
+
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'ai_chat_messages' and policyname = 'Users can update own ai messages'
+  ) then
+    create policy "Users can update own ai messages"
+      on public.ai_chat_messages for update
+      using (auth.uid() = user_id)
+      with check (auth.uid() = user_id);
+  else
+    alter policy "Users can update own ai messages"
+      on public.ai_chat_messages
+      using (auth.uid() = user_id)
+      with check (auth.uid() = user_id);
+  end if;
+
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'ai_chat_messages' and policyname = 'Users can delete own ai messages'
+  ) then
+    create policy "Users can delete own ai messages"
+      on public.ai_chat_messages for delete
+      using (auth.uid() = user_id);
+  else
+    alter policy "Users can delete own ai messages"
+      on public.ai_chat_messages
+      using (auth.uid() = user_id);
+  end if;
+end $$;
+
+-- Explicit Least-Privilege Grants for AI Chat
+grant select, insert, update, delete on public.ai_chat_conversations to authenticated;
+grant select, insert, update, delete on public.ai_chat_messages to authenticated;
