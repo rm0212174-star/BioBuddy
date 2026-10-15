@@ -36,13 +36,13 @@
   };
 
   class BioExcelEngine {
-    constructor(numCols = 6, numRows = 15) {
+    constructor(numCols = 6, numRows = 100) {
       this.columns = ['Sample', 'Replicate 1', 'Replicate 2', 'Replicate 3', 'Mean', 'Notes'];
       this.rows = [];
       this.initGrid(numCols, numRows);
     }
 
-    initGrid(numCols = 6, numRows = 15) {
+    initGrid(numCols = 6, numRows = 100) {
       this.rows = [];
       for (let r = 0; r < numRows; r++) {
         const row = [];
@@ -334,10 +334,13 @@
 
     /**
      * Exports current spreadsheet data as CSV string.
+     * Preserves all user data rows while omitting trailing completely blank rows.
      */
     toCsv() {
+      const activeRows = this.rows.filter(r => r.some(c => c && String(c).trim()));
+      const rowsToExport = activeRows.length > 0 ? activeRows : this.rows.slice(0, 5);
       let out = this.columns.map(c => `"${c}"`).join(',') + '\n';
-      for (const row of this.rows) {
+      for (const row of rowsToExport) {
         out += row.map(cell => `"${(cell || '').replace(/"/g, '""')}"`).join(',') + '\n';
       }
       return out;
@@ -348,6 +351,8 @@
      * Opens directly in Microsoft Excel with formatted styling.
      */
     toExcelHtml(title = 'BioBuddy Lab Spreadsheet') {
+      const activeRows = this.rows.filter(r => r.some(c => c && String(c).trim()));
+      const rowsToExport = activeRows.length > 0 ? activeRows : this.rows.slice(0, 5);
       let html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
 <head>
 <meta charset="utf-8">
@@ -365,7 +370,7 @@
 </thead>
 <tbody>`;
 
-      for (const row of this.rows) {
+      for (const row of rowsToExport) {
         html += `<tr>${row.map(cell => `<td>${(cell || '')}</td>`).join('')}</tr>`;
       }
 

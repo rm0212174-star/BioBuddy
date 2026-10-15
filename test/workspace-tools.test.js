@@ -408,6 +408,22 @@ runTest('css/style.css includes responsive styling for Sequence Lab, Graph Studi
   assert(styleCss.includes('.excel-grid-table'), 'BioExcel grid table CSS exists');
 });
 
+runTest('BioExcelEngine: defaults to at least 100 editable rows and handles clean export', () => {
+  const engine100 = new BioExcelEngine();
+  assert.strictEqual(engine100.rows.length, 100, 'BioExcelEngine must initialize at least 100 rows by default');
+  assert.strictEqual(engine100.rows[99].length, 6, '100th row must have 6 columns');
+  assert(indexHtml.includes('id="excelClearBtn"'), 'index.html must include excelClearBtn');
+  assert(appJs.includes('new BioExcelEngine(6, 100)'), 'app.js initializes 100 rows');
+  assert(appJs.includes('excelClearBtn'), 'app.js wires excelClearBtn');
+});
+
+runTest('Sequence Lab: index.html and app.js include sequence origin tracking badge', () => {
+  assert(indexHtml.includes('id="seqOriginBadge"'), 'index.html must include seqOriginBadge');
+  assert(appJs.includes('seqOriginBadge'), 'app.js must reference seqOriginBadge');
+  assert(appJs.includes('Database Preset'), 'app.js must label database presets');
+  assert(appJs.includes('User Provided'), 'app.js must label user provided sequences');
+});
+
 // Summary
 console.log('\n======================================================');
 console.log(`Workspace Tools Tests Finished: ${passedTests} Passed, ${failedTests} Failed.`);

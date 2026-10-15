@@ -1723,6 +1723,7 @@
                 <div class="seq-input-meta">
                   <span id="seqTypeBadge" class="seq-badge seq-badge-dna">DNA</span>
                   <span id="seqLenBadge" class="seq-badge">0 bp</span>
+                  <span id="seqOriginBadge" class="seq-badge" style="background:rgba(59,130,246,0.12); color:#2563eb;">User Provided</span>
                   <label class="seq-upload-label" for="seqFileInput">
                     <i data-lucide="upload" class="btn-icon"></i> Upload File (.fasta, .txt)
                     <input type="file" id="seqFileInput" accept=".fasta,.fa,.fna,.faa,.txt" style="display:none;">
@@ -2053,10 +2054,14 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
           <div id="tabSpreadsheet" class="excel-tab-content active">
             <div class="seq-card">
               <div class="seq-card-header">
-                <div class="seq-card-title">Biological Data Table</div>
+                <div class="seq-card-title">
+                  Biological Data Table
+                  <span class="seq-sample-badge" style="font-size:0.75rem; background:rgba(16,185,129,0.12); color:var(--color-primary); padding:3px 8px; border-radius:4px; font-weight:600; display:inline-block; margin-left:8px;">(Illustrative sample data shown — 100+ editable rows)</span>
+                </div>
                 <div class="seq-header-buttons">
                   <button type="button" class="btn-sm" id="excelAddRowBtn">+ Row</button>
                   <button type="button" class="btn-sm" id="excelAddColBtn">+ Column</button>
+                  <button type="button" class="btn-sm" id="excelClearBtn" title="Reset spreadsheet to blank rows"><i data-lucide="rotate-ccw" class="btn-icon"></i> Clear Sheet</button>
                   <button type="button" class="btn-sm" id="excelSendGraphBtn"><i data-lucide="line-chart" class="btn-icon"></i> Plot in Graph Studio</button>
                   <button type="button" class="btn-sm" id="excelExportCsvBtn"><i data-lucide="download" class="btn-icon"></i> CSV</button>
                   <button type="button" class="btn-sm" id="excelExportXlsBtn"><i data-lucide="file-spreadsheet" class="btn-icon"></i> Excel (.xls)</button>

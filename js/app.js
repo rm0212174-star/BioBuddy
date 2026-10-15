@@ -4368,6 +4368,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const seqInputText = document.getElementById('seqInputText');
     const seqTypeBadge = document.getElementById('seqTypeBadge');
     const seqLenBadge = document.getElementById('seqLenBadge');
+    const seqOriginBadge = document.getElementById('seqOriginBadge');
     const seqMetricsCard = document.getElementById('seqMetricsCard');
     const seqMetricLength = document.getElementById('seqMetricLength');
     const seqMetricGc = document.getElementById('seqMetricGc');
@@ -4661,6 +4662,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (seqInputText) {
           seqInputText.value = `>Aequorea_victoria_GFP_Gene (717 bp)
 ATGAGCAAAGGAGAAGAACTTTTCACTGGAGTTGTCCCAATTCTTGTTGAATTAGATGGTGATGTTAATGGGCACAAATTTTCTGTCAGTGGAGAGGGTGAAGGTGATGCAACATACGGAAAACTTACCCTTAAATTTATTTGCACTACTGGAAAACTACCTGTTCCATGGCCAACACTTGTCACTACTTTCTCTTATGGTGTTCAATGCTTTTCAAGATACCCAGATCATATGAAACAGCATGACTTTTTCAAGAGTGCCATGCCCGAAGGTTATGTACAGGAAAGAACTATATTTTTCAAAGATGACGGGAACTACAAGACACGTGCTGAAGTCAAGTTTGAAGGTGATACCCTTGTTAATAGAATCGAGTTAAAAGGTATTGATTTTAAAGAAGATGGAAACATTCTTGGACACAAATTGGAATACAACTATAACTCACACAATGTATACATCATGGCAGACAAACAAAAGAATGGAATCAAAGTTAACTTCAAAATTAGACACAACATTGAAGATGGAAGCGTTCAACTAGCAGACCATTATCAACAAAATACTCCAATTGGCGATGGCCCTGTCCTTTTACCAGACAACCATTACCTGTCCACACAATCTGCCCTTTCGAAAGATCCCAACGAAAAGAGAGACCACATGGTCCTTCTTGAGTTTGTAACAGCTGCTGGGATTACACATGGCATGGATGAACTATACAAATAA`;
+          if (seqOriginBadge) {
+            seqOriginBadge.textContent = 'Database Preset (A. victoria GFP)';
+            seqOriginBadge.style.color = '#059669';
+            seqOriginBadge.style.background = 'rgba(16,185,129,0.12)';
+          }
           analyzeSequence();
         }
       });
@@ -4672,6 +4678,11 @@ ATGAGCAAAGGAGAAGAACTTTTCACTGGAGTTGTCCCAATTCTTGTTGAATTAGATGGTGATGTTAATGGGCACAAATT
         if (seqInputText) {
           seqInputText.value = `>Homo_sapiens_Insulin_Precursor (110 aa)
 MALWMRLLPLLALLALWGPDPAAAFVNQHLCGSHLVEALYLVCGERGFFYTPKTRREAEDLQVGQVELGGGPGAGSLQPLALEGSLQKRGIVEQCCTSICSLYQLENYCN`;
+          if (seqOriginBadge) {
+            seqOriginBadge.textContent = 'Database Preset (H. sapiens Insulin)';
+            seqOriginBadge.style.color = '#7c3aed';
+            seqOriginBadge.style.background = 'rgba(124,58,237,0.12)';
+          }
           analyzeSequence();
         }
       });
@@ -4681,11 +4692,28 @@ MALWMRLLPLLALLALWGPDPAAAFVNQHLCGSHLVEALYLVCGERGFFYTPKTRREAEDLQVGQVELGGGPGAGSLQPL
     if (seqClearBtn) {
       seqClearBtn.addEventListener('click', () => {
         if (seqInputText) seqInputText.value = '';
+        if (seqOriginBadge) {
+          seqOriginBadge.textContent = 'No Sequence';
+          seqOriginBadge.style.color = 'var(--text-muted)';
+          seqOriginBadge.style.background = 'var(--bg-hover)';
+        }
         if (seqMetricsCard) seqMetricsCard.style.display = 'none';
         if (seqOutputCard) seqOutputCard.style.display = 'none';
         if (seqOrfCard) seqOrfCard.style.display = 'none';
         if (seqAlignCard) seqAlignCard.style.display = 'none';
         if (seqBlastCard) seqBlastCard.style.display = 'none';
+      });
+    }
+
+    if (seqInputText) {
+      seqInputText.addEventListener('input', () => {
+        if (seqOriginBadge && seqInputText.value.trim()) {
+          if (!seqOriginBadge.textContent.startsWith('Database Preset') && !seqOriginBadge.textContent.startsWith('Imported')) {
+            seqOriginBadge.textContent = 'User Provided';
+            seqOriginBadge.style.color = '#2563eb';
+            seqOriginBadge.style.background = 'rgba(37,99,235,0.12)';
+          }
+        }
       });
     }
 
@@ -4698,6 +4726,11 @@ MALWMRLLPLLALLALWGPDPAAAFVNQHLCGSHLVEALYLVCGERGFFYTPKTRREAEDLQVGQVELGGGPGAGSLQPL
         reader.onload = (ev) => {
           if (seqInputText) {
             seqInputText.value = ev.target.result;
+            if (seqOriginBadge) {
+              seqOriginBadge.textContent = `Imported File (${file.name})`;
+              seqOriginBadge.style.color = '#d97706';
+              seqOriginBadge.style.background = 'rgba(217,119,6,0.12)';
+            }
             analyzeSequence();
           }
         };
@@ -4971,7 +5004,7 @@ Please interpret these biological experimental results, explain the biological m
 
     if (!window.BioBuddyBioExcel) return;
     const { BioExcelEngine, REAGENT_PRESETS } = window.BioBuddyBioExcel;
-    currentExcelEngine = new BioExcelEngine(6, 12);
+    currentExcelEngine = new BioExcelEngine(6, 100);
     window.bioExcelEngine = currentExcelEngine;
 
     const excelGridHead = document.getElementById('excelGridHead');
@@ -5059,6 +5092,17 @@ Please interpret these biological experimental results, explain the biological m
         const emptyRow = new Array(currentExcelEngine.columns.length).fill('');
         currentExcelEngine.rows.push(emptyRow);
         renderExcelGrid();
+      });
+    }
+
+    const excelClearBtn = document.getElementById('excelClearBtn');
+    if (excelClearBtn) {
+      excelClearBtn.addEventListener('click', () => {
+        if (confirm('Clear spreadsheet data and reset to 100 blank rows?')) {
+          currentExcelEngine.initGrid(currentExcelEngine.columns.length, 100);
+          renderExcelGrid();
+          showToast('Spreadsheet reset to 100 blank rows.', 'info');
+        }
       });
     }
 
