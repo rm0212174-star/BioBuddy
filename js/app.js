@@ -1194,7 +1194,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const isExhausted = remaining <= 0 || allowance.allowed === false;
 
     if (aiAllowanceText) {
-      aiAllowanceText.textContent = `${remaining} of ${total} questions remaining today`;
+      aiAllowanceText.innerHTML = `<span class="ai-allowance-full">${remaining} of ${total} questions remaining today</span><span class="ai-allowance-compact">${remaining}/${total} remaining</span>`;
     }
 
     if (aiAllowancePill) {
@@ -1390,6 +1390,14 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (aiInputText) {
+    aiInputText.addEventListener('focus', () => {
+      if (window.innerWidth <= 768 && aiChatThread) {
+        setTimeout(() => {
+          aiChatThread.scrollTop = aiChatThread.scrollHeight;
+        }, 250);
+      }
+    });
+
     // Auto-expand textarea height as user types
     aiInputText.addEventListener('input', () => {
       aiInputText.style.height = 'auto';

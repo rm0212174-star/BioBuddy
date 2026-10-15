@@ -1994,7 +1994,7 @@
               <label style="font-size:0.88rem; font-weight:700; color:var(--text-main); display:block; margin-bottom:0.4rem;">
                 ${station.prompt}
               </label>
-              <div style="display:flex; gap:0.6rem;">
+              <div class="escape-input-row" style="display:flex; gap:0.6rem; flex-wrap:wrap;">
                 <input 
                   type="text" 
                   id="escapeAnswerInput" 
@@ -2160,7 +2160,7 @@
           ` : `
             <div class="daily-challenges-wrapper" style="display:flex; flex-direction:column; gap:1.5rem; margin-top:1rem;">
               <!-- Challenge 1: Daily Mystery -->
-              <div class="nd-clue-card" style="border:1px solid var(--border-color); padding:1.5rem;">
+              <div class="daily-challenge-card" style="background:var(--bg-app); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem; display:flex; flex-direction:column; gap:0.5rem;">
                 <span class="arcade-badge-mode">Part 1: Daily Mystery Entity</span>
                 <h3 style="font-size:1.15rem; font-weight:700; color:var(--text-main); margin:0.5rem 0;">
                   Category: ${session.dailyMystery.category}
@@ -2168,7 +2168,7 @@
                 <p style="font-size:0.92rem; color:var(--text-secondary); margin-bottom:0.75rem;">
                   Clue: <em>${session.dailyMystery.clues[0]}</em>
                 </p>
-                <form id="dailyMysteryForm" style="display:flex; gap:0.6rem;">
+                <form id="dailyMysteryForm" class="arcade-inline-form" style="display:flex; gap:0.6rem; flex-wrap:wrap;">
                   <input 
                     type="text" 
                     id="dailyMysteryInput" 
@@ -2183,7 +2183,7 @@
               </div>
 
               <!-- Challenge 2: Daily Anagram -->
-              <div class="nd-clue-card" style="border:1px solid var(--border-color); padding:1.5rem;">
+              <div class="daily-challenge-card" style="background:var(--bg-app); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:1.5rem; display:flex; flex-direction:column; gap:0.5rem;">
                 <span class="arcade-badge-mode">Part 2: Daily Word Anagram</span>
                 <h3 style="font-size:1.15rem; font-weight:700; color:var(--text-main); margin:0.5rem 0;">
                   Scrambled: ${session.dailyScramble.word.split('').sort(() => 0.5 - Math.random()).join(' ')}
@@ -2191,7 +2191,7 @@
                 <p style="font-size:0.92rem; color:var(--text-secondary); margin-bottom:0.75rem;">
                   Definition: <em>${session.dailyScramble.definition}</em>
                 </p>
-                <form id="dailyScrambleForm" style="display:flex; gap:0.6rem;">
+                <form id="dailyScrambleForm" class="arcade-inline-form" style="display:flex; gap:0.6rem; flex-wrap:wrap;">
                   <input 
                     type="text" 
                     id="dailyScrambleInput" 

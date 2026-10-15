@@ -2504,6 +2504,38 @@ ul, ol {
   margin-bottom: 1.25rem;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.view-header-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1 1 auto;
+}
+
+.view-main-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin: 0;
+  line-height: 1.25;
+}
+
+.view-main-subtitle {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin: 0.15rem 0 0 0;
+  line-height: 1.4;
+}
+
+.view-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 .view-back-btn {
@@ -9736,10 +9768,40 @@ table, .comparison-matrix-table, .opportunity-table {
   max-width: 100%;
 }
 
+.table-responsive,
 .table-responsive-wrapper {
   width: 100%;
+  max-width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  text-align: left;
+}
+
+.data-table th,
+.data-table td {
+  padding: 0.65rem 0.85rem;
+  border-bottom: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+.data-table th {
+  background: var(--bg-subtle);
+  font-weight: 700;
+  color: var(--text-main);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.data-table tbody tr:hover {
+  background: var(--bg-subtle);
 }
 
 /* ==========================================================================
@@ -10470,6 +10532,9 @@ table, .comparison-matrix-table, .opportunity-table {
   padding: 1.5rem;
   box-shadow: var(--shadow-sm);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .seq-card-header {
@@ -10479,6 +10544,13 @@ table, .comparison-matrix-table, .opportunity-table {
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-bottom: 1rem;
+}
+
+.seq-header-buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 .seq-card-title {
@@ -10776,6 +10848,8 @@ table, .comparison-matrix-table, .opportunity-table {
   grid-template-columns: 380px 1fr;
   gap: 1.5rem;
   align-items: start;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 @media (max-width: 960px) {
@@ -10784,16 +10858,14 @@ table, .comparison-matrix-table, .opportunity-table {
   }
 }
 
-.gs-controls-col {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-
+.gs-controls-col,
 .gs-canvas-col {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .gs-form-group {
@@ -10833,18 +10905,24 @@ table, .comparison-matrix-table, .opportunity-table {
 
 .canvas-wrapper {
   width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   display: flex;
   justify-content: center;
   align-items: center;
-  overflow-x: auto;
+  overflow: hidden;
   padding: 0.5rem;
   background: var(--bg-surface);
   border-radius: var(--radius-lg);
 }
 
 #gsPlotCanvas {
-  max-width: 100%;
-  height: auto;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  display: block;
+  box-sizing: border-box;
   border-radius: var(--radius-md);
 }
 
@@ -11173,4 +11251,616 @@ table, .comparison-matrix-table, .opportunity-table {
   height: 16px;
   vertical-align: middle;
   margin-right: 0.35rem;
+}
+
+/* AI Tutor Back Button & Allowance Responsive Helpers */
+.ai-header-back-btn {
+  display: none;
+}
+
+.ai-allowance-compact {
+  display: none;
+}
+
+.ai-allowance-full {
+  display: inline;
+}
+
+
+/* ==============================================================================
+   COMPREHENSIVE MOBILE RESPONSIVENESS & APP-LIKE LAYOUT SUITE (768px, 640px, 480px, 360px)
+   Strictly scoped to preserve 1024px and 1440px desktop layouts
+   ============================================================================== */
+
+@media (max-width: 768px) {
+  /* 1. Universal Workspace View Headers & Card Spacing */
+  .view-header-back-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+    margin-bottom: 1rem;
+  }
+
+  .view-header-title-wrap {
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .view-main-title {
+    font-size: 1.15rem;
+  }
+
+  .view-main-subtitle {
+    font-size: 0.78rem;
+  }
+
+  .view-header-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .view-header-actions .btn-preset-action,
+  .view-header-actions select {
+    flex: 1 1 auto;
+    font-size: 0.78rem;
+    padding: 0.35rem 0.55rem;
+  }
+
+  /* 2. ASK BIOBUDDY AI TUTOR — FULL-SCREEN CHATGPT-STYLE MOBILE EXPERIENCE */
+  #view-ask-ai:not([style*="display: none"]) {
+    display: flex !important;
+    flex-direction: column;
+    height: calc(100dvh - 60px - 58px - env(safe-area-inset-bottom, 0px));
+    max-height: calc(100dvh - 60px - 58px - env(safe-area-inset-bottom, 0px));
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden;
+  }
+
+  #view-ask-ai .view-header-back-bar {
+    display: none !important;
+  }
+
+  #view-ask-ai .ai-workspace-container {
+    flex: 1 1 0%;
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    gap: 0;
+  }
+
+  #view-ask-ai .ai-workspace-card {
+    flex: 1 1 0%;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    border-radius: 0;
+    border: none;
+    border-top: 1px solid var(--border-color);
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #view-ask-ai .ai-chat-header {
+    padding: 0.55rem 0.75rem;
+    gap: 0.5rem;
+    flex-shrink: 0;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  #view-ask-ai .ai-header-back-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-full);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all var(--transition-fast);
+  }
+
+  #view-ask-ai .ai-header-back-btn:hover {
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+    border-color: var(--color-primary-border);
+  }
+
+  #view-ask-ai .ai-avatar-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 0.95rem;
+  }
+
+  #view-ask-ai .ai-title-wrap h3 {
+    font-size: 0.92rem;
+    font-weight: 700;
+  }
+
+  #view-ask-ai .ai-title-wrap p {
+    display: none !important;
+  }
+
+  #view-ask-ai .ai-header-actions {
+    gap: 0.35rem;
+  }
+
+  #view-ask-ai .ai-status-pill {
+    padding: 0.18rem 0.45rem;
+    font-size: 0.72rem;
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  #view-ask-ai .ai-allowance-pill {
+    padding: 0.18rem 0.45rem;
+    font-size: 0.72rem;
+  }
+
+  #view-ask-ai .ai-btn-sm {
+    padding: 0.22rem 0.45rem;
+    font-size: 0.72rem;
+  }
+
+  #view-ask-ai .ai-quick-prompts-bar {
+    padding: 0.35rem 0.75rem;
+    gap: 0.35rem;
+    flex-shrink: 0;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  #view-ask-ai .ai-quick-prompts-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  #view-ask-ai .ai-prompt-chip {
+    padding: 0.22rem 0.55rem;
+    font-size: 0.72rem;
+  }
+
+  #view-ask-ai .ai-chat-thread {
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 0.75rem;
+    gap: 0.85rem;
+  }
+
+  #view-ask-ai .ai-msg {
+    max-width: 95%;
+    gap: 0.5rem;
+  }
+
+  #view-ask-ai .ai-msg-avatar {
+    width: 28px;
+    height: 28px;
+    font-size: 0.85rem;
+  }
+
+  #view-ask-ai .ai-msg-bubble {
+    padding: 0.75rem 0.95rem;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+
+  #view-ask-ai .ai-code-block {
+    font-size: 0.78rem;
+    padding: 0.65rem 0.75rem;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #view-ask-ai .ai-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #view-ask-ai .ai-chat-input-bar {
+    flex-shrink: 0;
+    padding: 0.5rem 0.75rem calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    gap: 0.5rem;
+    background: var(--bg-surface);
+  }
+
+  #view-ask-ai .ai-textarea {
+    min-height: 40px;
+    max-height: 95px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.88rem;
+  }
+
+  #view-ask-ai .ai-send-btn,
+  #view-ask-ai .ai-stop-btn {
+    min-height: 40px;
+    padding: 0.45rem 0.85rem;
+    font-size: 0.82rem;
+  }
+
+  /* 3. BIOEXCEL & SPREADSHEET RESPONSIVENESS */
+  .seq-card-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+    width: 100%;
+  }
+
+  .seq-card-title {
+    width: 100%;
+  }
+
+  .seq-header-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    width: 100%;
+  }
+
+  .seq-header-buttons .btn-sm,
+  .seq-header-buttons .seq-upload-label {
+    flex: 1 1 auto;
+    min-height: 34px;
+    padding: 0.35rem 0.55rem;
+    font-size: 0.76rem;
+    justify-content: center;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .excel-tab-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 0.35rem;
+    padding-bottom: 0.35rem;
+  }
+
+  .excel-tab-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .excel-tab-btn {
+    flex-shrink: 0;
+    padding: 0.45rem 0.75rem;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+
+  .excel-grid-table th {
+    padding: 0.45rem 0.65rem;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+
+  .excel-grid-table td {
+    padding: 0.2rem 0.35rem;
+  }
+
+  .excel-grid-table td input {
+    font-size: 0.82rem;
+    min-width: 55px;
+  }
+
+  /* 4. SEQUENCE LAB, FASTA & BLAST */
+  .seq-card {
+    padding: 1.15rem 1rem;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .seq-action-bar {
+    gap: 0.35rem;
+  }
+
+  .btn-seq-op {
+    flex: 1 1 calc(50% - 0.35rem);
+    min-height: 38px;
+    font-size: 0.78rem;
+    padding: 0.4rem 0.6rem;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  .seq-metrics-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.65rem;
+  }
+
+  .seq-align-code {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    font-size: 0.78rem;
+    padding: 0.75rem;
+  }
+
+  .seq-code-box {
+    font-size: 0.8rem;
+    padding: 0.75rem;
+  }
+
+  /* 5. GRAPH STUDIO */
+  .graph-studio-layout {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .gs-controls-col,
+  .gs-canvas-col {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .canvas-wrapper {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 0.25rem;
+    overflow: hidden;
+  }
+
+  #gsPlotCanvas {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    display: block;
+    box-sizing: border-box;
+  }
+
+  .gs-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+  }
+
+  /* 6. PUZZLE ARCADE */
+  .arcade-game-container {
+    padding: 1rem 0.85rem;
+  }
+
+  .arcade-header-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+  }
+
+  .arcade-stats-bar {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+  }
+
+  .uns-card {
+    padding: 1.15rem 0.85rem;
+  }
+
+  .uns-slots-row,
+  .uns-tiles-row {
+    gap: 0.35rem;
+  }
+
+  .uns-slot {
+    width: 36px;
+    height: 44px;
+    font-size: 1.15rem;
+    min-width: 0;
+  }
+
+  .uns-tile-btn {
+    width: 36px;
+    height: 44px;
+    font-size: 1.15rem;
+    min-width: 0;
+  }
+
+  .escape-station-card {
+    padding: 1.15rem 0.85rem;
+  }
+
+  .escape-stepper {
+    gap: 0.35rem;
+    padding-bottom: 0.35rem;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .escape-step {
+    min-width: 80px;
+    padding: 0.45rem 0.6rem;
+    font-size: 0.75rem;
+  }
+
+  .nd-mystery-box {
+    padding: 1.15rem 0.85rem;
+  }
+
+  .nd-mystery-mask {
+    font-size: 1.35rem;
+    letter-spacing: 0.15em;
+    word-break: break-all;
+  }
+
+  .nd-guess-form input {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .escape-input-row,
+  .arcade-inline-form {
+    flex-wrap: wrap !important;
+  }
+
+  .escape-terminal-input {
+    min-width: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box;
+  }
+
+  .escape-input-row button,
+  .arcade-inline-form button {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+
+  /* 7. MODALS */
+  .image-modal-dialog,
+  .ai-modal-card,
+  .career-modal-dialog,
+  .topic-modal-card {
+    width: calc(100% - 1rem) !important;
+    max-width: 100vw !important;
+    margin: 0.5rem auto !important;
+    padding: 1.15rem 0.85rem !important;
+    box-sizing: border-box !important;
+  }
+}
+
+/* Screen widths <= 640px */
+@media (max-width: 640px) {
+  .ai-allowance-compact {
+    display: inline;
+  }
+
+  .ai-allowance-full {
+    display: none;
+  }
+
+  /* Research Finder Search Bar */
+  .rf-search-bar {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .rf-input-wrap {
+    width: 100%;
+  }
+
+  .rf-search-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 0.75rem 1rem;
+  }
+
+  .rf-paper-card {
+    padding: 0.85rem 1rem;
+  }
+
+  .rf-paper-top {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .rf-paper-title {
+    font-size: 1.05rem;
+  }
+
+  .rf-paper-footer {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .rf-action-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    font-size: 0.78rem;
+  }
+
+  .rf-preset-chips {
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .rf-preset-btn {
+    font-size: 0.75rem;
+    padding: 0.3rem 0.6rem;
+  }
+}
+
+/* Narrow Phone widths <= 480px */
+@media (max-width: 480px) {
+  .ai-btn-text {
+    display: none;
+  }
+
+  #view-ask-ai .ai-header-actions {
+    gap: 0.25rem;
+  }
+
+  #view-ask-ai .ai-status-pill {
+    max-width: 130px;
+    font-size: 0.7rem;
+    padding: 0.15rem 0.35rem;
+  }
+
+  #view-ask-ai .ai-allowance-pill {
+    font-size: 0.7rem;
+    padding: 0.15rem 0.35rem;
+  }
+
+  .gs-form-row {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+
+  .seq-card {
+    padding: 0.85rem;
+  }
+
+  .uns-slot {
+    width: 32px;
+    height: 40px;
+    font-size: 1.05rem;
+  }
+
+  .uns-tile-btn {
+    width: 32px;
+    height: 40px;
+    font-size: 1.05rem;
+  }
+}
+
+/* Very Narrow Phone widths <= 360px */
+@media (max-width: 360px) {
+  .uns-slot {
+    width: 28px;
+    height: 36px;
+    font-size: 0.95rem;
+  }
+
+  .uns-tile-btn {
+    width: 28px;
+    height: 36px;
+    font-size: 0.95rem;
+  }
+
+  .btn-seq-op {
+    flex: 1 1 100%;
+  }
+
+  .seq-header-buttons .btn-sm,
+  .seq-header-buttons .seq-upload-label {
+    font-size: 0.72rem;
+    padding: 0.25rem 0.4rem;
+  }
+
+  #view-ask-ai .ai-status-pill {
+    max-width: 105px;
+  }
 }
