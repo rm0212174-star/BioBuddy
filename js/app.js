@@ -71,7 +71,10 @@ document.addEventListener('DOMContentLoaded', () => {
     bioExcel: document.getElementById('view-bio-excel'),
     askAi: document.getElementById('view-ask-ai'),
     leaderboard: document.getElementById('view-leaderboard'),
-    profile: document.getElementById('view-profile')
+    profile: document.getElementById('view-profile'),
+    virtualLab: document.getElementById('view-virtual-lab'),
+    multiomics: document.getElementById('view-multiomics'),
+    eln: document.getElementById('view-eln')
   };
   views['login'] = views.login;
   views['signin'] = views.login;
@@ -104,6 +107,15 @@ document.addEventListener('DOMContentLoaded', () => {
   views['bioexcel'] = views.bioExcel;
   views['excel'] = views.bioExcel;
   views['spreadsheet'] = views.bioExcel;
+  views['virtual-lab'] = views.virtualLab;
+  views['virtuallab'] = views.virtualLab;
+  views['vlab'] = views.virtualLab;
+  views['multiomics'] = views.multiomics;
+  views['multiomics-studio'] = views.multiomics;
+  views['systems-biology'] = views.multiomics;
+  views['eln'] = views.eln;
+  views['lab-notebook'] = views.eln;
+  views['notebook'] = views.eln;
 
   // Global Scholar Google Authentication Gate (All Student-Only Features Strictly Protected)
   const PROTECTED_VIEWS = new Set([
@@ -122,7 +134,10 @@ document.addEventListener('DOMContentLoaded', () => {
     'arcade',
     'career',
     'leaderboard',
-    'profile'
+    'profile',
+    'virtualLab',
+    'multiomics',
+    'eln'
   ]);
 
   const PROTECTED_FEATURE_NAMES = {
@@ -141,7 +156,10 @@ document.addEventListener('DOMContentLoaded', () => {
     arcade: 'Scientific Puzzle Arcade',
     career: 'Biotechnology Career & Opportunities Hub',
     leaderboard: 'Live Scholar Leaderboard',
-    profile: 'Student Profile & Cloud Progress'
+    profile: 'Student Profile & Cloud Progress',
+    virtualLab: 'Virtual Lab & Viva Voce Simulator',
+    multiomics: 'Multiomics & Systems Biology Studio',
+    eln: 'Electronic Lab Notebook (ELN)'
   };
 
   let pendingProtectedNavigation = null;
@@ -331,6 +349,9 @@ document.addEventListener('DOMContentLoaded', () => {
       case 'diagramDetail': return { viewName: 'diagrams', payload: null };
       case 'quiz': return { viewName: 'questionBank', payload: null };
       case 'arcade': return { viewName: 'dashboard', payload: null };
+      case 'virtualLab': return { viewName: 'dashboard', payload: null };
+      case 'multiomics': return { viewName: 'dashboard', payload: null };
+      case 'eln': return { viewName: 'dashboard', payload: null };
       default: return { viewName: 'dashboard', payload: null };
     }
   }
@@ -379,6 +400,12 @@ document.addEventListener('DOMContentLoaded', () => {
       viewName = 'career';
     } else if (viewName === 'ranks') {
       viewName = 'leaderboard';
+    } else if (viewName === 'virtual-lab' || viewName === 'vlab' || viewName === 'virtuallab' || viewName === 'viva') {
+      viewName = 'virtualLab';
+    } else if (viewName === 'multiomics-studio' || viewName === 'systems-biology' || viewName === 'omics') {
+      viewName = 'multiomics';
+    } else if (viewName === 'lab-notebook' || viewName === 'notebook' || viewName === 'electronic-lab-notebook') {
+      viewName = 'eln';
     }
 
     if (!views[viewName]) {
@@ -469,6 +496,18 @@ document.addEventListener('DOMContentLoaded', () => {
           const targetHash = `#equipment/${payload.id}`;
           if (window.location.hash !== targetHash) {
             window.history.pushState(null, '', targetHash);
+          }
+        } else if (viewName === 'virtualLab' || viewName === 'virtual-lab') {
+          if (window.location.hash !== '#virtual-lab') {
+            window.history.pushState(null, '', '#virtual-lab');
+          }
+        } else if (viewName === 'multiomics' || viewName === 'multiomics-studio') {
+          if (window.location.hash !== '#multiomics') {
+            window.history.pushState(null, '', '#multiomics');
+          }
+        } else if (viewName === 'eln' || viewName === 'lab-notebook') {
+          if (window.location.hash !== '#eln') {
+            window.history.pushState(null, '', '#eln');
           }
         }
       } catch (e) {}
@@ -677,6 +716,30 @@ document.addEventListener('DOMContentLoaded', () => {
         if (views.profile) views.profile.style.display = 'block';
         if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Student Profile';
         renderProfile();
+        break;
+
+      case 'virtualLab':
+      case 'virtual-lab':
+      case 'vlab':
+        if (views.virtualLab) views.virtualLab.style.display = 'block';
+        if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Virtual Lab & Viva';
+        initVirtualLabUI();
+        break;
+
+      case 'multiomics':
+      case 'multiomics-studio':
+      case 'systems-biology':
+        if (views.multiomics) views.multiomics.style.display = 'block';
+        if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Multiomics Studio';
+        initMultiomicsUI();
+        break;
+
+      case 'eln':
+      case 'lab-notebook':
+      case 'notebook':
+        if (views.eln) views.eln.style.display = 'block';
+        if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Lab Notebook (ELN)';
+        initElnUI();
         break;
     }
 
@@ -5503,6 +5566,1186 @@ Please provide a rigorous biological interpretation of this experimental dataset
   }
 
   // ----------------------------------------------------------------------------
+  // 13B. VIRTUAL LAB & VIVA SIMULATOR CONTROLLER
+  // ----------------------------------------------------------------------------
+  let vlabInitialized = false;
+  function initVirtualLabUI() {
+    if (vlabInitialized) return;
+    vlabInitialized = true;
+
+    if (!window.BioBuddyVirtualLab) return;
+    const vlab = window.BioBuddyVirtualLab;
+
+    const catalogGrid = document.getElementById('vlabCardsGrid');
+    const catalogSection = document.getElementById('vlabCatalogSection');
+    const activeWorkspace = document.getElementById('vlabActiveWorkspace');
+    const returnBtn = document.getElementById('vlabReturnToCatalogBtn');
+    const chooseAnotherBtn = document.getElementById('vlabChooseAnotherBtn');
+    const retakeBtn = document.getElementById('vlabRetakeBtn');
+    const nextStepBtn = document.getElementById('vlabNextStepBtn');
+    const prevStepBtn = document.getElementById('vlabPrevStepBtn');
+    const submitVivaBtn = document.getElementById('vlabSubmitVivaBtn');
+
+    function renderCatalog() {
+      if (!catalogGrid) return;
+      catalogGrid.innerHTML = '';
+      const experiments = vlab.getExperiments();
+
+      experiments.forEach(exp => {
+        const card = document.createElement('div');
+        card.className = 'vlab-exp-card';
+        card.innerHTML = `
+          <div>
+            <div class="vlab-exp-card-header">
+              <div class="vlab-exp-icon"><span data-lucide="${exp.icon || 'flask-conical'}"></span></div>
+              <div class="vlab-exp-info">
+                <h4>${exp.title}</h4>
+                <span class="vlab-exp-cat">${exp.category}</span>
+              </div>
+            </div>
+            <p style="font-size:0.85rem; color:var(--text-secondary); line-height:1.45; margin-bottom:1rem;">
+              ${exp.objectives[0]}
+            </p>
+            <div class="vlab-meta-badges">
+              <span class="vlab-chip vlab-chip-bsl">${exp.biosafetyLevel.split(' ')[0]}</span>
+              <span class="vlab-chip vlab-chip-time">${exp.duration}</span>
+              <span class="vlab-chip vlab-chip-viva">5 Viva Questions</span>
+            </div>
+          </div>
+          <div style="margin-top:1.25rem;">
+            <button type="button" class="btn-seq-op primary" style="width:100%; justify-content:center;" data-launch-exp="${exp.id}">
+              <span data-lucide="play" class="btn-icon"></span> Launch Virtual Protocol
+            </button>
+          </div>
+        `;
+        catalogGrid.appendChild(card);
+      });
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons({ root: catalogGrid });
+      }
+    }
+
+    renderCatalog();
+
+    if (catalogGrid) {
+      catalogGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-launch-exp]');
+        if (!btn) return;
+        const expId = btn.getAttribute('data-launch-exp');
+        launchExperiment(expId);
+      });
+    }
+
+    function launchExperiment(expId) {
+      const ok = vlab.startExperiment(expId);
+      if (!ok) return;
+
+      const exp = vlab.activeExperiment;
+      if (catalogSection) catalogSection.style.display = 'none';
+      if (activeWorkspace) activeWorkspace.style.display = 'block';
+
+      const titleEl = document.getElementById('vlabExpTitle');
+      const bslEl = document.getElementById('vlabBslBadge');
+      const durEl = document.getElementById('vlabDurationBadge');
+      const objList = document.getElementById('vlabObjectivesList');
+      const ppeList = document.getElementById('vlabPpeList');
+      const hazEl = document.getElementById('vlabHazardText');
+
+      if (titleEl) titleEl.textContent = exp.title;
+      if (bslEl) bslEl.textContent = exp.biosafetyLevel.split(' ')[0];
+      if (durEl) durEl.textContent = exp.duration;
+
+      if (objList) {
+        objList.innerHTML = exp.objectives.map(o => `<li>${o}</li>`).join('');
+      }
+      if (ppeList) {
+        ppeList.innerHTML = exp.safetyEquipment.map(s => `<li>${s}</li>`).join('');
+      }
+      if (hazEl) {
+        hazEl.textContent = `Operational Hazard Notice: ${exp.hazardNotice}`;
+      }
+
+      const resultsCard = document.getElementById('vlabResultsCard');
+      if (resultsCard) resultsCard.style.display = 'none';
+
+      renderCurrentStep();
+      renderInstrumentChecklist();
+      renderVivaExam();
+
+      activeWorkspace.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function renderCurrentStep() {
+      const exp = vlab.activeExperiment;
+      if (!exp) return;
+
+      const step = exp.steps[vlab.currentStepIndex];
+      const stepNumEl = document.getElementById('vlabCurrentStepNum');
+      const totalStepsEl = document.getElementById('vlabTotalStepsNum');
+      const nameEl = document.getElementById('vlabStepName');
+      const instEl = document.getElementById('vlabStepInstruction');
+      const choicesGroup = document.getElementById('vlabChoicesGroup');
+      const feedbackBox = document.getElementById('vlabFeedbackBox');
+
+      if (stepNumEl) stepNumEl.textContent = vlab.currentStepIndex + 1;
+      if (totalStepsEl) totalStepsEl.textContent = exp.steps.length;
+      if (nameEl) nameEl.textContent = `${step.stepNumber}. ${step.name}`;
+      if (instEl) instEl.textContent = step.instruction;
+
+      if (feedbackBox) {
+        feedbackBox.style.display = 'none';
+        feedbackBox.className = 'vlab-feedback-box';
+        feedbackBox.textContent = '';
+      }
+
+      if (nextStepBtn) nextStepBtn.disabled = true;
+      if (prevStepBtn) {
+        prevStepBtn.style.display = vlab.currentStepIndex > 0 ? 'inline-flex' : 'none';
+      }
+
+      if (choicesGroup) {
+        choicesGroup.innerHTML = '';
+        step.choices.forEach(c => {
+          const card = document.createElement('label');
+          card.className = 'vlab-choice-card';
+          card.innerHTML = `
+            <input type="radio" name="vlab_step_choice" value="${c.id}" class="vlab-choice-radio">
+            <span class="vlab-choice-text">${c.text}</span>
+          `;
+          choicesGroup.appendChild(card);
+        });
+
+        choicesGroup.querySelectorAll('input[type="radio"]').forEach(radio => {
+          radio.addEventListener('change', (e) => {
+            const choiceId = e.target.value;
+            const res = vlab.recordStepDecision(vlab.currentStepIndex, choiceId);
+            if (!res) return;
+
+            choicesGroup.querySelectorAll('.vlab-choice-card').forEach(c => {
+              c.classList.remove('selected', 'correct', 'incorrect');
+            });
+            const parentCard = e.target.closest('.vlab-choice-card');
+            if (parentCard) {
+              parentCard.classList.add(res.isCorrect ? 'correct' : 'incorrect');
+            }
+
+            if (feedbackBox) {
+              feedbackBox.className = `vlab-feedback-box ${res.isCorrect ? 'correct' : 'incorrect'}`;
+              feedbackBox.innerHTML = `<strong>${res.isCorrect ? '✅ Protocol Choice Validated:' : '⚠️ Experimental Error:'}</strong> ${res.feedback}`;
+              feedbackBox.style.display = 'block';
+            }
+
+            if (nextStepBtn) nextStepBtn.disabled = false;
+            drawVisualizerCanvas(exp.id, vlab.currentStepIndex, res.isCorrect);
+          });
+        });
+      }
+
+      drawVisualizerCanvas(exp.id, vlab.currentStepIndex, null);
+    }
+
+    function drawVisualizerCanvas(expId, stepIndex, isCorrect) {
+      const canvas = document.getElementById('vlabVisualizerCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, w, h);
+
+      if (expId === 'pcr-electrophoresis') {
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(40, 20, w - 80, h - 40);
+
+        const wells = 6;
+        const wellW = 40;
+        const spacing = (w - 120) / wells;
+        for (let i = 0; i < wells; i++) {
+          const wx = 60 + i * spacing;
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(wx, 30, wellW, 14);
+          ctx.strokeStyle = '#38bdf8';
+          ctx.strokeRect(wx, 30, wellW, 14);
+
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '10px monospace';
+          ctx.fillText(`L${i+1}`, wx + 12, 26);
+        }
+
+        const ladderY = [55, 75, 100, 130, 165, 205];
+        const ladderLabels = ['10kb', '5kb', '3kb', '1.5kb', '1kb', '500bp'];
+        ladderY.forEach((ly, idx) => {
+          ctx.fillStyle = '#38bdf8';
+          ctx.shadowColor = '#0284c7';
+          ctx.shadowBlur = 8;
+          ctx.fillRect(65, ly, 30, 4);
+          ctx.shadowBlur = 0;
+
+          ctx.fillStyle = '#64748b';
+          ctx.font = '9px monospace';
+          ctx.fillText(ladderLabels[idx], 102, ly + 4);
+        });
+
+        const isCompleted = stepIndex >= 3;
+        if (isCompleted || isCorrect === true) {
+          ctx.fillStyle = '#4ade80';
+          ctx.shadowColor = '#22c55e';
+          ctx.shadowBlur = 12;
+          ctx.fillRect(60 + spacing + 5, 130, 30, 5);
+          ctx.shadowBlur = 0;
+
+          ctx.fillStyle = '#4ade80';
+          ctx.font = '10px monospace';
+          ctx.fillText('1.5 kb Amplicon [Simulated]', 60 + spacing + 42, 134);
+        } else if (isCorrect === false) {
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.6)';
+          ctx.fillRect(60 + spacing + 5, 210, 30, 8);
+        }
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText('UV Transilluminator: 1.2% Agarose Gel (TAE 1x, 100 V, 45 min) [Simulation]', 50, h - 12);
+
+      } else if (expId === 'plasmid-transformation') {
+        const cx = w / 2;
+        const cy = h / 2;
+        const r = 95;
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = '#fef3c7';
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#d97706';
+        ctx.stroke();
+
+        const colonyCount = stepIndex >= 3 ? 18 : 6;
+        for (let i = 0; i < colonyCount; i++) {
+          const angle = (i * 1.37) + 0.5;
+          const dist = 25 + ((i * 17) % (r - 35));
+          const colX = cx + Math.cos(angle) * dist;
+          const colY = cy + Math.sin(angle) * dist;
+
+          const isRecombinantWhite = i % 4 !== 0;
+          ctx.beginPath();
+          ctx.arc(colX, colY, 5, 0, Math.PI * 2);
+          if (isRecombinantWhite) {
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#cbd5e1';
+          } else {
+            ctx.fillStyle = '#2563eb';
+            ctx.strokeStyle = '#1d4ed8';
+          }
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillText('LB + Ampicillin + IPTG + X-gal Agar Plate [Simulated Screening]', cx - 180, h - 14);
+
+      } else {
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(60, 30, w - 120, h - 60);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(60, 30, w - 120, h - 60);
+
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = 'bold 13px monospace';
+        ctx.fillText('UV-VIS SPECTROPHOTOMETER (MODEL UV-2600)', 80, 60);
+
+        ctx.fillStyle = '#4ade80';
+        ctx.font = 'bold 22px monospace';
+        ctx.fillText('Wavelength: 595.0 nm', 80, 110);
+        ctx.fillText('Absorbance: 0.402 OD', 80, 150);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '12px monospace';
+        ctx.fillText('Pathlength: 10 mm | Blank: PBS + Bradford Reagent | Status: STABLE', 80, 195);
+      }
+    }
+
+    if (nextStepBtn) {
+      nextStepBtn.addEventListener('click', () => {
+        const exp = vlab.activeExperiment;
+        if (!exp) return;
+
+        if (vlab.currentStepIndex < exp.steps.length - 1) {
+          vlab.currentStepIndex++;
+          renderCurrentStep();
+        } else {
+          showToast('Laboratory protocol complete! Complete instrument checklist and viva oral exam.', 'success');
+          const vivaCard = document.getElementById('vlabVivaCard');
+          if (vivaCard) vivaCard.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    }
+
+    if (prevStepBtn) {
+      prevStepBtn.addEventListener('click', () => {
+        if (vlab.currentStepIndex > 0) {
+          vlab.currentStepIndex--;
+          renderCurrentStep();
+        }
+      });
+    }
+
+    function renderInstrumentChecklist() {
+      const grid = document.getElementById('vlabInstrumentsGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      const exp = vlab.activeExperiment;
+      if (!exp) return;
+
+      exp.instrumentChecklist.forEach(inst => {
+        const card = document.createElement('div');
+        card.className = 'vlab-inst-checkbox-card';
+        card.innerHTML = `
+          <input type="checkbox" id="inst_${inst.id}" value="${inst.id}">
+          <label for="inst_${inst.id}" style="cursor:pointer; font-size:0.85rem; color:var(--text-main); font-weight:600;">
+            ${inst.name}
+          </label>
+        `;
+        const checkbox = card.querySelector('input');
+        checkbox.addEventListener('change', () => {
+          vlab.toggleInstrument(inst.id);
+          card.classList.toggle('checked', checkbox.checked);
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function renderVivaExam() {
+      const list = document.getElementById('vlabVivaList');
+      if (!list) return;
+      list.innerHTML = '';
+      const exp = vlab.activeExperiment;
+      if (!exp) return;
+
+      exp.vivaQuestions.forEach((q, qIdx) => {
+        const item = document.createElement('div');
+        item.className = 'vlab-viva-card-item';
+        item.innerHTML = `
+          <div class="vlab-viva-q-title">${qIdx + 1}. ${q.question}</div>
+          <div class="vlab-viva-options">
+            ${q.options.map((opt, oIdx) => `
+              <label class="vlab-viva-opt-label">
+                <input type="radio" name="viva_${q.id}" value="${oIdx}">
+                <span>${opt}</span>
+              </label>
+            `).join('')}
+          </div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    if (submitVivaBtn) {
+      submitVivaBtn.addEventListener('click', () => {
+        const exp = vlab.activeExperiment;
+        if (!exp) return;
+
+        let answeredCount = 0;
+        exp.vivaQuestions.forEach(q => {
+          const selected = document.querySelector(`input[name="viva_${q.id}"]:checked`);
+          if (selected) {
+            answeredCount++;
+            vlab.recordVivaAnswer(q.id, parseInt(selected.value, 10));
+          }
+        });
+
+        if (answeredCount < exp.vivaQuestions.length) {
+          showToast(`Please answer all ${exp.vivaQuestions.length} viva defense questions before submitting.`, 'warning');
+          return;
+        }
+
+        const results = vlab.calculateFinalResults();
+        displayResults(results);
+      });
+    }
+
+    function displayResults(results) {
+      const card = document.getElementById('vlabResultsCard');
+      if (!card) return;
+
+      document.getElementById('vlabStepScore').textContent = `${results.stepScore} / ${results.stepMax}`;
+      document.getElementById('vlabInstScore').textContent = `${results.instrumentScore} / ${results.instMax}`;
+      document.getElementById('vlabVivaScore').textContent = `${results.vivaScore} / ${results.vivaMax}`;
+      document.getElementById('vlabOverallPct').textContent = `${results.percentage}%`;
+      document.getElementById('vlabGradePill').textContent = results.grade;
+
+      const reviewList = document.getElementById('vlabReviewList');
+      if (reviewList) {
+        reviewList.innerHTML = '';
+        Object.values(results.vivaAnswers).forEach(v => {
+          const item = document.createElement('div');
+          item.className = `vlab-review-item ${v.isCorrect ? 'correct' : 'wrong'}`;
+          item.innerHTML = `
+            <div style="font-weight:700; color:var(--text-main); font-size:0.9rem; margin-bottom:0.35rem;">
+              ${v.isCorrect ? '✅' : '❌'} ${v.question}
+            </div>
+            <div style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:0.25rem;">
+              <strong>Your Answer:</strong> ${v.selectedText}
+            </div>
+            ${!v.isCorrect ? `<div style="font-size:0.85rem; color:#10b981; margin-bottom:0.25rem;"><strong>Correct Defense:</strong> ${v.correctText}</div>` : ''}
+            <div style="font-size:0.82rem; color:var(--text-muted); font-style:italic;">
+              <strong>Scientific Rationale:</strong> ${v.explanation}
+            </div>
+          `;
+          reviewList.appendChild(item);
+        });
+      }
+
+      card.style.display = 'block';
+      card.scrollIntoView({ behavior: 'smooth' });
+      showToast(`Laboratory examination finished: ${results.percentage}% (${results.grade})`, 'success');
+    }
+
+    if (returnBtn) {
+      returnBtn.addEventListener('click', () => {
+        if (catalogSection) catalogSection.style.display = 'block';
+        if (activeWorkspace) activeWorkspace.style.display = 'none';
+      });
+    }
+    if (chooseAnotherBtn) {
+      chooseAnotherBtn.addEventListener('click', () => {
+        if (catalogSection) catalogSection.style.display = 'block';
+        if (activeWorkspace) activeWorkspace.style.display = 'none';
+      });
+    }
+    if (retakeBtn) {
+      retakeBtn.addEventListener('click', () => {
+        if (vlab.activeExperiment) {
+          launchExperiment(vlab.activeExperiment.id);
+        }
+      });
+    }
+  }
+
+  // ----------------------------------------------------------------------------
+  // 13C. MULTIOMICS & SYSTEMS BIOLOGY STUDIO CONTROLLER
+  // ----------------------------------------------------------------------------
+  let moInitialized = false;
+  function initMultiomicsUI() {
+    if (moInitialized) return;
+    moInitialized = true;
+
+    if (!window.BioBuddyMultiomics) return;
+    const mo = window.BioBuddyMultiomics;
+
+    const exampleSelect = document.getElementById('moExampleDatasetSelect');
+    const uploadBtn = document.getElementById('moUploadBtn');
+    const fileInput = document.getElementById('moFileInput');
+    const pasteToggleBtn = document.getElementById('moPasteToggleBtn');
+    const pasteBox = document.getElementById('moPasteBox');
+    const parsePastedBtn = document.getElementById('moParsePastedBtn');
+    const pasteTextarea = document.getElementById('moPasteTextarea');
+    const log2Slider = document.getElementById('moLog2Slider');
+    const log2Label = document.getElementById('moLog2Label');
+    const pValSlider = document.getElementById('moPValSlider');
+    const pValLabel = document.getElementById('moPValLabel');
+    const volcanoCanvas = document.getElementById('moVolcanoCanvas');
+    const ppiCanvas = document.getElementById('moPpiCanvas');
+    const tooltip = document.getElementById('moVolcanoTooltip');
+
+    function processData(rawText, name, isExample) {
+      try {
+        const dataset = mo.parseAndValidate(rawText, name, isExample);
+        renderAuditCard(dataset);
+        renderAnalysis();
+        showToast(`Parsed ${dataset.totalGenes} genes across ${dataset.controlCols.length} control & ${dataset.treatedCols.length} treated replicates.`, 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function renderAuditCard(ds) {
+      const card = document.getElementById('moAuditCard');
+      if (!card) return;
+      document.getElementById('moDatasetNameTag').textContent = ds.name;
+      document.getElementById('moAuditGeneCount').textContent = ds.totalGenes;
+      document.getElementById('moAuditControlCount').textContent = ds.controlCols.length;
+      document.getElementById('moAuditTreatedCount').textContent = ds.treatedCols.length;
+      document.getElementById('moAuditZeroCount').textContent = ds.zeroCount;
+      card.style.display = 'block';
+    }
+
+    function renderAnalysis() {
+      const log2Cutoff = parseFloat(log2Slider ? log2Slider.value : 1.0);
+      const pCutoff = parseFloat(pValSlider ? pValSlider.value : 0.05);
+
+      const res = mo.runDifferentialExpression(log2Cutoff, pCutoff);
+
+      // Show cards
+      const volcanoCard = document.getElementById('moVolcanoCard');
+      const ppiCard = document.getElementById('moPpiCard');
+      const pathwaysCard = document.getElementById('moPathwaysCard');
+      if (volcanoCard) volcanoCard.style.display = 'block';
+      if (ppiCard) ppiCard.style.display = 'block';
+      if (pathwaysCard) pathwaysCard.style.display = 'block';
+
+      // Update summary counts
+      document.getElementById('moUpCount').textContent = res.upCount;
+      document.getElementById('moDownCount').textContent = res.downCount;
+      document.getElementById('moNonSigCount').textContent = res.nonSigCount;
+
+      drawVolcanoPlot(res);
+      drawPpiNetwork(res.network);
+      renderDegsTable(res.genes.slice(0, 15));
+      renderPathwaysTable(res.enrichedPathways);
+    }
+
+    function drawVolcanoPlot(res) {
+      if (!volcanoCanvas) return;
+      const ctx = volcanoCanvas.getContext('2d');
+      const w = volcanoCanvas.width;
+      const h = volcanoCanvas.height;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, w, h);
+
+      const padX = 60;
+      const padY = 40;
+      const plotW = w - padX * 2;
+      const plotH = h - padY * 2;
+
+      // Coordinate transforms
+      // X: log2FC from -4.5 to +4.5
+      // Y: -log10(p) from 0 to 8
+      const minX = -4.5, maxX = 4.5;
+      const minY = 0, maxY = 8.0;
+
+      function toScreenX(x) {
+        return padX + ((x - minX) / (maxX - minX)) * plotW;
+      }
+      function toScreenY(y) {
+        return h - padY - ((y - minY) / (maxY - minY)) * plotH;
+      }
+
+      // Draw Grid & Axes
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1;
+      for (let x = -4; x <= 4; x += 2) {
+        const sx = toScreenX(x);
+        ctx.beginPath();
+        ctx.moveTo(sx, padY);
+        ctx.lineTo(sx, h - padY);
+        ctx.stroke();
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '10px monospace';
+        ctx.fillText(x.toString(), sx - 6, h - padY + 16);
+      }
+
+      for (let y = 0; y <= 8; y += 2) {
+        const sy = toScreenY(y);
+        ctx.beginPath();
+        ctx.moveTo(padX, sy);
+        ctx.lineTo(w - padX, sy);
+        ctx.stroke();
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '10px monospace';
+        ctx.fillText(y.toString(), padX - 22, sy + 4);
+      }
+
+      // Cutoff dashed lines
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.moveTo(toScreenX(res.log2Cutoff), padY);
+      ctx.lineTo(toScreenX(res.log2Cutoff), h - padY);
+      ctx.moveTo(toScreenX(-res.log2Cutoff), padY);
+      ctx.lineTo(toScreenX(-res.log2Cutoff), h - padY);
+      ctx.stroke();
+
+      const threshY = -Math.log10(res.pCutoff);
+      ctx.beginPath();
+      ctx.moveTo(padX, toScreenY(threshY));
+      ctx.lineTo(w - padX, toScreenY(threshY));
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Axis labels
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText('Log2 Fold Change (Treatment / Control)', w / 2 - 110, h - 8);
+
+      ctx.save();
+      ctx.translate(16, h / 2 + 50);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText('-Log10 (P-Value)', 0, 0);
+      ctx.restore();
+
+      // Plot gene points
+      volcanoPoints = [];
+      res.genes.forEach(g => {
+        const sx = toScreenX(Math.max(minX, Math.min(maxX, g.log2FoldChange)));
+        const sy = toScreenY(Math.max(minY, Math.min(maxY, g.negLog10P)));
+
+        volcanoPoints.push({ x: sx, y: sy, gene: g });
+
+        ctx.beginPath();
+        ctx.arc(sx, sy, g.status === 'non_significant' ? 3.5 : 5.5, 0, Math.PI * 2);
+        if (g.status === 'upregulated') {
+          ctx.fillStyle = '#ef4444';
+          ctx.shadowColor = '#dc2626';
+          ctx.shadowBlur = 6;
+        } else if (g.status === 'downregulated') {
+          ctx.fillStyle = '#3b82f6';
+          ctx.shadowColor = '#2563eb';
+          ctx.shadowBlur = 6;
+        } else {
+          ctx.fillStyle = '#94a3b8';
+          ctx.shadowBlur = 0;
+        }
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Label top significant genes
+        if (g.status !== 'non_significant' && g.negLog10P > 2.5) {
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = 'bold 9px monospace';
+          ctx.fillText(g.geneSymbol, sx + 7, sy + 3);
+        }
+      });
+    }
+
+    let volcanoPoints = [];
+    if (volcanoCanvas && tooltip) {
+      volcanoCanvas.addEventListener('mousemove', (e) => {
+        const rect = volcanoCanvas.getBoundingClientRect();
+        const scaleX = volcanoCanvas.width / rect.width;
+        const scaleY = volcanoCanvas.height / rect.height;
+        const mx = (e.clientX - rect.left) * scaleX;
+        const my = (e.clientY - rect.top) * scaleY;
+
+        let closest = null;
+        let minDist = 12;
+
+        volcanoPoints.forEach(p => {
+          const d = Math.hypot(p.x - mx, p.y - my);
+          if (d < minDist) {
+            minDist = d;
+            closest = p;
+          }
+        });
+
+        if (closest) {
+          const g = closest.gene;
+          tooltip.style.display = 'block';
+          tooltip.style.left = `${(closest.x / scaleX) + 12}px`;
+          tooltip.style.top = `${(closest.y / scaleY) - 20}px`;
+          tooltip.innerHTML = `
+            <strong>${g.geneSymbol}</strong><br>
+            Log2FC: <strong>${g.log2FoldChange}</strong><br>
+            P-Value: <strong>${g.pValue}</strong> (-Log10: ${g.negLog10P})<br>
+            Ctrl Mean: ${g.controlMean} | Trt Mean: ${g.treatedMean}<br>
+            Status: <span style="color:${g.status === 'upregulated' ? '#ef4444' : g.status === 'downregulated' ? '#3b82f6' : '#94a3b8'}">${g.status.toUpperCase()}</span>
+          `;
+        } else {
+          tooltip.style.display = 'none';
+        }
+      });
+
+      volcanoCanvas.addEventListener('mouseleave', () => {
+        tooltip.style.display = 'none';
+      });
+    }
+
+    function drawPpiNetwork(net) {
+      if (!ppiCanvas) return;
+      const ctx = ppiCanvas.getContext('2d');
+      const w = ppiCanvas.width;
+      const h = ppiCanvas.height;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, w, h);
+
+      if (!net || net.nodes.length === 0) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = '12px sans-serif';
+        ctx.fillText('No curated PPI interactions detected for current significant genes.', w / 2 - 150, h / 2);
+        return;
+      }
+
+      const cx = w / 2;
+      const cy = h / 2;
+      const radius = Math.min(w, h) * 0.38;
+      const nodePos = new Map();
+
+      // Circular layout
+      net.nodes.forEach((n, idx) => {
+        const angle = (idx / net.nodes.length) * Math.PI * 2 - Math.PI / 2;
+        const nx = cx + Math.cos(angle) * radius;
+        const ny = cy + Math.sin(angle) * radius;
+        nodePos.set(n.id, { x: nx, y: ny, degree: n.degree });
+      });
+
+      // Draw edges
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.4)';
+      ctx.lineWidth = 1.5;
+      net.edges.forEach(e => {
+        const p1 = nodePos.get(e.source);
+        const p2 = nodePos.get(e.target);
+        if (p1 && p2) {
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+        }
+      });
+
+      // Draw nodes
+      net.nodes.forEach(n => {
+        const p = nodePos.get(n.id);
+        if (!p) return;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 8 + Math.min(p.degree * 2, 10), 0, Math.PI * 2);
+        ctx.fillStyle = '#38bdf8';
+        ctx.shadowColor = '#0284c7';
+        ctx.shadowBlur = 8;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 10px monospace';
+        ctx.fillText(n.id, p.x + 12, p.y + 4);
+      });
+    }
+
+    function renderDegsTable(degs) {
+      const tbody = document.getElementById('moDegsTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      degs.forEach(g => {
+        const tr = document.createElement('tr');
+        const badgeClass = g.status === 'upregulated' ? 'up' : g.status === 'downregulated' ? 'down' : 'nonsig';
+        const badgeLabel = g.status === 'upregulated' ? 'Upregulated' : g.status === 'downregulated' ? 'Downregulated' : 'Non-Sig';
+
+        tr.innerHTML = `
+          <td><strong>${g.geneSymbol}</strong></td>
+          <td>${g.controlMean}</td>
+          <td>${g.treatedMean}</td>
+          <td><strong>${g.log2FoldChange > 0 ? '+' : ''}${g.log2FoldChange}</strong></td>
+          <td>${g.pValue}</td>
+          <td>${g.negLog10P}</td>
+          <td><span class="mo-deg-tag ${badgeClass}">${badgeLabel}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderPathwaysTable(pathways) {
+      const tbody = document.getElementById('moPathwaysTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      if (pathways.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:1rem;">No reference pathway overlap detected for current DEGs.</td></tr>`;
+        return;
+      }
+
+      pathways.forEach(p => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${p.name}</strong></td>
+          <td><span class="vlab-chip vlab-chip-bsl">${p.database}</span></td>
+          <td><code>${p.code}</code></td>
+          <td><strong>${p.overlapCount}</strong> / ${p.totalPathwayGenes}</td>
+          <td style="font-size:0.78rem;">${p.overlappingGenes.slice(0, 5).join(', ')}${p.overlappingGenes.length > 5 ? '...' : ''}</td>
+          <td><strong>${p.foldEnrichment}x</strong></td>
+          <td>
+            <a href="${p.url}" target="_blank" rel="noopener noreferrer" class="mo-link-btn">
+              <span>Inspect ${p.database}</span> &nearr;
+            </a>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Wires Example Selector
+    if (exampleSelect) {
+      exampleSelect.addEventListener('change', (e) => {
+        const key = e.target.value;
+        if (!key || !mo.exampleDatasets[key]) return;
+        const ds = mo.exampleDatasets[key];
+        processData(ds.rawCsv, ds.name, true);
+      });
+    }
+
+    // Wires Upload
+    if (uploadBtn && fileInput) {
+      uploadBtn.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          processData(evt.target.result, file.name, false);
+        };
+        reader.readAsText(file);
+      });
+    }
+
+    // Wires Paste
+    if (pasteToggleBtn && pasteBox) {
+      pasteToggleBtn.addEventListener('click', () => {
+        pasteBox.style.display = pasteBox.style.display === 'none' ? 'block' : 'none';
+      });
+    }
+    if (parsePastedBtn && pasteTextarea) {
+      parsePastedBtn.addEventListener('click', () => {
+        const text = pasteTextarea.value.trim();
+        if (!text) {
+          showToast('Please paste a CSV or TSV expression matrix.', 'warning');
+          return;
+        }
+        processData(text, 'Pasted_Expression_Dataset.csv', false);
+      });
+    }
+
+    // Wires Sliders
+    if (log2Slider && log2Label) {
+      log2Slider.addEventListener('input', (e) => {
+        log2Label.textContent = e.target.value;
+        renderAnalysis();
+      });
+    }
+    if (pValSlider && pValLabel) {
+      pValSlider.addEventListener('input', (e) => {
+        pValLabel.textContent = e.target.value;
+        renderAnalysis();
+      });
+    }
+  }
+
+  // ----------------------------------------------------------------------------
+  // 13D. ELECTRONIC LAB NOTEBOOK (ELN) CONTROLLER
+  // ----------------------------------------------------------------------------
+  let elnInitialized = false;
+  function initElnUI() {
+    if (elnInitialized) return;
+    elnInitialized = true;
+
+    if (!window.BioBuddyELN) return;
+    const eln = window.BioBuddyELN;
+
+    eln.init().then(renderEntries).catch(() => renderEntries());
+
+    const grid = document.getElementById('elnEntriesGrid');
+    const emptyState = document.getElementById('elnEmptyState');
+    const syncBadge = document.getElementById('elnSyncStatusBadge');
+    const newEntryBtn = document.getElementById('elnNewEntryBtn');
+    const emptyNewBtn = document.getElementById('elnEmptyNewBtn');
+    const searchInput = document.getElementById('elnSearchInput');
+    const catFilter = document.getElementById('elnCategoryFilter');
+    const exportCsvBtn = document.getElementById('elnExportCsvBtn');
+
+    // Modals
+    const editorModal = document.getElementById('elnEditorModal');
+    const closeEditorBtn = document.getElementById('closeElnEditorModalBtn');
+    const cancelEditorBtn = document.getElementById('cancelElnEditorBtn');
+    const saveEntryBtn = document.getElementById('saveElnEntryBtn');
+
+    const viewModal = document.getElementById('elnViewModal');
+    const closeViewBtn = document.getElementById('closeElnViewModalBtn');
+    const dismissViewBtn = document.getElementById('dismissElnViewBtn');
+    const printBtn = document.getElementById('printElnEntryBtn');
+
+    function updateSyncBadge() {
+      if (!syncBadge) return;
+      const status = eln.syncStatus;
+      if (status === 'synced') {
+        syncBadge.innerHTML = `<span class="eln-sync-dot" style="background:#10b981;"></span> Cloud Synced`;
+      } else if (status === 'saving') {
+        syncBadge.innerHTML = `<span class="eln-sync-dot" style="background:#38bdf8;"></span> Saving...`;
+      } else {
+        syncBadge.innerHTML = `<span class="eln-sync-dot" style="background:#f59e0b;"></span> Local Storage (Guest)`;
+      }
+    }
+
+    function renderEntries() {
+      updateSyncBadge();
+      if (!grid) return;
+
+      const q = searchInput ? searchInput.value : '';
+      const cat = catFilter ? catFilter.value : 'All';
+      const items = eln.search(q, cat);
+
+      if (items.length === 0) {
+        grid.innerHTML = '';
+        if (emptyState) emptyState.style.display = 'block';
+        return;
+      }
+
+      if (emptyState) emptyState.style.display = 'none';
+      grid.innerHTML = '';
+
+      items.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'eln-card';
+        const dateStr = new Date(item.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+
+        card.innerHTML = `
+          <div>
+            <div class="eln-card-header">
+              <span class="eln-card-cat-badge">${item.category}</span>
+              <h4 class="eln-card-title">${item.title}</h4>
+              <span class="eln-card-meta">Recorded: ${dateStr}</span>
+            </div>
+            <p class="eln-card-preview">
+              ${item.objectives || item.procedure || 'No objectives recorded.'}
+            </p>
+          </div>
+          <div class="eln-card-actions">
+            <div>
+              <button type="button" class="eln-btn-link" data-view-eln="${item.id}">View Dossier</button>
+              <button type="button" class="eln-btn-link" data-edit-eln="${item.id}">Edit</button>
+            </div>
+            <div>
+              <button type="button" class="eln-btn-link" data-md-eln="${item.id}" title="Download Markdown">&darr; MD</button>
+              <button type="button" class="eln-btn-link eln-btn-delete" data-del-eln="${item.id}" title="Delete record">&times;</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function openEditor(entry = null) {
+      if (!editorModal) return;
+      const modalTitle = document.getElementById('elnModalTitle');
+      const idInput = document.getElementById('elnEntryId');
+      const titleInput = document.getElementById('elnTitleInput');
+      const catInput = document.getElementById('elnCategoryInput');
+      const dateInput = document.getElementById('elnDateInput');
+      const objInput = document.getElementById('elnObjectivesInput');
+      const matInput = document.getElementById('elnMaterialsInput');
+      const procInput = document.getElementById('elnProcedureInput');
+      const obsInput = document.getElementById('elnObservationsInput');
+      const concInput = document.getElementById('elnConclusionsInput');
+      const attachBioExcel = document.getElementById('elnAttachBioExcel');
+      const attachGraphStudio = document.getElementById('elnAttachGraphStudio');
+
+      if (entry) {
+        modalTitle.textContent = 'Edit Laboratory Experiment Record';
+        idInput.value = entry.id;
+        titleInput.value = entry.title;
+        catInput.value = entry.category;
+        dateInput.value = entry.createdAt ? entry.createdAt.slice(0, 10) : new Date().toISOString().slice(0, 10);
+        objInput.value = entry.objectives || '';
+        matInput.value = entry.materials || '';
+        procInput.value = entry.procedure || '';
+        obsInput.value = entry.observations || '';
+        concInput.value = entry.conclusions || '';
+        if (attachBioExcel) attachBioExcel.checked = Boolean(entry.attachedTools && entry.attachedTools.bioExcel);
+        if (attachGraphStudio) attachGraphStudio.checked = Boolean(entry.attachedTools && entry.attachedTools.graphStudio);
+      } else {
+        modalTitle.textContent = 'New Laboratory Experiment Record';
+        idInput.value = '';
+        titleInput.value = '';
+        catInput.value = eln.categories[0];
+        dateInput.value = new Date().toISOString().slice(0, 10);
+        objInput.value = '';
+        matInput.value = '';
+        procInput.value = '';
+        obsInput.value = '';
+        concInput.value = '';
+        if (attachBioExcel) attachBioExcel.checked = false;
+        if (attachGraphStudio) attachGraphStudio.checked = false;
+      }
+
+      editorModal.style.display = 'flex';
+    }
+
+    function closeEditor() {
+      if (editorModal) editorModal.style.display = 'none';
+    }
+
+    function openViewDossier(entry) {
+      if (!viewModal || !entry) return;
+      const content = document.getElementById('elnViewContent');
+      if (!content) return;
+
+      const dateStr = new Date(entry.createdAt).toLocaleDateString(undefined, {
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+      });
+
+      let toolTags = '';
+      if (entry.attachedTools && entry.attachedTools.bioExcel) {
+        toolTags += `<span class="vlab-chip vlab-chip-time" style="margin-right:0.4rem;">BioExcel Formulations Linked</span>`;
+      }
+      if (entry.attachedTools && entry.attachedTools.graphStudio) {
+        toolTags += `<span class="vlab-chip vlab-chip-bsl">Graph Studio Plots Linked</span>`;
+      }
+
+      content.innerHTML = `
+        <div class="eln-dossier-header">
+          <span class="eln-card-cat-badge">${entry.category}</span>
+          <h2 class="eln-dossier-title">${entry.title}</h2>
+          <div class="eln-dossier-meta">
+            <span><strong>Date Recorded:</strong> ${dateStr}</span>
+            <span><strong>Record ID:</strong> <code>${entry.id}</code></span>
+            ${toolTags ? `<div>${toolTags}</div>` : ''}
+          </div>
+        </div>
+
+        <div class="eln-dossier-section">
+          <h3 class="eln-dossier-h3">1. Objectives &amp; Scientific Hypothesis</h3>
+          <div class="eln-dossier-body">${entry.objectives || 'None documented.'}</div>
+        </div>
+
+        <div class="eln-dossier-section">
+          <h3 class="eln-dossier-h3">2. Materials, Reagents &amp; Batches</h3>
+          <div class="eln-dossier-body">${entry.materials || 'None documented.'}</div>
+        </div>
+
+        <div class="eln-dossier-section">
+          <h3 class="eln-dossier-h3">3. Standard Operating Procedure (SOP)</h3>
+          <div class="eln-dossier-body">${entry.procedure || 'None documented.'}</div>
+        </div>
+
+        <div class="eln-dossier-section">
+          <h3 class="eln-dossier-h3">4. Observations &amp; Raw Measurements</h3>
+          <div class="eln-dossier-body">${entry.observations || 'None documented.'}</div>
+        </div>
+
+        <div class="eln-dossier-section">
+          <h3 class="eln-dossier-h3">5. Scientific Conclusions &amp; Discussion</h3>
+          <div class="eln-dossier-body">${entry.conclusions || 'None documented.'}</div>
+        </div>
+
+        <div class="eln-dossier-signature-block">
+          <div><strong>Investigator Signature:</strong> ______________________</div>
+          <div><strong>Date:</strong> ______________________</div>
+        </div>
+      `;
+
+      viewModal.style.display = 'flex';
+    }
+
+    if (newEntryBtn) newEntryBtn.addEventListener('click', () => openEditor());
+    if (emptyNewBtn) emptyNewBtn.addEventListener('click', () => openEditor());
+    if (closeEditorBtn) closeEditorBtn.addEventListener('click', closeEditor);
+    if (cancelEditorBtn) cancelEditorBtn.addEventListener('click', closeEditor);
+
+    if (closeViewBtn) closeViewBtn.addEventListener('click', () => { if (viewModal) viewModal.style.display = 'none'; });
+    if (dismissViewBtn) dismissViewBtn.addEventListener('click', () => { if (viewModal) viewModal.style.display = 'none'; });
+    if (printBtn) printBtn.addEventListener('click', () => window.print());
+
+    if (saveEntryBtn) {
+      saveEntryBtn.addEventListener('click', () => {
+        const id = document.getElementById('elnEntryId').value;
+        const title = document.getElementById('elnTitleInput').value.trim();
+        if (!title) {
+          showToast('Please enter an experiment title.', 'warning');
+          return;
+        }
+
+        const data = {
+          title,
+          category: document.getElementById('elnCategoryInput').value,
+          objectives: document.getElementById('elnObjectivesInput').value,
+          materials: document.getElementById('elnMaterialsInput').value,
+          procedure: document.getElementById('elnProcedureInput').value,
+          observations: document.getElementById('elnObservationsInput').value,
+          conclusions: document.getElementById('elnConclusionsInput').value,
+          attachedTools: {
+            bioExcel: Boolean(document.getElementById('elnAttachBioExcel')?.checked),
+            graphStudio: Boolean(document.getElementById('elnAttachGraphStudio')?.checked)
+          }
+        };
+
+        if (id) {
+          eln.updateEntry(id, data);
+          showToast('Lab notebook entry updated successfully.', 'success');
+        } else {
+          eln.createEntry(data);
+          showToast('New lab notebook entry saved.', 'success');
+        }
+
+        closeEditor();
+        renderEntries();
+      });
+    }
+
+    // Grid delegated click
+    if (grid) {
+      grid.addEventListener('click', (e) => {
+        const viewBtn = e.target.closest('[data-view-eln]');
+        if (viewBtn) {
+          const entry = eln.getEntry(viewBtn.getAttribute('data-view-eln'));
+          if (entry) openViewDossier(entry);
+          return;
+        }
+
+        const editBtn = e.target.closest('[data-edit-eln]');
+        if (editBtn) {
+          const entry = eln.getEntry(editBtn.getAttribute('data-edit-eln'));
+          if (entry) openEditor(entry);
+          return;
+        }
+
+        const delBtn = e.target.closest('[data-del-eln]');
+        if (delBtn) {
+          const id = delBtn.getAttribute('data-del-eln');
+          if (confirm('Are you sure you want to delete this laboratory record?')) {
+            eln.deleteEntry(id);
+            renderEntries();
+            showToast('Record deleted.', 'info');
+          }
+          return;
+        }
+
+        const mdBtn = e.target.closest('[data-md-eln]');
+        if (mdBtn) {
+          const entry = eln.getEntry(mdBtn.getAttribute('data-md-eln'));
+          if (!entry) return;
+          const mdText = eln.exportMarkdown(entry);
+          const blob = new Blob([mdText], { type: 'text/markdown;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${entry.title.replace(/\s+/g, '_')}.md`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('Exported Markdown dossier.', 'success');
+        }
+      });
+    }
+
+    // Search & Filter
+    if (searchInput) searchInput.addEventListener('input', renderEntries);
+    if (catFilter) catFilter.addEventListener('change', renderEntries);
+
+    // Export CSV
+    if (exportCsvBtn) {
+      exportCsvBtn.addEventListener('click', () => {
+        const csv = eln.exportCsv();
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `BioBuddy_ELN_Ledger_${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Exported ELN ledger to CSV.', 'success');
+      });
+    }
+  }
+
+  // ----------------------------------------------------------------------------
   // 14. GLOBAL EVENT LISTENERS & ROUTING
   // ----------------------------------------------------------------------------
   navLinks.forEach((link) => {
@@ -5517,6 +6760,9 @@ Please provide a rigorous biological interpretation of this experimental dataset
       else if (target === 'sequence-lab' || target === 'sequences' || target === 'fasta' || target === 'blast') switchView('sequenceLab');
       else if (target === 'graph-studio' || target === 'graphs' || target === 'charts' || target === 'plot') switchView('graphStudio');
       else if (target === 'bio-excel' || target === 'excel' || target === 'spreadsheet') switchView('bioExcel');
+      else if (target === 'virtual-lab' || target === 'vlab') switchView('virtualLab');
+      else if (target === 'multiomics' || target === 'multiomics-studio') switchView('multiomics');
+      else if (target === 'eln' || target === 'lab-notebook') switchView('eln');
       else if (target === 'ask-ai') switchView('askAi');
       else if (target === 'leaderboard') switchView('leaderboard');
       else if (target === 'profile') switchView('profile');
@@ -5560,6 +6806,15 @@ Please provide a rigorous biological interpretation of this experimental dataset
     } else if (dest === 'bio-excel' || dest === 'excel' || dest === 'spreadsheet') {
       e.preventDefault();
       switchView('bioExcel');
+    } else if (dest === 'virtual-lab' || dest === 'vlab') {
+      e.preventDefault();
+      switchView('virtualLab');
+    } else if (dest === 'multiomics' || dest === 'multiomics-studio') {
+      e.preventDefault();
+      switchView('multiomics');
+    } else if (dest === 'eln' || dest === 'lab-notebook') {
+      e.preventDefault();
+      switchView('eln');
     } else if (dest === 'ask-ai') {
       e.preventDefault();
       switchView('askAi');
@@ -5848,6 +7103,21 @@ Please provide a rigorous biological interpretation of this experimental dataset
 
     if (lower === 'bio-excel' || lower === 'bioexcel' || lower === 'excel' || lower === 'spreadsheet' || lower === 'dilution' || lower === 'molarity') {
       switchView('bioExcel');
+      return;
+    }
+
+    if (lower === 'virtual-lab' || lower === 'vlab' || lower === 'virtuallab' || lower === 'viva') {
+      switchView('virtualLab');
+      return;
+    }
+
+    if (lower === 'multiomics' || lower === 'multiomics-studio' || lower === 'systems-biology' || lower === 'omics') {
+      switchView('multiomics');
+      return;
+    }
+
+    if (lower === 'eln' || lower === 'lab-notebook' || lower === 'notebook' || lower === 'electronic-lab-notebook') {
+      switchView('eln');
       return;
     }
 

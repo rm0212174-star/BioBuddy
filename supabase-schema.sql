@@ -462,3 +462,121 @@ end $$;
 -- Explicit Least-Privilege Grants for AI Chat
 grant select, insert, update, delete on public.ai_chat_conversations to authenticated;
 grant select, insert, update, delete on public.ai_chat_messages to authenticated;
+
+
+-- ==============================================================================
+-- 8. Create Virtual Lab Progress Table
+-- ==============================================================================
+create table if not exists public.virtual_lab_progress (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  experiment_id text not null,
+  score integer not null default 0,
+  max_score integer not null default 100,
+  viva_score integer not null default 0,
+  viva_max integer not null default 100,
+  completed_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint unique_user_experiment unique (user_id, experiment_id)
+);
+
+create index if not exists idx_vlab_progress_user on public.virtual_lab_progress(user_id, completed_at desc);
+alter table public.virtual_lab_progress enable row level security;
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'virtual_lab_progress' and policyname = 'Users can select own virtual lab progress'
+  ) then
+    create policy "Users can select own virtual lab progress"
+      on public.virtual_lab_progress for select
+      using (auth.uid() = user_id);
+  end if;
+
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'virtual_lab_progress' and policyname = 'Users can insert own virtual lab progress'
+  ) then
+    create policy "Users can insert own virtual lab progress"
+      on public.virtual_lab_progress for insert
+      with check (auth.uid() = user_id);
+  end if;
+
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'virtual_lab_progress' and policyname = 'Users can update own virtual lab progress'
+  ) then
+    create policy "Users can update own virtual lab progress"
+      on public.virtual_lab_progress for update
+      using (auth.uid() = user_id)
+      with check (auth.uid() = user_id);
+  end if;
+end $$;
+
+grant select, insert, update on public.virtual_lab_progress to authenticated;
+
+
+-- ==============================================================================
+-- 9. Create Electronic Lab Notebook (ELN) Table
+-- ==============================================================================
+create table if not exists public.lab_notebook_entries (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  title text not null default 'Untitled Experiment',
+  category text not null default 'General Laboratory',
+  objectives text default '',
+  materials text default '',
+  procedure text default '',
+  observations text default '',
+  conclusions text default '',
+  attached_tools jsonb default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_eln_entries_user on public.lab_notebook_entries(user_id, created_at desc);
+alter table public.lab_notebook_entries enable row level security;
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'lab_notebook_entries' and policyname = 'Users can select own lab notebook entries'
+  ) then
+    create policy "Users can select own lab notebook entries"
+      on public.lab_notebook_entries for select
+      using (auth.uid() = user_id);
+  end if;
+
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'lab_notebook_entries' and policyname = 'Users can insert own lab notebook entries'
+  ) then
+    create policy "Users can insert own lab notebook entries"
+      on public.lab_notebook_entries for insert
+      with check (auth.uid() = user_id);
+  end if;
+
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'lab_notebook_entries' and policyname = 'Users can update own lab notebook entries'
+  ) then
+    create policy "Users can update own lab notebook entries"
+      on public.lab_notebook_entries for update
+      using (auth.uid() = user_id)
+      with check (auth.uid() = user_id);
+  end if;
+
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'lab_notebook_entries' and policyname = 'Users can delete own lab notebook entries'
+  ) then
+    create policy "Users can delete own lab notebook entries"
+      on public.lab_notebook_entries for delete
+      using (auth.uid() = user_id);
+  end if;
+end $$;
+
+grant select, insert, update, delete on public.lab_notebook_entries to authenticated;
+

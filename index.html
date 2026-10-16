@@ -177,6 +177,27 @@
                 <span class="nav-badge" style="background:#dcfce7; color:#15803d;">Calc &amp; Sheets</span>
               </a>
             </li>
+            <li class="nav-item">
+              <a href="#virtual-lab" class="nav-link" data-nav="virtual-lab" id="sidebarVirtualLabLink">
+                <span class="nav-icon" data-lucide="flask-conical" aria-hidden="true"></span>
+                <span class="nav-label">Virtual Lab</span>
+                <span class="nav-badge" style="background:#ede9fe; color:#6d28d9;">Sim &amp; Viva</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="#multiomics" class="nav-link" data-nav="multiomics" id="sidebarMultiomicsLink">
+                <span class="nav-icon" data-lucide="activity" aria-hidden="true"></span>
+                <span class="nav-label">Multiomics Studio</span>
+                <span class="nav-badge" style="background:#fee2e2; color:#b91c1c;">Systems Bio</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="#eln" class="nav-link" data-nav="eln" id="sidebarElnLink">
+                <span class="nav-icon" data-lucide="clipboard-list" aria-hidden="true"></span>
+                <span class="nav-label">Lab Notebook (ELN)</span>
+                <span class="nav-badge" style="background:#e0f2fe; color:#0369a1;">Records</span>
+              </a>
+            </li>
           </ul>
         </div>
 
@@ -554,6 +575,21 @@
               <span class="quick-hub-icon" data-lucide="trophy"></span>
               <span class="quick-hub-name">Leaderboard</span>
               <span class="quick-hub-sub">Top Scholars</span>
+            </button>
+            <button class="quick-hub-btn" id="dockVirtualLabBtn" type="button" data-nav="virtual-lab">
+              <span class="quick-hub-icon" data-lucide="flask-conical"></span>
+              <span class="quick-hub-name">Virtual Lab</span>
+              <span class="quick-hub-sub">Simulated Experiments &amp; Viva</span>
+            </button>
+            <button class="quick-hub-btn" id="dockMultiomicsBtn" type="button" data-nav="multiomics">
+              <span class="quick-hub-icon" data-lucide="activity"></span>
+              <span class="quick-hub-name">Multiomics Studio</span>
+              <span class="quick-hub-sub">RNA-seq &amp; Systems Bio</span>
+            </button>
+            <button class="quick-hub-btn" id="dockElnBtn" type="button" data-nav="eln">
+              <span class="quick-hub-icon" data-lucide="clipboard-list"></span>
+              <span class="quick-hub-name">Lab Notebook</span>
+              <span class="quick-hub-sub">Electronic Records &amp; SOP</span>
             </button>
           </div>
 
@@ -2667,6 +2703,581 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
           </div>
         </div> <!-- /#view-profile -->
 
+        <!-- ===================================================================
+             VIEW: VIRTUAL LAB & VIVA SIMULATOR
+             =================================================================== -->
+        <div id="view-virtual-lab" class="app-view" style="display: none;">
+          <div class="view-header-back-row">
+            <button type="button" class="back-btn view-back-btn" data-back-to="dashboard">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              <span>Back to Dashboard</span>
+            </button>
+          </div>
+
+          <div class="view-header-row">
+            <div>
+              <h2 class="view-title">Virtual Lab &amp; Viva Voce Simulator</h2>
+              <p class="view-subtitle">Interactive wet-lab simulations, step-by-step SOP procedures, instrument checklists, and viva voce oral defense.</p>
+            </div>
+            <div class="vlab-sim-badge">
+              <span class="vlab-dot"></span> SIMULATION ENVIRONMENT
+            </div>
+          </div>
+
+          <!-- Catalog of Practical Experiments -->
+          <div id="vlabCatalogSection" class="vlab-catalog-section">
+            <div class="vlab-section-header">
+              <h3 class="vlab-section-title">Select Practical Biotechnology Experiment</h3>
+              <span class="vlab-section-sub">Standard operating procedures, safety guidelines, and viva defense</span>
+            </div>
+            <div class="vlab-cards-grid" id="vlabCardsGrid">
+              <!-- Populated dynamically via window.BioBuddyVirtualLab -->
+            </div>
+          </div>
+
+          <!-- Active Experiment Workspace (Hidden until experiment launched) -->
+          <div id="vlabActiveWorkspace" class="vlab-active-workspace" style="display:none;">
+            <div class="vlab-workspace-topbar">
+              <button type="button" class="btn-vlab-back" id="vlabReturnToCatalogBtn">
+                &larr; Choose Different Experiment
+              </button>
+              <span class="vlab-active-badge" id="vlabActiveBadge">Active Protocol</span>
+            </div>
+
+            <!-- Experiment Overview & Safety Card -->
+            <div class="seq-card vlab-overview-card" id="vlabOverviewCard">
+              <div class="seq-card-header">
+                <div class="seq-card-title">
+                  <span data-lucide="shield-alert" class="card-title-icon"></span>
+                  <span id="vlabExpTitle">Experiment Title</span>
+                </div>
+                <div class="vlab-meta-badges">
+                  <span class="vlab-chip vlab-chip-bsl" id="vlabBslBadge">BSL-1</span>
+                  <span class="vlab-chip vlab-chip-time" id="vlabDurationBadge">45 mins</span>
+                </div>
+              </div>
+              <div class="vlab-overview-body">
+                <div class="vlab-info-block">
+                  <h4 class="vlab-block-title">Learning Objectives</h4>
+                  <ul class="vlab-objectives-list" id="vlabObjectivesList"></ul>
+                </div>
+                <div class="vlab-safety-alert">
+                  <div class="vlab-alert-header">
+                    <span data-lucide="alert-triangle" class="vlab-alert-icon"></span>
+                    <strong>Standard Safety &amp; PPE Protocol</strong>
+                  </div>
+                  <ul class="vlab-ppe-list" id="vlabPpeList"></ul>
+                  <p class="vlab-hazard-text" id="vlabHazardText"></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step-by-Step Procedure Simulation -->
+            <div class="seq-card vlab-procedure-card">
+              <div class="seq-card-header">
+                <div class="seq-card-title">
+                  <span data-lucide="play-circle" class="card-title-icon"></span>
+                  <span>Interactive Protocol Simulation (Step <span id="vlabCurrentStepNum">1</span> of <span id="vlabTotalStepsNum">5</span>)</span>
+                </div>
+                <span class="vlab-sim-tag">[Simulated Operation]</span>
+              </div>
+              
+              <div class="vlab-step-container">
+                <h4 class="vlab-step-name" id="vlabStepName">Step Title</h4>
+                <p class="vlab-step-instruction" id="vlabStepInstruction">Instruction details...</p>
+
+                <div class="vlab-choices-group" id="vlabChoicesGroup">
+                  <!-- Choices rendered dynamically -->
+                </div>
+
+                <div class="vlab-feedback-box" id="vlabFeedbackBox" style="display:none;"></div>
+
+                <!-- Simulation Visualizer Canvas Box -->
+                <div class="vlab-visualizer-container">
+                  <div class="vlab-visualizer-header">
+                    <span class="vlab-vis-title" id="vlabVisTitle">Simulated Observation Output</span>
+                    <span class="vlab-vis-tag">[Simulated Data]</span>
+                  </div>
+                  <div class="vlab-canvas-wrapper">
+                    <canvas id="vlabVisualizerCanvas" width="600" height="260" class="vlab-canvas"></canvas>
+                  </div>
+                </div>
+
+                <div class="vlab-step-nav-bar">
+                  <button type="button" class="btn-seq-op" id="vlabPrevStepBtn" style="display:none;">&larr; Previous Step</button>
+                  <button type="button" class="btn-seq-op primary" id="vlabNextStepBtn" disabled>Confirm &amp; Proceed &rarr;</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Instrument Identification Checklist -->
+            <div class="seq-card vlab-instrument-card">
+              <div class="seq-card-header">
+                <div class="seq-card-title">
+                  <span data-lucide="flask-conical" class="card-title-icon"></span>
+                  <span>Required Laboratory Instruments</span>
+                </div>
+                <span style="font-size:0.8rem; color:var(--text-muted);">Identify instruments used in this SOP</span>
+              </div>
+              <div class="vlab-instruments-grid" id="vlabInstrumentsGrid">
+                <!-- Instrument checklist items rendered dynamically -->
+              </div>
+            </div>
+
+            <!-- Subject-Specific Viva Voce Examination -->
+            <div class="seq-card vlab-viva-card" id="vlabVivaCard">
+              <div class="seq-card-header">
+                <div class="seq-card-title">
+                  <span data-lucide="award" class="card-title-icon"></span>
+                  <span>Viva Voce Oral Defense Simulator</span>
+                </div>
+                <span class="vlab-chip vlab-chip-viva">5 Oral Exam Questions</span>
+              </div>
+              <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:1rem;">
+                Answer subject-specific viva voce questions on reaction stoichiometry, mechanisms, troubleshooting, and safety protocols.
+              </p>
+              <div class="vlab-viva-list" id="vlabVivaList">
+                <!-- Viva questions rendered dynamically -->
+              </div>
+              <div style="margin-top:1.5rem; text-align:right;">
+                <button type="button" class="btn-seq-op primary" id="vlabSubmitVivaBtn">
+                  <span data-lucide="check-circle" class="btn-icon"></span> Submit &amp; Score Viva Defense
+                </button>
+              </div>
+            </div>
+
+            <!-- Comprehensive Performance & Review Card -->
+            <div class="seq-card vlab-results-card" id="vlabResultsCard" style="display:none;">
+              <div class="vlab-results-header">
+                <div class="vlab-trophy-badge" data-lucide="trophy"></div>
+                <h3 class="vlab-results-title">Laboratory Evaluation &amp; Viva Assessment</h3>
+                <span class="vlab-grade-pill" id="vlabGradePill">Distinction</span>
+              </div>
+              
+              <div class="vlab-score-grid">
+                <div class="vlab-score-box">
+                  <span class="vlab-score-val" id="vlabStepScore">50 / 50</span>
+                  <span class="vlab-score-lbl">Protocol Execution</span>
+                </div>
+                <div class="vlab-score-box">
+                  <span class="vlab-score-val" id="vlabInstScore">25 / 25</span>
+                  <span class="vlab-score-lbl">Instrument Accuracy</span>
+                </div>
+                <div class="vlab-score-box">
+                  <span class="vlab-score-val" id="vlabVivaScore">100 / 100</span>
+                  <span class="vlab-score-lbl">Viva Oral Defense</span>
+                </div>
+                <div class="vlab-score-box highlight">
+                  <span class="vlab-score-val" id="vlabOverallPct">100%</span>
+                  <span class="vlab-score-lbl">Overall Competency</span>
+                </div>
+              </div>
+
+              <!-- Incorrect Answer & SOP Review -->
+              <div class="vlab-review-section" id="vlabReviewSection">
+                <h4 style="font-size:0.95rem; font-weight:700; color:var(--text-main); margin-bottom:0.75rem;">Question-by-Question Scientific Review</h4>
+                <div class="vlab-review-list" id="vlabReviewList"></div>
+              </div>
+
+              <div class="vlab-actions-row">
+                <button type="button" class="btn-seq-op" id="vlabRetakeBtn">Restart Simulation</button>
+                <button type="button" class="btn-seq-op primary" id="vlabChooseAnotherBtn">Return to Lab Catalog</button>
+              </div>
+            </div>
+
+          </div>
+        </div> <!-- /#view-virtual-lab -->
+
+        <!-- ===================================================================
+             VIEW: MULTIOMICS & SYSTEMS BIOLOGY STUDIO
+             =================================================================== -->
+        <div id="view-multiomics" class="app-view" style="display: none;">
+          <div class="view-header-back-row">
+            <button type="button" class="back-btn view-back-btn" data-back-to="dashboard">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              <span>Back to Dashboard</span>
+            </button>
+          </div>
+
+          <div class="view-header-row">
+            <div>
+              <h2 class="view-title">Multiomics &amp; Systems Biology Studio</h2>
+              <p class="view-subtitle">High-throughput gene-expression matrices, interactive volcano plots, PPI networks, and traceable pathway enrichment.</p>
+            </div>
+            <div class="vlab-sim-badge">
+              <span class="vlab-dot"></span> SYSTEMS BIOLOGY ENGINE
+            </div>
+          </div>
+
+          <!-- Scientific Data Integrity Guarantee Banner -->
+          <div class="mo-integrity-banner">
+            <span data-lucide="shield-check" class="mo-banner-icon"></span>
+            <div>
+              <strong>Scientific Data Integrity &amp; Provenance:</strong>
+              <span>Pre-loaded benchmark datasets are explicitly marked as <em>Simulated</em>. Custom uploaded CSV/TSV expression profiles reflect actual user-supplied measurements with zero artificial data injection. Pathway references are traceable to KEGG and Reactome repositories.</span>
+            </div>
+          </div>
+
+          <!-- Dataset Ingestion & Control Bar -->
+          <div class="seq-card mo-controls-card">
+            <div class="mo-controls-grid">
+              <div class="mo-control-col">
+                <label class="mo-control-label" for="moExampleDatasetSelect">1. Load Verified Benchmark Dataset:</label>
+                <select id="moExampleDatasetSelect" class="gs-input">
+                  <option value="">Select Curated Benchmark Dataset...</option>
+                  <option value="breastCancerTamoxifen">Breast Cancer (MCF-7): Tamoxifen vs Vehicle [Simulated]</option>
+                  <option value="macrophageLps">Macrophage Immune Activation: LPS vs Control [Simulated]</option>
+                </select>
+              </div>
+
+              <div class="mo-control-col">
+                <label class="mo-control-label">2. Or Upload Custom CSV/TSV Expression Matrix:</label>
+                <div class="mo-upload-row">
+                  <input type="file" id="moFileInput" accept=".csv,.tsv,.txt" style="display:none;">
+                  <button type="button" class="btn-seq-op" id="moUploadBtn">
+                    <span data-lucide="upload" class="btn-icon"></span> Select CSV / TSV File
+                  </button>
+                  <button type="button" class="btn-seq-op" id="moPasteToggleBtn">
+                    <span data-lucide="file-text" class="btn-icon"></span> Paste Text
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Paste Input Area (collapsible) -->
+            <div id="moPasteBox" style="display:none; margin-top:1rem;">
+              <textarea id="moPasteTextarea" class="seq-textarea" rows="4" placeholder="Gene_Symbol,Control_1,Control_2,Treated_1,Treated_2&#10;TP53,120.4,118.0,420.5,435.0&#10;ESR1,940.0,910.2,180.5,195.0"></textarea>
+              <div style="margin-top:0.5rem; text-align:right;">
+                <button type="button" class="btn-seq-op primary" id="moParsePastedBtn">Parse Expression Data</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dataset Quality Audit Banner -->
+          <div class="seq-card mo-audit-card" id="moAuditCard" style="display:none;">
+            <div class="seq-card-header">
+              <div class="seq-card-title">
+                <span data-lucide="check-check" class="card-title-icon"></span>
+                <span>Dataset Quality Audit &amp; Metadata</span>
+              </div>
+              <span class="mo-dataset-tag" id="moDatasetNameTag">[No Dataset]</span>
+            </div>
+            <div class="mo-audit-grid">
+              <div class="mo-audit-item">
+                <span class="mo-audit-val" id="moAuditGeneCount">0</span>
+                <span class="mo-audit-lbl">Genes Parsed</span>
+              </div>
+              <div class="mo-audit-item">
+                <span class="mo-audit-val" id="moAuditControlCount">0</span>
+                <span class="mo-audit-lbl">Control Replicates</span>
+              </div>
+              <div class="mo-audit-item">
+                <span class="mo-audit-val" id="moAuditTreatedCount">0</span>
+                <span class="mo-audit-lbl">Treated Replicates</span>
+              </div>
+              <div class="mo-audit-item">
+                <span class="mo-audit-val" id="moAuditZeroCount">0</span>
+                <span class="mo-audit-lbl">Zero Counts (+1 pseudocount)</span>
+              </div>
+              <div class="mo-audit-item">
+                <span class="mo-audit-val" id="moAuditStatusVal">Verified</span>
+                <span class="mo-audit-lbl">Validation Status</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Volcano Plot & Differential Expression -->
+          <div class="seq-card mo-volcano-card" id="moVolcanoCard" style="display:none;">
+            <div class="seq-card-header">
+              <div class="seq-card-title">
+                <span data-lucide="flame" class="card-title-icon"></span>
+                <span>Interactive Transcriptomic Volcano Plot</span>
+              </div>
+              <div class="mo-threshold-controls">
+                <div class="mo-threshold-item">
+                  <label for="moLog2Slider">Log2 Fold Change Cutoff (&plusmn;<span id="moLog2Label">1.0</span>):</label>
+                  <input type="range" id="moLog2Slider" min="0.5" max="3.0" step="0.1" value="1.0" class="mo-slider">
+                </div>
+                <div class="mo-threshold-item">
+                  <label for="moPValSlider">P-Value Cutoff (&le; <span id="moPValLabel">0.05</span>):</label>
+                  <input type="range" id="moPValSlider" min="0.001" max="0.10" step="0.005" value="0.05" class="mo-slider">
+                </div>
+              </div>
+            </div>
+
+            <!-- Volcano Summary Pills -->
+            <div class="mo-pills-row">
+              <div class="mo-stat-pill mo-pill-up">
+                <span class="mo-pill-circle up"></span>
+                <span>Significant Upregulated: <strong id="moUpCount">0</strong></span>
+              </div>
+              <div class="mo-stat-pill mo-pill-down">
+                <span class="mo-pill-circle down"></span>
+                <span>Significant Downregulated: <strong id="moDownCount">0</strong></span>
+              </div>
+              <div class="mo-stat-pill mo-pill-nonsig">
+                <span class="mo-pill-circle nonsig"></span>
+                <span>Non-significant: <strong id="moNonSigCount">0</strong></span>
+              </div>
+            </div>
+
+            <!-- Canvas Volcano Plot Container -->
+            <div class="mo-canvas-container">
+              <canvas id="moVolcanoCanvas" width="800" height="420" class="mo-canvas"></canvas>
+              <div id="moVolcanoTooltip" class="mo-tooltip" style="display:none;"></div>
+            </div>
+
+            <!-- Top Differentially Expressed Genes Table -->
+            <div class="mo-table-container">
+              <div class="mo-table-header">
+                <h4 style="font-size:0.95rem; font-weight:700; margin:0; color:var(--text-main);">Ranked Differentially Expressed Genes (Top DEGs)</h4>
+                <span style="font-size:0.8rem; color:var(--text-muted);">Ranked by magnitude &amp; statistical significance</span>
+              </div>
+              <div class="mo-table-scroll">
+                <table class="mo-degs-table">
+                  <thead>
+                    <tr>
+                      <th>Gene Symbol</th>
+                      <th>Control Mean</th>
+                      <th>Treated Mean</th>
+                      <th>Log2 Fold Change</th>
+                      <th>P-Value</th>
+                      <th>-Log10(P)</th>
+                      <th>Classification</th>
+                    </tr>
+                  </thead>
+                  <tbody id="moDegsTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Systems Biology Protein-Protein Interaction (PPI) Network -->
+          <div class="seq-card mo-ppi-card" id="moPpiCard" style="display:none;">
+            <div class="seq-card-header">
+              <div class="seq-card-title">
+                <span data-lucide="share-2" class="card-title-icon"></span>
+                <span>Systems Biology Protein-Protein Association Network</span>
+              </div>
+              <span style="font-size:0.8rem; color:var(--text-muted);">Curated interaction hubs (STRING / BioGRID reference edges)</span>
+            </div>
+            <div class="mo-canvas-container">
+              <canvas id="moPpiCanvas" width="800" height="340" class="mo-canvas"></canvas>
+            </div>
+          </div>
+
+          <!-- Traceable Reference Pathway Exploration -->
+          <div class="seq-card mo-pathways-card" id="moPathwaysCard" style="display:none;">
+            <div class="seq-card-header">
+              <div class="seq-card-title">
+                <span data-lucide="git-branch" class="card-title-icon"></span>
+                <span>Enriched Reference Pathways (KEGG, Reactome &amp; Gene Ontology)</span>
+              </div>
+              <span class="vlab-sim-badge"><span class="vlab-dot"></span> Traceable External Citations</span>
+            </div>
+            <div class="mo-table-scroll">
+              <table class="mo-pathways-table">
+                <thead>
+                  <tr>
+                    <th>Pathway Name</th>
+                    <th>Database</th>
+                    <th>Identifier</th>
+                    <th>Overlap (k/M)</th>
+                    <th>Overlapping DEGs</th>
+                    <th>Fold Enrichment</th>
+                    <th>Traceable Source Link</th>
+                  </tr>
+                </thead>
+                <tbody id="moPathwaysTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+        </div> <!-- /#view-multiomics -->
+
+        <!-- ===================================================================
+             VIEW: ELECTRONIC LAB NOTEBOOK (ELN)
+             =================================================================== -->
+        <div id="view-eln" class="app-view" style="display: none;">
+          <div class="view-header-back-row">
+            <button type="button" class="back-btn view-back-btn" data-back-to="dashboard">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              <span>Back to Dashboard</span>
+            </button>
+          </div>
+
+          <div class="view-header-row">
+            <div>
+              <h2 class="view-title">Electronic Lab Notebook (ELN)</h2>
+              <p class="view-subtitle">Academic laboratory records, standard operating procedures, raw observations, calculations, and cloud sync.</p>
+            </div>
+            <div class="eln-sync-pill" id="elnSyncStatusBadge">
+              <span class="eln-sync-dot"></span> Local Storage (Guest)
+            </div>
+          </div>
+
+          <!-- Action Toolbar -->
+          <div class="seq-card eln-toolbar-card">
+            <div class="eln-toolbar-row">
+              <button type="button" class="btn-seq-op primary" id="elnNewEntryBtn">
+                <span data-lucide="plus" class="btn-icon"></span> + New Experiment Entry
+              </button>
+              
+              <div class="eln-search-wrapper">
+                <span data-lucide="search" class="eln-search-icon"></span>
+                <input type="text" id="elnSearchInput" class="gs-input eln-search-input" placeholder="Search experiment titles, objectives, procedures...">
+              </div>
+
+              <select id="elnCategoryFilter" class="gs-input eln-cat-select">
+                <option value="All">All Categories</option>
+                <option value="Molecular Biology &amp; Cloning">Molecular Biology &amp; Cloning</option>
+                <option value="Biochemistry &amp; Protein Analysis">Biochemistry &amp; Protein Analysis</option>
+                <option value="Cell Culture &amp; Immunology">Cell Culture &amp; Immunology</option>
+                <option value="Microbiology &amp; Fermentation">Microbiology &amp; Fermentation</option>
+                <option value="Bioinformatics &amp; Genomics">Bioinformatics &amp; Genomics</option>
+                <option value="Analytical &amp; Chromatography">Analytical &amp; Chromatography</option>
+                <option value="Bioprocess Engineering">Bioprocess Engineering</option>
+              </select>
+
+              <div class="eln-export-btns">
+                <button type="button" class="btn-seq-op" id="elnExportCsvBtn" title="Export entries to CSV">
+                  <span data-lucide="download" class="btn-icon"></span> CSV
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Entries Container -->
+          <div class="eln-entries-container">
+            <div id="elnEmptyState" class="eln-empty-state" style="display:none;">
+              <span data-lucide="clipboard-list" class="eln-empty-icon"></span>
+              <h3>No Lab Notebook Entries Found</h3>
+              <p>Document your wet-lab protocols, spectrophotometric assays, BioExcel formulations, and observations.</p>
+              <button type="button" class="btn-seq-op primary" id="elnEmptyNewBtn">+ Create First Experiment Entry</button>
+            </div>
+
+            <div class="eln-entries-grid" id="elnEntriesGrid">
+              <!-- Dynamically populated entries -->
+            </div>
+          </div>
+        </div> <!-- /#view-eln -->
+
+        <!-- ELN New/Edit Entry Modal -->
+        <div class="career-modal-overlay" id="elnEditorModal" style="display:none;" aria-hidden="true" role="dialog">
+          <div class="career-modal-dialog eln-modal-dialog">
+            <div class="career-modal-header-bar">
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                <span data-lucide="book-open" class="card-title-icon"></span>
+                <span style="font-weight:700; font-size:0.95rem; color:var(--text-main);" id="elnModalTitle">New Laboratory Experiment Record</span>
+              </div>
+              <button type="button" class="career-modal-close-btn" id="closeElnEditorModalBtn" aria-label="Close modal">&times;</button>
+            </div>
+            
+            <div class="career-modal-scroll" style="padding:1.5rem;">
+              <form id="elnEntryForm" onsubmit="return false;">
+                <input type="hidden" id="elnEntryId" value="">
+
+                <div class="gs-form-group" style="margin-bottom:1rem;">
+                  <label for="elnTitleInput">Experiment Title *</label>
+                  <input type="text" id="elnTitleInput" class="gs-input" placeholder="e.g. Bradford Protein Quantification of Whole Cell Lysate" required>
+                </div>
+
+                <div class="eln-form-two-col" style="margin-bottom:1rem;">
+                  <div class="gs-form-group">
+                    <label for="elnCategoryInput">Research Category *</label>
+                    <select id="elnCategoryInput" class="gs-input">
+                      <option value="Molecular Biology &amp; Cloning">Molecular Biology &amp; Cloning</option>
+                      <option value="Biochemistry &amp; Protein Analysis">Biochemistry &amp; Protein Analysis</option>
+                      <option value="Cell Culture &amp; Immunology">Cell Culture &amp; Immunology</option>
+                      <option value="Microbiology &amp; Fermentation">Microbiology &amp; Fermentation</option>
+                      <option value="Bioinformatics &amp; Genomics">Bioinformatics &amp; Genomics</option>
+                      <option value="Analytical &amp; Chromatography">Analytical &amp; Chromatography</option>
+                      <option value="Bioprocess Engineering">Bioprocess Engineering</option>
+                    </select>
+                  </div>
+                  <div class="gs-form-group">
+                    <label for="elnDateInput">Date of Experiment</label>
+                    <input type="date" id="elnDateInput" class="gs-input">
+                  </div>
+                </div>
+
+                <div class="gs-form-group" style="margin-bottom:1rem;">
+                  <label for="elnObjectivesInput">1. Objectives &amp; Scientific Hypothesis</label>
+                  <textarea id="elnObjectivesInput" class="seq-textarea" rows="2" placeholder="State the hypothesis and specific quantifiable goals of this laboratory assay..."></textarea>
+                </div>
+
+                <div class="gs-form-group" style="margin-bottom:1rem;">
+                  <label for="elnMaterialsInput">2. Materials, Reagents &amp; Lot Numbers</label>
+                  <textarea id="elnMaterialsInput" class="seq-textarea" rows="2" placeholder="List chemicals, suppliers, batch numbers, concentrations, and equipment IDs..."></textarea>
+                </div>
+
+                <div class="gs-form-group" style="margin-bottom:1rem;">
+                  <label for="elnProcedureInput">3. Standard Operating Procedure (SOP)</label>
+                  <textarea id="elnProcedureInput" class="seq-textarea" rows="3" placeholder="Step-by-step experimental steps, pipetting volumes, temperatures, and incubation times..."></textarea>
+                </div>
+
+                <div class="gs-form-group" style="margin-bottom:1rem;">
+                  <label for="elnObservationsInput">4. Observations &amp; Raw Measurements</label>
+                  <textarea id="elnObservationsInput" class="seq-textarea" rows="2" placeholder="Tabulated absorbances, gel band locations, cell counts, or color shifts observed..."></textarea>
+                </div>
+
+                <div class="gs-form-group" style="margin-bottom:1rem;">
+                  <label for="elnConclusionsInput">5. Conclusions &amp; Scientific Discussion</label>
+                  <textarea id="elnConclusionsInput" class="seq-textarea" rows="2" placeholder="Summary of findings, biological significance, experimental error sources, and next steps..."></textarea>
+                </div>
+
+                <!-- BioBuddy Tool Attachments -->
+                <div class="eln-tool-attachments-box">
+                  <span style="font-size:0.8rem; font-weight:700; color:var(--text-main);">Cross-Reference Workspace Tools:</span>
+                  <div class="eln-checkbox-row">
+                    <label class="eln-check-item">
+                      <input type="checkbox" id="elnAttachBioExcel"> Reference BioExcel Calculations (Dilutions &amp; Sheets)
+                    </label>
+                    <label class="eln-check-item">
+                      <input type="checkbox" id="elnAttachGraphStudio"> Reference Graph Studio Plots (Growth Curves &amp; Kinetics)
+                    </label>
+                  </div>
+                </div>
+
+                <div class="eln-modal-actions">
+                  <button type="button" class="btn-seq-op" id="cancelElnEditorBtn">Cancel</button>
+                  <button type="button" class="btn-seq-op primary" id="saveElnEntryBtn">
+                    <span data-lucide="save" class="btn-icon"></span> Save Laboratory Entry
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- ELN View Dossier Modal -->
+        <div class="career-modal-overlay" id="elnViewModal" style="display:none;" aria-hidden="true" role="dialog">
+          <div class="career-modal-dialog eln-modal-dialog">
+            <div class="career-modal-header-bar">
+              <span style="font-weight:700; font-size:0.95rem; color:var(--text-main);">Academic Laboratory Dossier</span>
+              <button type="button" class="career-modal-close-btn" id="closeElnViewModalBtn" aria-label="Close modal">&times;</button>
+            </div>
+            <div class="career-modal-scroll" id="elnViewContent" style="padding:1.5rem;">
+              <!-- Populated dynamically -->
+            </div>
+            <div class="image-modal-footer">
+              <button type="button" class="btn-seq-op" id="printElnEntryBtn">
+                <span data-lucide="printer" class="btn-icon"></span> Print / Export PDF
+              </button>
+              <button type="button" class="btn-modal-dismiss" id="dismissElnViewBtn">Close Dossier</button>
+            </div>
+          </div>
+        </div>
+
         <!-- Application Footer -->
         <footer class="app-footer">
           <div class="footer-brand-note">
@@ -2902,6 +3513,9 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
   <script src="js/bio-excel.js?v=2.5.0"></script>
   <script src="js/ai-history.js?v=2.6.0"></script>
   <script src="js/ai-assistant.js?v=2.2.0"></script>
+  <script src="js/virtual-lab.js?v=2.7.0"></script>
+  <script src="js/multiomics-studio.js?v=2.7.0"></script>
+  <script src="js/lab-notebook.js?v=2.7.0"></script>
   <script src="js/app.js?v=2.2.0"></script>
   <script>
     if ('serviceWorker' in navigator) {
