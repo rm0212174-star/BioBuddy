@@ -269,7 +269,7 @@ async function runTests() {
 
       const chatRes = await makeRequest('POST', '/api/ai/chat', {
         prompt: 'Explain Taq polymerase in PCR',
-        model: 'gemini-1.5-flash',
+        model: 'gemini-3.6-flash',
         history: [
           { role: 'user', parts: [{ text: 'What is PCR?' }] },
           { role: 'model', parts: [{ text: 'PCR is polymerase chain reaction.' }] }
@@ -282,7 +282,7 @@ async function runTests() {
       assert.strictEqual(chatRes.status, 200);
       assert.strictEqual(chatRes.json.ok, true);
       assert.ok(chatRes.json.text.includes('Taq polymerase'));
-      assert.ok(interceptedUrl.includes('models/gemini-1.5-flash:generateContent'));
+      assert.ok(interceptedUrl.includes('models/gemini-3.6-flash:generateContent'));
       assert.strictEqual(interceptedBody.contents.length, 3, 'Must contain 2 history turns plus current question');
     });
 

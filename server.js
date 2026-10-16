@@ -61,17 +61,18 @@ const MAX_PAYLOAD_BYTES = 100 * 1024; // 100 KB max request body
 
 const ALLOWED_MODELS = [
   'gemini-3.8-flash',
-  'gemini-2.0-flash',
-  'gemini-1.5-flash',
+  'gemini-3.6-flash',
+  'gemini-3.5-flash',
+  'gemini-3.5-flash-lite',
   'gemini-2.5-flash',
-  'gemini-2.5-pro',
-  'gemini-3.5-flash'
+  'gemini-2.5-pro'
 ];
 
 const MODEL_CASCADE = [
   'gemini-3.8-flash',
-  'gemini-2.0-flash',
-  'gemini-1.5-flash'
+  'gemini-3.6-flash',
+  'gemini-3.5-flash',
+  'gemini-3.5-flash-lite'
 ];
 
 const envModel = (process.env.GEMINI_MODEL || '').trim();
@@ -683,9 +684,11 @@ async function callGeminiApi(apiKey, model, contents, signal, allowRetry = true)
 
     // Bounded retry: retry for temporary per-minute rate limits OR temporary 503 high-demand spikes
     if (allowRetry && !signal?.aborted && !parsed.isTimeout && (parsed.isPerMinuteQuota || parsed.isOverloaded || parsed.status === 503)) {
-      const waitSeconds = Math.min(parsed.retryDelaySeconds || 2, 4);
+      const baseWait = Math.min(parsed.retryDelaySeconds || 2, 4);
+      const jitter = Math.random() * 0.75;
+      const waitSeconds = baseWait + jitter;
       const reason = parsed.isOverloaded ? '503 model demand spike' : '429 rate limit burst';
-      console.warn(`[Gemini Retry] Temporary ${reason}. Executing single bounded retry in ${waitSeconds}s...`);
+      console.warn(`[Gemini Retry] Temporary ${reason}. Executing single bounded retry in ${waitSeconds.toFixed(2)}s...`);
       await new Promise(r => setTimeout(r, waitSeconds * 1000));
       if (!signal?.aborted) {
         return callGeminiApi(apiKey, model, contents, signal, false);
@@ -797,7 +800,9 @@ async function handleChat(req, res) {
   }
 
   // Validate prompt
-  const rawPrompt = typeof body.prompt === 'string' ? body.prompt.trim() : '';
+  const rawPrompt = typeof body.prompt === 'string'
+    ? body.prompt.trim()
+    : (typeof body.message === 'string' ? body.message.trim() : '');
   if (!rawPrompt) {
     return sendJson(req, res, 400, {
       ok: false,
@@ -868,11 +873,12 @@ async function handleChat(req, res) {
     let upstreamResponse = await callGeminiApi(apiKey, targetModel, safeContents, controller.signal);
 
     // Dynamic model fallback on 404 (retired model), 503 (high demand), 502 (upstream error),
-    // or 400 when model is no longer available / deprecated / not supported
+    // 429 (transient per-minute limit), or 400 when model is no longer available / deprecated / not supported
     const isModelRetiredOrError = !upstreamResponse.ok && (
       upstreamResponse.status === 404 ||
       upstreamResponse.status === 503 ||
       upstreamResponse.status === 502 ||
+      (upstreamResponse.status === 429 && upstreamResponse.parsedError?.isPerMinuteQuota) ||
       (upstreamResponse.status === 400 && (
         String(upstreamResponse.parsedError?.sanitizedMessage || '').toLowerCase().includes('no longer available') ||
         String(upstreamResponse.parsedError?.sanitizedMessage || '').toLowerCase().includes('not supported') ||

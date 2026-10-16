@@ -637,12 +637,14 @@ ul, ol {
 /* --------------------------------------------------------------------------
    6. DASHBOARD CONTENT CANVAS
    -------------------------------------------------------------------------- */
+.content-canvas,
 .dashboard-content {
   flex: 1;
-  padding: 1.75rem;
+  padding: 1.25rem 1.75rem 2.5rem 1.75rem;
   max-width: 1400px;
   width: 100%;
   margin: 0 auto;
+  box-sizing: border-box;
 }
 
 /* --------------------------------------------------------------------------
@@ -2583,10 +2585,17 @@ ul, ol {
 .view-header-back-bar {
   margin-bottom: 1.25rem;
   display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.65rem;
+  width: 100%;
+}
+
+.view-header-back-row {
+  display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.75rem;
+  width: 100%;
 }
 
 .view-header-title-wrap {
@@ -4298,10 +4307,11 @@ ul, ol {
 @media (max-width: 768px) {
   .profile-view-grid {
     grid-template-columns: 1fr;
-    max-width: 580px;
-    margin: 0 auto 3rem auto;
+    width: 100%;
+    max-width: 100%;
+    margin: 0 0 3rem 0;
     gap: 1.5rem;
-    padding: 0 0.25rem;
+    padding: 0;
   }
 
   .profile-sidebar-card {
@@ -9658,8 +9668,9 @@ html, body, .app-container, .main-wrapper, .content-canvas, .dashboard-content {
 
 /* Responsive Grid and Card Alignment on 1024px & 768px */
 @media (max-width: 1024px) {
+  .content-canvas,
   .dashboard-content {
-    padding: 1.25rem;
+    padding: 1.25rem 1.25rem 3rem 1.25rem;
   }
   
   .equipment-grid,
@@ -9737,8 +9748,9 @@ html, body, .app-container, .main-wrapper, .content-canvas, .dashboard-content {
 
 /* Mobile Phones (<= 640px) */
 @media (max-width: 640px) {
+  .content-canvas,
   .dashboard-content {
-    padding: 0.85rem;
+    padding: 0.85rem 0.75rem 5rem 0.75rem;
   }
 
   /* Compact Topbar on Mobile */
@@ -10033,8 +10045,9 @@ html, body, .app-container, .main-wrapper, .content-canvas, .dashboard-content {
 }
 
 @media (max-width: 440px) {
+  .content-canvas,
   .dashboard-content {
-    padding: 0.65rem;
+    padding: 0.65rem 0.5rem 5.5rem 0.5rem;
   }
 
   .welcome-hero {
@@ -13730,3 +13743,18 @@ table, .comparison-matrix-table, .opportunity-table {
   border-bottom-color: rgba(255, 255, 255, 0.4);
 }
 
+
+/* ai-tutor-desktop-header-sync: Align desktop AI Tutor heading with universal back bar */
+@media (min-width: 769px) {
+  #view-ask-ai .view-header-back-bar {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+    width: 100%;
+  }
+
+  #view-ask-ai .ai-header-info {
+    display: none !important;
+  }
+}

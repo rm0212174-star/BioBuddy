@@ -5115,39 +5115,49 @@ Please provide a rigorous biological interpretation of this experimental dataset
           const res = await fetch('/api/ai/chat', {
             method: 'POST',
             headers,
-            body: JSON.stringify({ message: summaryPrompt })
+            body: JSON.stringify({ prompt: summaryPrompt, message: summaryPrompt })
           });
 
           const data = await res.json();
           if (!res.ok) {
-            throw new Error(data.error || `Server responded with ${res.status}`);
+            throw new Error(data.message || data.error || `Server responded with ${res.status}`);
           }
 
-          const aiAnswer = data.reply || data.answer || data.message || 'No interpretation generated.';
-          if (gsAiContent) gsAiContent.textContent = aiAnswer;
+          const aiAnswer = data.text || data.reply || data.answer || data.message || 'No interpretation generated.';
+          if (gsAiContent) {
+            if (aiAssistant && typeof aiAssistant.formatMarkdown === 'function') {
+              gsAiContent.innerHTML = aiAssistant.formatMarkdown(aiAnswer);
+            } else {
+              gsAiContent.textContent = aiAnswer;
+            }
+            if (window.BioBuddyScientific && typeof window.BioBuddyScientific.renderElement === 'function') {
+              window.BioBuddyScientific.renderElement(gsAiContent);
+            }
+          }
           if (gsAiFooter) gsAiFooter.style.display = 'flex';
 
           if (gsContinueInTutorBtn) {
             gsContinueInTutorBtn.onclick = () => {
               switchView('askAi');
+              const threadTitle = `Graph: ${currentGraphEngine.title || 'Experimental Analysis'}`;
               if (window.BioBuddyAiHistory && typeof window.BioBuddyAiHistory.createConversation === 'function') {
                 try {
-                  const conv = window.BioBuddyAiHistory.createConversation(`Graph: ${currentGraphEngine.title}`);
+                  const conv = window.BioBuddyAiHistory.createConversation(threadTitle);
                   window.BioBuddyAiHistory.saveMessage(conv.id, 'user', summaryPrompt);
                   window.BioBuddyAiHistory.saveMessage(conv.id, 'assistant', aiAnswer);
                 } catch (e) {}
               }
-              const chatList = document.getElementById('aiChatMessages');
-              if (chatList) {
-                const uDiv = document.createElement('div');
-                uDiv.className = 'ai-msg ai-msg-user';
-                uDiv.textContent = summaryPrompt;
-                const aDiv = document.createElement('div');
-                aDiv.className = 'ai-msg ai-msg-bot';
-                aDiv.textContent = aiAnswer;
-                chatList.appendChild(uDiv);
-                chatList.appendChild(aDiv);
-                chatList.scrollTop = chatList.scrollHeight;
+              if (aiAssistant) {
+                aiAssistant.clearHistory();
+                aiAssistant.history.push({ role: 'user', parts: [{ text: summaryPrompt }] });
+                aiAssistant.history.push({ role: 'model', parts: [{ text: aiAnswer }] });
+              }
+              if (aiChatThread) {
+                aiChatThread.innerHTML = '';
+                appendAiMessage('user', summaryPrompt);
+                const formatted = aiAssistant ? aiAssistant.formatMarkdown(aiAnswer) : escapeHtml(aiAnswer);
+                appendAiMessage('assistant', formatted, true);
+                aiChatThread.scrollTop = aiChatThread.scrollHeight;
               }
             };
           }
