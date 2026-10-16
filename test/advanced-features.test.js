@@ -4,12 +4,7 @@
  * File: test/advanced-features.test.js
  *
  * Verifies:
- * 1. Virtual Lab & Viva Simulator:
- *    - Authentic biotechnology protocols (PCR/Electrophoresis, Transformation, Bradford Assay)
- *    - Lab safety & BSL biosafety protocols
- *    - Step-by-step procedure choices & scientific feedback
- *    - Instrument identification checklist
- *    - Viva voce defense evaluation, scoring & answer review
+ * 1. Clean Removal of Virtual Lab (Verified Absent)
  * 2. Multiomics & Systems Biology Studio:
  *    - CSV/TSV expression matrix parsing & quality checks
  *    - Differential expression statistics (log2FC, p-values, -log10 p)
@@ -55,116 +50,37 @@ const indexHtml = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
 const appJs = fs.readFileSync(path.join(rootDir, 'js', 'app.js'), 'utf8');
 const styleCss = fs.readFileSync(path.join(rootDir, 'css', 'style.css'), 'utf8');
 const schemaSql = fs.readFileSync(path.join(rootDir, 'supabase-schema.sql'), 'utf8');
-
-const { BioBuddyVirtualLab, EXPERIMENTS } = require('../js/virtual-lab.js');
 const { BioBuddyMultiomics, REFERENCE_PATHWAYS, PPI_INTERACTIONS, EXAMPLE_DATASETS } = require('../js/multiomics-studio.js');
 const { BioBuddyELN } = require('../js/lab-notebook.js');
 
 // ==============================================================================
-// 1. VIRTUAL LAB & VIVA SIMULATOR TESTS
+// 1. VIRTUAL LAB CLEAN REMOVAL VERIFICATION TESTS
 // ==============================================================================
-console.log('--- 1. Virtual Lab & Viva Simulator Engine ---');
+console.log('--- 1. Virtual Lab Clean Removal Verification ---');
 
-const vlab = new BioBuddyVirtualLab();
-
-runTest('Virtual Lab: provides at least 3 authentic biotechnology protocols', () => {
-  const experiments = vlab.getExperiments();
-  assert.ok(Array.isArray(experiments), 'Must return an array of experiments');
-  assert.ok(experiments.length >= 3, `Expected at least 3 experiments, found ${experiments.length}`);
-  
-  const ids = experiments.map(e => e.id);
-  assert.ok(ids.includes('pcr-electrophoresis'), 'Must include PCR & Electrophoresis');
-  assert.ok(ids.includes('plasmid-transformation'), 'Must include Plasmid Transformation');
-  assert.ok(ids.includes('bradford-quantification'), 'Must include Bradford Protein Quantification');
+runTest('Virtual Lab: js/virtual-lab.js file is deleted from repository', () => {
+  const vlabFile = path.join(rootDir, 'js', 'virtual-lab.js');
+  assert.strictEqual(fs.existsSync(vlabFile), false, 'js/virtual-lab.js must not exist');
 });
 
-runTest('Virtual Lab: each protocol defines BSL biosafety, PPE, and safety instructions', () => {
-  const experiments = vlab.getExperiments();
-  experiments.forEach(exp => {
-    assert.ok(exp.biosafetyLevel, `Experiment ${exp.id} missing biosafetyLevel`);
-    assert.ok(Array.isArray(exp.safetyEquipment) && exp.safetyEquipment.length > 0, `Experiment ${exp.id} missing safetyEquipment list`);
-    assert.ok(exp.hazardNotice && exp.hazardNotice.length > 10, `Experiment ${exp.id} missing hazardNotice`);
-    assert.ok(Array.isArray(exp.objectives) && exp.objectives.length > 0, `Experiment ${exp.id} missing objectives`);
-  });
+runTest('Virtual Lab: index.html has no virtual-lab links, container, or script tags', () => {
+  assert.ok(!indexHtml.includes('href="#virtual-lab"'), 'Navigation link to #virtual-lab must not exist');
+  assert.ok(!indexHtml.includes('id="view-virtual-lab"'), '#view-virtual-lab view container must not exist');
+  assert.ok(!indexHtml.includes('js/virtual-lab.js'), 'Script tag for js/virtual-lab.js must not exist');
+  assert.ok(!indexHtml.includes('id="dockVirtualLabBtn"'), 'Dock quick button for virtual lab must not exist');
 });
 
-runTest('Virtual Lab: each protocol has valid steps with multiple choices and feedback', () => {
-  const experiments = vlab.getExperiments();
-  experiments.forEach(exp => {
-    assert.ok(Array.isArray(exp.steps) && exp.steps.length >= 3, `Experiment ${exp.id} should have >= 3 steps`);
-    exp.steps.forEach((step, sIdx) => {
-      assert.ok(step.name, `Experiment ${exp.id} step ${sIdx} missing name`);
-      assert.ok(step.instruction, `Experiment ${exp.id} step ${sIdx} missing instruction`);
-      assert.ok(Array.isArray(step.choices) && step.choices.length >= 2, `Experiment ${exp.id} step ${sIdx} missing choices`);
-      
-      const correctChoice = step.choices.find(c => c.correct);
-      assert.ok(correctChoice, `Experiment ${exp.id} step ${sIdx} has no correct choice`);
-      step.choices.forEach(c => {
-        assert.ok(c.feedback, `Choice in ${exp.id} step ${sIdx} missing scientific feedback`);
-      });
-    });
-  });
+runTest('Virtual Lab: js/app.js has no virtualLab views, routes, controllers, or aliases', () => {
+  assert.ok(!appJs.includes("virtualLab: document.getElementById('view-virtual-lab')"), 'views.virtualLab must not exist');
+  assert.ok(!appJs.includes("views['virtual-lab']"), "views['virtual-lab'] must not exist");
+  assert.ok(!appJs.includes("views['vlab']"), "views['vlab'] must not exist");
+  assert.ok(!appJs.includes("'virtualLab'"), "'virtualLab' must not be in views or protected sets");
+  assert.ok(!appJs.includes("initVirtualLabUI"), 'initVirtualLabUI controller must not exist');
+  assert.ok(!appJs.includes("lower === 'virtual-lab'"), 'handleRoute must not check virtual-lab');
 });
 
-runTest('Virtual Lab: each protocol includes an instrument checklist with valid equipment IDs', () => {
-  const experiments = vlab.getExperiments();
-  experiments.forEach(exp => {
-    assert.ok(Array.isArray(exp.instrumentChecklist) && exp.instrumentChecklist.length >= 3, `Experiment ${exp.id} missing instrumentChecklist`);
-    exp.instrumentChecklist.forEach(item => {
-      assert.ok(item.id, `Instrument item in ${exp.id} missing id`);
-      assert.ok(item.name, `Instrument item in ${exp.id} missing name`);
-    });
-  });
-});
-
-runTest('Virtual Lab: viva voce questions are rigorous, subject-specific and have explanations', () => {
-  const experiments = vlab.getExperiments();
-  experiments.forEach(exp => {
-    assert.ok(Array.isArray(exp.vivaQuestions) && exp.vivaQuestions.length >= 5, `Experiment ${exp.id} must have >= 5 viva questions`);
-    exp.vivaQuestions.forEach((q, qIdx) => {
-      assert.ok(q.question, `Viva question ${qIdx} in ${exp.id} missing question text`);
-      assert.ok(Array.isArray(q.options) && q.options.length >= 4, `Viva question ${qIdx} in ${exp.id} must have >= 4 options`);
-      assert.ok(typeof q.correct === 'number' && q.correct >= 0 && q.correct < q.options.length, `Viva question ${qIdx} in ${exp.id} has invalid correct option index`);
-      assert.ok(q.explanation && q.explanation.length > 10, `Viva question ${qIdx} in ${exp.id} missing substantive explanation`);
-    });
-  });
-});
-
-runTest('Virtual Lab: step execution, scoring, and viva calculation function correctly', () => {
-  const lab = new BioBuddyVirtualLab();
-  assert.strictEqual(lab.startExperiment('pcr-electrophoresis'), true);
-  const exp = lab.activeExperiment;
-  assert.strictEqual(exp.id, 'pcr-electrophoresis');
-
-  // Step 1: correct choice
-  const step0 = exp.steps[0];
-  const correctChoice0 = step0.choices.find(c => c.correct);
-  const res0 = lab.recordStepDecision(0, correctChoice0.id);
-  assert.strictEqual(res0.isCorrect, true);
-
-  // Step 2: incorrect choice
-  const step1 = exp.steps[1];
-  const incorrectChoice1 = step1.choices.find(c => !c.correct);
-  const res1 = lab.recordStepDecision(1, incorrectChoice1.id);
-  assert.strictEqual(res1.isCorrect, false);
-
-  // Check instrument identification
-  exp.instrumentChecklist.forEach(inst => {
-    lab.toggleInstrument(inst.id);
-  });
-  assert.strictEqual(lab.selectedInstruments.size, exp.instrumentChecklist.length);
-
-  // Answer viva questions
-  exp.vivaQuestions.forEach((q) => {
-    lab.recordVivaAnswer(q.id, q.correct); // answer all correctly
-  });
-
-  const evaluation = lab.calculateFinalResults();
-  assert.strictEqual(evaluation.vivaScore, exp.vivaQuestions.length * 20);
-  assert.strictEqual(evaluation.instrumentScore, exp.instrumentChecklist.length * 5);
-  assert.ok(evaluation.totalScore > 0, 'Total score must be greater than zero');
-  assert.ok(evaluation.percentage >= 50, 'Percentage calculation must be accurate');
-  assert.strictEqual(lab.isCompleted, true);
+runTest('Virtual Lab: supabase-schema.sql has no virtual_lab_progress table', () => {
+  assert.ok(!schemaSql.includes('virtual_lab_progress'), 'virtual_lab_progress table must not exist');
 });
 
 // ==============================================================================
@@ -403,56 +319,53 @@ runTest('ELN: exports valid CSV ledger with properly escaped commas and quotes',
 // ==============================================================================
 console.log('\n--- 4. Architectural & Security Integration ---');
 
-runTest('index.html: contains navigation links for Virtual Lab, Multiomics Studio, and ELN', () => {
-  assert.ok(indexHtml.includes('href="#virtual-lab"'), 'Missing #virtual-lab nav link');
+runTest('index.html: contains navigation links for Multiomics Studio and ELN (and none for Virtual Lab)', () => {
+  assert.ok(!indexHtml.includes('href="#virtual-lab"'), 'Unexpected #virtual-lab nav link');
   assert.ok(indexHtml.includes('href="#multiomics"'), 'Missing #multiomics nav link');
   assert.ok(indexHtml.includes('href="#eln"'), 'Missing #eln nav link');
 });
 
 runTest('index.html: contains view containers with correct IDs', () => {
-  assert.ok(indexHtml.includes('id="view-virtual-lab"'), 'Missing #view-virtual-lab container');
+  assert.ok(!indexHtml.includes('id="view-virtual-lab"'), 'Unexpected #view-virtual-lab container');
   assert.ok(indexHtml.includes('id="view-multiomics"'), 'Missing #view-multiomics container');
   assert.ok(indexHtml.includes('id="view-eln"'), 'Missing #view-eln container');
 });
 
 runTest('index.html: loads script files in correct order before app.js', () => {
-  const vlabPos = indexHtml.indexOf('js/virtual-lab.js');
+  assert.strictEqual(indexHtml.indexOf('js/virtual-lab.js'), -1, 'js/virtual-lab.js should not be loaded');
   const multiomicsPos = indexHtml.indexOf('js/multiomics-studio.js');
   const elnPos = indexHtml.indexOf('js/lab-notebook.js');
   const appPos = indexHtml.indexOf('js/app.js');
 
-  assert.ok(vlabPos > 0, 'js/virtual-lab.js script tag missing');
   assert.ok(multiomicsPos > 0, 'js/multiomics-studio.js script tag missing');
   assert.ok(elnPos > 0, 'js/lab-notebook.js script tag missing');
   assert.ok(appPos > 0, 'js/app.js script tag missing');
 
-  assert.ok(vlabPos < appPos, 'virtual-lab.js must load before app.js');
   assert.ok(multiomicsPos < appPos, 'multiomics-studio.js must load before app.js');
   assert.ok(elnPos < appPos, 'lab-notebook.js must load before app.js');
 });
 
 runTest('app.js: registers views in views map, view aliases, and PROTECTED_VIEWS', () => {
-  assert.ok(appJs.includes("virtualLab: document.getElementById('view-virtual-lab')"), 'Missing virtualLab in views object');
+  assert.ok(!appJs.includes("virtualLab:"), 'virtualLab must not be in views');
   assert.ok(appJs.includes("multiomics: document.getElementById('view-multiomics')"), 'Missing multiomics in views object');
   assert.ok(appJs.includes("eln: document.getElementById('view-eln')"), 'Missing eln in views object');
 
-  assert.ok(appJs.includes("viewName === 'virtual-lab'"), 'Missing virtual-lab alias');
   assert.ok(appJs.includes("viewName === 'multiomics-studio'") || appJs.includes("viewName === 'multiomics'"), 'Missing multiomics alias');
   assert.ok(appJs.includes("viewName === 'lab-notebook'") || appJs.includes("viewName === 'eln'"), 'Missing eln alias');
 
-  assert.ok(appJs.includes("'virtualLab'") && appJs.includes("'multiomics'") && appJs.includes("'eln'"));
+  assert.ok(!appJs.includes("'virtualLab'"));
+  assert.ok(appJs.includes("'multiomics'") && appJs.includes("'eln'"));
 });
 
 runTest('app.js: handleRoute properly supports direct hash routing', () => {
-  assert.ok(appJs.includes("lower === 'virtual-lab'"), 'handleRoute missing virtual-lab check');
+  assert.ok(!appJs.includes("lower === 'virtual-lab'"), 'handleRoute should not check virtual-lab');
   assert.ok(appJs.includes("lower === 'multiomics'"), 'handleRoute missing multiomics check');
   assert.ok(appJs.includes("lower === 'eln'"), 'handleRoute missing eln check');
 });
 
-runTest('supabase-schema.sql: defines idempotent tables and RLS policies for progress & notebook', () => {
-  assert.ok(schemaSql.includes('create table if not exists public.virtual_lab_progress'), 'Missing virtual_lab_progress table definition');
+runTest('supabase-schema.sql: defines idempotent table and RLS policies for lab notebook', () => {
+  assert.ok(!schemaSql.includes('virtual_lab_progress'), 'virtual_lab_progress table should not exist');
   assert.ok(schemaSql.includes('create table if not exists public.lab_notebook_entries'), 'Missing lab_notebook_entries table definition');
-  assert.ok(schemaSql.includes('alter table public.virtual_lab_progress enable row level security;'), 'RLS must be enabled on virtual_lab_progress');
   assert.ok(schemaSql.includes('alter table public.lab_notebook_entries enable row level security;'), 'RLS must be enabled on lab_notebook_entries');
 });
 
@@ -467,7 +380,6 @@ runTest('Security Check: Zero frontend exposure of secret keys or service-role c
   const clientFiles = [
     path.join(rootDir, 'index.html'),
     path.join(rootDir, 'js', 'app.js'),
-    path.join(rootDir, 'js', 'virtual-lab.js'),
     path.join(rootDir, 'js', 'multiomics-studio.js'),
     path.join(rootDir, 'js', 'lab-notebook.js')
   ];

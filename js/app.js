@@ -72,7 +72,6 @@ document.addEventListener('DOMContentLoaded', () => {
     askAi: document.getElementById('view-ask-ai'),
     leaderboard: document.getElementById('view-leaderboard'),
     profile: document.getElementById('view-profile'),
-    virtualLab: document.getElementById('view-virtual-lab'),
     multiomics: document.getElementById('view-multiomics'),
     eln: document.getElementById('view-eln')
   };
@@ -107,9 +106,6 @@ document.addEventListener('DOMContentLoaded', () => {
   views['bioexcel'] = views.bioExcel;
   views['excel'] = views.bioExcel;
   views['spreadsheet'] = views.bioExcel;
-  views['virtual-lab'] = views.virtualLab;
-  views['virtuallab'] = views.virtualLab;
-  views['vlab'] = views.virtualLab;
   views['multiomics'] = views.multiomics;
   views['multiomics-studio'] = views.multiomics;
   views['systems-biology'] = views.multiomics;
@@ -135,7 +131,6 @@ document.addEventListener('DOMContentLoaded', () => {
     'career',
     'leaderboard',
     'profile',
-    'virtualLab',
     'multiomics',
     'eln'
   ]);
@@ -157,7 +152,6 @@ document.addEventListener('DOMContentLoaded', () => {
     career: 'Biotechnology Career & Opportunities Hub',
     leaderboard: 'Live Scholar Leaderboard',
     profile: 'Student Profile & Cloud Progress',
-    virtualLab: 'Virtual Lab & Viva Voce Simulator',
     multiomics: 'Multiomics & Systems Biology Studio',
     eln: 'Electronic Lab Notebook (ELN)'
   };
@@ -349,7 +343,6 @@ document.addEventListener('DOMContentLoaded', () => {
       case 'diagramDetail': return { viewName: 'diagrams', payload: null };
       case 'quiz': return { viewName: 'questionBank', payload: null };
       case 'arcade': return { viewName: 'dashboard', payload: null };
-      case 'virtualLab': return { viewName: 'dashboard', payload: null };
       case 'multiomics': return { viewName: 'dashboard', payload: null };
       case 'eln': return { viewName: 'dashboard', payload: null };
       default: return { viewName: 'dashboard', payload: null };
@@ -400,8 +393,6 @@ document.addEventListener('DOMContentLoaded', () => {
       viewName = 'career';
     } else if (viewName === 'ranks') {
       viewName = 'leaderboard';
-    } else if (viewName === 'virtual-lab' || viewName === 'vlab' || viewName === 'virtuallab' || viewName === 'viva') {
-      viewName = 'virtualLab';
     } else if (viewName === 'multiomics-studio' || viewName === 'systems-biology' || viewName === 'omics') {
       viewName = 'multiomics';
     } else if (viewName === 'lab-notebook' || viewName === 'notebook' || viewName === 'electronic-lab-notebook') {
@@ -496,10 +487,6 @@ document.addEventListener('DOMContentLoaded', () => {
           const targetHash = `#equipment/${payload.id}`;
           if (window.location.hash !== targetHash) {
             window.history.pushState(null, '', targetHash);
-          }
-        } else if (viewName === 'virtualLab' || viewName === 'virtual-lab') {
-          if (window.location.hash !== '#virtual-lab') {
-            window.history.pushState(null, '', '#virtual-lab');
           }
         } else if (viewName === 'multiomics' || viewName === 'multiomics-studio') {
           if (window.location.hash !== '#multiomics') {
@@ -716,14 +703,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (views.profile) views.profile.style.display = 'block';
         if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Student Profile';
         renderProfile();
-        break;
-
-      case 'virtualLab':
-      case 'virtual-lab':
-      case 'vlab':
-        if (views.virtualLab) views.virtualLab.style.display = 'block';
-        if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Virtual Lab & Viva';
-        initVirtualLabUI();
         break;
 
       case 'multiomics':
@@ -5573,483 +5552,8 @@ Please provide a rigorous biological interpretation of this experimental dataset
       });
     }
   }
-
   // ----------------------------------------------------------------------------
-  // 13B. VIRTUAL LAB & VIVA SIMULATOR CONTROLLER
-  // ----------------------------------------------------------------------------
-  let vlabInitialized = false;
-  function initVirtualLabUI() {
-    if (vlabInitialized) return;
-    vlabInitialized = true;
-
-    if (!window.BioBuddyVirtualLab) return;
-    const vlab = window.BioBuddyVirtualLab;
-
-    const catalogGrid = document.getElementById('vlabCardsGrid');
-    const catalogSection = document.getElementById('vlabCatalogSection');
-    const activeWorkspace = document.getElementById('vlabActiveWorkspace');
-    const returnBtn = document.getElementById('vlabReturnToCatalogBtn');
-    const chooseAnotherBtn = document.getElementById('vlabChooseAnotherBtn');
-    const retakeBtn = document.getElementById('vlabRetakeBtn');
-    const nextStepBtn = document.getElementById('vlabNextStepBtn');
-    const prevStepBtn = document.getElementById('vlabPrevStepBtn');
-    const submitVivaBtn = document.getElementById('vlabSubmitVivaBtn');
-
-    function renderCatalog() {
-      if (!catalogGrid) return;
-      catalogGrid.innerHTML = '';
-      const experiments = vlab.getExperiments();
-
-      experiments.forEach(exp => {
-        const titleFormatted = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(exp.title, { escapeHtml: true }) : escapeHtml(exp.title);
-        const objFormatted = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(exp.objectives[0], { escapeHtml: true }) : escapeHtml(exp.objectives[0]);
-        const card = document.createElement('div');
-        card.className = 'vlab-exp-card';
-        card.innerHTML = `
-          <div>
-            <div class="vlab-exp-card-header">
-              <div class="vlab-exp-icon"><span data-lucide="${exp.icon || 'flask-conical'}"></span></div>
-              <div class="vlab-exp-info">
-                <h4>${titleFormatted}</h4>
-                <span class="vlab-exp-cat">${escapeHtml(exp.category)}</span>
-              </div>
-            </div>
-            <p style="font-size:0.85rem; color:var(--text-secondary); line-height:1.45; margin-bottom:1rem;">
-              ${objFormatted}
-            </p>
-            <div class="vlab-meta-badges">
-              <span class="vlab-chip vlab-chip-bsl">${exp.biosafetyLevel.split(' ')[0]}</span>
-              <span class="vlab-chip vlab-chip-time">${exp.duration}</span>
-              <span class="vlab-chip vlab-chip-viva">5 Viva Questions</span>
-            </div>
-          </div>
-          <div style="margin-top:1.25rem;">
-            <button type="button" class="btn-seq-op primary" style="width:100%; justify-content:center;" data-launch-exp="${exp.id}">
-              <span data-lucide="play" class="btn-icon"></span> Launch Virtual Protocol
-            </button>
-          </div>
-        `;
-        catalogGrid.appendChild(card);
-      });
-
-      if (window.lucide && typeof window.lucide.createIcons === 'function') {
-        window.lucide.createIcons({ root: catalogGrid });
-      }
-    }
-
-    renderCatalog();
-
-    if (catalogGrid) {
-      catalogGrid.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-launch-exp]');
-        if (!btn) return;
-        const expId = btn.getAttribute('data-launch-exp');
-        launchExperiment(expId);
-      });
-    }
-
-    function launchExperiment(expId) {
-      const ok = vlab.startExperiment(expId);
-      if (!ok) return;
-
-      const exp = vlab.activeExperiment;
-      if (catalogSection) catalogSection.style.display = 'none';
-      if (activeWorkspace) activeWorkspace.style.display = 'block';
-
-      const titleEl = document.getElementById('vlabExpTitle');
-      const bslEl = document.getElementById('vlabBslBadge');
-      const durEl = document.getElementById('vlabDurationBadge');
-      const objList = document.getElementById('vlabObjectivesList');
-      const ppeList = document.getElementById('vlabPpeList');
-      const hazEl = document.getElementById('vlabHazardText');
-
-      if (titleEl) titleEl.innerHTML = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(exp.title, { escapeHtml: true }) : escapeHtml(exp.title);
-      if (bslEl) bslEl.textContent = exp.biosafetyLevel.split(' ')[0];
-      if (durEl) durEl.textContent = exp.duration;
-
-      if (objList) {
-        objList.innerHTML = exp.objectives.map(o => `<li>${window.BioBuddyScientific ? window.BioBuddyScientific.formatText(o, { escapeHtml: true }) : escapeHtml(o)}</li>`).join('');
-      }
-      if (ppeList) {
-        ppeList.innerHTML = exp.safetyEquipment.map(s => `<li>${escapeHtml(s)}</li>`).join('');
-      }
-      if (hazEl) {
-        hazEl.innerHTML = `<strong>Operational Hazard Notice:</strong> ${window.BioBuddyScientific ? window.BioBuddyScientific.formatText(exp.hazardNotice, { escapeHtml: true }) : escapeHtml(exp.hazardNotice)}`;
-      }
-
-      const resultsCard = document.getElementById('vlabResultsCard');
-      if (resultsCard) resultsCard.style.display = 'none';
-
-      renderCurrentStep();
-      renderInstrumentChecklist();
-      renderVivaExam();
-
-      activeWorkspace.scrollIntoView({ behavior: 'smooth' });
-    }
-
-    function renderCurrentStep() {
-      const exp = vlab.activeExperiment;
-      if (!exp) return;
-
-      const step = exp.steps[vlab.currentStepIndex];
-      const stepNumEl = document.getElementById('vlabCurrentStepNum');
-      const totalStepsEl = document.getElementById('vlabTotalStepsNum');
-      const nameEl = document.getElementById('vlabStepName');
-      const instEl = document.getElementById('vlabStepInstruction');
-      const choicesGroup = document.getElementById('vlabChoicesGroup');
-      const feedbackBox = document.getElementById('vlabFeedbackBox');
-
-      if (stepNumEl) stepNumEl.textContent = vlab.currentStepIndex + 1;
-      if (totalStepsEl) totalStepsEl.textContent = exp.steps.length;
-      if (nameEl) nameEl.innerHTML = `${step.stepNumber}. ${window.BioBuddyScientific ? window.BioBuddyScientific.formatText(step.name, { escapeHtml: true }) : escapeHtml(step.name)}`;
-      if (instEl) instEl.innerHTML = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(step.instruction, { escapeHtml: true }) : escapeHtml(step.instruction);
-
-      if (feedbackBox) {
-        feedbackBox.style.display = 'none';
-        feedbackBox.className = 'vlab-feedback-box';
-        feedbackBox.textContent = '';
-      }
-
-      if (nextStepBtn) nextStepBtn.disabled = true;
-      if (prevStepBtn) {
-        prevStepBtn.style.display = vlab.currentStepIndex > 0 ? 'inline-flex' : 'none';
-      }
-
-      if (choicesGroup) {
-        choicesGroup.innerHTML = '';
-        step.choices.forEach(c => {
-          const card = document.createElement('label');
-          card.className = 'vlab-choice-card';
-          const choiceFormatted = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(c.text, { escapeHtml: true }) : escapeHtml(c.text);
-          card.innerHTML = `
-            <input type="radio" name="vlab_step_choice" value="${c.id}" class="vlab-choice-radio">
-            <span class="vlab-choice-text">${choiceFormatted}</span>
-          `;
-          choicesGroup.appendChild(card);
-        });
-
-        choicesGroup.querySelectorAll('input[type="radio"]').forEach(radio => {
-          radio.addEventListener('change', (e) => {
-            const choiceId = e.target.value;
-            const res = vlab.recordStepDecision(vlab.currentStepIndex, choiceId);
-            if (!res) return;
-
-            choicesGroup.querySelectorAll('.vlab-choice-card').forEach(c => {
-              c.classList.remove('selected', 'correct', 'incorrect');
-            });
-            const parentCard = e.target.closest('.vlab-choice-card');
-            if (parentCard) {
-              parentCard.classList.add(res.isCorrect ? 'correct' : 'incorrect');
-            }
-
-            if (feedbackBox) {
-              feedbackBox.className = `vlab-feedback-box ${res.isCorrect ? 'correct' : 'incorrect'}`;
-              const fbFormatted = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(res.feedback, { escapeHtml: true }) : escapeHtml(res.feedback);
-              feedbackBox.innerHTML = `<strong>${res.isCorrect ? '✅ Protocol Choice Validated:' : '⚠️ Experimental Error:'}</strong> ${fbFormatted}`;
-              feedbackBox.style.display = 'block';
-            }
-
-            if (nextStepBtn) nextStepBtn.disabled = false;
-            drawVisualizerCanvas(exp.id, vlab.currentStepIndex, res.isCorrect);
-          });
-        });
-      }
-
-      drawVisualizerCanvas(exp.id, vlab.currentStepIndex, null);
-    }
-
-    function drawVisualizerCanvas(expId, stepIndex, isCorrect) {
-      const canvas = document.getElementById('vlabVisualizerCanvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      const w = canvas.width;
-      const h = canvas.height;
-
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = '#090d16';
-      ctx.fillRect(0, 0, w, h);
-
-      if (expId === 'pcr-electrophoresis') {
-        ctx.fillStyle = '#1e293b';
-        ctx.fillRect(40, 20, w - 80, h - 40);
-
-        const wells = 6;
-        const wellW = 40;
-        const spacing = (w - 120) / wells;
-        for (let i = 0; i < wells; i++) {
-          const wx = 60 + i * spacing;
-          ctx.fillStyle = '#0f172a';
-          ctx.fillRect(wx, 30, wellW, 14);
-          ctx.strokeStyle = '#38bdf8';
-          ctx.strokeRect(wx, 30, wellW, 14);
-
-          ctx.fillStyle = '#94a3b8';
-          ctx.font = '10px monospace';
-          ctx.fillText(`L${i+1}`, wx + 12, 26);
-        }
-
-        const ladderY = [55, 75, 100, 130, 165, 205];
-        const ladderLabels = ['10kb', '5kb', '3kb', '1.5kb', '1kb', '500bp'];
-        ladderY.forEach((ly, idx) => {
-          ctx.fillStyle = '#38bdf8';
-          ctx.shadowColor = '#0284c7';
-          ctx.shadowBlur = 8;
-          ctx.fillRect(65, ly, 30, 4);
-          ctx.shadowBlur = 0;
-
-          ctx.fillStyle = '#64748b';
-          ctx.font = '9px monospace';
-          ctx.fillText(ladderLabels[idx], 102, ly + 4);
-        });
-
-        const isCompleted = stepIndex >= 3;
-        if (isCompleted || isCorrect === true) {
-          ctx.fillStyle = '#4ade80';
-          ctx.shadowColor = '#22c55e';
-          ctx.shadowBlur = 12;
-          ctx.fillRect(60 + spacing + 5, 130, 30, 5);
-          ctx.shadowBlur = 0;
-
-          ctx.fillStyle = '#4ade80';
-          ctx.font = '10px monospace';
-          ctx.fillText('1.5 kb Amplicon [Simulated]', 60 + spacing + 42, 134);
-        } else if (isCorrect === false) {
-          ctx.fillStyle = 'rgba(239, 68, 68, 0.6)';
-          ctx.fillRect(60 + spacing + 5, 210, 30, 8);
-        }
-
-        ctx.fillStyle = '#e2e8f0';
-        ctx.font = 'bold 11px sans-serif';
-        ctx.fillText('UV Transilluminator: 1.2% Agarose Gel (TAE 1x, 100 V, 45 min) [Simulation]', 50, h - 12);
-
-      } else if (expId === 'plasmid-transformation') {
-        const cx = w / 2;
-        const cy = h / 2;
-        const r = 95;
-
-        ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.fillStyle = '#fef3c7';
-        ctx.fill();
-        ctx.lineWidth = 4;
-        ctx.strokeStyle = '#d97706';
-        ctx.stroke();
-
-        const colonyCount = stepIndex >= 3 ? 18 : 6;
-        for (let i = 0; i < colonyCount; i++) {
-          const angle = (i * 1.37) + 0.5;
-          const dist = 25 + ((i * 17) % (r - 35));
-          const colX = cx + Math.cos(angle) * dist;
-          const colY = cy + Math.sin(angle) * dist;
-
-          const isRecombinantWhite = i % 4 !== 0;
-          ctx.beginPath();
-          ctx.arc(colX, colY, 5, 0, Math.PI * 2);
-          if (isRecombinantWhite) {
-            ctx.fillStyle = '#ffffff';
-            ctx.strokeStyle = '#cbd5e1';
-          } else {
-            ctx.fillStyle = '#2563eb';
-            ctx.strokeStyle = '#1d4ed8';
-          }
-          ctx.fill();
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
-        }
-
-        ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 11px sans-serif';
-        ctx.fillText('LB + Ampicillin + IPTG + X-gal Agar Plate [Simulated Screening]', cx - 180, h - 14);
-
-      } else {
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(60, 30, w - 120, h - 60);
-        ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(60, 30, w - 120, h - 60);
-
-        ctx.fillStyle = '#38bdf8';
-        ctx.font = 'bold 13px monospace';
-        ctx.fillText('UV-VIS SPECTROPHOTOMETER (MODEL UV-2600)', 80, 60);
-
-        ctx.fillStyle = '#4ade80';
-        ctx.font = 'bold 22px monospace';
-        ctx.fillText('Wavelength: 595.0 nm', 80, 110);
-        ctx.fillText('Absorbance: 0.402 OD', 80, 150);
-
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '12px monospace';
-        ctx.fillText('Pathlength: 10 mm | Blank: PBS + Bradford Reagent | Status: STABLE', 80, 195);
-      }
-    }
-
-    if (nextStepBtn) {
-      nextStepBtn.addEventListener('click', () => {
-        const exp = vlab.activeExperiment;
-        if (!exp) return;
-
-        if (vlab.currentStepIndex < exp.steps.length - 1) {
-          vlab.currentStepIndex++;
-          renderCurrentStep();
-        } else {
-          showToast('Laboratory protocol complete! Complete instrument checklist and viva oral exam.', 'success');
-          const vivaCard = document.getElementById('vlabVivaCard');
-          if (vivaCard) vivaCard.scrollIntoView({ behavior: 'smooth' });
-        }
-      });
-    }
-
-    if (prevStepBtn) {
-      prevStepBtn.addEventListener('click', () => {
-        if (vlab.currentStepIndex > 0) {
-          vlab.currentStepIndex--;
-          renderCurrentStep();
-        }
-      });
-    }
-
-    function renderInstrumentChecklist() {
-      const grid = document.getElementById('vlabInstrumentsGrid');
-      if (!grid) return;
-      grid.innerHTML = '';
-      const exp = vlab.activeExperiment;
-      if (!exp) return;
-
-      exp.instrumentChecklist.forEach(inst => {
-        const card = document.createElement('div');
-        card.className = 'vlab-inst-checkbox-card';
-        card.innerHTML = `
-          <input type="checkbox" id="inst_${inst.id}" value="${inst.id}">
-          <label for="inst_${inst.id}" style="cursor:pointer; font-size:0.85rem; color:var(--text-main); font-weight:600;">
-            ${inst.name}
-          </label>
-        `;
-        const checkbox = card.querySelector('input');
-        checkbox.addEventListener('change', () => {
-          vlab.toggleInstrument(inst.id);
-          card.classList.toggle('checked', checkbox.checked);
-        });
-        grid.appendChild(card);
-      });
-    }
-
-    function renderVivaExam() {
-      const list = document.getElementById('vlabVivaList');
-      if (!list) return;
-      list.innerHTML = '';
-      const exp = vlab.activeExperiment;
-      if (!exp) return;
-
-      exp.vivaQuestions.forEach((q, qIdx) => {
-        const item = document.createElement('div');
-        item.className = 'vlab-viva-card-item';
-        const qFormatted = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(q.question, { escapeHtml: true }) : escapeHtml(q.question);
-        item.innerHTML = `
-          <div class="vlab-viva-q-title">${qIdx + 1}. ${qFormatted}</div>
-          <div class="vlab-viva-options">
-            ${q.options.map((opt, oIdx) => {
-              const optFormatted = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(opt, { escapeHtml: true }) : escapeHtml(opt);
-              return `
-                <label class="vlab-viva-opt-label">
-                  <input type="radio" name="viva_${q.id}" value="${oIdx}">
-                  <span>${optFormatted}</span>
-                </label>
-              `;
-            }).join('')}
-          </div>
-        `;
-        list.appendChild(item);
-      });
-    }
-
-    if (submitVivaBtn) {
-      submitVivaBtn.addEventListener('click', () => {
-        const exp = vlab.activeExperiment;
-        if (!exp) return;
-
-        let answeredCount = 0;
-        exp.vivaQuestions.forEach(q => {
-          const selected = document.querySelector(`input[name="viva_${q.id}"]:checked`);
-          if (selected) {
-            answeredCount++;
-            vlab.recordVivaAnswer(q.id, parseInt(selected.value, 10));
-          }
-        });
-
-        if (answeredCount < exp.vivaQuestions.length) {
-          showToast(`Please answer all ${exp.vivaQuestions.length} viva defense questions before submitting.`, 'warning');
-          return;
-        }
-
-        const results = vlab.calculateFinalResults();
-        displayResults(results);
-      });
-    }
-
-    function displayResults(results) {
-      const card = document.getElementById('vlabResultsCard');
-      if (!card) return;
-
-      document.getElementById('vlabStepScore').textContent = `${results.stepScore} / ${results.stepMax}`;
-      document.getElementById('vlabInstScore').textContent = `${results.instrumentScore} / ${results.instMax}`;
-      document.getElementById('vlabVivaScore').textContent = `${results.vivaScore} / ${results.vivaMax}`;
-      document.getElementById('vlabOverallPct').textContent = `${results.percentage}%`;
-      document.getElementById('vlabGradePill').textContent = results.grade;
-
-      const reviewList = document.getElementById('vlabReviewList');
-      if (reviewList) {
-        reviewList.innerHTML = '';
-        Object.values(results.vivaAnswers).forEach(v => {
-          const item = document.createElement('div');
-          item.className = `vlab-review-item ${v.isCorrect ? 'correct' : 'wrong'}`;
-          const qFmt = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(v.question, { escapeHtml: true }) : escapeHtml(v.question);
-          const selFmt = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(v.selectedText, { escapeHtml: true }) : escapeHtml(v.selectedText);
-          const corrFmt = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(v.correctText, { escapeHtml: true }) : escapeHtml(v.correctText);
-          const expFmt = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(v.explanation, { escapeHtml: true }) : escapeHtml(v.explanation);
-          item.innerHTML = `
-            <div style="font-weight:700; color:var(--text-main); font-size:0.9rem; margin-bottom:0.35rem;">
-              ${v.isCorrect ? '✅' : '❌'} ${qFmt}
-            </div>
-            <div style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:0.25rem;">
-              <strong>Your Answer:</strong> ${selFmt}
-            </div>
-            ${!v.isCorrect ? `<div style="font-size:0.85rem; color:#10b981; margin-bottom:0.25rem;"><strong>Correct Defense:</strong> ${corrFmt}</div>` : ''}
-            <div style="font-size:0.82rem; color:var(--text-muted); font-style:italic;">
-              <strong>Scientific Rationale:</strong> ${expFmt}
-            </div>
-          `;
-          reviewList.appendChild(item);
-        });
-      }
-
-      card.style.display = 'block';
-      card.scrollIntoView({ behavior: 'smooth' });
-      showToast(`Laboratory examination finished: ${results.percentage}% (${results.grade})`, 'success');
-    }
-
-    if (returnBtn) {
-      returnBtn.addEventListener('click', () => {
-        if (catalogSection) catalogSection.style.display = 'block';
-        if (activeWorkspace) activeWorkspace.style.display = 'none';
-      });
-    }
-    if (chooseAnotherBtn) {
-      chooseAnotherBtn.addEventListener('click', () => {
-        if (catalogSection) catalogSection.style.display = 'block';
-        if (activeWorkspace) activeWorkspace.style.display = 'none';
-      });
-    }
-    if (retakeBtn) {
-      retakeBtn.addEventListener('click', () => {
-        if (vlab.activeExperiment) {
-          launchExperiment(vlab.activeExperiment.id);
-        }
-      });
-    }
-  }
-
-  // ----------------------------------------------------------------------------
-  // 13C. MULTIOMICS & SYSTEMS BIOLOGY STUDIO CONTROLLER
+  // 13B. MULTIOMICS & SYSTEMS BIOLOGY STUDIO CONTROLLER
   // ----------------------------------------------------------------------------
   let moInitialized = false;
   function initMultiomicsUI() {
@@ -6413,7 +5917,7 @@ Please provide a rigorous biological interpretation of this experimental dataset
         const pName = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(p.name, { escapeHtml: true }) : escapeHtml(p.name);
         tr.innerHTML = `
           <td><strong>${pName}</strong></td>
-          <td><span class="vlab-chip vlab-chip-bsl">${p.database}</span></td>
+          <td><span class="bio-chip bio-chip-bsl">${p.database}</span></td>
           <td><code>${p.code}</code></td>
           <td><strong>${p.overlapCount}</strong> / ${p.totalPathwayGenes}</td>
           <td style="font-size:0.78rem;">${p.overlappingGenes.slice(0, 5).join(', ')}${p.overlappingGenes.length > 5 ? '...' : ''}</td>
@@ -6485,7 +5989,7 @@ Please provide a rigorous biological interpretation of this experimental dataset
   }
 
   // ----------------------------------------------------------------------------
-  // 13D. ELECTRONIC LAB NOTEBOOK (ELN) CONTROLLER
+  // 13C. ELECTRONIC LAB NOTEBOOK (ELN) CONTROLLER
   // ----------------------------------------------------------------------------
   let elnInitialized = false;
   function initElnUI() {
@@ -6638,10 +6142,10 @@ Please provide a rigorous biological interpretation of this experimental dataset
 
       let toolTags = '';
       if (entry.attachedTools && entry.attachedTools.bioExcel) {
-        toolTags += `<span class="vlab-chip vlab-chip-time" style="margin-right:0.4rem;">BioExcel Formulations Linked</span>`;
+        toolTags += `<span class="bio-chip bio-chip-time" style="margin-right:0.4rem;">BioExcel Formulations Linked</span>`;
       }
       if (entry.attachedTools && entry.attachedTools.graphStudio) {
-        toolTags += `<span class="vlab-chip vlab-chip-bsl">Graph Studio Plots Linked</span>`;
+        toolTags += `<span class="bio-chip bio-chip-bsl">Graph Studio Plots Linked</span>`;
       }
 
       content.innerHTML = `
@@ -6814,7 +6318,6 @@ Please provide a rigorous biological interpretation of this experimental dataset
       else if (target === 'sequence-lab' || target === 'sequences' || target === 'fasta' || target === 'blast') switchView('sequenceLab');
       else if (target === 'graph-studio' || target === 'graphs' || target === 'charts' || target === 'plot') switchView('graphStudio');
       else if (target === 'bio-excel' || target === 'excel' || target === 'spreadsheet') switchView('bioExcel');
-      else if (target === 'virtual-lab' || target === 'vlab') switchView('virtualLab');
       else if (target === 'multiomics' || target === 'multiomics-studio') switchView('multiomics');
       else if (target === 'eln' || target === 'lab-notebook') switchView('eln');
       else if (target === 'ask-ai') switchView('askAi');
@@ -6860,9 +6363,6 @@ Please provide a rigorous biological interpretation of this experimental dataset
     } else if (dest === 'bio-excel' || dest === 'excel' || dest === 'spreadsheet') {
       e.preventDefault();
       switchView('bioExcel');
-    } else if (dest === 'virtual-lab' || dest === 'vlab') {
-      e.preventDefault();
-      switchView('virtualLab');
     } else if (dest === 'multiomics' || dest === 'multiomics-studio') {
       e.preventDefault();
       switchView('multiomics');
@@ -7157,11 +6657,6 @@ Please provide a rigorous biological interpretation of this experimental dataset
 
     if (lower === 'bio-excel' || lower === 'bioexcel' || lower === 'excel' || lower === 'spreadsheet' || lower === 'dilution' || lower === 'molarity') {
       switchView('bioExcel');
-      return;
-    }
-
-    if (lower === 'virtual-lab' || lower === 'vlab' || lower === 'virtuallab' || lower === 'viva') {
-      switchView('virtualLab');
       return;
     }
 

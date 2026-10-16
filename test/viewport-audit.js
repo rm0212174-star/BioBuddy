@@ -18,7 +18,7 @@ delete process.env.GOOGLE_API_KEY;
 const { server } = require('../server.js');
 
 const VIEWPORTS = [320, 360, 375, 390, 412, 414, 430, 768, 1024, 1440];
-const VIEWS = ['#dashboard', '#equipment', '#diagrams', '#question-bank', '#career', '#research-finder', '#arcade', '#leaderboard', '#profile', '#sequence-lab', '#graph-studio', '#bio-excel', '#ask-ai', '#virtual-lab', '#multiomics', '#eln'];
+const VIEWS = ['#dashboard', '#equipment', '#diagrams', '#question-bank', '#career', '#research-finder', '#arcade', '#leaderboard', '#profile', '#sequence-lab', '#graph-studio', '#bio-excel', '#ask-ai', '#multiomics', '#eln'];
 
 function findBrowserBinary() {
   const edgePath = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';

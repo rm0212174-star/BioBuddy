@@ -246,33 +246,21 @@ async function runVisualAudit() {
     await setViewport(360, 780);
     await takeScreenshot('verify-multiomics-geo-360px.png');
 
-    // 2. Audit Virtual Lab & Viva Defense with Scientific Notation ($T_a$, $T_m$, $Ca^{2+}$)
-    console.log('\n--- 2. Testing Virtual Lab Viva Voce & Scientific Formulas ---');
+    // 2. Audit Electronic Lab Notebook (ELN)
+    console.log('\n--- 2. Testing Electronic Lab Notebook (ELN) ---');
     await evaluate(`
-      window.location.hash = '#virtual-lab';
+      window.location.hash = '#eln';
       window.dispatchEvent(new Event('hashchange'));
-    `);
-    await sleep(600);
-
-    // Launch experiment
-    await evaluate(`
-      (function() {
-        const expCard = document.querySelector('.vlab-protocol-card');
-        if (expCard) {
-          const btn = expCard.querySelector('button');
-          if (btn) btn.click();
-        }
-      })()
     `);
     await sleep(600);
 
     // Desktop Screenshot
     await setViewport(1440, 900);
-    await takeScreenshot('verify-vlab-scientific-1440px.png');
+    await takeScreenshot('verify-eln-1440px.png');
 
     // Mobile Screenshot
     await setViewport(360, 780);
-    await takeScreenshot('verify-vlab-scientific-360px.png');
+    await takeScreenshot('verify-eln-360px.png');
 
     // 3. Audit Question Bank with Scientific Formulas
     console.log('\n--- 3. Testing Question Bank Scientific Formatting ---');

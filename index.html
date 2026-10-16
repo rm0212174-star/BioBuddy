@@ -182,13 +182,6 @@
               </a>
             </li>
             <li class="nav-item">
-              <a href="#virtual-lab" class="nav-link" data-nav="virtual-lab" id="sidebarVirtualLabLink">
-                <span class="nav-icon" data-lucide="flask-conical" aria-hidden="true"></span>
-                <span class="nav-label">Virtual Lab</span>
-                <span class="nav-badge" style="background:#ede9fe; color:#6d28d9;">Sim &amp; Viva</span>
-              </a>
-            </li>
-            <li class="nav-item">
               <a href="#multiomics" class="nav-link" data-nav="multiomics" id="sidebarMultiomicsLink">
                 <span class="nav-icon" data-lucide="activity" aria-hidden="true"></span>
                 <span class="nav-label">Multiomics Studio</span>
@@ -579,11 +572,6 @@
               <span class="quick-hub-icon" data-lucide="trophy"></span>
               <span class="quick-hub-name">Leaderboard</span>
               <span class="quick-hub-sub">Top Scholars</span>
-            </button>
-            <button class="quick-hub-btn" id="dockVirtualLabBtn" type="button" data-nav="virtual-lab">
-              <span class="quick-hub-icon" data-lucide="flask-conical"></span>
-              <span class="quick-hub-name">Virtual Lab</span>
-              <span class="quick-hub-sub">Simulated Experiments &amp; Viva</span>
             </button>
             <button class="quick-hub-btn" id="dockMultiomicsBtn" type="button" data-nav="multiomics">
               <span class="quick-hub-icon" data-lucide="activity"></span>
@@ -2708,194 +2696,6 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
         </div> <!-- /#view-profile -->
 
         <!-- ===================================================================
-             VIEW: VIRTUAL LAB & VIVA SIMULATOR
-             =================================================================== -->
-        <div id="view-virtual-lab" class="app-view" style="display: none;">
-          <div class="view-header-back-row">
-            <button type="button" class="back-btn view-back-btn" data-back-to="dashboard">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="19" y1="12" x2="5" y2="12"></line>
-                <polyline points="12 19 5 12 12 5"></polyline>
-              </svg>
-              <span>Back to Dashboard</span>
-            </button>
-          </div>
-
-          <div class="view-header-row">
-            <div>
-              <h2 class="view-title">Virtual Lab &amp; Viva Voce Simulator</h2>
-              <p class="view-subtitle">Interactive wet-lab simulations, step-by-step SOP procedures, instrument checklists, and viva voce oral defense.</p>
-            </div>
-            <div class="vlab-sim-badge">
-              <span class="vlab-dot"></span> SIMULATION ENVIRONMENT
-            </div>
-          </div>
-
-          <!-- Catalog of Practical Experiments -->
-          <div id="vlabCatalogSection" class="vlab-catalog-section">
-            <div class="vlab-section-header">
-              <h3 class="vlab-section-title">Select Practical Biotechnology Experiment</h3>
-              <span class="vlab-section-sub">Standard operating procedures, safety guidelines, and viva defense</span>
-            </div>
-            <div class="vlab-cards-grid" id="vlabCardsGrid">
-              <!-- Populated dynamically via window.BioBuddyVirtualLab -->
-            </div>
-          </div>
-
-          <!-- Active Experiment Workspace (Hidden until experiment launched) -->
-          <div id="vlabActiveWorkspace" class="vlab-active-workspace" style="display:none;">
-            <div class="vlab-workspace-topbar">
-              <button type="button" class="btn-vlab-back" id="vlabReturnToCatalogBtn">
-                &larr; Choose Different Experiment
-              </button>
-              <span class="vlab-active-badge" id="vlabActiveBadge">Active Protocol</span>
-            </div>
-
-            <!-- Experiment Overview & Safety Card -->
-            <div class="seq-card vlab-overview-card" id="vlabOverviewCard">
-              <div class="seq-card-header">
-                <div class="seq-card-title">
-                  <span data-lucide="shield-alert" class="card-title-icon"></span>
-                  <span id="vlabExpTitle">Experiment Title</span>
-                </div>
-                <div class="vlab-meta-badges">
-                  <span class="vlab-chip vlab-chip-bsl" id="vlabBslBadge">BSL-1</span>
-                  <span class="vlab-chip vlab-chip-time" id="vlabDurationBadge">45 mins</span>
-                </div>
-              </div>
-              <div class="vlab-overview-body">
-                <div class="vlab-info-block">
-                  <h4 class="vlab-block-title">Learning Objectives</h4>
-                  <ul class="vlab-objectives-list" id="vlabObjectivesList"></ul>
-                </div>
-                <div class="vlab-safety-alert">
-                  <div class="vlab-alert-header">
-                    <span data-lucide="alert-triangle" class="vlab-alert-icon"></span>
-                    <strong>Standard Safety &amp; PPE Protocol</strong>
-                  </div>
-                  <ul class="vlab-ppe-list" id="vlabPpeList"></ul>
-                  <p class="vlab-hazard-text" id="vlabHazardText"></p>
-                </div>
-              </div>
-            </div>
-
-            <!-- Step-by-Step Procedure Simulation -->
-            <div class="seq-card vlab-procedure-card">
-              <div class="seq-card-header">
-                <div class="seq-card-title">
-                  <span data-lucide="play-circle" class="card-title-icon"></span>
-                  <span>Interactive Protocol Simulation (Step <span id="vlabCurrentStepNum">1</span> of <span id="vlabTotalStepsNum">5</span>)</span>
-                </div>
-                <span class="vlab-sim-tag">[Simulated Operation]</span>
-              </div>
-              
-              <div class="vlab-step-container">
-                <h4 class="vlab-step-name" id="vlabStepName">Step Title</h4>
-                <p class="vlab-step-instruction" id="vlabStepInstruction">Instruction details...</p>
-
-                <div class="vlab-choices-group" id="vlabChoicesGroup">
-                  <!-- Choices rendered dynamically -->
-                </div>
-
-                <div class="vlab-feedback-box" id="vlabFeedbackBox" style="display:none;"></div>
-
-                <!-- Simulation Visualizer Canvas Box -->
-                <div class="vlab-visualizer-container">
-                  <div class="vlab-visualizer-header">
-                    <span class="vlab-vis-title" id="vlabVisTitle">Simulated Observation Output</span>
-                    <span class="vlab-vis-tag">[Simulated Data]</span>
-                  </div>
-                  <div class="vlab-canvas-wrapper">
-                    <canvas id="vlabVisualizerCanvas" width="600" height="260" class="vlab-canvas"></canvas>
-                  </div>
-                </div>
-
-                <div class="vlab-step-nav-bar">
-                  <button type="button" class="btn-seq-op" id="vlabPrevStepBtn" style="display:none;">&larr; Previous Step</button>
-                  <button type="button" class="btn-seq-op primary" id="vlabNextStepBtn" disabled>Confirm &amp; Proceed &rarr;</button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Instrument Identification Checklist -->
-            <div class="seq-card vlab-instrument-card">
-              <div class="seq-card-header">
-                <div class="seq-card-title">
-                  <span data-lucide="flask-conical" class="card-title-icon"></span>
-                  <span>Required Laboratory Instruments</span>
-                </div>
-                <span style="font-size:0.8rem; color:var(--text-muted);">Identify instruments used in this SOP</span>
-              </div>
-              <div class="vlab-instruments-grid" id="vlabInstrumentsGrid">
-                <!-- Instrument checklist items rendered dynamically -->
-              </div>
-            </div>
-
-            <!-- Subject-Specific Viva Voce Examination -->
-            <div class="seq-card vlab-viva-card" id="vlabVivaCard">
-              <div class="seq-card-header">
-                <div class="seq-card-title">
-                  <span data-lucide="award" class="card-title-icon"></span>
-                  <span>Viva Voce Oral Defense Simulator</span>
-                </div>
-                <span class="vlab-chip vlab-chip-viva">5 Oral Exam Questions</span>
-              </div>
-              <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:1rem;">
-                Answer subject-specific viva voce questions on reaction stoichiometry, mechanisms, troubleshooting, and safety protocols.
-              </p>
-              <div class="vlab-viva-list" id="vlabVivaList">
-                <!-- Viva questions rendered dynamically -->
-              </div>
-              <div style="margin-top:1.5rem; text-align:right;">
-                <button type="button" class="btn-seq-op primary" id="vlabSubmitVivaBtn">
-                  <span data-lucide="check-circle" class="btn-icon"></span> Submit &amp; Score Viva Defense
-                </button>
-              </div>
-            </div>
-
-            <!-- Comprehensive Performance & Review Card -->
-            <div class="seq-card vlab-results-card" id="vlabResultsCard" style="display:none;">
-              <div class="vlab-results-header">
-                <div class="vlab-trophy-badge" data-lucide="trophy"></div>
-                <h3 class="vlab-results-title">Laboratory Evaluation &amp; Viva Assessment</h3>
-                <span class="vlab-grade-pill" id="vlabGradePill">Distinction</span>
-              </div>
-              
-              <div class="vlab-score-grid">
-                <div class="vlab-score-box">
-                  <span class="vlab-score-val" id="vlabStepScore">50 / 50</span>
-                  <span class="vlab-score-lbl">Protocol Execution</span>
-                </div>
-                <div class="vlab-score-box">
-                  <span class="vlab-score-val" id="vlabInstScore">25 / 25</span>
-                  <span class="vlab-score-lbl">Instrument Accuracy</span>
-                </div>
-                <div class="vlab-score-box">
-                  <span class="vlab-score-val" id="vlabVivaScore">100 / 100</span>
-                  <span class="vlab-score-lbl">Viva Oral Defense</span>
-                </div>
-                <div class="vlab-score-box highlight">
-                  <span class="vlab-score-val" id="vlabOverallPct">100%</span>
-                  <span class="vlab-score-lbl">Overall Competency</span>
-                </div>
-              </div>
-
-              <!-- Incorrect Answer & SOP Review -->
-              <div class="vlab-review-section" id="vlabReviewSection">
-                <h4 style="font-size:0.95rem; font-weight:700; color:var(--text-main); margin-bottom:0.75rem;">Question-by-Question Scientific Review</h4>
-                <div class="vlab-review-list" id="vlabReviewList"></div>
-              </div>
-
-              <div class="vlab-actions-row">
-                <button type="button" class="btn-seq-op" id="vlabRetakeBtn">Restart Simulation</button>
-                <button type="button" class="btn-seq-op primary" id="vlabChooseAnotherBtn">Return to Lab Catalog</button>
-              </div>
-            </div>
-
-          </div>
-        </div> <!-- /#view-virtual-lab -->
-
-        <!-- ===================================================================
              VIEW: MULTIOMICS & SYSTEMS BIOLOGY STUDIO
              =================================================================== -->
         <div id="view-multiomics" class="app-view" style="display: none;">
@@ -2914,8 +2714,8 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
               <h2 class="view-title">Multiomics &amp; Systems Biology Studio</h2>
               <p class="view-subtitle">High-throughput gene-expression matrices, interactive volcano plots, PPI networks, and traceable pathway enrichment.</p>
             </div>
-            <div class="vlab-sim-badge">
-              <span class="vlab-dot"></span> SYSTEMS BIOLOGY ENGINE
+            <div class="mo-engine-badge">
+              <span class="mo-dot"></span> SYSTEMS BIOLOGY ENGINE
             </div>
           </div>
 
@@ -3102,7 +2902,7 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
                 <span data-lucide="git-branch" class="card-title-icon"></span>
                 <span>Enriched Reference Pathways (KEGG, Reactome &amp; Gene Ontology)</span>
               </div>
-              <span class="vlab-sim-badge"><span class="vlab-dot"></span> Traceable External Citations</span>
+              <span class="mo-engine-badge"><span class="mo-dot"></span> Traceable External Citations</span>
             </div>
             <div class="mo-table-scroll">
               <table class="mo-pathways-table">
@@ -3537,7 +3337,6 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
   <script src="js/bio-excel.js?v=2.5.0"></script>
   <script src="js/ai-history.js?v=2.6.0"></script>
   <script src="js/ai-assistant.js?v=2.2.0"></script>
-  <script src="js/virtual-lab.js?v=2.7.0"></script>
   <script src="js/multiomics-studio.js?v=2.7.0"></script>
   <script src="js/lab-notebook.js?v=2.7.0"></script>
   <script src="js/app.js?v=2.2.0"></script>

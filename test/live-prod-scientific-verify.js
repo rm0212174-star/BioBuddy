@@ -210,19 +210,19 @@ async function verifyLiveProduction() {
     await setViewport(360, 780);
     await takeScreenshot('live-prod-scientific-multiomics-360px.png');
 
-    // 2. Live Virtual Lab Catalog & Scientific Formatting
-    console.log('\n--- 2. Live Virtual Lab Scientific Notation ---');
+    // 2. Live Electronic Lab Notebook (ELN)
+    console.log('\n--- 2. Live Electronic Lab Notebook (ELN) ---');
     await evaluate(`
-      window.location.hash = '#virtual-lab';
+      window.location.hash = '#eln';
       window.dispatchEvent(new Event('hashchange'));
     `);
     await sleep(800);
 
     await setViewport(1440, 900);
-    await takeScreenshot('live-prod-scientific-vlab-1440px.png');
+    await takeScreenshot('live-prod-scientific-eln-1440px.png');
 
     await setViewport(360, 780);
-    await takeScreenshot('live-prod-scientific-vlab-360px.png');
+    await takeScreenshot('live-prod-scientific-eln-360px.png');
 
     // 3. Live Question Bank & Quiz Runner with Scientific Notation
     console.log('\n--- 3. Live Question Bank Quiz Scientific Notation ---');
