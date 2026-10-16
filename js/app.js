@@ -325,13 +325,38 @@ document.addEventListener('DOMContentLoaded', () => {
   // ----------------------------------------------------------------------------
   // 5. NAVIGATION & VIEW SWITCHING
   // ----------------------------------------------------------------------------
-  function goBack() {
-    if (viewHistory.length > 0) {
-      const prev = viewHistory.pop();
-      switchView(prev.viewName, prev.payload, true);
-    } else {
-      switchView('dashboard', null, true);
+  function getParentView(viewName) {
+    switch (viewName) {
+      case 'equipmentDetail': return { viewName: 'equipment', payload: null };
+      case 'diagramDetail': return { viewName: 'diagrams', payload: null };
+      case 'quiz': return { viewName: 'questionBank', payload: null };
+      case 'arcade': return { viewName: 'dashboard', payload: null };
+      default: return { viewName: 'dashboard', payload: null };
     }
+  }
+
+  function goBack() {
+    // If inside arcade game arena, return to arcade lobby first
+    if (currentViewName === 'arcade') {
+      const arena = document.getElementById('arcadeGameArena');
+      if (arena && arena.style.display !== 'none' && window.BioBuddyArcade && typeof window.BioBuddyArcade.showLobby === 'function') {
+        window.BioBuddyArcade.showLobby();
+        return;
+      }
+    }
+
+    // Context-aware stack return: pop until we find a different view
+    while (viewHistory.length > 0) {
+      const prev = viewHistory.pop();
+      if (prev.viewName !== currentViewName || (prev.payload && prev.payload !== currentPayload)) {
+        switchView(prev.viewName, prev.payload, true);
+        return;
+      }
+    }
+
+    // Natural hierarchical fallback
+    const parent = getParentView(currentViewName);
+    switchView(parent.viewName, parent.payload, true);
   }
 
   function switchView(viewName, payload = null, isBackAction = false) {
@@ -1083,10 +1108,10 @@ document.addEventListener('DOMContentLoaded', () => {
                   ${p.pmcUrl ? `<a href="${p.pmcUrl}" target="_blank" rel="noopener noreferrer" class="rf-preset-btn" style="color:#059669; font-weight:700;"><i data-lucide="file-text" class="btn-icon"></i> Europe PMC Full Text &nearr;</a>` : ''}
                   ${p.publisherUrl && p.publisherUrl !== p.doiUrl ? `<a href="${p.publisherUrl}" target="_blank" rel="noopener noreferrer" class="rf-preset-btn"><i data-lucide="globe" class="btn-icon"></i> Publisher &nearr;</a>` : ''}
                   <a href="https://scholar.google.com/scholar?q=${encodeURIComponent(p.title)}" target="_blank" rel="noopener noreferrer" class="rf-preset-btn"><i data-lucide="graduation-cap" class="btn-icon"></i> Google Scholar &nearr;</a>
-                  <button type="button" class="view-back-btn copy-apa-btn" data-apa="${escapeHtml(apaCitation)}" style="padding:0.4rem 0.8rem; font-size:0.78rem;">
+                  <button type="button" class="rf-preset-btn copy-apa-btn" data-apa="${escapeHtml(apaCitation)}" style="padding:0.4rem 0.8rem; font-size:0.78rem;">
                     <i data-lucide="copy" class="btn-icon"></i> Copy APA
                   </button>
-                  <button type="button" class="view-back-btn copy-bibtex-btn" data-bibtex="${escapeHtml(bibtexCitation)}" style="padding:0.4rem 0.8rem; font-size:0.78rem;">
+                  <button type="button" class="rf-preset-btn copy-bibtex-btn" data-bibtex="${escapeHtml(bibtexCitation)}" style="padding:0.4rem 0.8rem; font-size:0.78rem;">
                     <i data-lucide="copy" class="btn-icon"></i> Copy BibTeX
                   </button>
                 </div>
@@ -1159,7 +1184,7 @@ document.addEventListener('DOMContentLoaded', () => {
               </p>
               <div style="display:flex; justify-content:center; gap:0.75rem; flex-wrap:wrap;">
                 <a href="${extLinks.pubmed}" target="_blank" rel="noopener noreferrer" class="continue-resume-btn" style="padding:0.6rem 1.2rem;">Search on PubMed &nearr;</a>
-                <a href="${extLinks.scholar}" target="_blank" rel="noopener noreferrer" class="view-back-btn">Search Google Scholar &nearr;</a>
+                <a href="${extLinks.scholar}" target="_blank" rel="noopener noreferrer" class="rf-preset-btn">Search Google Scholar &nearr;</a>
               </div>
             </div>
           `;
@@ -1178,9 +1203,9 @@ document.addEventListener('DOMContentLoaded', () => {
             </p>
             <div style="display:flex; justify-content:center; gap:0.75rem; flex-wrap:wrap;">
               <a href="${extLinks.pubmed}" target="_blank" rel="noopener noreferrer" class="continue-resume-btn" style="padding:0.6rem 1.2rem;">PubMed Search &nearr;</a>
-              <a href="${extLinks.europepmc}" target="_blank" rel="noopener noreferrer" class="view-back-btn">Europe PMC &nearr;</a>
-              <a href="${extLinks.scholar}" target="_blank" rel="noopener noreferrer" class="view-back-btn">Google Scholar &nearr;</a>
-              <a href="${extLinks.crossref}" target="_blank" rel="noopener noreferrer" class="view-back-btn">Crossref &nearr;</a>
+              <a href="${extLinks.europepmc}" target="_blank" rel="noopener noreferrer" class="rf-preset-btn">Europe PMC &nearr;</a>
+              <a href="${extLinks.scholar}" target="_blank" rel="noopener noreferrer" class="rf-preset-btn">Google Scholar &nearr;</a>
+              <a href="${extLinks.crossref}" target="_blank" rel="noopener noreferrer" class="rf-preset-btn">Crossref &nearr;</a>
             </div>
           </div>
         `;
@@ -2687,8 +2712,8 @@ document.addEventListener('DOMContentLoaded', () => {
             </h1>
           </div>
           <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-            ${prevDiagram ? `<button type="button" class="view-back-btn" id="btnPrevDiagram" style="padding:0.45rem 0.85rem; font-size:0.8rem;">&larr; Prev: ${escapeHtml(prevDiagram.title.slice(0, 18))}...</button>` : ''}
-            ${nextDiagram ? `<button type="button" class="view-back-btn" id="btnNextDiagram" style="padding:0.45rem 0.85rem; font-size:0.8rem;">Next: ${escapeHtml(nextDiagram.title.slice(0, 18))}... &rarr;</button>` : ''}
+            ${prevDiagram ? `<button type="button" class="btn-sm" id="btnPrevDiagram" style="padding:0.45rem 0.85rem; font-size:0.8rem;">&larr; Prev: ${escapeHtml(prevDiagram.title.slice(0, 18))}...</button>` : ''}
+            ${nextDiagram ? `<button type="button" class="btn-sm" id="btnNextDiagram" style="padding:0.45rem 0.85rem; font-size:0.8rem;">Next: ${escapeHtml(nextDiagram.title.slice(0, 18))}... &rarr;</button>` : ''}
           </div>
         </div>
 
@@ -4845,10 +4870,17 @@ MALWMRLLPLLALLALWGPDPAAAFVNQHLCGSHLVEALYLVCGERGFFYTPKTRREAEDLQVGQVELGGGPGAGSLQPL
 
       const stats = currentGraphEngine.calculateStatistics();
       if (statN) statN.textContent = stats.count;
-      if (statMean) statMean.textContent = stats.mean.toFixed(2);
-      if (statMedian) statMedian.textContent = stats.median.toFixed(2);
-      if (statSd) statSd.textContent = stats.sd.toFixed(2);
-      if (statSem) statSem.textContent = stats.sem.toFixed(2);
+      if (stats.count > 0) {
+        if (statMean) statMean.textContent = stats.mean.toFixed(2);
+        if (statMedian) statMedian.textContent = stats.median.toFixed(2);
+        if (statSd) statSd.textContent = stats.sd.toFixed(2);
+        if (statSem) statSem.textContent = stats.sem.toFixed(2);
+      } else {
+        if (statMean) statMean.textContent = '--';
+        if (statMedian) statMedian.textContent = '--';
+        if (statSd) statSd.textContent = '--';
+        if (statSem) statSem.textContent = '--';
+      }
 
       if (stats.regression && statR2) {
         statR2.textContent = stats.regression.r2.toFixed(3);
@@ -4862,12 +4894,15 @@ MALWMRLLPLLALLALWGPDPAAAFVNQHLCGSHLVEALYLVCGERGFFYTPKTRREAEDLQVGQVELGGGPGAGSLQPL
       }
     }
 
-    // Load initial growth curve preset
-    currentGraphEngine.loadPreset('growthCurve');
+    // Data Integrity: Start with clean empty workspace (no fabricated default curve auto-plotted)
+    currentGraphEngine.dataPoints = [];
+    currentGraphEngine.title = 'Experimental Data Plot';
+    currentGraphEngine.currentXLabel = 'X-Axis';
+    currentGraphEngine.currentYLabel = 'Y-Axis';
     if (gsTitleInput) gsTitleInput.value = currentGraphEngine.title;
     if (gsXLabelInput) gsXLabelInput.value = currentGraphEngine.currentXLabel;
     if (gsYLabelInput) gsYLabelInput.value = currentGraphEngine.currentYLabel;
-    if (gsTypeSelect) gsTypeSelect.value = 'line';
+    if (gsTypeSelect) gsTypeSelect.value = 'scatter';
     syncTableFromEngine();
     updateStatsAndRender();
 
@@ -4885,6 +4920,7 @@ MALWMRLLPLLALLALWGPDPAAAFVNQHLCGSHLVEALYLVCGERGFFYTPKTRREAEDLQVGQVELGGGPGAGSLQPL
         }
         syncTableFromEngine();
         updateStatsAndRender();
+        showToast(`Loaded simulated example dataset: "${val}". Clearly labelled as simulated data.`, 'info');
       });
     }
 
@@ -4971,24 +5007,107 @@ MALWMRLLPLLALLALWGPDPAAAFVNQHLCGSHLVEALYLVCGERGFFYTPKTRREAEDLQVGQVELGGGPGAGSLQPL
     }
 
     const gsAskAiBtn = document.getElementById('gsAskAiBtn');
+    const gsAiCard = document.getElementById('gsAiExplanationCard');
+    const gsAiLoading = document.getElementById('gsAiLoading');
+    const gsAiContent = document.getElementById('gsAiContent');
+    const gsAiError = document.getElementById('gsAiError');
+    const gsAiFooter = document.getElementById('gsAiFooter');
+    const gsCloseAiCardBtn = document.getElementById('gsCloseAiCardBtn');
+    const gsContinueInTutorBtn = document.getElementById('gsContinueInTutorBtn');
+
+    if (gsCloseAiCardBtn && gsAiCard) {
+      gsCloseAiCardBtn.addEventListener('click', () => {
+        gsAiCard.style.display = 'none';
+      });
+    }
+
     if (gsAskAiBtn) {
-      gsAskAiBtn.addEventListener('click', () => {
+      gsAskAiBtn.addEventListener('click', async () => {
         readTableToEngine();
+        if (!currentGraphEngine.dataPoints || currentGraphEngine.dataPoints.length === 0) {
+          showToast('Please enter or import experimental data points before requesting an AI interpretation.', 'warning');
+          return;
+        }
+
         const stats = currentGraphEngine.calculateStatistics();
-        const summary = `I am analyzing scientific data in BioBuddy Graph Studio:
+        const summaryPrompt = `I am analyzing experimental scientific data in BioBuddy Graph Studio:
 Chart Title: "${currentGraphEngine.title}"
-X-Axis (${currentGraphEngine.currentXLabel}) vs Y-Axis (${currentGraphEngine.currentYLabel})
+X-Axis: "${currentGraphEngine.currentXLabel}" vs Y-Axis: "${currentGraphEngine.currentYLabel}"
 Sample Size (N): ${stats.count}
 Mean: ${stats.mean}, Median: ${stats.median}, Std Dev: ${stats.sd}, SEM: ${stats.sem}
 ${stats.regression ? `Linear Regression Fit: ${stats.regression.equation} (R² = ${stats.regression.r2})` : ''}
+Data Points Sample: ${JSON.stringify(currentGraphEngine.dataPoints.slice(0, 10))}
 
-Please interpret these biological experimental results, explain the biological meaning of this trend/curve, and provide 3 scientific recommendations for next experimental steps.`;
+Please provide a rigorous biological interpretation of this experimental dataset:
+1. Explain the scientific meaning of this curve/trend and whether it indicates enzyme kinetics, microbial growth phases, standard calibration, or dose-response.
+2. Discuss the statistical confidence based on the regression and variance.
+3. Suggest 3 concrete next laboratory experimental steps or validation assays.`;
 
-        switchView('askAi');
-        const aiInput = document.getElementById('aiInputPrompt') || document.getElementById('askAiPrompt');
-        if (aiInput) {
-          aiInput.value = summary;
-          aiInput.focus();
+        if (gsAiCard) {
+          gsAiCard.style.display = 'block';
+          gsAiCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        if (gsAiLoading) gsAiLoading.style.display = 'block';
+        if (gsAiContent) gsAiContent.textContent = '';
+        if (gsAiError) gsAiError.style.display = 'none';
+        if (gsAiFooter) gsAiFooter.style.display = 'none';
+
+        try {
+          const headers = { 'Content-Type': 'application/json' };
+          if (window.BioBuddyAuth && window.BioBuddyAuth.isAuthenticated()) {
+            const session = window.BioBuddyAuth.getSession();
+            if (session && session.access_token) {
+              headers['Authorization'] = `Bearer ${session.access_token}`;
+            }
+          }
+
+          const res = await fetch('/api/ai/chat', {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({ message: summaryPrompt })
+          });
+
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.error || `Server responded with ${res.status}`);
+          }
+
+          const aiAnswer = data.reply || data.answer || data.message || 'No interpretation generated.';
+          if (gsAiContent) gsAiContent.textContent = aiAnswer;
+          if (gsAiFooter) gsAiFooter.style.display = 'flex';
+
+          if (gsContinueInTutorBtn) {
+            gsContinueInTutorBtn.onclick = () => {
+              switchView('askAi');
+              if (window.BioBuddyAiHistory && typeof window.BioBuddyAiHistory.createConversation === 'function') {
+                try {
+                  const conv = window.BioBuddyAiHistory.createConversation(`Graph: ${currentGraphEngine.title}`);
+                  window.BioBuddyAiHistory.saveMessage(conv.id, 'user', summaryPrompt);
+                  window.BioBuddyAiHistory.saveMessage(conv.id, 'assistant', aiAnswer);
+                } catch (e) {}
+              }
+              const chatList = document.getElementById('aiChatMessages');
+              if (chatList) {
+                const uDiv = document.createElement('div');
+                uDiv.className = 'ai-msg ai-msg-user';
+                uDiv.textContent = summaryPrompt;
+                const aDiv = document.createElement('div');
+                aDiv.className = 'ai-msg ai-msg-bot';
+                aDiv.textContent = aiAnswer;
+                chatList.appendChild(uDiv);
+                chatList.appendChild(aDiv);
+                chatList.scrollTop = chatList.scrollHeight;
+              }
+            };
+          }
+        } catch (err) {
+          console.error('[GraphStudio] AI interpretation error:', err);
+          if (gsAiError) {
+            gsAiError.textContent = `Unable to generate AI interpretation: ${err.message}. Check connection and try again.`;
+            gsAiError.style.display = 'block';
+          }
+        } finally {
+          if (gsAiLoading) gsAiLoading.style.display = 'none';
         }
       });
     }
@@ -5079,12 +5198,28 @@ Please interpret these biological experimental results, explain the biological m
       ['Treatment 50 uM', '0.785', '0.792', '0.774', '0.784', 'Half-maximal EC50'],
       ['Treatment 100 uM', '1.240', '1.232', '1.258', '1.243', 'Plateau peak response']
     ];
-    sampleRows.forEach((r, idx) => {
-      r.forEach((val, cIdx) => {
-        currentExcelEngine.setCellValue(idx, cIdx, val);
-      });
-    });
+
+    // Data Integrity: Start with clean empty rows (no fabricated prefilled values)
     renderExcelGrid();
+
+    const excelLoadDemoBtn = document.getElementById('excelLoadDemoBtn');
+    if (excelLoadDemoBtn) {
+      excelLoadDemoBtn.addEventListener('click', () => {
+        sampleRows.forEach((r, idx) => {
+          r.forEach((val, cIdx) => {
+            currentExcelEngine.setCellValue(idx, cIdx, val);
+          });
+        });
+        renderExcelGrid();
+        const badge = document.getElementById('excelDataStatusBadge');
+        if (badge) {
+          badge.textContent = '(Example/Demo Data Loaded)';
+          badge.style.background = '#fef3c7';
+          badge.style.color = '#92400e';
+        }
+        showToast('Simulated laboratory assay example data loaded. Clearly labelled as Example/Demo Data.', 'info');
+      });
+    }
 
     const excelAddRowBtn = document.getElementById('excelAddRowBtn');
     if (excelAddRowBtn) {
@@ -5101,7 +5236,13 @@ Please interpret these biological experimental results, explain the biological m
         if (confirm('Clear spreadsheet data and reset to 100 blank rows?')) {
           currentExcelEngine.initGrid(currentExcelEngine.columns.length, 100);
           renderExcelGrid();
-          showToast('Spreadsheet reset to 100 blank rows.', 'info');
+          const badge = document.getElementById('excelDataStatusBadge');
+          if (badge) {
+            badge.textContent = '(Clean Empty Sheet — 100+ editable rows)';
+            badge.style.background = 'rgba(16,185,129,0.12)';
+            badge.style.color = 'var(--color-primary)';
+          }
+          showToast('Spreadsheet reset to 100 clean blank rows.', 'info');
         }
       });
     }
@@ -5469,16 +5610,40 @@ Please interpret these biological experimental results, explain the biological m
 
   // View back buttons with delegated click support
   document.addEventListener('click', (e) => {
+    // Exclude buttons inside arcade game arena or specific utility buttons
+    if (e.target.closest('#arcadeGameArena, .arcade-lobby-back-btn, .rf-preset-btn, .copy-apa-btn, .copy-bibtex-btn')) {
+      return;
+    }
+
     const btn = e.target.closest('.view-back-btn, .ai-header-back-btn, [data-back-to]');
     if (!btn) return;
+
     e.preventDefault();
     e.stopPropagation();
+
     const backTo = btn.getAttribute('data-back-to');
-    if (backTo === 'diagrams' || backTo === 'diagram-library') switchView('diagrams', null, true);
-    else if (backTo === 'equipment') switchView('equipment', null, true);
-    else if (backTo === 'arcade') switchView('arcade', null, true);
-    else if (backTo === 'dashboard') switchView('dashboard', null, true);
-    else goBack();
+    if (backTo === 'diagrams' || backTo === 'diagram-library') {
+      switchView('diagrams', null, true);
+    } else if (backTo === 'equipment') {
+      switchView('equipment', null, true);
+    } else if (backTo === 'arcade') {
+      if (window.BioBuddyArcade && typeof window.BioBuddyArcade.showLobby === 'function') {
+        window.BioBuddyArcade.showLobby();
+      } else {
+        switchView('arcade', null, true);
+      }
+    } else if (backTo === 'questionBank' || backTo === 'question-bank') {
+      switchView('questionBank', null, true);
+    } else if (backTo === 'dashboard') {
+      const btnText = (btn.textContent || '').trim().toLowerCase();
+      if (btnText.includes('dashboard')) {
+        switchView('dashboard', null, true);
+      } else {
+        goBack();
+      }
+    } else {
+      goBack();
+    }
   });
 
   const equipmentBackBtn = document.getElementById('equipmentBackBtn');

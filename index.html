@@ -1888,12 +1888,12 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
               </div>
             </div>
             <div class="view-header-actions">
-              <select id="gsPresetSelect" class="seq-select" aria-label="Load Preset Dataset">
-                <option value="">Load Preset Dataset...</option>
-                <option value="growthCurve">E. coli Growth Curve (OD600)</option>
-                <option value="enzymeKinetics">Enzyme Kinetics (Michaelis-Menten)</option>
-                <option value="bradfordAssay">Bradford Protein Standard Curve</option>
-                <option value="geneExpression">qPCR Relative Gene Expression</option>
+              <select id="gsPresetSelect" class="seq-select" aria-label="Load Simulated Preset Dataset">
+                <option value="">Load Simulated Preset Dataset...</option>
+                <option value="growthCurve">E. coli Growth Curve (OD600) [Simulated]</option>
+                <option value="enzymeKinetics">Enzyme Kinetics (Michaelis-Menten) [Simulated]</option>
+                <option value="bradfordAssay">Bradford Protein Standard Curve [Simulated]</option>
+                <option value="geneExpression">qPCR Relative Gene Expression [Simulated]</option>
               </select>
             </div>
           </div>
@@ -1905,16 +1905,16 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
                 <div class="seq-card-title"><i data-lucide="sliders" class="btn-icon"></i> Chart Parameters</div>
                 <div class="gs-form-group">
                   <label>Chart Title</label>
-                  <input type="text" id="gsTitleInput" class="gs-input" value="Bacterial Growth Curve">
+                  <input type="text" id="gsTitleInput" class="gs-input" value="Experimental Data Plot" placeholder="e.g. Enzyme Reaction Velocity">
                 </div>
                 <div class="gs-form-row">
                   <div class="gs-form-group">
                     <label>X-Axis Label</label>
-                    <input type="text" id="gsXLabelInput" class="gs-input" value="Time (hours)">
+                    <input type="text" id="gsXLabelInput" class="gs-input" value="X-Axis" placeholder="e.g. Substrate Conc (mM)">
                   </div>
                   <div class="gs-form-group">
                     <label>Y-Axis Label</label>
-                    <input type="text" id="gsYLabelInput" class="gs-input" value="OD600">
+                    <input type="text" id="gsYLabelInput" class="gs-input" value="Y-Axis" placeholder="e.g. Velocity (umol/min)">
                   </div>
                 </div>
                 <div class="gs-form-row">
@@ -2016,6 +2016,23 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
                 </div>
                 <div id="statRegressionEquationBox" class="gs-equation-box" style="display:none;"></div>
               </div>
+
+              <!-- Dedicated AI Scientific Interpretation Panel (In-situ analysis) -->
+              <div id="gsAiExplanationCard" class="seq-card" style="display:none; margin-top:1rem; border-left:4px solid var(--color-primary);">
+                <div class="seq-card-header" style="margin-bottom:0.5rem;">
+                  <div class="seq-card-title"><i data-lucide="sparkles" class="btn-icon"></i> AI Scientific Interpretation</div>
+                  <button type="button" class="btn-sm" id="gsCloseAiCardBtn">&times; Close</button>
+                </div>
+                <div id="gsAiLoading" style="display:none; padding:1.5rem; text-align:center;">
+                  <span class="spinner" style="display:inline-block; width:24px; height:24px; border:3px solid var(--border-color); border-top-color:var(--color-primary); border-radius:50%; animation:spin 1s linear infinite;"></span>
+                  <p style="margin-top:0.5rem; font-size:0.88rem; color:var(--text-muted);">Analyzing experimental dataset and statistical regression with Gemini...</p>
+                </div>
+                <div id="gsAiError" style="display:none; padding:0.75rem 1rem; background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.25); border-radius:var(--radius-md); color:#dc2626; font-size:0.88rem; margin-bottom:0.75rem;"></div>
+                <div id="gsAiContent" style="font-size:0.92rem; line-height:1.6; color:var(--text-main); white-space:pre-wrap;"></div>
+                <div id="gsAiFooter" style="display:none; margin-top:0.75rem; justify-content:flex-end; gap:0.5rem;">
+                  <button type="button" class="btn-sm primary" id="gsContinueInTutorBtn"><i data-lucide="message-square" class="btn-icon"></i> Continue in AI Tutor &rarr;</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -2056,12 +2073,13 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
               <div class="seq-card-header">
                 <div class="seq-card-title">
                   Biological Data Table
-                  <span class="seq-sample-badge" style="font-size:0.75rem; background:rgba(16,185,129,0.12); color:var(--color-primary); padding:3px 8px; border-radius:4px; font-weight:600; display:inline-block; margin-left:8px;">(Illustrative sample data shown — 100+ editable rows)</span>
+                  <span class="seq-sample-badge" id="excelDataStatusBadge" style="font-size:0.75rem; background:rgba(16,185,129,0.12); color:var(--color-primary); padding:3px 8px; border-radius:4px; font-weight:600; display:inline-block; margin-left:8px;">(Clean Empty Sheet — 100+ editable rows)</span>
                 </div>
                 <div class="seq-header-buttons">
                   <button type="button" class="btn-sm" id="excelAddRowBtn">+ Row</button>
                   <button type="button" class="btn-sm" id="excelAddColBtn">+ Column</button>
-                  <button type="button" class="btn-sm" id="excelClearBtn" title="Reset spreadsheet to blank rows"><i data-lucide="rotate-ccw" class="btn-icon"></i> Clear Sheet</button>
+                  <button type="button" class="btn-sm" id="excelClearBtn" title="Reset spreadsheet to 100 blank rows"><i data-lucide="rotate-ccw" class="btn-icon"></i> Clear Sheet</button>
+                  <button type="button" class="btn-sm" id="excelLoadDemoBtn" title="Load simulated lab assay demo data"><i data-lucide="sparkles" class="btn-icon"></i> Load Example Data</button>
                   <button type="button" class="btn-sm" id="excelSendGraphBtn"><i data-lucide="line-chart" class="btn-icon"></i> Plot in Graph Studio</button>
                   <button type="button" class="btn-sm" id="excelExportCsvBtn"><i data-lucide="download" class="btn-icon"></i> CSV</button>
                   <button type="button" class="btn-sm" id="excelExportXlsBtn"><i data-lucide="file-spreadsheet" class="btn-icon"></i> Excel (.xls)</button>

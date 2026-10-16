@@ -1081,6 +1081,13 @@
         arena.innerHTML = '';
       }
       this.manager.updateHubStats();
+      try {
+        if (window.history && typeof window.history.replaceState === 'function') {
+          if (window.location.hash !== '#arcade' && window.location.hash !== '#puzzle-arcade') {
+            window.history.replaceState(null, '', '#arcade');
+          }
+        }
+      } catch (e) {}
     }
 
     launchGame(gameId) {
@@ -1153,7 +1160,7 @@
       arena.innerHTML = `
         <div class="arcade-game-container">
           <div class="arcade-header-bar">
-            <button type="button" class="view-back-btn" id="arcadeBackToLobbyBtn">
+            <button type="button" class="back-btn arcade-lobby-back-btn" id="arcadeBackToLobbyBtn">
               &larr; Back to Arcade Lobby
             </button>
             <div class="arcade-title-group">
@@ -1209,7 +1216,7 @@
                 <span>Submit Deduction</span>
                 <span>&rarr;</span>
               </button>
-              <button type="button" class="view-back-btn" id="ndGiveUpBtn" style="padding:0.75rem 1rem;">
+              <button type="button" class="rf-preset-btn" id="ndGiveUpBtn" style="padding:0.75rem 1rem;">
                 Reveal Answer
               </button>
             </form>
@@ -1229,7 +1236,7 @@
                 <button type="button" class="rf-search-btn" id="ndNextMysteryBtn">
                   Play Next Mystery &rarr;
                 </button>
-                <button type="button" class="view-back-btn" id="ndLobbyReturnBtn">
+                <button type="button" class="back-btn arcade-lobby-back-btn" id="ndLobbyReturnBtn">
                   Return to Lobby
                 </button>
               </div>
@@ -1248,7 +1255,7 @@
                 <button type="button" class="rf-search-btn" id="ndNextMysteryBtn">
                   Try Another Mystery &rarr;
                 </button>
-                <button type="button" class="view-back-btn" id="ndLobbyReturnBtn">
+                <button type="button" class="back-btn arcade-lobby-back-btn" id="ndLobbyReturnBtn">
                   Return to Lobby
                 </button>
               </div>
@@ -1372,7 +1379,7 @@
       arena.innerHTML = `
         <div class="arcade-game-container">
           <div class="arcade-header-bar">
-            <button type="button" class="view-back-btn" id="arcadeBackToLobbyBtn">
+            <button type="button" class="back-btn arcade-lobby-back-btn" id="arcadeBackToLobbyBtn">
               &larr; Back to Arcade Lobby
             </button>
             <div class="arcade-title-group">
@@ -1407,7 +1414,7 @@
                 <button type="button" class="rf-preset-btn" id="wsHintBtn">
                   <i data-lucide="lightbulb" class="btn-icon"></i> Hint (Highlight 1st Letter)
                 </button>
-                <button type="button" class="view-back-btn" id="wsNextPackBtn" style="margin-top:0.5rem; width:100%; justify-content:center;">
+                <button type="button" class="rf-preset-btn" id="wsNextPackBtn" style="margin-top:0.5rem; width:100%; justify-content:center;">
                   Next Puzzle Pack &rarr;
                 </button>
               </div>
@@ -1444,7 +1451,7 @@
                 <button type="button" class="rf-search-btn" id="wsNextPackBtnVictory">
                   Next Puzzle Pack &rarr;
                 </button>
-                <button type="button" class="view-back-btn" id="wsLobbyReturnBtn">
+                <button type="button" class="back-btn arcade-lobby-back-btn" id="wsLobbyReturnBtn">
                   Return to Lobby
                 </button>
               </div>
@@ -1598,7 +1605,7 @@
       arena.innerHTML = `
         <div class="arcade-game-container">
           <div class="arcade-header-bar">
-            <button type="button" class="view-back-btn" id="arcadeBackToLobbyBtn">
+            <button type="button" class="back-btn arcade-lobby-back-btn" id="arcadeBackToLobbyBtn">
               &larr; Back to Arcade Lobby
             </button>
             <div class="arcade-title-group">
@@ -1639,10 +1646,10 @@
 
             <!-- Controls -->
             <div class="uns-controls-bar">
-              <button type="button" class="view-back-btn" id="unsClearBtn">
+              <button type="button" class="rf-preset-btn" id="unsClearBtn">
                 <i data-lucide="rotate-ccw" class="btn-icon"></i> Clear All
               </button>
-              <button type="button" class="view-back-btn" id="unsShuffleBtn">
+              <button type="button" class="rf-preset-btn" id="unsShuffleBtn">
                 <i data-lucide="shuffle" class="btn-icon"></i> Shuffle
               </button>
               <button type="button" class="rf-preset-btn" id="unsHintBtn">
@@ -1664,7 +1671,7 @@
                 <button type="button" class="rf-search-btn" id="unsNextWordBtn">
                   Next Word &rarr;
                 </button>
-                <button type="button" class="view-back-btn" id="unsLobbyReturnBtn">
+                <button type="button" class="back-btn arcade-lobby-back-btn" id="unsLobbyReturnBtn">
                   Return to Lobby
                 </button>
               </div>
@@ -1792,7 +1799,7 @@
       arena.innerHTML = `
         <div class="arcade-game-container">
           <div class="arcade-header-bar">
-            <button type="button" class="view-back-btn" id="arcadeBackToLobbyBtn">
+            <button type="button" class="back-btn arcade-lobby-back-btn" id="arcadeBackToLobbyBtn">
               &larr; Back to Arcade Lobby
             </button>
             <div class="arcade-title-group">
@@ -1871,7 +1878,7 @@
                 <button type="button" class="rf-search-btn" id="mcNextSetBtn">
                   Next Matching Challenge &rarr;
                 </button>
-                <button type="button" class="view-back-btn" id="mcLobbyReturnBtn">
+                <button type="button" class="back-btn arcade-lobby-back-btn" id="mcLobbyReturnBtn">
                   Return to Lobby
                 </button>
               </div>
@@ -1961,7 +1968,7 @@
       arena.innerHTML = `
         <div class="arcade-game-container">
           <div class="arcade-header-bar">
-            <button type="button" class="view-back-btn" id="arcadeBackToLobbyBtn">
+            <button type="button" class="back-btn arcade-lobby-back-btn" id="arcadeBackToLobbyBtn">
               &larr; Back to Arcade Lobby
             </button>
             <div class="arcade-title-group">
@@ -2032,7 +2039,7 @@
                 You solved all 5 stations and earned the <strong>Certified Lab Safety Escaper</strong> badge (+350 XP)!
               </p>
               <div style="display:flex; justify-content:center; gap:0.75rem;">
-                <button type="button" class="view-back-btn" id="escapeLobbyReturnBtn">
+                <button type="button" class="back-btn arcade-lobby-back-btn" id="escapeLobbyReturnBtn">
                   Return to Arcade Lobby
                 </button>
               </div>
@@ -2145,7 +2152,7 @@
       arena.innerHTML = `
         <div class="arcade-game-container">
           <div class="arcade-header-bar">
-            <button type="button" class="view-back-btn" id="arcadeBackToLobbyBtn">
+            <button type="button" class="back-btn arcade-lobby-back-btn" id="arcadeBackToLobbyBtn">
               &larr; Back to Arcade Lobby
             </button>
             <div class="arcade-title-group">
@@ -2167,7 +2174,7 @@
                 Your streak is currently at <strong>${status.streak} Days</strong>. Come back tomorrow for a fresh daily mystery!
               </p>
               <div style="display:flex; justify-content:center; gap:0.75rem;">
-                <button type="button" class="view-back-btn" id="dailyLobbyReturnBtn">
+                <button type="button" class="back-btn arcade-lobby-back-btn" id="dailyLobbyReturnBtn">
                   Return to Arcade Lobby
                 </button>
               </div>
