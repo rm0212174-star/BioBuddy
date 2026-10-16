@@ -850,7 +850,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const qExplanation = document.getElementById('dailyChallengeExplanation');
 
     if (metaEl) metaEl.textContent = challenge.topic;
-    if (qText) qText.textContent = challenge.question;
+    if (qText) qText.innerHTML = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(challenge.question, { escapeHtml: true }) : escapeHtml(challenge.question);
 
     if (qExplanation) {
       qExplanation.style.display = 'none';
@@ -864,7 +864,8 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.className = 'daily-opt-btn';
         btn.setAttribute('type', 'button');
         btn.setAttribute('data-idx', idx);
-        btn.innerHTML = `<strong>${String.fromCharCode(65 + idx)}.</strong> ${opt}`;
+        const formattedOpt = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(opt, { escapeHtml: true }) : escapeHtml(opt);
+        btn.innerHTML = `<strong>${String.fromCharCode(65 + idx)}.</strong> ${formattedOpt}`;
 
         btn.addEventListener('click', () => {
           qOptions.querySelectorAll('.daily-opt-btn').forEach((b) => (b.disabled = true));
@@ -888,9 +889,10 @@ document.addEventListener('DOMContentLoaded', () => {
           if (qExplanation) {
             qExplanation.style.display = 'block';
             qExplanation.className = `daily-explanation-alert ${isCorrect ? 'correct' : 'wrong'}`;
+            const formattedExpl = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(challenge.explanation, { escapeHtml: true }) : escapeHtml(challenge.explanation);
             qExplanation.innerHTML = `
               <strong><i data-lucide="${isCorrect ? 'check-circle-2' : 'x-circle'}" class="btn-icon"></i> ${isCorrect ? 'Correct Answer!' : 'Incorrect!'}</strong>
-              <p style="margin-top:0.35rem; font-size:0.86rem; line-height:1.5;">${challenge.explanation}</p>
+              <p style="margin-top:0.35rem; font-size:0.86rem; line-height:1.5;">${formattedExpl}</p>
             `;
           }
         });
@@ -1155,13 +1157,13 @@ document.addEventListener('DOMContentLoaded', () => {
                       ${p.citationCount !== null ? `<span style="font-size:0.72rem; font-weight:700; color:var(--color-accent);"><i data-lucide="bar-chart-2" class="btn-icon"></i> ${p.citationCount} Citations</span>` : ''}
                     </div>
                     <h3 style="font-size:1.1rem; font-weight:800; color:var(--text-main); line-height:1.4; margin-bottom:0.4rem;">
-                      ${escapeHtml(p.title)}
+                      ${window.BioBuddyScientific ? window.BioBuddyScientific.formatText(p.title, { escapeHtml: true }) : escapeHtml(p.title)}
                     </h3>
                     <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:0.75rem;">
                       <strong>Authors:</strong> ${escapeHtml(p.authors)}
                     </p>
                     <p style="font-size:0.88rem; color:var(--text-secondary); line-height:1.55; margin-bottom:1rem;">
-                      ${escapeHtml(p.abstract)}
+                      ${window.BioBuddyScientific ? window.BioBuddyScientific.formatText(p.abstract, { escapeHtml: true }) : escapeHtml(p.abstract)}
                     </p>
                   </div>
                 </div>
@@ -2881,7 +2883,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div style="display:flex; align-items:flex-start; gap:0.75rem; background:rgba(14,165,233,0.08); border:1px solid rgba(14,165,233,0.25); border-radius:var(--radius-md); padding:0.8rem 1rem;">
               <i data-lucide="lightbulb" class="btn-icon" style="color:var(--color-primary);"></i>
               <p style="font-size:0.86rem; color:var(--text-main); line-height:1.5; margin:0;">
-                ${escapeHtml(fact)}
+                ${window.BioBuddyScientific ? window.BioBuddyScientific.formatText(fact, { escapeHtml: true }) : escapeHtml(fact)}
               </p>
             </div>
           `).join('')}
@@ -2898,7 +2900,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div style="display:flex; align-items:flex-start; gap:0.75rem; background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.25); border-radius:var(--radius-md); padding:0.8rem 1rem;">
               <i data-lucide="shield-alert" class="btn-icon" style="color:#ef4444;"></i>
               <p style="font-size:0.86rem; color:var(--text-main); line-height:1.5; margin:0;">
-                ${escapeHtml(mistake)}
+                ${window.BioBuddyScientific ? window.BioBuddyScientific.formatText(mistake, { escapeHtml: true }) : escapeHtml(mistake)}
               </p>
             </div>
           `).join('')}
@@ -2923,17 +2925,17 @@ document.addEventListener('DOMContentLoaded', () => {
           ${mcqs.map((mcq, qIdx) => `
             <div class="mcq-card" data-mcq-index="${qIdx}">
               <div class="mcq-question">
-                <strong>Q${qIdx + 1}:</strong> ${escapeHtml(mcq.question)}
+                <strong>Q${qIdx + 1}:</strong> ${window.BioBuddyScientific ? window.BioBuddyScientific.formatText(mcq.question, { escapeHtml: true }) : escapeHtml(mcq.question)}
               </div>
               <div class="mcq-options">
                 ${mcq.options.map((opt, oIdx) => `
                   <button type="button" class="mcq-option-btn" data-q-idx="${qIdx}" data-opt-idx="${oIdx}">
-                    <span style="font-weight:700; margin-right:0.35rem;">${['A', 'B', 'C', 'D'][oIdx]}.</span> ${escapeHtml(opt)}
+                    <span style="font-weight:700; margin-right:0.35rem;">${['A', 'B', 'C', 'D'][oIdx]}.</span> ${window.BioBuddyScientific ? window.BioBuddyScientific.formatText(opt, { escapeHtml: true }) : escapeHtml(opt)}
                   </button>
                 `).join('')}
               </div>
               <div class="mcq-explanation" id="mcqExpl-${qIdx}">
-                <strong>Explanation:</strong> ${escapeHtml(mcq.explanation)}
+                <strong>Explanation:</strong> ${window.BioBuddyScientific ? window.BioBuddyScientific.formatText(mcq.explanation, { escapeHtml: true }) : escapeHtml(mcq.explanation)}
               </div>
             </div>
           `).join('')}
@@ -2957,7 +2959,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <div class="viva-question-row" data-viva-toggle="${vIdx}">
                 <div style="flex:1;">
                   <span class="catalog-cat-badge" style="font-size:0.7rem; margin-bottom:0.3rem;">Viva Question ${vIdx + 1}</span>
-                  <div class="viva-q-title">${escapeHtml(v.question)}</div>
+                  <div class="viva-q-title">${window.BioBuddyScientific ? window.BioBuddyScientific.formatText(v.question, { escapeHtml: true }) : escapeHtml(v.question)}</div>
                 </div>
                 <button type="button" class="eq-viva-toggle-btn" style="padding:0.3rem 0.65rem; font-size:0.75rem; flex-shrink:0;">
                   Reveal Answer <i data-lucide="eye" class="btn-icon-right"></i>
@@ -2965,7 +2967,7 @@ document.addEventListener('DOMContentLoaded', () => {
               </div>
               <div class="eq-viva-a-wrapper hidden" id="diagVivaAns-${vIdx}" style="margin-top:0.75rem;">
                 <div class="eq-viva-a" style="font-size:0.88rem; line-height:1.65; color:var(--text-secondary); background:var(--bg-app); padding:1rem; border-radius:var(--radius-md); border-left:3px solid #10b981;">
-                  <strong style="color:var(--text-main);">Model Academic Answer:</strong><br>${escapeHtml(v.answer)}
+                  <strong style="color:var(--text-main);">Model Academic Answer:</strong><br>${window.BioBuddyScientific ? window.BioBuddyScientific.formatText(v.answer, { escapeHtml: true }) : escapeHtml(v.answer)}
                 </div>
               </div>
             </div>
@@ -3367,7 +3369,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const topicEl = document.getElementById('quizTopicTag');
     const qTextEl = document.getElementById('quizQuestionText');
     if (topicEl) topicEl.textContent = qObj.topic || 'Biotechnology Curriculum';
-    if (qTextEl) qTextEl.textContent = qObj.question;
+    if (qTextEl) qTextEl.innerHTML = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(qObj.question, { escapeHtml: true }) : escapeHtml(qObj.question);
 
     // Hide Feedback Banner
     const feedbackBanner = document.getElementById('quizFeedbackBanner');
@@ -3393,9 +3395,10 @@ document.addEventListener('DOMContentLoaded', () => {
       optBtn.setAttribute('type', 'button');
       optBtn.setAttribute('data-idx', optIdx);
 
+      const formattedOpt = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(optText, { escapeHtml: true }) : escapeHtml(optText);
       optBtn.innerHTML = `
         <span class="mcq-option-letter">${letters[optIdx] || optIdx + 1}</span>
-        <span class="mcq-option-text">${optText}</span>
+        <span class="mcq-option-text">${formattedOpt}</span>
         <span class="mcq-option-status-icon" aria-hidden="true"></span>
       `;
 
@@ -3503,9 +3506,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const letters = ['A', 'B', 'C', 'D'];
       const optText = qObj.options[correctOptionIdx] || '';
+      const formattedOpt = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(optText, { escapeHtml: true }) : escapeHtml(optText);
+      const formattedExp = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(explanationText || 'Verified scientific curriculum concept.', { escapeHtml: true }) : escapeHtml(explanationText || 'Verified scientific curriculum concept.');
       feedbackExplanation.innerHTML = `
-        <p><strong>Correct: (${letters[correctOptionIdx] || correctOptionIdx + 1}) ${optText}</strong></p>
-        <p style="margin-top:0.4rem;">${explanationText || 'Verified scientific curriculum concept.'}</p>
+        <p><strong>Correct: (${letters[correctOptionIdx] || correctOptionIdx + 1}) ${formattedOpt}</strong></p>
+        <p style="margin-top:0.4rem;">${formattedExp}</p>
       `;
     }
 
@@ -3602,15 +3607,19 @@ document.addEventListener('DOMContentLoaded', () => {
         missedItemsList.innerHTML = quizSession.missedQuestions
           .map((m, idx) => {
             const qObj = m.questionObj;
+            const qText = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(qObj.question, { escapeHtml: true }) : escapeHtml(qObj.question);
+            const userAns = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(qObj.options[m.selectedOptionIdx], { escapeHtml: true }) : escapeHtml(qObj.options[m.selectedOptionIdx]);
+            const corrAns = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(qObj.options[m.correctOptionIdx], { escapeHtml: true }) : escapeHtml(qObj.options[m.correctOptionIdx]);
+            const rationale = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(m.explanation || qObj.explanation, { escapeHtml: true }) : escapeHtml(m.explanation || qObj.explanation);
             return `
             <div class="missed-item-card">
-              <p class="missed-q-text"><strong>Q${idx + 1}.</strong> ${qObj.question}</p>
+              <p class="missed-q-text"><strong>Q${idx + 1}.</strong> ${qText}</p>
               <div class="missed-answers-compare">
-                <span class="missed-your-answer"><i data-lucide="x-circle" class="btn-icon text-danger"></i> Your Answer: (${letters[m.selectedOptionIdx] || m.selectedOptionIdx + 1}) ${qObj.options[m.selectedOptionIdx]}</span>
-                <span class="missed-correct-answer"><i data-lucide="check-circle-2" class="btn-icon text-success"></i> Correct Answer: (${letters[m.correctOptionIdx] || m.correctOptionIdx + 1}) ${qObj.options[m.correctOptionIdx]}</span>
+                <span class="missed-your-answer"><i data-lucide="x-circle" class="btn-icon text-danger"></i> Your Answer: (${letters[m.selectedOptionIdx] || m.selectedOptionIdx + 1}) ${userAns}</span>
+                <span class="missed-correct-answer"><i data-lucide="check-circle-2" class="btn-icon text-success"></i> Correct Answer: (${letters[m.correctOptionIdx] || m.correctOptionIdx + 1}) ${corrAns}</span>
               </div>
               <div class="missed-explanation">
-                <strong>Scientific Rationale:</strong> ${m.explanation || qObj.explanation}
+                <strong>Scientific Rationale:</strong> ${rationale}
               </div>
             </div>
           `;
@@ -5592,6 +5601,8 @@ Please provide a rigorous biological interpretation of this experimental dataset
       const experiments = vlab.getExperiments();
 
       experiments.forEach(exp => {
+        const titleFormatted = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(exp.title, { escapeHtml: true }) : escapeHtml(exp.title);
+        const objFormatted = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(exp.objectives[0], { escapeHtml: true }) : escapeHtml(exp.objectives[0]);
         const card = document.createElement('div');
         card.className = 'vlab-exp-card';
         card.innerHTML = `
@@ -5599,12 +5610,12 @@ Please provide a rigorous biological interpretation of this experimental dataset
             <div class="vlab-exp-card-header">
               <div class="vlab-exp-icon"><span data-lucide="${exp.icon || 'flask-conical'}"></span></div>
               <div class="vlab-exp-info">
-                <h4>${exp.title}</h4>
-                <span class="vlab-exp-cat">${exp.category}</span>
+                <h4>${titleFormatted}</h4>
+                <span class="vlab-exp-cat">${escapeHtml(exp.category)}</span>
               </div>
             </div>
             <p style="font-size:0.85rem; color:var(--text-secondary); line-height:1.45; margin-bottom:1rem;">
-              ${exp.objectives[0]}
+              ${objFormatted}
             </p>
             <div class="vlab-meta-badges">
               <span class="vlab-chip vlab-chip-bsl">${exp.biosafetyLevel.split(' ')[0]}</span>
@@ -5652,18 +5663,18 @@ Please provide a rigorous biological interpretation of this experimental dataset
       const ppeList = document.getElementById('vlabPpeList');
       const hazEl = document.getElementById('vlabHazardText');
 
-      if (titleEl) titleEl.textContent = exp.title;
+      if (titleEl) titleEl.innerHTML = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(exp.title, { escapeHtml: true }) : escapeHtml(exp.title);
       if (bslEl) bslEl.textContent = exp.biosafetyLevel.split(' ')[0];
       if (durEl) durEl.textContent = exp.duration;
 
       if (objList) {
-        objList.innerHTML = exp.objectives.map(o => `<li>${o}</li>`).join('');
+        objList.innerHTML = exp.objectives.map(o => `<li>${window.BioBuddyScientific ? window.BioBuddyScientific.formatText(o, { escapeHtml: true }) : escapeHtml(o)}</li>`).join('');
       }
       if (ppeList) {
-        ppeList.innerHTML = exp.safetyEquipment.map(s => `<li>${s}</li>`).join('');
+        ppeList.innerHTML = exp.safetyEquipment.map(s => `<li>${escapeHtml(s)}</li>`).join('');
       }
       if (hazEl) {
-        hazEl.textContent = `Operational Hazard Notice: ${exp.hazardNotice}`;
+        hazEl.innerHTML = `<strong>Operational Hazard Notice:</strong> ${window.BioBuddyScientific ? window.BioBuddyScientific.formatText(exp.hazardNotice, { escapeHtml: true }) : escapeHtml(exp.hazardNotice)}`;
       }
 
       const resultsCard = document.getElementById('vlabResultsCard');
@@ -5690,8 +5701,8 @@ Please provide a rigorous biological interpretation of this experimental dataset
 
       if (stepNumEl) stepNumEl.textContent = vlab.currentStepIndex + 1;
       if (totalStepsEl) totalStepsEl.textContent = exp.steps.length;
-      if (nameEl) nameEl.textContent = `${step.stepNumber}. ${step.name}`;
-      if (instEl) instEl.textContent = step.instruction;
+      if (nameEl) nameEl.innerHTML = `${step.stepNumber}. ${window.BioBuddyScientific ? window.BioBuddyScientific.formatText(step.name, { escapeHtml: true }) : escapeHtml(step.name)}`;
+      if (instEl) instEl.innerHTML = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(step.instruction, { escapeHtml: true }) : escapeHtml(step.instruction);
 
       if (feedbackBox) {
         feedbackBox.style.display = 'none';
@@ -5709,9 +5720,10 @@ Please provide a rigorous biological interpretation of this experimental dataset
         step.choices.forEach(c => {
           const card = document.createElement('label');
           card.className = 'vlab-choice-card';
+          const choiceFormatted = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(c.text, { escapeHtml: true }) : escapeHtml(c.text);
           card.innerHTML = `
             <input type="radio" name="vlab_step_choice" value="${c.id}" class="vlab-choice-radio">
-            <span class="vlab-choice-text">${c.text}</span>
+            <span class="vlab-choice-text">${choiceFormatted}</span>
           `;
           choicesGroup.appendChild(card);
         });
@@ -5732,7 +5744,8 @@ Please provide a rigorous biological interpretation of this experimental dataset
 
             if (feedbackBox) {
               feedbackBox.className = `vlab-feedback-box ${res.isCorrect ? 'correct' : 'incorrect'}`;
-              feedbackBox.innerHTML = `<strong>${res.isCorrect ? '✅ Protocol Choice Validated:' : '⚠️ Experimental Error:'}</strong> ${res.feedback}`;
+              const fbFormatted = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(res.feedback, { escapeHtml: true }) : escapeHtml(res.feedback);
+              feedbackBox.innerHTML = `<strong>${res.isCorrect ? '✅ Protocol Choice Validated:' : '⚠️ Experimental Error:'}</strong> ${fbFormatted}`;
               feedbackBox.style.display = 'block';
             }
 
@@ -5930,15 +5943,19 @@ Please provide a rigorous biological interpretation of this experimental dataset
       exp.vivaQuestions.forEach((q, qIdx) => {
         const item = document.createElement('div');
         item.className = 'vlab-viva-card-item';
+        const qFormatted = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(q.question, { escapeHtml: true }) : escapeHtml(q.question);
         item.innerHTML = `
-          <div class="vlab-viva-q-title">${qIdx + 1}. ${q.question}</div>
+          <div class="vlab-viva-q-title">${qIdx + 1}. ${qFormatted}</div>
           <div class="vlab-viva-options">
-            ${q.options.map((opt, oIdx) => `
-              <label class="vlab-viva-opt-label">
-                <input type="radio" name="viva_${q.id}" value="${oIdx}">
-                <span>${opt}</span>
-              </label>
-            `).join('')}
+            ${q.options.map((opt, oIdx) => {
+              const optFormatted = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(opt, { escapeHtml: true }) : escapeHtml(opt);
+              return `
+                <label class="vlab-viva-opt-label">
+                  <input type="radio" name="viva_${q.id}" value="${oIdx}">
+                  <span>${optFormatted}</span>
+                </label>
+              `;
+            }).join('')}
           </div>
         `;
         list.appendChild(item);
@@ -5985,16 +6002,20 @@ Please provide a rigorous biological interpretation of this experimental dataset
         Object.values(results.vivaAnswers).forEach(v => {
           const item = document.createElement('div');
           item.className = `vlab-review-item ${v.isCorrect ? 'correct' : 'wrong'}`;
+          const qFmt = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(v.question, { escapeHtml: true }) : escapeHtml(v.question);
+          const selFmt = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(v.selectedText, { escapeHtml: true }) : escapeHtml(v.selectedText);
+          const corrFmt = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(v.correctText, { escapeHtml: true }) : escapeHtml(v.correctText);
+          const expFmt = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(v.explanation, { escapeHtml: true }) : escapeHtml(v.explanation);
           item.innerHTML = `
             <div style="font-weight:700; color:var(--text-main); font-size:0.9rem; margin-bottom:0.35rem;">
-              ${v.isCorrect ? '✅' : '❌'} ${v.question}
+              ${v.isCorrect ? '✅' : '❌'} ${qFmt}
             </div>
             <div style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:0.25rem;">
-              <strong>Your Answer:</strong> ${v.selectedText}
+              <strong>Your Answer:</strong> ${selFmt}
             </div>
-            ${!v.isCorrect ? `<div style="font-size:0.85rem; color:#10b981; margin-bottom:0.25rem;"><strong>Correct Defense:</strong> ${v.correctText}</div>` : ''}
+            ${!v.isCorrect ? `<div style="font-size:0.85rem; color:#10b981; margin-bottom:0.25rem;"><strong>Correct Defense:</strong> ${corrFmt}</div>` : ''}
             <div style="font-size:0.82rem; color:var(--text-muted); font-style:italic;">
-              <strong>Scientific Rationale:</strong> ${v.explanation}
+              <strong>Scientific Rationale:</strong> ${expFmt}
             </div>
           `;
           reviewList.appendChild(item);
@@ -6053,9 +6074,9 @@ Please provide a rigorous biological interpretation of this experimental dataset
     const ppiCanvas = document.getElementById('moPpiCanvas');
     const tooltip = document.getElementById('moVolcanoTooltip');
 
-    function processData(rawText, name, isExample) {
+    function processData(rawText, name, isExample, metadata = null) {
       try {
-        const dataset = mo.parseAndValidate(rawText, name, isExample);
+        const dataset = mo.parseAndValidate(rawText, name, isExample, metadata);
         renderAuditCard(dataset);
         renderAnalysis();
         showToast(`Parsed ${dataset.totalGenes} genes across ${dataset.controlCols.length} control & ${dataset.treatedCols.length} treated replicates.`, 'success');
@@ -6072,6 +6093,38 @@ Please provide a rigorous biological interpretation of this experimental dataset
       document.getElementById('moAuditControlCount').textContent = ds.controlCols.length;
       document.getElementById('moAuditTreatedCount').textContent = ds.treatedCols.length;
       document.getElementById('moAuditZeroCount').textContent = ds.zeroCount;
+
+      const provBox = document.getElementById('moAuditProvenance');
+      const accEl = document.getElementById('moProvAccession');
+      const orgEl = document.getElementById('moProvOrganism');
+      const platEl = document.getElementById('moProvPlatform');
+      const statEl = document.getElementById('moProvStatus');
+      const citEl = document.getElementById('moProvCitation');
+
+      if (provBox && ds.metadata) {
+        provBox.style.display = 'block';
+        if (accEl) accEl.textContent = ds.metadata.accession || 'N/A';
+        if (orgEl) orgEl.textContent = ds.metadata.organism || 'N/A';
+        if (platEl) platEl.textContent = ds.metadata.platform || 'N/A';
+        if (statEl) {
+          if (ds.metadata.type === 'verified_geo') {
+            statEl.innerHTML = '<span style="color:#10b981; font-weight:700;">✅ Verified NCBI GEO Benchmark (Real Experimental Data)</span>';
+          } else if (ds.metadata.type === 'simulated') {
+            statEl.innerHTML = '<span style="color:#f59e0b; font-weight:700;">⚠️ [SIMULATED] Synthetic Teaching Benchmark</span>';
+          } else {
+            statEl.textContent = ds.metadata.status || 'Audited';
+          }
+        }
+        if (citEl) citEl.textContent = ds.metadata.citation || 'N/A';
+      } else if (provBox) {
+        provBox.style.display = 'block';
+        if (accEl) accEl.textContent = 'Custom Ingestion';
+        if (orgEl) orgEl.textContent = 'User Matrix';
+        if (platEl) platEl.textContent = 'CSV/TSV Upload';
+        if (statEl) statEl.innerHTML = '<span style="color:#3b82f6; font-weight:700;">User Uploaded Expression Matrix</span>';
+        if (citEl) citEl.textContent = 'User supplied research data.';
+      }
+
       card.style.display = 'block';
     }
 
@@ -6357,8 +6410,9 @@ Please provide a rigorous biological interpretation of this experimental dataset
 
       pathways.forEach(p => {
         const tr = document.createElement('tr');
+        const pName = window.BioBuddyScientific ? window.BioBuddyScientific.formatText(p.name, { escapeHtml: true }) : escapeHtml(p.name);
         tr.innerHTML = `
-          <td><strong>${p.name}</strong></td>
+          <td><strong>${pName}</strong></td>
           <td><span class="vlab-chip vlab-chip-bsl">${p.database}</span></td>
           <td><code>${p.code}</code></td>
           <td><strong>${p.overlapCount}</strong> / ${p.totalPathwayGenes}</td>
@@ -6380,7 +6434,7 @@ Please provide a rigorous biological interpretation of this experimental dataset
         const key = e.target.value;
         if (!key || !mo.exampleDatasets[key]) return;
         const ds = mo.exampleDatasets[key];
-        processData(ds.rawCsv, ds.name, true);
+        processData(ds.rawCsv, ds.name, true, ds.metadata);
       });
     }
 

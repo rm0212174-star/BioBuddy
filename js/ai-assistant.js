@@ -723,32 +723,56 @@ You can preview BioBuddy right now with verified benchmark topics using the quic
      */
     formatMarkdown(md) {
       if (!md) return '';
-      let html = md;
 
-      // Escape HTML entities to prevent XSS
-      html = html
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
+      // Shield Code Blocks and Inline Code from math and markdown transformations
+      const codeTokens = [];
+      let text = md;
 
-      // Code blocks ```code```
-      html = html.replace(/```(?:[a-zA-Z0-9_\-]+)?\n([\s\S]*?)```/g, (match, p1) => {
-        return `<pre class="ai-code-block"><code>${p1}</code></pre>`;
+      // 1. Code blocks ```code```
+      text = text.replace(/```(?:[a-zA-Z0-9_\-]+)?\n([\s\S]*?)```/g, (match, p1) => {
+        const id = `__BIOBUDDY_MD_CODEBLOCK_${codeTokens.length}__`;
+        const escaped = String(p1)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+        codeTokens.push({ id, html: `<pre class="ai-code-block"><code>${escaped}</code></pre>` });
+        return id;
       });
 
-      // Inline code `code`
-      html = html.replace(/`([^`]+)`/g, '<code class="ai-inline-code">$1</code>');
+      // 2. Inline code `code`
+      text = text.replace(/`([^`]+)`/g, (match, p1) => {
+        const id = `__BIOBUDDY_MD_INLINECODE_${codeTokens.length}__`;
+        const escaped = String(p1)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+        codeTokens.push({ id, html: `<code class="ai-inline-code">${escaped}</code>` });
+        return id;
+      });
 
-      // Headers ###, ##, #
+      // 3. Render Scientific & Mathematical Notation
+      const sci = typeof window !== 'undefined' ? window.BioBuddyScientific : null;
+      if (sci && typeof sci.formatText === 'function') {
+        text = sci.formatText(text, { escapeHtml: true });
+      } else {
+        text = text
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      let html = text;
+
+      // 4. Headers ###, ##, #
       html = html.replace(/^### (.*$)/gim, '<h4 class="ai-msg-h4">$1</h4>');
       html = html.replace(/^## (.*$)/gim, '<h3 class="ai-msg-h3">$1</h3>');
       html = html.replace(/^# (.*$)/gim, '<h2 class="ai-msg-h2">$1</h2>');
 
-      // Bold & Italic
+      // 5. Bold & Italic
       html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
       html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
 
-      // Markdown Tables
+      // 6. Markdown Tables
       html = html.replace(/\n\|(.+)\|\n\|[-:| ]+\|\n((?:\|.+\|\n?)+)/g, (match, header, rows) => {
         const ths = header.split('|').map(s => s.trim()).filter(Boolean).map(h => `<th>${h}</th>`).join('');
         const rowLines = rows.trim().split('\n');
@@ -759,27 +783,33 @@ You can preview BioBuddy right now with verified benchmark topics using the quic
         return `<div class="ai-table-wrap"><table class="ai-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`;
       });
 
-      // Bullet lists
+      // 7. Bullet lists
       html = html.replace(/^\s*[-*]\s+(.*)$/gim, '<li class="ai-list-item">$1</li>');
       html = html.replace(/(<li class="ai-list-item">.*<\/li>\s*)+/g, '<ul class="ai-bullet-list">$&</ul>');
 
-      // Numbered lists
+      // 8. Numbered lists
       html = html.replace(/^\s*(\d+)\.\s+(.*)$/gim, '<li class="ai-num-item"><strong>$1.</strong> $2</li>');
       html = html.replace(/(<li class="ai-num-item">.*<\/li>\s*)+/g, '<ol class="ai-num-list">$&</ol>');
 
-      // Horizontal rule
+      // 9. Horizontal rule
       html = html.replace(/^---$/gim, '<hr class="ai-divider">');
 
-      // Line breaks into paragraphs
+      // 10. Line breaks into paragraphs
       html = html.replace(/\n{2,}/g, '</p><p class="ai-msg-p">');
       html = `<p class="ai-msg-p">${html}</p>`;
 
-      // Clean empty paragraphs
+      // 11. Clean empty paragraphs & unwieldy container nestings
       html = html.replace(/<p class="ai-msg-p">\s*<\/p>/g, '');
       html = html.replace(/<p class="ai-msg-p">(<h[234]>)/g, '$1');
       html = html.replace(/(<\/h[234]>)<\/p>/g, '$1');
       html = html.replace(/<p class="ai-msg-p">(<pre[\s\S]*?<\/pre>)<\/p>/g, '$1');
       html = html.replace(/<p class="ai-msg-p">(<div class="ai-table-wrap"[\s\S]*?<\/div>)<\/p>/g, '$1');
+      html = html.replace(/<p class="ai-msg-p">(<div class="sci-formula-wrap"[\s\S]*?<\/div><\/div>)<\/p>/g, '$1');
+
+      // 12. Restore shielded code blocks
+      for (let i = codeTokens.length - 1; i >= 0; i--) {
+        html = html.replace(codeTokens[i].id, codeTokens[i].html);
+      }
 
       return html;
     }

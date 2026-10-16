@@ -259,13 +259,23 @@ runTest('Multiomics: authentic reference pathways contain traceable URLs and val
   assert.ok(cellCycle.overlapCount >= 3, 'Must have >= 3 overlapping genes');
 });
 
-runTest('Multiomics: simulated benchmark datasets are explicitly labeled [Simulated]', () => {
+runTest('Multiomics: simulated benchmark datasets are explicitly labeled [Simulated] and real datasets verified', () => {
   assert.ok(EXAMPLE_DATASETS, 'Benchmark datasets must exist');
   const examples = Object.values(EXAMPLE_DATASETS);
   assert.ok(examples.length >= 2, 'Must have at least 2 example datasets');
-  examples.forEach(ex => {
-    assert.ok(ex.name.includes('[Simulated]'), `Example dataset ${ex.id} name must include [Simulated]`);
-    assert.ok(ex.sourceNotice.includes('Simulated'), `Example dataset ${ex.id} must include Simulated notice`);
+
+  const simulated = examples.filter(ex => ex.metadata?.type === 'simulated' || (!ex.metadata && (ex.id.includes('breast') || ex.id.includes('macrophage'))));
+  assert.ok(simulated.length >= 2, 'Must have at least 2 simulated benchmark datasets');
+  simulated.forEach(ex => {
+    assert.ok(ex.name.includes('[Simulated]'), `Simulated dataset ${ex.id} name must include [Simulated]`);
+    assert.ok(ex.sourceNotice.includes('Simulated'), `Simulated dataset ${ex.id} must include Simulated notice`);
+  });
+
+  const verified = examples.filter(ex => ex.metadata?.type === 'verified_geo');
+  assert.ok(verified.length >= 3, 'Must have at least 3 verified NCBI GEO benchmark datasets');
+  verified.forEach(ex => {
+    assert.ok(ex.metadata.accession.startsWith('NCBI GEO'), `Verified dataset ${ex.id} must have valid GEO accession`);
+    assert.ok(ex.metadata.citation.includes('PMID:'), `Verified dataset ${ex.id} must have valid publication PMID citation`);
   });
 });
 

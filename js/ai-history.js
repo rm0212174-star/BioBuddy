@@ -74,7 +74,11 @@
      */
     generateTitle(prompt) {
       if (!prompt || typeof prompt !== 'string') return 'New Conversation';
-      const clean = prompt
+      let raw = prompt;
+      if (typeof window !== 'undefined' && window.BioBuddyScientific && typeof window.BioBuddyScientific.cleanPlainText === 'function') {
+        raw = window.BioBuddyScientific.cleanPlainText(raw);
+      }
+      const clean = raw
         .replace(/^[#*>\-\s`]+/, '')
         .replace(/\s+/g, ' ')
         .trim();

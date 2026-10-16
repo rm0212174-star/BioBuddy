@@ -27,6 +27,10 @@
   <!-- BioBuddy Stylesheet -->
   <link rel="stylesheet" href="css/style.css?v=2.2.0">
 
+  <!-- KaTeX for Scientific Formula and Equation Rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+
   <!-- Lucide Modern Icon System -->
   <script src="js/lucide.min.js"></script>
   <script src="js/icons.js"></script>
@@ -2928,11 +2932,18 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
           <div class="seq-card mo-controls-card">
             <div class="mo-controls-grid">
               <div class="mo-control-col">
-                <label class="mo-control-label" for="moExampleDatasetSelect">1. Load Verified Benchmark Dataset:</label>
+                <label class="mo-control-label" for="moExampleDatasetSelect">1. Load Benchmark Dataset:</label>
                 <select id="moExampleDatasetSelect" class="gs-input">
                   <option value="">Select Curated Benchmark Dataset...</option>
-                  <option value="breastCancerTamoxifen">Breast Cancer (MCF-7): Tamoxifen vs Vehicle [Simulated]</option>
-                  <option value="macrophageLps">Macrophage Immune Activation: LPS vs Control [Simulated]</option>
+                  <optgroup label="Verified NCBI GEO Benchmarks (Real Experimental Data)">
+                    <option value="geoGSE60450">NCBI GEO GSE60450: Mouse Mammary Gland (Luminal vs Basal RNA-seq)</option>
+                    <option value="geoGSE49712">NCBI GEO GSE49712: SEQC/MAQC-III Reference RNA-seq (UHRR vs HBRR)</option>
+                    <option value="geoGSE19804">NCBI GEO GSE19804: Non-Small Cell Lung Cancer vs Normal Tissue</option>
+                  </optgroup>
+                  <optgroup label="Teaching Benchmarks [SIMULATED]">
+                    <option value="breastCancerTamoxifen">Breast Cancer (MCF-7): Tamoxifen vs Vehicle [Simulated]</option>
+                    <option value="macrophageLps">Macrophage Immune Activation: LPS vs Control [Simulated]</option>
+                  </optgroup>
                 </select>
               </div>
 
@@ -2988,6 +2999,18 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
               <div class="mo-audit-item">
                 <span class="mo-audit-val" id="moAuditStatusVal">Verified</span>
                 <span class="mo-audit-lbl">Validation Status</span>
+              </div>
+            </div>
+            <!-- Provenance & Traceability Notice -->
+            <div class="mo-audit-provenance" id="moAuditProvenance" style="display:none; margin-top:0.85rem; padding:0.65rem 0.9rem; border-radius:8px; font-size:0.83rem; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.25);">
+              <div style="display:flex; flex-wrap:wrap; gap:0.5rem 1.25rem; align-items:center;">
+                <span><strong>Accession:</strong> <span id="moProvAccession">-</span></span>
+                <span><strong>Organism:</strong> <span id="moProvOrganism">-</span></span>
+                <span><strong>Platform:</strong> <span id="moProvPlatform">-</span></span>
+                <span><strong>Status:</strong> <span id="moProvStatus">-</span></span>
+              </div>
+              <div style="margin-top:0.35rem;" id="moProvCitationWrap">
+                <strong>Publication Citation:</strong> <span id="moProvCitation">-</span>
               </div>
             </div>
           </div>
@@ -3473,6 +3496,7 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <!-- BioBuddy Modular Scripts -->
+  <script src="js/scientific-renderer.js?v=2.8.0"></script>
   <!-- Supabase Cloud Auth & Database Client -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/auth-supabase.js?v=2.4.0"></script>
