@@ -4596,11 +4596,16 @@ ul, ol {
   }
 
   .sum-stat-val {
-    font-size: 1.2rem;
+    font-size: 1.15rem;
+    word-break: break-word;
   }
 
   .sum-stat-lbl {
-    font-size: 0.68rem;
+    font-size: 0.65rem;
+    white-space: normal;
+    word-break: break-word;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
   }
 
   .summary-actions-row {
@@ -6777,6 +6782,7 @@ ul, ol {
 }
 
 .ai-textarea {
+  box-sizing: border-box;
   width: 100%;
   min-height: 48px;
   max-height: 140px;
@@ -13756,5 +13762,15 @@ table, .comparison-matrix-table, .opportunity-table {
 
   #view-ask-ai .ai-header-info {
     display: none !important;
+  }
+}
+
+
+/* desktop-main-wrapper-safety: Ensure main-wrapper always fills remaining desktop width */
+@media (min-width: 769px) {
+  .main-wrapper {
+    width: calc(100% - var(--sidebar-width)) !important;
+    max-width: calc(100vw - var(--sidebar-width)) !important;
+    flex: 1 1 auto !important;
   }
 }
