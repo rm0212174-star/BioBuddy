@@ -1298,14 +1298,25 @@ document.addEventListener('DOMContentLoaded', () => {
     const isDailyExhausted = typeof aiAssistant.isDailyQuotaExhausted === 'function' && aiAssistant.isDailyQuotaExhausted();
     const status = aiAssistant.getServerStatus();
 
+    const connStatus = status.connectivityStatus || (isConfigured ? 'connected' : (isOnline ? 'unconfigured' : 'offline'));
+
     // Update status pill in chat header
     if (aiStatusPill && aiStatusText) {
       if (isDailyExhausted) {
         aiStatusPill.className = 'ai-status-pill disconnected';
         aiStatusText.textContent = 'Daily AI Quota Reached (Offline Mode)';
-      } else if (isConfigured) {
+      } else if (connStatus === 'auth_error') {
+        aiStatusPill.className = 'ai-status-pill disconnected';
+        aiStatusText.textContent = 'Server AI Key Invalid';
+      } else if (connStatus === 'temporary_high_demand') {
+        aiStatusPill.className = 'ai-status-pill disconnected';
+        aiStatusText.textContent = 'AI High Demand (Temporary)';
+      } else if (isConfigured && status.modelVerified !== false) {
         aiStatusPill.className = 'ai-status-pill connected';
         aiStatusText.textContent = `Live AI Active (${aiAssistant.getModel()})`;
+      } else if (isConfigured && status.modelVerified === false) {
+        aiStatusPill.className = 'ai-status-pill disconnected';
+        aiStatusText.textContent = 'AI Model Connecting...';
       } else if (isOnline) {
         aiStatusPill.className = 'ai-status-pill disconnected';
         aiStatusText.textContent = 'Server Setup Required';

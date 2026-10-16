@@ -60,19 +60,22 @@ const MAX_PROMPT_LENGTH = parseInt(process.env.MAX_PROMPT_LENGTH, 10) || 3000;
 const MAX_PAYLOAD_BYTES = 100 * 1024; // 100 KB max request body
 
 const ALLOWED_MODELS = [
-  'gemini-3.8-flash',
   'gemini-3.6-flash',
   'gemini-3.5-flash',
-  'gemini-3.5-flash-lite',
+  'gemini-2.0-flash',
+  'gemini-1.5-flash',
   'gemini-2.5-flash',
-  'gemini-2.5-pro'
+  'gemini-2.5-pro',
+  'gemini-1.5-pro',
+  'gemini-3.8-flash',
+  'gemini-3.5-flash-lite'
 ];
 
 const MODEL_CASCADE = [
-  'gemini-3.8-flash',
   'gemini-3.6-flash',
   'gemini-3.5-flash',
-  'gemini-3.5-flash-lite'
+  'gemini-2.0-flash',
+  'gemini-1.5-flash'
 ];
 
 const envModel = (process.env.GEMINI_MODEL || '').trim();
@@ -80,7 +83,10 @@ if (envModel && !ALLOWED_MODELS.includes(envModel)) {
   ALLOWED_MODELS.unshift(envModel);
 }
 
-const DEFAULT_MODEL = envModel || 'gemini-3.8-flash';
+const DEFAULT_MODEL = envModel && ALLOWED_MODELS.includes(envModel) ? envModel : 'gemini-3.6-flash';
+let activeVerifiedModel = DEFAULT_MODEL;
+let activeModelVerified = true;
+let lastConnectivityError = null;
 
 // State tracking for upstream provider daily quota (free tier rate/daily limit)
 let isDailyQuotaExhausted = false;
@@ -366,6 +372,13 @@ function handleHealth(req, res) {
   const apiKey = getGeminiApiKey();
   const isConfigured = Boolean(apiKey);
   const dailyQuotaActive = checkDailyQuotaState();
+  const connStatus = !isConfigured
+    ? 'unconfigured'
+    : (dailyQuotaActive
+        ? 'daily_quota_exhausted'
+        : (lastConnectivityError?.isAuthError
+            ? 'auth_error'
+            : (activeModelVerified ? 'connected' : 'configured')));
 
   sendJson(req, res, 200, {
     status: 'ok',
@@ -373,8 +386,10 @@ function handleHealth(req, res) {
     version: '1.0.0',
     timestamp: new Date().toISOString(),
     geminiConfigured: isConfigured,
+    modelVerified: activeModelVerified,
+    connectivityStatus: connStatus,
     dailyQuotaExhausted: dailyQuotaActive,
-    model: DEFAULT_MODEL,
+    model: activeVerifiedModel || DEFAULT_MODEL,
     rateLimit: {
       maxPerMinute: RATE_LIMIT_PER_MINUTE,
       windowSeconds: 60
@@ -390,12 +405,21 @@ function handleStatus(req, res) {
   const apiKey = getGeminiApiKey();
   const isConfigured = Boolean(apiKey);
   const dailyQuotaActive = checkDailyQuotaState();
+  const connStatus = !isConfigured
+    ? 'unconfigured'
+    : (dailyQuotaActive
+        ? 'daily_quota_exhausted'
+        : (lastConnectivityError?.isAuthError
+            ? 'auth_error'
+            : (activeModelVerified ? 'connected' : 'configured')));
 
   sendJson(req, res, 200, {
     ok: true,
     configured: isConfigured,
+    modelVerified: activeModelVerified,
+    connectivityStatus: connStatus,
     dailyQuotaExhausted: dailyQuotaActive,
-    model: DEFAULT_MODEL,
+    model: activeVerifiedModel || DEFAULT_MODEL,
     allowedModels: ALLOWED_MODELS,
     rateLimit: {
       maxPerMinute: RATE_LIMIT_PER_MINUTE,
@@ -404,7 +428,9 @@ function handleStatus(req, res) {
     message: isConfigured
       ? (dailyQuotaActive
           ? 'BioBuddy AI configured, but upstream daily free quota is currently reached'
-          : 'BioBuddy AI Tutor backend operational')
+          : (connStatus === 'auth_error'
+              ? 'Server AI key authentication failed'
+              : `BioBuddy AI Tutor backend operational (${activeVerifiedModel || DEFAULT_MODEL})`))
       : 'GEMINI_API_KEY is not configured on server'
   });
 }
@@ -432,6 +458,8 @@ function parseGeminiError(err) {
       isDailyQuota: false,
       isPerMinuteQuota: false,
       isTimeout: true,
+      isAuthError: false,
+      isModelUnavailable: false,
       retryDelaySeconds: 5,
       sanitizedMessage: 'Request timed out while waiting for AI model response.'
     };
@@ -504,6 +532,25 @@ function parseGeminiError(err) {
     }
   }
 
+  const isAuthError = (
+    status === 401 ||
+    status === 403 ||
+    msgLower.includes('api key not valid') ||
+    msgLower.includes('unauthenticated') ||
+    msgLower.includes('permission denied') ||
+    msgLower.includes('access_token_type_unsupported')
+  );
+
+  const isModelUnavailable = (
+    status === 404 ||
+    (status === 400 && (
+      msgLower.includes('is not found') ||
+      msgLower.includes('not supported for generatecontent') ||
+      msgLower.includes('no longer available') ||
+      msgLower.includes('deprecated')
+    ))
+  );
+
   // Detect 503 / temporary high demand / service overloaded
   if (
     status === 503 ||
@@ -526,6 +573,7 @@ function parseGeminiError(err) {
   const sanitizedMessage = rawMessage
     .replace(/key=[a-zA-Z0-9_\-]+/gi, 'key=[REDACTED]')
     .replace(/AIzaSy[a-zA-Z0-9_\-]+/gi, '[REDACTED_API_KEY]')
+    .replace(/Bearer\s+[a-zA-Z0-9._\-]+/gi, 'Bearer [REDACTED]')
     .trim();
 
   return {
@@ -535,6 +583,8 @@ function parseGeminiError(err) {
     isOverloaded,
     isDailyQuota: is429 && isDailyQuota,
     isPerMinuteQuota: is429 && !isDailyQuota,
+    isAuthError,
+    isModelUnavailable,
     retryDelaySeconds,
     sanitizedMessage
   };
@@ -636,11 +686,11 @@ async function handleTest(req, res) {
  * Helper to execute Gemini generateContent request with bounded retries for transient limits
  */
 async function callGeminiApi(apiKey, model, contents, signal, allowRetry = true) {
-  // Use httpOptions with retryOptions.attempts = 1 to disable SDK-internal 5-attempt loop
+  // Use httpOptions with 18s timeout per attempt so transient issues don't hang the socket
   const ai = new GoogleGenAI({
     apiKey,
     httpOptions: {
-      timeout: 40000,
+      timeout: 18000,
       retryOptions: {
         attempts: 1 // BioBuddy manages bounded retries explicitly to prevent quota exhaustion
       }
@@ -661,6 +711,10 @@ async function callGeminiApi(apiKey, model, contents, signal, allowRetry = true)
     });
 
     const responseText = response?.text || '';
+    activeVerifiedModel = model;
+    activeModelVerified = true;
+    lastConnectivityError = null;
+
     return {
       ok: true,
       status: 200,
@@ -676,10 +730,30 @@ async function callGeminiApi(apiKey, model, contents, signal, allowRetry = true)
     };
   } catch (err) {
     const parsed = parseGeminiError(err);
+    lastConnectivityError = parsed;
 
     // If daily quota exhausted, record state immediately
     if (parsed.isDailyQuota) {
       markDailyQuotaExhausted();
+      activeModelVerified = false;
+    }
+
+    // Do NOT retry permanent errors (400, 401, 403, 404, or model unavailable)
+    if (parsed.isAuthError || parsed.isModelUnavailable || parsed.status === 401 || parsed.status === 403 || parsed.status === 404) {
+      if (parsed.isAuthError) activeModelVerified = false;
+      return {
+        ok: false,
+        status: parsed.status,
+        parsedError: parsed,
+        json: async () => ({
+          error: {
+            message: parsed.sanitizedMessage,
+            code: parsed.status,
+            quotaType: parsed.isDailyQuota ? 'daily' : (parsed.isPerMinuteQuota ? 'per_minute' : undefined),
+            retryAfter: parsed.retryDelaySeconds
+          }
+        })
+      };
     }
 
     // Bounded retry: retry for temporary per-minute rate limits OR temporary 503 high-demand spikes
@@ -878,6 +952,8 @@ async function handleChat(req, res) {
       upstreamResponse.status === 404 ||
       upstreamResponse.status === 503 ||
       upstreamResponse.status === 502 ||
+      upstreamResponse.status === 504 ||
+      upstreamResponse.parsedError?.isModelUnavailable ||
       (upstreamResponse.status === 429 && upstreamResponse.parsedError?.isPerMinuteQuota) ||
       (upstreamResponse.status === 400 && (
         String(upstreamResponse.parsedError?.sanitizedMessage || '').toLowerCase().includes('no longer available') ||
@@ -896,6 +972,8 @@ async function handleChat(req, res) {
         if (fallbackResponse.ok) {
           upstreamResponse = fallbackResponse;
           targetModel = fallbackModel;
+          activeVerifiedModel = fallbackModel;
+          activeModelVerified = true;
           break;
         }
       }

@@ -24,7 +24,7 @@ Pedagogical and Academic Standards:
 - Never invent fabricated papers, author names, DOIs, or citations. Clearly state when a literature source requires empirical database verification (e.g., PubMed, NCBI).
 - Answer general inquiries from students across adjacent scientific fields helpfully and accurately. Format answers in clean, readable Markdown.`;
 
-const ALLOWED_MODELS = ['gemini-1.5-flash', 'gemini-2.0-flash', 'gemini-3.8-flash'];
+const ALLOWED_MODELS = ['gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-2.5-flash', 'gemini-3.8-flash'];
 const { GoogleGenAI } = require('@google/genai');
 
 module.exports = async function handler(req, res) {

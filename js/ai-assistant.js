@@ -27,12 +27,12 @@
   } catch (_) {}
 
   const STORAGE_KEY_MODEL = 'biobuddy_gemini_model';
-  const DEFAULT_MODEL = 'gemini-3.8-flash';
+  const DEFAULT_MODEL = 'gemini-3.6-flash';
 
-  // Migrate deprecated model preference if user had old gemini-2.5-flash cached
+  // Migrate deprecated or unverified model preferences
   try {
     const cachedModel = localStorage.getItem(STORAGE_KEY_MODEL);
-    if (cachedModel === 'gemini-2.5-flash' || cachedModel === 'gemini-3.5-flash') {
+    if (!cachedModel || cachedModel === 'gemini-3.8-flash' || cachedModel === 'gemini-2.5-flash') {
       localStorage.setItem(STORAGE_KEY_MODEL, DEFAULT_MODEL);
     }
   } catch (_) {}
@@ -276,16 +276,23 @@ $$\\text{Mass} = 1.0\\text{ mol/L} \\times 1.0\\text{ L} \\times 121.14\\text{ g
           this.serverStatus = {
             checked: true,
             configured: Boolean(healthData.geminiConfigured),
+            modelVerified: Boolean(healthData.modelVerified),
+            connectivityStatus: healthData.connectivityStatus || (healthData.geminiConfigured ? 'connected' : 'unconfigured'),
             online: true,
             dailyQuotaExhausted: dailyExhausted,
             model: healthData.model || this.model,
             rateLimit: healthData.rateLimit || { maxPerMinute: 15, windowSeconds: 60 },
             message: dailyExhausted
               ? 'Upstream daily Gemini quota reached (offline curriculum and equipment active)'
-              : (healthData.geminiConfigured
-                  ? 'BioBuddy AI Tutor backend operational'
-                  : 'GEMINI_API_KEY is not configured on server')
+              : (healthData.connectivityStatus === 'auth_error'
+                  ? 'Server AI key authentication failed'
+                  : (healthData.geminiConfigured
+                      ? `BioBuddy AI Tutor operational (${healthData.model || this.model})`
+                      : 'GEMINI_API_KEY is not configured on server'))
           };
+          if (healthData.model) {
+            this.model = healthData.model;
+          }
         } else {
           // If health failed, try /api/ai/status
           const statusRes = await fetch(`${this.apiBaseUrl}/api/ai/status`, {
@@ -604,18 +611,25 @@ $$\\text{Mass} = 1.0\\text{ mol/L} \\times 1.0\\text{ L} \\times 121.14\\text{ g
                 throw rateErr;
               } else if (response.status === 503) {
                 if (data.error === 'GEMINI_NOT_CONFIGURED') {
-                  // Server reported key is not configured
                   this.serverStatus.configured = false;
+                  this.serverStatus.connectivityStatus = 'unconfigured';
                   window.dispatchEvent(new CustomEvent('biobuddy:aiStatusChanged', { detail: { ...this.serverStatus } }));
                 } else {
-                  // Server reported upstream model high demand (503)
+                  this.serverStatus.connectivityStatus = 'temporary_high_demand';
+                  window.dispatchEvent(new CustomEvent('biobuddy:aiStatusChanged', { detail: { ...this.serverStatus } }));
                   const retryAfter = data.retryAfter || (response.headers?.get ? parseInt(response.headers.get('Retry-After'), 10) : 5) || 5;
-                  const demandErr = new Error(data.message || 'The AI model is currently experiencing high demand. Please try again in a few moments.');
+                  const demandErr = new Error(data.message || 'The AI model is currently experiencing high demand (503). Please wait a moment and try again.');
                   demandErr.isRateLimit = true;
                   demandErr.retryAfter = retryAfter;
                   demandErr.retryable = true;
                   throw demandErr;
                 }
+              } else if (response.status === 502 && data.error === 'AI_AUTH_ERROR') {
+                this.serverStatus.connectivityStatus = 'auth_error';
+                window.dispatchEvent(new CustomEvent('biobuddy:aiStatusChanged', { detail: { ...this.serverStatus } }));
+                const authErr = new Error(data.message || 'Server AI key authentication failed. Please verify the server configuration.');
+                authErr.isAuthError = true;
+                throw authErr;
               } else {
                 throw new Error(data.message || `Server error (${response.status})`);
               }
