@@ -6458,9 +6458,11 @@ Please provide a rigorous biological interpretation of this experimental dataset
   const dockAiBtn = document.getElementById('dockAiBtn');
   const dockLeaderboardBtn = document.getElementById('dockLeaderboardBtn');
 
+  const dockExamPrepBtn = document.getElementById('dockExamPrepBtn');
   if (dockEquipmentBtn) dockEquipmentBtn.addEventListener('click', () => switchView('equipment'));
   if (dockDiagramsBtn) dockDiagramsBtn.addEventListener('click', () => switchView('diagrams'));
   if (dockQuestionBankBtn) dockQuestionBankBtn.addEventListener('click', () => switchView('questionBank'));
+  if (dockExamPrepBtn) dockExamPrepBtn.addEventListener('click', () => switchView('examPrep'));
   if (dockResearchBtn) dockResearchBtn.addEventListener('click', () => switchView('researchFinder'));
   if (dockArcadeBtn) dockArcadeBtn.addEventListener('click', () => switchView('arcade'));
   if (dockCareerBtn) dockCareerBtn.addEventListener('click', () => switchView('career'));

@@ -412,15 +412,17 @@ async function runExamPrepTests() {
       const attemptId = genResult.attemptId;
       const sessionToken = genResult.sessionToken;
 
-      // Record answer for Q0 with incorrect option
+      // Record answer for an MCQ with incorrect option
       const attempt = serverInstance.attempts.get(attemptId);
-      const q0 = attempt.questions[0];
-      const wrongAnswer = (q0.shuffledCorrectIndex === 0) ? 1 : 0;
+      const mcqIdx = attempt.questions.findIndex(q => q.type === 'MCQ');
+      assert.ok(mcqIdx !== -1, 'At least one MCQ exists in attempt');
+      const qMcq = attempt.questions[mcqIdx];
+      const wrongAnswer = (qMcq.shuffledCorrectIndex === 0) ? 1 : 0;
 
       serverInstance.recordAnswer({
         attemptId,
         sessionToken,
-        questionIndex: 0,
+        questionIndex: mcqIdx,
         answer: wrongAnswer
       });
 
