@@ -133,6 +133,13 @@
               </a>
             </li>
             <li class="nav-item">
+              <a href="#exam-prep" class="nav-link" data-nav="exam-prep" id="sidebarExamPrepLink">
+                <span class="nav-icon" data-lucide="graduation-cap" aria-hidden="true"></span>
+                <span class="nav-label">Exam Preparation</span>
+                <span class="nav-badge" style="background:#e0f2fe; color:#0284c7; font-weight:700;">GATE &amp; NET</span>
+              </a>
+            </li>
+            <li class="nav-item">
               <a href="#research-finder" class="nav-link" data-nav="research-finder">
                 <span class="nav-icon" data-lucide="search" aria-hidden="true"></span>
                 <span class="nav-label">Research Finder</span>
@@ -466,6 +473,9 @@
                 </span>
                 <span class="hero-chip" style="cursor:pointer;" data-nav="question-bank">
                   <span class="chip-icon" data-lucide="book-open" aria-hidden="true"></span> 24 Subject Curricula
+                </span>
+                <span class="hero-chip" style="cursor:pointer;" data-nav="exam-prep">
+                  <span class="chip-icon" data-lucide="graduation-cap" aria-hidden="true"></span> GATE XL &amp; CSIR NET Prep
                 </span>
                 <span class="hero-chip" style="cursor:pointer;" data-nav="research-finder">
                   <span class="chip-icon" data-lucide="search" aria-hidden="true"></span> Live Research Finder
@@ -3005,6 +3015,11 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
           </div>
         </div> <!-- /#view-eln -->
 
+        <!-- ===================================================================
+             VIEW: EXAM PREPARATION (GATE XL & CSIR-UGC NET LIFE SCIENCES)
+             =================================================================== -->
+        <div id="view-exam-prep" class="app-view" style="display: none;"></div>
+
         <!-- ELN New/Edit Entry Modal -->
         <div class="career-modal-overlay" id="elnEditorModal" style="display:none;" aria-hidden="true" role="dialog">
           <div class="career-modal-dialog eln-modal-dialog">
@@ -3351,6 +3366,9 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
   <script src="js/ai-assistant.js?v=2.2.0"></script>
   <script src="js/multiomics-studio.js?v=2.7.0"></script>
   <script src="js/lab-notebook.js?v=2.7.0"></script>
+  <script src="js/exam-data.js?v=3.0.0"></script>
+  <script src="js/scientific-calculator.js?v=3.0.0"></script>
+  <script src="js/exam-prep.js?v=3.0.0"></script>
   <script src="js/app.js?v=2.2.0"></script>
   <script>
     if ('serviceWorker' in navigator) {

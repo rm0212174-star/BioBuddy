@@ -73,7 +73,8 @@ document.addEventListener('DOMContentLoaded', () => {
     leaderboard: document.getElementById('view-leaderboard'),
     profile: document.getElementById('view-profile'),
     multiomics: document.getElementById('view-multiomics'),
-    eln: document.getElementById('view-eln')
+    eln: document.getElementById('view-eln'),
+    examPrep: document.getElementById('view-exam-prep')
   };
   views['login'] = views.login;
   views['signin'] = views.login;
@@ -112,6 +113,11 @@ document.addEventListener('DOMContentLoaded', () => {
   views['eln'] = views.eln;
   views['lab-notebook'] = views.eln;
   views['notebook'] = views.eln;
+  views['exam-prep'] = views.examPrep;
+  views['examprep'] = views.examPrep;
+  views['exam-preparation'] = views.examPrep;
+  views['gate-xl'] = views.examPrep;
+  views['csir-net'] = views.examPrep;
 
   // Global Scholar Google Authentication Gate (All Student-Only Features Strictly Protected)
   const PROTECTED_VIEWS = new Set([
@@ -132,7 +138,9 @@ document.addEventListener('DOMContentLoaded', () => {
     'leaderboard',
     'profile',
     'multiomics',
-    'eln'
+    'eln',
+    'examPrep',
+    'exam-prep'
   ]);
 
   const PROTECTED_FEATURE_NAMES = {
@@ -153,7 +161,8 @@ document.addEventListener('DOMContentLoaded', () => {
     leaderboard: 'Live Scholar Leaderboard',
     profile: 'Student Profile & Cloud Progress',
     multiomics: 'Multiomics & Systems Biology Studio',
-    eln: 'Electronic Lab Notebook (ELN)'
+    eln: 'Electronic Lab Notebook (ELN)',
+    examPrep: 'GATE XL & CSIR-UGC NET Life Sciences Preparation Center'
   };
 
   let pendingProtectedNavigation = null;
@@ -397,6 +406,8 @@ document.addEventListener('DOMContentLoaded', () => {
       viewName = 'multiomics';
     } else if (viewName === 'lab-notebook' || viewName === 'notebook' || viewName === 'electronic-lab-notebook') {
       viewName = 'eln';
+    } else if (viewName === 'exam-prep' || viewName === 'examprep' || viewName === 'exam-preparation' || viewName === 'gate-xl' || viewName === 'csir-net') {
+      viewName = 'examPrep';
     }
 
     if (!views[viewName]) {
@@ -496,6 +507,11 @@ document.addEventListener('DOMContentLoaded', () => {
           if (window.location.hash !== '#eln') {
             window.history.pushState(null, '', '#eln');
           }
+        } else if (viewName === 'examPrep') {
+          const targetHash = payload ? `#exam-prep/${payload}` : '#exam-prep';
+          if (window.location.hash !== targetHash) {
+            window.history.pushState(null, '', targetHash);
+          }
         }
       } catch (e) {}
     } else if (isBackAction && viewName === 'dashboard' && window.location.hash && window.location.hash !== '#dashboard') {
@@ -527,6 +543,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ((viewName === 'equipment' || viewName === 'equipmentDetail') && (navTarget === 'equipment' || navTarget === 'lab-equipment')) ||
         ((viewName === 'diagrams' || viewName === 'diagramDetail') && (navTarget === 'diagrams' || navTarget === 'diagram-library' || navTarget === 'scientific-diagrams')) ||
         ((viewName === 'questionBank' || viewName === 'quiz') && navTarget === 'question-bank') ||
+        ((viewName === 'examPrep') && (navTarget === 'exam-prep' || navTarget === 'exam-preparation' || navTarget === 'gate-xl' || navTarget === 'csir-net')) ||
         (viewName === 'researchFinder' && navTarget === 'research-finder') ||
         ((viewName === 'arcade' || viewName === 'puzzle-arcade') && (navTarget === 'arcade' || navTarget === 'puzzle-arcade')) ||
         ((viewName === 'career' || viewName === 'career-opportunities') && (navTarget === 'career' || navTarget === 'career-opportunities')) ||
@@ -719,6 +736,17 @@ document.addEventListener('DOMContentLoaded', () => {
         if (views.eln) views.eln.style.display = 'block';
         if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Lab Notebook (ELN)';
         initElnUI();
+        break;
+
+      case 'examPrep':
+      case 'exam-prep':
+      case 'gate-xl':
+      case 'csir-net':
+        if (views.examPrep) views.examPrep.style.display = 'block';
+        if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Exam Preparation (GATE XL & CSIR NET)';
+        if (window.BioBuddyExamPrepInstance) {
+          window.BioBuddyExamPrepInstance.mount(views.examPrep, payload);
+        }
         break;
     }
 
@@ -6335,6 +6363,7 @@ Please provide a rigorous biological interpretation of this experimental dataset
       else if (target === 'equipment' || target === 'lab-equipment') switchView('equipment');
       else if (target === 'diagrams' || target === 'diagram-library' || target === 'scientific-diagrams') switchView('diagrams');
       else if (target === 'question-bank') switchView('questionBank');
+      else if (target === 'exam-prep' || target === 'exam-preparation' || target === 'gate-xl' || target === 'csir-net') switchView('examPrep');
       else if (target === 'research-finder') switchView('researchFinder');
       else if (target === 'sequence-lab' || target === 'sequences' || target === 'fasta' || target === 'blast') switchView('sequenceLab');
       else if (target === 'graph-studio' || target === 'graphs' || target === 'charts' || target === 'plot') switchView('graphStudio');
@@ -6366,6 +6395,9 @@ Please provide a rigorous biological interpretation of this experimental dataset
     } else if (dest === 'question-bank') {
       e.preventDefault();
       switchView('questionBank');
+    } else if (dest === 'exam-prep' || dest === 'exam-preparation' || dest === 'gate-xl' || dest === 'csir-net') {
+      e.preventDefault();
+      switchView('examPrep');
     } else if (dest === 'research-finder') {
       e.preventDefault();
       switchView('researchFinder');
@@ -6688,6 +6720,19 @@ Please provide a rigorous biological interpretation of this experimental dataset
 
     if (lower === 'eln' || lower === 'lab-notebook' || lower === 'notebook' || lower === 'electronic-lab-notebook') {
       switchView('eln');
+      return;
+    }
+
+    if (lower === 'exam-prep' || lower === 'examprep' || lower === 'exam-preparation' || lower === 'gate-xl' || lower === 'csir-net' || rawPath.startsWith('exam-prep/') || rawPath.startsWith('gate-xl/') || rawPath.startsWith('csir-net/')) {
+      let sub = null;
+      if (rawPath.includes('/')) {
+        sub = rawPath.split('/')[1];
+      } else if (lower === 'gate-xl') {
+        sub = 'gate-xl';
+      } else if (lower === 'csir-net') {
+        sub = 'csir-net';
+      }
+      switchView('examPrep', sub);
       return;
     }
 

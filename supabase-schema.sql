@@ -527,3 +527,69 @@ end $$;
 
 grant select, insert, update, delete on public.lab_notebook_entries to authenticated;
 
+
+-- ==============================================================================
+-- 9. Create GATE XL & CSIR NET Exam Attempts Table
+-- ==============================================================================
+create table if not exists public.exam_attempts (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  attempt_id text not null,
+  exam text not null default 'gate-xl',
+  mode text not null default 'subject_wise',
+  subject_codes text[] default '{}'::text[],
+  raw_score numeric not null default 0,
+  max_score numeric not null default 0,
+  accuracy_pct numeric not null default 0,
+  duration_seconds integer not null default 0,
+  detail_json jsonb default '{}'::jsonb,
+  completed_at timestamptz not null default now()
+);
+
+create index if not exists idx_exam_attempts_user on public.exam_attempts(user_id, completed_at desc);
+create index if not exists idx_exam_attempts_exam on public.exam_attempts(exam, mode);
+
+alter table public.exam_attempts enable row level security;
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'exam_attempts' and policyname = 'Users can select own exam attempts'
+  ) then
+    create policy "Users can select own exam attempts"
+      on public.exam_attempts for select
+      using (auth.uid() = user_id);
+  end if;
+
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'exam_attempts' and policyname = 'Users can insert own exam attempts'
+  ) then
+    create policy "Users can insert own exam attempts"
+      on public.exam_attempts for insert
+      with check (auth.uid() = user_id);
+  end if;
+
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'exam_attempts' and policyname = 'Users can update own exam attempts'
+  ) then
+    create policy "Users can update own exam attempts"
+      on public.exam_attempts for update
+      using (auth.uid() = user_id)
+      with check (auth.uid() = user_id);
+  end if;
+
+  if not exists (
+    select 1 from pg_policies
+    where schemaname = 'public' and tablename = 'exam_attempts' and policyname = 'Users can delete own exam attempts'
+  ) then
+    create policy "Users can delete own exam attempts"
+      on public.exam_attempts for delete
+      using (auth.uid() = user_id);
+  end if;
+end $$;
+
+grant select, insert, update, delete on public.exam_attempts to authenticated;
+

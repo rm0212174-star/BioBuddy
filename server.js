@@ -21,6 +21,8 @@ const BioBuddyResearchService = require('./js/research-service.js');
 const serverResearchService = new BioBuddyResearchService();
 const BioBuddyQuizServer = require('./js/quiz-server.js');
 const serverQuizService = new BioBuddyQuizServer({ rootDir: __dirname });
+const BioBuddyExamServer = require('./js/exam-server.js');
+const serverExamService = new BioBuddyExamServer({ rootDir: __dirname });
 
 // --- 1. Automatic .env file loader (Pure Node.js) ---
 function loadDotEnv(envFilePath) {
@@ -1420,6 +1422,206 @@ function handleAuthConfig(req, res) {
   });
 }
 
+// =============================================================================
+// Exam Preparation Center (GATE XL & CSIR NET) API Handlers
+// =============================================================================
+
+function extractExamUserContext(req, body = {}) {
+  let userId = 'guest';
+  let userRole = 'scholar';
+  let isPremium = false;
+
+  // 1. Inspect Authorization Bearer token (Supabase JWT payload)
+  const authHeader = req.headers.authorization || req.headers.Authorization;
+  if (authHeader && typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
+    const token = authHeader.slice(7).trim();
+    try {
+      const parts = token.split('.');
+      if (parts.length === 3) {
+        const payloadStr = Buffer.from(parts[1], 'base64url').toString('utf8');
+        const payload = JSON.parse(payloadStr);
+        if (payload.sub) userId = payload.sub;
+        if (payload.role) userRole = payload.role;
+        const meta = payload.user_metadata || {};
+        const appMeta = payload.app_metadata || {};
+        if (
+          meta.is_premium === true ||
+          appMeta.is_premium === true ||
+          meta.role === 'premium_scholar' ||
+          appMeta.role === 'premium_scholar' ||
+          userRole === 'admin'
+        ) {
+          isPremium = true;
+        }
+      }
+    } catch (_) {}
+  }
+
+  // 2. Custom header verification
+  const headerUser = req.headers['x-biobuddy-user-id'] || req.headers['x-user-id'];
+  if (headerUser && typeof headerUser === 'string' && headerUser.trim()) {
+    userId = headerUser.trim();
+  }
+  if (body && typeof body.userId === 'string' && body.userId.trim()) {
+    userId = body.userId.trim();
+  }
+
+  // Premium entitlement header verification
+  if (req.headers['x-biobuddy-premium'] === 'true' && (userRole === 'admin' || userId !== 'guest')) {
+    isPremium = true;
+  }
+
+  return {
+    userId,
+    userRole,
+    isPremium,
+    clientIp: getClientIp(req)
+  };
+}
+
+function handleExamSyllabus(req, res, parsedUrl) {
+  let examId = parsedUrl.searchParams.get('exam') || '';
+  const match = parsedUrl.pathname.match(/^\/api\/exams\/([^/]+)\/syllabus\/?$/);
+  if (match) {
+    examId = match[1];
+  }
+  if (!examId) examId = 'gate-xl';
+
+  const result = serverExamService.getSyllabus(examId);
+  return sendJson(req, res, result.statusCode || (result.ok ? 200 : 404), result);
+}
+
+function handleExamAvailability(req, res, parsedUrl) {
+  let examId = parsedUrl.searchParams.get('exam') || '';
+  const match = parsedUrl.pathname.match(/^\/api\/exams\/([^/]+)\/questions\/availability\/?$/);
+  if (match) {
+    examId = match[1];
+  }
+  if (!examId) examId = 'gate-xl';
+
+  const subjectCodes = (parsedUrl.searchParams.get('subjectCodes') || '').split(',').map(s => s.trim()).filter(Boolean);
+  const units = (parsedUrl.searchParams.get('units') || '').split(',').map(s => s.trim()).filter(Boolean);
+  const yearStart = parsedUrl.searchParams.get('yearStart');
+  const yearEnd = parsedUrl.searchParams.get('yearEnd');
+  const difficulty = parsedUrl.searchParams.get('difficulty');
+  const sourceMode = parsedUrl.searchParams.get('sourceMode');
+
+  const result = serverExamService.getQuestionsAvailability({
+    exam: examId,
+    subjectCodes,
+    units,
+    yearStart,
+    yearEnd,
+    difficulty,
+    sourceMode
+  });
+  return sendJson(req, res, 200, result);
+}
+
+async function handleExamCustomTestPreview(req, res) {
+  let body = {};
+  try {
+    body = await parseJsonBody(req);
+  } catch (err) {
+    return sendJson(req, res, 400, { ok: false, error: 'INVALID_JSON', message: 'Request body must be valid JSON.' });
+  }
+
+  const result = serverExamService.previewCustomTest(body);
+  return sendJson(req, res, 200, result);
+}
+
+async function handleExamCustomTestGenerate(req, res) {
+  let body = {};
+  try {
+    body = await parseJsonBody(req);
+  } catch (err) {
+    return sendJson(req, res, 400, { ok: false, error: 'INVALID_JSON', message: 'Request body must be valid JSON.' });
+  }
+
+  const userCtx = extractExamUserContext(req, body);
+  const result = serverExamService.generateCustomTest({
+    ...body,
+    clientIp: userCtx.clientIp,
+    userId: userCtx.userId,
+    userRole: userCtx.userRole,
+    isPremium: userCtx.isPremium
+  });
+
+  return sendJson(req, res, result.statusCode || (result.ok ? 200 : 400), result);
+}
+
+async function handleExamRecordAnswer(req, res, parsedUrl) {
+  let body = {};
+  try {
+    body = await parseJsonBody(req);
+  } catch (err) {
+    return sendJson(req, res, 400, { ok: false, error: 'INVALID_JSON', message: 'Request body must be valid JSON.' });
+  }
+
+  let attemptId = body.attemptId;
+  const match = parsedUrl.pathname.match(/^\/api\/exams\/attempts\/([^/]+)\/answer\/?$/);
+  if (match) {
+    attemptId = match[1];
+  }
+
+  const result = serverExamService.recordAnswer({
+    attemptId,
+    sessionToken: body.sessionToken,
+    questionIndex: body.questionIndex,
+    answer: body.answer,
+    markForReview: body.markForReview
+  });
+
+  return sendJson(req, res, result.statusCode || (result.ok ? 200 : 400), result);
+}
+
+async function handleExamSubmitAttempt(req, res, parsedUrl) {
+  let body = {};
+  try {
+    body = await parseJsonBody(req);
+  } catch (err) {
+    return sendJson(req, res, 400, { ok: false, error: 'INVALID_JSON', message: 'Request body must be valid JSON.' });
+  }
+
+  let attemptId = body.attemptId;
+  const match = parsedUrl.pathname.match(/^\/api\/exams\/attempts\/([^/]+)\/submit\/?$/);
+  if (match) {
+    attemptId = match[1];
+  }
+
+  const result = serverExamService.submitAttempt({
+    attemptId,
+    sessionToken: body.sessionToken
+  });
+
+  return sendJson(req, res, result.statusCode || (result.ok ? 200 : 400), result);
+}
+
+function handleExamReview(req, res, parsedUrl) {
+  let attemptId = parsedUrl.searchParams.get('attemptId');
+  const match = parsedUrl.pathname.match(/^\/api\/exams\/attempts\/([^/]+)\/review\/?$/);
+  if (match) {
+    attemptId = match[1];
+  }
+  const sessionToken = parsedUrl.searchParams.get('sessionToken') || req.headers['x-session-token'];
+
+  const result = serverExamService.getAttemptReview({ attemptId, sessionToken });
+  return sendJson(req, res, result.statusCode || (result.ok ? 200 : 400), result);
+}
+
+function handleExamQotd(req, res, parsedUrl) {
+  const exam = parsedUrl.searchParams.get('exam') || 'gate-xl';
+  const result = serverExamService.getQotd(exam);
+  return sendJson(req, res, result.ok ? 200 : 404, result);
+}
+
+function handleExamHistory(req, res, parsedUrl) {
+  const userCtx = extractExamUserContext(req);
+  const history = serverExamService.userHistory.get(userCtx.userId) || [];
+  return sendJson(req, res, 200, { ok: true, userId: userCtx.userId, history });
+}
+
+
 /**
  * BLAST Backend Proxy Routes:
  * - POST /api/blast/submit
@@ -1603,6 +1805,9 @@ const BLOCKED_DIR_PREFIXES = new Set([
 const BLOCKED_FILENAMES = new Set([
   'server.js',
   'quiz-server.js',
+  'exam-server.js',
+  'exam-questions-gate.js',
+  'exam-questions-csir.js',
   'package.json',
   'package-lock.json',
   'npm-shrinkwrap.json',
@@ -1907,6 +2112,58 @@ const server = http.createServer((req, res) => {
 
   if (pathname === '/api/blast/results' && method === 'GET') {
     return handleBlastResults(req, res, parsedUrl);
+  }
+
+  // Exam Preparation Center (GATE XL & CSIR NET) Routes
+  if (
+    ((pathname.startsWith('/api/exams/') && pathname.endsWith('/syllabus')) || pathname === '/api/exams/syllabus') &&
+    method === 'GET'
+  ) {
+    return handleExamSyllabus(req, res, parsedUrl);
+  }
+
+  if (
+    ((pathname.startsWith('/api/exams/') && pathname.includes('/questions/availability')) || pathname === '/api/exams/questions/availability') &&
+    method === 'GET'
+  ) {
+    return handleExamAvailability(req, res, parsedUrl);
+  }
+
+  if (pathname === '/api/exams/custom-test/preview' && method === 'POST') {
+    return handleExamCustomTestPreview(req, res);
+  }
+
+  if (pathname === '/api/exams/custom-test/generate' && method === 'POST') {
+    return handleExamCustomTestGenerate(req, res);
+  }
+
+  if (
+    ((pathname.startsWith('/api/exams/attempts/') && pathname.endsWith('/answer')) || pathname === '/api/exams/attempt/answer') &&
+    method === 'POST'
+  ) {
+    return handleExamRecordAnswer(req, res, parsedUrl);
+  }
+
+  if (
+    ((pathname.startsWith('/api/exams/attempts/') && pathname.endsWith('/submit')) || pathname === '/api/exams/attempt/submit') &&
+    method === 'POST'
+  ) {
+    return handleExamSubmitAttempt(req, res, parsedUrl);
+  }
+
+  if (
+    ((pathname.startsWith('/api/exams/attempts/') && pathname.endsWith('/review')) || pathname === '/api/exams/attempt/review') &&
+    method === 'GET'
+  ) {
+    return handleExamReview(req, res, parsedUrl);
+  }
+
+  if (pathname === '/api/exams/qotd' && method === 'GET') {
+    return handleExamQotd(req, res, parsedUrl);
+  }
+
+  if (pathname === '/api/exams/history' && method === 'GET') {
+    return handleExamHistory(req, res, parsedUrl);
   }
 
   // Reject unsupported methods on API routes
