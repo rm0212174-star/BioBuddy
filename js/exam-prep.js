@@ -971,18 +971,165 @@
       modal.className = 'exam-modal-overlay';
       modal.id = 'syllabusModalOverlay';
 
+      let currentPdfDoc = null;
+      let currentZoom = 1.0;
+      let isFitWidth = true;
+      let activePageNum = 1;
+      let renderTaskToken = 0;
+
       const closeModal = () => {
         window.removeEventListener('keydown', handleKeydown);
+        window.removeEventListener('resize', handleResize);
         modal.remove();
       };
 
       const handleKeydown = (e) => {
         if (e.key === 'Escape') closeModal();
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') jumpPage(1);
+        if (e.key === 'ArrowLeft' || e.key === 'PageUp') jumpPage(-1);
       };
       window.addEventListener('keydown', handleKeydown);
 
+      const handleResize = () => {
+        if (isFitWidth && currentPdfDoc) {
+          renderAllPages();
+        }
+      };
+      window.addEventListener('resize', handleResize);
+
+      const jumpPage = (direction) => {
+        if (!currentPdfDoc) return;
+        const target = Math.max(1, Math.min(currentPdfDoc.numPages, activePageNum + direction));
+        const el = modal.querySelector('#pdf-page-' + target);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          activePageNum = target;
+          updatePageIndicator();
+        }
+      };
+
+      const updatePageIndicator = () => {
+        const ind = modal.querySelector('#pdfPageIndicator');
+        if (ind && currentPdfDoc) {
+          ind.textContent = `Page ${activePageNum} of ${currentPdfDoc.numPages}`;
+        }
+      };
+
+      const renderAllPages = async () => {
+        if (!currentPdfDoc) return;
+        const token = ++renderTaskToken;
+        const scrollArea = modal.querySelector('#syllabusScrollArea');
+        if (!scrollArea) return;
+
+        const containerWidth = scrollArea.clientWidth > 100 ? scrollArea.clientWidth : window.innerWidth;
+        const isMobile = window.innerWidth <= 640;
+
+        for (let p = 1; p <= currentPdfDoc.numPages; p++) {
+          if (token !== renderTaskToken) return; // Stale render cancelled
+          const pageContainer = modal.querySelector('#pdf-page-' + p);
+          if (!pageContainer) continue;
+
+          try {
+            const page = await currentPdfDoc.getPage(p);
+            if (token !== renderTaskToken) return;
+
+            const unscaled = page.getViewport({ scale: 1.0 });
+            const targetWidth = Math.max(280, (isMobile ? containerWidth - 24 : Math.min(containerWidth - 48, 960)) * currentZoom);
+            const scale = targetWidth / unscaled.width;
+            const viewport = page.getViewport({ scale: scale });
+
+            pageContainer.style.width = Math.floor(viewport.width) + 'px';
+            pageContainer.style.height = Math.floor(viewport.height) + 'px';
+
+            pageContainer.innerHTML = '';
+            const canvas = document.createElement('canvas');
+            canvas.className = 'pdf-page-canvas';
+            pageContainer.appendChild(canvas);
+
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.floor(viewport.width * dpr);
+            canvas.height = Math.floor(viewport.height * dpr);
+            canvas.style.width = viewport.width + 'px';
+            canvas.style.height = viewport.height + 'px';
+
+            const ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            await page.render({
+              canvasContext: ctx,
+              viewport: viewport
+            }).promise;
+          } catch (err) {
+            console.warn(`[PDFViewer] Page ${p} render notice:`, err);
+          }
+        }
+      };
+
+      const loadPdfWithEngine = async (url) => {
+        const scrollArea = modal.querySelector('#syllabusScrollArea');
+        if (!scrollArea) return;
+
+        scrollArea.innerHTML = `
+          <div class="pdf-loading-state">
+            <div class="pdf-spinner"></div>
+            <span>Loading official document (${selectedTitle})...</span>
+          </div>
+        `;
+
+        if (typeof root.pdfjsLib !== 'undefined') {
+          try {
+            root.pdfjsLib.GlobalWorkerOptions.workerSrc = '/js/pdf.worker.min.js';
+            const loadingTask = root.pdfjsLib.getDocument({
+              url: url,
+              cMapUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',
+              cMapPacked: true
+            });
+
+            currentPdfDoc = await loadingTask.promise;
+            activePageNum = 1;
+            scrollArea.innerHTML = '';
+
+            for (let p = 1; p <= currentPdfDoc.numPages; p++) {
+              const pageDiv = document.createElement('div');
+              pageDiv.className = 'pdf-page-container';
+              pageDiv.id = 'pdf-page-' + p;
+              pageDiv.setAttribute('data-page-num', p);
+              scrollArea.appendChild(pageDiv);
+            }
+
+            updatePageIndicator();
+            await renderAllPages();
+
+            // Set up scroll observer to track active page
+            if ('IntersectionObserver' in window) {
+              const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                  if (entry.isIntersecting) {
+                    const num = parseInt(entry.target.getAttribute('data-page-num'), 10);
+                    if (num && num !== activePageNum) {
+                      activePageNum = num;
+                      updatePageIndicator();
+                    }
+                  }
+                });
+              }, { root: scrollArea, threshold: 0.3 });
+
+              modal.querySelectorAll('.pdf-page-container').forEach(el => observer.observe(el));
+            }
+            return;
+          } catch (err) {
+            console.error('[PDFViewer] PDF.js render failed, falling back to iframe:', err);
+          }
+        }
+
+        // Native Iframe Fallback if PDF.js is unavailable or errored
+        const viewerPdfUrl = url.includes('#') ? url : `${url}#view=FitH&toolbar=1`;
+        scrollArea.innerHTML = `
+          <iframe src="${viewerPdfUrl}" class="syllabus-pdf-viewer" title="${selectedTitle}" allow="fullscreen"></iframe>
+        `;
+      };
+
       const updateModalContent = () => {
-        const viewerPdfUrl = selectedPdf.includes('#') ? selectedPdf : `${selectedPdf}#view=FitH&toolbar=1`;
         modal.innerHTML = `
           <div class="syllabus-modal-card" role="dialog" aria-modal="true" aria-label="${selectedTitle}">
             <!-- Modal Header -->
@@ -1011,32 +1158,68 @@
               </div>
             ` : ''}
 
-            <!-- Full-Screen Responsive PDF Viewer -->
-            <div class="syllabus-viewer-wrapper">
-              <iframe src="${viewerPdfUrl}" class="syllabus-pdf-viewer" title="${selectedTitle}" allow="fullscreen"></iframe>
-              <div class="syllabus-fallback-msg">
-                <span>📄 Preview not rendering on your mobile browser?</span>
-                <a href="${selectedPdf}" target="_blank" rel="noopener noreferrer">Open full PDF in new tab</a> or
-                <a href="${selectedPdf}" download>Download file</a>
+            <!-- Toolbar Controls Bar -->
+            <div class="syllabus-controls-bar">
+              <div class="syllabus-toolbar-group">
+                <button type="button" class="syllabus-tool-btn" id="btnPrevPdfPage" title="Previous page (Left arrow)">◀ Prev</button>
+                <span class="syllabus-page-indicator" id="pdfPageIndicator">Page 1 of ...</span>
+                <button type="button" class="syllabus-tool-btn" id="btnNextPdfPage" title="Next page (Right arrow)">Next ▶</button>
+              </div>
+
+              <div class="syllabus-toolbar-group">
+                <button type="button" class="syllabus-tool-btn" id="btnZoomOutPdf" title="Zoom out">－ Zoom</button>
+                <span class="syllabus-page-indicator" id="pdfZoomIndicator">Fit Width</span>
+                <button type="button" class="syllabus-tool-btn" id="btnZoomInPdf" title="Zoom in">＋ Zoom</button>
+                <button type="button" class="syllabus-tool-btn" id="btnFitWidthPdf" title="Reset to fit width">↔ Fit Width</button>
+              </div>
+
+              <div class="syllabus-toolbar-group">
+                <a href="${selectedPdf}" target="_blank" rel="noopener noreferrer" class="syllabus-tool-btn" id="btnOpenFullSyllabusPdf">
+                  <span data-lucide="external-link"></span> Full Window
+                </a>
+                <a href="${selectedPdf}" download class="syllabus-tool-btn btn-primary-action" id="btnDownloadSyllabusPdf">
+                  <span data-lucide="download"></span> Download PDF
+                </a>
               </div>
             </div>
 
-            <!-- Modal Action Footer -->
-            <div class="syllabus-modal-footer">
-              <span class="pdf-file-info">Full official syllabus document hosted securely in BioBuddy assets.</span>
-              <div class="syllabus-footer-actions">
-                <a href="${selectedPdf}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-                  <span data-lucide="external-link" class="btn-icon"></span> Open in Full Window
-                </a>
-                <a href="${selectedPdf}" download class="btn btn-primary" id="btnDownloadCurrentPdf">
-                  <span data-lucide="download" class="btn-icon"></span> Download Official PDF
-                </a>
-              </div>
+            <!-- Full-Screen Responsive PDF Viewport -->
+            <div class="syllabus-viewer-wrapper">
+              <div class="syllabus-canvas-scroll-area" id="syllabusScrollArea"></div>
             </div>
           </div>
         `;
 
         modal.querySelector('#btnCloseSyllabusModal').addEventListener('click', closeModal);
+
+        modal.querySelector('#btnPrevPdfPage').addEventListener('click', () => jumpPage(-1));
+        modal.querySelector('#btnNextPdfPage').addEventListener('click', () => jumpPage(1));
+
+        modal.querySelector('#btnZoomInPdf').addEventListener('click', () => {
+          currentZoom = Math.min(2.5, currentZoom + 0.2);
+          isFitWidth = false;
+          const ind = modal.querySelector('#pdfZoomIndicator');
+          if (ind) ind.textContent = `${Math.round(currentZoom * 100)}%`;
+          renderAllPages();
+        });
+
+        modal.querySelector('#btnZoomOutPdf').addEventListener('click', () => {
+          if (currentZoom > 0.4) {
+            currentZoom = Math.max(0.4, currentZoom - 0.2);
+            isFitWidth = false;
+            const ind = modal.querySelector('#pdfZoomIndicator');
+            if (ind) ind.textContent = `${Math.round(currentZoom * 100)}%`;
+            renderAllPages();
+          }
+        });
+
+        modal.querySelector('#btnFitWidthPdf').addEventListener('click', () => {
+          currentZoom = 1.0;
+          isFitWidth = true;
+          const ind = modal.querySelector('#pdfZoomIndicator');
+          if (ind) ind.textContent = 'Fit Width';
+          renderAllPages();
+        });
 
         modal.querySelectorAll('.syllabus-tab-pill').forEach(pill => {
           pill.addEventListener('click', () => {
@@ -1054,10 +1237,12 @@
         if (typeof root.lucide !== 'undefined' && root.lucide.createIcons) {
           root.lucide.createIcons({ root: modal });
         }
+
+        loadPdfWithEngine(selectedPdf);
       };
 
-      updateModalContent();
       document.body.appendChild(modal);
+      updateModalContent();
     }
 
     // --------------------------------------------------------------------------
