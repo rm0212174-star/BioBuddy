@@ -137,6 +137,8 @@ async function main() {
 
     await cdp.send('Page.enable');
     await cdp.send('Runtime.enable');
+    await cdp.send('Network.enable');
+    await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
 
     console.log(`⏳ Navigating to ${LIVE_URL} ...`);
     await cdp.send('Page.navigate', { url: LIVE_URL });
