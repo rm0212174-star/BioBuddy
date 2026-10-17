@@ -816,11 +816,13 @@ class BioBuddyExamServer {
       correctCount,
       incorrectCount,
       unattemptedCount,
+      unansweredCount: unattemptedCount,
       positiveMarks: Math.round(positiveMarks * 100) / 100,
       negativePenalty: Math.round(negativeMarks * 100) / 100,
       rawScore: netScore,
       maxScore: maxMarks,
       accuracyPct,
+      percentage: accuracyPct,
       durationSeconds,
       subjectBreakdown,
       completedAt: new Date().toISOString()

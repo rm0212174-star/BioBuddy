@@ -1501,19 +1501,19 @@
               <span class="score-stat-lbl">Net Score</span>
             </div>
             <div class="score-stat-box">
-              <span class="score-stat-val">${s.percentage}%</span>
+              <span class="score-stat-val">${s.accuracyPct ?? s.percentage ?? 0}%</span>
               <span class="score-stat-lbl">Accuracy</span>
             </div>
             <div class="score-stat-box" style="color:#059669;">
-              <span class="score-stat-val">${s.correctCount}</span>
+              <span class="score-stat-val">${s.correctCount ?? 0}</span>
               <span class="score-stat-lbl">Correct</span>
             </div>
             <div class="score-stat-box" style="color:#ef4444;">
-              <span class="score-stat-val">${s.incorrectCount}</span>
+              <span class="score-stat-val">${s.incorrectCount ?? 0}</span>
               <span class="score-stat-lbl">Incorrect</span>
             </div>
             <div class="score-stat-box" style="color:#64748b;">
-              <span class="score-stat-val">${s.unansweredCount}</span>
+              <span class="score-stat-val">${s.unattemptedCount ?? s.unansweredCount ?? 0}</span>
               <span class="score-stat-lbl">Unattempted</span>
             </div>
           </div>
