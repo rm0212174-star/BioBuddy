@@ -541,7 +541,7 @@
               </div>
               <div class="qotd-explanation-text">
                 <strong>Scientific Rationale:</strong>
-                <p>${q.explanation}</p>
+                <div>${window.BioBuddyScientific ? window.BioBuddyScientific.formatMarkdown(q.explanation) : `<p>${q.explanation}</p>`}</div>
               </div>
               ${q.source ? `
                 <div class="qotd-source-tag">
@@ -2066,7 +2066,7 @@
 
                   <div class="explanation-box">
                     <div class="rev-exp-title">🔬 Scientific Explanation &amp; Provenance:</div>
-                    <p class="rev-exp-text">${q.explanation}</p>
+                    <div class="rev-exp-text">${window.BioBuddyScientific ? window.BioBuddyScientific.formatMarkdown(q.explanation) : `<p>${q.explanation}</p>`}</div>
                     <div class="rev-source-line">
                       <span>Source: ${q.source}</span>
                       ${q.sourceUrl ? `<a href="${q.sourceUrl}" target="_blank" rel="noopener noreferrer">View Official Paper &rarr;</a>` : ''}

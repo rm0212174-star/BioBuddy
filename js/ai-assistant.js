@@ -130,6 +130,30 @@ $$\\text{Mass} = 1.0\\text{ mol/L} \\times 1.0\\text{ L} \\times 121.14\\text{ g
 4. Slowly adjust the solution to **pH 8.0** by adding concentrated Hydrochloric Acid (**~42–45 mL of 12M HCl**) dropwise while stirring. *(Caution: Reaction is exothermic; allow temperature to equilibrate to 25°C before final pH adjustment).*
 5. Transfer quantitatively to a 1-liter volumetric flask and bring to the final 1.0 L mark with deionized water.
 6. Autoclave at 121°C (15 psi) for 20 minutes for sterile storage.`
+    },
+    'nacl': {
+      title: 'Molarity Calculation of Sodium Chloride (NaCl) Solution',
+      content: `### Calculation: Molarity of Sodium Chloride (NaCl) Solution
+
+Here is the step-by-step scientific calculation for preparing a sodium chloride solution containing $58.44\\text{ g}$ of $\\text{NaCl}$ in a final solution volume of $2.0\\text{ L}$:
+
+#### Step 1: Calculate molar mass
+
+- **Na:** approximately $22.99\\text{ g/mol}$
+- **Cl:** approximately $35.45\\text{ g/mol}$
+- **NaCl:** approximately $58.44\\text{ g/mol}$
+
+#### Step 2: Convert mass to moles
+
+$$\\text{Moles} = \\frac{\\text{mass}}{\\text{molar mass}} = \\frac{58.44\\text{ g}}{58.44\\text{ g/mol}} = 1.00\\text{ mol}$$
+
+#### Step 3: Calculate molarity
+
+$$\\text{Molarity} = \\frac{\\text{moles}}{\\text{solution volume}} = \\frac{1.00\\text{ mol}}{2.0\\text{ L}} = 0.50\\text{ mol/L}$$
+
+Final answer: **0.50 M NaCl**
+
+*Note on Laboratory Practice:* The volume of $2.0\\text{ L}$ represents the volume of the entire final solution (brought to volume in a volumetric flask), not merely the amount of water added, because solute dissolution contributes to the final total solution volume.`
     }
   };
 
@@ -456,6 +480,7 @@ $$\\text{Mass} = 1.0\\text{ mol/L} \\times 1.0\\text{ L} \\times 121.14\\text{ g
       if (q.includes('qpcr') || q.includes('delta-delta') || q.includes('cycle threshold')) return OFFLINE_CURATED_TOPICS['qpcr'];
       if (q.includes('sanger') || q.includes('ngs') || q.includes('sequencing')) return OFFLINE_CURATED_TOPICS['sequencing'];
       if (q.includes('lac operon') || q.includes('allolactose') || q.includes('catabolite repression')) return OFFLINE_CURATED_TOPICS['lac'];
+      if (q.includes('nacl') || q.includes('sodium chloride') || (q.includes('58.44') && (q.includes('molar') || q.includes('mass')))) return OFFLINE_CURATED_TOPICS['nacl'];
       if (q.includes('tris') || q.includes('buffer') || q.includes('molarity')) return OFFLINE_CURATED_TOPICS['buffer'];
       return null;
     }
@@ -674,6 +699,16 @@ $$\\text{Mass} = 1.0\\text{ mol/L} \\times 1.0\\text{ L} \\times 121.14\\text{ g
               throw abortErr;
             }
             if (this.serverStatus.configured) {
+              const fallbackTopic = this.findOfflineTopic(trimmed);
+              if (fallbackTopic) {
+                const responseText = `${fallbackTopic.content}\n\n---\n*💡 **Curated Biotechnology Library:** This answer is served from BioBuddy's offline educational repository while live server AI is unavailable.*`;
+                this.history.push({ role: 'model', parts: [{ text: responseText }] });
+                return {
+                  text: responseText,
+                  isLive: false,
+                  offlineGuide: true
+                };
+              }
               throw err;
             }
           } finally {
@@ -733,99 +768,22 @@ You can preview BioBuddy right now with verified benchmark topics using the quic
     }
 
     /**
-     * Helper to render markdown formatting into clean HTML
+     * Helper to render markdown formatting and scientific equations into clean, textbook-grade HTML.
+     * Delegates to BioBuddyScientific central rendering engine with built-in sanitization.
      */
     formatMarkdown(md) {
       if (!md) return '';
-
-      // Shield Code Blocks and Inline Code from math and markdown transformations
-      const codeTokens = [];
-      let text = md;
-
-      // 1. Code blocks ```code```
-      text = text.replace(/```(?:[a-zA-Z0-9_\-]+)?\n([\s\S]*?)```/g, (match, p1) => {
-        const id = `__BIOBUDDY_MD_CODEBLOCK_${codeTokens.length}__`;
-        const escaped = String(p1)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;');
-        codeTokens.push({ id, html: `<pre class="ai-code-block"><code>${escaped}</code></pre>` });
-        return id;
-      });
-
-      // 2. Inline code `code`
-      text = text.replace(/`([^`]+)`/g, (match, p1) => {
-        const id = `__BIOBUDDY_MD_INLINECODE_${codeTokens.length}__`;
-        const escaped = String(p1)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;');
-        codeTokens.push({ id, html: `<code class="ai-inline-code">${escaped}</code>` });
-        return id;
-      });
-
-      // 3. Render Scientific & Mathematical Notation
-      const sci = typeof window !== 'undefined' ? window.BioBuddyScientific : null;
+      const sci = typeof window !== 'undefined' ? window.BioBuddyScientific : (typeof BioBuddyScientific !== 'undefined' ? BioBuddyScientific : null);
+      if (sci && typeof sci.formatMarkdown === 'function') {
+        return sci.formatMarkdown(md);
+      }
       if (sci && typeof sci.formatText === 'function') {
-        text = sci.formatText(text, { escapeHtml: true });
-      } else {
-        text = text
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;');
+        return sci.formatText(md, { escapeHtml: true });
       }
-
-      let html = text;
-
-      // 4. Headers ###, ##, #
-      html = html.replace(/^### (.*$)/gim, '<h4 class="ai-msg-h4">$1</h4>');
-      html = html.replace(/^## (.*$)/gim, '<h3 class="ai-msg-h3">$1</h3>');
-      html = html.replace(/^# (.*$)/gim, '<h2 class="ai-msg-h2">$1</h2>');
-
-      // 5. Bold & Italic
-      html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-      html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
-
-      // 6. Markdown Tables
-      html = html.replace(/\n\|(.+)\|\n\|[-:| ]+\|\n((?:\|.+\|\n?)+)/g, (match, header, rows) => {
-        const ths = header.split('|').map(s => s.trim()).filter(Boolean).map(h => `<th>${h}</th>`).join('');
-        const rowLines = rows.trim().split('\n');
-        const trs = rowLines.map(r => {
-          const tds = r.split('|').map(s => s.trim()).filter(Boolean).map(d => `<td>${d}</td>`).join('');
-          return `<tr>${tds}</tr>`;
-        }).join('');
-        return `<div class="ai-table-wrap"><table class="ai-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`;
-      });
-
-      // 7. Bullet lists
-      html = html.replace(/^\s*[-*]\s+(.*)$/gim, '<li class="ai-list-item">$1</li>');
-      html = html.replace(/(<li class="ai-list-item">.*<\/li>\s*)+/g, '<ul class="ai-bullet-list">$&</ul>');
-
-      // 8. Numbered lists
-      html = html.replace(/^\s*(\d+)\.\s+(.*)$/gim, '<li class="ai-num-item"><strong>$1.</strong> $2</li>');
-      html = html.replace(/(<li class="ai-num-item">.*<\/li>\s*)+/g, '<ol class="ai-num-list">$&</ol>');
-
-      // 9. Horizontal rule
-      html = html.replace(/^---$/gim, '<hr class="ai-divider">');
-
-      // 10. Line breaks into paragraphs
-      html = html.replace(/\n{2,}/g, '</p><p class="ai-msg-p">');
-      html = `<p class="ai-msg-p">${html}</p>`;
-
-      // 11. Clean empty paragraphs & unwieldy container nestings
-      html = html.replace(/<p class="ai-msg-p">\s*<\/p>/g, '');
-      html = html.replace(/<p class="ai-msg-p">(<h[234]>)/g, '$1');
-      html = html.replace(/(<\/h[234]>)<\/p>/g, '$1');
-      html = html.replace(/<p class="ai-msg-p">(<pre[\s\S]*?<\/pre>)<\/p>/g, '$1');
-      html = html.replace(/<p class="ai-msg-p">(<div class="ai-table-wrap"[\s\S]*?<\/div>)<\/p>/g, '$1');
-      html = html.replace(/<p class="ai-msg-p">(<div class="sci-formula-wrap"[\s\S]*?<\/div><\/div>)<\/p>/g, '$1');
-
-      // 12. Restore shielded code blocks
-      for (let i = codeTokens.length - 1; i >= 0; i--) {
-        html = html.replace(codeTokens[i].id, codeTokens[i].html);
-      }
-
-      return html;
+      return String(md)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
     }
   }
 

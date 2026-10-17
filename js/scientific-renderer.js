@@ -5,10 +5,11 @@
  *
  * Central Scientific & Mathematical Notation Rendering Engine
  * - Robust KaTeX integration with graceful high-fidelity Unicode/HTML fallback.
- * - Converts LaTeX math delimiters ($...$, $$...$$), Greek symbols, fractions,
- *   subscripts, superscripts, chemical formulas, and thermodynamic notation.
+ * - Converts LaTeX math delimiters ($...$, $$...$$, \[...\], \(...\)), Greek symbols,
+ *   fractions, subscripts, superscripts, chemical formulas, and thermodynamic notation.
  * - Protects currency values ($25, $30,000, etc.) from accidental math parsing.
  * - Protects code blocks, inline code, and DNA/Protein FASTA sequences.
+ * - Safe Markdown pipeline: renders headings (h2-h6), bold, lists, tables, blockquotes.
  * - Prevents XSS via strict HTML entity pre-escaping before injecting trusted formatting.
  * - Fully responsive: wraps display equations in scrollable touch containers.
  * ==============================================================================
@@ -78,7 +79,9 @@
     'prod': '∏',
     'int': '∫',
     'degree': '°',
-    'circ': '°'
+    'circ': '°',
+    'quad': '   ',
+    'qquad': '      '
   };
 
   // Unicode superscripts & subscripts for clean plain text fallback
@@ -112,6 +115,15 @@
       .replace(/'/g, '&#39;');
   }
 
+  function sanitizeUrl(url) {
+    if (!url) return '#';
+    const clean = String(url).trim();
+    if (/^(?:https?:\/\/|mailto:|\/|#)/i.test(clean)) {
+      return clean;
+    }
+    return '#';
+  }
+
   class ScientificRenderer {
     constructor() {
       this.hasKaTeX = false;
@@ -126,38 +138,51 @@
 
     /**
      * Protects currency values (e.g. $25, $30,000, $4.50, $100k, $500M)
-     * so they are never misidentified as math delimiters.
+     * and code blocks so they are never misidentified as math delimiters.
+     * Guaranteed never to intercept math expressions like $58.44\text{ g}$.
      */
     shieldTokens(text) {
       const tokens = [];
-      let shielded = text;
+      let shielded = String(text || '');
 
       // 1. Shield Code Blocks ```...```
-      shielded = shielded.replace(/```(?:[a-zA-Z0-9_\-]+)?\n[\s\S]*?```/g, (match) => {
+      shielded = shielded.replace(/```(?:[a-zA-Z0-9_\-]+)?\n([\s\S]*?)```/g, (match, code) => {
         const id = `${PUA_START}BIOBUDDYTOKENCODEBLOCK${tokens.length}${PUA_END}`;
-        tokens.push({ id, content: match });
+        tokens.push({ id, content: match, codeContent: code, isCode: true, isBlock: true });
         return id;
       });
 
       // 2. Shield Inline Code `...`
-      shielded = shielded.replace(/`[^`\n]+`/g, (match) => {
+      shielded = shielded.replace(/`([^`\n]+)`/g, (match, code) => {
         const id = `${PUA_START}BIOBUDDYTOKENINLINECODE${tokens.length}${PUA_END}`;
-        tokens.push({ id, content: match });
+        tokens.push({ id, content: match, codeContent: code, isCode: true, isBlock: false });
         return id;
       });
 
       // 3. Shield Currency amounts (e.g. $25, $30,000, $2.50, $100k, $50M)
       // Must not match if preceded by another dollar sign ($$2) or followed by math operators/symbols
-      shielded = shielded.replace(/(?<!\$)\$(?:\s*)(\d[\d,]*(?:\.\d+)?(?:\s*(?:k|M|billion|million|USD|CAD|AUD|EUR|GBP))?)(?![a-zA-Z0-9_\^\{\}\+\-\*\/\\\$])/gi, (match) => {
+      shielded = shielded.replace(/(?<![\$\\])\$(?:\s*)(\d+(?:,\d{3})*(?:\.\d+)?(?:\s*(?:k|M|billion|million|USD|CAD|AUD|EUR|GBP))?)(?![a-zA-Z0-9_\^\{\}\+\-\*\/\\\$]|\.\d)/gi, (match, num, offset, fullStr) => {
+        // If followed on the same line by a closing $ that has math commands, this is MATH, not currency!
+        const after = fullStr.slice(offset + match.length);
+        const lineEnd = after.indexOf('\n');
+        const sameLineAfter = lineEnd === -1 ? after : after.slice(0, lineEnd);
+        const closingDollar = sameLineAfter.indexOf('$');
+        if (closingDollar !== -1) {
+          const between = sameLineAfter.slice(0, closingDollar);
+          if (/\\\w+|[\^_{}=±×·÷≤≥≠~]/.test(between)) {
+            return match; // Legitimate math expression
+          }
+        }
+
         const id = `${PUA_START}BIOBUDDYTOKENCURRENCY${tokens.length}${PUA_END}`;
-        tokens.push({ id, content: match });
+        tokens.push({ id, content: match, isCurrency: true });
         return id;
       });
 
       // 4. Shield Escaped dollar signs \$
       shielded = shielded.replace(/\\\$/g, () => {
         const id = `${PUA_START}BIOBUDDYTOKENCURRENCY${tokens.length}${PUA_END}`;
-        tokens.push({ id, content: '$' });
+        tokens.push({ id, content: '$', isCurrency: true });
         return id;
       });
 
@@ -174,6 +199,44 @@
     }
 
     /**
+     * Extracts and shields math blocks ($$...$$, $...$, \[...\], \(...\))
+     */
+    extractMathTokens(text) {
+      const mathTokens = [];
+      let isolated = String(text || '');
+
+      // 1. Normalize LaTeX display & inline math delimiters
+      isolated = isolated.replace(/\\\[([\s\S]+?)\\\]/g, '$$$$$1$$$$');
+      isolated = isolated.replace(/\\\(([\s\S]+?)\\\)/g, '$$$1$$');
+
+      // 2. Display Math ($$...$$)
+      isolated = isolated.replace(/\$\$([\s\S]+?)\$\$/g, (_, mathContent) => {
+        const id = `${PUA_START}BIOBUDDYTOKENMATHDISP${mathTokens.length}${PUA_END}`;
+        mathTokens.push({ id, content: mathContent.trim(), isMath: true, isDisplay: true });
+        return id;
+      });
+
+      // 3. Inline Math with explicit LaTeX commands or math indicators:
+      isolated = isolated.replace(/\$([^\$\n\r]+?)\$/g, (match, mathContent) => {
+        if (/\\\w+|[\^_{}=±×·÷≤≥≠~]|(?:\b(?:mol|g|kg|mg|mL|L|kDa|bp|kb|M|mM|pH)\b)/.test(mathContent)) {
+          const id = `${PUA_START}BIOBUDDYTOKENMATHINL${mathTokens.length}${PUA_END}`;
+          mathTokens.push({ id, content: mathContent.trim(), isMath: true, isDisplay: false });
+          return id;
+        }
+        return match;
+      });
+
+      // 4. Any remaining inline math $...$ (e.g. $x$, $T_m$, $CaCl_2$)
+      isolated = isolated.replace(/\$([^\$\n\r]+?)\$/g, (_, mathContent) => {
+        const id = `${PUA_START}BIOBUDDYTOKENMATHINL${mathTokens.length}${PUA_END}`;
+        mathTokens.push({ id, content: mathContent.trim(), isMath: true, isDisplay: false });
+        return id;
+      });
+
+      return { text: isolated, mathTokens };
+    }
+
+    /**
      * Formats scientific text into safe, responsive HTML.
      * Uses KaTeX if available on client, otherwise employs internal high-fidelity scientific parser.
      *
@@ -186,34 +249,15 @@
 
       this.checkKaTeX();
       const { text: shielded, tokens } = this.shieldTokens(input);
+      const { text: isolated, mathTokens } = this.extractMathTokens(shielded);
 
-      // Extract and shield math blocks ($$...$$ and $...$) into separate tokens
-      // so that non-math text formatting does not interfere with math content or KaTeX HTML.
-      const mathTokens = [];
-      let isolated = shielded;
-
-      // 1. Display Math ($$...$$)
-      isolated = isolated.replace(/\$\$([\s\S]+?)\$\$/g, (_, mathContent) => {
-        const id = `${PUA_START}BIOBUDDYTOKENMATHDISP${mathTokens.length}${PUA_END}`;
-        mathTokens.push({ id, content: mathContent.trim(), isDisplay: true });
-        return id;
-      });
-
-      // 2. Inline Math ($...$)
-      isolated = isolated.replace(/\$([^\$\n\r]+?)\$/g, (_, mathContent) => {
-        const id = `${PUA_START}BIOBUDDYTOKENMATHINL${mathTokens.length}${PUA_END}`;
-        mathTokens.push({ id, content: mathContent.trim(), isDisplay: false });
-        return id;
-      });
-
-      // 3. Process non-math text
       let textPart = isolated;
       if (options.escapeHtml) {
         textPart = escapeHtml(textPart);
       }
       textPart = this.replaceUnbracketedScientific(textPart);
 
-      // 4. Render math tokens using KaTeX or internal fallback
+      // Render math tokens using KaTeX or internal fallback
       mathTokens.forEach(({ id, content, isDisplay }) => {
         let renderedMath = '';
         if (this.hasKaTeX) {
@@ -236,58 +280,217 @@
         textPart = textPart.replace(id, wrapped);
       });
 
-      // 5. Restore protected code and currency tokens
+      // Restore protected code and currency tokens
       const finalHtml = this.restoreTokens(textPart, tokens);
 
       return finalHtml;
     }
 
     /**
+     * Complete Markdown and Scientific Equation Rendering Pipeline.
+     * Renders Markdown headings (h2-h6), bold, italic, lists, code, tables, blockquotes,
+     * links, and mathematical equations ($...$, $$...$$, \[...\], \(...\)) safely without raw markers.
+     *
+     * @param {string} input - Raw Markdown text with mathematical expressions
+     * @param {object} options - Configuration overrides
+     * @returns {string} Fully formatted, sanitized, responsive HTML
+     */
+    formatMarkdown(input, options = {}) {
+      if (!input || typeof input !== 'string') return '';
+
+      this.checkKaTeX();
+
+      // 1. Normalize line endings & ensure separation before headings
+      let text = input.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+      text = text.replace(/([^\n])\n(#{1,6}\s+)/g, '$1\n\n$2');
+
+      // Sanitize dangerous HTML elements, event handlers, and javascript URIs before markdown parsing
+      text = text.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '');
+      text = text.replace(/<iframe\b[^<]*(?:(?!<\/iframe>)<[^<]*)*<\/iframe>/gi, '');
+      text = text.replace(/\bon\w+\s*=\s*(['"]).*?\1/gi, '');
+      text = text.replace(/\bon\w+\s*=\s*[^>\s]+/gi, '');
+      text = text.replace(/javascript\s*:/gi, '');
+
+      // 2. Shield code and currency tokens, then extract math
+      const { text: shielded, tokens } = this.shieldTokens(text);
+      const { text: isolated, mathTokens } = this.extractMathTokens(shielded);
+      let md = isolated;
+
+      // Strict HTML entity escaping on markdown prose to eliminate XSS
+      md = escapeHtml(md);
+
+      // Apply unbracketed scientific notations (T_m, CaCl2, Ca2+, ΔG, etc.)
+      md = this.replaceUnbracketedScientific(md);
+
+      // 3. Markdown Tables (GFM syntax)
+      md = md.replace(/(?:^|\n)\|(.+)\|\n\|[-:| ]+\|\n((?:\|.+\|\n?)+)/g, (match, header, rows) => {
+        const ths = header.split('|').map(s => s.trim()).filter(Boolean).map(h => `<th>${h}</th>`).join('');
+        const rowLines = rows.trim().split('\n');
+        const trs = rowLines.map(r => {
+          const tds = r.split('|').map(s => s.trim()).filter(Boolean).map(d => `<td>${d}</td>`).join('');
+          return `<tr>${tds}</tr>`;
+        }).join('');
+        return `\n<div class="ai-table-wrap"><table class="ai-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>\n`;
+      });
+
+      // 4. Headings: #, ##, ###, ####, #####, ###### (Strip all raw hashes!)
+      md = md.replace(/^\s*######\s+(.*?)(?:\s*#*)?$/gm, '<h6 class="ai-msg-h6">$1</h6>');
+      md = md.replace(/^\s*#####\s+(.*?)(?:\s*#*)?$/gm, '<h5 class="ai-msg-h5">$1</h5>');
+      md = md.replace(/^\s*####\s+(.*?)(?:\s*#*)?$/gm, '<h4 class="ai-msg-h4">$1</h4>');
+      md = md.replace(/^\s*###\s+(.*?)(?:\s*#*)?$/gm, '<h3 class="ai-msg-h3">$1</h3>');
+      md = md.replace(/^\s*##\s+(.*?)(?:\s*#*)?$/gm, '<h2 class="ai-msg-h2">$1</h2>');
+      md = md.replace(/^\s*#\s+(.*?)(?:\s*#*)?$/gm, '<h2 class="ai-msg-h2">$1</h2>');
+
+      // 5. Blockquotes > quote
+      md = md.replace(/^\s*&gt;\s+(.*)$/gm, '<blockquote class="ai-blockquote">$1</blockquote>');
+      md = md.replace(/(<blockquote class="ai-blockquote">[\s\S]*?<\/blockquote>)\n+(?=<blockquote)/g, '$1');
+
+      // 6. Bold, Italic, Strikethrough
+      md = md.replace(/\*\*\*([^*]+)\*\*\*/g, '<strong><em>$1</em></strong>');
+      md = md.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      md = md.replace(/__([^_]+)__/g, '<strong>$1</strong>');
+      md = md.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+      md = md.replace(/_([^_\n]+)_/g, '<em>$1</em>');
+      md = md.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+
+      // 7. Sanitized Links [text](url)
+      md = md.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (match, label, url) => {
+        const safeHref = sanitizeUrl(url);
+        return `<a href="${escapeHtml(safeHref)}" target="_blank" rel="noopener noreferrer" class="ai-link">${label}</a>`;
+      });
+
+      // 8. Lists (Unordered & Ordered Numbered Steps)
+      md = md.replace(/^\s*[-*+]\s+(.*)$/gm, '<li class="ai-list-item">$1</li>');
+      md = md.replace(/^\s*(\d+)\.\s+(.*)$/gm, '<li class="ai-num-item"><strong class="num-prefix">$1.</strong> $2</li>');
+
+      md = md.replace(/((?:<li class="ai-list-item">.*?<\/li>\s*)+)/g, '<ul class="ai-bullet-list">$1</ul>');
+      md = md.replace(/((?:<li class="ai-num-item">.*?<\/li>\s*)+)/g, '<ol class="ai-num-list">$1</ol>');
+
+      // 9. Horizontal rules
+      md = md.replace(/^\s*(?:---|\*\*\*|___)\s*$/gm, '<hr class="ai-divider">');
+
+      // 10. Paragraphs & block-level separation
+      const blocks = md.split(/\n{2,}/);
+      const formattedBlocks = blocks.map(block => {
+        const trimmed = block.trim();
+        if (!trimmed) return '';
+        // If already a structural block element, do not wrap in <p>
+        if (/^<(?:h[2-6]|pre|div|table|ul|ol|blockquote|hr)/.test(trimmed)) {
+          return trimmed;
+        }
+        const withBreaks = trimmed.replace(/\n/g, '<br>');
+        return `<p class="ai-msg-p">${withBreaks}</p>`;
+      });
+
+      let result = formattedBlocks.filter(Boolean).join('\n\n');
+
+      // 11. Render math tokens and restore into result
+      mathTokens.forEach(({ id, content, isDisplay }) => {
+        let renderedMath = '';
+        if (this.hasKaTeX) {
+          try {
+            renderedMath = window.katex.renderToString(content, {
+              displayMode: isDisplay,
+              throwOnError: false,
+              output: 'htmlAndMathml'
+            });
+          } catch (_) {}
+        }
+        if (!renderedMath) {
+          renderedMath = this.renderMathInternal(content, isDisplay);
+        }
+        const wrapped = isDisplay
+          ? `<div class="sci-formula-wrap"><div class="sci-math-block">${renderedMath}</div></div>`
+          : `<span class="sci-math-inline">${renderedMath}</span>`;
+
+        result = result.split(id).join(wrapped);
+      });
+
+      // 12. Restore code and currency tokens
+      for (let i = tokens.length - 1; i >= 0; i--) {
+        const tok = tokens[i];
+        let replacement = '';
+        if (tok.isCode) {
+          if (tok.isBlock) {
+            replacement = `<pre class="ai-code-block"><code>${escapeHtml(tok.codeContent)}</code></pre>`;
+          } else {
+            replacement = `<code class="ai-inline-code">${escapeHtml(tok.codeContent)}</code>`;
+          }
+        } else if (tok.isCurrency) {
+          replacement = escapeHtml(tok.content);
+        } else {
+          replacement = escapeHtml(tok.content);
+        }
+
+        result = result.split(tok.id).join(replacement);
+      }
+
+      // 13. Final cleanup of accidental container nestings
+      result = result.replace(/<p class="ai-msg-p">\s*(<div class="sci-formula-wrap"[\s\S]*?<\/div>\s*<\/div>)\s*<\/p>/g, '$1');
+      result = result.replace(/<p class="ai-msg-p">\s*(<pre class="ai-code-block"[\s\S]*?<\/pre>)\s*<\/p>/g, '$1');
+      result = result.replace(/<p class="ai-msg-p">\s*<\/p>/g, '');
+
+      return result;
+    }
+
+    /**
      * Converts a math expression into safe HTML without KaTeX.
      */
-    renderMathInternal(math, isDisplayMode = false) {
-      let m = math.trim();
+    renderMathInternal(math, isDisplayMode = false, isTopLevel = true) {
+      try {
+        let m = String(math || '').trim();
+        if (isTopLevel) {
+          m = escapeHtml(m);
+        }
 
-      // Escape HTML entities first to ensure strict XSS immunity
-      m = escapeHtml(m);
+        // \text{...}, \mathrm{...}, \textnormal{...}, \operatorname{...}
+        m = m.replace(/\\(?:text|mathrm|textnormal|operatorname)\{([^{}]+)\}/g, '<span class="sci-text">$1</span>');
+        m = m.replace(/\\mathbf\{([^{}]+)\}/g, '<strong>$1</strong>');
+        m = m.replace(/\\mathit\{([^{}]+)\}/g, '<em>$1</em>');
 
-      // \text{...} or \mathrm{...}
-      m = m.replace(/\\(?:text|mathrm)\{([^{}]+)\}/g, '<span class="sci-text">$1</span>');
-      m = m.replace(/\\mathbf\{([^{}]+)\}/g, '<strong>$1</strong>');
-      m = m.replace(/\\mathit\{([^{}]+)\}/g, '<em>$1</em>');
+        // Fractions \frac{num}{den} recursively
+        m = m.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, (_, num, den) => {
+          return `<span class="sci-fraction"><span class="sci-num">${this.renderMathInternal(num, false, false)}</span><span class="sci-den">${this.renderMathInternal(den, false, false)}</span></span>`;
+        });
+        // Fallback for single-arg malformed frac \frac{a} -> (a)
+        m = m.replace(/\\frac\{([^{}]+)\}/g, '($1)');
 
-      // Fractions \frac{num}{den}
-      m = m.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, (_, num, den) => {
-        return `<span class="sci-fraction"><span class="sci-num">${this.renderMathInternal(num, false)}</span><span class="sci-den">${this.renderMathInternal(den, false)}</span></span>`;
-      });
+        // Thermodynamic Free Energy & Constants
+        m = m.replace(/(?:\\Delta|Delta|Δ)\s*G(?:\^?\{?(?:°\'|°|0\'|\*\'|[a-zA-Z0-9_]+)\}?)?/g, (match) => {
+          if (match.includes("°'") || match.includes("0'") || match.includes("*'")) return 'ΔG°\'';
+          if (match.includes("°")) return 'ΔG°';
+          return 'ΔG';
+        });
+        m = m.replace(/(?:\\Delta|Delta|Δ)\s*H\b/g, 'ΔH');
+        m = m.replace(/(?:\\Delta|Delta|Δ)\s*S\b/g, 'ΔS');
 
-      // Square roots \sqrt{x}
-      m = m.replace(/\\sqrt\{([^{}]+)\}/g, '√($1)');
+        // Replace Greek Letters & Symbols
+        m = m.replace(/\\([a-zA-Z]+)/g, (match, name) => {
+          if (GREEK_MAP[name]) return GREEK_MAP[name];
+          if (SYMBOL_MAP[name]) return SYMBOL_MAP[name];
+          return match;
+        });
 
-      // Replace Greek Letters
-      m = m.replace(/\\([a-zA-Z]+)/g, (match, name) => {
-        if (GREEK_MAP[name]) return GREEK_MAP[name];
-        if (SYMBOL_MAP[name]) return SYMBOL_MAP[name];
-        return match;
-      });
+        // Superscripts with curly braces ^{...}
+        m = m.replace(/\^{([^{}]+)}/g, '<sup>$1</sup>');
+        // Subscripts with curly braces _{...}
+        m = m.replace(/_{([^{}]+)}/g, '<sub>$1</sub>');
 
-      // Superscripts with curly braces ^{...}
-      m = m.replace(/\^{([^{}]+)}/g, '<sup>$1</sup>');
-      // Subscripts with curly braces _{...}
-      m = m.replace(/_{([^{}]+)}/g, '<sub>$1</sub>');
+        // Simple single-token superscripts X^2 or 10^-4 or Na^+
+        m = m.replace(/\^([a-zA-Z0-9\+\-]+)/g, '<sup>$1</sup>');
+        // Simple single-token subscripts X_1 or K_m
+        m = m.replace(/_([a-zA-Z0-9\+\-]+)/g, '<sub>$1</sub>');
 
-      // Simple single-token superscripts X^2 or 10^-4
-      m = m.replace(/\^([a-zA-Z0-9\+\-]+)/g, '<sup>$1</sup>');
-      // Simple single-token subscripts X_1 or K_m
-      m = m.replace(/_([a-zA-Z0-9\+\-]+)/g, '<sub>$1</sub>');
+        // Remove any residual backslashes before known non-letters or spaces
+        m = m.replace(/\\([,;:! ])/g, ' ');
 
-      // Remove any residual backslashes before known non-letters
-      m = m.replace(/\\([,;:!])/g, ' ');
+        // Clean unparsed structural braces
+        m = m.replace(/[{}]/g, '');
 
-      // Clean unparsed structural braces
-      m = m.replace(/[{}]/g, '');
-
-      return m;
+        return m;
+      } catch (_) {
+        return escapeHtml(math);
+      }
     }
 
     /**
@@ -315,10 +518,7 @@
         return match;
       });
 
-      // 3. Fractions in plain text: \frac{a}{b}
-      t = t.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '<span class="sci-fraction"><span class="sci-num">$1</span><span class="sci-den">$2</span></span>');
-
-      // 4. Common Biochemical & Physical Constants
+      // 3. Common Biochemical & Physical Constants
       t = t.replace(/\bT_m\b/g, 'T<sub>m</sub>');
       t = t.replace(/\bT_a\b/g, 'T<sub>a</sub>');
       t = t.replace(/\bK_m\b/g, 'K<sub>m</sub>');
@@ -331,27 +531,28 @@
       t = t.replace(/\blog2\b/g, 'log<sub>2</sub>');
       t = t.replace(/\blog10\b/g, 'log<sub>10</sub>');
 
-      // 5. Common Chemical Formulas & Ions
+      // 4. Common Chemical Formulas & Ions (Requires charge for ions; does NOT corrupt elemental symbols or compound names)
       t = t.replace(/\bCaCl2\b/g, 'CaCl<sub>2</sub>');
       t = t.replace(/\bMgCl2\b/g, 'MgCl<sub>2</sub>');
-      t = t.replace(/\bCa\^?\{?2\+\}?/g, 'Ca<sup>2+</sup>');
-      t = t.replace(/\bMg\^?\{?2\+\}?/g, 'Mg<sup>2+</sup>');
-      t = t.replace(/\bFe\^?\{?3\+\}?/g, 'Fe<sup>3+</sup>');
-      t = t.replace(/\bFe\^?\{?2\+\}?/g, 'Fe<sup>2+</sup>');
-      t = t.replace(/\bZn\^?\{?2\+\}?/g, 'Zn<sup>2+</sup>');
-      t = t.replace(/\bNa\^?\+?/g, 'Na<sup>+</sup>');
-      t = t.replace(/\bK\^?\+?/g, 'K<sup>+</sup>');
-      t = t.replace(/\bH\^?\+?/g, 'H<sup>+</sup>');
+      t = t.replace(/\bCa(?:\^\{?2\+\}?|\^?2\+)(?![a-zA-Z0-9])/g, 'Ca<sup>2+</sup>');
+      t = t.replace(/\bMg(?:\^\{?2\+\}?|\^?2\+)(?![a-zA-Z0-9])/g, 'Mg<sup>2+</sup>');
+      t = t.replace(/\bFe(?:\^\{?3\+\}?|\^?3\+)(?![a-zA-Z0-9])/g, 'Fe<sup>3+</sup>');
+      t = t.replace(/\bFe(?:\^\{?2\+\}?|\^?2\+)(?![a-zA-Z0-9])/g, 'Fe<sup>2+</sup>');
+      t = t.replace(/\bZn(?:\^\{?2\+\}?|\^?2\+)(?![a-zA-Z0-9])/g, 'Zn<sup>2+</sup>');
+      t = t.replace(/\bNa(?:\^\{?\+\}?|\^?\+)(?![a-zA-Z0-9])/g, 'Na<sup>+</sup>');
+      t = t.replace(/\bK(?:\^\{?\+\}?|\^?\+)(?![a-zA-Z0-9])/g, 'K<sup>+</sup>');
+      t = t.replace(/\bH(?:\^\{?\+\}?|\^?\+)(?![a-zA-Z0-9])/g, 'H<sup>+</sup>');
+      t = t.replace(/\bCl(?:\^\{?\-\}?|\^?\-)(?![a-zA-Z0-9])/g, 'Cl<sup>-</sup>');
       t = t.replace(/\bH2O\b/g, 'H<sub>2</sub>O');
       t = t.replace(/\bCO2\b/g, 'CO<sub>2</sub>');
       t = t.replace(/\bO2\b/g, 'O<sub>2</sub>');
       t = t.replace(/\bN2\b/g, 'N<sub>2</sub>');
 
-      // 6. Scientific powers of 10: 10^-4 -> 10⁻⁴ or 10<sup>-4</sup>
+      // 5. Scientific powers of 10: 10^-4 -> 10<sup>-4</sup>
       t = t.replace(/\b10\^([0-9\+\-]+)\b/g, '10<sup>$1</sup>');
       t = t.replace(/\b10\^\{([0-9\+\-]+)\}/g, '10<sup>$1</sup>');
 
-      // 7. General bracketed sub/superscripts in text: X_{sub} or X^{sup}
+      // 6. General bracketed sub/superscripts in text: X_{sub} or X^{sup}
       t = t.replace(/([a-zA-Z0-9\)])\^{([^{}]+)}/g, '$1<sup>$2</sup>');
       t = t.replace(/([a-zA-Z0-9\)])_{([^{}]+)}/g, '$1<sub>$2</sub>');
 
@@ -367,6 +568,10 @@
 
       const { text: shielded, tokens } = this.shieldTokens(input);
       let s = shielded;
+
+      // Normalize LaTeX delimiters
+      s = s.replace(/\\\[([\s\S]+?)\\\]/g, '$1');
+      s = s.replace(/\\\(([\s\S]+?)\\\)/g, '$1');
 
       // Remove math block / inline delimiters
       s = s.replace(/\$\$([\s\S]+?)\$\$/g, '$1');
@@ -444,7 +649,7 @@
     formatElement(el) {
       if (!el || typeof el !== 'object') return;
       if (typeof el.innerHTML === 'string') {
-        el.innerHTML = this.formatText(el.innerHTML);
+        el.innerHTML = this.formatMarkdown(el.innerHTML);
       }
     }
   }

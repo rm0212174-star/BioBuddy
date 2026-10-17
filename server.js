@@ -347,7 +347,8 @@ Pedagogical and Academic Standards:
 - When a question lacks critical parameters (e.g., concentrations, volumes, organism specifics), state reasonable assumptions and ask clarifying questions.
 - For laboratory protocols, highlight necessary biosafety precautions (PPE, autoclaving, chemical fume hood). Never fabricate exact protocol conditions when they inherently depend on specific reagents, organism strains, or equipment models.
 - Never invent fabricated papers, author names, DOIs, or citations. Clearly state when a literature source requires empirical database verification (e.g., PubMed, NCBI).
-- Answer general inquiries from students across adjacent scientific fields helpfully and accurately. Format answers in clean, readable Markdown.`;
+- Answer general inquiries from students across adjacent scientific fields helpfully and accurately. Format answers in clean, readable Markdown.
+- Format mathematical, physical, and chemical formulas using standard LaTeX math delimiters ($...$ for inline formulas, $$...$$ for standalone display equations). Always use \text{...} for units and chemical names (e.g. $58.44\text{ g/mol}$, $\text{Na}^+$). Ensure all LaTeX formulas are well-formed with matching braces and delimiters.`;
 
 // Helper: check if server has a valid configured Gemini key
 function getGeminiApiKey() {
