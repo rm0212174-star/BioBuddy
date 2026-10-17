@@ -135,7 +135,7 @@ class BioBuddyExamServer {
       subjectCodes = [],
       units = [],
       yearStart = 2020,
-      yearEnd = 2024,
+      yearEnd = 2026,
       difficulty,
       sourceMode = 'all'
     } = filters;
@@ -144,14 +144,14 @@ class BioBuddyExamServer {
     const pool = isGate ? this.gateQuestions : this.csirQuestions;
 
     const start = parseInt(yearStart, 10) || 2020;
-    const end = parseInt(yearEnd, 10) || 2024;
+    const end = parseInt(yearEnd, 10) || 2026;
     const normSubjCodes = Array.isArray(subjectCodes) ? subjectCodes.map(s => String(s).toUpperCase()) : [];
     const normUnits = Array.isArray(units) ? units.map(u => String(u).toLowerCase()) : [];
 
     // Filter matching inventory
     const matching = pool.filter(q => {
       // Year range
-      if (q.year < start || q.year > end) return false;
+      if (q.year && (q.year < start || q.year > end)) return false;
 
       // Subject codes for GATE
       if (isGate && normSubjCodes.length > 0) {
@@ -313,11 +313,12 @@ class BioBuddyExamServer {
     mode = 'subject_wise',
     subjectCodes = [],
     units = [],
+    topic = null,
     questionCount = 10,
     yearStart = 2020,
-    yearEnd = 2024,
+    yearEnd = 2026,
     difficulty = 'All',
-    sourceMode = 'verified_only'
+    sourceMode = 'all'
   }) {
     // 1. Rate Limiting Check
     const rateCheck = this.checkRateLimit(`test_gen:${clientIp}`, this.config.maxTestGenerationsPerMinute);
@@ -328,40 +329,25 @@ class BioBuddyExamServer {
     const isGate = exam.toLowerCase().includes('gate');
     const requested = Math.min(Math.max(1, parseInt(questionCount, 10) || 10), 100);
     const start = parseInt(yearStart, 10) || 2020;
-    const end = parseInt(yearEnd, 10) || 2024;
+    const end = parseInt(yearEnd, 10) || 2026;
 
-    // 2. Backend Entitlement Verification (Never trust client-supplied boolean alone)
-    // Free tier: up to 15 questions, recent years (2023-2024), single subject.
-    // Premium tier: full mocks, combinations > 2 subjects, older years (2020-2022), > 15 questions.
-    const requiresPremium = requested > 15 || start < 2023 || mode === 'full_mock' || (isGate && subjectCodes.length > 2);
-    if (requiresPremium && !isPremium && userRole !== 'admin' && userRole !== 'educator') {
-      return {
-        ok: false,
-        statusCode: 403,
-        error: 'PREMIUM_ENTITLEMENT_REQUIRED',
-        message: 'This custom test configuration requires BioBuddy Scholar Premium (Access to historical PYQs 2020–2022, multi-subject combinations, or >15 questions).',
-        upgradeReason: {
-          requestedCount: requested,
-          yearRange: [start, end],
-          mode
-        }
-      };
-    }
+    // 2. 100% Free Access for All Authenticated Students (Zero Freemium Gating)
+    // All test modes, question counts up to 100, historical years, and mock exams are completely free.
 
     // 3. Filter Eligible Inventory
     const pool = isGate ? this.gateQuestions : this.csirQuestions;
     const normSubjCodes = Array.isArray(subjectCodes) ? subjectCodes.map(s => String(s).toUpperCase()) : [];
     const normUnits = Array.isArray(units) ? units.map(u => String(u).toLowerCase()) : [];
 
-    const eligible = pool.filter(q => {
-      if (q.year < start || q.year > end) return false;
+    let eligible = pool.filter(q => {
+      if (q.year && (q.year < start || q.year > end)) return false;
 
-      if (isGate && normSubjCodes.length > 0) {
+      if (isGate && normSubjCodes.length > 0 && mode !== 'full_mock') {
         const code = (q.subjectCode || q.section || '').toUpperCase();
         if (!normSubjCodes.includes(code)) return false;
       }
 
-      if (!isGate && normUnits.length > 0) {
+      if (!isGate && normUnits.length > 0 && mode !== 'full_mock') {
         const uId = (q.unitId || q.unitCode || '').toLowerCase();
         if (!normUnits.some(u => uId.includes(u))) return false;
       }
@@ -380,7 +366,16 @@ class BioBuddyExamServer {
       return true;
     });
 
-    if (eligible.length === 0) {
+    // Topic filtering if specified (e.g. from QOTD practice)
+    if (topic && String(topic).trim()) {
+      const normTopic = String(topic).toLowerCase().trim();
+      const topicMatches = eligible.filter(q => (q.topic || '').toLowerCase().includes(normTopic));
+      if (topicMatches.length > 0) {
+        eligible = topicMatches;
+      }
+    }
+
+    if (eligible.length === 0 && mode !== 'full_mock') {
       return {
         ok: false,
         statusCode: 404,
@@ -389,9 +384,38 @@ class BioBuddyExamServer {
       };
     }
 
-    // 4. Randomize Selection and Snapshot
-    const shuffled = this.shuffleArray(eligible);
-    const selected = shuffled.slice(0, Math.min(requested, shuffled.length));
+    // 4. Randomize Selection and Snapshot (with Official Pattern Partitioning for Full Mocks)
+    let selected = [];
+    if (mode === 'full_mock' && isGate) {
+      // GATE XL Official 3-Hour Mock: 10 GA + 15 Chemistry (XL-P) + 20 Opt1 + 20 Opt2 = 65 Questions
+      const opt1 = normSubjCodes[0] || 'XL-Q';
+      const opt2 = normSubjCodes[1] || 'XL-S';
+      const gaPool = pool.filter(q => (q.subjectCode || '').toUpperCase() === 'GA');
+      const chemPool = pool.filter(q => (q.subjectCode || '').toUpperCase() === 'XL-P');
+      const opt1Pool = pool.filter(q => (q.subjectCode || '').toUpperCase() === opt1);
+      const opt2Pool = pool.filter(q => (q.subjectCode || '').toUpperCase() === opt2);
+
+      const gaQs = this.shuffleArray(gaPool).slice(0, 10);
+      const chemQs = this.shuffleArray(chemPool).slice(0, 15);
+      const opt1Qs = this.shuffleArray(opt1Pool).slice(0, 20);
+      const opt2Qs = this.shuffleArray(opt2Pool).slice(0, 20);
+
+      selected = [...gaQs, ...chemQs, ...opt1Qs, ...opt2Qs];
+    } else if (mode === 'full_mock' && !isGate) {
+      // CSIR NET Official 3-Hour Mock: Part A (20 Qs) + Part B (35 Qs) + Part C (25 Qs)
+      const partAPool = pool.filter(q => q.part === 'Part A');
+      const partBPool = pool.filter(q => q.part === 'Part B');
+      const partCPool = pool.filter(q => q.part === 'Part C');
+
+      const aQs = this.shuffleArray(partAPool).slice(0, 20);
+      const bQs = this.shuffleArray(partBPool).slice(0, 35);
+      const cQs = this.shuffleArray(partCPool).slice(0, 25);
+
+      selected = [...aQs, ...bQs, ...cQs];
+    } else {
+      const shuffled = this.shuffleArray(eligible);
+      selected = shuffled.slice(0, Math.min(requested, shuffled.length));
+    }
 
     // 5. Create Secure Server Record & Sanitized Public Client Record
     const serverQuestions = [];

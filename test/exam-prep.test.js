@@ -271,27 +271,29 @@ async function runExamPrepTests() {
     });
 
     // --------------------------------------------------------------------------
-    // 5. SERVER-SIDE ENTITLEMENT & FREEMIUM GATING
+    // 5. 100% FREE ACCESS & ZERO FREEMIUM GATING
     // --------------------------------------------------------------------------
-    console.log('\n--- 5. Server-Side Entitlement & Freemium Gating ---');
+    console.log('\n--- 5. 100% Free Access & Zero Freemium Gating ---');
 
-    await test('POST /api/exams/custom-test/generate blocks premium features for free/guest users', async () => {
-      // Full mock is a premium feature
-      const premiumPayload = {
+    await test('POST /api/exams/custom-test/generate permits full mock tests freely for all students', async () => {
+      const fullMockPayload = {
         exam: 'gate-xl',
         mode: 'full_mock',
         subjectCodes: ['XL-S', 'XL-Q'],
         questionCount: 65,
         yearStart: 2020,
-        yearEnd: 2024,
+        yearEnd: 2026,
         sourceMode: 'all',
-        userId: 'guest_user_123'
+        userId: 'student_user_123'
       };
 
-      const res = await makeRequest('POST', '/api/exams/custom-test/generate', premiumPayload);
-      assert.strictEqual(res.status, 403, 'Must return 403 Forbidden');
-      assert.strictEqual(res.json.ok, false);
-      assert.strictEqual(res.json.error, 'PREMIUM_ENTITLEMENT_REQUIRED');
+      const res = await makeRequest('POST', '/api/exams/custom-test/generate', fullMockPayload);
+      assert.strictEqual(res.status, 200, 'Must return 200 OK (no 403 premium gate)');
+      assert.strictEqual(res.json.ok, true);
+      assert.ok(res.json.attemptId, 'Returns attemptId');
+      assert.ok(res.json.sessionToken, 'Returns sessionToken');
+      assert.strictEqual(res.json.questions.length, 65, 'Generates full 65-question official mock');
+      assert.strictEqual(res.json.questions[0].correct, undefined, 'Sanitizes questions (no secret leakage)');
     });
 
     // --------------------------------------------------------------------------

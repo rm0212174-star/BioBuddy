@@ -1770,13 +1770,15 @@ const MIME_TYPES = {
   '.wav': 'audio/wav',
   '.woff': 'font/woff',
   '.woff2': 'font/woff2',
-  '.ttf': 'font/ttf'
+  '.ttf': 'font/ttf',
+  '.pdf': 'application/pdf'
 };
 
 const ALLOWED_STATIC_EXTENSIONS = new Set([
   '.html', '.css', '.js', '.json',
   '.png', '.jpg', '.jpeg', '.svg', '.ico', '.webp',
-  '.mp4', '.mp3', '.wav', '.woff', '.woff2', '.ttf'
+  '.mp4', '.mp3', '.wav', '.woff', '.woff2', '.ttf',
+  '.pdf'
 ]);
 
 const ALLOWED_ROOT_FILES = new Set([

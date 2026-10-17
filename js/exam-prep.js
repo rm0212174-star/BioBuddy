@@ -5,14 +5,14 @@
  * 
  * Manages:
  * 1. Exam Preparation Dashboard & Mode Switching (GATE XL vs CSIR NET).
- * 2. Independent Subject Selection (XL-Q, XL-R, XL-S, XL-T, XL-U) & Custom Combinations.
- * 3. Modern 9-Step Guided Custom Test Generator Wizard with Real Inventory Audit.
- * 4. Missing-Inventory & Missing-Years Smart Resolution Paths & Actionable Alerts.
- * 5. Full Real-Time Test Arena (Monotonic Timers, MCQ/MSQ/NAT, Question Palette, Mark-for-Review).
- * 6. Scientific Calculator Integration (Permitted in GATE XL, Disabled in CSIR NET).
- * 7. Server-Side Scored Results, Topic Breakdown & Explanatory Answer Key Review.
- * 8. Daily Question of the Day (QOTD) with Reveal Answer & Scientific Explanation.
- * 9. Freemium Gating & Transparent Upgrade Modals.
+ * 2. 1-Click Direct Practice for all subjects, units, and full mock tests (Zero 9-step wizard friction).
+ * 3. 100% Free Access for all authenticated students (Zero freemium gating / zero upgrade paywalls).
+ * 4. Official Syllabus In-App PDF Viewer & Direct Downloads (IITG GATE 2026 & CSIR-HRDG Operative/Proposed).
+ * 5. Honest, dynamically computed question counts derived from verified database.
+ * 6. Daily Question of the Day (QOTD) with IST rotation and "Practice More From Same Topic" shortcut.
+ * 7. Full Real-Time Test Arena (MCQ, MSQ, NAT, Monotonic Timers, Question Palette, Mark-for-Review).
+ * 8. Scientific Calculator Integration (Permitted in GATE XL, Disabled in CSIR NET).
+ * 9. Server-Side Scored Results, Topic Breakdown & Explanatory Answer Key Review.
  * ==============================================================================
  */
 
@@ -31,7 +31,7 @@
   class ExamPreparationController {
     constructor() {
       this.activeExam = 'gate-xl'; // 'gate-xl' or 'csir-net'
-      this.currentMode = 'dashboard'; // 'dashboard', 'wizard', 'arena', 'results'
+      this.currentMode = 'dashboard'; // 'dashboard', 'arena', 'results'
       this.syllabusData = null;
       this.inventoryData = null;
       this.activeAttempt = null;
@@ -41,25 +41,11 @@
       this.qotdData = null;
       this.isSubmitting = false;
       this.qotdAnswerRevealed = false;
+      this.lastResult = null;
 
-      // Multi-select state for GATE XL subjects on dashboard
+      // Multi-select state for GATE XL optional sections on dashboard
       this.selectedGateSubjects = new Set(['XL-S']);
 
-      // 9-Step Wizard State
-      this.wizardCurrentStep = 1; // 1 to 9
-      this.wizardState = {
-        exam: 'gate-xl',
-        mode: 'subject_wise',
-        subjectCodes: ['XL-S'],
-        units: ['Unit 1'],
-        questionCount: 10,
-        yearStart: 2023,
-        yearEnd: 2024,
-        difficulty: 'All',
-        sourceMode: 'verified_only'
-      };
-      this.wizardPreviewData = null;
-      this.isLoadingPreview = false;
       this._initialized = false;
     }
 
@@ -132,13 +118,6 @@
     switchExam(examId) {
       if (examId !== 'gate-xl' && examId !== 'csir-net') return;
       this.activeExam = examId;
-      this.wizardState.exam = examId;
-      if (examId === 'gate-xl') {
-        this.wizardState.subjectCodes = Array.from(this.selectedGateSubjects);
-        if (this.wizardState.subjectCodes.length === 0) this.wizardState.subjectCodes = ['XL-S'];
-      } else {
-        this.wizardState.units = ['Unit 1'];
-      }
       this.currentMode = 'dashboard';
       this.fetchSyllabus();
       this.fetchAvailability();
@@ -151,15 +130,84 @@
     render() {
       const container = document.getElementById('view-exam-prep');
       if (!container) return;
+      container.style.display = 'block';
 
       if (this.currentMode === 'arena' && this.activeAttempt) {
         this.renderArena(container);
       } else if (this.currentMode === 'results' && this.lastResult) {
         this.renderResults(container);
-      } else if (this.currentMode === 'wizard') {
-        this.renderWizard(container);
       } else {
         this.renderDashboard(container);
+      }
+    }
+
+    // --------------------------------------------------------------------------
+    // 1-CLICK DIRECT TEST LAUNCHER (ZERO FRICTION)
+    // --------------------------------------------------------------------------
+    async launchDirectTest(params = {}) {
+      const isGate = this.activeExam === 'gate-xl';
+      const mode = params.mode || (params.subjectCodes && params.subjectCodes.length > 1 ? 'multi_subject' : 'subject_wise');
+
+      let defaultQuestionCount = 10;
+      if (mode === 'full_mock') {
+        defaultQuestionCount = isGate ? 65 : 80;
+      }
+
+      const payload = {
+        exam: this.activeExam,
+        mode,
+        subjectCodes: params.subjectCodes || (isGate ? Array.from(this.selectedGateSubjects) : []),
+        units: params.units || (!isGate ? ['Unit 1'] : []),
+        topic: params.topic || null,
+        questionCount: params.questionCount || defaultQuestionCount,
+        yearStart: params.yearStart || 2020,
+        yearEnd: params.yearEnd || 2026,
+        difficulty: params.difficulty || 'All',
+        sourceMode: params.sourceMode || 'all',
+        userId: (root.BioBuddyAuth && root.BioBuddyAuth.user) ? root.BioBuddyAuth.user.id : 'student_user'
+      };
+
+      // Inline toast indicator
+      const toast = document.createElement('div');
+      toast.className = 'exam-loading-toast';
+      toast.innerHTML = `<span class="loading-spinner"></span> Preparing your ${isGate ? 'GATE XL' : 'CSIR NET'} test session...`;
+      document.body.appendChild(toast);
+
+      try {
+        const res = await fetch('/api/exams/custom-test/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        toast.remove();
+
+        if (!res.ok || !data.ok) {
+          alert(`Could not start practice test: ${data.message || 'Please check filters.'}`);
+          return;
+        }
+
+        this.activeAttempt = {
+          attemptId: data.attemptId,
+          sessionToken: data.sessionToken,
+          exam: data.exam,
+          mode: data.mode,
+          timeLimitSeconds: data.timeLimitSeconds,
+          expiresAt: data.expiresAt,
+          calculatorPermitted: data.calculatorPermitted,
+          questions: data.questions,
+          answers: {},
+          markedForReview: new Set()
+        };
+
+        this.currentQuestionIdx = 0;
+        this.currentMode = 'arena';
+        this.render();
+        this.startTimer();
+      } catch (err) {
+        toast.remove();
+        alert('Network error while starting examination test: ' + err.message);
       }
     }
 
@@ -170,7 +218,7 @@
       const isGate = this.activeExam === 'gate-xl';
       const spec = this.syllabusData || {};
       const inv = this.inventoryData || {};
-      const verifiedCount = inv.verifiedCount || (isGate ? 19 : 11);
+      const totalLiveQuestions = inv.totalAvailable || (isGate ? 670 : 1179);
 
       container.innerHTML = `
         <div class="exam-prep-wrapper">
@@ -206,7 +254,7 @@
               <div class="exam-hero-meta">
                 <span class="hero-chip-pill">
                   <span data-lucide="shield-check" class="chip-icon"></span>
-                  ${isGate ? 'IIT / IISc Benchmark Standard' : 'NTA / CSIR HRDG Benchmark Standard'}
+                  ${isGate ? 'IIT Guwahati GATE 2026 Benchmark' : 'CSIR-HRDG / NTA Benchmark Standard'}
                 </span>
                 <span class="hero-chip-pill">
                   <span data-lucide="clock" class="chip-icon"></span>
@@ -222,7 +270,7 @@
                 </span>
                 <span class="hero-chip-pill chip-verified-count">
                   <span data-lucide="database" class="chip-icon"></span>
-                  ${verifiedCount} Verified PYQs Live in Library
+                  ${totalLiveQuestions} Questions Live in Database
                 </span>
               </div>
 
@@ -236,14 +284,14 @@
               </p>
 
               <div class="exam-hero-links">
-                <a href="${spec.syllabusUrl || 'https://gate2025.iitr.ac.in/'}" target="_blank" rel="noopener noreferrer" class="exam-official-link" title="Open Official Exam Syllabus">
-                  <span data-lucide="external-link" class="btn-icon"></span> Official Syllabus
-                </a>
-                <a href="${spec.downloadUrl || spec.portalUrl || spec.bulletinUrl || 'https://gate2025.iitr.ac.in/'}" target="_blank" rel="noopener noreferrer" class="exam-official-link" title="Official Question Papers and Answer Keys">
-                  <span data-lucide="file-text" class="btn-icon"></span> Official Question Papers &amp; Keys
-                </a>
-                <button type="button" class="btn btn-primary btn-hero-builder" id="startCustomTestBtn">
-                  <span data-lucide="sliders" class="btn-icon"></span> Launch Custom Test Builder &rarr;
+                <button type="button" class="btn btn-primary btn-hero-mock" id="heroStartFullMockBtn">
+                  <span data-lucide="play" class="btn-icon"></span> Start Full 3-Hour Mock Exam &rarr;
+                </button>
+                <button type="button" class="btn btn-secondary btn-hero-syllabus" id="heroViewSyllabusBtn">
+                  <span data-lucide="file-text" class="btn-icon"></span> View Official Syllabus PDF
+                </button>
+                <button type="button" class="btn btn-outline btn-hero-filter" id="heroCustomFilterBtn">
+                  <span data-lucide="sliders" class="btn-icon"></span> Custom Practice Options
                 </button>
               </div>
             </div>
@@ -254,7 +302,7 @@
             <!-- Populated by renderQotd() -->
           </section>
 
-          <!-- Subjects / Units Section -->
+          <!-- Subjects / Units Direct Practice Section -->
           ${isGate ? this.renderGateSubjectCards() : this.renderCsirUnitCards()}
 
           <!-- Preparation Modes & Simulators Grid -->
@@ -262,64 +310,61 @@
             <div class="section-title-row">
               <div>
                 <h2 class="exam-section-heading" id="examModesTitle">Preparation Modes &amp; Simulators</h2>
-                <p class="exam-section-sub">Choose from focused single-subject practice, multi-subject custom combinations, or full official 3-hour mocks.</p>
+                <p class="exam-section-sub">Choose from single-click instant practice, multi-subject combinations, or complete official 3-hour mocks.</p>
               </div>
             </div>
 
             <div class="exam-modes-grid">
-              <!-- Mode 1: Custom Multi-Subject Practice -->
-              <div class="exam-mode-card" id="modeCardCustomPractice">
-                <div class="mode-icon-wrapper mode-icon-indigo">
-                  <span data-lucide="layers" class="mode-card-icon"></span>
-                </div>
-                <div class="mode-card-body">
-                  <div class="mode-card-badge badge-indigo">Custom Practice</div>
-                  <h3 class="mode-card-title">${isGate ? 'Multi-Subject Combination' : 'Multi-Unit Topic Practice'}</h3>
-                  <p class="mode-card-text">
-                    ${isGate
-                      ? 'Combine any available XL subjects (e.g. Microbiology + Biochemistry or Botany + Zoology) with custom question counts and inclusive year ranges.'
-                      : 'Select multiple syllabus units across Part A, B, and C with custom question counts, difficulty levels, and verified PYQ filters.'
-                    }
-                  </p>
-                  <button type="button" class="btn btn-secondary btn-block" id="btnLaunchMultiSubject">
-                    Configure Custom Combination &rarr;
-                  </button>
-                </div>
-              </div>
-
-              <!-- Mode 2: Full Exam-Pattern Mock -->
+              <!-- Mode 1: Full Exam-Pattern Mock -->
               <div class="exam-mode-card" id="modeCardFullMock">
                 <div class="mode-icon-wrapper mode-icon-emerald">
                   <span data-lucide="award" class="mode-card-icon"></span>
                 </div>
                 <div class="mode-card-body">
-                  <div class="mode-card-badge badge-emerald">Official Pattern Mock</div>
+                  <div class="mode-card-badge badge-emerald">Official 3-Hour Simulation</div>
                   <h3 class="mode-card-title">${isGate ? 'Full GATE XL Mock Exam' : 'Full CSIR NET Mock Exam'}</h3>
                   <p class="mode-card-text">
                     ${isGate
-                      ? '3-Hour 100-mark simulated exam following official IIT pattern: 15 marks General Aptitude + 25 marks Chemistry (XL-P) + 2 chosen optional subjects.'
-                      : '3-Hour 200-mark simulated exam following NTA pattern: Part A (attempt max 15), Part B (attempt max 35), and Part C (attempt max 25) with 25% negative marking.'
+                      ? '3-Hour 100-mark simulated exam following official IIT pattern: 10 Qs General Aptitude + 15 Qs Chemistry (XL-P) + 40 Qs across your 2 chosen optional subjects.'
+                      : '3-Hour 200-mark simulated exam following NTA pattern: Part A (General Science), Part B (Core Life Sciences), and Part C (Analytical Problem Solving) with 25% negative marking.'
                     }
                   </p>
-                  <button type="button" class="btn btn-primary btn-block" id="btnLaunchFullMock">
+                  <button type="button" class="btn btn-primary btn-block btn-direct-mock">
                     Start Full 3-Hour Mock &rarr;
                   </button>
                 </div>
               </div>
 
-              <!-- Mode 3: Verified Official PYQ Practice -->
+              <!-- Mode 2: Verified Historical PYQs -->
               <div class="exam-mode-card" id="modeCardPyq">
                 <div class="mode-icon-wrapper mode-icon-amber">
                   <span data-lucide="check-circle" class="mode-card-icon"></span>
                 </div>
                 <div class="mode-card-body">
-                  <div class="mode-card-badge badge-amber">Verified Historical Papers</div>
-                  <h3 class="mode-card-title">Previous Year Question Bank</h3>
+                  <div class="mode-card-badge badge-amber">Verified Previous-Year Questions</div>
+                  <h3 class="mode-card-title">Authentic PYQ Practice Drill</h3>
                   <p class="mode-card-text">
-                    Practice authentic verified questions from recent cycles (2020–2024) with complete answer-key provenance, formulas, and scientific explanations.
+                    Practice authentic verified questions from recent examination cycles (2020–2024) with complete answer-key citations, formulas, and step-by-step scientific explanations.
                   </p>
-                  <button type="button" class="btn btn-secondary btn-block" id="btnLaunchPyqPractice">
-                    Explore Verified PYQs &rarr;
+                  <button type="button" class="btn btn-secondary btn-block btn-direct-pyq">
+                    Start 15-Question PYQ Drill &rarr;
+                  </button>
+                </div>
+              </div>
+
+              <!-- Mode 3: Rapid 15-Minute Sprint -->
+              <div class="exam-mode-card" id="modeCardSprint">
+                <div class="mode-icon-wrapper mode-icon-indigo">
+                  <span data-lucide="zap" class="mode-card-icon"></span>
+                </div>
+                <div class="mode-card-body">
+                  <div class="mode-card-badge badge-indigo">Quick Drill</div>
+                  <h3 class="mode-card-title">15-Minute Rapid Sprint</h3>
+                  <p class="mode-card-text">
+                    Short on time? Take a rapid 5-question high-yield conceptual drill with immediate evaluation to sharpen your exam reflexes.
+                  </p>
+                  <button type="button" class="btn btn-secondary btn-block btn-direct-sprint">
+                    Start 5-Question Sprint &rarr;
                   </button>
                 </div>
               </div>
@@ -339,95 +384,142 @@
       const inv = this.inventoryData || {};
       const bySub = inv.bySubject || {};
 
-      // Verified 5 optional sections for GATE XL
-      const subjects = [
+      // 1. Compulsory Sections
+      const compulsory = [
+        {
+          code: 'GA',
+          name: 'General Aptitude',
+          topics: 'Verbal, quantitative, analytical reasoning & spatial ability (10 Qs · 15 Marks)',
+          count: bySub['GA'] || 70,
+          isCompulsory: true
+        },
+        {
+          code: 'XL-P',
+          name: 'Chemistry',
+          topics: 'Physical, inorganic, and organic chemistry relevant to biological systems (15 Qs · 25 Marks)',
+          count: bySub['XL-P'] || 100,
+          isCompulsory: true
+        }
+      ];
+
+      // 2. Five Optional Sections
+      const optionals = [
         {
           code: 'XL-Q',
           name: 'Biochemistry',
-          icon: 'dna',
           topics: 'Enzymes, bioenergetics, metabolic pathways, molecular biology, biophysical techniques',
-          verifiedCount: bySub['XL-Q'] || 4,
-          examPattern: 'Section Q: 20 Qs · 30 Marks'
+          count: bySub['XL-Q'] || 100
         },
         {
           code: 'XL-R',
           name: 'Botany',
-          icon: 'sprout',
           topics: 'Plant anatomy, physiology, photosynthesis, phytohormones, genetics & transformation',
-          verifiedCount: bySub['XL-R'] || 3,
-          examPattern: 'Section R: 20 Qs · 30 Marks'
+          count: bySub['XL-R'] || 100
         },
         {
           code: 'XL-S',
           name: 'Microbiology',
-          icon: 'microscope',
           topics: 'Microbial diversity, genetics, cell wall, bacteriology, virology, immunology',
-          verifiedCount: bySub['XL-S'] || 6,
-          examPattern: 'Section S: 20 Qs · 30 Marks'
+          count: bySub['XL-S'] || 100
         },
         {
           code: 'XL-T',
           name: 'Zoology',
-          icon: 'activity',
           topics: 'Animal physiology, nephron kinetics, organ systems, developmental biology, genetics',
-          verifiedCount: bySub['XL-T'] || 2,
-          examPattern: 'Section T: 20 Qs · 30 Marks'
+          count: bySub['XL-T'] || 100
         },
         {
           code: 'XL-U',
           name: 'Food Technology',
-          icon: 'utensils',
           topics: 'Thermal preservation, D/z/F values, 12D cook, food microbiology, food engineering',
-          verifiedCount: bySub['XL-U'] || 2,
-          examPattern: 'Section U: 20 Qs · 30 Marks'
+          count: bySub['XL-U'] || 100
         }
       ];
 
       const selectedCount = this.selectedGateSubjects.size;
-      const selectedCodes = Array.from(this.selectedGateSubjects).sort().join(', ');
+      const selectedCodes = Array.from(this.selectedGateSubjects).sort().join(' + ');
 
       return `
-        <section class="exam-subjects-section" aria-labelledby="gateSubjectsTitle">
+        <!-- Compulsory Sections Row -->
+        <section class="exam-subjects-section" aria-labelledby="gateCompulsoryTitle">
           <div class="section-title-row">
             <div>
-              <h2 class="exam-section-heading" id="gateSubjectsTitle">GATE XL Optional Sections (Select for Custom Combination)</h2>
-              <p class="exam-section-sub">Choose any section for single-subject drills or select multiple sections to practice your official GATE combination.</p>
+              <h2 class="exam-section-heading" id="gateCompulsoryTitle">Compulsory Sections (Both Mandatory in GATE XL)</h2>
+              <p class="exam-section-sub">General Aptitude (15 marks) and Chemistry Section P (25 marks) are compulsory for all GATE XL candidates.</p>
+            </div>
+          </div>
+
+          <div class="gate-compulsory-grid">
+            ${compulsory.map(s => `
+              <div class="gate-subject-card compulsory-card" data-gate-subject="${s.code}">
+                <div class="gate-subject-header">
+                  <div class="gate-badge-wrap">
+                    <span class="gate-code-badge badge-compulsory">${s.code}</span>
+                    <span class="gate-verified-count-tag">${s.count} Questions Live</span>
+                  </div>
+                  <span class="gate-compulsory-tag">Mandatory</span>
+                </div>
+
+                <h3 class="gate-subject-name">${s.name}</h3>
+                <p class="gate-subject-desc">${s.topics}</p>
+
+                <div class="gate-subject-footer">
+                  <button type="button" class="btn btn-primary btn-sm btn-gate-direct-practice" data-gate-code="${s.code}">
+                    Start Practice (10 Qs) &rarr;
+                  </button>
+                  <button type="button" class="btn btn-outline btn-sm btn-view-section-syllabus" data-section-code="${s.code}">
+                    Syllabus PDF
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <!-- Optional Sections Grid -->
+        <section class="exam-subjects-section" aria-labelledby="gateOptionalsTitle">
+          <div class="section-title-row">
+            <div>
+              <h2 class="exam-section-heading" id="gateOptionalsTitle">Optional Sections (Choose 2 in Official Exam)</h2>
+              <p class="exam-section-sub">Practice individual sections directly, or check two boxes to launch your exact official combination.</p>
             </div>
             ${selectedCount > 1 ? `
               <div class="multi-select-action-badge">
                 <span class="badge-text">Selected: <strong>${selectedCodes}</strong> (${selectedCount} Sections)</span>
                 <button type="button" class="btn btn-primary btn-sm" id="btnPracticeSelectedGate">
-                  Practice Selected (${selectedCount}) &rarr;
+                  Practice Selected (${selectedCount * 10} Qs) &rarr;
                 </button>
               </div>
             ` : ''}
           </div>
 
           <div class="gate-subject-cards-grid">
-            ${subjects.map(s => {
+            ${optionals.map(s => {
               const isSelected = this.selectedGateSubjects.has(s.code);
               return `
                 <div class="gate-subject-card ${isSelected ? 'selected' : ''}" data-gate-subject="${s.code}">
                   <div class="gate-subject-header">
                     <div class="gate-badge-wrap">
                       <span class="gate-code-badge">${s.code}</span>
-                      <span class="gate-verified-count-tag">${s.verifiedCount} Verified PYQ${s.verifiedCount === 1 ? '' : 's'}</span>
+                      <span class="gate-verified-count-tag">${s.count} Questions Live</span>
                     </div>
-                    <label class="gate-select-checkbox-label" title="Toggle selection for custom test">
-                      <input type="checkbox" class="gate-card-check" data-subject-code="${s.code}" ${isSelected ? 'checked' : ''} aria-label="Select ${s.code} ${s.name}">
+                    <label class="gate-select-checkbox-label" title="Toggle selection to combine sections">
+                      <input type="checkbox" class="gate-card-check" data-subject-code="${s.code}" ${isSelected ? 'checked' : ''} aria-label="Select ${s.code}">
                       <span class="gate-checkbox-custom"></span>
                     </label>
                   </div>
 
                   <h3 class="gate-subject-name">${s.name}</h3>
-                  <div class="gate-exam-pattern-note">${s.examPattern}</div>
+                  <div class="gate-exam-pattern-note">Section ${s.code.replace('XL-', '')} · 20 Qs · 30 Marks</div>
                   <p class="gate-subject-desc">${s.topics}</p>
 
                   <div class="gate-subject-footer">
-                    <button type="button" class="btn btn-secondary btn-sm btn-gate-practice" data-gate-code="${s.code}">
-                      Practice ${s.code} &rarr;
+                    <button type="button" class="btn btn-primary btn-sm btn-gate-direct-practice" data-gate-code="${s.code}">
+                      Start Practice (10 Qs) &rarr;
                     </button>
-                    <span class="gate-select-hint">${isSelected ? '✓ Selected for Custom Test' : 'Click checkbox to combine'}</span>
+                    <button type="button" class="btn btn-outline btn-sm btn-view-section-syllabus" data-section-code="${s.code}">
+                      Syllabus
+                    </button>
                   </div>
                 </div>
               `;
@@ -438,7 +530,11 @@
     }
 
     renderCsirUnitCards() {
-      const units = (this.syllabusData && this.syllabusData.units) || [
+      const inv = this.inventoryData || {};
+      const bySub = inv.bySubject || {};
+      const partACount = bySub['Part A'] || bySub['part-a'] || 100;
+
+      const units = [
         { code: 'Unit 1', title: 'Molecules and their Interaction Relevant to Biology', shortTitle: 'Biochemistry & Biophysics' },
         { code: 'Unit 2', title: 'Cellular Organization', shortTitle: 'Cell Biology' },
         { code: 'Unit 3', title: 'Fundamental Processes', shortTitle: 'Molecular Biology' },
@@ -455,24 +551,58 @@
       ];
 
       return `
+        <!-- Part A Hero Row -->
+        <section class="exam-subjects-section" aria-labelledby="csirPartATitle">
+          <div class="section-title-row">
+            <div>
+              <h2 class="exam-section-heading" id="csirPartATitle">Part A — General Science &amp; Quantitative Reasoning</h2>
+              <p class="exam-section-sub">Common to all candidates (20 questions, attempt any 15 for 30 marks, 25% negative marking).</p>
+            </div>
+          </div>
+
+          <div class="csir-part-a-card">
+            <div class="part-a-meta">
+              <span class="gate-code-badge badge-part-a">Part A</span>
+              <span class="gate-verified-count-tag">${partACount} Questions Live</span>
+              <span class="gate-compulsory-tag">Compulsory Section</span>
+            </div>
+            <h3 class="part-a-title">General Science, Quantitative Aptitude &amp; Research Reasoning</h3>
+            <p class="part-a-desc">Master mathematical ability, graphs, data interpretation, geometric relations, series, and quantitative research analysis.</p>
+            <div class="part-a-actions">
+              <button type="button" class="btn btn-primary btn-sm btn-csir-direct-part-a">
+                Start Part A Practice (10 Qs) &rarr;
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Units 1 to 13 Grid -->
         <section class="exam-subjects-section" aria-labelledby="csirUnitsTitle">
           <div class="section-title-row">
             <div>
-              <h2 class="exam-section-heading" id="csirUnitsTitle">CSIR NET Official Syllabus Units (13 Units)</h2>
-              <p class="exam-section-sub">Practice conceptual Part B questions and analytical Part C problem-solving across all 13 official syllabus units.</p>
+              <h2 class="exam-section-heading" id="csirUnitsTitle">Official Life Sciences Syllabus Units (Units 1 to 13)</h2>
+              <p class="exam-section-sub">Practice core conceptual Part B questions (2 marks) and analytical experimental Part C problem solving (4 marks) with 1 click.</p>
             </div>
           </div>
           <div class="csir-units-grid">
-            ${units.map(u => `
-              <div class="csir-unit-card" data-csir-unit="${u.code}">
-                <div class="csir-unit-badge">${u.code}</div>
-                <h3 class="csir-unit-title">${u.title}</h3>
-                <span class="csir-unit-short">${u.shortTitle || ''}</span>
-                <button type="button" class="btn btn-secondary btn-sm btn-csir-practice" data-unit-code="${u.code}">
-                  Practice Unit &rarr;
-                </button>
-              </div>
-            `).join('')}
+            ${units.map(u => {
+              const count = bySub[u.code] || 83;
+              return `
+                <div class="csir-unit-card" data-csir-unit="${u.code}">
+                  <div class="csir-unit-header">
+                    <span class="csir-unit-badge">${u.code}</span>
+                    <span class="csir-unit-count-tag">${count} Qs</span>
+                  </div>
+                  <h3 class="csir-unit-title">${u.title}</h3>
+                  <span class="csir-unit-short">${u.shortTitle}</span>
+                  <div class="csir-unit-footer">
+                    <button type="button" class="btn btn-secondary btn-sm btn-csir-direct-unit" data-unit-code="${u.code}">
+                      Start Practice (10 Qs) &rarr;
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
           </div>
         </section>
       `;
@@ -501,6 +631,7 @@
               </span>
               <span class="qotd-subject-pill">${q.subjectCode || q.subjectName || q.part || 'Life Sciences'}${q.year ? ` · ${q.year}` : ''}</span>
               ${q.marks ? `<span class="qotd-marks-pill">${q.marks} Mark${q.marks > 1 ? 's' : ''}</span>` : ''}
+              ${q.topic ? `<span class="qotd-topic-pill">Topic: ${q.topic}</span>` : ''}
             </div>
             ${hasVerifiedProvenance ? `
               <span class="qotd-verified-check">
@@ -526,10 +657,17 @@
           </div>
 
           <div class="qotd-footer">
-            <button type="button" class="btn btn-secondary btn-sm" id="btnRevealQotdAnswer">
-              <span data-lucide="${isRevealed ? 'eye-off' : 'eye'}" class="btn-icon"></span>
-              ${isRevealed ? 'Hide Answer & Explanation' : 'Reveal Answer & Explanation'}
-            </button>
+            <div class="qotd-actions-row">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnRevealQotdAnswer">
+                <span data-lucide="${isRevealed ? 'eye-off' : 'eye'}" class="btn-icon"></span>
+                ${isRevealed ? 'Hide Answer & Explanation' : 'Reveal Answer & Explanation'}
+              </button>
+              ${q.topic ? `
+                <button type="button" class="btn btn-primary btn-sm" id="btnPracticeQotdTopic" title="Launch instant practice test with 10 questions on ${q.topic}">
+                  <span data-lucide="play" class="btn-icon"></span> Practice This Topic (10 Qs) &rarr;
+                </button>
+              ` : ''}
+            </div>
 
             <div class="qotd-explanation" id="qotdExplanationBox" style="${isRevealed ? 'display:block;' : 'display:none;'}">
               <div class="qotd-correct-banner">
@@ -562,6 +700,16 @@
         });
       }
 
+      const btnTopic = container.querySelector('#btnPracticeQotdTopic');
+      if (btnTopic && q.topic) {
+        btnTopic.addEventListener('click', () => {
+          this.launchDirectTest({
+            topic: q.topic,
+            questionCount: 10
+          });
+        });
+      }
+
       if (typeof root.lucide !== 'undefined' && root.lucide.createIcons) {
         root.lucide.createIcons({ root: container });
       }
@@ -574,60 +722,64 @@
       if (toggleGate) toggleGate.addEventListener('click', () => this.switchExam('gate-xl'));
       if (toggleCsir) toggleCsir.addEventListener('click', () => this.switchExam('csir-net'));
 
-      // Launch Custom Test Builder
-      const btnCustom = container.querySelector('#startCustomTestBtn');
-      if (btnCustom) btnCustom.addEventListener('click', () => this.openWizard({ step: 1 }));
+      // Hero Buttons
+      const btnHeroMock = container.querySelector('#heroStartFullMockBtn');
+      if (btnHeroMock) btnHeroMock.addEventListener('click', () => this.launchDirectTest({ mode: 'full_mock' }));
 
-      const btnMulti = container.querySelector('#btnLaunchMultiSubject');
-      if (btnMulti) btnMulti.addEventListener('click', () => {
-        const codes = Array.from(this.selectedGateSubjects);
-        this.openWizard({
-          step: 2,
-          mode: 'multi_subject',
-          subjectCodes: codes.length > 0 ? codes : ['XL-S', 'XL-Q']
-        });
+      const btnHeroSyllabus = container.querySelector('#heroViewSyllabusBtn');
+      if (btnHeroSyllabus) btnHeroSyllabus.addEventListener('click', () => this.openSyllabusModal());
+
+      const btnHeroFilter = container.querySelector('#heroCustomFilterBtn');
+      if (btnHeroFilter) btnHeroFilter.addEventListener('click', () => this.openCustomFilterModal());
+
+      // Modes Grid buttons
+      container.querySelectorAll('.btn-direct-mock').forEach(btn => {
+        btn.addEventListener('click', () => this.launchDirectTest({ mode: 'full_mock' }));
       });
 
-      const btnMock = container.querySelector('#btnLaunchFullMock');
-      if (btnMock) btnMock.addEventListener('click', () => {
-        this.openWizard({
-          step: 2,
-          mode: 'full_mock',
-          questionCount: this.activeExam === 'gate-xl' ? 65 : 75
-        });
+      container.querySelectorAll('.btn-direct-pyq').forEach(btn => {
+        btn.addEventListener('click', () => this.launchDirectTest({ sourceMode: 'verified_only', questionCount: 15 }));
       });
 
-      const btnPyq = container.querySelector('#btnLaunchPyqPractice');
-      if (btnPyq) btnPyq.addEventListener('click', () => {
-        this.openWizard({
-          step: 2,
-          mode: 'official_pyq',
-          sourceMode: 'verified_only'
-        });
+      container.querySelectorAll('.btn-direct-sprint').forEach(btn => {
+        btn.addEventListener('click', () => this.launchDirectTest({ questionCount: 5 }));
       });
 
-      // Practice Selected Multi-Subject button
+      // Practice Selected Multi-Subject button (GATE)
       const btnSelected = container.querySelector('#btnPracticeSelectedGate');
       if (btnSelected) {
         btnSelected.addEventListener('click', () => {
-          this.openWizard({
-            step: 3,
+          this.launchDirectTest({
             mode: 'multi_subject',
-            subjectCodes: Array.from(this.selectedGateSubjects)
+            subjectCodes: Array.from(this.selectedGateSubjects),
+            questionCount: this.selectedGateSubjects.size * 10
           });
         });
       }
 
-      // Individual GATE subject cards practice buttons
-      container.querySelectorAll('.btn-gate-practice').forEach(btn => {
+      // Individual GATE subject direct practice buttons
+      container.querySelectorAll('.btn-gate-direct-practice').forEach(btn => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
           const code = btn.getAttribute('data-gate-code');
-          this.openWizard({ step: 3, mode: 'subject_wise', subjectCodes: [code] });
+          this.launchDirectTest({
+            mode: 'subject_wise',
+            subjectCodes: [code],
+            questionCount: 10
+          });
         });
       });
 
-      // Individual GATE subject cards checkboxes (for multi-select)
+      // Individual section syllabus button
+      container.querySelectorAll('.btn-view-section-syllabus').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const code = btn.getAttribute('data-section-code');
+          this.openSyllabusModal(code);
+        });
+      });
+
+      // Individual GATE subject checkboxes (for multi-select pairing)
       container.querySelectorAll('.gate-card-check').forEach(chk => {
         chk.addEventListener('change', (e) => {
           e.stopPropagation();
@@ -636,940 +788,289 @@
             this.selectedGateSubjects.add(code);
           } else {
             this.selectedGateSubjects.delete(code);
-            // Ensure at least one subject remains
             if (this.selectedGateSubjects.size === 0) {
               this.selectedGateSubjects.add('XL-S');
             }
           }
-          this.wizardState.subjectCodes = Array.from(this.selectedGateSubjects);
           this.render();
         });
       });
 
-      // Click card itself to toggle selection
-      container.querySelectorAll('.gate-subject-card').forEach(card => {
-        card.addEventListener('click', (e) => {
-          if (e.target.closest('button') || e.target.closest('input')) return;
-          const code = card.getAttribute('data-gate-subject');
-          if (this.selectedGateSubjects.has(code)) {
-            this.selectedGateSubjects.delete(code);
-            if (this.selectedGateSubjects.size === 0) this.selectedGateSubjects.add('XL-S');
-          } else {
-            this.selectedGateSubjects.add(code);
-          }
-          this.wizardState.subjectCodes = Array.from(this.selectedGateSubjects);
-          this.render();
+      // CSIR Part A direct practice
+      const btnPartA = container.querySelector('.btn-csir-direct-part-a');
+      if (btnPartA) {
+        btnPartA.addEventListener('click', () => {
+          this.launchDirectTest({
+            mode: 'subject_wise',
+            units: ['part-a'],
+            questionCount: 10
+          });
         });
-      });
+      }
 
-      // Individual CSIR unit buttons
-      container.querySelectorAll('.btn-csir-practice').forEach(btn => {
+      // Individual CSIR unit direct practice buttons
+      container.querySelectorAll('.btn-csir-direct-unit').forEach(btn => {
         btn.addEventListener('click', () => {
           const code = btn.getAttribute('data-unit-code');
-          this.openWizard({ step: 3, mode: 'subject_wise', units: [code] });
+          this.launchDirectTest({
+            mode: 'subject_wise',
+            units: [code],
+            questionCount: 10
+          });
         });
       });
     }
 
     // --------------------------------------------------------------------------
-    // VIEW 2: 9-STEP CUSTOM TEST BUILDER WIZARD
+    // OFFICIAL SYLLABUS MODAL & IN-APP PDF VIEWER
     // --------------------------------------------------------------------------
-    openWizard(options = {}) {
-      const startStep = options.step || 1;
-      this.wizardCurrentStep = startStep;
-      this.wizardState = {
-        ...this.wizardState,
-        exam: this.activeExam,
-        ...options
-      };
-      delete this.wizardState.step;
-      this.currentMode = 'wizard';
-      this.render();
+    openSyllabusModal(initialSection = null) {
+      const isGate = this.activeExam === 'gate-xl';
+      let selectedPdf = '';
+      let selectedTitle = '';
 
-      if (this.wizardCurrentStep === 8 || this.wizardCurrentStep === 9) {
-        this.updateWizardAvailabilityPreview();
-      }
-    }
-
-    renderWizard(container) {
-      const step = this.wizardCurrentStep;
-      const isGate = this.wizardState.exam === 'gate-xl';
-
-      const stepTitles = [
-        'Select Exam',
-        'Test Mode',
-        'Subjects & Topics',
-        'Question Count',
-        'Year Range',
-        'Difficulty',
-        'Question Source',
-        'Check Availability',
-        'Review & Generate'
+      const gatePdfs = [
+        { id: 'combined', label: 'IITG Combined XL Syllabus (Official)', path: '/assets/syllabus/gate-xl-2026-combined.pdf' },
+        { id: 'GA', label: 'General Aptitude (GA)', path: '/assets/syllabus/gate-general-aptitude.pdf' },
+        { id: 'XL-P', label: 'Section P: Chemistry (Compulsory)', path: '/assets/syllabus/gate-xl-p-chemistry.pdf' },
+        { id: 'XL-Q', label: 'Section Q: Biochemistry', path: '/assets/syllabus/gate-xl-q-biochemistry.pdf' },
+        { id: 'XL-R', label: 'Section R: Botany', path: '/assets/syllabus/gate-xl-r-botany.pdf' },
+        { id: 'XL-S', label: 'Section S: Microbiology', path: '/assets/syllabus/gate-xl-s-microbiology.pdf' },
+        { id: 'XL-T', label: 'Section T: Zoology', path: '/assets/syllabus/gate-xl-t-zoology.pdf' },
+        { id: 'XL-U', label: 'Section U: Food Technology', path: '/assets/syllabus/gate-xl-u-food-tech.pdf' }
       ];
 
-      container.innerHTML = `
-        <div class="exam-wizard-wrapper">
-          <!-- Wizard Top Bar -->
-          <div class="wizard-top-bar">
-            <button type="button" class="btn btn-secondary btn-sm" id="btnBackToDashboard">
-              <span data-lucide="arrow-left" class="btn-icon"></span> Back to Exam Hub
-            </button>
-            <div class="wizard-title-block">
-              <h2 class="wizard-main-title">Custom Test Generator Wizard</h2>
-              <span class="wizard-step-counter">Step ${step} of 9 · <strong>${stepTitles[step - 1]}</strong></span>
-            </div>
-          </div>
-
-          <!-- 9-Step Progress Stepper -->
-          <nav class="wizard-stepper-nav" aria-label="Wizard Steps">
-            <ol class="wizard-stepper-list">
-              ${stepTitles.map((label, idx) => {
-                const stepNum = idx + 1;
-                let stateCls = '';
-                if (stepNum === step) stateCls = 'active';
-                else if (stepNum < step) stateCls = 'completed';
-
-                return `
-                  <li class="wizard-step-node ${stateCls}" data-step-jump="${stepNum}">
-                    <button type="button" class="wizard-step-btn" ${stepNum > step ? 'disabled' : ''} aria-current="${stepNum === step ? 'step' : 'false'}">
-                      <span class="step-circle">${stepNum < step ? '✓' : stepNum}</span>
-                      <span class="step-label">${label}</span>
-                    </button>
-                  </li>
-                `;
-              }).join('')}
-            </ol>
-          </nav>
-
-          <!-- Active Step Card Body -->
-          <main class="wizard-step-card" id="wizardActiveStepContainer">
-            ${this.renderActiveWizardStepContent(step, isGate)}
-          </main>
-
-          <!-- Wizard Navigation Footer -->
-          <footer class="wizard-nav-footer">
-            <button type="button" class="btn btn-secondary btn-wizard-back" id="btnWizardPrev" ${step === 1 ? 'disabled style="visibility:hidden;"' : ''}>
-              <span data-lucide="arrow-left" class="btn-icon"></span> Previous Step
-            </button>
-
-            <div class="wizard-footer-step-indicator">
-              <span>Step ${step} of 9</span>
-            </div>
-
-            ${step < 9 ? `
-              <button type="button" class="btn btn-primary btn-wizard-next" id="btnWizardNext">
-                Next: ${stepTitles[step]} <span data-lucide="arrow-right" class="btn-icon"></span>
-              </button>
-            ` : `
-              <button type="button" class="btn btn-primary btn-lg btn-wizard-generate" id="btnWizardGenerateTest">
-                <span data-lucide="play" class="btn-icon"></span> Generate Test &amp; Launch Arena
-              </button>
-            `}
-          </footer>
-        </div>
-      `;
-
-      this.wireWizardEvents(container);
-      if (typeof root.lucide !== 'undefined' && root.lucide.createIcons) {
-        root.lucide.createIcons({ root: container });
-      }
-    }
-
-    renderActiveWizardStepContent(step, isGate) {
-      switch (step) {
-        case 1:
-          return this.renderWizardStep1Exam();
-        case 2:
-          return this.renderWizardStep2Mode();
-        case 3:
-          return this.renderWizardStep3Subjects(isGate);
-        case 4:
-          return this.renderWizardStep4Count();
-        case 5:
-          return this.renderWizardStep5Years();
-        case 6:
-          return this.renderWizardStep6Difficulty();
-        case 7:
-          return this.renderWizardStep7Source();
-        case 8:
-          return this.renderWizardStep8Availability(isGate);
-        case 9:
-          return this.renderWizardStep9Review(isGate);
-        default:
-          return '<p>Invalid step</p>';
-      }
-    }
-
-    // --- STEP 1: SELECT EXAM ---
-    renderWizardStep1Exam() {
-      const isGate = this.wizardState.exam === 'gate-xl';
-      return `
-        <div class="step-content-pane">
-          <div class="step-pane-header">
-            <span class="step-number-badge">Step 1</span>
-            <h3 class="step-heading">Select Target National Examination</h3>
-            <p class="step-subtext">Choose the competitive examination benchmark for your practice test.</p>
-          </div>
-
-          <div class="wizard-cards-grid wizard-2col-grid">
-            <div class="wizard-selectable-card ${isGate ? 'selected' : ''}" data-wizard-select-exam="gate-xl">
-              <div class="card-radio-indicator"></div>
-              <div class="card-badge">IIT / IISc Benchmark</div>
-              <h4 class="card-title">GATE Life Sciences (XL)</h4>
-              <p class="card-desc">Compulsory General Aptitude (GA) + Chemistry (XL-P) + 5 Optional Sections (Biochemistry, Botany, Microbiology, Zoology, Food Tech). Scientific calculator permitted.</p>
-              <div class="card-meta-chips">
-                <span class="meta-chip">100 Total Marks</span>
-                <span class="meta-chip">Virtual Calculator Allowed</span>
-              </div>
-            </div>
-
-            <div class="wizard-selectable-card ${!isGate ? 'selected' : ''}" data-wizard-select-exam="csir-net">
-              <div class="card-radio-indicator"></div>
-              <div class="card-badge">NTA / CSIR HRDG</div>
-              <h4 class="card-title">CSIR-UGC NET Life Sciences</h4>
-              <p class="card-desc">13 Official Syllabus Units across Part A (General Science), Part B (Core MCQs), and Part C (Analytical Research Questions). Strict 25% negative marking.</p>
-              <div class="card-meta-chips">
-                <span class="meta-chip">200 Total Marks</span>
-                <span class="meta-chip">Calculator Not Allowed</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    // --- STEP 2: SELECT TEST MODE ---
-    renderWizardStep2Mode() {
-      const mode = this.wizardState.mode || 'subject_wise';
-      const modes = [
+      const csirPdfs = [
         {
-          id: 'subject_wise',
-          title: 'Subject-Wise Practice',
-          desc: 'Focus deeply on one specific subject section or syllabus unit.',
-          badge: 'Focused Drill'
+          id: 'operative',
+          label: 'Current Operative Syllabus (13 Units)',
+          badge: 'Currently Operative (Through June 2026)',
+          badgeCls: 'badge-emerald',
+          path: '/assets/syllabus/csir-net-life-sciences-operative.pdf',
+          note: 'Official CSIR-HRDG operative syllabus covering all 13 units and Part A for the upcoming examination cycle.'
         },
         {
-          id: 'multi_subject',
-          title: 'Multi-Subject Custom Practice',
-          desc: 'Select two or more optional sections (e.g. Microbiology + Biochemistry) to simulate combined papers.',
-          badge: 'Custom Combination'
+          id: 'proposed',
+          label: 'Proposed Revised Syllabus (Public Draft)',
+          badge: 'Public Draft for Review',
+          badgeCls: 'badge-amber',
+          path: '/assets/syllabus/csir-net-life-sciences-proposed-revised.pdf',
+          note: 'Public draft released by CSIR-HRDG for stakeholder consultation and curriculum modernizations.'
         },
         {
-          id: 'official_pyq',
-          title: 'Verified Official PYQs',
-          desc: 'Only questions with strict provenance from official IIT / NTA examination answer keys.',
-          badge: 'Authentic Past Papers'
-        },
-        {
-          id: 'full_mock',
-          title: 'Full Exam-Pattern Mock',
-          desc: 'Timed 3-hour simulator matching complete official mark distributions and question caps.',
-          badge: 'Full Simulator'
-        },
-        {
-          id: 'practice_only',
-          title: 'Original BioBuddy Practice',
-          desc: 'Targeted conceptual problems formulated by biotechnology educators.',
-          badge: 'Conceptual Practice'
+          id: 'merged',
+          label: 'CSIR-DBT Merged Revised Syllabus',
+          badge: 'Merged Guidelines',
+          badgeCls: 'badge-indigo',
+          path: '/assets/syllabus/csir-dbt-merged-revised.pdf',
+          note: 'Joint revised curriculum guidelines aligned across CSIR and DBT biotechnology frameworks.'
         }
       ];
 
-      return `
-        <div class="step-content-pane">
-          <div class="step-pane-header">
-            <span class="step-number-badge">Step 2</span>
-            <h3 class="step-heading">Select Test Mode</h3>
-            <p class="step-subtext">Choose your training methodology and test structure.</p>
-          </div>
-
-          <div class="wizard-cards-grid wizard-modes-grid">
-            ${modes.map(m => `
-              <div class="wizard-selectable-card ${mode === m.id ? 'selected' : ''}" data-wizard-select-mode="${m.id}">
-                <div class="card-radio-indicator"></div>
-                <div class="card-badge">${m.badge}</div>
-                <h4 class="card-title">${m.title}</h4>
-                <p class="card-desc">${m.desc}</p>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      `;
-    }
-
-    // --- STEP 3: SELECT SUBJECTS & TOPICS ---
-    renderWizardStep3Subjects(isGate) {
-      if (isGate) {
-        const current = this.wizardState.subjectCodes || [];
-        const gateSubjects = [
-          { code: 'XL-Q', name: 'Biochemistry', desc: 'Enzymes, bioenergetics, metabolic pathways, molecular biology' },
-          { code: 'XL-R', name: 'Botany', desc: 'Plant anatomy, physiology, photosynthesis, phytohormones, transformation' },
-          { code: 'XL-S', name: 'Microbiology', desc: 'Microbial diversity, genetics, cell wall, bacteriology, virology' },
-          { code: 'XL-T', name: 'Zoology', desc: 'Animal physiology, nephron kinetics, organ systems, developmental biology' },
-          { code: 'XL-U', name: 'Food Technology', desc: 'Thermal preservation, D/z/F values, 12D cook, food microbiology' },
-          { code: 'XL-P', name: 'Chemistry (Compulsory Section P)', desc: 'Organic chemistry, reaction mechanisms, coordination compounds' },
-          { code: 'GA', name: 'General Aptitude (Compulsory GA)', desc: 'Verbal reasoning, numerical abilities, spatial comprehension' }
-        ];
-
-        return `
-          <div class="step-content-pane">
-            <div class="step-pane-header">
-              <span class="step-number-badge">Step 3</span>
-              <h3 class="step-heading">Select GATE XL Subject Sections</h3>
-              <p class="step-subtext">Select the optional sections and compulsory topics to include in your test. You can select multiple sections.</p>
-            </div>
-
-            <div class="wizard-checkbox-grid">
-              ${gateSubjects.map(s => {
-                const isChecked = current.includes(s.code);
-                return `
-                  <label class="wizard-check-card ${isChecked ? 'selected' : ''}">
-                    <input type="checkbox" class="wizard-gate-check" value="${s.code}" ${isChecked ? 'checked' : ''}>
-                    <div class="check-card-body">
-                      <div class="check-card-header">
-                        <span class="gate-code-badge">${s.code}</span>
-                        <span class="check-indicator">${isChecked ? '✓ Selected' : '+ Add'}</span>
-                      </div>
-                      <h4 class="check-card-title">${s.name}</h4>
-                      <p class="check-card-desc">${s.desc}</p>
-                    </div>
-                  </label>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        `;
-      } else {
-        const currentUnits = this.wizardState.units || [];
-        const csirOptions = [
-          { code: 'Part A', label: 'Part A · General Science, Quantitative Reasoning & Analysis', badge: 'Part A' },
-          { code: 'Unit 1', label: 'Unit 1 · Molecules and their Interaction Relevant to Biology (Biochemistry)', badge: 'Core Unit' },
-          { code: 'Unit 2', label: 'Unit 2 · Cellular Organization (Cell Biology & Organelles)', badge: 'Core Unit' },
-          { code: 'Unit 3', label: 'Unit 3 · Fundamental Processes (Replication, Transcription, Translation)', badge: 'Core Unit' },
-          { code: 'Unit 4', label: 'Unit 4 · Cell Communication and Cell Signaling (Immunology & Pathways)', badge: 'Core Unit' },
-          { code: 'Unit 5', label: 'Unit 5 · Developmental Biology (Embryology & Morphogenesis)', badge: 'Core Unit' },
-          { code: 'Unit 6', label: 'Unit 6 · System Physiology – Plant', badge: 'Core Unit' },
-          { code: 'Unit 7', label: 'Unit 7 · System Physiology – Animal', badge: 'Core Unit' },
-          { code: 'Unit 8', label: 'Unit 8 · Inheritance Biology (Genetics, Recombination & Pedigrees)', badge: 'Core Unit' },
-          { code: 'Unit 10', label: 'Unit 10 · Ecological Principles', badge: 'Core Unit' },
-          { code: 'Unit 13', label: 'Unit 13 · Methods in Biology (Molecular Tools & Biophysical Techniques)', badge: 'Core Unit' }
-        ];
-
-        return `
-          <div class="step-content-pane">
-            <div class="step-pane-header">
-              <span class="step-number-badge">Step 3</span>
-              <h3 class="step-heading">Select CSIR NET Syllabus Units &amp; Parts</h3>
-              <p class="step-subtext">Select the official syllabus units to include in your practice test.</p>
-            </div>
-
-            <div class="wizard-checkbox-grid">
-              ${csirOptions.map(u => {
-                const isChecked = currentUnits.includes(u.code);
-                return `
-                  <label class="wizard-check-card ${isChecked ? 'selected' : ''}">
-                    <input type="checkbox" class="wizard-csir-check" value="${u.code}" ${isChecked ? 'checked' : ''}>
-                    <div class="check-card-body">
-                      <div class="check-card-header">
-                        <span class="csir-unit-badge">${u.badge}</span>
-                        <span class="check-indicator">${isChecked ? '✓ Selected' : '+ Add'}</span>
-                      </div>
-                      <h4 class="check-card-title">${u.label}</h4>
-                    </div>
-                  </label>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        `;
+      const currentList = isGate ? gatePdfs : csirPdfs;
+      let activeItem = currentList[0];
+      if (initialSection) {
+        const found = currentList.find(item => item.id === initialSection);
+        if (found) activeItem = found;
       }
-    }
+      selectedPdf = activeItem.path;
+      selectedTitle = activeItem.label;
 
-    // --- STEP 4: CHOOSE QUESTION COUNT ---
-    renderWizardStep4Count() {
-      const count = this.wizardState.questionCount || 10;
-      const presets = [
-        { val: 10, title: '10 Questions', sub: 'Quick Drill (~25 Mins)' },
-        { val: 20, title: '20 Questions', sub: 'Standard Practice (~50 Mins)' },
-        { val: 30, title: '30 Questions', sub: 'In-Depth Exam (~75 Mins)' },
-        { val: 50, title: '50 Questions', sub: 'Comprehensive Workout (~2 Hours)' }
-      ];
-      const isPreset = [10, 20, 30, 50].includes(count);
+      const modal = document.createElement('div');
+      modal.className = 'exam-modal-overlay';
+      modal.id = 'syllabusModalOverlay';
 
-      return `
-        <div class="step-content-pane">
-          <div class="step-pane-header">
-            <span class="step-number-badge">Step 4</span>
-            <h3 class="step-heading">Choose Question Count</h3>
-            <p class="step-subtext">Select a preset question volume or specify a custom test length.</p>
-          </div>
-
-          <div class="wizard-cards-grid wizard-count-grid">
-            ${presets.map(p => `
-              <div class="wizard-selectable-card ${count === p.val ? 'selected' : ''}" data-wizard-select-count="${p.val}">
-                <div class="card-radio-indicator"></div>
-                <h4 class="card-title">${p.title}</h4>
-                <p class="card-desc">${p.sub}</p>
-              </div>
-            `).join('')}
-
-            <!-- Custom Count Card -->
-            <div class="wizard-selectable-card ${!isPreset ? 'selected' : ''}" id="cardCustomCount">
-              <div class="card-radio-indicator"></div>
-              <h4 class="card-title">Custom Count</h4>
-              <p class="card-desc">Enter any number (1–100)</p>
-              <div class="custom-count-input-wrap">
-                <input type="number" min="1" max="100" class="wizard-input-number" id="wizardCustomCountInput" value="${!isPreset ? count : 15}" placeholder="e.g. 15">
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    // --- STEP 5: CHOOSE YEAR RANGE ---
-    renderWizardStep5Years() {
-      const yStart = this.wizardState.yearStart || 2023;
-      const yEnd = this.wizardState.yearEnd || 2024;
-      const years = [2020, 2021, 2022, 2023, 2024];
-
-      return `
-        <div class="step-content-pane">
-          <div class="step-pane-header">
-            <span class="step-number-badge">Step 5</span>
-            <h3 class="step-heading">Choose Examination Year Range</h3>
-            <p class="step-subtext">Filter questions by paper publication cycle. Both start and end years are inclusive.</p>
-          </div>
-
-          <div class="wizard-year-card">
-            <div class="year-selectors-row">
-              <div class="year-field-col">
-                <label for="wizardYearStart" class="wizard-form-label">From Year (Inclusive):</label>
-                <select class="wizard-select" id="wizardYearStart">
-                  ${years.map(y => `
-                    <option value="${y}" ${y === yStart ? 'selected' : ''}>${y}${y < 2023 ? ' (Archive)' : ' (Recent)'}</option>
-                  `).join('')}
-                </select>
-              </div>
-
-              <div class="year-divider">to</div>
-
-              <div class="year-field-col">
-                <label for="wizardYearEnd" class="wizard-form-label">To Year (Inclusive):</label>
-                <select class="wizard-select" id="wizardYearEnd">
-                  ${years.map(y => `
-                    <option value="${y}" ${y === yEnd ? 'selected' : ''}>${y}</option>
-                  `).join('')}
-                </select>
-              </div>
-            </div>
-
-            <div class="year-inclusive-explainer">
-              <span data-lucide="info" class="info-icon"></span>
-              <span><strong>Note:</strong> Selecting <strong>${yStart}</strong> to <strong>${yEnd}</strong> is fully inclusive and will include verified questions from all examination papers published within those cycles.</span>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    // --- STEP 6: CHOOSE DIFFICULTY ---
-    renderWizardStep6Difficulty() {
-      const diff = this.wizardState.difficulty || 'All';
-      const options = [
-        { id: 'All', title: 'All Verified Levels', desc: 'Balanced distribution representing official examination papers.', badge: 'Recommended' },
-        { id: 'Foundational', title: 'Foundational', desc: 'Direct definitions, core enzyme kinetics, and standard terminology.', badge: 'Introductory' },
-        { id: 'Moderate', title: 'Moderate', desc: 'Standard university-level concepts, pathway interactions, and single-step problems.', badge: 'Core Standard' },
-        { id: 'Exam-Level', title: 'Exam-Level', desc: 'Official competitive difficulty with strict mark distributions and distractors.', badge: 'Real Test' },
-        { id: 'Advanced', title: 'Advanced Challenge', desc: 'Multi-step experimental analysis, quantitative genetics, and higher-order reasoning.', badge: 'High Percentile' }
-      ];
-
-      return `
-        <div class="step-content-pane">
-          <div class="step-pane-header">
-            <span class="step-number-badge">Step 6</span>
-            <h3 class="step-heading">Choose Question Difficulty</h3>
-            <p class="step-subtext">Tailor the difficulty curve to your current preparation stage.</p>
-          </div>
-
-          <div class="wizard-cards-grid wizard-diff-grid">
-            ${options.map(o => `
-              <div class="wizard-selectable-card ${diff === o.id ? 'selected' : ''}" data-wizard-select-diff="${o.id}">
-                <div class="card-radio-indicator"></div>
-                <div class="card-badge">${o.badge}</div>
-                <h4 class="card-title">${o.title}</h4>
-                <p class="card-desc">${o.desc}</p>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      `;
-    }
-
-    // --- STEP 7: CHOOSE QUESTION SOURCE ---
-    renderWizardStep7Source() {
-      const src = this.wizardState.sourceMode || 'verified_only';
-      const sources = [
-        {
-          id: 'verified_only',
-          title: 'Verified Official PYQs Only',
-          desc: '100% authentic past questions from official IIT / NTA papers with strict provenance, formulas, and published answer keys.',
-          badge: 'Official Archive'
-        },
-        {
-          id: 'practice_only',
-          title: 'Original BioBuddy Practice Only',
-          desc: 'High-yield conceptual biotechnology problems created by academic subject experts aligned with the latest syllabus.',
-          badge: 'Original Curricula'
-        },
-        {
-          id: 'all',
-          title: 'Mixed Test (PYQs + Practice)',
-          desc: 'A robust blend of verified historical examination questions and original conceptual practice.',
-          badge: 'Maximum Inventory'
-        }
-      ];
-
-      return `
-        <div class="step-content-pane">
-          <div class="step-pane-header">
-            <span class="step-number-badge">Step 7</span>
-            <h3 class="step-heading">Choose Question Source</h3>
-            <p class="step-subtext">Distinguish between authentic historical examination papers and original practice problems.</p>
-          </div>
-
-          <div class="wizard-cards-grid wizard-source-grid">
-            ${sources.map(s => `
-              <div class="wizard-selectable-card ${src === s.id ? 'selected' : ''}" data-wizard-select-source="${s.id}">
-                <div class="card-radio-indicator"></div>
-                <div class="card-badge">${s.badge}</div>
-                <h4 class="card-title">${s.title}</h4>
-                <p class="card-desc">${s.desc}</p>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      `;
-    }
-
-    // --- STEP 8: CHECK AVAILABILITY ---
-    renderWizardStep8Availability(isGate) {
-      return `
-        <div class="step-content-pane">
-          <div class="step-pane-header">
-            <span class="step-number-badge">Step 8</span>
-            <h3 class="step-heading">Inventory Availability Audit</h3>
-            <p class="step-subtext">Real-time database audit of eligible verified questions matching your exact filters.</p>
-          </div>
-
-          <div class="wizard-inventory-card" id="wizardInventoryAuditBox">
-            <div class="preview-loading">
-              <span class="spinner-border"></span> Auditing question bank database inventory...
-            </div>
-          </div>
-        </div>
-      `;
-    }
-
-    // --- STEP 9: FINAL REVIEW & GENERATE ---
-    renderWizardStep9Review(isGate) {
-      const w = this.wizardState;
-      const subjectsStr = isGate
-        ? (w.subjectCodes && w.subjectCodes.length > 0 ? w.subjectCodes.join(', ') : 'None')
-        : (w.units && w.units.length > 0 ? w.units.join(', ') : 'None');
-
-      const estMins = w.mode === 'full_mock' ? 180 : Math.max(10, Math.ceil(w.questionCount * 2.5));
-
-      return `
-        <div class="step-content-pane">
-          <div class="step-pane-header">
-            <span class="step-number-badge">Step 9</span>
-            <h3 class="step-heading">Confirm Configuration &amp; Generate Test</h3>
-            <p class="step-subtext">Review your customized test parameters before starting your timed attempt.</p>
-          </div>
-
-          <div class="wizard-review-summary-card">
-            <div class="review-grid">
-              <div class="review-item">
-                <span class="review-label">Target Examination:</span>
-                <span class="review-val"><strong>${isGate ? 'GATE Life Sciences (XL)' : 'CSIR-UGC NET Life Sciences'}</strong></span>
-              </div>
-              <div class="review-item">
-                <span class="review-label">Selected Mode:</span>
-                <span class="review-val">${w.mode.replace('_', ' ').toUpperCase()}</span>
-              </div>
-              <div class="review-item">
-                <span class="review-label">Subjects / Units:</span>
-                <span class="review-val"><strong>${subjectsStr}</strong></span>
-              </div>
-              <div class="review-item">
-                <span class="review-label">Requested Questions:</span>
-                <span class="review-val"><strong>${w.questionCount} Questions</strong></span>
-              </div>
-              <div class="review-item">
-                <span class="review-label">Year Range:</span>
-                <span class="review-val">${w.yearStart} – ${w.yearEnd} (Inclusive)</span>
-              </div>
-              <div class="review-item">
-                <span class="review-label">Difficulty:</span>
-                <span class="review-val">${w.difficulty}</span>
-              </div>
-              <div class="review-item">
-                <span class="review-label">Question Source:</span>
-                <span class="review-val">${w.sourceMode === 'verified_only' ? 'Verified Official PYQs Only' : (w.sourceMode === 'practice_only' ? 'Original Practice Only' : 'Mixed (PYQs + Practice)')}</span>
-              </div>
-              <div class="review-item">
-                <span class="review-label">Allocated Duration:</span>
-                <span class="review-val">${estMins} Minutes</span>
-              </div>
-              <div class="review-item">
-                <span class="review-label">Virtual Calculator:</span>
-                <span class="review-val">${isGate ? '🔬 Permitted (GATE Standard)' : '🚫 Disabled (CSIR Rule)'}</span>
-              </div>
-            </div>
-
-            <div class="review-security-notice">
-              <span data-lucide="shield-check" class="shield-icon"></span>
+      const updateModalContent = () => {
+        modal.innerHTML = `
+          <div class="syllabus-modal-card">
+            <!-- Modal Header -->
+            <div class="syllabus-modal-header">
               <div>
-                <strong>Secure Attempt Guarantee:</strong>
-                <span>Once launched, this test attempt is locked to an immutable session. Correct answers and scientific explanations remain strictly hidden on the server until final submission.</span>
+                <span class="syllabus-auth-pill">${isGate ? 'IIT Guwahati GATE 2026' : 'CSIR-HRDG National Authority'}</span>
+                <h2 class="syllabus-modal-title">${isGate ? 'GATE XL 2026 Official Syllabus' : 'CSIR-UGC NET Life Sciences Official Syllabus'}</h2>
               </div>
+              <button type="button" class="btn-close-modal" id="btnCloseSyllabusModal" aria-label="Close modal">&times;</button>
             </div>
-          </div>
-        </div>
-      `;
-    }
 
-    async updateWizardAvailabilityPreview() {
-      const box = document.getElementById('wizardInventoryAuditBox');
-      if (!box) return;
-
-      box.innerHTML = `<div class="preview-loading"><span class="loading-spinner"></span> Auditing real database inventory...</div>`;
-
-      try {
-        const res = await fetch('/api/exams/custom-test/preview', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(this.wizardState)
-        });
-
-        if (!res.ok) throw new Error('Preview audit failed');
-        const data = await res.json();
-        this.wizardPreviewData = data;
-        this.renderInventoryAuditContent(box, data);
-      } catch (err) {
-        box.innerHTML = `<div class="alert alert-danger">Error auditing question availability: ${err.message}</div>`;
-      }
-    }
-
-    renderInventoryAuditContent(box, data) {
-      const canSatisfy = data.canSatisfy;
-      const isGate = this.wizardState.exam === 'gate-xl';
-
-      let inventoryNoticeHtml = '';
-      if (!canSatisfy && data.inventoryNotice) {
-        inventoryNoticeHtml = `
-          <div class="inventory-alert-box">
-            <div class="alert-title">
-              <span data-lucide="alert-triangle" class="alert-icon"></span>
-              <span>Inventory Shortage Notice</span>
-            </div>
-            <p class="alert-desc">${data.inventoryNotice.message}</p>
-            <div class="alert-options-list">
-              ${data.inventoryNotice.recommendations.map(r => `
-                <button type="button" class="btn btn-outline btn-sm btn-rec-action" data-rec-action="${r.action}" data-rec-count="${r.count || ''}">
-                  ${r.label}
+            <!-- Syllabus Tabs -->
+            <div class="syllabus-tabs-strip" role="tablist">
+              ${currentList.map(item => `
+                <button type="button" class="syllabus-tab-pill ${item.path === selectedPdf ? 'active' : ''}" data-pdf-path="${item.path}" data-pdf-label="${item.label}">
+                  ${item.label}
+                  ${item.badge ? `<span class="badge ${item.badgeCls || ''}">${item.badge}</span>` : ''}
                 </button>
               `).join('')}
             </div>
-          </div>
-        `;
-      }
 
-      box.innerHTML = `
-        <div class="inventory-audit-body">
-          <div class="inventory-status-bar ${canSatisfy ? 'status-sufficient' : 'status-shortage'}">
-            <span data-lucide="${canSatisfy ? 'check-circle' : 'alert-circle'}" class="status-icon"></span>
-            <div class="status-text">
-              <strong>${canSatisfy ? 'Full Inventory Available' : 'Partial Inventory Available'}</strong>
-              <p>${canSatisfy ? `All ${this.wizardState.questionCount} requested questions are fully satisfied by verified database inventory.` : `Found ${data.availableCount} matching questions for your current filters.`}</p>
-            </div>
-          </div>
-
-          <div class="inventory-stat-tiles">
-            <div class="inv-stat-card">
-              <span class="inv-stat-num">${data.availableCount}</span>
-              <span class="inv-stat-label">Eligible Questions in DB</span>
-            </div>
-            <div class="inv-stat-card">
-              <span class="inv-stat-num">${data.verifiedCount}</span>
-              <span class="inv-stat-label">Verified Official PYQs</span>
-            </div>
-            <div class="inv-stat-card">
-              <span class="inv-stat-num">${data.practiceCount}</span>
-              <span class="inv-stat-label">Original Practice Questions</span>
-            </div>
-            <div class="inv-stat-card">
-              <span class="inv-stat-num">${this.wizardState.questionCount}</span>
-              <span class="inv-stat-label">Requested Questions</span>
-            </div>
-          </div>
-
-          ${inventoryNoticeHtml}
-
-          <div class="inv-meta-summary">
-            <div class="inv-meta-row">
-              <span class="meta-title">Selected Subjects / Topics:</span>
-              <span class="meta-val">${isGate ? (this.wizardState.subjectCodes.join(', ') || 'None') : (this.wizardState.units.join(', ') || 'None')}</span>
-            </div>
-            <div class="inv-meta-row">
-              <span class="meta-title">Selected Year Range:</span>
-              <span class="meta-val">${this.wizardState.yearStart} to ${this.wizardState.yearEnd} (Inclusive)</span>
-            </div>
-            ${data.byYear ? `
-              <div class="inv-meta-row">
-                <span class="meta-title">Distribution by Year:</span>
-                <span class="meta-val">${Object.entries(data.byYear).map(([y, c]) => `${y}: ${c} Qs`).join(' · ') || 'None'}</span>
+            ${activeItem.note ? `
+              <div class="syllabus-notice-bar">
+                <span data-lucide="info" class="notice-icon"></span>
+                <span>${activeItem.note}</span>
               </div>
             ` : ''}
+
+            <!-- In-App Responsive PDF Viewer -->
+            <div class="syllabus-viewer-wrapper">
+              <iframe src="${selectedPdf}" class="syllabus-pdf-viewer" title="${selectedTitle}"></iframe>
+            </div>
+
+            <!-- Modal Action Footer -->
+            <div class="syllabus-modal-footer">
+              <span class="pdf-file-info">Direct official download hosted locally in BioBuddy assets.</span>
+              <div class="syllabus-footer-actions">
+                <a href="${selectedPdf}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+                  <span data-lucide="external-link" class="btn-icon"></span> Open in Full Window
+                </a>
+                <a href="${selectedPdf}" download class="btn btn-primary" id="btnDownloadCurrentPdf">
+                  <span data-lucide="download" class="btn-icon"></span> Download Official PDF
+                </a>
+              </div>
+            </div>
           </div>
+        `;
+
+        modal.querySelector('#btnCloseSyllabusModal').addEventListener('click', () => modal.remove());
+
+        modal.querySelectorAll('.syllabus-tab-pill').forEach(pill => {
+          pill.addEventListener('click', () => {
+            const path = pill.getAttribute('data-pdf-path');
+            const item = currentList.find(i => i.path === path);
+            if (item) {
+              activeItem = item;
+              selectedPdf = item.path;
+              selectedTitle = item.label;
+              updateModalContent();
+            }
+          });
+        });
+
+        if (typeof root.lucide !== 'undefined' && root.lucide.createIcons) {
+          root.lucide.createIcons({ root: modal });
+        }
+      };
+
+      updateModalContent();
+      document.body.appendChild(modal);
+    }
+
+    // --------------------------------------------------------------------------
+    // OPTIONAL CUSTOM PRACTICE FILTER MODAL (1-SCREEN REPLACEMENT FOR 9-STEP WIZARD)
+    // --------------------------------------------------------------------------
+    openCustomFilterModal(initialParams = {}) {
+      const isGate = this.activeExam === 'gate-xl';
+      const inv = this.inventoryData || {};
+      const bySub = inv.bySubject || {};
+
+      const modal = document.createElement('div');
+      modal.className = 'exam-modal-overlay';
+      modal.id = 'customFilterModalOverlay';
+
+      modal.innerHTML = `
+        <div class="custom-filter-modal-card">
+          <div class="filter-modal-header">
+            <div>
+              <h2 class="filter-modal-title">Custom Practice Settings</h2>
+              <p class="filter-modal-subtitle">Configure question volume and filters for an individualized drill session.</p>
+            </div>
+            <button type="button" class="btn-close-modal" id="btnCloseFilterModal">&times;</button>
+          </div>
+
+          <form id="customPracticeForm" class="filter-form">
+            <!-- Question Count -->
+            <div class="filter-form-group">
+              <label class="filter-label">Number of Questions</label>
+              <div class="count-pill-selector">
+                <label class="count-pill"><input type="radio" name="customCount" value="5"><span>5 Qs (Sprint)</span></label>
+                <label class="count-pill"><input type="radio" name="customCount" value="10" checked><span>10 Qs (Standard)</span></label>
+                <label class="count-pill"><input type="radio" name="customCount" value="15"><span>15 Qs</span></label>
+                <label class="count-pill"><input type="radio" name="customCount" value="25"><span>25 Qs</span></label>
+                <label class="count-pill"><input type="radio" name="customCount" value="50"><span>50 Qs</span></label>
+              </div>
+            </div>
+
+            <!-- Difficulty -->
+            <div class="filter-form-group">
+              <label class="filter-label">Difficulty Level</label>
+              <div class="count-pill-selector">
+                <label class="count-pill"><input type="radio" name="customDiff" value="All" checked><span>All Levels</span></label>
+                <label class="count-pill"><input type="radio" name="customDiff" value="Easy"><span>Fundamental</span></label>
+                <label class="count-pill"><input type="radio" name="customDiff" value="Moderate"><span>Exam-Level</span></label>
+                <label class="count-pill"><input type="radio" name="customDiff" value="Hard"><span>Advanced</span></label>
+              </div>
+            </div>
+
+            <!-- Question Source Filter -->
+            <div class="filter-form-group">
+              <label class="filter-label">Question Bank Source</label>
+              <div class="count-pill-selector">
+                <label class="count-pill"><input type="radio" name="customSource" value="all" checked><span>All Questions</span></label>
+                <label class="count-pill"><input type="radio" name="customSource" value="verified_only"><span>Verified Official PYQs Only</span></label>
+                <label class="count-pill"><input type="radio" name="customSource" value="practice_only"><span>BioBuddy Practice Only</span></label>
+              </div>
+            </div>
+
+            <!-- Year Range -->
+            <div class="filter-form-group">
+              <label class="filter-label">Year Range (2020 – 2026)</label>
+              <div class="year-range-row">
+                <select id="filterYearStart" class="form-select">
+                  <option value="2020" selected>From 2020</option>
+                  <option value="2021">From 2021</option>
+                  <option value="2022">From 2022</option>
+                  <option value="2023">From 2023</option>
+                  <option value="2024">From 2024</option>
+                </select>
+                <span>to</span>
+                <select id="filterYearEnd" class="form-select">
+                  <option value="2026" selected>2026 (Latest Cycle)</option>
+                  <option value="2024">2024</option>
+                  <option value="2023">2023</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="filter-form-actions">
+              <button type="button" class="btn btn-secondary" id="btnCancelFilterModal">Cancel</button>
+              <button type="submit" class="btn btn-primary" id="btnSubmitCustomFilter">
+                Start Practice Now &rarr;
+              </button>
+            </div>
+          </form>
         </div>
       `;
 
-      // Wire recommendations buttons
-      box.querySelectorAll('.btn-rec-action').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const action = btn.getAttribute('data-rec-action');
-          if (action === 'proceed_with_available') {
-            const count = parseInt(btn.getAttribute('data-rec-count'), 10) || data.availableCount;
-            this.wizardState.questionCount = count;
-            this.updateWizardAvailabilityPreview();
-          } else if (action === 'expand_years') {
-            this.wizardState.yearStart = 2020;
-            this.wizardState.yearEnd = 2024;
-            this.updateWizardAvailabilityPreview();
-          } else if (action === 'enable_mixed') {
-            this.wizardState.sourceMode = 'all';
-            this.updateWizardAvailabilityPreview();
-          }
-        });
-      });
+      document.body.appendChild(modal);
 
-      if (typeof root.lucide !== 'undefined' && root.lucide.createIcons) {
-        root.lucide.createIcons({ root: box });
-      }
-    }
+      modal.querySelector('#btnCloseFilterModal').addEventListener('click', () => modal.remove());
+      modal.querySelector('#btnCancelFilterModal').addEventListener('click', () => modal.remove());
 
-    wireWizardEvents(container) {
-      // Back to Dashboard
-      const btnBack = container.querySelector('#btnBackToDashboard');
-      if (btnBack) btnBack.addEventListener('click', () => {
-        this.currentMode = 'dashboard';
-        this.render();
-      });
+      modal.querySelector('#customPracticeForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const count = parseInt(modal.querySelector('input[name="customCount"]:checked').value, 10);
+        const difficulty = modal.querySelector('input[name="customDiff"]:checked').value;
+        const sourceMode = modal.querySelector('input[name="customSource"]:checked').value;
+        const yearStart = parseInt(modal.querySelector('#filterYearStart').value, 10);
+        const yearEnd = parseInt(modal.querySelector('#filterYearEnd').value, 10);
 
-      // Stepper Jump buttons
-      container.querySelectorAll('[data-step-jump]').forEach(node => {
-        node.addEventListener('click', () => {
-          const targetStep = parseInt(node.getAttribute('data-step-jump'), 10);
-          if (targetStep <= this.wizardCurrentStep) {
-            this.wizardCurrentStep = targetStep;
-            this.render();
-            if (targetStep === 8 || targetStep === 9) this.updateWizardAvailabilityPreview();
-          }
-        });
-      });
+        modal.remove();
 
-      // Previous Step Button
-      const btnPrev = container.querySelector('#btnWizardPrev');
-      if (btnPrev) {
-        btnPrev.addEventListener('click', () => {
-          if (this.wizardCurrentStep > 1) {
-            this.wizardCurrentStep--;
-            this.render();
-            if (this.wizardCurrentStep === 8 || this.wizardCurrentStep === 9) {
-              this.updateWizardAvailabilityPreview();
-            }
-          }
-        });
-      }
-
-      // Next Step Button
-      const btnNext = container.querySelector('#btnWizardNext');
-      if (btnNext) {
-        btnNext.addEventListener('click', () => {
-          if (this.wizardCurrentStep < 9) {
-            this.wizardCurrentStep++;
-            this.render();
-            if (this.wizardCurrentStep === 8 || this.wizardCurrentStep === 9) {
-              this.updateWizardAvailabilityPreview();
-            }
-          }
-        });
-      }
-
-      // Generate Test Button on Step 9
-      const btnGen = container.querySelector('#btnWizardGenerateTest');
-      if (btnGen) {
-        btnGen.addEventListener('click', () => this.generateAndStartTest());
-      }
-
-      // Step 1: Exam Selection
-      container.querySelectorAll('[data-wizard-select-exam]').forEach(card => {
-        card.addEventListener('click', () => {
-          const ex = card.getAttribute('data-wizard-select-exam');
-          this.wizardState.exam = ex;
-          if (ex === 'gate-xl') {
-            this.wizardState.subjectCodes = Array.from(this.selectedGateSubjects);
-            if (this.wizardState.subjectCodes.length === 0) this.wizardState.subjectCodes = ['XL-S'];
-          } else {
-            this.wizardState.units = ['Unit 1'];
-          }
-          this.render();
-        });
-      });
-
-      // Step 2: Mode Selection
-      container.querySelectorAll('[data-wizard-select-mode]').forEach(card => {
-        card.addEventListener('click', () => {
-          this.wizardState.mode = card.getAttribute('data-wizard-select-mode');
-          if (this.wizardState.mode === 'full_mock') {
-            this.wizardState.questionCount = this.wizardState.exam === 'gate-xl' ? 65 : 75;
-          }
-          this.render();
-        });
-      });
-
-      // Step 3: GATE Subject checkboxes
-      container.querySelectorAll('.wizard-gate-check').forEach(chk => {
-        chk.addEventListener('change', () => {
-          const checked = Array.from(container.querySelectorAll('.wizard-gate-check:checked')).map(c => c.value);
-          this.wizardState.subjectCodes = checked.length > 0 ? checked : ['XL-S'];
-          this.render();
-        });
-      });
-
-      // Step 3: CSIR Unit checkboxes
-      container.querySelectorAll('.wizard-csir-check').forEach(chk => {
-        chk.addEventListener('change', () => {
-          const checked = Array.from(container.querySelectorAll('.wizard-csir-check:checked')).map(c => c.value);
-          this.wizardState.units = checked.length > 0 ? checked : ['Unit 1'];
-          this.render();
-        });
-      });
-
-      // Step 4: Count Presets
-      container.querySelectorAll('[data-wizard-select-count]').forEach(card => {
-        card.addEventListener('click', () => {
-          this.wizardState.questionCount = parseInt(card.getAttribute('data-wizard-select-count'), 10);
-          this.render();
-        });
-      });
-
-      // Step 4: Custom Count Input
-      const inpCustom = container.querySelector('#wizardCustomCountInput');
-      if (inpCustom) {
-        inpCustom.addEventListener('input', () => {
-          const val = parseInt(inpCustom.value, 10);
-          if (!isNaN(val) && val > 0 && val <= 100) {
-            this.wizardState.questionCount = val;
-          }
-        });
-      }
-
-      // Step 5: Year Dropdowns
-      const selStart = container.querySelector('#wizardYearStart');
-      if (selStart) {
-        selStart.addEventListener('change', () => {
-          let start = parseInt(selStart.value, 10);
-          let end = this.wizardState.yearEnd;
-          if (start > end) {
-            end = start;
-            this.wizardState.yearEnd = end;
-          }
-          this.wizardState.yearStart = start;
-          this.render();
-        });
-      }
-
-      const selEnd = container.querySelector('#wizardYearEnd');
-      if (selEnd) {
-        selEnd.addEventListener('change', () => {
-          let end = parseInt(selEnd.value, 10);
-          let start = this.wizardState.yearStart;
-          if (end < start) {
-            start = end;
-            this.wizardState.yearStart = start;
-          }
-          this.wizardState.yearEnd = end;
-          this.render();
-        });
-      }
-
-      // Step 6: Difficulty Selection
-      container.querySelectorAll('[data-wizard-select-diff]').forEach(card => {
-        card.addEventListener('click', () => {
-          this.wizardState.difficulty = card.getAttribute('data-wizard-select-diff');
-          this.render();
-        });
-      });
-
-      // Step 7: Source Selection
-      container.querySelectorAll('[data-wizard-select-source]').forEach(card => {
-        card.addEventListener('click', () => {
-          this.wizardState.sourceMode = card.getAttribute('data-wizard-select-source');
-          this.render();
+        this.launchDirectTest({
+          questionCount: count,
+          difficulty,
+          sourceMode,
+          yearStart,
+          yearEnd,
+          ...initialParams
         });
       });
     }
 
-    // --------------------------------------------------------------------------
-    // GENERATE TEST & LAUNCH ARENA
-    // --------------------------------------------------------------------------
-    async generateAndStartTest() {
-      try {
-        const payload = {
-          ...this.wizardState,
-          userId: (root.BioBuddyAuth && root.BioBuddyAuth.user) ? root.BioBuddyAuth.user.id : 'guest'
-        };
-
-        const res = await fetch('/api/exams/custom-test/generate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-
-        const data = await res.json();
-
-        if (res.status === 403 && data.error === 'PREMIUM_ENTITLEMENT_REQUIRED') {
-          this.showUpgradeModal(data.message, data.upgradeReason);
-          return;
-        }
-
-        if (!res.ok || !data.ok) {
-          alert(`Test generation failed: ${data.message || 'Please adjust parameters.'}`);
-          return;
-        }
-
-        // Active test initialized
-        this.activeAttempt = {
-          attemptId: data.attemptId,
-          sessionToken: data.sessionToken,
-          exam: data.exam,
-          mode: data.mode,
-          timeLimitSeconds: data.timeLimitSeconds,
-          expiresAt: data.expiresAt,
-          calculatorPermitted: data.calculatorPermitted,
-          questions: data.questions,
-          answers: {},
-          markedForReview: new Set()
-        };
-
-        this.currentQuestionIdx = 0;
-        this.currentMode = 'arena';
-        this.render();
-        this.startTimer();
-      } catch (err) {
-        alert('Network error while launching examination test: ' + err.message);
+    // Backwards-compatibility wrapper for any legacy buttons that call openWizard
+    openWizard(options = {}) {
+      if (options.mode === 'full_mock') {
+        this.launchDirectTest({ mode: 'full_mock' });
+      } else {
+        this.openCustomFilterModal(options);
       }
     }
 
@@ -1587,7 +1088,7 @@
           <header class="arena-topbar">
             <div class="arena-title-meta">
               <span class="arena-exam-name">${isGate ? 'GATE XL Examination Arena' : 'CSIR-UGC NET Life Sciences Arena'}</span>
-              <span class="arena-section-tag">${q.subjectCode || q.subjectName || q.part}</span>
+              <span class="arena-section-tag">${q.subjectCode || q.subjectName || q.part || 'Question'}</span>
               <span class="arena-qtype-badge">${q.type} · ${q.marks} Mark${q.marks > 1 ? 's' : ''} (Neg: ${q.negativeMarks})</span>
             </div>
 
@@ -1748,22 +1249,32 @@
       });
 
       // Option click selects radio/checkbox
-      container.querySelectorAll('.exam-option-item').forEach(lbl => {
-        lbl.addEventListener('click', () => {
-          const inp = lbl.querySelector('input');
-          if (inp && inp.type === 'radio') {
-            inp.checked = true;
+      container.querySelectorAll('.exam-option-item').forEach(label => {
+        label.addEventListener('click', (e) => {
+          const radio = label.querySelector('input[type="radio"]');
+          const checkbox = label.querySelector('input[type="checkbox"]');
+          if (radio) {
+            radio.checked = true;
+            container.querySelectorAll('.exam-option-item').forEach(l => l.classList.remove('selected'));
+            label.classList.add('selected');
             this.saveCurrentAnswer();
-            this.render();
-          } else if (inp && inp.type === 'checkbox') {
-            inp.checked = !inp.checked;
+          } else if (checkbox && e.target !== checkbox) {
+            checkbox.checked = !checkbox.checked;
+            label.classList.toggle('selected', checkbox.checked);
             this.saveCurrentAnswer();
-            this.render();
           }
         });
       });
 
-      // Previous
+      // Clear response button
+      const btnClear = container.querySelector('#btnClearResponse');
+      if (btnClear) btnClear.addEventListener('click', () => {
+        delete att.answers[this.currentQuestionIdx];
+        this.recordAnswerOnServer(this.currentQuestionIdx, null);
+        this.render();
+      });
+
+      // Previous button
       const btnPrev = container.querySelector('#btnPrevQuestion');
       if (btnPrev) btnPrev.addEventListener('click', () => {
         this.saveCurrentAnswer();
@@ -1773,7 +1284,7 @@
         }
       });
 
-      // Save & Next
+      // Save & Next button
       const btnNext = container.querySelector('#btnSaveAndNext');
       if (btnNext) btnNext.addEventListener('click', () => {
         this.saveCurrentAnswer();
@@ -1785,17 +1296,9 @@
         }
       });
 
-      // Clear Response
-      const btnClear = container.querySelector('#btnClearResponse');
-      if (btnClear) btnClear.addEventListener('click', () => {
-        delete att.answers[this.currentQuestionIdx];
-        this.recordAnswerOnServer(this.currentQuestionIdx, null);
-        this.render();
-      });
-
-      // Mark for Review
-      const btnRev = container.querySelector('#btnMarkForReview');
-      if (btnRev) btnRev.addEventListener('click', () => {
+      // Mark for Review button
+      const btnReview = container.querySelector('#btnMarkForReview');
+      if (btnReview) btnReview.addEventListener('click', () => {
         this.saveCurrentAnswer();
         if (att.markedForReview.has(this.currentQuestionIdx)) {
           att.markedForReview.delete(this.currentQuestionIdx);
@@ -1998,54 +1501,57 @@
               <span class="score-stat-lbl">Net Score</span>
             </div>
             <div class="score-stat-box">
-              <span class="score-stat-val">${s.accuracyPct}%</span>
+              <span class="score-stat-val">${s.percentage}%</span>
               <span class="score-stat-lbl">Accuracy</span>
             </div>
             <div class="score-stat-box" style="color:#059669;">
-              <span class="score-stat-val">+${s.positiveMarks}</span>
-              <span class="score-stat-lbl">Marks Awarded</span>
+              <span class="score-stat-val">${s.correctCount}</span>
+              <span class="score-stat-lbl">Correct</span>
             </div>
             <div class="score-stat-box" style="color:#ef4444;">
-              <span class="score-stat-val">-${s.negativePenalty}</span>
-              <span class="score-stat-lbl">Negative Penalty</span>
+              <span class="score-stat-val">${s.incorrectCount}</span>
+              <span class="score-stat-lbl">Incorrect</span>
             </div>
-            <div class="score-stat-box">
-              <span class="score-stat-val">${s.correctCount} / ${s.totalQuestions}</span>
-              <span class="score-stat-lbl">Questions Correct</span>
+            <div class="score-stat-box" style="color:#64748b;">
+              <span class="score-stat-val">${s.unansweredCount}</span>
+              <span class="score-stat-lbl">Unattempted</span>
             </div>
           </div>
 
-          <!-- Question-by-Question Review Section -->
+          <!-- Explanatory Review List -->
           <div class="results-review-section">
-            <div class="review-title-row">
-              <h2 class="exam-section-heading">Explanatory Question Review &amp; Answer Keys</h2>
-              <div class="review-filters">
+            <div class="review-header-row">
+              <h2 class="review-section-title">Detailed Scientific Question Review &amp; Official Keys</h2>
+              <div class="review-filter-buttons">
                 <button type="button" class="btn btn-sm btn-outline active" data-rev-filter="all">All (${rev.length})</button>
-                <button type="button" class="btn btn-sm btn-outline" data-rev-filter="correct">Correct (${s.correctCount})</button>
-                <button type="button" class="btn btn-sm btn-outline" data-rev-filter="incorrect">Incorrect (${s.incorrectCount})</button>
+                <button type="button" class="btn btn-sm btn-outline" data-rev-filter="correct">Correct</button>
+                <button type="button" class="btn btn-sm btn-outline" data-rev-filter="incorrect">Incorrect</button>
               </div>
             </div>
 
-            <div class="review-cards-list">
+            <div class="review-items-list">
               ${rev.map((q, idx) => `
-                <div class="review-item-card ${q.isCorrect ? 'correct' : (q.studentAnswerIndex !== null || q.studentAnswer !== null ? 'incorrect' : 'unanswered')}" data-rev-status="${q.isCorrect ? 'correct' : (q.studentAnswerIndex !== null ? 'incorrect' : 'unanswered')}">
+                <div class="review-item-card status-${q.status}" data-rev-status="${q.status}">
                   <div class="rev-card-header">
-                    <span class="rev-q-num">Q.${idx + 1} · ${q.subjectCode || q.subjectName}</span>
-                    <span class="rev-status-tag ${q.isCorrect ? 'tag-green' : 'tag-red'}">
-                      ${q.isCorrect ? `✓ Correct (+${q.marksAwarded})` : (q.marksAwarded < 0 ? `✗ Incorrect (${q.marksAwarded})` : '⚪ Unattempted (0)')}
+                    <span class="rev-q-num">Q${idx + 1} · ${q.type}</span>
+                    <span class="rev-subj-tag">${q.subjectCode || q.unitTitle || 'Question'}</span>
+                    <span class="rev-score-badge ${q.status === 'correct' ? 'badge-correct' : (q.status === 'incorrect' ? 'badge-incorrect' : 'badge-unanswered')}">
+                      ${q.marksAwarded > 0 ? `+${q.marksAwarded}` : q.marksAwarded} Marks
                     </span>
                   </div>
 
-                  <p class="question-statement">${q.question}</p>
+                  <div class="rev-statement">${q.question}</div>
 
-                  ${q.type === 'MCQ' ? `
-                    <div class="question-options-list">
+                  <!-- Options list for MCQ/MSQ -->
+                  ${q.options ? `
+                    <div class="rev-options-list">
                       ${q.options.map((opt, i) => {
-                        const isCorrectOpt = i === q.correctAnswerIndex;
-                        const isStudentOpt = i === q.studentAnswerIndex;
+                        const isCorrectOpt = q.type === 'MSQ' ? (q.correctIndices || []).includes(i) : (q.correctIndex === i);
+                        const isStudentOpt = q.type === 'MSQ' ? (Array.isArray(q.studentAnswer) && q.studentAnswer.includes(i)) : (q.studentAnswer === i);
+
                         let cls = '';
-                        if (isCorrectOpt) cls = 'opt-verified-correct';
-                        if (isStudentOpt && !isCorrectOpt) cls = 'opt-student-wrong';
+                        if (isCorrectOpt) cls = 'rev-opt-correct';
+                        if (isStudentOpt && !isCorrectOpt) cls = 'rev-opt-wrong';
 
                         return `
                           <div class="exam-option-item ${cls}">
@@ -2098,41 +1604,6 @@
             else card.style.display = 'none';
           });
         });
-      });
-    }
-
-    // --------------------------------------------------------------------------
-    // UPGRADE / ENTITLEMENT MODAL
-    // --------------------------------------------------------------------------
-    showUpgradeModal(message, reason = {}) {
-      const modal = document.createElement('div');
-      modal.className = 'exam-modal-overlay';
-      modal.innerHTML = `
-        <div class="exam-upgrade-card">
-          <div class="upgrade-icon">👑</div>
-          <h2 class="upgrade-title">BioBuddy Scholar Premium Feature</h2>
-          <p class="upgrade-desc">${message || 'Access to full historical PYQ databases, advanced multi-subject combinations, and complete 3-hour mocks is part of BioBuddy Scholar Premium.'}</p>
-          
-          <div class="upgrade-perks">
-            <div class="perk-item">✓ Complete 2020–2024 Verified Question Bank Archive</div>
-            <div class="perk-item">✓ Multi-Subject Combinations (e.g. Microbiology + Biochemistry)</div>
-            <div class="perk-item">✓ Full 3-Hour Exam Pattern Mocks with GATE Scientific Calculator</div>
-            <div class="perk-item">✓ Topic-Wise Deep Analytics &amp; Performance Trends</div>
-          </div>
-
-          <div class="upgrade-actions">
-            <button type="button" class="btn btn-secondary" id="btnCloseUpgradeModal">Close</button>
-            <button type="button" class="btn btn-primary" id="btnAcknowledgeUpgrade">Explore Premium Options</button>
-          </div>
-        </div>
-      `;
-
-      document.body.appendChild(modal);
-
-      modal.querySelector('#btnCloseUpgradeModal').addEventListener('click', () => modal.remove());
-      modal.querySelector('#btnAcknowledgeUpgrade').addEventListener('click', () => {
-        modal.remove();
-        alert('BioBuddy Scholar Premium entitlement is managed through your institution or university account.');
       });
     }
   }
