@@ -41,6 +41,8 @@
       this.qotdData = null;
       this.isSubmitting = false;
       this.qotdAnswerRevealed = false;
+      this.qotdSelectedOption = null;
+      this.qotdSubmitted = false;
       this.lastResult = null;
 
       // Multi-select state for GATE XL optional sections on dashboard
@@ -218,7 +220,8 @@
       const isGate = this.activeExam === 'gate-xl';
       const spec = this.syllabusData || {};
       const inv = this.inventoryData || {};
-      const totalLiveQuestions = inv.totalAvailable || (isGate ? 670 : 1179);
+      const totalLiveQuestions = inv.totalAvailable !== undefined ? inv.totalAvailable : (isGate ? 176 : 84);
+      const verifiedCount = inv.verifiedCount !== undefined ? inv.verifiedCount : (isGate ? 19 : 11);
 
       container.innerHTML = `
         <div class="exam-prep-wrapper">
@@ -270,7 +273,7 @@
                 </span>
                 <span class="hero-chip-pill chip-verified-count">
                   <span data-lucide="database" class="chip-icon"></span>
-                  ${totalLiveQuestions} Questions Live in Database
+                  ${totalLiveQuestions} Unique Questions (${verifiedCount} Verified PYQs)
                 </span>
               </div>
 
@@ -390,14 +393,14 @@
           code: 'GA',
           name: 'General Aptitude',
           topics: 'Verbal, quantitative, analytical reasoning & spatial ability (10 Qs · 15 Marks)',
-          count: bySub['GA'] || 70,
+          count: bySub['GA'] !== undefined ? bySub['GA'] : 43,
           isCompulsory: true
         },
         {
           code: 'XL-P',
           name: 'Chemistry',
           topics: 'Physical, inorganic, and organic chemistry relevant to biological systems (15 Qs · 25 Marks)',
-          count: bySub['XL-P'] || 100,
+          count: bySub['XL-P'] !== undefined ? bySub['XL-P'] : 73,
           isCompulsory: true
         }
       ];
@@ -408,31 +411,31 @@
           code: 'XL-Q',
           name: 'Biochemistry',
           topics: 'Enzymes, bioenergetics, metabolic pathways, molecular biology, biophysical techniques',
-          count: bySub['XL-Q'] || 100
+          count: bySub['XL-Q'] !== undefined ? bySub['XL-Q'] : 31
         },
         {
           code: 'XL-R',
           name: 'Botany',
           topics: 'Plant anatomy, physiology, photosynthesis, phytohormones, genetics & transformation',
-          count: bySub['XL-R'] || 100
+          count: bySub['XL-R'] !== undefined ? bySub['XL-R'] : 7
         },
         {
           code: 'XL-S',
           name: 'Microbiology',
           topics: 'Microbial diversity, genetics, cell wall, bacteriology, virology, immunology',
-          count: bySub['XL-S'] || 100
+          count: bySub['XL-S'] !== undefined ? bySub['XL-S'] : 10
         },
         {
           code: 'XL-T',
           name: 'Zoology',
           topics: 'Animal physiology, nephron kinetics, organ systems, developmental biology, genetics',
-          count: bySub['XL-T'] || 100
+          count: bySub['XL-T'] !== undefined ? bySub['XL-T'] : 6
         },
         {
           code: 'XL-U',
           name: 'Food Technology',
           topics: 'Thermal preservation, D/z/F values, 12D cook, food microbiology, food engineering',
-          count: bySub['XL-U'] || 100
+          count: bySub['XL-U'] !== undefined ? bySub['XL-U'] : 6
         }
       ];
 
@@ -532,7 +535,8 @@
     renderCsirUnitCards() {
       const inv = this.inventoryData || {};
       const bySub = inv.bySubject || {};
-      const partACount = bySub['Part A'] || bySub['part-a'] || 100;
+      const byUnit = inv.byUnit || {};
+      const partACount = bySub['Part A'] !== undefined ? bySub['Part A'] : 47;
 
       const units = [
         { code: 'Unit 1', title: 'Molecules and their Interaction Relevant to Biology', shortTitle: 'Biochemistry & Biophysics' },
@@ -570,7 +574,7 @@
             <p class="part-a-desc">Master mathematical ability, graphs, data interpretation, geometric relations, series, and quantitative research analysis.</p>
             <div class="part-a-actions">
               <button type="button" class="btn btn-primary btn-sm btn-csir-direct-part-a">
-                Start Part A Practice (10 Qs) &rarr;
+                Start Part A Practice (${Math.min(10, partACount)} Qs) &rarr;
               </button>
             </div>
           </div>
@@ -586,7 +590,8 @@
           </div>
           <div class="csir-units-grid">
             ${units.map(u => {
-              const count = bySub[u.code] || 83;
+              const count = byUnit[u.code] !== undefined ? byUnit[u.code] : (bySub[u.code] !== undefined ? bySub[u.code] : 2);
+              const practiceQs = Math.min(10, count);
               return `
                 <div class="csir-unit-card" data-csir-unit="${u.code}">
                   <div class="csir-unit-header">
@@ -597,7 +602,7 @@
                   <span class="csir-unit-short">${u.shortTitle}</span>
                   <div class="csir-unit-footer">
                     <button type="button" class="btn btn-primary btn-sm btn-csir-direct-unit" data-unit-code="${u.code}">
-                      Start Practice (10 Qs) &rarr;
+                      Start Practice (${practiceQs} Qs) &rarr;
                     </button>
                   </div>
                 </div>
@@ -618,11 +623,25 @@
       }
 
       const q = this.qotdData;
-      const isRevealed = this.qotdAnswerRevealed;
+      const storageKey = `biobuddy_qotd_attempt_${q.id || String(q.question).slice(0, 20)}`;
+      const savedAttemptStr = typeof localStorage !== 'undefined' ? localStorage.getItem(storageKey) : null;
+      if (savedAttemptStr && !this.qotdSubmitted) {
+        try {
+          const parsed = JSON.parse(savedAttemptStr);
+          this.qotdSelectedOption = parsed.selectedOption;
+          this.qotdSubmitted = true;
+          this.qotdAnswerRevealed = true;
+        } catch (_) {}
+      }
+
+      const isSubmitted = Boolean(this.qotdSubmitted);
+      const isRevealed = Boolean(this.qotdAnswerRevealed);
+      const selectedOpt = this.qotdSelectedOption;
+      const isCorrect = selectedOpt !== null && selectedOpt === q.correct;
       const hasVerifiedProvenance = q.verificationStatus === 'verified_official';
 
       container.innerHTML = `
-        <div class="qotd-card">
+        <div class="qotd-card" id="qotdCard">
           <div class="qotd-header">
             <div class="qotd-badge-row">
               <span class="qotd-badge">
@@ -646,24 +665,44 @@
             ${q.question}
           </div>
 
-          <div class="qotd-options-list">
-            ${q.options && q.options.length > 0 ? q.options.map((opt, i) => `
-              <div class="qotd-option-item ${isRevealed && i === q.correct ? 'opt-revealed-correct' : ''}" data-opt-idx="${i}">
-                <span class="qotd-opt-letter">${String.fromCharCode(65 + i)}</span>
-                <span class="qotd-opt-text">${opt}</span>
-                ${isRevealed && i === q.correct ? '<span class="qotd-key-pill">Official Key</span>' : ''}
-              </div>
-            `).join('') : '<p class="text-muted">Numerical Answer Type (NAT) Problem</p>'}
+          ${isSubmitted ? `
+            <div class="qotd-feedback-banner ${isCorrect ? 'feedback-correct' : 'feedback-incorrect'}">
+              <span data-lucide="${isCorrect ? 'check-circle' : 'alert-circle'}"></span>
+              <span>${isCorrect ? 'Correct! Outstanding scientific reasoning.' : `Incorrect. You chose Option ${String.fromCharCode(65 + selectedOpt)}, but the official answer key is Option ${String.fromCharCode(65 + q.correct)}.`}</span>
+            </div>
+          ` : ''}
+
+          <div class="qotd-options-list" role="radiogroup" aria-label="Question of the Day Options">
+            ${q.options && q.options.length > 0 ? q.options.map((opt, i) => {
+              const isChosen = selectedOpt === i;
+              let optClass = 'qotd-option-item';
+              if (isChosen) optClass += ' selected';
+              if (isSubmitted) {
+                if (i === q.correct) optClass += ' opt-revealed-correct';
+                else if (isChosen && !isCorrect) optClass += ' opt-user-incorrect';
+              }
+              return `
+                <div class="${optClass}" data-opt-idx="${i}" role="radio" aria-checked="${isChosen}" tabindex="0">
+                  <span class="qotd-opt-radio"></span>
+                  <span class="qotd-opt-letter">${String.fromCharCode(65 + i)}</span>
+                  <span class="qotd-opt-text">${opt}</span>
+                  ${isSubmitted && i === q.correct ? '<span class="qotd-key-pill">Official Key</span>' : ''}
+                </div>
+              `;
+            }).join('') : '<p class="text-muted">Numerical Answer Type (NAT) Problem</p>'}
           </div>
 
           <div class="qotd-footer">
             <div class="qotd-actions-row">
+              <button type="button" class="btn btn-primary btn-sm" id="btnSubmitQotdAnswer" ${selectedOpt === null || isSubmitted ? 'disabled' : ''}>
+                <span data-lucide="check-circle" class="btn-icon"></span> ${isSubmitted ? 'Answer Submitted' : 'Submit Answer'}
+              </button>
               <button type="button" class="btn btn-secondary btn-sm" id="btnRevealQotdAnswer">
                 <span data-lucide="${isRevealed ? 'eye-off' : 'eye'}" class="btn-icon"></span>
                 ${isRevealed ? 'Hide Answer & Explanation' : 'Reveal Answer & Explanation'}
               </button>
               ${q.topic ? `
-                <button type="button" class="btn btn-primary btn-sm" id="btnPracticeQotdTopic" title="Launch instant practice test with 10 questions on ${q.topic}">
+                <button type="button" class="btn btn-outline btn-sm" id="btnPracticeQotdTopic" title="Launch instant practice test on ${q.topic}">
                   <span data-lucide="play" class="btn-icon"></span> Practice This Topic (10 Qs) &rarr;
                 </button>
               ` : ''}
@@ -692,6 +731,40 @@
         </div>
       `;
 
+      // Attach option click & keyboard selection
+      container.querySelectorAll('.qotd-option-item').forEach(item => {
+        item.addEventListener('click', () => {
+          if (this.qotdSubmitted) return; // Frozen after submission
+          const idx = parseInt(item.getAttribute('data-opt-idx'), 10);
+          this.qotdSelectedOption = idx;
+          this.renderQotd();
+        });
+        item.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            item.click();
+          }
+        });
+      });
+
+      const btnSubmit = container.querySelector('#btnSubmitQotdAnswer');
+      if (btnSubmit) {
+        btnSubmit.addEventListener('click', () => {
+          if (this.qotdSelectedOption === null || this.qotdSubmitted) return;
+          this.qotdSubmitted = true;
+          this.qotdAnswerRevealed = true;
+          if (typeof localStorage !== 'undefined') {
+            try {
+              localStorage.setItem(storageKey, JSON.stringify({
+                selectedOption: this.qotdSelectedOption,
+                submittedAt: Date.now()
+              }));
+            } catch (_) {}
+          }
+          this.renderQotd();
+        });
+      }
+
       const btnReveal = container.querySelector('#btnRevealQotdAnswer');
       if (btnReveal) {
         btnReveal.addEventListener('click', () => {
@@ -705,6 +778,8 @@
         btnTopic.addEventListener('click', () => {
           this.launchDirectTest({
             topic: q.topic,
+            subjectCodes: q.subjectCode ? [q.subjectCode] : [],
+            units: (q.unitCode || q.unitId || q.unit) ? [q.unitCode || q.unitId || q.unit] : [],
             questionCount: 10
           });
         });
@@ -830,7 +905,15 @@
       let selectedTitle = '';
 
       const gatePdfs = [
-        { id: 'combined', label: 'IITG Combined XL Syllabus (Official)', path: '/assets/syllabus/gate-xl-2026-combined.pdf' },
+        {
+          id: 'official-gate',
+          label: 'Official GATE XL Syllabus (Organizing Institute)',
+          badge: 'Official Document',
+          badgeCls: 'badge-emerald',
+          path: '/assets/syllabus/gate-xl-official-syllabus.pdf',
+          note: 'Official 11-page GATE Life Sciences (XL) syllabus covering Section XL0 (Chemistry XL0.1–XL0.10) and Sections XL1 to XL5.'
+        },
+        { id: 'combined', label: 'IITG Combined XL Reference', path: '/assets/syllabus/gate-xl-2026-combined.pdf' },
         { id: 'GA', label: 'General Aptitude (GA)', path: '/assets/syllabus/gate-general-aptitude.pdf' },
         { id: 'XL-P', label: 'Section P: Chemistry (Compulsory)', path: '/assets/syllabus/gate-xl-p-chemistry.pdf' },
         { id: 'XL-Q', label: 'Section Q: Biochemistry', path: '/assets/syllabus/gate-xl-q-biochemistry.pdf' },
@@ -842,24 +925,32 @@
 
       const csirPdfs = [
         {
+          id: 'csir-official',
+          label: 'Official CSIR-HRDG Life Sciences Syllabus',
+          badge: 'Official CSIR-HRDG',
+          badgeCls: 'badge-emerald',
+          path: '/assets/syllabus/csir-net-life-sciences-official.pdf',
+          note: 'Official 16-page UGC-CSIR-DBT National Eligibility Test (NET) Life Sciences syllabus sourced directly from csirhrdg.res.in.'
+        },
+        {
           id: 'operative',
           label: 'Current Operative Syllabus (13 Units)',
-          badge: 'Currently Operative (Through June 2026)',
+          badge: '13 Units Operative',
           badgeCls: 'badge-emerald',
           path: '/assets/syllabus/csir-net-life-sciences-operative.pdf',
-          note: 'Official CSIR-HRDG operative syllabus covering all 13 units and Part A for the upcoming examination cycle.'
+          note: 'Official CSIR-HRDG operative syllabus covering all 13 core units and Part A tested in national examinations.'
         },
         {
           id: 'proposed',
-          label: 'Proposed Revised Syllabus (Public Draft)',
-          badge: 'Public Draft for Review',
+          label: 'Proposed Revised Draft Framework',
+          badge: 'Public Consultation Draft',
           badgeCls: 'badge-amber',
           path: '/assets/syllabus/csir-net-life-sciences-proposed-revised.pdf',
-          note: 'Public draft released by CSIR-HRDG for stakeholder consultation and curriculum modernizations.'
+          note: 'Public draft released by CSIR-HRDG for stakeholder consultation and curriculum modernization.'
         },
         {
           id: 'merged',
-          label: 'CSIR-DBT Merged Revised Syllabus',
+          label: 'CSIR-DBT Merged Revised Guidelines',
           badge: 'Merged Guidelines',
           badgeCls: 'badge-indigo',
           path: '/assets/syllabus/csir-dbt-merged-revised.pdf',
@@ -880,19 +971,30 @@
       modal.className = 'exam-modal-overlay';
       modal.id = 'syllabusModalOverlay';
 
+      const closeModal = () => {
+        window.removeEventListener('keydown', handleKeydown);
+        modal.remove();
+      };
+
+      const handleKeydown = (e) => {
+        if (e.key === 'Escape') closeModal();
+      };
+      window.addEventListener('keydown', handleKeydown);
+
       const updateModalContent = () => {
+        const viewerPdfUrl = selectedPdf.includes('#') ? selectedPdf : `${selectedPdf}#view=FitH&toolbar=1`;
         modal.innerHTML = `
-          <div class="syllabus-modal-card">
+          <div class="syllabus-modal-card" role="dialog" aria-modal="true" aria-label="${selectedTitle}">
             <!-- Modal Header -->
             <div class="syllabus-modal-header">
               <div>
-                <span class="syllabus-auth-pill">${isGate ? 'IIT Guwahati GATE 2026' : 'CSIR-HRDG National Authority'}</span>
-                <h2 class="syllabus-modal-title">${isGate ? 'GATE XL 2026 Official Syllabus' : 'CSIR-UGC NET Life Sciences Official Syllabus'}</h2>
+                <span class="syllabus-auth-pill">${isGate ? 'Organizing Institute Official Syllabus' : 'CSIR-HRDG National Authority'}</span>
+                <h2 class="syllabus-modal-title">${isGate ? 'GATE XL Life Sciences Official Syllabus' : 'CSIR-UGC NET Life Sciences Official Syllabus'}</h2>
               </div>
-              <button type="button" class="btn-close-modal" id="btnCloseSyllabusModal" aria-label="Close modal">&times;</button>
+              <button type="button" class="btn-close-modal" id="btnCloseSyllabusModal" aria-label="Close full-screen viewer">&times;</button>
             </div>
 
-            <!-- Syllabus Tabs -->
+            <!-- Syllabus Tabs Strip -->
             <div class="syllabus-tabs-strip" role="tablist">
               ${currentList.map(item => `
                 <button type="button" class="syllabus-tab-pill ${item.path === selectedPdf ? 'active' : ''}" data-pdf-path="${item.path}" data-pdf-label="${item.label}">
@@ -909,14 +1011,19 @@
               </div>
             ` : ''}
 
-            <!-- In-App Responsive PDF Viewer -->
+            <!-- Full-Screen Responsive PDF Viewer -->
             <div class="syllabus-viewer-wrapper">
-              <iframe src="${selectedPdf}" class="syllabus-pdf-viewer" title="${selectedTitle}"></iframe>
+              <iframe src="${viewerPdfUrl}" class="syllabus-pdf-viewer" title="${selectedTitle}" allow="fullscreen"></iframe>
+              <div class="syllabus-fallback-msg">
+                <span>📄 Preview not rendering on your mobile browser?</span>
+                <a href="${selectedPdf}" target="_blank" rel="noopener noreferrer">Open full PDF in new tab</a> or
+                <a href="${selectedPdf}" download>Download file</a>
+              </div>
             </div>
 
             <!-- Modal Action Footer -->
             <div class="syllabus-modal-footer">
-              <span class="pdf-file-info">Direct official download hosted locally in BioBuddy assets.</span>
+              <span class="pdf-file-info">Full official syllabus document hosted securely in BioBuddy assets.</span>
               <div class="syllabus-footer-actions">
                 <a href="${selectedPdf}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
                   <span data-lucide="external-link" class="btn-icon"></span> Open in Full Window
@@ -929,7 +1036,7 @@
           </div>
         `;
 
-        modal.querySelector('#btnCloseSyllabusModal').addEventListener('click', () => modal.remove());
+        modal.querySelector('#btnCloseSyllabusModal').addEventListener('click', closeModal);
 
         modal.querySelectorAll('.syllabus-tab-pill').forEach(pill => {
           pill.addEventListener('click', () => {
@@ -1233,10 +1340,16 @@
     wireArenaEvents(container) {
       const att = this.activeAttempt;
 
-      // Calculator button
+      // Calculator button (GATE XL permitted)
       const btnCalc = container.querySelector('#btnToggleCalculator');
-      if (btnCalc && this.calculator) {
-        btnCalc.addEventListener('click', () => this.calculator.toggle());
+      if (btnCalc) {
+        if (!this.calculator && typeof root.BioBuddyScientificCalculator === 'function') {
+          this.calculator = new root.BioBuddyScientificCalculator('examPrepScientificCalculator');
+          this.calculator.init();
+        }
+        if (this.calculator) {
+          btnCalc.addEventListener('click', () => this.calculator.toggle());
+        }
       }
 
       // Jump via palette
@@ -1462,6 +1575,7 @@
         const revRes = await fetch(`/api/exams/attempts/${att.attemptId}/review?sessionToken=${att.sessionToken}`);
         const revData = await revRes.json();
 
+        if (this.calculator) this.calculator.hide();
         this.lastResult = revData;
         this.currentMode = 'results';
         this.activeAttempt = null;
@@ -1587,6 +1701,7 @@
 
       const btnBack = container.querySelector('#btnResultsBackDashboard');
       if (btnBack) btnBack.addEventListener('click', () => {
+        if (this.calculator) this.calculator.hide();
         this.currentMode = 'dashboard';
         this.render();
       });

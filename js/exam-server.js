@@ -161,8 +161,18 @@ class BioBuddyExamServer {
 
       // Units for CSIR
       if (!isGate && normUnits.length > 0) {
-        const uId = (q.unitId || q.unitCode || '').toLowerCase();
-        const hasMatch = normUnits.some(u => uId.includes(u));
+        const cleanStr = s => String(s || '').toLowerCase().replace(/[\s\-_]/g, '');
+        const targetCleanUnits = normUnits.map(cleanStr);
+        const qUnitIdClean = cleanStr(q.unitId);
+        const qUnitCodeClean = cleanStr(q.unitCode);
+        const qPartClean = cleanStr(q.part);
+        const qSectionClean = cleanStr(q.section);
+        const hasMatch = targetCleanUnits.some(u => 
+          qUnitIdClean === u || 
+          qUnitCodeClean === u || 
+          qPartClean === u || 
+          qSectionClean === u
+        );
         if (!hasMatch) return false;
       }
 
@@ -185,14 +195,18 @@ class BioBuddyExamServer {
     // Breakdown aggregations
     const byYear = {};
     const bySubject = {};
+    const byUnit = {};
     const byType = { MCQ: 0, MSQ: 0, NAT: 0 };
     let verifiedCount = 0;
     let practiceCount = 0;
 
     matching.forEach(q => {
       byYear[q.year] = (byYear[q.year] || 0) + 1;
-      const subj = q.subjectCode || q.subjectName || q.part || 'General';
+      const subj = q.subjectCode || q.unitCode || q.subjectName || q.part || 'General';
       bySubject[subj] = (bySubject[subj] || 0) + 1;
+      if (q.unitCode) byUnit[q.unitCode] = (byUnit[q.unitCode] || 0) + 1;
+      if (q.unitId) byUnit[q.unitId] = (byUnit[q.unitId] || 0) + 1;
+
       const t = q.type || 'MCQ';
       byType[t] = (byType[t] || 0) + 1;
 
@@ -217,6 +231,7 @@ class BioBuddyExamServer {
       practiceCount,
       byYear,
       bySubject,
+      byUnit,
       byType,
       missingYears,
       yearRange: { start, end }
@@ -427,6 +442,20 @@ class BioBuddyExamServer {
       const shuffled = this.shuffleArray(eligible);
       selected = shuffled.slice(0, Math.min(requested, shuffled.length));
     }
+
+    // Mandatory uniqueness enforcement: no question ID or duplicate question text may appear twice in any test attempt
+    const seenSelectedIds = new Set();
+    const seenSelectedTexts = new Set();
+    const dedupedSelected = [];
+    selected.forEach(q => {
+      const norm = (q.question || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (!seenSelectedIds.has(q.id) && !seenSelectedTexts.has(norm)) {
+        seenSelectedIds.add(q.id);
+        seenSelectedTexts.add(norm);
+        dedupedSelected.push(q);
+      }
+    });
+    selected = dedupedSelected;
 
     // 5. Create Secure Server Record & Sanitized Public Client Record
     const serverQuestions = [];
