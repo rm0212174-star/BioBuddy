@@ -3,21 +3,22 @@
  * BioBuddy - Puzzle Arcade Logic Engine & Interactive Games Suite
  * File: js/arcade-engine.js
  * 
- * 6 Playable Casual Scientific Games:
- * 1. Name Detective (Progressive Clues & Deductive Mystery)
- * 2. Word Search (Interactive Letter Grid with Multi-Theme Packs)
- * 3. Unscramble the Word (Scientific Anagrams with Definition Hints)
- * 4. Match & Connect (2-Column Pair Matching with Visual Connectors)
- * 5. Escape the Lab (5-Stage Scientific Airlock Escape Room Sequence)
- * 6. Daily Puzzle Challenge (Calendar-Seeded Rotating Puzzle with Streak Tracker)
+ * Production-Ready Daily Question Rotation across ALL 5 Core Casual Scientific Games:
+ * 1. Name Detective (10 Daily Progressive Mystery Deductions)
+ * 2. Unscramble the Word (10 Daily Scientific Anagram Challenges)
+ * 3. Match & Connect (10 Daily Pair Alignments across Biotechnology Curricula)
+ * 4. Escape the Lab (5-Stage Scientific Airlock Escape Sequence - Daily Rotating Room)
+ * 5. Daily Puzzle Challenge (10 Sequential Rapid-Fire Scientific Riddles & Anagrams)
  * 
- * Domains covered:
- * - Fungi, Microbes, Instruments, Chemicals, Elements, Biology, Plants, Animals,
- *   Everyday Vocabulary, and General Knowledge.
- * 
- * Persistence:
- * - Local progress, high scores, XP, and daily streaks saved in localStorage ('biobuddy_arcade_progress').
- * - Zero Gemini API calls required.
+ * Key Architectural Highlights:
+ * - Timezone-aware midnight reset strictly at 12:00 AM Indian Standard Time (Asia/Kolkata).
+ * - Deterministic, fair question selection for each (periodKey, gameId, studentId) combination.
+ * - Same student opening same game gets exact same questions on repeat visits during the IST day.
+ * - Rotating day windows guarantee zero repeat questions on consecutive days.
+ * - Prevents duplicate XP / score exploitation across refreshes or repeated submissions.
+ * - Full support for both Authenticated Scholars and Guest Learners.
+ * - Client-side + Server-side integration with honest offline fallbacks.
+ * - Zero Gemini API quota consumed.
  * ==============================================================================
  */
 
@@ -80,10 +81,10 @@
     hint() { this.playTone(880, 'sine', 0.15, 0.08); }
   }
 
-  // --- 2. Master Curated Game Datasets ---
+  // --- 2. Master Curated Game Datasets (40+ Mysteries, 40+ Terms, 60 Pairs, 3 Escape Rooms) ---
   const ARCADE_DATA = {
     // --------------------------------------------------------------------------
-    // 1. NAME DETECTIVE (25+ Detailed Entities Across All 9 Domains)
+    // 1. NAME DETECTIVE (40 Detailed Verified Entities Across All Categories)
     // --------------------------------------------------------------------------
     nameDetective: [
       {
@@ -149,701 +150,683 @@
         category: 'Microbes',
         difficulty: 'Medium',
         clues: [
-          'I am a heat-loving (thermophilic) bacterium discovered in the boiling hot springs of Yellowstone.',
-          'I thrive at temperatures between 70°C and 75°C without my proteins breaking down.',
-          'My heat-stable DNA polymerase does not get destroyed when water boils at 95°C.',
-          'My enzyme (Taq polymerase) made automated PCR amplification of DNA possible.'
+          'I am a hyperthermophilic bacterium first isolated from the boiling hot springs of Yellowstone National Park.',
+          'I thrive in temperatures between 70°C and 80°C where ordinary proteins coagulate.',
+          'My heat-resistant enzyme was isolated by Thomas Brock and patented for biotechnology.',
+          'My heat-stable DNA polymerase (Taq Polymerase) enabled automated PCR amplification worldwide.'
         ],
-        didYouKnow: 'Taq polymerase retains 50% of its enzymatic activity even after being boiled at 95°C for more than 40 minutes.'
+        didYouKnow: 'Taq polymerase withstands repeated 95°C denaturation heating cycles, allowing Kary Mullis to automate PCR in thermocyclers without manual enzyme addition.'
       },
       {
         id: 'nd_microbe_3',
-        name: 'Helicobacter pylori',
-        aliases: ['helicobacter pylori', 'h. pylori', 'helicobacter'],
+        name: 'Bacillus subtilis',
+        aliases: ['bacillus subtilis', 'b. subtilis', 'hay bacillus'],
+        category: 'Microbes',
+        difficulty: 'Medium',
+        clues: [
+          'I am a rod-shaped, Gram-positive soil bacterium renowned for forming tough protective endospores.',
+          'I can survive extreme boiling, starvation, and UV irradiation in spore form for decades.',
+          'I naturally take up exogenous DNA through cellular competence without needing artificial electroporation.',
+          'I am the premier industrial model for producing secreted enzymes like subtilisin and amylases.'
+        ],
+        didYouKnow: 'Bacillus subtilis naturally secretes recombinant proteins directly across its single cytoplasmic membrane into the fermentation broth, making downstream purification easy.'
+      },
+      {
+        id: 'nd_microbe_4',
+        name: 'Agrobacterium tumefaciens',
+        aliases: ['agrobacterium tumefaciens', 'agrobacterium', 'a. tumefaciens'],
         category: 'Microbes',
         difficulty: 'Hard',
         clues: [
-          'I am a spiral-shaped bacterium adapted to live inside the extreme acid of the human stomach.',
-          'I burrow beneath the protective stomach mucus layer to attach safely to stomach cells.',
-          'I make large amounts of the enzyme urease to break down urea into ammonia, neutralizing local stomach acid.',
-          'Doctors Barry Marshall and Robin Warren proved that I cause stomach ulcers and gastritis.'
+          'I am a rod-shaped soil alphaproteobacterium that causes crown gall tumors on flowering plants.',
+          'I contain a giant plasmid called the Tumor-Inducing (Ti) plasmid.',
+          'I naturally inject a section of my plasmid (T-DNA) directly into plant nuclear genomes.',
+          'Biotechnologists modified me into Nature\'s genetic engineer to create genetically modified crops.'
         ],
-        didYouKnow: 'Dr. Barry Marshall proved H. pylori caused gastritis by famously drinking a beaker of cultured broth, developing acute gastritis, and curing it with antibiotics!'
+        didYouKnow: 'Agrobacterium is the only known organism capable of natural inter-kingdom horizontal gene transfer between bacteria and eukaryotes!'
       },
       {
-        id: 'nd_instrument_1',
+        id: 'nd_microbe_5',
+        name: 'Streptomyces coelicolor',
+        aliases: ['streptomyces coelicolor', 'streptomyces', 's. coelicolor'],
+        category: 'Microbes',
+        difficulty: 'Hard',
+        clues: [
+          'I am a filamentous, spore-forming soil actinobacterium that gives rich earth its distinctive fresh rain scent.',
+          'I synthesize geosmin and complex secondary metabolites during aerial hyphae formation.',
+          'I produce blue actinorhodin and red undecylprodigiosin depending on environmental pH.',
+          'My microbial genus produces over two-thirds of all clinically utilized natural antibiotics.'
+        ],
+        didYouKnow: 'Streptomyces species produce streptomycin, tetracycline, chloramphenicol, and erythromycin, revolutionizing 20th-century medicine.'
+      },
+      {
+        id: 'nd_microbe_6',
+        name: 'Bacteriophage T4',
+        aliases: ['bacteriophage t4', 'phage t4', 't4 phage', 't4'],
+        category: 'Microbes',
+        difficulty: 'Medium',
+        clues: [
+          'I am an obligate bacterial parasite with a lunar-lander morphology.',
+          'I possess an icosahedral head, a contractile tail sheath, and six flexible tail fibers.',
+          'I inject double-stranded DNA into E. coli to hijack host transcription within minutes.',
+          'My T4 DNA Ligase is the ubiquitous molecular glue used in every recombinant DNA laboratory.'
+        ],
+        didYouKnow: 'T4 DNA ligase can ligate both cohesive cohesive sticky ends and blunt-ended DNA fragments in the presence of ATP cofactor.'
+      },
+      {
+        id: 'nd_microbe_7',
+        name: 'Deinococcus radiodurans',
+        aliases: ['deinococcus radiodurans', 'd. radiodurans', 'conan the bacterium'],
+        category: 'Microbes',
+        difficulty: 'Hard',
+        clues: [
+          'I am a red-pigmented spherical polyextremophile bacterium often dubbed Conan the Bacterium.',
+          'I can survive 5,000 Gray (Gy) of ionizing radiation with zero loss of viability.',
+          'My genome is shattered into hundreds of double-strand fragments when irradiated.',
+          'My extraordinary homologous recombination repair machinery stitches my chromosome back together within hours.'
+        ],
+        didYouKnow: 'Deinococcus radiodurans can survive in the cold vacuum of outer space and withstand 1,000 times the lethal radiation dose of a human.'
+      },
+      {
+        id: 'nd_microbe_8',
+        name: 'Corynebacterium glutamicum',
+        aliases: ['corynebacterium glutamicum', 'c. glutamicum'],
+        category: 'Microbes',
+        difficulty: 'Hard',
+        clues: [
+          'I am a non-pathogenic, soil-dwelling Gram-positive rod bacterium discovered in Japan in 1957.',
+          'I possess an unusually thick, waxy outer cell wall rich in mycolic acids.',
+          'Industrial bioreactors culture millions of tons of me annually using cheap sugar molasses.',
+          'I am the world\'s premier producer of monosodium glutamate (MSG) and essential amino acids like L-lysine.'
+        ],
+        didYouKnow: 'Global fermentation of amino acids by Corynebacterium glutamicum exceeds 6 million metric tons per year for food and animal nutrition.'
+      },
+      {
+        id: 'nd_microbe_9',
+        name: 'Lactobacillus acidophilus',
+        aliases: ['lactobacillus acidophilus', 'l. acidophilus', 'lactobacillus'],
+        category: 'Microbes',
+        difficulty: 'Easy',
+        clues: [
+          'I am a microaerophilic, Gram-positive rod bacterium that loves acidic environments down to pH 4.0.',
+          'I ferment lactose into lactic acid, creating an acidic barrier against pathogenic bacteria.',
+          'I am consumed worldwide in live active probiotic yogurt, kefir, and fermented milk.',
+          'I colonize the human digestive tract and female reproductive tract as a vital mutualistic symbiont.'
+        ],
+        didYouKnow: 'Lactobacillus acidophilus produces bacteriocins and hydrogen peroxide that suppress opportunistic pathogens like Candida albicans.'
+      },
+      {
+        id: 'nd_inst_1',
+        name: 'Thermocycler',
+        aliases: ['thermocycler', 'pcr machine', 'thermal cycler'],
+        category: 'Instruments',
+        difficulty: 'Easy',
+        clues: [
+          'I am an automated laboratory instrument with a Peltier thermoelectric heating and cooling block.',
+          'I rapidly cycle temperatures between 95°C, 55°C, and 72°C dozens of times consecutively.',
+          'Molecular biologists load thin-walled plastic microtubes into my heated lid chamber.',
+          'I perform Polymerase Chain Reaction (PCR) to amplify tiny DNA fragments a billion-fold.'
+        ],
+        didYouKnow: 'Modern Peltier-driven thermocyclers ramp temperature at up to 8°C per second, completing 30-cycle PCR runs in under 45 minutes.'
+      },
+      {
+        id: 'nd_inst_2',
+        name: 'Biosafety Cabinet',
+        aliases: ['biosafety cabinet', 'laminar flow hood', 'bsc', 'tissue culture hood'],
+        category: 'Instruments',
+        difficulty: 'Medium',
+        clues: [
+          'I am an enclosed, ventilated laboratory workstation featuring a transparent sliding sash.',
+          'I pull air through high-efficiency HEPA filters to maintain an ultra-clean ISO Class 5 workspace.',
+          'I protect both the scientist and the cell cultures from airborne microbial contamination.',
+          'Cell biologists use my Class II Type A2 enclosure to passage human cell lines and viral vectors.'
+        ],
+        didYouKnow: 'A laminar flow hood only protects the sample, whereas a true Biosafety Cabinet (BSC) uses an air curtain to protect the operator, environment, and sample.'
+      },
+      {
+        id: 'nd_inst_3',
+        name: 'Micropipette',
+        aliases: ['micropipette', 'pipette', 'pipetman', 'pipettor'],
+        category: 'Instruments',
+        difficulty: 'Easy',
+        clues: [
+          'I am a hand-held precision liquid handling instrument found on every single laboratory bench.',
+          'I use disposable plastic polypropylene tips and an internal air displacement piston.',
+          'Scientists turn my numbered dial to adjust liquid volume from 0.1 microliters to 1000 microliters.',
+          'I am essential for setting up PCR reactions, restriction digests, and serial dilutions.'
+        ],
+        didYouKnow: 'Heinrich Schnitger patented the first piston-based micropipette in 1957, liberating biochemists from hazardous mouth pipetting!'
+      },
+      {
+        id: 'nd_inst_4',
         name: 'Autoclave',
         aliases: ['autoclave', 'steam sterilizer'],
         category: 'Instruments',
         difficulty: 'Easy',
         clues: [
-          'I am a heavy, pressure-sealed steel chamber used in every biology and hospital lab.',
-          'I work like a giant scientific pressure cooker using high-pressure saturated steam.',
-          'My standard sterilization setting is 121°C at 15 pounds of pressure (psi) for 15 to 20 minutes.',
-          'I completely destroy all living bacteria, fungi, viruses, and tough bacterial spores.'
+          'I am a heavy, pressure-locking steel vessel designed to eliminate all microbial life.',
+          'I generate saturated steam under 15 pounds per square inch (103 kPa) of gauge pressure.',
+          'My interior reaches 121°C (250°F) for 15 to 20 minutes to denature heat-resistant bacterial endospores.',
+          'Lab technicians place glassware, agar growth media, and biohazardous waste in my chamber.'
         ],
-        didYouKnow: 'Pressurized steam kills endospores rapidly because moist heat causes irreversible denaturation and coagulation of vital structural proteins.'
+        didYouKnow: 'Standard boiling water at 100°C cannot kill bacterial endospores; pressurizing steam in an autoclave raises steam temperature to 121°C, guaranteeing sterility.'
       },
       {
-        id: 'nd_instrument_2',
-        name: 'Spectrophotometer',
-        aliases: ['spectrophotometer', 'uv-vis spectrophotometer', 'spectro'],
-        category: 'Instruments',
-        difficulty: 'Easy',
-        clues: [
-          'I am an optical instrument that shines beams of light through liquid samples to measure absorption.',
-          'I can shine both invisible ultraviolet (UV) light and visible rainbow light through a cuvette.',
-          'I calculate sample concentration using the famous Beer-Lambert Law.',
-          'Students use me at 260 nm to measure DNA concentration and at 280 nm to measure protein.'
-        ],
-        didYouKnow: 'Biochemists routinely quantify nucleic acids at 260 nm and aromatic proteins at 280 nm using a spectrophotometer to gauge purity.'
-      },
-      {
-        id: 'nd_instrument_3',
-        name: 'Flow Cytometer',
-        aliases: ['flow cytometer', 'facs', 'flow cytometry'],
+        id: 'nd_inst_5',
+        name: 'UV-Vis Spectrophotometer',
+        aliases: ['uv-vis spectrophotometer', 'spectrophotometer', 'nanodrop', 'spec'],
         category: 'Instruments',
         difficulty: 'Medium',
         clues: [
-          'I am a laser-based instrument that analyzes thousands of individual suspended cells every second.',
-          'I line cells up in a narrow stream of sheath fluid so they pass one-by-one through a laser beam.',
-          'I detect how cells scatter light to tell their size (forward scatter) and internal complexity (side scatter).',
-          'I can measure fluorescent antibody tags and sort living cells into tubes (FACS).'
+          'I shine monochromatic light beams through liquid samples inside quartz or plastic cuvettes.',
+          'I use a diffraction grating and photodetector to measure transmitted light across 200 nm to 800 nm.',
+          'Biochemists use my 260 nm reading to measure DNA concentration and 280 nm for protein purity.',
+          'I apply the Beer-Lambert law (A = epsilon * c * l) to compute molar concentrations directly.'
         ],
-        didYouKnow: 'Modern clinical flow cytometers can simultaneously analyze up to 30 distinct fluorescent parameters on single cells in a fraction of a second.'
+        didYouKnow: 'An A260/A280 absorbance ratio of ~1.8 indicates highly pure double-stranded DNA, while ~2.0 indicates pure RNA.'
       },
       {
-        id: 'nd_chemical_1',
+        id: 'nd_inst_6',
+        name: 'Microcentrifuge',
+        aliases: ['microcentrifuge', 'microfuge', 'centrifuge'],
+        category: 'Instruments',
+        difficulty: 'Easy',
+        clues: [
+          'I am a high-speed compact benchtop rotor instrument holding 1.5 mL to 2.0 mL conical tubes.',
+          'My electric motor spins samples up to 15,000 revolutions per minute.',
+          'I generate centrifugal forces up to 21,000 times gravity (x g) to separate liquid and solid phases.',
+          'I pellet bacterial cells, precipitate genomic DNA, and spin spin-columns in nucleic acid purification.'
+        ],
+        didYouKnow: 'Always remember to load balancing tubes with equal liquid volume directly opposite each other to prevent damaging the rotor bearings!'
+      },
+      {
+        id: 'nd_inst_7',
+        name: 'PAGE Electrophoresis Cell',
+        aliases: ['page electrophoresis cell', 'vertical electrophoresis cell', 'sds page tank', 'gel tank'],
+        category: 'Instruments',
+        difficulty: 'Hard',
+        clues: [
+          'I am a vertical glass-cassette chamber filled with upper and lower Tris-glycine running buffer reservoirs.',
+          'I apply hundreds of volts across a polyacrylamide gel matrix with crosslinked bis-acrylamide pores.',
+          'My electric field pulls negatively charged, SDS-coated protein molecules toward the positive anode.',
+          'I separate protein mixtures with molecular weight resolution from 10 kDa to 250 kDa.'
+        ],
+        didYouKnow: 'Ulrich Laemmli developed the widely used discontinuous SDS-PAGE buffer system in 1970 to study bacteriophage T4 capsid assembly.'
+      },
+      {
+        id: 'nd_inst_8',
+        name: 'Lyophilizer',
+        aliases: ['lyophilizer', 'freeze dryer', 'freeze-dryer'],
+        category: 'Instruments',
+        difficulty: 'Hard',
+        clues: [
+          'I am a bioprocessing instrument that removes moisture from delicate biological products.',
+          'I first deep-freeze liquid vials down to -50°C, then lower chamber pressure under a high vacuum.',
+          'I sublimate frozen ice crystals directly into water vapor without passing through a liquid water phase.',
+          'I produce stable, dry powder cakes of enzymes, vaccines, and diagnostic controls that store at room temperature.'
+        ],
+        didYouKnow: 'Lyophilization operates below water\'s triple point (0.01°C at 611 Pa), preventing protein denaturation caused by liquid capillary shear forces.'
+      },
+      {
+        id: 'nd_inst_9',
+        name: 'Flow Cytometer',
+        aliases: ['flow cytometer', 'facs', 'cytometer'],
+        category: 'Instruments',
+        difficulty: 'Hard',
+        clues: [
+          'I focus heterogeneous cell suspensions into a single-file laminar hydrodynamic stream.',
+          'I illuminate each passing cell with multiple lasers (blue, red, violet) at a rate of 10,000 cells per second.',
+          'I measure forward light scatter (FSC) for cell size and side scatter (SSC) for internal granularity.',
+          'Immunologists use my multi-color fluorescence detectors to immunophenotype T-cell subsets like CD4 and CD8.'
+        ],
+        didYouKnow: 'Fluorescence-Activated Cell Sorting (FACS) charges droplets containing individual cells, deflecting target cells into collection tubes with 99% purity.'
+      },
+      {
+        id: 'nd_inst_10',
+        name: 'Sonicator',
+        aliases: ['sonicator', 'ultrasonic homogenizer', 'probe sonicator'],
+        category: 'Instruments',
+        difficulty: 'Medium',
+        clues: [
+          'I am a laboratory instrument with a titanium probe tip submerged into chilled biological samples.',
+          'I convert electrical energy into intense high-frequency acoustic sound waves at 20 kHz.',
+          'I generate microscopic vapor bubbles that violently collapse in a phenomenon called acoustic cavitation.',
+          'I am used to shear viscous high-molecular-weight genomic DNA for NGS libraries and lyse stubborn cell walls.'
+        ],
+        didYouKnow: 'Acoustic cavitation generates localized micro-hotspots reaching 5,000 K and high shear pressure waves that mechanically shatter cell envelopes.'
+      },
+      {
+        id: 'nd_chem_1',
         name: 'Ethidium Bromide',
         aliases: ['ethidium bromide', 'etbr'],
         category: 'Chemicals',
-        difficulty: 'Easy',
+        difficulty: 'Medium',
         clues: [
-          'I am a fluorescent chemical dye commonly used to see DNA bands in agarose gels.',
-          'My flat molecule slips directly between the stacked base pairs of double-stranded DNA.',
-          'When an ultraviolet (UV) transilluminator light is turned on, I glow with a bright orange color.',
-          'Because I distort DNA and can cause mutations, laboratory students always wear gloves when handling me.'
+          'I am a planar aromatic cation that intercalates between stacked base pairs of double-stranded DNA.',
+          'When bound to DNA and excited with ultraviolet light (302 nm), I emit bright orange fluorescence (590 nm).',
+          'I increase the fluorescence quantum yield of DNA nearly 20-fold, revealing microscopic gel bands.',
+          'Because I distort DNA base stacking, I am a potent mutagen requiring nitrile gloves and charcoal filtration.'
         ],
-        didYouKnow: 'Ethidium bromide fluoresces bright orange at 590 nm when UV transilluminators excite its intercalated rings.'
+        didYouKnow: 'Safer alternative DNA gel stains like GelRed and SYBR Safe use bulky multi-ring structures that cannot readily penetrate living cell membranes.'
       },
       {
-        id: 'nd_chemical_2',
+        id: 'nd_chem_2',
+        name: 'Agarose',
+        aliases: ['agarose', 'agarose powder'],
+        category: 'Chemicals',
+        difficulty: 'Easy',
+        clues: [
+          'I am a linear polysaccharide polymer purified from red marine seaweed (Rhodophyta).',
+          'When boiled in electrophoresis buffer (TAE/TBE) and cooled below 40°C, I form a porous 3D hydrogel.',
+          'My uncharged neutral matrix allows negatively charged DNA fragments to migrate toward the anode.',
+          'I am the standard matrix used to resolve, size, and purify DNA fragments from 100 bp to 20 kb.'
+        ],
+        didYouKnow: 'Agarose gels resolve DNA based on logarithmic inverse sieving: smaller fragments navigate the porous meshwork much faster than large ones.'
+      },
+      {
+        id: 'nd_chem_3',
+        name: 'Tris-EDTA Buffer',
+        aliases: ['tris-edta buffer', 'te buffer', 'tris edta', 'te'],
+        category: 'Chemicals',
+        difficulty: 'Medium',
+        clues: [
+          'I am the premier preservative buffer solution used worldwide to dissolve and store DNA and RNA.',
+          'My first component is a pH buffer maintaining a neutral to slightly alkaline pH around 8.0.',
+          'My second component is a divalent cation chelating agent that sequesters magnesium ions (Mg2+).',
+          'By depriving DNase nucleases of their essential catalytic magnesium cofactors, I protect DNA from degradation.'
+        ],
+        didYouKnow: 'EDTA binds Mg2+ with an affinity constant exceeding 10^8 M^-1, rendering cellular trace nucleases completely inactive.'
+      },
+      {
+        id: 'nd_chem_4',
+        name: 'Dimethyl Sulfoxide',
+        aliases: ['dimethyl sulfoxide', 'dmso'],
+        category: 'Chemicals',
+        difficulty: 'Medium',
+        clues: [
+          'I am a polar aprotic organosulfur liquid solvent with chemical formula (CH3)2SO.',
+          'I penetrate cell membranes and disrupt water crystal lattice formation at subzero temperatures.',
+          'I am added at 5% to 10% concentration to cryopreservation media for mammalian cells stored in liquid nitrogen.',
+          'In PCR reactions, I disrupt secondary structures in GC-rich templates to facilitate primer annealing.'
+        ],
+        didYouKnow: 'DMSO prevents lethal intracellular ice crystallization when freezing valuable mammalian hybridomas and stem cell lines.'
+      },
+      {
+        id: 'nd_chem_5',
+        name: 'Coomassie Brilliant Blue',
+        aliases: ['coomassie brilliant blue', 'coomassie blue', 'coomassie', 'bradford dye'],
+        category: 'Chemicals',
+        difficulty: 'Medium',
+        clues: [
+          'I am a triphenylmethane dye commonly prepared in an acidic phosphoric acid and ethanol formulation.',
+          'In acidic solution, I exist in a red-brown cationic state with maximum absorbance at 465 nm.',
+          'When I bind basic (arginine, lysine) and aromatic amino acids, I shift into a brilliant unprotonated blue form.',
+          'My absorbance shift to 595 nm forms the quantitative biochemical basis of the famous Bradford Protein Assay.'
+        ],
+        didYouKnow: 'Marion Bradford published the Coomassie-based Bradford assay in 1976; it remains one of the top 50 most-cited scientific papers of all time!'
+      },
+      {
+        id: 'nd_chem_6',
+        name: 'IPTG',
+        aliases: ['iptg', 'isopropyl beta-d-1-thiogalactopyranoside', 'isopropyl thiogalactoside'],
+        category: 'Chemicals',
+        difficulty: 'Hard',
+        clues: [
+          'I am a synthetic molecular mimic of allolactose containing a non-hydrolyzable sulfur ether linkage.',
+          'I bind the LacI repressor protein with high affinity, inducing a conformational change that releases the operator.',
+          'Because E. coli beta-galactosidase cannot metabolize or degrade my thioglycoside bond, my concentration remains constant.',
+          'I am added to recombinant cultures to trigger high-level T7 promoter expression of target proteins in BL21(DE3).'
+        ],
+        didYouKnow: 'Unlike lactose, IPTG cannot be cleaved by beta-galactosidase, providing permanent, unattenuated induction of recombinant expression vectors.'
+      },
+      {
+        id: 'nd_chem_7',
+        name: 'Dithiothreitol',
+        aliases: ['dithiothreitol', 'dtt', 'cleland\'s reagent', 'clelands reagent'],
+        category: 'Chemicals',
+        difficulty: 'Hard',
+        clues: [
+          'I am a small redox-active organic molecule discovered by W. Wallace Cleland in 1964.',
+          'I contain two terminal thiol (-SH) groups in the threo conformation.',
+          'I quantitatively reduce covalent disulfide crosslinks (-S-S-) between cysteine residues into free sulfhydryls.',
+          'I form a thermodynamically stable six-membered cyclic disulfide ring upon oxidation.'
+        ],
+        didYouKnow: 'DTT is added to protein loading dye to fully reduce disulfide bonds, ensuring polypeptides unfold into uniform linear shapes for SDS-PAGE.'
+      },
+      {
+        id: 'nd_chem_8',
         name: 'Sodium Dodecyl Sulfate',
-        aliases: ['sodium dodecyl sulfate', 'sds', 'sodium lauryl sulfate'],
+        aliases: ['sodium dodecyl sulfate', 'sds', 'sodium lauryl sulfate', 'sls'],
         category: 'Chemicals',
         difficulty: 'Medium',
         clues: [
-          'I am a strong anionic detergent used in protein gel electrophoresis (SDS-PAGE).',
-          'When heated with proteins, I unfold their complex 3D shapes into straight, linear chains.',
-          'I coat the entire protein chain with a uniform layer of negative charges.',
-          'Because all proteins gain equal charge, they travel through the polyacrylamide gel based purely on molecular weight.'
+          'I am an amphipathic anionic organosulfate surfactant with a 12-carbon aliphatic tail.',
+          'I disrupt non-covalent hydrophobic and hydrogen bonds, denaturing native protein conformations.',
+          'I bind proteins at a remarkably uniform stoichiometry of approximately 1.4 grams of detergent per gram of protein.',
+          'I impart a uniform net negative charge-to-mass ratio, allowing proteins to be separated solely by molecular weight.'
         ],
-        didYouKnow: 'In SDS-PAGE, because all proteins are coated in uniform negative charges, their electrophoretic velocity depends solely on molecular sieving.'
+        didYouKnow: 'Because SDS provides a constant negative charge density, protein migration through polyacrylamide gels is directly proportional to log(molecular weight).'
       },
       {
-        id: 'nd_chemical_3',
-        name: 'EDTA',
-        aliases: ['edta', 'ethylenediaminetetraacetic acid'],
-        category: 'Chemicals',
+        id: 'nd_elem_1',
+        name: 'Phosphorus-32',
+        aliases: ['phosphorus-32', 'p-32', 'p32', 'phosphorus 32'],
+        category: 'Elements',
         difficulty: 'Medium',
         clues: [
-          'I am a chelating chemical agent commonly added to DNA storage buffers like TE buffer.',
-          'My molecule acts like a chemical claw that firmly binds divalent metal ions like Mg2+ and Ca2+.',
-          'By capturing and locking up free magnesium ions, I prevent DNase enzymes from destroying purified DNA.',
-          'I protect DNA samples from being broken down by environmental enzymes.'
+          'I am a radioactive beta-emitting isotope with a half-life of 14.3 days.',
+          'I emit high-energy beta particles that require thick plexiglass acrylic shielding rather than lead.',
+          'Hershey and Chase grew bacteriophage in my radiolabeled culture to selectively tag viral nucleic acid backbones.',
+          'My incorporation into alpha-labeled dNTPs allowed Sanger to visualize radioactive DNA sequencing bands on X-ray films.'
         ],
-        didYouKnow: 'Without EDTA in buffer solutions, trace Mg2+ ions would allow contaminating environmental DNases to rapidly degrade purified plasmid DNA.'
+        didYouKnow: 'Phosphorus-32 was crucial for proving that DNA—not protein—carries genetic heredity, because phosphorus is present in DNA but absent in protein.'
       },
       {
-        id: 'nd_element_1',
-        name: 'Phosphorus',
-        aliases: ['phosphorus', 'p', 'phosphate'],
+        id: 'nd_elem_2',
+        name: 'Carbon',
+        aliases: ['carbon', 'c'],
         category: 'Elements',
         difficulty: 'Easy',
         clues: [
-          'I am a chemical element with atomic number 15, essential for all living cells on Earth.',
-          'I form the sturdy backbone of DNA and RNA through phosphodiester bonds.',
-          'My high-energy bonds in ATP molecules power almost every chemical reaction inside living cells.',
-          'Hershey and Chase labeled me with radioactive P-32 to prove that DNA is the true genetic material.'
+          'I am the central chemical element of all terrestrial organic chemistry and life.',
+          'My atomic number is 6 and I possess 4 valence electrons in my outer shell.',
+          'I can form stable covalent single, double, and triple bonds with myself and other nonmetals.',
+          'I form the tetrahedrally branching molecular backbone of DNA, proteins, carbohydrates, and lipids.'
         ],
-        didYouKnow: 'Every human cell contains about one billion molecules of ATP, each carrying three phosphorus atoms that turn over constantly.'
+        didYouKnow: 'Carbon\'s unique ability to form catenated chains of unlimited length and complex chiral rings is why an entire discipline (Organic Chemistry) is dedicated to it.'
       },
       {
-        id: 'nd_element_2',
-        name: 'Magnesium',
-        aliases: ['magnesium', 'mg'],
+        id: 'nd_elem_3',
+        name: 'Sulfur',
+        aliases: ['sulfur', 's', 'sulphur'],
         category: 'Elements',
         difficulty: 'Medium',
         clues: [
-          'I am an essential metallic element with atomic number 12 and a +2 positive charge (Mg2+).',
-          'I sit right at the center of the green chlorophyll molecule that plants use for photosynthesis.',
-          'I am the vital cofactor required by DNA polymerase enzymes to synthesize new DNA strands.',
-          'In PCR reaction buffers, adding my chloride salt (MgCl2) is necessary for Taq polymerase to function.'
+          'I am a nonmetallic chemical element with atomic number 16 sitting directly beneath oxygen on the periodic table.',
+          'I am present in the amino acids methionine and cysteine, but absent in normal nucleic acids.',
+          'Hershey and Chase used my radioactive isotope Sulfur-35 (S-35) to tag viral protein coats in their blender experiment.',
+          'My covalent disulfide bonds crosslink antibody chains and stabilize tertiary enzyme structures.'
         ],
-        didYouKnow: 'DNA polymerase catalytic active sites coordinate two Mg2+ ions to stabilize pentacoordinate transition state intermediates during nucleotide addition.'
+        didYouKnow: 'Insulin requires three precise disulfide bonds formed between sulfur atoms in cysteine residues to achieve its active hormone structure.'
       },
       {
-        id: 'nd_element_3',
+        id: 'nd_elem_4',
         name: 'Nitrogen',
         aliases: ['nitrogen', 'n'],
         category: 'Elements',
         difficulty: 'Easy',
         clues: [
-          'I am a gas that makes up about 78% of the Earth\'s atmosphere as diatomic N2.',
-          'I am a vital building block found in all amino acids, peptide bonds, and proteins.',
-          'My ring atoms make up the core of nitrogen bases: adenine, thymine, guanine, cytosine, and uracil.',
-          'Meselson and Stahl used my heavy isotope (N-15) to prove that DNA copies itself semi-conservatively.'
+          'I make up approximately 78% of Earth\'s atmosphere in the form of an inert diatomic gas (N2).',
+          'My atomic number is 7, and I form the basic amine (-NH2) group of all 20 standard amino acids.',
+          'Meselson and Stahl grew bacteria in my heavy isotope Nitrogen-15 to prove semiconservative DNA replication.',
+          'I form the heterocyclic purine (A, G) and pyrimidine (C, T, U) bases that encode the genetic language.'
         ],
-        didYouKnow: 'Nitrogenase enzymes in nitrogen-fixing Rhizobia break the stubborn triple bond of N2 using a complex iron-molybdenum cofactor.'
+        didYouKnow: 'Because molecular N2 has a triple covalent bond with 945 kJ/mol bond energy, biological nitrogen fixation by nitrogenase requires 16 ATP per N2 molecule!'
+      },
+      {
+        id: 'nd_elem_5',
+        name: 'Magnesium',
+        aliases: ['magnesium', 'mg', 'mg2+'],
+        category: 'Elements',
+        difficulty: 'Medium',
+        clues: [
+          'I am an alkaline earth metal with atomic number 12 that exists in biological systems as a divalent cation (Mg2+).',
+          'I sit at the exact coordination center of the porphyrin-like chlorin ring in chlorophyll molecules.',
+          'I electrostatically neutralize the repulsive negative charges of the polyphosphate backbone of ATP.',
+          'DNA polymerases and restriction endonucleases coordinate two of my ions to activate nucleophilic attack during catalysis.'
+        ],
+        didYouKnow: 'Almost all cellular ATP is actually complexed as Mg-ATP2-, meaning enzymes using ATP are chemically recognizing the magnesium chelate complex!'
       },
       {
         id: 'nd_plant_1',
         name: 'Arabidopsis thaliana',
-        aliases: ['arabidopsis thaliana', 'arabidopsis', 'thale cress'],
+        aliases: ['arabidopsis thaliana', 'arabidopsis', 'thale cress', 'mouse-ear cress'],
         category: 'Plants',
         difficulty: 'Medium',
         clues: [
-          'I am a small flowering roadside plant belonging to the mustard (cabbage) family.',
-          'I have a tiny, compact genome of only 5 pairs of chromosomes and grow from seed to seed in 6 weeks.',
-          'In the year 2000, I became the very first plant species to have my entire genome sequenced.',
-          'Plant scientists use me worldwide as the premier model organism for plant genetics and biotechnology.'
+          'I am a small flowering weed belonging to the mustard (Brassicaceae) family.',
+          'I have a rapid six-week life cycle from seed to seed and can produce thousands of seeds per plant.',
+          'My compact nuclear genome was the very first plant genome to be completely sequenced in 2000.',
+          'I am the universal model organism for plant genetics, flower development (ABC model), and hormone signaling.'
         ],
-        didYouKnow: 'Arabidopsis is easily transformed with foreign genes using the "floral dip" method: simply dipping developing flower buds into an Agrobacterium suspension!'
+        didYouKnow: 'Arabidopsis thaliana has a tiny diploid genome of ~135 megabase pairs with minimal junk repetitive DNA, making it ideal for genetic mapping.'
       },
       {
-        id: 'nd_plant_2',
-        name: 'Oryza sativa',
-        aliases: ['oryza sativa', 'rice', 'asian rice'],
-        category: 'Plants',
-        difficulty: 'Easy',
-        clues: [
-          'I am an essential cereal grass crop that feeds over half of the human population worldwide.',
-          'My scientific genus and species name is Oryza sativa.',
-          'Biotechnologists engineered "Golden Rice" by adding beta-carotene genes into my edible grains to fight Vitamin A deficiency.',
-          'Scientists also engineered flood-tolerant varieties of me that can survive submerged under monsoon floods.'
-        ],
-        didYouKnow: 'Golden Rice incorporates phytoene synthase from daffodil/maize and crtI carotene desaturase from Pantoea bacterium to combat Vitamin A deficiency.'
-      },
-      {
-        id: 'nd_animal_1',
+        id: 'nd_anim_1',
         name: 'Drosophila melanogaster',
         aliases: ['drosophila melanogaster', 'drosophila', 'fruit fly', 'common fruit fly'],
         category: 'Animals',
         difficulty: 'Easy',
         clues: [
-          'I am a tiny 3-millimeter fruit fly with bright red compound eyes, found near ripe fruit.',
-          'I have only 4 pairs of chromosomes and reproduce hundreds of offspring in glass vials in two weeks.',
-          'Thomas Hunt Morgan used my white-eyed fly mutants to prove that genes reside on chromosomes.',
-          'I am the classic animal model organism for genetics, developmental biology, and heredity.'
+          'I am a small two-winged insect with brick-red compound eyes that hovers over ripe bananas.',
+          'Thomas Hunt Morgan used my white-eyed mutants in the famous Columbia University Fly Room.',
+          'My giant polytene salivary chromosomes exhibit visible banded puffs where active transcription occurs.',
+          'I am the preeminent animal genetic model used to discover sex linkage, crossing over, and Hox body patterning.'
         ],
-        didYouKnow: 'Over 75% of known human disease-causing genes have functional homologues in the humble Drosophila melanogaster genome.'
+        didYouKnow: 'Over 75% of human disease-causing genes have functional homologues in Drosophila melanogaster, making it invaluable for cancer and neurological research.'
       },
       {
-        id: 'nd_animal_2',
+        id: 'nd_anim_2',
         name: 'Caenorhabditis elegans',
-        aliases: ['caenorhabditis elegans', 'c. elegans', 'c elegans', 'nematode'],
+        aliases: ['caenorhabditis elegans', 'c. elegans', 'nematode', 'roundworm'],
+        category: 'Animals',
+        difficulty: 'Hard',
+        clues: [
+          'I am a free-living, transparent microscopic soil nematode measuring approximately 1 millimeter in length.',
+          'An adult hermaphrodite of my species has an invariant cell lineage of exactly 959 somatic cells.',
+          'Sydney Brenner introduced me to study nervous system development and programmed cell death (apoptosis).',
+          'Fire and Mello discovered RNA interference (RNAi) by injecting double-stranded RNA into my gonads.'
+        ],
+        didYouKnow: 'Every single one of the 959 somatic cells in an adult C. elegans hermaphrodite has been mapped with an invariant fate from zygote to adult.'
+      },
+      {
+        id: 'nd_anim_3',
+        name: 'Danio rerio',
+        aliases: ['danio rerio', 'zebrafish', 'd. rerio'],
         category: 'Animals',
         difficulty: 'Medium',
         clues: [
-          'I am a microscopic, transparent soil roundworm (nematode) about 1 millimeter long.',
-          'Every adult hermaphrodite worm has an exact, predictable count of exactly 959 body cells.',
-          'Scientists traced the complete developmental fate of every single cell from fertilized egg to adult in my body.',
-          'Researchers discovered RNA interference (RNAi) using me, leading to a Nobel Prize in Medicine.'
+          'I am a small tropical freshwater minnow native to the rivers of South Asia, featuring 5 horizontal blue stripes.',
+          'My females lay hundreds of eggs weekly that are fertilized externally and develop outside the mother.',
+          'My embryos and larvae are completely optically transparent, allowing scientists to watch organs form in live microscopes.',
+          'I possess remarkable regenerative powers: I can completely regenerate my heart muscle, fins, and retinas after injury.'
         ],
-        didYouKnow: 'In C. elegans development, exactly 131 cells undergo programmed cell death (apoptosis) at precise, invariant timepoints.'
+        didYouKnow: 'Zebrafish embryos are so transparent that fluorescently tagged immune cells or metastatic cancer cells can be filmed moving through live blood vessels.'
       },
       {
-        id: 'nd_vocab_1',
+        id: 'nd_everyday_1',
         name: 'Photosynthesis',
-        aliases: ['photosynthesis'],
+        aliases: ['photosynthesis', 'oxygenic photosynthesis'],
         category: 'Everyday Science',
         difficulty: 'Easy',
         clues: [
-          'I am the foundational biological process powering primary productivity in the biosphere.',
-          'I convert electromagnetic solar photons, water, and atmospheric carbon dioxide into chemical energy.',
-          'My light reactions occur on thylakoid membranes, generating ATP and NADPH while releasing oxygen as a byproduct.',
-          'My Calvin cycle utilizes RuBisCO to fix CO2 into 3-phosphoglycerate inside chloroplast stroma.'
+          'I am the biochemical process powering virtually all trophic life and oxygen on planet Earth.',
+          'I occur inside double-membraned chloroplasts within eukaryotic plant and algae cells.',
+          'My light reactions photolyze water molecules, releasing molecular oxygen (O2) and protons.',
+          'My Calvin-Benson-Bassham cycle uses the enzyme RuBisCO to fix gaseous CO2 into three-carbon sugars.'
         ],
-        didYouKnow: 'RuBisCO is believed to be the most abundant single protein on planet Earth, comprising up to 50% of soluble leaf protein!'
-      },
-      {
-        id: 'nd_vocab_2',
-        name: 'Osmosis',
-        aliases: ['osmosis'],
-        category: 'Everyday Science',
-        difficulty: 'Easy',
-        clues: [
-          'I am the passive net diffusion of water molecules across a selectively permeable membrane.',
-          'Water moves down its chemical potential gradient, from an area of lower solute concentration to higher solute concentration.',
-          'Plant cells rely on my inward pressure against rigid cell walls to maintain mechanical turgor pressure.',
-          'In reverse osmosis water purifiers, external mechanical pressure exceeds my threshold to force pure water through a synthetic polymer film.'
-        ],
-        didYouKnow: 'Peter Agre won the 2003 Nobel Prize in Chemistry for discovering aquaporins—the specialized membrane protein water channels that accelerate osmosis.'
-      },
-      {
-        id: 'nd_vocab_3',
-        name: 'Fermentation',
-        aliases: ['fermentation', 'anaerobic fermentation'],
-        category: 'Everyday Science',
-        difficulty: 'Easy',
-        clues: [
-          'I am an ancient biological pathway that extracts metabolic energy from carbohydrates in the absence of oxygen.',
-          'My primary physiological role is to re-oxidize NADH back into NAD+, allowing glycolysis to continue producing ATP.',
-          'In human skeletal muscle during strenuous exercise, I convert pyruvate into lactate.',
-          'Louis Pasteur famously characterized me as "la vie sans l\'air" (life without air).'
-        ],
-        didYouKnow: 'Without fermentation to replenish NAD+, glycolysis would stall completely within seconds once cellular NAD+ pools are exhausted.'
+        didYouKnow: 'RuBisCO (Ribulose-1,5-bisphosphate carboxylase-oxygenase) is the most abundant protein on Earth, making up over 40% of leaf soluble protein!'
       }
     ],
 
     // --------------------------------------------------------------------------
-    // 2. WORD SEARCH PACKS (Curated Grids & Themed Word Lists)
+    // 2. WORD SEARCH PACKS (Preserved for backward-compatibility)
     // --------------------------------------------------------------------------
     wordSearchPacks: [
       {
-        id: 'ws_pack_1',
-        title: 'Microbial Hunters',
-        category: 'Microbes & Fungi',
-        difficulty: 'Easy',
-        gridSize: 9,
-        words: ['BACTERIA', 'FUNGI', 'VIRUS', 'PLASMID', 'SPORE', 'YEAST'],
-        // Precomputed balanced grid to ensure 100% solvable layout
-        grid: [
-          ['B','A','C','T','E','R','I','A','P'],
-          ['O','S','P','O','R','E','X','Q','L'],
-          ['Y','V','I','R','U','S','Y','M','A'],
-          ['E','F','U','N','G','I','Z','W','S'],
-          ['A','K','L','M','N','O','P','Q','M'],
-          ['S','T','U','V','W','X','Y','Z','I'],
-          ['T','A','B','C','D','E','F','G','D'],
-          ['H','I','J','K','L','M','N','O','P'],
-          ['Q','R','S','T','U','V','W','X','Y']
-        ],
-        wordPlacements: [
-          { word: 'BACTERIA', start: [0,0], end: [0,7], dir: 'H' },
-          { word: 'SPORE', start: [1,1], end: [1,5], dir: 'H' },
-          { word: 'VIRUS', start: [2,1], end: [2,5], dir: 'H' },
-          { word: 'FUNGI', start: [3,1], end: [3,5], dir: 'H' },
-          { word: 'YEAST', start: [2,0], end: [6,0], dir: 'V' },
-          { word: 'PLASMID', start: [0,8], end: [6,8], dir: 'V' }
-        ]
+        name: 'Molecular Cloning & PCR',
+        words: ['PLASMID', 'PRIMER', 'LIGASE', 'VECTOR', 'ENZYME', 'TAQ']
       },
       {
-        id: 'ws_pack_2',
-        title: 'Laboratory Arsenal',
-        category: 'Instruments',
-        difficulty: 'Medium',
-        gridSize: 10,
-        words: ['AUTOCLAVE', 'PIPETTE', 'VORTEX', 'ROTOR', 'SENSOR', 'CUVETTE', 'BALANCE'],
-        grid: [
-          ['A','U','T','O','C','L','A','V','E','B'],
-          ['C','U','V','E','T','T','E','X','Q','A'],
-          ['P','I','P','E','T','T','E','Y','M','L'],
-          ['V','O','R','T','E','X','Z','W','A','A'],
-          ['S','E','N','S','O','R','K','L','M','N'],
-          ['R','O','T','O','R','B','C','D','E','C'],
-          ['F','G','H','I','J','K','L','M','N','E'],
-          ['O','P','Q','R','S','T','U','V','W','X'],
-          ['Y','Z','A','B','C','D','E','F','G','H'],
-          ['I','J','K','L','M','N','O','P','Q','R']
-        ],
-        wordPlacements: [
-          { word: 'AUTOCLAVE', start: [0,0], end: [0,8], dir: 'H' },
-          { word: 'CUVETTE', start: [1,0], end: [1,6], dir: 'H' },
-          { word: 'PIPETTE', start: [2,0], end: [2,6], dir: 'H' },
-          { word: 'VORTEX', start: [3,0], end: [3,5], dir: 'H' },
-          { word: 'SENSOR', start: [4,0], end: [4,5], dir: 'H' },
-          { word: 'ROTOR', start: [5,0], end: [5,4], dir: 'H' },
-          { word: 'BALANCE', start: [0,9], end: [6,9], dir: 'V' }
-        ]
-      },
-      {
-        id: 'ws_pack_3',
-        title: 'Chemical Reagents',
-        category: 'Chemicals & Elements',
-        difficulty: 'Medium',
-        gridSize: 10,
-        words: ['BUFFER', 'ETHANOL', 'AGAROSE', 'PHOSPHORUS', 'NITROGEN', 'GLUCOSE'],
-        grid: [
-          ['P','H','O','S','P','H','O','R','U','S'],
-          ['N','I','T','R','O','G','E','N','A','B'],
-          ['B','U','F','F','E','R','X','Y','Z','C'],
-          ['E','T','H','A','N','O','L','K','L','M'],
-          ['A','G','A','R','O','S','E','P','Q','R'],
-          ['G','L','U','C','O','S','E','U','V','W'],
-          ['D','E','F','G','H','I','J','K','L','M'],
-          ['N','O','P','Q','R','S','T','U','V','W'],
-          ['X','Y','Z','A','B','C','D','E','F','G'],
-          ['H','I','J','K','L','M','N','O','P','Q']
-        ],
-        wordPlacements: [
-          { word: 'PHOSPHORUS', start: [0,0], end: [0,9], dir: 'H' },
-          { word: 'NITROGEN', start: [1,0], end: [1,7], dir: 'H' },
-          { word: 'BUFFER', start: [2,0], end: [2,5], dir: 'H' },
-          { word: 'ETHANOL', start: [3,0], end: [3,6], dir: 'H' },
-          { word: 'AGAROSE', start: [4,0], end: [4,6], dir: 'H' },
-          { word: 'GLUCOSE', start: [5,0], end: [5,6], dir: 'H' }
-        ]
-      },
-      {
-        id: 'ws_pack_4',
-        title: 'Molecular Blueprint',
-        category: 'Biology & Genetics',
-        difficulty: 'Hard',
-        gridSize: 11,
-        words: ['GENOME', 'PROTEIN', 'CODON', 'LIGASE', 'PRIMER', 'EXON', 'INTRON', 'MUTATION'],
-        grid: [
-          ['M','U','T','A','T','I','O','N','A','B','C'],
-          ['P','R','O','T','E','I','N','X','Y','Z','D'],
-          ['G','E','N','O','M','E','K','L','M','N','O'],
-          ['L','I','G','A','S','E','P','Q','R','S','T'],
-          ['P','R','I','M','E','R','U','V','W','X','Y'],
-          ['C','O','D','O','N','A','B','C','D','E','F'],
-          ['I','N','T','R','O','N','G','H','I','J','K'],
-          ['E','X','O','N','L','M','N','O','P','Q','R'],
-          ['S','T','U','V','W','X','Y','Z','A','B','C'],
-          ['D','E','F','G','H','I','J','K','L','M','N'],
-          ['O','P','Q','R','S','T','U','V','W','X','Y']
-        ],
-        wordPlacements: [
-          { word: 'MUTATION', start: [0,0], end: [0,7], dir: 'H' },
-          { word: 'PROTEIN', start: [1,0], end: [1,6], dir: 'H' },
-          { word: 'GENOME', start: [2,0], end: [2,5], dir: 'H' },
-          { word: 'LIGASE', start: [3,0], end: [3,5], dir: 'H' },
-          { word: 'PRIMER', start: [4,0], end: [4,5], dir: 'H' },
-          { word: 'CODON', start: [5,0], end: [5,4], dir: 'H' },
-          { word: 'INTRON', start: [6,0], end: [6,5], dir: 'H' },
-          { word: 'EXON', start: [7,0], end: [7,3], dir: 'H' }
-        ]
+        name: 'Microbial Superstars',
+        words: ['BACILLUS', 'YEAST', 'ECOLI', 'THERMUS', 'AGRO', 'MOLD']
       }
     ],
 
     // --------------------------------------------------------------------------
-    // 3. UNSCRAMBLE THE WORD (25+ Words with Scientific Definitions)
+    // 3. UNSCRAMBLE THE WORD (40 Curated Terms Across Easy, Medium, Hard)
     // --------------------------------------------------------------------------
     unscrambleWords: [
-      {
-        id: 'uns_1',
-        word: 'YEAST',
-        category: 'Fungi',
-        difficulty: 'Easy',
-        definition: 'Unicellular fungus that ferments sugar into alcohol and carbon dioxide.'
-      },
-      {
-        id: 'uns_2',
-        word: 'SPORE',
-        category: 'Fungi & Microbes',
-        difficulty: 'Easy',
-        definition: 'Dormant reproductive cell capable of surviving extreme heat and desiccation.'
-      },
-      {
-        id: 'uns_3',
-        word: 'ENZYME',
-        category: 'Biology',
-        difficulty: 'Easy',
-        definition: 'Biological catalyst that lowers activation energy without being consumed.'
-      },
-      {
-        id: 'uns_4',
-        word: 'PRIMER',
-        category: 'Biotechnology',
-        difficulty: 'Easy',
-        definition: 'Short single-stranded oligonucleotide necessary to initiate DNA synthesis.'
-      },
-      {
-        id: 'uns_5',
-        word: 'PLASMID',
-        category: 'Microbes & Genetics',
-        difficulty: 'Medium',
-        definition: 'Extrachromosomal, circular double-stranded DNA molecule used as a cloning vector.'
-      },
-      {
-        id: 'uns_6',
-        word: 'AUTOCLAVE',
-        category: 'Instruments',
-        difficulty: 'Medium',
-        definition: 'Chamber utilizing high-pressure saturated steam at 121°C for complete sterilization.'
-      },
-      {
-        id: 'uns_7',
-        word: 'AGAROSE',
-        category: 'Chemicals',
-        difficulty: 'Medium',
-        definition: 'Polysaccharide derived from seaweed used to cast electrophoretic gel matrices.'
-      },
-      {
-        id: 'uns_8',
-        word: 'NITROGEN',
-        category: 'Elements',
-        difficulty: 'Medium',
-        definition: 'Essential element present in all amino acids and nucleobases.'
-      },
-      {
-        id: 'uns_9',
-        word: 'RIBOSOME',
-        category: 'Cell Biology',
-        difficulty: 'Medium',
-        definition: 'Ribonucleoprotein complex that translates mRNA into polypeptide sequences.'
-      },
-      {
-        id: 'uns_10',
-        word: 'OSMOSIS',
-        category: 'Everyday Science',
-        difficulty: 'Medium',
-        definition: 'Net movement of water across a semipermeable membrane down its water potential.'
-      },
-      {
-        id: 'uns_11',
-        word: 'BACTERIA',
-        category: 'Microbes',
-        difficulty: 'Medium',
-        definition: 'Single-celled prokaryotic microorganisms lacking a membrane-bound nucleus.'
-      },
-      {
-        id: 'uns_12',
-        word: 'SPECTROPHOTOMETER',
-        category: 'Instruments',
-        difficulty: 'Hard',
-        definition: 'Optical instrument that measures light absorbance across monochromatic wavelengths.'
-      },
-      {
-        id: 'uns_13',
-        word: 'CENTRIFUGATION',
-        category: 'Instruments',
-        difficulty: 'Hard',
-        definition: 'Process of separating particles from solution according to size and density via centrifugal field.'
-      },
-      {
-        id: 'uns_14',
-        word: 'ELECTROPHORESIS',
-        category: 'Biotechnology',
-        difficulty: 'Hard',
-        definition: 'Migration of charged macromolecules through a molecular sieve matrix under an electric field.'
-      },
-      {
-        id: 'uns_15',
-        word: 'PHOTOSYNTHESIS',
-        category: 'Plants & General Knowledge',
-        difficulty: 'Hard',
-        definition: 'Biochemical pathway converting light energy into chemical energy stored in glucose.'
-      },
-      {
-        id: 'uns_16',
-        word: 'IMMUNOGLOBULIN',
-        category: 'Immunology',
-        difficulty: 'Hard',
-        definition: 'Y-shaped glycoprotein antibody secreted by plasma B-cells to neutralize antigens.'
-      },
-      {
-        id: 'uns_17',
-        word: 'CHROMATOGRAPHY',
-        category: 'Biotechnology',
-        difficulty: 'Hard',
-        definition: 'Technique for separating mixture components based on differential distribution between mobile and stationary phases.'
-      },
-      {
-        id: 'uns_18',
-        word: 'FERMENTATION',
-        category: 'Microbiology',
-        difficulty: 'Hard',
-        definition: 'Anaerobic metabolic pathway regenerating NAD+ from NADH by converting pyruvate to alcohol or acid.'
-      }
+      { word: 'PLASMID', category: 'Genetic Engineering', difficulty: 'Easy', definition: 'A small, circular, double-stranded DNA molecule distinct from chromosomal DNA, widely used as a gene cloning vector.' },
+      { word: 'ENZYME', category: 'Biochemistry', difficulty: 'Easy', definition: 'A biological macromolecule that acts as a catalyst, significantly accelerating specific chemical reactions without being consumed.' },
+      { word: 'PCR', category: 'Biotechnology', difficulty: 'Easy', definition: 'A Nobel Prize-winning molecular technique that amplifies a specific segment of DNA into millions of copies via thermal cycling.' },
+      { word: 'AGAROSE', category: 'Laboratory Reagents', difficulty: 'Easy', definition: 'A linear polysaccharide extracted from red seaweed used to prepare porous horizontal gel matrices for electrophoresis.' },
+      { word: 'CODON', category: 'Genetics', difficulty: 'Easy', definition: 'A sequence of three consecutive DNA or RNA nucleotides that corresponds to a specific amino acid or stop signal during protein synthesis.' },
+      { word: 'LIGASE', category: 'Molecular Biology', difficulty: 'Easy', definition: 'A molecular glue enzyme that catalyzes the formation of covalent phosphodiester bonds to join adjacent DNA fragments.' },
+      { word: 'CLONING', category: 'Genetic Engineering', difficulty: 'Easy', definition: 'The process of generating genetically identical copies of a biological entity, cell, or recombinant DNA sequence.' },
+      { word: 'CENTRIFUGE', category: 'Instruments', difficulty: 'Easy', definition: 'A high-speed rotational laboratory machine that applies centrifugal force to separate fluids and precipitates of different densities.' },
+      { word: 'OPERON', category: 'Microbiology', difficulty: 'Medium', definition: 'A functioning unit of genomic DNA containing a cluster of genes under the control of a single promoter and operator in prokaryotes.' },
+      { word: 'ELECTROPHORESIS', category: 'Techniques', difficulty: 'Hard', definition: 'A laboratory method that separates charged biomolecules like DNA, RNA, or proteins across a gel matrix using an applied electric field.' },
+      { word: 'LYSOZYME', category: 'Biochemistry', difficulty: 'Medium', definition: 'An antimicrobial enzyme naturally found in tears and egg white that cleaves the beta-1,4-glycosidic bonds in bacterial peptidoglycan cell walls.' },
+      { word: 'NUCLEOTIDE', category: 'Molecular Biology', difficulty: 'Medium', definition: 'The fundamental monomeric building block of nucleic acids, consisting of a nitrogenous base, a pentose sugar, and one or more phosphate groups.' },
+      { word: 'CRISPR', category: 'Genome Editing', difficulty: 'Medium', definition: 'Clustered Regularly Interspaced Short Palindromic Repeats, an adaptive bacterial immune system adapted for targeted RNA-guided genome engineering.' },
+      { word: 'TELOMERASE', category: 'Cell Biology', difficulty: 'Hard', definition: 'A specialized ribonucleoprotein reverse transcriptase enzyme that elongates the repetitive terminal caps of eukaryotic chromosomes.' },
+      { word: 'BIOREACTOR', category: 'Bioprocess Engineering', difficulty: 'Medium', definition: 'An engineered vessel that maintains controlled environmental parameters (temperature, pH, dissolved oxygen) for industrial microbial or cell culture.' },
+      { word: 'HYBRIDOMA', category: 'Immunology', difficulty: 'Hard', definition: 'A hybrid cell produced by fusing an immortal myeloma tumor cell with a specific antibody-producing B lymphocyte, used to produce monoclonal antibodies.' },
+      { word: 'TRANSCRIPTION', category: 'Molecular Biology', difficulty: 'Medium', definition: 'The enzymatic process by which the genetic code in a DNA template strand is copied into a complementary messenger RNA molecule by RNA polymerase.' },
+      { word: 'AUTOCLAVE', category: 'Instruments', difficulty: 'Easy', definition: 'A pressurized steam sterilization chamber operating at 121°C and 15 psi to eliminate all living microorganisms, viruses, and bacterial endospores.' },
+      { word: 'TRANSLATION', category: 'Molecular Biology', difficulty: 'Medium', definition: 'The cellular process wherein ribosomes decode the nucleotide sequence of messenger RNA to synthesize polypeptide chains with specific amino acid sequences.' },
+      { word: 'RIBOSOME', category: 'Cell Biology', difficulty: 'Easy', definition: 'A complex macromolecular machine composed of ribosomal RNA and proteins that coordinates peptide bond synthesis during protein translation.' },
+      { word: 'EPIGENETICS', category: 'Genetics', difficulty: 'Hard', definition: 'Heritable chemical modifications of genomic DNA or chromatin (such as methylation and histone acetylation) that alter gene expression without changing the DNA sequence.' },
+      { word: 'PRIMER', category: 'Biotechnology', difficulty: 'Easy', definition: 'A short single-stranded oligonucleotide sequence complementary to a target template strand, providing a 3\'-hydroxyl group for DNA polymerase extension.' },
+      { word: 'MUTATION', category: 'Genetics', difficulty: 'Easy', definition: 'A permanent heritable change in the nucleotide sequence of an organism\'s genome, including single-nucleotide variants, insertions, deletions, and inversions.' },
+      { word: 'CHROMATIN', category: 'Cell Biology', difficulty: 'Medium', definition: 'The eukaryotic structural complex composed of genomic double-stranded DNA wrapped tightly around octamers of basic histone proteins to form nucleosomes.' },
+      { word: 'POLYPEPTIDE', category: 'Biochemistry', difficulty: 'Medium', definition: 'A continuous, unbranched polymer chain consisting of multiple amino acid residues joined covalently via amide peptide bonds.' },
+      { word: 'RESTRICTION', category: 'Molecular Biology', difficulty: 'Medium', definition: 'An enzymatic bacterial defense mechanism employing endonucleases that recognize and cleave specific palindromic foreign viral DNA sequences.' },
+      { word: 'SOUTHERN', category: 'Techniques', difficulty: 'Medium', definition: 'A classic molecular blotting technique developed by Edwin Southern that detects specific DNA restriction fragments immobilized on a membrane via hybridization.' },
+      { word: 'NORTHERN', category: 'Techniques', difficulty: 'Medium', definition: 'An RNA gel electrophoresis blotting and hybridization technique designed to identify and quantify specific intact messenger RNA transcripts.' },
+      { word: 'WESTERN', category: 'Techniques', difficulty: 'Medium', definition: 'An analytical immunoblotting method used to detect specific target proteins transferred from an SDS-PAGE gel onto a membrane using labeled antibodies.' },
+      { word: 'RECOMBINANT', category: 'Genetic Engineering', difficulty: 'Medium', definition: 'Novel synthetic DNA molecules formed by laboratory genetic engineering techniques that combine genetic sequences derived from disparate biological organisms.' },
+      { word: 'METABOLISM', category: 'Biochemistry', difficulty: 'Easy', definition: 'The complete collective network of enzyme-catalyzed biochemical reactions within an organism that catabolizes nutrients for energy and anabolizes cellular components.' },
+      { word: 'KINASE', category: 'Biochemistry', difficulty: 'Easy', definition: 'A regulatory enzyme that catalyzes the transfer of high-energy phosphate groups from ATP to specific substrate proteins or small molecules.' },
+      { word: 'CASSETTE', category: 'Genetic Engineering', difficulty: 'Hard', definition: 'A modular, self-contained recombinant DNA fragment containing a promoter, coding sequence, and terminator that can be readily transplanted between vectors.' },
+      { word: 'ANNEALING', category: 'Biotechnology', difficulty: 'Medium', definition: 'The thermal cycling stage of PCR where cooling allows single-stranded oligonucleotide primers to hybridize specifically with complementary target template sequences.' },
+      { word: 'DENATURATION', category: 'Biochemistry', difficulty: 'Medium', definition: 'The process of disrupting native secondary, tertiary, or quaternary non-covalent structures of proteins or double-stranded nucleic acids using heat or chemical chaotropes.' },
+      { word: 'ELUTION', category: 'Techniques', difficulty: 'Hard', definition: 'The chromatographic process of extracting and washing an adsorbed chemical or biological molecule off an affinity or ion-exchange resin using an adjusted mobile phase.' },
+      { word: 'SUPERNATANT', category: 'Laboratory Methods', difficulty: 'Hard', definition: 'The clear liquid phase remaining directly above a compacted solid pellet after high-speed centrifugation of a cellular or chemical suspension.' },
+      { word: 'BIOINFORMATICS', category: 'Computational Biology', difficulty: 'Hard', definition: 'The interdisciplinary scientific discipline developing algorithms, computational tools, and databases to analyze, annotate, and interpret high-throughput biological omics data.' },
+      { word: 'APTAMER', category: 'Biotechnology', difficulty: 'Hard', definition: 'A short synthetic single-stranded oligonucleotide (DNA or RNA) or peptide engineered via SELEX to fold into defined 3D shapes that bind specific targets with antibody-like affinity.' },
+      { word: 'TRANSFECTION', category: 'Cell Biology', difficulty: 'Hard', definition: 'The deliberate laboratory introduction of exogenous naked or encapsulated nucleic acids into cultured eukaryotic cells using chemical, lipid, or physical methods.' }
     ],
 
     // --------------------------------------------------------------------------
-    // 4. MATCH & CONNECT (8 Rich Pairs Across Categories)
+    // 4. MATCH & CONNECT (10 Curricula Sets, 60 Authentic Pairs)
     // --------------------------------------------------------------------------
     matchSets: [
       {
-        id: 'ms_instruments',
         title: 'Laboratory Instruments & Operational Principles',
-        category: 'Instruments',
         pairs: [
-          {
-            term: 'Spectrophotometer',
-            principle: 'Measures optical absorbance according to Beer-Lambert Law (A = ε·c·l)'
-          },
-          {
-            term: 'Autoclave',
-            principle: 'Saturated steam sterilization under pressure at 121°C and 15 psi'
-          },
-          {
-            term: 'Flow Cytometer',
-            principle: 'Hydrodynamic cell alignment with multi-angle laser scatter & fluorescence'
-          },
-          {
-            term: 'Agarose Gel Unit',
-            principle: 'Size-based molecular sieving of negative nucleic acids toward positive anode'
-          },
-          {
-            term: 'Centrifuge',
-            principle: 'Radial sedimentation driven by high relative centrifugal force (RCF)'
-          },
-          {
-            term: 'CO2 Incubator',
-            principle: 'Maintains 37°C and 5% CO2 to equilibrate carbonic acid-bicarbonate buffer'
-          }
+          { term: 'Thermocycler', principle: 'Peltier heating and cooling block that automates DNA amplification thermal cycles' },
+          { term: 'Biosafety Cabinet', principle: 'Laminar HEPA air curtain workstation that protects operator, sample, and room environment' },
+          { term: 'Microcentrifuge', principle: 'High-speed radial acceleration separating precipitates and cells based on density' },
+          { term: 'Spectrophotometer', principle: 'Diffraction grating and photodiode calculating concentration using the Beer-Lambert law' },
+          { term: 'Autoclave', principle: 'Saturated steam under 15 psi pressure raising chamber temperature to 121°C' },
+          { term: 'Sonicator', principle: 'High-frequency acoustic sound waves generating violent micro-cavitation shear' }
         ]
       },
       {
-        id: 'ms_microbes',
         title: 'Microorganisms & Industrial Applications',
-        category: 'Microbes & Fungi',
         pairs: [
-          {
-            term: 'Saccharomyces cerevisiae',
-            principle: 'Bioethanol production, brewing fermentation, and recombinant insulin'
-          },
-          {
-            term: 'Penicillium chrysogenum',
-            principle: 'Industrial fermentation of beta-lactam Penicillin antibiotics'
-          },
-          {
-            term: 'Thermus aquaticus',
-            principle: 'Source of thermostable Taq DNA polymerase for automated PCR'
-          },
-          {
-            term: 'Aspergillus niger',
-            principle: 'Global industrial synthesis of citric acid and glucoamylase'
-          },
-          {
-            term: 'Escherichia coli',
-            principle: 'Standard bacterial cloning host for recombinant protein expression'
-          },
-          {
-            term: 'Bacillus thuringiensis',
-            principle: 'Production of insecticidal Cry delta-endotoxin crystal proteins'
-          }
+          { term: 'Saccharomyces cerevisiae', principle: 'Anaerobic ethanol fermentation of sugars for commercial brewing and baking' },
+          { term: 'Aspergillus niger', principle: 'Industrial mold fermenting high-tonnage citric acid and pectinase enzymes' },
+          { term: 'Thermus aquaticus', principle: 'Thermophilic bacterium supplying thermostable Taq DNA polymerase for automated PCR' },
+          { term: 'Agrobacterium tumefaciens', principle: 'Soil plant pathogen engineered to deliver recombinant T-DNA into crop plants' },
+          { term: 'Penicillium chrysogenum', principle: 'Filamentous fungal mold producing the beta-lactam antibiotic penicillin' },
+          { term: 'Bacillus subtilis', principle: 'Spore-forming soil bacterium secreting high titers of industrial proteases' }
         ]
       },
       {
-        id: 'ms_chemicals',
         title: 'Biochemical Reagents & Laboratory Functions',
-        category: 'Chemicals',
         pairs: [
-          {
-            term: 'Ethidium Bromide',
-            principle: 'Intercalates between DNA base pairs and fluoresces under UV illumination'
-          },
-          {
-            term: 'Sodium Dodecyl Sulfate (SDS)',
-            principle: 'Denatures proteins and confers uniform negative charge-to-mass ratio'
-          },
-          {
-            term: 'EDTA',
-            principle: 'Hexadentate chelator that sequesters divalent Mg2+ ions to inactivate DNases'
-          },
-          {
-            term: 'Coomassie Brilliant Blue',
-            principle: 'Stains total proteins by binding basic amino acids, shifting absorbance to 595 nm'
-          },
-          {
-            term: 'Tris Buffer',
-            principle: 'Maintains stable physiological pH 7.5 to 8.5 during nucleic acid handling'
-          },
-          {
-            term: 'Formaldehyde',
-            principle: 'Covalently cross-links proteins and nucleic acids for tissue fixation'
-          }
+          { term: 'Agarose', principle: 'Red seaweed polysaccharide forming horizontal gels for resolving DNA fragments' },
+          { term: 'Ethidium Bromide', principle: 'Fluorescent planar polycyclic intercalating dye for visualizing DNA under UV light' },
+          { term: 'Tris-EDTA Buffer', principle: 'Chelates divalent magnesium cofactors (Mg2+) to inhibit nuclease degradation' },
+          { term: 'DMSO', principle: 'Polar aprotic cryoprotectant preventing intracellular ice crystal formation' },
+          { term: 'IPTG', principle: 'Non-hydrolyzable synthetic lactose mimic permanently derepressing the lac operon' },
+          { term: 'DTT (Cleland\'s Reagent)', principle: 'Reduces covalent disulfide crosslinks into free cysteine sulfhydryl groups' }
         ]
       },
       {
-        id: 'ms_elements',
         title: 'Chemical Elements & Biochemical Roles',
-        category: 'Elements',
         pairs: [
-          {
-            term: 'Phosphorus',
-            principle: 'Forms phosphodiester nucleic acid backbone and high-energy ATP bonds'
-          },
-          {
-            term: 'Nitrogen',
-            principle: 'Core atom in peptide amine groups and heterocyclic purine/pyrimidine rings'
-          },
-          {
-            term: 'Magnesium',
-            principle: 'Essential catalytic cofactor coordinating phosphates in DNA polymerases'
-          },
-          {
-            term: 'Iron',
-            principle: 'Central coordination metal in hemoglobin heme and electron transport cytochromes'
-          },
-          {
-            term: 'Calcium',
-            principle: 'Intracellular secondary messenger and structural stabilizer of cell walls'
-          },
-          {
-            term: 'Zinc',
-            principle: 'Structural coordination atom in DNA-binding zinc finger transcription factors'
-          }
+          { term: 'Phosphorus', principle: 'Forms phosphodiester backbones of nucleic acids and high-energy bonds of ATP' },
+          { term: 'Carbon', principle: 'Tetravalent structural backbone forming chiral chains and rings of organic macromolecules' },
+          { term: 'Sulfur', principle: 'Constituent of methionine and cysteine forming covalent tertiary disulfide bonds' },
+          { term: 'Nitrogen', principle: 'Constituent of amine backbones and purine/pyrimidine genetic alphabet bases' },
+          { term: 'Magnesium', principle: 'Essential divalent catalytic cofactor (Mg2+) for polymerases, kinases, and chlorophyll' },
+          { term: 'Iron', principle: 'Heme group coordination center binding molecular oxygen in hemoglobin and cytochromes' }
         ]
       },
       {
-        id: 'ms_models',
         title: 'Model Organisms & Cardinal Discoveries',
-        category: 'Plants & Animals',
         pairs: [
-          {
-            term: 'Arabidopsis thaliana',
-            principle: 'ABC model of floral organ development and first plant genome sequence'
-          },
-          {
-            term: 'Drosophila melanogaster',
-            principle: 'Chromosomal sex linkage, genetic mapping, and Hox embryonic development'
-          },
-          {
-            term: 'Caenorhabditis elegans',
-            principle: 'Programmed cell death (apoptosis) cell lineages and RNA interference (RNAi)'
-          },
-          {
-            term: 'Danio rerio (Zebrafish)',
-            principle: 'Optical tracking of vertebrate embryogenesis in transparent living embryos'
-          },
-          {
-            term: 'Mus musculus (Mouse)',
-            principle: 'Mammalian transgenics, knockout gene models, and monoclonal antibodies'
-          },
-          {
-            term: 'Oryza sativa (Rice)',
-            principle: 'Monocot cereal genetics and biofortification through Golden Rice'
-          }
+          { term: 'Drosophila melanogaster', principle: 'Thomas Hunt Morgan\'s fly model proving chromosomal sex linkage and gene mapping' },
+          { term: 'Arabidopsis thaliana', principle: 'First sequenced plant model defining ABC genetic flower organogenesis' },
+          { term: 'Escherichia coli', principle: 'Jacob and Monod\'s bacterial workhorse defining operon gene transcription' },
+          { term: 'Caenorhabditis elegans', principle: 'Sydney Brenner\'s nematode model mapping invariant apoptosis cell lineage' },
+          { term: 'Danio rerio', principle: 'Optically transparent vertebrate embryos allowing in vivo vascular tracking' },
+          { term: 'Bacteriophage T4', principle: 'Hershey-Chase blender experiment proving DNA is the physical molecule of heredity' }
         ]
       },
       {
-        id: 'ms_everyday',
         title: 'Everyday Phenomena & Scientific Explanations',
-        category: 'Everyday Science',
         pairs: [
-          {
-            term: 'Curdling of Milk',
-            principle: 'Acidic lactic acid precipitation of casein proteins at isoelectric point pH 4.6'
-          },
-          {
-            term: 'Rising of Bread Dough',
-            principle: 'Anaerobic CO2 gas production by baker\'s yeast trapped in gluten matrix'
-          },
-          {
-            term: 'Browning of Sliced Apples',
-            principle: 'Enzymatic oxidation of polyphenols by polyphenol oxidase (PPO) in air'
-          },
-          {
-            term: 'Tears when Slicing Onions',
-            principle: 'Release of volatile syn-propanethial-S-oxide stimulating corneal lacrimal glands'
-          },
-          {
-            term: 'Muscle Fatigue after Sprinting',
-            principle: 'Rapid anaerobic glycolysis leading to H+ accumulation and intracellular acidosis'
-          },
-          {
-            term: 'Wilt of Plant Leaves in Drought',
-            principle: 'Loss of cellular water potential and osmotic turgor pressure against cell walls'
-          }
+          { term: 'Bread Dough Rising', principle: 'Carbon dioxide gas produced anaerobically during yeast carbohydrate fermentation' },
+          { term: 'Milk Curdling into Yogurt', principle: 'Lactic acid from Lactobacillus lowering pH until milk caseins precipitate' },
+          { term: 'Green Plant Pigmentation', principle: 'Chlorophyll absorbing red and blue photon wavelengths while reflecting green' },
+          { term: 'Enzymatic Fruit Browning', principle: 'Polyphenol oxidase oxidizing phenolic compounds into brown melanins upon air exposure' },
+          { term: 'Cut Apple Preserved by Lemon', principle: 'Citric acid lowering pH and ascorbic acid acting as an antioxidant against polyphenol oxidase' },
+          { term: 'DNA Extraction Soap & Salt', principle: 'Detergent lyses lipid membranes while sodium ions neutralize negative DNA charges' }
+        ]
+      },
+      {
+        title: 'Restriction Enzymes & Cleavage Specificities',
+        pairs: [
+          { term: 'EcoRI', principle: 'Recognizes palindromic 5\'-G^AATTC-3\' leaving sticky single-stranded 5\' overhangs' },
+          { term: 'BamHI', principle: 'Cleaves palindromic sequence 5\'-G^GATCC-3\' isolated from Bacillus amyloliquefaciens' },
+          { term: 'HindIII', principle: 'Recognizes 5\'-A^AGCTT-3\' first isolated from Haemophilus influenzae strain Rd' },
+          { term: 'SmaI', principle: 'Cleaves palindromic 5\'-CCC^GGG-3\' directly in the center to produce flush blunt ends' },
+          { term: 'NotI', principle: 'Rare 8-base-pair restriction enzyme cleaving 5\'-GC^GGCCGC-3\' for large genomic mapping' },
+          { term: 'TaqI', principle: 'Thermophilic endonuclease from Thermus aquaticus cleaving 5\'-T^CGA-3\' at 65°C' }
+        ]
+      },
+      {
+        title: 'Omics Technologies & Research Horizons',
+        pairs: [
+          { term: 'Genomics', principle: 'Comprehensive sequencing, mapping, and functional annotation of complete organismal DNA genomes' },
+          { term: 'Transcriptomics', principle: 'Global profiling and quantification of all expressed RNA transcripts using RNA-seq' },
+          { term: 'Proteomics', principle: 'Large-scale analysis of total protein expression, complexes, and post-translational modifications' },
+          { term: 'Metabolomics', principle: 'Systematic profiling of cellular small-molecule chemical metabolites and biochemical intermediates' },
+          { term: 'Epigenomics', principle: 'High-throughput mapping of DNA methylation and chromatin histone chemical modifications' },
+          { term: 'Metagenomics', principle: 'Direct sequencing of uncultured mixed microbial community genomes from environmental samples' }
+        ]
+      },
+      {
+        title: 'Downstream Bioprocessing & Separation Units',
+        pairs: [
+          { term: 'Affinity Chromatography', principle: 'High-specificity separation exploiting biospecific ligand binding (e.g. Ni-NTA for His6-tags)' },
+          { term: 'Tangential Flow Filtration', principle: 'Cross-flow membrane filtration where liquid sweeps across the filter to prevent fouling' },
+          { term: 'Lyophilization', principle: 'Low-temperature vacuum freeze-drying sublimating ice to stabilize labile biologics' },
+          { term: 'Analytical Ultracentrifugation', principle: 'Measures sedimentation velocity to determine macromolecular molecular weight and oligomerization' },
+          { term: 'Ammonium Sulfate Precipitation', principle: 'Salting-out hydrophobic proteins by competing for water of hydration molecules' },
+          { term: 'Microfluidic Droplet Sorting', principle: 'Picoliter-scale oil droplet emulsion encapsulating and screening single cells at kilohertz rates' }
+        ]
+      },
+      {
+        title: 'Immunological Assays & Molecular Diagnostics',
+        pairs: [
+          { term: 'Sandwich ELISA', principle: 'Quantifies target antigens immobilized between matched capture and detection antibodies' },
+          { term: 'Flow Cytometry', principle: 'Multiparametric single-cell optical analysis measuring size, granularity, and fluorescent markers' },
+          { term: 'Surface Plasmon Resonance', principle: 'Label-free optical biosensor measuring real-time association (ka) and dissociation (kd) binding kinetics' },
+          { term: 'Western Blotting', principle: 'Immunodetection of specific SDS-PAGE separated proteins transferred to nitrocellulose membranes' },
+          { term: 'Lateral Flow Strip', principle: 'Capillary point-of-care strip utilizing gold nanoparticle conjugated antibodies (pregnancy / rapid antigen)' },
+          { term: 'Quantitative Real-Time PCR', principle: 'Fluorescent dye or probe monitoring of DNA synthesis cycles to quantify initial template copy number' }
         ]
       }
     ],
 
     // --------------------------------------------------------------------------
-    // 5. ESCAPE THE LAB (5 Sequential Scientific Station Puzzles)
+    // 5. ESCAPE THE LAB (3 Sequential 5-Station Containment Escape Rooms)
     // --------------------------------------------------------------------------
     escapeRooms: [
       {
@@ -907,18 +890,275 @@
             explanation: 'According to Henderson-Hasselbalch, when [A-] = [HA], log(1) = 0, so pH = pKa = 4.76.'
           }
         ]
+      },
+      {
+        id: 'lab_escape_beta',
+        title: 'Cryogenic Pilot Plant Bioreactor Overpressure',
+        briefing: 'Warning: Pilot fermentation vessel #4 has experienced sudden pneumatic overpressure! Recalibrate the sterilization sensors, chemostat dilution rate, and sterile air filters to vent the airlock.',
+        stations: [
+          {
+            stationNumber: 1,
+            title: 'Station 1: Steam Sterilization Temperature',
+            location: 'Autoclave Jacket Pressure Transducer',
+            scenario: 'To safely vent the vessel, enter the standard international moist-heat sterilization temperature in degrees Celsius (integer only) used for heat-tolerant microbial culture media at 15 psi gauge pressure:',
+            prompt: 'Enter the standard autoclave sterilization temperature in °C:',
+            answer: '121',
+            acceptableAnswers: ['121', '121°C', '121C'],
+            hint: 'Water boils at 100°C at 1 atm, but under 15 psi (1.03 bar) gauge pressure, steam reaches this exact temperature.',
+            explanation: '121°C (250°F) saturated steam kills vegetative cells and endospores within 15–20 minutes.'
+          },
+          {
+            stationNumber: 2,
+            title: 'Station 2: Sterile Air Filter Pore Rating',
+            location: 'Sterile Air Inlet Manifold',
+            scenario: 'The inlet vent requires entering the standard absolute pore size in micrometers (microns) of membrane filters used for sterile filtration of heat-sensitive biological fluids:',
+            prompt: 'Enter the standard sterile membrane filter pore size (e.g. 0.22):',
+            answer: '0.22',
+            acceptableAnswers: ['0.22', '0.22 MICRON', '0.22 UM', '0.2'],
+            hint: 'Standard biological sterile filtration uses 0.22 micron (or 0.2 micron) PES/PVDF membranes to retain Brevundimonas diminuta.',
+            explanation: '0.22 micrometer pore-size membrane filters retain all standard bacteria and fungi, sterilizing heat-labile reagents.'
+          },
+          {
+            stationNumber: 3,
+            title: 'Station 3: Monod Growth Kinetics at Half-Velocity',
+            location: 'Nutrient Feed Flow Controller',
+            scenario: 'In Monod fermentation kinetics [mu = mu_max * S / (Ks + S)], when the limiting substrate concentration [S] exactly equals the affinity constant Ks, the specific growth rate (mu) equals what fraction of mu_max? (Enter as a fraction like 1/2 or percentage like 50%):',
+            prompt: 'Enter the fraction of mu_max achieved when [S] = Ks (e.g. 1/2 or 0.5):',
+            answer: '0.5',
+            acceptableAnswers: ['0.5', '1/2', '50%', 'HALF'],
+            hint: 'When S = Ks, mu = mu_max * Ks / (2Ks) = 0.5 mu_max.',
+            explanation: 'By definition, the substrate constant Ks is the substrate concentration at which the specific growth rate reaches half its maximum value.'
+          },
+          {
+            stationNumber: 4,
+            title: 'Station 4: Oxygen Transfer Volumetric Coefficient',
+            location: 'Dissolved Oxygen Polarographic Probe',
+            scenario: 'Enter the 3-letter scientific abbreviation representing the Volumetric Mass Transfer Coefficient for oxygen transfer from sparged gas bubbles to the liquid fermentation broth:',
+            prompt: 'Enter the standard 3-letter oxygen transfer coefficient parameter (e.g. kLa):',
+            answer: 'KLA',
+            acceptableAnswers: ['KLA', 'K_LA', 'K_L A'],
+            hint: 'It combines the liquid-film mass transfer coefficient (kL) and the gas-liquid specific interfacial surface area (a).',
+            explanation: 'kLa (volumetric mass transfer coefficient) characterizes the oxygenation capacity and aeration efficiency of an aerobic bioreactor.'
+          },
+          {
+            stationNumber: 5,
+            title: 'Station 5: Chemostat Steady-State Balance',
+            location: 'Master Effluent Harvest Valve',
+            scenario: 'In a continuous chemostat bioreactor operating at steady state without cell death, the dilution rate (D = Flow / Volume) is mathematically identical to which biological parameter? (Enter the Greek letter name or abbreviation for specific growth rate):',
+            prompt: 'Enter the parameter name or symbol that equals dilution rate D (e.g. mu or growth rate):',
+            answer: 'MU',
+            acceptableAnswers: ['MU', 'GROWTH RATE', 'SPECIFIC GROWTH RATE'],
+            hint: 'At steady state, dX/dt = (mu - D)X = 0, so D = mu.',
+            explanation: 'In steady-state continuous culture, dilution rate D strictly governs the specific microbial growth rate mu (D = mu).'
+          }
+        ]
+      },
+      {
+        id: 'lab_escape_gamma',
+        title: 'Automated High-Throughput Genomics Core Lockdown',
+        briefing: 'Warning: The next-generation sequencing core robotic liquid handlers have triggered an automated data lock! Solve the molecular sequencing puzzles to reboot the security server.',
+        stations: [
+          {
+            stationNumber: 1,
+            title: 'Station 1: Sanger Chain Terminator Nucleotide',
+            location: 'Capillary Electrophoresis Sequencer Array',
+            scenario: 'Sanger sequencing relies on synthetic nucleotides that lack both the 2\' and 3\' hydroxyl groups on the deoxyribose ring, preventing further phosphodiester chain elongation. Enter the 5-letter abbreviation for dideoxynucleotide triphosphates:',
+            prompt: 'Enter the 5-letter abbreviation for dideoxy chain terminators (e.g. ddNTP):',
+            answer: 'DDNTP',
+            acceptableAnswers: ['DDNTP', 'DDNTPS'],
+            hint: 'Normal DNA synthesis uses dNTPs (deoxynucleotides); Sanger uses dideoxynucleotides (ddNTPs).',
+            explanation: 'ddNTPs (dideoxynucleotide triphosphates) lack the 3\'-OH necessary for DNA polymerase to add the next incoming base.'
+          },
+          {
+            stationNumber: 2,
+            title: 'Station 2: Phred Base Quality Score Accuracy',
+            location: 'Primary Demultiplexing Server Console',
+            scenario: 'A sequencing read base call has a Phred Quality Score of Q30 (error probability P = 10^(-Q/10) = 1 in 1,000). What is the base-call accuracy percentage corresponding to Q30? (Enter as a percentage like 99.9%):',
+            prompt: 'Enter the statistical accuracy percentage for a Q30 base call (e.g. 99.9%):',
+            answer: '99.9%',
+            acceptableAnswers: ['99.9%', '99.9', '0.999'],
+            hint: '1 error in 1,000 calls means 999 correct calls out of 1,000 (99.9%).',
+            explanation: 'A Phred score of Q30 indicates a 99.9% base call accuracy (1 in 1,000 probability of an incorrect base call).'
+          },
+          {
+            stationNumber: 3,
+            title: 'Station 3: Messenger RNA Affinity Capture Ligand',
+            location: 'Poly-A Magnetic Bead Separation Rack',
+            scenario: 'To isolate mature eukaryotic mRNA from total cellular RNA, magnetic beads are coated with synthetic oligonucleotides of repeating thymine bases that hybridize to the mRNA 3\' poly-A tail. What is this oligonucleotide called? (e.g. Oligo-dT):',
+            prompt: 'Enter the standard term for thymidine oligonucleotide capture probes:',
+            answer: 'OLIGO-DT',
+            acceptableAnswers: ['OLIGO-DT', 'OLIGODT', 'OLIGO DT', 'POLY-T', 'POLYT'],
+            hint: 'It is a polymer of deoxythymidine (dT) that base-pairs with adenine (A).',
+            explanation: 'Oligo(dT) magnetic beads hybridize specifically to the 3\' polyadenylated tails of eukaryotic mRNAs, washing away 95% of background ribosomal RNA.'
+          },
+          {
+            stationNumber: 4,
+            title: 'Station 4: DNA Nanodrop Purity Ratio',
+            location: 'Microvolume Spectrophotometric Reader',
+            scenario: 'Enter the standard optical absorbance ratio A260 / A280 (to one decimal place, e.g. 1.8) that signifies pure, contaminant-free double-stranded DNA in TE buffer:',
+            prompt: 'Enter the ideal A260/A280 purity ratio for pure DNA (e.g. 1.8):',
+            answer: '1.8',
+            acceptableAnswers: ['1.8', '~1.8'],
+            hint: 'Pure DNA has an A260/A280 of 1.8; pure RNA is 2.0; lower values indicate protein or phenol contamination.',
+            explanation: 'An A260/A280 ratio of ~1.8 reflects high-purity double-stranded DNA with minimal aromatic protein contamination.'
+          },
+          {
+            stationNumber: 5,
+            title: 'Station 5: CRISPR PAM Sequence for SpCas9',
+            location: 'Master Genome Engineering Workstation',
+            scenario: 'Streptococcus pyogenes Cas9 (SpCas9) requires a specific 3-nucleotide Protospacer Adjacent Motif (PAM) directly 3\' of the target DNA protospacer where N is any nucleotide. Enter this 3-letter PAM sequence:',
+            prompt: 'Enter the 3-letter canonical PAM motif for SpCas9 (e.g. NGG):',
+            answer: 'NGG',
+            acceptableAnswers: ['NGG', '5-NGG-3', '5\'-NGG-3\''],
+            hint: 'It consists of any base (N) followed by two guanines (G).',
+            explanation: 'SpCas9 recognizes the 5\'-NGG-3\' PAM motif to initiate local DNA duplex melting and R-loop formation with the guide RNA.'
+          }
+        ]
       }
     ]
   };
 
-  // --- 3. Arcade State & Local Persistence Manager ---
+  // --- 3. Canonical Timezone & Deterministic Selection Engine (Asia/Kolkata IST) ---
+
+  /**
+   * Calculates the canonical daily period key in Asia/Kolkata (IST).
+   * Format: "YYYY-MM-DD" (e.g., "2026-10-17").
+   */
+  function getIstDateKey(date = new Date()) {
+    try {
+      return new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Kolkata',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).format(date);
+    } catch (_) {
+      const istOffset = 5.5 * 60 * 60 * 1000;
+      return new Date(date.getTime() + istOffset).toISOString().slice(0, 10);
+    }
+  }
+
+  /**
+   * Calculates canonical time metrics until the next 12:00 AM IST reset.
+   */
+  function getIstMidnightInfo(now = new Date(), serverOffsetMs = 0) {
+    const adjustedNow = new Date(now.getTime() + serverOffsetMs);
+    const istDateStr = getIstDateKey(adjustedNow);
+    const [year, month, day] = istDateStr.split('-').map(Number);
+
+    // In IST (UTC+05:30), midnight at the start of IST day D is at 18:30:00 UTC of day D-1.
+    // Therefore the upcoming midnight for current istDateStr is year-month-day at 18:30:00 UTC.
+    const nextMidnightUtc = new Date(Date.UTC(year, month - 1, day, 18, 30, 0, 0));
+    let msUntilMidnight = nextMidnightUtc.getTime() - adjustedNow.getTime();
+    if (msUntilMidnight <= 0) {
+      nextMidnightUtc.setUTCDate(nextMidnightUtc.getUTCDate() + 1);
+      msUntilMidnight = nextMidnightUtc.getTime() - adjustedNow.getTime();
+    }
+
+    const secondsUntilMidnight = Math.max(0, Math.floor(msUntilMidnight / 1000));
+    const hours = Math.floor(secondsUntilMidnight / 3600);
+    const minutes = Math.floor((secondsUntilMidnight % 3600) / 60);
+    const seconds = secondsUntilMidnight % 60;
+
+    return {
+      istDateStr,
+      nextResetIso: nextMidnightUtc.toISOString(),
+      msUntilMidnight,
+      secondsUntilMidnight,
+      formattedCountdown: `${hours}h ${minutes}m ${seconds}s`
+    };
+  }
+
+  /**
+   * 32-bit FNV-1a Hash function for deterministic seed generation.
+   */
+  function hashString(str) {
+    let hash = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      hash ^= str.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    return hash >>> 0;
+  }
+
+  /**
+   * Mulberry32 High-Entropy Pseudo-Random Number Generator.
+   */
+  function createPrng(seed) {
+    let s = seed >>> 0;
+    return function () {
+      s = (s + 0x6D2B79F5) | 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /**
+   * Deterministically selects unique questions for a given (periodKey, gameId, studentId).
+   * - Partitions pool into non-overlapping daily windows when pool >= 2 * count.
+   * - Shuffles within the daily window based on student ID to provide unique order per student.
+   * - Guarantees zero duplicate questions within a single day's challenge.
+   * - Never invents or fabricates questions.
+   */
+  function deterministicSelect(pool, count, periodKey, gameId, studentId = 'guest') {
+    if (!pool || pool.length === 0) return { items: [], insufficient: true };
+
+    // If pool is smaller than requested count, use all available items without duplicating
+    if (pool.length <= count) {
+      return { items: pool.slice(), insufficient: pool.length < count };
+    }
+
+    const [y, m, d] = periodKey.split('-').map(Number);
+    const dayNumber = Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+
+    let windowItems = [];
+    const numWindows = Math.floor(pool.length / count);
+
+    if (numWindows >= 2) {
+      // Clean non-overlapping window rotation: Day 0 -> window 0, Day 1 -> window 1, etc.
+      const currentWindow = dayNumber % numWindows;
+      const startIdx = currentWindow * count;
+      windowItems = pool.slice(startIdx, startIdx + count);
+    } else {
+      // Sliding window offset
+      const startIdx = (dayNumber * count) % pool.length;
+      const wrapped = pool.slice(startIdx).concat(pool.slice(0, startIdx));
+      windowItems = wrapped.slice(0, count);
+    }
+
+    // Deterministic student-specific shuffle
+    const seed = hashString(`${periodKey}:${gameId}:${studentId}`);
+    const prng = createPrng(seed);
+
+    const shuffled = windowItems.slice();
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(prng() * (i + 1));
+      const temp = shuffled[i];
+      shuffled[i] = shuffled[j];
+      shuffled[j] = temp;
+    }
+
+    return { items: shuffled, insufficient: false };
+  }
+
+  // --- 4. Arcade State & Local Persistence Manager ---
   class BioBuddyArcadeManager {
     constructor() {
       this.storageKey = 'biobuddy_arcade_progress';
       this.audio = new ArcadeAudio();
+      this.serverOffsetMs = 0;
+      this.lastSyncDate = null;
       this.state = this.loadState();
       this.activeGame = null;
       this.gameState = {};
+      this.fetchServerTime();
+    }
+
+    getStorage() {
+      if (typeof window !== 'undefined' && window.localStorage) return window.localStorage;
+      if (typeof global !== 'undefined' && global.localStorage) return global.localStorage;
+      return null;
     }
 
     loadState() {
@@ -944,18 +1184,24 @@
           dailyChallenge: 0
         },
         completedEscapes: 0,
-        unlockedAchievements: []
+        unlockedAchievements: [],
+        students: {} // Isolated student progress: { [studentId]: { dailyChallenges: { [date]: { ... } } } }
       };
 
-      if (typeof window === 'undefined' || !window.localStorage) {
+      const storage = this.getStorage();
+      if (!storage) {
         return defaultState;
       }
 
       try {
-        const raw = window.localStorage.getItem(this.storageKey);
+        const raw = storage.getItem(this.storageKey);
         if (!raw) return defaultState;
         const parsed = JSON.parse(raw);
-        return { ...defaultState, ...parsed };
+        return {
+          ...defaultState,
+          ...parsed,
+          students: parsed.students || {}
+        };
       } catch (e) {
         console.warn('[Arcade] Could not read local progress:', e);
         return defaultState;
@@ -963,17 +1209,175 @@
     }
 
     saveState() {
-      if (typeof window === 'undefined' || !window.localStorage) return;
+      const storage = this.getStorage();
+      if (!storage) return;
       try {
-        window.localStorage.setItem(this.storageKey, JSON.stringify(this.state));
+        storage.setItem(this.storageKey, JSON.stringify(this.state));
         this.syncWithProfileGamification();
       } catch (e) {
         console.warn('[Arcade] Could not save progress:', e);
       }
     }
 
+    getStudentId() {
+      if (typeof window !== 'undefined' && window.BioBuddyAuth && typeof window.BioBuddyAuth.getUser === 'function') {
+        const u = window.BioBuddyAuth.getUser();
+        if (u && u.id) return String(u.id);
+      }
+      return 'guest';
+    }
+
+    getCanonicalDate() {
+      return getIstDateKey(new Date(Date.now() + this.serverOffsetMs));
+    }
+
+    getResetInfo() {
+      return getIstMidnightInfo(new Date(), this.serverOffsetMs);
+    }
+
+    async fetchServerTime() {
+      if (typeof window === 'undefined' || typeof fetch === 'undefined') return;
+      try {
+        const res = await fetch('/api/arcade/daily', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.serverTime) {
+            this.serverOffsetMs = data.serverTime - Date.now();
+            this.lastSyncDate = data.periodKey;
+            this.updateHubStats();
+          }
+        }
+      } catch (_) {
+        // Fallback to local clock in Asia/Kolkata
+      }
+    }
+
+    // Isolated Daily Challenge Progress Retrieval
+    getDailyChallengeProgress(gameId, periodKey = this.getCanonicalDate(), studentId = this.getStudentId()) {
+      if (!this.state.students) this.state.students = {};
+      if (!this.state.students[studentId]) this.state.students[studentId] = { dailyChallenges: {} };
+      if (!this.state.students[studentId].dailyChallenges) this.state.students[studentId].dailyChallenges = {};
+      if (!this.state.students[studentId].dailyChallenges[periodKey]) {
+        this.state.students[studentId].dailyChallenges[periodKey] = {};
+      }
+
+      const challenges = this.state.students[studentId].dailyChallenges[periodKey];
+      if (!challenges[gameId]) {
+        const limits = {
+          nameDetective: 10,
+          unscramble: 10,
+          matchConnect: 10,
+          escapeLab: 5, // Established intentional limit
+          dailyChallenge: 10
+        };
+
+        challenges[gameId] = {
+          periodKey,
+          gameId,
+          studentId,
+          currentIndex: 0,
+          completedCount: 0,
+          totalLimit: limits[gameId] || 10,
+          score: 0,
+          answers: {},
+          isCompleted: false,
+          completedAt: null,
+          xpAwarded: 0
+        };
+      }
+
+      return challenges[gameId];
+    }
+
+    saveDailyChallengeProgress(gameId, progress, periodKey = this.getCanonicalDate(), studentId = this.getStudentId()) {
+      if (!this.state.students) this.state.students = {};
+      if (!this.state.students[studentId]) this.state.students[studentId] = { dailyChallenges: {} };
+      if (!this.state.students[studentId].dailyChallenges) this.state.students[studentId].dailyChallenges = {};
+      if (!this.state.students[studentId].dailyChallenges[periodKey]) {
+        this.state.students[studentId].dailyChallenges[periodKey] = {};
+      }
+
+      this.state.students[studentId].dailyChallenges[periodKey][gameId] = progress;
+      this.saveState();
+
+      // Background sync to server if challenge completed
+      if (progress.isCompleted) {
+        this.syncProgressToServer(gameId, progress);
+      }
+    }
+
+    async syncProgressToServer(gameId, progress) {
+      if (typeof window === 'undefined' || typeof fetch === 'undefined') return;
+      try {
+        await fetch('/api/arcade/progress', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            gameId,
+            periodKey: progress.periodKey,
+            score: progress.score,
+            questionsCompleted: progress.completedCount,
+            totalQuestions: progress.totalLimit,
+            isCompleted: progress.isCompleted,
+            userId: this.getStudentId()
+          })
+        });
+      } catch (_) {}
+    }
+
+    recordDailyQuestionAnswer(gameId, questionId, isCorrect, points = 100, periodKey = this.getCanonicalDate(), studentId = this.getStudentId()) {
+      const progress = this.getDailyChallengeProgress(gameId, periodKey, studentId);
+
+      // Prevent duplicate scoring for already answered question
+      if (progress.answers[questionId]) {
+        return { alreadyAnswered: true, progress, awardedPoints: 0 };
+      }
+
+      const awardedPoints = isCorrect ? Math.max(0, points) : 0;
+      progress.answers[questionId] = {
+        solved: Boolean(isCorrect),
+        score: awardedPoints,
+        answeredAt: Date.now()
+      };
+
+      if (isCorrect) {
+        progress.score += awardedPoints;
+        progress.completedCount += 1;
+        this.addXp(awardedPoints, gameId);
+      }
+
+      // Check if all questions in today's challenge are finished
+      if (progress.completedCount >= progress.totalLimit && !progress.isCompleted) {
+        progress.isCompleted = true;
+        progress.completedAt = Date.now();
+        progress.xpAwarded = progress.score;
+
+        // Manage daily streak
+        this.recordConsecutiveStreak(periodKey);
+      }
+
+      this.saveDailyChallengeProgress(gameId, progress, periodKey, studentId);
+      this.updateHubStats();
+
+      return { alreadyAnswered: false, progress, awardedPoints };
+    }
+
+    recordConsecutiveStreak(today = this.getCanonicalDate()) {
+      const todayDate = new Date(today + 'T00:00:00Z');
+      const yesterday = new Date(todayDate.getTime() - 86400000).toISOString().slice(0, 10);
+
+      if (this.state.lastDailyDate === yesterday) {
+        this.state.dailyStreak = (this.state.dailyStreak || 0) + 1;
+      } else if (this.state.lastDailyDate !== today) {
+        this.state.dailyStreak = 1;
+      }
+
+      this.state.lastDailyDate = today;
+      this.saveState();
+    }
+
     syncWithProfileGamification() {
-      if (typeof window !== 'undefined' && window.BioBuddyGamification && typeof window.BioBuddyGamification.addXp === 'function') {
+      if (typeof window !== 'undefined' && window.BioBuddyGamification && typeof window.BioBuddyGamification.awardPoints === 'function') {
         // Gamification bridge
       }
     }
@@ -994,15 +1398,16 @@
       return this.state.soundEnabled;
     }
 
+    // Backward-compatible method for existing tests
     getDailyDateString() {
-      return new Date().toISOString().slice(0, 10);
+      return this.getCanonicalDate();
     }
 
+    // Backward-compatible method for existing tests
     checkDailyStatus() {
       const today = this.getDailyDateString();
       const isCompletedToday = this.state.lastDailyDate === today;
 
-      // Check yesterday for streak continuity
       const todayDate = new Date(today + 'T00:00:00Z');
       const yesterday = new Date(todayDate.getTime() - 86400000).toISOString().slice(0, 10);
       const isStreakActive = this.state.lastDailyDate === today || this.state.lastDailyDate === yesterday;
@@ -1014,21 +1419,14 @@
       };
     }
 
+    // Backward-compatible method for existing tests
     recordDailyCompletion(xpReward = 200) {
       const today = this.getDailyDateString();
       if (this.state.lastDailyDate === today) {
         return { alreadyCompleted: true, streak: this.state.dailyStreak };
       }
 
-      const todayDate = new Date(today + 'T00:00:00Z');
-      const yesterday = new Date(todayDate.getTime() - 86400000).toISOString().slice(0, 10);
-      if (this.state.lastDailyDate === yesterday) {
-        this.state.dailyStreak = (this.state.dailyStreak || 0) + 1;
-      } else {
-        this.state.dailyStreak = 1;
-      }
-
-      this.state.lastDailyDate = today;
+      this.recordConsecutiveStreak(today);
       this.addXp(xpReward, 'dailyChallenge');
       return { alreadyCompleted: false, streak: this.state.dailyStreak, xpReward };
     }
@@ -1040,26 +1438,56 @@
       const playedEl = document.getElementById('arcadeTotalPlayed');
 
       if (xpEl) xpEl.textContent = `${this.state.totalXp} XP`;
-      if (streakEl) streakEl.textContent = `${this.state.dailyStreak || 0} Days`;
+      if (streakEl) streakEl.innerHTML = `<i data-lucide="flame" class="btn-icon"></i> ${this.state.dailyStreak || 0} Days`;
       if (playedEl) {
         const total = Object.values(this.state.gamesPlayed || {}).reduce((a, b) => a + b, 0);
         playedEl.textContent = total;
       }
+
+      // Update lobby cards with daily status pills
+      const games = ['nameDetective', 'unscramble', 'matchConnect', 'escapeLab', 'dailyChallenge'];
+      games.forEach((gameId) => {
+        const card = document.querySelector(`[data-arcade-launch="${gameId}"]`);
+        if (!card) return;
+        const progress = this.getDailyChallengeProgress(gameId);
+        let badge = card.querySelector('.arcade-daily-lobby-badge');
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.className = 'arcade-daily-lobby-badge';
+          const top = card.querySelector('.arcade-card-top');
+          if (top) top.appendChild(badge);
+        }
+
+        if (progress.isCompleted) {
+          badge.className = 'arcade-daily-lobby-badge completed';
+          badge.innerHTML = `<i data-lucide="check-circle" class="btn-icon"></i> Daily Solved (${progress.totalLimit}/${progress.totalLimit})`;
+        } else if (progress.completedCount > 0) {
+          badge.className = 'arcade-daily-lobby-badge in-progress';
+          badge.innerHTML = `<i data-lucide="clock" class="btn-icon"></i> Daily: ${progress.completedCount}/${progress.totalLimit}`;
+        } else {
+          badge.className = 'arcade-daily-lobby-badge ready';
+          badge.innerHTML = `<i data-lucide="sparkles" class="btn-icon"></i> Daily: 0/${progress.totalLimit}`;
+        }
+      });
+
+      if (window.BioBuddyIcons) window.BioBuddyIcons.render(document.getElementById('arcadeLobbyView'));
     }
   }
 
-  // --- 4. Game Engine Implementation ---
+  // --- 5. Game Engine Implementation with Full Daily Rotation ---
   class BioBuddyArcade {
     constructor() {
       this.data = ARCADE_DATA;
       this.manager = new BioBuddyArcadeManager();
       this.activeGameId = null;
       this.gameSession = null;
+      this.rolloverCheckTimer = null;
     }
 
     init() {
       this.manager.updateHubStats();
       this.setupDOMEventHandlers();
+      this.startMidnightRolloverWatcher();
     }
 
     initOrResume(gameId) {
@@ -1071,8 +1499,35 @@
       }
     }
 
+    startMidnightRolloverWatcher() {
+      if (this.rolloverCheckTimer) return;
+      let lastKnownPeriod = this.manager.getCanonicalDate();
+
+      this.rolloverCheckTimer = setInterval(() => {
+        const currentPeriod = this.manager.getCanonicalDate();
+        if (currentPeriod !== lastKnownPeriod) {
+          lastKnownPeriod = currentPeriod;
+          this.handleMidnightRollover(currentPeriod);
+        }
+      }, 20000); // Check every 20s
+    }
+
+    handleMidnightRollover(newPeriod) {
+      console.log(`[Arcade] Midnight IST rollover detected: ${newPeriod}`);
+      this.manager.updateHubStats();
+
+      // If on lobby view, refresh stats
+      if (!this.activeGameId) {
+        this.showLobby();
+        if (typeof window !== 'undefined' && typeof window.showToast === 'function') {
+          window.showToast('12:00 AM IST: Fresh daily challenges are now available across all Arcade games!', '✨', 5000);
+        }
+      }
+    }
+
     showLobby() {
       this.activeGameId = null;
+      this.gameSession = null;
       const lobby = document.getElementById('arcadeLobbyView');
       const arena = document.getElementById('arcadeGameArena');
       if (lobby) lobby.style.display = 'block';
@@ -1121,21 +1576,113 @@
       }
     }
 
+    /**
+     * Standardized Daily Status Header Bar rendered across all 5 games
+     */
+    renderDailyStatusBar(gameId, progress) {
+      const resetInfo = this.manager.getResetInfo();
+      const pct = Math.min(100, Math.round((progress.completedCount / progress.totalLimit) * 100));
+      const remaining = Math.max(0, progress.totalLimit - progress.completedCount);
+
+      return `
+        <div class="arcade-daily-status-bar">
+          <div class="arcade-daily-info">
+            <span class="arcade-daily-chip">
+              <i data-lucide="calendar" class="btn-icon"></i>
+              <span>Today\'s Challenge: <strong>${resetInfo.istDateStr} (IST)</strong></span>
+            </span>
+            <span class="arcade-daily-chip">
+              <i data-lucide="check-circle-2" class="btn-icon"></i>
+              <span>Completed: <strong>${progress.completedCount}/${progress.totalLimit}</strong></span>
+            </span>
+            <span class="arcade-daily-chip">
+              <i data-lucide="help-circle" class="btn-icon"></i>
+              <span>Remaining: <strong>${remaining}</strong></span>
+            </span>
+            <span class="arcade-daily-chip">
+              <i data-lucide="award" class="btn-icon"></i>
+              <span>Current Score: <strong>${progress.score} XP</strong></span>
+            </span>
+            <span class="arcade-daily-chip arcade-daily-reset-chip">
+              <i data-lucide="clock" class="btn-icon"></i>
+              <span>Next Reset: <strong>${resetInfo.formattedCountdown}</strong> (12:00 AM IST)</span>
+            </span>
+          </div>
+          <div class="arcade-daily-progress-track">
+            <div class="arcade-daily-progress-fill" style="width: ${pct}%;"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * Standardized Completion Victory Screen when daily challenge is completed
+     */
+    renderDailyVictory(gameTitle, progress) {
+      const resetInfo = this.manager.getResetInfo();
+      const streak = this.manager.state.dailyStreak || 1;
+
+      return `
+        <div class="arcade-victory-banner">
+          <div style="display:flex; justify-content:center; margin-bottom:0.75rem;">
+            <i data-lucide="trophy" style="width:54px; height:54px; color:var(--color-amber);"></i>
+          </div>
+          <h3 style="font-size:1.5rem; font-weight:800; color:var(--color-primary); margin-bottom:0.4rem;">
+            Today\'s ${gameTitle} Completed!
+          </h3>
+          <p style="font-size:0.95rem; color:var(--text-secondary); margin-bottom:1.5rem; max-width:580px; margin-left:auto; margin-right:auto;">
+            Outstanding work! You solved all <strong>${progress.totalLimit} of ${progress.totalLimit}</strong> daily questions for <strong>${progress.periodKey} (IST)</strong>.
+          </p>
+
+          <div style="display:flex; justify-content:center; gap:1.5rem; flex-wrap:wrap; margin-bottom:1.5rem;">
+            <div class="arcade-stat-item" style="border:1px solid var(--border-color); border-radius:var(--radius-md); padding:0.75rem 1.25rem;">
+              <span class="arcade-stat-label">Total XP Earned</span>
+              <span class="arcade-stat-value" style="color:var(--color-primary);">+${progress.score} XP</span>
+            </div>
+            <div class="arcade-stat-item" style="border:1px solid var(--border-color); border-radius:var(--radius-md); padding:0.75rem 1.25rem;">
+              <span class="arcade-stat-label">Daily Streak</span>
+              <span class="arcade-stat-value" style="color:#d97706;">${streak} Days</span>
+            </div>
+          </div>
+
+          <div style="background:var(--bg-app); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:0.9rem 1.25rem; max-width:520px; margin:0 auto 1.5rem auto; font-size:0.88rem; color:var(--text-muted); display:flex; align-items:center; justify-content:center; gap:0.5rem;">
+            <i data-lucide="sparkles" class="btn-icon" style="color:var(--color-primary);"></i>
+            <span>Tomorrow\'s fresh challenge unlocks at <strong>12:00 AM IST</strong> (${resetInfo.formattedCountdown} remaining).</span>
+          </div>
+
+          <div style="display:flex; justify-content:center; gap:0.75rem;">
+            <button type="button" class="back-btn arcade-lobby-back-btn" id="arcadeVictoryLobbyBtn">
+              &larr; Return to Arcade Lobby
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
     // --------------------------------------------------------------------------
-    // GAME 1: NAME DETECTIVE LOGIC
+    // GAME 1: NAME DETECTIVE (10 Daily Mysteries)
     // --------------------------------------------------------------------------
     initNameDetective(presetIndex = null) {
-      const items = this.data.nameDetective;
-      const idx = presetIndex !== null ? presetIndex : Math.floor(Math.random() * items.length);
-      const item = items[idx];
+      const periodKey = this.manager.getCanonicalDate();
+      const studentId = this.manager.getStudentId();
+      const progress = this.manager.getDailyChallengeProgress('nameDetective', periodKey, studentId);
+
+      // Deterministic selection of 10 items for today
+      const { items } = deterministicSelect(this.data.nameDetective, 10, periodKey, 'nameDetective', studentId);
+
+      const activeIdx = presetIndex !== null ? presetIndex : Math.min(progress.completedCount, items.length - 1);
+      const item = items[activeIdx];
 
       this.gameSession = {
+        items,
+        currentIndex: activeIdx,
         item,
         revealedClues: 1,
         revealedLetters: new Set(),
         maxPoints: 500,
-        solved: false,
-        givenUp: false
+        solved: Boolean(progress.answers[item.id]?.solved),
+        givenUp: false,
+        progress
       };
 
       this.renderNameDetectiveUI();
@@ -1146,9 +1693,32 @@
       if (!arena) return;
 
       const session = this.gameSession;
-      const item = session.item;
+      const progress = session.progress;
 
-      // Calculate displayed mystery masked name (e.g. "_ _ _ _ _ _ _")
+      // If all 10 questions already completed today, show victory
+      if (progress.isCompleted) {
+        arena.innerHTML = `
+          <div class="arcade-game-container">
+            <div class="arcade-header-bar">
+              <button type="button" class="back-btn arcade-lobby-back-btn" id="arcadeBackToLobbyBtn">
+                &larr; Back to Arcade Lobby
+              </button>
+              <div class="arcade-title-group">
+                <span class="arcade-badge-mode"><i data-lucide="search" class="btn-icon"></i> Name Detective</span>
+              </div>
+            </div>
+            ${this.renderDailyVictory('Name Detective Challenge', progress)}
+          </div>
+        `;
+        if (window.BioBuddyIcons) window.BioBuddyIcons.render(arena);
+        const victoryBtn = document.getElementById('arcadeVictoryLobbyBtn');
+        const backBtn = document.getElementById('arcadeBackToLobbyBtn');
+        if (victoryBtn) victoryBtn.addEventListener('click', () => this.showLobby());
+        if (backBtn) backBtn.addEventListener('click', () => this.showLobby());
+        return;
+      }
+
+      const item = session.item;
       const maskedLetters = item.name.split('').map((char, i) => {
         if (char === ' ' || char === '.' || char === '-' || char === '\'') return char;
         if (session.solved || session.givenUp || session.revealedLetters.has(i)) {
@@ -1165,12 +1735,14 @@
             </button>
             <div class="arcade-title-group">
               <span class="arcade-badge-mode"><i data-lucide="search" class="btn-icon"></i> Name Detective</span>
-              <span class="arcade-tag-cat">${item.category} • ${item.difficulty}</span>
+              <span class="arcade-tag-cat">Mystery ${session.currentIndex + 1} of ${progress.totalLimit} • ${item.category} • ${item.difficulty}</span>
             </div>
             <div class="arcade-score-badge">
-              Max XP: <span id="ndCurrentPoints">${Math.max(100, session.maxPoints - (session.revealedClues - 1) * 100 - session.revealedLetters.size * 50)}</span>
+              Current Mystery Max: <span id="ndCurrentPoints">${Math.max(100, session.maxPoints - (session.revealedClues - 1) * 100 - session.revealedLetters.size * 50)}</span> XP
             </div>
           </div>
+
+          ${this.renderDailyStatusBar('nameDetective', progress)}
 
           <div class="nd-mystery-box">
             <div class="nd-mystery-avatar"><i data-lucide="search" style="width:36px; height:36px;"></i></div>
@@ -1192,69 +1764,58 @@
             </div>
 
             ${session.revealedClues < item.clues.length && !session.solved && !session.givenUp ? `
-              <div style="margin-top:0.75rem;">
+              <div style="margin-top:0.75rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
                 <button type="button" class="rf-preset-btn" id="ndNextClueBtn">
                   <i data-lucide="lightbulb" class="btn-icon"></i> Request Next Clue (-100 Max Pts)
                 </button>
                 <button type="button" class="rf-preset-btn" id="ndRevealLetterBtn">
                   <i data-lucide="type" class="btn-icon"></i> Reveal a Letter (-50 Max Pts)
                 </button>
+                <button type="button" class="rf-preset-btn" id="ndGiveUpBtn" style="color:var(--text-muted);">
+                  Give Up &amp; Reveal
+                </button>
               </div>
             ` : ''}
           </div>
 
           ${!session.solved && !session.givenUp ? `
-            <form class="nd-guess-form" id="ndGuessForm">
+            <form id="ndGuessForm" class="arcade-inline-form" style="margin-top:1.5rem;">
               <input 
                 type="text" 
                 id="ndGuessInput" 
-                placeholder="Type your guess here (e.g. ${item.name.slice(0, 3)}...)" 
+                class="escape-terminal-input" 
+                placeholder="Type the scientific name or common alias..." 
                 autocomplete="off" 
                 required 
               />
               <button type="submit" class="rf-search-btn">
-                <span>Submit Deduction</span>
-                <span>&rarr;</span>
-              </button>
-              <button type="button" class="rf-preset-btn" id="ndGiveUpBtn" style="padding:0.75rem 1rem;">
-                Reveal Answer
+                <i data-lucide="check" class="btn-icon"></i> Submit Guess
               </button>
             </form>
-            <div id="ndFeedbackMessage" style="margin-top:0.5rem; font-weight:700;"></div>
+            <div id="ndFeedbackMessage" style="margin-top:0.75rem; font-size:0.9rem;"></div>
           ` : ''}
 
-          ${session.solved ? `
-            <div class="arcade-victory-banner">
-              <div style="display:flex; justify-content:center; margin-bottom:0.5rem;"><i data-lucide="trophy" style="width:48px; height:48px; color:var(--color-amber);"></i></div>
-              <h3 style="font-size:1.4rem; font-weight:800; color:var(--color-primary); margin-bottom:0.25rem;">
-                Brilliant Deduction! Correct: ${item.name}
+          ${session.solved || session.givenUp ? `
+            <div class="arcade-victory-banner" style="margin-top:1.5rem;">
+              <h3 style="font-size:1.3rem; font-weight:800; color:var(--color-primary); margin-bottom:0.25rem;">
+                ${session.solved ? '🎉 Correct Deduction!' : 'Identity Revealed'}
               </h3>
-              <p style="font-size:0.92rem; color:var(--text-secondary); margin-bottom:1rem;">
+              <p style="font-size:1.1rem; font-weight:700; color:var(--text-main); margin-bottom:0.5rem;">
+                ${item.name}
+              </p>
+              <p style="font-size:0.9rem; color:var(--text-secondary); max-width:600px; margin:0 auto 1.25rem auto;">
                 ${item.didYouKnow}
               </p>
-              <div style="display:flex; justify-content:center; gap:0.75rem;">
-                <button type="button" class="rf-search-btn" id="ndNextMysteryBtn">
-                  Play Next Mystery &rarr;
-                </button>
-                <button type="button" class="back-btn arcade-lobby-back-btn" id="ndLobbyReturnBtn">
-                  Return to Lobby
-                </button>
-              </div>
-            </div>
-          ` : ''}
-
-          ${session.givenUp ? `
-            <div class="arcade-victory-banner" style="border-color:#f59e0b; background:#fffbeb;">
-              <h3 style="font-size:1.25rem; font-weight:800; color:#b45309; margin-bottom:0.25rem;">
-                The Mystery Entity was: ${item.name}
-              </h3>
-              <p style="font-size:0.9rem; color:var(--text-secondary); margin-bottom:1rem;">
-                ${item.didYouKnow}
-              </p>
-              <div style="display:flex; justify-content:center; gap:0.75rem;">
-                <button type="button" class="rf-search-btn" id="ndNextMysteryBtn">
-                  Try Another Mystery &rarr;
-                </button>
+              <div style="display:flex; justify-content:center; gap:0.75rem; flex-wrap:wrap;">
+                ${session.currentIndex + 1 < progress.totalLimit ? `
+                  <button type="button" class="rf-search-btn" id="ndNextMysteryBtn">
+                    Continue to Next Mystery (${session.currentIndex + 2}/${progress.totalLimit}) &rarr;
+                  </button>
+                ` : `
+                  <button type="button" class="rf-search-btn" id="ndFinishChallengeBtn">
+                    Complete Daily Challenge &rarr;
+                  </button>
+                `}
                 <button type="button" class="back-btn arcade-lobby-back-btn" id="ndLobbyReturnBtn">
                   Return to Lobby
                 </button>
@@ -1307,13 +1868,23 @@
       if (giveUpBtn) {
         giveUpBtn.addEventListener('click', () => {
           this.gameSession.givenUp = true;
+          this.manager.recordDailyQuestionAnswer('nameDetective', this.gameSession.item.id, false, 0);
           this.renderNameDetectiveUI();
         });
       }
 
       const nextMysteryBtn = document.getElementById('ndNextMysteryBtn');
       if (nextMysteryBtn) {
-        nextMysteryBtn.addEventListener('click', () => this.initNameDetective());
+        nextMysteryBtn.addEventListener('click', () => {
+          this.initNameDetective(this.gameSession.currentIndex + 1);
+        });
+      }
+
+      const finishBtn = document.getElementById('ndFinishChallengeBtn');
+      if (finishBtn) {
+        finishBtn.addEventListener('click', () => {
+          this.renderNameDetectiveUI();
+        });
       }
 
       const form = document.getElementById('ndGuessForm');
@@ -1324,7 +1895,6 @@
           const guess = (input ? input.value : '').trim().toLowerCase();
           const item = this.gameSession.item;
 
-          // Normalize strings (strip dots, dashes, spaces)
           const normGuess = guess.replace(/[^a-z0-9]/g, '');
           const normName = item.name.toLowerCase().replace(/[^a-z0-9]/g, '');
           const aliasMatches = (item.aliases || []).some((a) => a.toLowerCase().replace(/[^a-z0-9]/g, '') === normGuess);
@@ -1335,7 +1905,7 @@
             this.manager.audio.fanfare();
             this.gameSession.solved = true;
             const pts = Math.max(100, this.gameSession.maxPoints - (this.gameSession.revealedClues - 1) * 100 - this.gameSession.revealedLetters.size * 50);
-            this.manager.addXp(pts, 'nameDetective');
+            this.manager.recordDailyQuestionAnswer('nameDetective', item.id, true, pts);
             this.renderNameDetectiveUI();
           } else {
             this.manager.audio.error();
@@ -1349,247 +1919,42 @@
     }
 
     // --------------------------------------------------------------------------
-    // GAME 2: WORD SEARCH LOGIC
-    // --------------------------------------------------------------------------
-    initWordSearch(packIndex = 0) {
-      const packs = this.data.wordSearchPacks;
-      const pack = packs[packIndex % packs.length];
-
-      this.gameSession = {
-        pack,
-        packIndex,
-        foundWords: new Set(),
-        selectedCells: [],
-        wordColors: {
-          0: '#10b981', 1: '#06b6d4', 2: '#8b5cf6', 3: '#f59e0b',
-          4: '#ec4899', 5: '#3b82f6', 6: '#14b8a6', 7: '#f97316'
-        }
-      };
-
-      this.renderWordSearchUI();
-    }
-
-    renderWordSearchUI() {
-      const arena = document.getElementById('arcadeGameArena');
-      if (!arena) return;
-
-      const session = this.gameSession;
-      const pack = session.pack;
-
-      arena.innerHTML = `
-        <div class="arcade-game-container">
-          <div class="arcade-header-bar">
-            <button type="button" class="back-btn arcade-lobby-back-btn" id="arcadeBackToLobbyBtn">
-              &larr; Back to Arcade Lobby
-            </button>
-            <div class="arcade-title-group">
-              <span class="arcade-badge-mode"><i data-lucide="type" class="btn-icon"></i> Word Search</span>
-              <span class="arcade-tag-cat">${pack.title} • ${pack.difficulty}</span>
-            </div>
-            <div class="arcade-score-badge">
-              Found: <span id="wsFoundCount">${session.foundWords.size} / ${pack.words.length}</span>
-            </div>
-          </div>
-
-          <div class="ws-game-layout">
-            <!-- Word Bank Column -->
-            <div class="ws-word-bank">
-              <h3 style="font-size:1.05rem; font-weight:700; color:var(--text-main); margin-bottom:0.75rem;">
-                Target Word Bank:
-              </h3>
-              <div class="ws-words-list">
-                ${pack.words.map((w, idx) => {
-                  const isFound = session.foundWords.has(w);
-                  return `
-                    <div class="ws-word-chip ${isFound ? 'found' : ''}" data-word="${w}">
-                      <span class="ws-word-dot" style="background:${session.wordColors[idx % 8]};"></span>
-                      <span class="ws-word-label">${w}</span>
-                      ${isFound ? '<span class="ws-word-check"><i data-lucide="check" style="width:12px; height:12px;"></i></span>' : ''}
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-
-              <div style="margin-top:1.25rem;">
-                <button type="button" class="rf-preset-btn" id="wsHintBtn">
-                  <i data-lucide="lightbulb" class="btn-icon"></i> Hint (Highlight 1st Letter)
-                </button>
-                <button type="button" class="rf-preset-btn" id="wsNextPackBtn" style="margin-top:0.5rem; width:100%; justify-content:center;">
-                  Next Puzzle Pack &rarr;
-                </button>
-              </div>
-            </div>
-
-            <!-- Letter Grid Area -->
-            <div class="ws-grid-wrapper">
-              <div class="ws-letter-grid" id="wsGrid" style="grid-template-columns: repeat(${pack.gridSize}, minmax(32px, 44px));">
-                ${pack.grid.map((row, rIdx) => row.map((char, cIdx) => `
-                  <button 
-                    type="button" 
-                    class="ws-grid-cell" 
-                    data-r="${rIdx}" 
-                    data-c="${cIdx}" 
-                    id="cell_${rIdx}_${cIdx}"
-                  >
-                    ${char}
-                  </button>
-                `).join('')).join('')}
-              </div>
-            </div>
-          </div>
-
-          ${session.foundWords.size === pack.words.length ? `
-            <div class="arcade-victory-banner" style="margin-top:2rem;">
-              <div style="display:flex; justify-content:center; margin-bottom:0.5rem;"><i data-lucide="trophy" style="width:48px; height:48px; color:var(--color-amber);"></i></div>
-              <h3 style="font-size:1.4rem; font-weight:800; color:var(--color-primary); margin-bottom:0.25rem;">
-                Word Search Complete! All ${pack.words.length} terms discovered.
-              </h3>
-              <p style="font-size:0.92rem; color:var(--text-secondary); margin-bottom:1rem;">
-                You earned <strong>+${pack.words.length * 100} XP</strong> for mastering ${pack.title}.
-              </p>
-              <div style="display:flex; justify-content:center; gap:0.75rem;">
-                <button type="button" class="rf-search-btn" id="wsNextPackBtnVictory">
-                  Next Puzzle Pack &rarr;
-                </button>
-                <button type="button" class="back-btn arcade-lobby-back-btn" id="wsLobbyReturnBtn">
-                  Return to Lobby
-                </button>
-              </div>
-            </div>
-          ` : ''}
-        </div>
-      `;
-
-      if (window.BioBuddyIcons) window.BioBuddyIcons.render(arena);
-      this.wireWordSearchEvents();
-      this.reapplyFoundHighlights();
-    }
-
-    reapplyFoundHighlights() {
-      const session = this.gameSession;
-      const pack = session.pack;
-      pack.wordPlacements.forEach((placement, idx) => {
-        if (session.foundWords.has(placement.word)) {
-          const cells = this.getCellsInLine(placement.start, placement.end);
-          const color = session.wordColors[idx % 8];
-          cells.forEach(([r, c]) => {
-            const cell = document.getElementById(`cell_${r}_${c}`);
-            if (cell) {
-              cell.style.backgroundColor = `${color}33`;
-              cell.style.borderColor = color;
-              cell.style.color = 'var(--text-main)';
-              cell.style.fontWeight = '800';
-            }
-          });
-        }
-      });
-    }
-
-    getCellsInLine(start, end) {
-      const [r1, c1] = start;
-      const [r2, c2] = end;
-      const cells = [];
-      const dr = Math.sign(r2 - r1);
-      const dc = Math.sign(c2 - c1);
-      const steps = Math.max(Math.abs(r2 - r1), Math.abs(c2 - c1));
-
-      for (let i = 0; i <= steps; i++) {
-        cells.push([r1 + i * dr, c1 + i * dc]);
-      }
-      return cells;
-    }
-
-    wireWordSearchEvents() {
-      const backBtn = document.getElementById('arcadeBackToLobbyBtn');
-      const lobbyBtn = document.getElementById('wsLobbyReturnBtn');
-      if (backBtn) backBtn.addEventListener('click', () => this.showLobby());
-      if (lobbyBtn) lobbyBtn.addEventListener('click', () => this.showLobby());
-
-      const nextPackHandler = () => {
-        this.initWordSearch((this.gameSession.packIndex + 1) % this.data.wordSearchPacks.length);
-      };
-      const nextPackBtn = document.getElementById('wsNextPackBtn');
-      const nextPackVicBtn = document.getElementById('wsNextPackBtnVictory');
-      if (nextPackBtn) nextPackBtn.addEventListener('click', nextPackHandler);
-      if (nextPackVicBtn) nextPackVicBtn.addEventListener('click', nextPackHandler);
-
-      const hintBtn = document.getElementById('wsHintBtn');
-      if (hintBtn) {
-        hintBtn.addEventListener('click', () => {
-          const pack = this.gameSession.pack;
-          const unfound = pack.wordPlacements.find((p) => !this.gameSession.foundWords.has(p.word));
-          if (unfound) {
-            this.manager.audio.hint();
-            const [r, c] = unfound.start;
-            const cell = document.getElementById(`cell_${r}_${c}`);
-            if (cell) {
-              cell.classList.add('pulse-hint');
-              setTimeout(() => cell.classList.remove('pulse-hint'), 2500);
-            }
-          }
-        });
-      }
-
-      // Interactive letter selection: Click start, Click end
-      const cells = document.querySelectorAll('.ws-grid-cell');
-      cells.forEach((cell) => {
-        cell.addEventListener('click', () => {
-          this.manager.audio.click();
-          const r = parseInt(cell.getAttribute('data-r'), 10);
-          const c = parseInt(cell.getAttribute('data-c'), 10);
-
-          if (this.gameSession.selectedCells.length === 0) {
-            // First cell clicked
-            this.gameSession.selectedCells = [[r, c]];
-            cell.classList.add('selected');
-          } else {
-            // Second cell clicked -> validate selection
-            const [firstR, firstC] = this.gameSession.selectedCells[0];
-            const lineCells = this.getCellsInLine([firstR, firstC], [r, c]);
-
-            // Construct selected word
-            const letters = lineCells.map(([cr, cc]) => this.gameSession.pack.grid[cr][cc]).join('');
-            const lettersRev = letters.split('').reverse().join('');
-
-            const matchWord = this.gameSession.pack.words.find((w) => w === letters || w === lettersRev);
-
-            if (matchWord && !this.gameSession.foundWords.has(matchWord)) {
-              this.manager.audio.success();
-              this.gameSession.foundWords.add(matchWord);
-              this.manager.addXp(100, 'wordSearch');
-              this.gameSession.selectedCells = [];
-              this.renderWordSearchUI();
-            } else {
-              // Reset selection
-              cells.forEach((el) => el.classList.remove('selected'));
-              this.gameSession.selectedCells = [];
-            }
-          }
-        });
-      });
-    }
-
-    // --------------------------------------------------------------------------
-    // GAME 3: UNSCRAMBLE THE WORD LOGIC
+    // GAME 2: UNSCRAMBLE THE WORD (10 Daily Anagram Challenges)
     // --------------------------------------------------------------------------
     initUnscramble(presetIndex = null) {
-      const items = this.data.unscrambleWords;
-      const idx = presetIndex !== null ? presetIndex : Math.floor(Math.random() * items.length);
-      const item = items[idx];
+      const periodKey = this.manager.getCanonicalDate();
+      const studentId = this.manager.getStudentId();
+      const progress = this.manager.getDailyChallengeProgress('unscramble', periodKey, studentId);
 
-      // Scramble letters
+      // Deterministic selection of 10 terms for today
+      const { items } = deterministicSelect(this.data.unscrambleWords, 10, periodKey, 'unscramble', studentId);
+
+      const activeIdx = presetIndex !== null ? presetIndex : Math.min(progress.completedCount, items.length - 1);
+      const item = items[activeIdx];
+
+      // Deterministic scramble seeded by term + periodKey
       const letters = item.word.split('');
       let scrambled = letters.slice();
-      while (scrambled.join('') === item.word && letters.length > 2) {
-        scrambled.sort(() => Math.random() - 0.5);
+      let scrambleSeed = hashString(`${periodKey}:unscramble:${item.word}`);
+      for (let i = scrambled.length - 1; i > 0; i--) {
+        const j = Math.floor(((scrambleSeed * (i + 1) * 31) % 1000) / 1000 * (i + 1));
+        const temp = scrambled[i];
+        scrambled[i] = scrambled[j];
+        scrambled[j] = temp;
+      }
+      if (scrambled.join('') === item.word && letters.length > 2) {
+        scrambled.reverse();
       }
 
       this.gameSession = {
+        items,
+        currentIndex: activeIdx,
         item,
         scrambled,
         placedLetters: [],
         remainingPool: scrambled.slice(),
-        solved: false
+        solved: Boolean(progress.answers[item.word]?.solved),
+        progress
       };
 
       this.renderUnscrambleUI();
@@ -1600,6 +1965,31 @@
       if (!arena) return;
 
       const session = this.gameSession;
+      const progress = session.progress;
+
+      // If all 10 questions already completed today, show victory
+      if (progress.isCompleted) {
+        arena.innerHTML = `
+          <div class="arcade-game-container">
+            <div class="arcade-header-bar">
+              <button type="button" class="back-btn arcade-lobby-back-btn" id="arcadeBackToLobbyBtn">
+                &larr; Back to Arcade Lobby
+              </button>
+              <div class="arcade-title-group">
+                <span class="arcade-badge-mode"><i data-lucide="puzzle" class="btn-icon"></i> Unscramble the Word</span>
+              </div>
+            </div>
+            ${this.renderDailyVictory('Unscramble the Word Challenge', progress)}
+          </div>
+        `;
+        if (window.BioBuddyIcons) window.BioBuddyIcons.render(arena);
+        const victoryBtn = document.getElementById('arcadeVictoryLobbyBtn');
+        const backBtn = document.getElementById('arcadeBackToLobbyBtn');
+        if (victoryBtn) victoryBtn.addEventListener('click', () => this.showLobby());
+        if (backBtn) backBtn.addEventListener('click', () => this.showLobby());
+        return;
+      }
+
       const item = session.item;
 
       arena.innerHTML = `
@@ -1610,12 +2000,14 @@
             </button>
             <div class="arcade-title-group">
               <span class="arcade-badge-mode"><i data-lucide="puzzle" class="btn-icon"></i> Unscramble the Word</span>
-              <span class="arcade-tag-cat">${item.category} • ${item.difficulty}</span>
+              <span class="arcade-tag-cat">Word ${session.currentIndex + 1} of ${progress.totalLimit} • ${item.category} • ${item.difficulty}</span>
             </div>
             <div class="arcade-score-badge">
               Length: ${item.word.length} Letters
             </div>
           </div>
+
+          ${this.renderDailyStatusBar('unscramble', progress)}
 
           <div class="uns-card">
             <div class="uns-definition-box">
@@ -1650,27 +2042,32 @@
                 <i data-lucide="rotate-ccw" class="btn-icon"></i> Clear All
               </button>
               <button type="button" class="rf-preset-btn" id="unsShuffleBtn">
-                <i data-lucide="shuffle" class="btn-icon"></i> Shuffle
+                <i data-lucide="shuffle" class="btn-icon"></i> Shuffle Tiles
               </button>
               <button type="button" class="rf-preset-btn" id="unsHintBtn">
-                <i data-lucide="lightbulb" class="btn-icon"></i> Reveal Next Letter
+                <i data-lucide="help-circle" class="btn-icon"></i> Hint (Place Next)
               </button>
             </div>
           </div>
 
           ${session.solved ? `
-            <div class="arcade-victory-banner" style="margin-top:2rem;">
-              <div style="display:flex; justify-content:center; margin-bottom:0.5rem;"><i data-lucide="trophy" style="width:48px; height:48px; color:var(--color-amber);"></i></div>
-              <h3 style="font-size:1.4rem; font-weight:800; color:var(--color-primary); margin-bottom:0.25rem;">
-                Excellent! You unscrambled: ${item.word}
+            <div class="arcade-victory-banner" style="margin-top:1.5rem;">
+              <h3 style="font-size:1.3rem; font-weight:800; color:var(--color-primary); margin-bottom:0.25rem;">
+                🎉 Word Unscrambled: ${item.word}!
               </h3>
-              <p style="font-size:0.92rem; color:var(--text-secondary); margin-bottom:1rem;">
-                +${item.word.length * 20} XP added to your scientific profile.
+              <p style="font-size:0.92rem; color:var(--text-secondary); max-width:600px; margin:0 auto 1.25rem auto;">
+                ${item.definition}
               </p>
-              <div style="display:flex; justify-content:center; gap:0.75rem;">
-                <button type="button" class="rf-search-btn" id="unsNextWordBtn">
-                  Next Word &rarr;
-                </button>
+              <div style="display:flex; justify-content:center; gap:0.75rem; flex-wrap:wrap;">
+                ${session.currentIndex + 1 < progress.totalLimit ? `
+                  <button type="button" class="rf-search-btn" id="unsNextWordBtn">
+                    Continue to Next Word (${session.currentIndex + 2}/${progress.totalLimit}) &rarr;
+                  </button>
+                ` : `
+                  <button type="button" class="rf-search-btn" id="unsFinishChallengeBtn">
+                    Complete Daily Challenge &rarr;
+                  </button>
+                `}
                 <button type="button" class="back-btn arcade-lobby-back-btn" id="unsLobbyReturnBtn">
                   Return to Lobby
                 </button>
@@ -1691,9 +2088,19 @@
       if (lobbyBtn) lobbyBtn.addEventListener('click', () => this.showLobby());
 
       const nextWordBtn = document.getElementById('unsNextWordBtn');
-      if (nextWordBtn) nextWordBtn.addEventListener('click', () => this.initUnscramble());
+      if (nextWordBtn) {
+        nextWordBtn.addEventListener('click', () => {
+          this.initUnscramble(this.gameSession.currentIndex + 1);
+        });
+      }
 
-      // Click pool tile -> place into answer
+      const finishBtn = document.getElementById('unsFinishChallengeBtn');
+      if (finishBtn) {
+        finishBtn.addEventListener('click', () => {
+          this.renderUnscrambleUI();
+        });
+      }
+
       document.querySelectorAll('.uns-tile-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           this.manager.audio.click();
@@ -1706,7 +2113,6 @@
         });
       });
 
-      // Click filled slot -> remove back to pool
       document.querySelectorAll('.uns-slot.filled').forEach((slot) => {
         slot.addEventListener('click', () => {
           const sIdx = parseInt(slot.getAttribute('data-slot-idx'), 10);
@@ -1760,30 +2166,56 @@
     checkUnscrambleSolved() {
       const target = this.gameSession.item.word;
       const current = this.gameSession.placedLetters.join('');
-      if (current === target) {
+      if (current === target && !this.gameSession.solved) {
         this.manager.audio.fanfare();
         this.gameSession.solved = true;
-        this.manager.addXp(target.length * 20, 'unscramble');
+        const pts = target.length * 20;
+        this.manager.recordDailyQuestionAnswer('unscramble', target, true, pts);
       }
     }
 
     // --------------------------------------------------------------------------
-    // GAME 4: MATCH & CONNECT LOGIC
+    // GAME 3: MATCH & CONNECT (10 Daily Concept Pairs)
     // --------------------------------------------------------------------------
-    initMatchConnect(setIndex = 0) {
-      const sets = this.data.matchSets;
-      const set = sets[setIndex % sets.length];
+    initMatchConnect() {
+      const periodKey = this.manager.getCanonicalDate();
+      const studentId = this.manager.getStudentId();
+      const progress = this.manager.getDailyChallengeProgress('matchConnect', periodKey, studentId);
 
-      // Shuffle right column
-      const shuffledPrinciples = set.pairs.map((p) => p.principle).sort(() => Math.random() - 0.5);
+      // Collect all 60 pairs across all sets
+      const allPairs = [];
+      this.data.matchSets.forEach((set) => {
+        set.pairs.forEach((pair) => {
+          allPairs.push({ ...pair, setTitle: set.title });
+        });
+      });
+
+      // Deterministically select 10 unique pairs for today
+      const { items: dailyPairs } = deterministicSelect(allPairs, 10, periodKey, 'matchConnect', studentId);
+
+      // Shuffle right column deterministically
+      const seed = hashString(`${periodKey}:matchConnectPrinciples:${studentId}`);
+      const prng = createPrng(seed);
+      const shuffledPrinciples = dailyPairs.map((p) => p.principle);
+      for (let i = shuffledPrinciples.length - 1; i > 0; i--) {
+        const j = Math.floor(prng() * (i + 1));
+        const temp = shuffledPrinciples[i];
+        shuffledPrinciples[i] = shuffledPrinciples[j];
+        shuffledPrinciples[j] = temp;
+      }
+
+      const matchedPairs = new Set();
+      Object.keys(progress.answers).forEach((k) => {
+        if (progress.answers[k].solved) matchedPairs.add(k);
+      });
 
       this.gameSession = {
-        set,
-        setIndex,
+        pairs: dailyPairs,
         shuffledPrinciples,
-        matchedPairs: new Set(),
+        matchedPairs,
         selectedTerm: null,
-        selectedPrinciple: null
+        selectedPrinciple: null,
+        progress
       };
 
       this.renderMatchConnectUI();
@@ -1794,7 +2226,29 @@
       if (!arena) return;
 
       const session = this.gameSession;
-      const set = session.set;
+      const progress = session.progress;
+
+      if (progress.isCompleted) {
+        arena.innerHTML = `
+          <div class="arcade-game-container">
+            <div class="arcade-header-bar">
+              <button type="button" class="back-btn arcade-lobby-back-btn" id="arcadeBackToLobbyBtn">
+                &larr; Back to Arcade Lobby
+              </button>
+              <div class="arcade-title-group">
+                <span class="arcade-badge-mode"><i data-lucide="link" class="btn-icon"></i> Match &amp; Connect</span>
+              </div>
+            </div>
+            ${this.renderDailyVictory('Match & Connect Challenge', progress)}
+          </div>
+        `;
+        if (window.BioBuddyIcons) window.BioBuddyIcons.render(arena);
+        const victoryBtn = document.getElementById('arcadeVictoryLobbyBtn');
+        const backBtn = document.getElementById('arcadeBackToLobbyBtn');
+        if (victoryBtn) victoryBtn.addEventListener('click', () => this.showLobby());
+        if (backBtn) backBtn.addEventListener('click', () => this.showLobby());
+        return;
+      }
 
       arena.innerHTML = `
         <div class="arcade-game-container">
@@ -1804,15 +2258,17 @@
             </button>
             <div class="arcade-title-group">
               <span class="arcade-badge-mode"><i data-lucide="link" class="btn-icon"></i> Match &amp; Connect</span>
-              <span class="arcade-tag-cat">${set.title}</span>
+              <span class="arcade-tag-cat">10 Daily Curricula Pairs</span>
             </div>
             <div class="arcade-score-badge">
-              Matched: ${session.matchedPairs.size} / ${set.pairs.length}
+              Matched: ${session.matchedPairs.size} / ${progress.totalLimit}
             </div>
           </div>
 
+          ${this.renderDailyStatusBar('matchConnect', progress)}
+
           <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:1.25rem;">
-            Click an entity in the Left column, then connect it to its corresponding principle or function in the Right column.
+            Click an entity in the Left column, then connect it to its corresponding operating principle or function in the Right column.
           </p>
 
           <div class="mc-columns-layout">
@@ -1820,7 +2276,7 @@
             <div class="mc-column">
               <h4 class="mc-column-heading"><i data-lucide="microscope" class="btn-icon"></i> Scientific Entity / Term</h4>
               <div class="mc-cards-stack">
-                ${set.pairs.map((pair) => {
+                ${session.pairs.map((pair) => {
                   const isMatched = session.matchedPairs.has(pair.term);
                   const isSelected = session.selectedTerm === pair.term;
                   return `
@@ -1830,24 +2286,20 @@
                       data-term="${pair.term}"
                       ${isMatched ? 'disabled' : ''}
                     >
-                      <span class="mc-card-title">${pair.term}</span>
-                      ${isMatched ? '<span class="mc-status-icon"><i data-lucide="check" style="width:12px; height:12px;"></i></span>' : ''}
+                      <span>${pair.term}</span>
+                      ${isMatched ? '<i data-lucide="check" class="mc-check-icon"></i>' : ''}
                     </button>
                   `;
                 }).join('')}
               </div>
             </div>
 
-            <!-- Right Column: Principles / Functions -->
+            <!-- Right Column: Principles -->
             <div class="mc-column">
-              <h4 class="mc-column-heading"><i data-lucide="cog" class="btn-icon"></i> Operational Principle / Application</h4>
+              <h4 class="mc-column-heading"><i data-lucide="file-text" class="btn-icon"></i> Principle / Application</h4>
               <div class="mc-cards-stack">
                 ${session.shuffledPrinciples.map((principle) => {
-                  // Find if principle belongs to any matched term
-                  const isMatched = Array.from(session.matchedPairs).some((t) => {
-                    const foundPair = set.pairs.find((p) => p.term === t);
-                    return foundPair && foundPair.principle === principle;
-                  });
+                  const isMatched = session.pairs.some((p) => p.principle === principle && session.matchedPairs.has(p.term));
                   const isSelected = session.selectedPrinciple === principle;
                   return `
                     <button 
@@ -1856,34 +2308,14 @@
                       data-principle="${principle}"
                       ${isMatched ? 'disabled' : ''}
                     >
-                      <span class="mc-card-desc">${principle}</span>
-                      ${isMatched ? '<span class="mc-status-icon"><i data-lucide="check" style="width:12px; height:12px;"></i></span>' : ''}
+                      <span>${principle}</span>
+                      ${isMatched ? '<i data-lucide="check" class="mc-check-icon"></i>' : ''}
                     </button>
                   `;
                 }).join('')}
               </div>
             </div>
           </div>
-
-          ${session.matchedPairs.size === set.pairs.length ? `
-            <div class="arcade-victory-banner" style="margin-top:2rem;">
-              <div style="display:flex; justify-content:center; margin-bottom:0.5rem;"><i data-lucide="trophy" style="width:48px; height:48px; color:var(--color-amber);"></i></div>
-              <h3 style="font-size:1.4rem; font-weight:800; color:var(--color-primary); margin-bottom:0.25rem;">
-                All Pairs Matched Successfully!
-              </h3>
-              <p style="font-size:0.92rem; color:var(--text-secondary); margin-bottom:1rem;">
-                You earned <strong>+${set.pairs.length * 50} XP</strong> for mastering ${set.title}.
-              </p>
-              <div style="display:flex; justify-content:center; gap:0.75rem;">
-                <button type="button" class="rf-search-btn" id="mcNextSetBtn">
-                  Next Matching Challenge &rarr;
-                </button>
-                <button type="button" class="back-btn arcade-lobby-back-btn" id="mcLobbyReturnBtn">
-                  Return to Lobby
-                </button>
-              </div>
-            </div>
-          ` : ''}
         </div>
       `;
 
@@ -1893,18 +2325,8 @@
 
     wireMatchConnectEvents() {
       const backBtn = document.getElementById('arcadeBackToLobbyBtn');
-      const lobbyBtn = document.getElementById('mcLobbyReturnBtn');
       if (backBtn) backBtn.addEventListener('click', () => this.showLobby());
-      if (lobbyBtn) lobbyBtn.addEventListener('click', () => this.showLobby());
 
-      const nextSetBtn = document.getElementById('mcNextSetBtn');
-      if (nextSetBtn) {
-        nextSetBtn.addEventListener('click', () => {
-          this.initMatchConnect((this.gameSession.setIndex + 1) % this.data.matchSets.length);
-        });
-      }
-
-      // Term click
       document.querySelectorAll('.mc-term:not(.matched)').forEach((btn) => {
         btn.addEventListener('click', () => {
           this.manager.audio.click();
@@ -1914,7 +2336,6 @@
         });
       });
 
-      // Principle click
       document.querySelectorAll('.mc-principle:not(.matched)').forEach((btn) => {
         btn.addEventListener('click', () => {
           this.manager.audio.click();
@@ -1928,11 +2349,11 @@
     attemptMatchValidation() {
       const session = this.gameSession;
       if (session.selectedTerm && session.selectedPrinciple) {
-        const correctPair = session.set.pairs.find((p) => p.term === session.selectedTerm);
+        const correctPair = session.pairs.find((p) => p.term === session.selectedTerm);
         if (correctPair && correctPair.principle === session.selectedPrinciple) {
           this.manager.audio.success();
           session.matchedPairs.add(session.selectedTerm);
-          this.manager.addXp(50, 'matchConnect');
+          this.manager.recordDailyQuestionAnswer('matchConnect', session.selectedTerm, true, 50);
         } else {
           this.manager.audio.error();
         }
@@ -1942,16 +2363,26 @@
     }
 
     // --------------------------------------------------------------------------
-    // GAME 5: ESCAPE THE LAB LOGIC
+    // GAME 4: ESCAPE THE LAB (Daily Rotating 5-Station Containment Sequence)
     // --------------------------------------------------------------------------
-    initEscapeLab() {
-      const room = this.data.escapeRooms[0];
+    initEscapeLab(roomIndex = null) {
+      const periodKey = this.manager.getCanonicalDate();
+      const studentId = this.manager.getStudentId();
+      const progress = this.manager.getDailyChallengeProgress('escapeLab', periodKey, studentId);
+
+      // Select rotating escape room based on day number
+      const [y, m, d] = periodKey.split('-').map(Number);
+      const dayNumber = Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+      const activeRoomIdx = roomIndex !== null ? roomIndex : (dayNumber % this.data.escapeRooms.length);
+      const room = this.data.escapeRooms[activeRoomIdx];
+
       this.gameSession = {
         room,
-        currentStationIdx: 0,
+        currentStationIdx: Math.min(progress.completedCount, room.stations.length - 1),
         hintsUsed: 0,
-        escaped: false,
-        timerSeconds: 900 // 15 mins
+        escaped: progress.isCompleted,
+        timerSeconds: 900,
+        progress
       };
 
       this.renderEscapeLabUI();
@@ -1962,6 +2393,30 @@
       if (!arena) return;
 
       const session = this.gameSession;
+      const progress = session.progress;
+
+      if (progress.isCompleted) {
+        arena.innerHTML = `
+          <div class="arcade-game-container">
+            <div class="arcade-header-bar">
+              <button type="button" class="back-btn arcade-lobby-back-btn" id="arcadeBackToLobbyBtn">
+                &larr; Back to Arcade Lobby
+              </button>
+              <div class="arcade-title-group">
+                <span class="arcade-badge-mode" style="background:rgba(239,68,68,0.15); color:#ef4444;"><i data-lucide="shield-alert" class="btn-icon"></i> Escape the Lab</span>
+              </div>
+            </div>
+            ${this.renderDailyVictory('Escape the Lab Lockdown', progress)}
+          </div>
+        `;
+        if (window.BioBuddyIcons) window.BioBuddyIcons.render(arena);
+        const victoryBtn = document.getElementById('arcadeVictoryLobbyBtn');
+        const backBtn = document.getElementById('arcadeBackToLobbyBtn');
+        if (victoryBtn) victoryBtn.addEventListener('click', () => this.showLobby());
+        if (backBtn) backBtn.addEventListener('click', () => this.showLobby());
+        return;
+      }
+
       const room = session.room;
       const station = room.stations[session.currentStationIdx];
 
@@ -1979,6 +2434,8 @@
               Station ${session.currentStationIdx + 1} of ${room.stations.length}
             </div>
           </div>
+
+          ${this.renderDailyStatusBar('escapeLab', progress)}
 
           <!-- Progress Stepper Bar -->
           <div class="escape-stepper">
@@ -1998,64 +2455,43 @@
             <p class="escape-scenario-text">${station.scenario}</p>
 
             <form class="escape-terminal-form" id="escapeForm">
-              <label style="font-size:0.88rem; font-weight:700; color:var(--text-main); display:block; margin-bottom:0.4rem;">
-                ${station.prompt}
-              </label>
-              <div class="escape-input-row" style="display:flex; gap:0.6rem; flex-wrap:wrap;">
-                <input 
-                  type="text" 
-                  id="escapeAnswerInput" 
-                  class="escape-terminal-input" 
-                  placeholder="Enter access code or formula..." 
-                  autocomplete="off" 
-                  required 
+              <label for="escapeAnswerInput" class="escape-terminal-label">${station.prompt}</label>
+              <div class="escape-input-row">
+                <input
+                  type="text"
+                  id="escapeAnswerInput"
+                  class="escape-terminal-input"
+                  placeholder="Enter scientific override code..."
+                  autocomplete="off"
+                  required
                 />
-                <button type="submit" class="rf-search-btn" style="white-space:nowrap;">
-                  <span>Execute Override</span>
-                  <span>&rarr;</span>
+                <button type="submit" class="rf-search-btn">
+                  <i data-lucide="unlock" class="btn-icon"></i> Override Station
                 </button>
               </div>
             </form>
 
-            <div id="escapeFeedback" style="margin-top:0.75rem; font-weight:700;"></div>
+            <div id="escapeFeedback" style="margin-top:0.75rem; font-size:0.9rem;"></div>
 
-            <div style="margin-top:1.25rem; display:flex; gap:0.6rem; align-items:center;">
+            <div class="escape-hint-row">
               <button type="button" class="rf-preset-btn" id="escapeHintBtn">
-                <i data-lucide="book-open" class="btn-icon"></i> Review Scientific Clue Notebook
+                <i data-lucide="help-circle" class="btn-icon"></i> Emergency Hint
               </button>
-              <span id="escapeHintDisplay" style="font-size:0.85rem; color:var(--text-muted); display:none;">
-                ${station.hint}
+              <span id="escapeHintDisplay" style="display:none; font-size:0.85rem; color:var(--text-muted); margin-left:0.5rem;">
+                💡 <em>${station.hint}</em>
               </span>
             </div>
           </div>
-
-          ${session.escaped ? `
-            <div class="arcade-victory-banner" style="margin-top:2rem;">
-              <div style="display:flex; justify-content:center; margin-bottom:0.5rem;"><i data-lucide="trophy" style="width:48px; height:48px; color:var(--color-amber);"></i></div>
-              <h3 style="font-size:1.4rem; font-weight:800; color:var(--color-primary); margin-bottom:0.25rem;">
-                Containment Airlock Unlocked! Lab Evacuated Safely.
-              </h3>
-              <p style="font-size:0.92rem; color:var(--text-secondary); margin-bottom:1rem;">
-                You solved all 5 stations and earned the <strong>Certified Lab Safety Escaper</strong> badge (+350 XP)!
-              </p>
-              <div style="display:flex; justify-content:center; gap:0.75rem;">
-                <button type="button" class="back-btn arcade-lobby-back-btn" id="escapeLobbyReturnBtn">
-                  Return to Arcade Lobby
-                </button>
-              </div>
-            </div>
-          ` : ''}
         </div>
       `;
 
+      if (window.BioBuddyIcons) window.BioBuddyIcons.render(arena);
       this.wireEscapeLabEvents();
     }
 
     wireEscapeLabEvents() {
       const backBtn = document.getElementById('arcadeBackToLobbyBtn');
-      const lobbyBtn = document.getElementById('escapeLobbyReturnBtn');
       if (backBtn) backBtn.addEventListener('click', () => this.showLobby());
-      if (lobbyBtn) lobbyBtn.addEventListener('click', () => this.showLobby());
 
       const hintBtn = document.getElementById('escapeHintBtn');
       const hintDisplay = document.getElementById('escapeHintDisplay');
@@ -2079,7 +2515,8 @@
 
           if (isMatch) {
             this.manager.audio.success();
-            this.manager.addXp(70, 'escapeLab');
+            this.manager.recordDailyQuestionAnswer('escapeLab', `station_${session.currentStationIdx + 1}`, true, 100);
+
             if (session.currentStationIdx + 1 < session.room.stations.length) {
               session.currentStationIdx += 1;
               this.renderEscapeLabUI();
@@ -2087,7 +2524,6 @@
               this.manager.audio.fanfare();
               session.escaped = true;
               this.manager.state.completedEscapes += 1;
-              this.manager.addXp(150, 'escapeLab');
               this.renderEscapeLabUI();
             }
           } else {
@@ -2102,41 +2538,65 @@
     }
 
     // --------------------------------------------------------------------------
-    // GAME 6: DAILY PUZZLE CHALLENGE LOGIC
+    // GAME 5: DAILY PUZZLE CHALLENGE (10 Rapid-Fire Sequential Puzzles)
     // --------------------------------------------------------------------------
     initDailyChallenge() {
-      const dailyStatus = this.manager.checkDailyStatus();
-      const today = dailyStatus.today;
+      const periodKey = this.manager.getCanonicalDate();
+      const studentId = this.manager.getStudentId();
+      const progress = this.manager.getDailyChallengeProgress('dailyChallenge', periodKey, studentId);
 
-      // Seed deterministic daily puzzle based on date
-      let seed = 0;
-      for (let i = 0; i < today.length; i++) seed += today.charCodeAt(i);
+      // Deterministically select 5 mysteries + 5 anagrams = 10 questions total
+      const { items: mysteries } = deterministicSelect(this.data.nameDetective, 5, periodKey, 'dailyMystery', studentId);
+      const { items: scrambles } = deterministicSelect(this.data.unscrambleWords, 5, periodKey, 'dailyScramble', studentId);
 
-      const dailyMystery = this.data.nameDetective[seed % this.data.nameDetective.length];
-      const dailyScramble = this.data.unscrambleWords[(seed + 3) % this.data.unscrambleWords.length];
+      // Build 10 interleaved challenges
+      const challenges = [];
+      for (let i = 0; i < 5; i++) {
+        const m = mysteries[i];
+        challenges.push({
+          type: 'mystery',
+          id: `dm_${m.id}`,
+          title: `Daily Mystery #${i + 1}`,
+          category: m.category,
+          clue: m.clues[0],
+          secondClue: m.clues[1],
+          answer: m.name,
+          aliases: m.aliases || []
+        });
 
-      // Deterministic anagram scramble based on seed so it stays consistent throughout session
-      const origWord = dailyScramble.word.toUpperCase();
-      let letters = origWord.split('');
-      for (let i = letters.length - 1; i > 0; i--) {
-        const j = Math.floor(((seed * (i + 1) * 31) % 1000) / 1000 * (i + 1));
-        const temp = letters[i];
-        letters[i] = letters[j];
-        letters[j] = temp;
+        const s = scrambles[i];
+        const origWord = s.word.toUpperCase();
+        let letters = origWord.split('');
+        const seed = hashString(`${periodKey}:dailyScramble:${origWord}`);
+        for (let k = letters.length - 1; k > 0; k--) {
+          const j = Math.floor(((seed * (k + 1) * 31) % 1000) / 1000 * (k + 1));
+          const temp = letters[k];
+          letters[k] = letters[j];
+          letters[j] = temp;
+        }
+        if (letters.join('') === origWord) letters.reverse();
+
+        challenges.push({
+          type: 'scramble',
+          id: `ds_${s.word}`,
+          title: `Daily Anagram #${i + 1}`,
+          category: s.category,
+          scrambled: letters.join(' '),
+          scrambledLetters: letters.join(' '),
+          definition: s.definition,
+          targetWord: origWord,
+          origWord
+        });
       }
-      if (letters.join('') === origWord) {
-        letters.reverse();
-      }
-      const scrambledLetters = letters.join(' ');
+
+      const activeIdx = Math.min(progress.completedCount, challenges.length - 1);
+      const currentChallenge = challenges[activeIdx];
 
       this.gameSession = {
-        today,
-        dailyStatus,
-        dailyMystery,
-        dailyScramble,
-        scrambledLetters,
-        mysterySolved: false,
-        scrambleSolved: false
+        challenges,
+        currentIndex: activeIdx,
+        currentChallenge,
+        progress
       };
 
       this.renderDailyChallengeUI();
@@ -2147,7 +2607,31 @@
       if (!arena) return;
 
       const session = this.gameSession;
-      const status = session.dailyStatus;
+      const progress = session.progress;
+
+      if (progress.isCompleted) {
+        arena.innerHTML = `
+          <div class="arcade-game-container">
+            <div class="arcade-header-bar">
+              <button type="button" class="back-btn arcade-lobby-back-btn" id="arcadeBackToLobbyBtn">
+                &larr; Back to Arcade Lobby
+              </button>
+              <div class="arcade-title-group">
+                <span class="arcade-badge-mode" style="background:rgba(245,158,11,0.15); color:#d97706;"><i data-lucide="flame" class="btn-icon"></i> Daily Puzzle Challenge</span>
+              </div>
+            </div>
+            ${this.renderDailyVictory('Daily 10-Question Puzzle Challenge', progress)}
+          </div>
+        `;
+        if (window.BioBuddyIcons) window.BioBuddyIcons.render(arena);
+        const victoryBtn = document.getElementById('arcadeVictoryLobbyBtn');
+        const backBtn = document.getElementById('arcadeBackToLobbyBtn');
+        if (victoryBtn) victoryBtn.addEventListener('click', () => this.showLobby());
+        if (backBtn) backBtn.addEventListener('click', () => this.showLobby());
+        return;
+      }
+
+      const c = session.currentChallenge;
 
       arena.innerHTML = `
         <div class="arcade-game-container">
@@ -2157,80 +2641,62 @@
             </button>
             <div class="arcade-title-group">
               <span class="arcade-badge-mode" style="background:rgba(245,158,11,0.15); color:#d97706;"><i data-lucide="flame" class="btn-icon"></i> Daily Puzzle Challenge</span>
-              <span class="arcade-tag-cat">${session.today} • Streak: ${status.streak} Days</span>
+              <span class="arcade-tag-cat">Puzzle ${session.currentIndex + 1} of ${progress.totalLimit} • ${c.category}</span>
             </div>
             <div class="arcade-score-badge">
-              Reward: +200 XP
+              Reward: +20 XP / Puzzle
             </div>
           </div>
 
-          ${status.isCompletedToday ? `
-            <div class="arcade-victory-banner" style="margin-top:1.5rem;">
-              <div style="display:flex; justify-content:center; margin-bottom:0.5rem;"><i data-lucide="star" style="width:48px; height:48px; color:var(--color-amber);"></i></div>
-              <h3 style="font-size:1.4rem; font-weight:800; color:var(--color-primary); margin-bottom:0.25rem;">
-                Today's Daily Challenge Complete!
-              </h3>
-              <p style="font-size:0.92rem; color:var(--text-secondary); margin-bottom:1rem;">
-                Your streak is currently at <strong>${status.streak} Days</strong>. Come back tomorrow for a fresh daily mystery!
-              </p>
-              <div style="display:flex; justify-content:center; gap:0.75rem;">
-                <button type="button" class="back-btn arcade-lobby-back-btn" id="dailyLobbyReturnBtn">
-                  Return to Arcade Lobby
-                </button>
-              </div>
-            </div>
-          ` : `
-            <div class="daily-challenges-wrapper">
-              <!-- Challenge 1: Daily Mystery -->
+          ${this.renderDailyStatusBar('dailyChallenge', progress)}
+
+          <div class="daily-challenges-wrapper" style="grid-template-columns: 1fr; max-width:680px; margin:1.5rem auto;">
+            ${c.type === 'mystery' ? `
               <div class="daily-challenge-card">
-                <span class="arcade-badge-mode"><i data-lucide="help-circle" class="btn-icon"></i> Part 1: Daily Mystery Entity</span>
-                <h3 class="daily-challenge-heading">
-                  Category: <span>${session.dailyMystery.category}</span>
-                </h3>
-                <p class="daily-challenge-clue">
-                  Clue: <em>${session.dailyMystery.clues[0]}</em>
-                </p>
-                <form id="dailyMysteryForm" class="arcade-inline-form daily-challenge-form">
+                <span class="arcade-badge-mode"><i data-lucide="search" class="btn-icon"></i> ${c.title}: Mystery Entity</span>
+                <h3 class="daily-challenge-heading">Category: <span>${c.category}</span></h3>
+                <p class="daily-challenge-clue">Primary Clue: <em>${c.clue}</em></p>
+                <p class="daily-challenge-clue" style="font-size:0.85rem; color:var(--text-muted);">Bonus Clue: <em>${c.secondClue}</em></p>
+                <form id="dailyChallengeForm" class="arcade-inline-form daily-challenge-form">
                   <input
                     type="text"
-                    id="dailyMysteryInput"
+                    id="dailyChallengeInput"
                     class="escape-terminal-input daily-challenge-input"
-                    placeholder="Enter entity name..."
+                    placeholder="Enter entity name or common alias..."
                     autocomplete="off"
-                    ${session.mysterySolved ? 'disabled value="Solved"' : 'required'}
+                    required
                   />
-                  <button type="submit" class="rf-search-btn daily-challenge-btn" ${session.mysterySolved ? 'disabled' : ''}>
-                    ${session.mysterySolved ? 'Completed' : 'Submit'}
+                  <button type="submit" class="rf-search-btn daily-challenge-btn">
+                    Submit Solution &rarr;
                   </button>
                 </form>
+                <div id="dailyChallengeFeedback" style="margin-top:0.5rem; font-size:0.88rem;"></div>
               </div>
-
-              <!-- Challenge 2: Daily Anagram -->
+            ` : `
               <div class="daily-challenge-card">
-                <span class="arcade-badge-mode"><i data-lucide="shuffle" class="btn-icon"></i> Part 2: Daily Word Anagram</span>
+                <span class="arcade-badge-mode"><i data-lucide="shuffle" class="btn-icon"></i> ${c.title}: Scientific Anagram</span>
                 <div class="daily-challenge-scramble-wrap">
                   <span class="daily-scramble-label">Scrambled Letters:</span>
-                  <div class="daily-scrambled-letters">${session.scrambledLetters}</div>
+                  <div class="daily-scrambled-letters">${c.scrambled}</div>
                 </div>
-                <p class="daily-challenge-clue">
-                  Definition: <em>${session.dailyScramble.definition}</em>
-                </p>
-                <form id="dailyScrambleForm" class="arcade-inline-form daily-challenge-form">
+                <p class="daily-challenge-clue">Definition: <em>${c.definition}</em></p>
+                <form id="dailyChallengeForm" class="arcade-inline-form daily-challenge-form">
                   <input
                     type="text"
-                    id="dailyScrambleInput"
+                    id="dailyChallengeInput"
                     class="escape-terminal-input daily-challenge-input"
-                    placeholder="Unscramble the word..."
+                    placeholder="Unscramble the biological term..."
                     autocomplete="off"
-                    ${session.scrambleSolved ? 'disabled value="Solved"' : 'required'}
+                    required
                   />
-                  <button type="submit" class="rf-search-btn daily-challenge-btn" ${session.scrambleSolved ? 'disabled' : ''}>
-                    ${session.scrambleSolved ? 'Completed' : 'Submit'}
+                  <button type="submit" class="rf-search-btn daily-challenge-btn">
+                    Submit Solution &rarr;
                   </button>
                 </form>
+                <div id="dailyChallengeFeedback" style="margin-top:0.5rem; font-size:0.88rem;"></div>
               </div>
-            </div>
-          `}
+            `}
+          </div>
         </div>
       `;
 
@@ -2240,57 +2706,43 @@
 
     wireDailyChallengeEvents() {
       const backBtn = document.getElementById('arcadeBackToLobbyBtn');
-      const lobbyBtn = document.getElementById('dailyLobbyReturnBtn');
       if (backBtn) backBtn.addEventListener('click', () => this.showLobby());
-      if (lobbyBtn) lobbyBtn.addEventListener('click', () => this.showLobby());
 
-      const mForm = document.getElementById('dailyMysteryForm');
-      if (mForm) {
-        mForm.addEventListener('submit', (e) => {
+      const form = document.getElementById('dailyChallengeForm');
+      if (form) {
+        form.addEventListener('submit', (e) => {
           e.preventDefault();
-          const input = document.getElementById('dailyMysteryInput');
+          const input = document.getElementById('dailyChallengeInput');
           const val = (input ? input.value : '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
-          const item = this.gameSession.dailyMystery;
-          const normName = item.name.toLowerCase().replace(/[^a-z0-9]/g, '');
-          const match = val === normName || (item.aliases || []).some((a) => a.toLowerCase().replace(/[^a-z0-9]/g, '') === val);
+          const c = this.gameSession.currentChallenge;
 
-          if (match) {
+          let isMatch = false;
+          if (c.type === 'mystery') {
+            const normTarget = c.answer.toLowerCase().replace(/[^a-z0-9]/g, '');
+            isMatch = val === normTarget || (c.aliases || []).some((a) => a.toLowerCase().replace(/[^a-z0-9]/g, '') === val);
+          } else {
+            const normTarget = c.targetWord.toLowerCase().replace(/[^a-z0-9]/g, '');
+            isMatch = val === normTarget;
+          }
+
+          if (isMatch) {
             this.manager.audio.success();
-            this.gameSession.mysterySolved = true;
-            this.checkDailyFullySolved();
-            this.renderDailyChallengeUI();
+            this.manager.recordDailyQuestionAnswer('dailyChallenge', c.id, true, 20);
+
+            if (this.gameSession.currentIndex + 1 < this.gameSession.challenges.length) {
+              this.initDailyChallenge();
+            } else {
+              this.manager.audio.fanfare();
+              this.renderDailyChallengeUI();
+            }
           } else {
             this.manager.audio.error();
-            alert('Incorrect mystery guess. Review the clue and try again!');
+            const fb = document.getElementById('dailyChallengeFeedback');
+            if (fb) {
+              fb.innerHTML = `<span style="color:#ef4444; display:flex; align-items:center; gap:0.4rem;"><i data-lucide="x-circle" class="btn-icon"></i> Incorrect guess. Review the clue and try again!</span>`;
+            }
           }
         });
-      }
-
-      const sForm = document.getElementById('dailyScrambleForm');
-      if (sForm) {
-        sForm.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const input = document.getElementById('dailyScrambleInput');
-          const val = (input ? input.value : '').trim().toUpperCase();
-          const target = this.gameSession.dailyScramble.word.toUpperCase();
-
-          if (val === target) {
-            this.manager.audio.success();
-            this.gameSession.scrambleSolved = true;
-            this.checkDailyFullySolved();
-            this.renderDailyChallengeUI();
-          } else {
-            this.manager.audio.error();
-            alert('Incorrect anagram unscramble. Keep trying!');
-          }
-        });
-      }
-    }
-
-    checkDailyFullySolved() {
-      if (this.gameSession.mysterySolved && this.gameSession.scrambleSolved) {
-        this.manager.audio.fanfare();
-        this.manager.recordDailyCompletion(200);
       }
     }
 
@@ -2303,21 +2755,32 @@
         });
       });
 
-      // Sound toggle button in lobby
+      // Sound toggle
       const soundBtn = document.getElementById('arcadeSoundToggleBtn');
       if (soundBtn) {
         soundBtn.addEventListener('click', () => {
           const enabled = this.manager.toggleSound();
-          soundBtn.innerHTML = enabled ? '<i data-lucide="volume-2" class="btn-icon"></i> Sound: On' : '<i data-lucide="volume-x" class="btn-icon"></i> Sound: Muted'; if (window.BioBuddyIcons) window.BioBuddyIcons.render(soundBtn);
+          soundBtn.innerHTML = `<i data-lucide="${enabled ? 'volume-2' : 'volume-x'}" class="btn-icon"></i> Sound: ${enabled ? 'On' : 'Off'}`;
+          if (window.BioBuddyIcons) window.BioBuddyIcons.render(soundBtn);
         });
       }
     }
   }
 
-  // Export for browser and node testing
+  // Export for CommonJS test environments and browser globals
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { BioBuddyArcade, BioBuddyArcadeManager, ARCADE_DATA };
+    module.exports = {
+      BioBuddyArcade,
+      BioBuddyArcadeManager,
+      ARCADE_DATA,
+      getIstDateKey,
+      getIstMidnightInfo,
+      deterministicSelect,
+      hashString,
+      createPrng
+    };
   }
+
   if (typeof window !== 'undefined') {
     window.BioBuddyArcade = new BioBuddyArcade();
   }

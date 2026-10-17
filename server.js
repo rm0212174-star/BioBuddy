@@ -119,24 +119,156 @@ function clearDailyQuotaExhausted() {
 const DAILY_AI_QUESTION_LIMIT = 10;
 const aiUserDailyUsage = new Map(); // key: `${userKey}_${kolkataDate}` -> { count: number, lastPrompt: string, lastSuccessAt: number }
 
-function getKolkataDateString() {
+function getKolkataDateString(date = new Date()) {
   try {
-    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
   } catch (_) {
     const istOffset = 5.5 * 60 * 60 * 1000;
-    return new Date(Date.now() + istOffset).toISOString().slice(0, 10);
+    return new Date(date.getTime() + istOffset).toISOString().slice(0, 10);
   }
+}
+
+/**
+ * Calculates canonical time until 12:00 AM IST (Asia/Kolkata midnight reset).
+ */
+function getIstMidnightInfo(now = new Date()) {
+  const istDateStr = getKolkataDateString(now);
+  const [year, month, day] = istDateStr.split('-').map(Number);
+
+  // In IST (UTC+05:30), midnight at start of IST day D is at 18:30:00 UTC of day D-1.
+  // Next midnight for the current IST day is at 18:30:00 UTC of year-month-day.
+  const nextMidnightUtc = new Date(Date.UTC(year, month - 1, day, 18, 30, 0, 0));
+  let msUntilMidnight = nextMidnightUtc.getTime() - now.getTime();
+  if (msUntilMidnight <= 0) {
+    nextMidnightUtc.setUTCDate(nextMidnightUtc.getUTCDate() + 1);
+    msUntilMidnight = nextMidnightUtc.getTime() - now.getTime();
+  }
+
+  const secondsUntilMidnight = Math.max(0, Math.floor(msUntilMidnight / 1000));
+  const hours = Math.floor(secondsUntilMidnight / 3600);
+  const minutes = Math.floor((secondsUntilMidnight % 3600) / 60);
+  const seconds = secondsUntilMidnight % 60;
+
+  return {
+    periodKey: istDateStr,
+    istDateStr,
+    timeZone: 'Asia/Kolkata',
+    nextResetIso: nextMidnightUtc.toISOString(),
+    msUntilMidnight,
+    secondsUntilMidnight,
+    formattedCountdown: `${hours}h ${minutes}m ${seconds}s`
+  };
+}
+
+const ARCADE_GAMES_CONFIG = {
+  nameDetective: { dailyLimit: 10, name: 'Name Detective', category: 'Deduction' },
+  unscramble: { dailyLimit: 10, name: 'Unscramble the Word', category: 'Anagrams' },
+  matchConnect: { dailyLimit: 10, name: 'Match & Connect', category: 'Pairs' },
+  escapeLab: { dailyLimit: 5, name: 'Escape the Lab', category: 'Escape Room', establishedLimit: true },
+  dailyChallenge: { dailyLimit: 10, name: 'Daily Puzzle Challenge', category: 'Daily Streak' }
+};
+
+const arcadeDailyCompletions = new Map();
+
+function handleArcadeDaily(req, res) {
+  const now = new Date();
+  const resetInfo = getIstMidnightInfo(now);
+
+  sendJson(req, res, 200, {
+    ok: true,
+    timezone: 'Asia/Kolkata',
+    timeZone: 'Asia/Kolkata',
+    periodKey: resetInfo.periodKey,
+    serverTime: now.getTime(),
+    resetAt: resetInfo.nextResetIso,
+    secondsUntilReset: resetInfo.secondsUntilMidnight,
+    secondsUntilMidnight: resetInfo.secondsUntilMidnight,
+    formattedCountdown: resetInfo.formattedCountdown,
+    games: ARCADE_GAMES_CONFIG
+  });
+}
+
+async function handleArcadeProgress(req, res) {
+  let body = {};
+  try {
+    body = await parseJsonBody(req);
+  } catch (err) {
+    return sendJson(req, res, err.statusCode || 400, {
+      ok: false,
+      error: 'INVALID_JSON',
+      message: 'Request body must be valid JSON.'
+    });
+  }
+
+  const { gameId, periodKey, score, questionsCompleted, isCompleted } = body;
+  if (!gameId || !ARCADE_GAMES_CONFIG[gameId]) {
+    return sendJson(req, res, 400, {
+      ok: false,
+      error: 'INVALID_GAME_ID',
+      message: `Unknown arcade game: ${gameId}`
+    });
+  }
+
+  const currentPeriod = getKolkataDateString();
+  const targetPeriod = periodKey || currentPeriod;
+  const studentId = getUserIdFromRequest(req, body);
+  const completionKey = `${studentId}_${gameId}_${targetPeriod}`;
+
+  const existing = arcadeDailyCompletions.get(completionKey);
+  if (existing && existing.completed) {
+    return sendJson(req, res, 200, {
+      ok: true,
+      success: true,
+      alreadyCompleted: true,
+      periodKey: targetPeriod,
+      gameId,
+      score: existing.score,
+      pointsAwarded: 0,
+      xpAwarded: 0,
+      message: 'Daily challenge already recorded for this period.'
+    });
+  }
+
+  const completedCount = Number(body.questionsCompleted ?? body.completedQuestions ?? 0);
+  const isDone = Boolean(body.isCompleted || (completedCount >= ARCADE_GAMES_CONFIG[gameId].dailyLimit));
+  const sanitizedScore = Math.max(0, Math.min(Number(score) || 0, 2000));
+  const record = {
+    completed: isDone,
+    score: sanitizedScore,
+    questionsCompleted: completedCount,
+    totalQuestions: ARCADE_GAMES_CONFIG[gameId].dailyLimit,
+    completedAt: Date.now()
+  };
+
+  if (record.completed) {
+    arcadeDailyCompletions.set(completionKey, record);
+  }
+
+  const points = record.completed ? Math.min(sanitizedScore, 500) : 0;
+  return sendJson(req, res, 200, {
+    ok: true,
+    success: true,
+    alreadyCompleted: false,
+    periodKey: targetPeriod,
+    gameId,
+    score: sanitizedScore,
+    pointsAwarded: points,
+    xpAwarded: points,
+    message: record.completed ? 'Daily challenge completed and recorded.' : 'Progress saved.'
+  });
 }
 
 function getUserIdFromRequest(req, body = {}) {
   // 1. Check custom user identity headers
-  const headerUserId = req.headers['x-biobuddy-user-id'] || req.headers['x-user-id'];
+  const headers = (req && req.headers) ? req.headers : {};
+  const headerUserId = headers['x-biobuddy-user-id'] || headers['x-user-id'];
   if (headerUserId && typeof headerUserId === 'string' && headerUserId.trim()) {
     return headerUserId.trim();
   }
 
   // 2. Check JSON body fields
   if (body && typeof body === 'object') {
+    if (typeof body.studentId === 'string' && body.studentId.trim()) return body.studentId.trim();
     if (typeof body.userId === 'string' && body.userId.trim()) return body.userId.trim();
     if (typeof body.userEmail === 'string' && body.userEmail.trim()) return body.userEmail.trim().toLowerCase();
   }
@@ -281,6 +413,9 @@ function getClientIp(req) {
 
 // --- 4. Request Body Parser ---
 function parseJsonBody(req) {
+  if (req && req.body && typeof req.body === 'object') {
+    return Promise.resolve(req.body);
+  }
   return new Promise((resolve, reject) => {
     let raw = '';
     let bytesReceived = 0;
@@ -316,7 +451,7 @@ function parseJsonBody(req) {
 
 // Generate dynamic CORS headers based on origin
 function getCorsHeaders(req) {
-  const origin = req.headers.origin;
+  const origin = (req && req.headers && req.headers.origin) ? req.headers.origin : '';
   const appOrigin = (process.env.APP_ORIGIN || process.env.RENDER_EXTERNAL_URL || '').trim().replace(/\/$/, '');
   const originClean = (origin || '').trim().replace(/\/$/, '');
   
@@ -347,8 +482,14 @@ function sendJson(req, res, statusCode, data, headers = {}) {
   const corsHeaders = getCorsHeaders(req);
   
   // If production and APP_ORIGIN / RENDER_EXTERNAL_URL is missing and we don't have a valid allowedOrigin
-  if (!process.env.APP_ORIGIN && !process.env.RENDER_EXTERNAL_URL && !corsHeaders['Access-Control-Allow-Origin'] && req.headers.origin) {
+  if (req && req.headers && !process.env.APP_ORIGIN && !process.env.RENDER_EXTERNAL_URL && !corsHeaders['Access-Control-Allow-Origin'] && req.headers.origin) {
     console.warn('[CORS] Cross-origin request denied because APP_ORIGIN is not configured.');
+  }
+
+  if (res && typeof res.status === 'function' && typeof res.json === 'function') {
+    res.status(statusCode);
+    res.json(data);
+    return;
   }
 
   res.writeHead(statusCode, {
@@ -1741,6 +1882,15 @@ const server = http.createServer((req, res) => {
     return handleQuizLeaderboard(req, res, parsedUrl);
   }
 
+  // Arcade Daily Challenge & Rotation Routes
+  if (pathname === '/api/arcade/daily' && method === 'GET') {
+    return handleArcadeDaily(req, res);
+  }
+
+  if (pathname === '/api/arcade/progress' && method === 'POST') {
+    return handleArcadeProgress(req, res);
+  }
+
   // Supabase Auth Configuration Route
   if (pathname === '/api/auth/config' && method === 'GET') {
     return handleAuthConfig(req, res);
@@ -1777,8 +1927,8 @@ const server = http.createServer((req, res) => {
   res.end('Method Not Allowed');
 });
 
-// Start the server if not in test environment
-if (process.env.NODE_ENV !== 'test') {
+// Start the server if not in test environment and run directly
+if (process.env.NODE_ENV !== 'test' && require.main === module) {
   server.on('error', (err) => {
     if (err.code === 'EADDRINUSE') {
       console.error(`\n❌ [Server Error] Port ${PORT} is already in use by another process.`);
@@ -1823,5 +1973,10 @@ module.exports = {
   recordUserQuestionSuccess,
   getKolkataDateString,
   aiUserDailyUsage,
-  handleAiAllowance
+  handleAiAllowance,
+  getIstMidnightInfo,
+  handleArcadeDaily,
+  handleArcadeProgress,
+  ARCADE_GAMES_CONFIG,
+  arcadeDailyCompletions
 };
