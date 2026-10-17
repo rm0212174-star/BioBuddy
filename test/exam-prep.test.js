@@ -403,7 +403,7 @@ async function runExamPrepTests() {
         exam: 'gate-xl',
         mode: 'subject_wise',
         subjectCodes: ['XL-S'],
-        questionCount: 3,
+        questionCount: 10,
         yearStart: 2023,
         yearEnd: 2024,
         sourceMode: 'all',

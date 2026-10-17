@@ -32,7 +32,7 @@ class BioBuddyExamServer {
 
     this.config = {
       perQuestionGraceMs: 3000,
-      maxTestGenerationsPerMinute: 8,
+      maxTestGenerationsPerMinute: 30,
       maxAnswersPerMinute: 120,
       staleAttemptTtlMs: 240 * 60 * 1000, // 4 hours TTL
       ...options
@@ -348,8 +348,19 @@ class BioBuddyExamServer {
       }
 
       if (!isGate && normUnits.length > 0 && mode !== 'full_mock') {
-        const uId = (q.unitId || q.unitCode || '').toLowerCase();
-        if (!normUnits.some(u => uId.includes(u))) return false;
+        const cleanStr = s => String(s || '').toLowerCase().replace(/[\s\-_]/g, '');
+        const targetCleanUnits = normUnits.map(cleanStr);
+        const qUnitIdClean = cleanStr(q.unitId);
+        const qUnitCodeClean = cleanStr(q.unitCode);
+        const qPartClean = cleanStr(q.part);
+        const qSectionClean = cleanStr(q.section);
+        const matchesUnit = targetCleanUnits.some(u => 
+          qUnitIdClean === u || 
+          qUnitCodeClean === u || 
+          qPartClean === u || 
+          qSectionClean === u
+        );
+        if (!matchesUnit) return false;
       }
 
       if (difficulty && difficulty !== 'All' && difficulty !== 'all') {

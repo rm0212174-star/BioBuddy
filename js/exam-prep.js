@@ -596,7 +596,7 @@
                   <h3 class="csir-unit-title">${u.title}</h3>
                   <span class="csir-unit-short">${u.shortTitle}</span>
                   <div class="csir-unit-footer">
-                    <button type="button" class="btn btn-secondary btn-sm btn-csir-direct-unit" data-unit-code="${u.code}">
+                    <button type="button" class="btn btn-primary btn-sm btn-csir-direct-unit" data-unit-code="${u.code}">
                       Start Practice (10 Qs) &rarr;
                     </button>
                   </div>

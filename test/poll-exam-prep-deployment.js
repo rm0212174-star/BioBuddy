@@ -331,8 +331,77 @@ async function main() {
     fs.writeFileSync(path.join(ARTIFACT_DIR, 'live-production-exam-prep-review.png'), Buffer.from(reviewShot.data, 'base64'));
     console.log('📸 Saved live-production-exam-prep-review.png');
 
+    // 5. Return to Dashboard and Test CSIR NET Unit 6 Practice (Direct User Bug Scenario)
+    console.log('👉 Navigating back to Dashboard to test CSIR NET Unit 6 Practice...');
+    await cdp.eval(`(() => {
+      const backBtn = document.getElementById('btnResultsBackDashboard');
+      if (backBtn) backBtn.click();
+    })()`);
+    await sleep(1500);
+
+    // Switch to CSIR NET
+    console.log('👉 Switching to CSIR-UGC NET tab...');
+    await cdp.eval(`(() => {
+      const csirTabBtn = document.getElementById('toggleCsirBtn');
+      if (csirTabBtn) csirTabBtn.click();
+    })()`);
+    await sleep(1500);
+
+    // Verify CSIR Unit 6 Card & Button Styling
+    const buttonStyles = await cdp.eval(`(() => {
+      const btn = document.querySelector('.btn-csir-direct-unit[data-unit-code="Unit 6"]');
+      if (!btn) return null;
+      const comp = window.getComputedStyle(btn);
+      return {
+        fontFamily: comp.fontFamily,
+        backgroundColor: comp.backgroundColor,
+        borderRadius: comp.borderRadius,
+        color: comp.color,
+        fontWeight: comp.fontWeight
+      };
+    })()`);
+    console.log('🎨 Live CSIR Unit 6 Button Style:', buttonStyles);
+
+    assert.ok(buttonStyles && buttonStyles.fontFamily.includes('Plus Jakarta Sans'), 'Button must use Plus Jakarta Sans font');
+    assert.strictEqual(buttonStyles.backgroundColor, 'rgb(13, 148, 136)', 'Button must use BioBuddy primary teal');
+
+    // Capture CSIR Dashboard with styled buttons
+    const csirDashShot = await cdp.send('Page.captureScreenshot', { format: 'png' });
+    fs.writeFileSync(path.join(ARTIFACT_DIR, 'live-production-csir-dashboard.png'), Buffer.from(csirDashShot.data, 'base64'));
+    console.log('📸 Saved live-production-csir-dashboard.png');
+
+    // Click "Start Practice (10 Qs) ->" on Unit 6 (System Physiology - Plant)
+    console.log('👉 Launching Direct Practice for CSIR Unit 6 (System Physiology - Plant)...');
+    await cdp.eval(`(() => {
+      const btn = document.querySelector('.btn-csir-direct-unit[data-unit-code="Unit 6"]');
+      if (btn) btn.click();
+    })()`);
+    await sleep(3000);
+
+    const csirArenaState = await cdp.eval(`(() => {
+      const arena = document.querySelector('.arena-wrapper');
+      const questionText = document.querySelector('.question-statement');
+      const options = document.querySelectorAll('.exam-option-item');
+      const sectionTag = document.querySelector('.arena-section-tag');
+      return {
+        arenaVisible: Boolean(arena && window.getComputedStyle(arena).display !== 'none'),
+        hasStem: Boolean(questionText && questionText.textContent.length > 5),
+        optionsCount: options.length,
+        sectionText: sectionTag ? sectionTag.textContent.trim() : null
+      };
+    })()`);
+    console.log('⚡ CSIR Unit 6 Arena State:', csirArenaState);
+
+    assert.strictEqual(csirArenaState.arenaVisible, true, 'CSIR Unit 6 Arena must launch successfully without errors');
+    assert.strictEqual(csirArenaState.hasStem, true, 'Question stem must be populated');
+    assert.strictEqual(csirArenaState.optionsCount, 4, 'Must have 4 options');
+
+    const csirArenaShot = await cdp.send('Page.captureScreenshot', { format: 'png' });
+    fs.writeFileSync(path.join(ARTIFACT_DIR, 'live-production-csir-unit6-arena.png'), Buffer.from(csirArenaShot.data, 'base64'));
+    console.log('📸 Saved live-production-csir-unit6-arena.png');
+
     console.log('\n============================================================');
-    console.log('🎉 LIVE PRODUCTION VERIFICATION COMPLETE: ALL 4 VIEWS PASSED!');
+    console.log('🎉 LIVE PRODUCTION VERIFICATION COMPLETE: ALL 5 PASSES SUCCEEDED!');
     console.log('============================================================\n');
 
   } finally {

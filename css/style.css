@@ -15644,27 +15644,29 @@ table, .comparison-matrix-table, .opportunity-table {
 }
 
 .exam-option-item.selected {
-  border-color: var(--color-primary, #2563eb);
-  background: #eff6ff;
+  border-color: var(--color-primary, #0d9488);
+  background: var(--color-primary-light, #f0fdfa);
 }
 
 .option-prefix {
   font-weight: 800;
-  font-size: 0.95rem;
-  width: 26px;
-  height: 26px;
+  font-size: 0.92rem;
+  width: 28px;
+  height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: var(--bg-surface-secondary, #e2e8f0);
+  background: var(--bg-subtle, #f1f5f9);
+  border: 1px solid var(--border-color, #e2e8f0);
   color: var(--text-secondary, #475569);
   flex-shrink: 0;
 }
 
 .exam-option-item.selected .option-prefix {
-  background: var(--color-primary, #2563eb);
+  background: var(--color-primary, #0d9488);
   color: #ffffff;
+  border-color: var(--color-primary, #0d9488);
 }
 
 .option-text {
@@ -15704,8 +15706,8 @@ table, .comparison-matrix-table, .opportunity-table {
 }
 
 .nat-numeric-field:focus {
-  border-color: var(--color-primary, #2563eb);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  border-color: var(--color-primary, #0d9488);
+  box-shadow: 0 0 0 3px var(--color-primary-subtle, #ccfbf1);
 }
 
 .q-actions-bar {
@@ -15777,7 +15779,7 @@ table, .comparison-matrix-table, .opportunity-table {
 }
 
 .palette-btn.current {
-  outline: 3px solid #2563eb;
+  outline: 3px solid var(--color-primary, #0d9488);
   outline-offset: 1px;
 }
 
@@ -16293,8 +16295,138 @@ table, .comparison-matrix-table, .opportunity-table {
 
 
 /* ==========================================================================
-   BioBuddy Exam Preparation - Direct Practice, Syllabus Viewer & Filter Modals
+   CANONICAL BIOBUDDY BUTTON & INTERACTIVE COMPONENT SYSTEM
+   Harmonized with Plus Jakarta Sans & Biotech Design Tokens
    ========================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  font-weight: 700;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  padding: 0.6rem 1.25rem;
+  border-radius: var(--radius-md, 10px);
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  transition: all var(--transition-fast, 0.18s cubic-bezier(0.4, 0, 0.2, 1));
+  text-decoration: none;
+  user-select: none;
+  white-space: nowrap;
+  box-sizing: border-box;
+  touch-action: manipulation;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.btn-sm {
+  padding: 0.45rem 0.95rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  border-radius: var(--radius-sm, 6px);
+  min-height: 36px;
+}
+
+.btn-lg {
+  padding: 0.85rem 1.75rem;
+  font-size: 1rem;
+  font-weight: 800;
+  border-radius: var(--radius-md, 10px);
+  min-height: 48px;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.btn-primary {
+  background: var(--color-primary, #0d9488) !important;
+  color: #ffffff !important;
+  border-color: var(--color-primary, #0d9488) !important;
+  box-shadow: 0 2px 6px rgba(13, 148, 136, 0.25);
+}
+
+.btn-primary:hover {
+  background: var(--color-primary-hover, #0f766e) !important;
+  border-color: var(--color-primary-hover, #0f766e) !important;
+  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.35);
+}
+
+.btn-secondary {
+  background: var(--bg-surface, #ffffff) !important;
+  color: var(--text-main, #0f172a) !important;
+  border: 1.5px solid var(--border-color, #e2e8f0) !important;
+  box-shadow: var(--shadow-xs, 0 1px 2px rgba(0, 0, 0, 0.04));
+}
+
+.btn-secondary:hover {
+  background: var(--bg-subtle, #f1f5f9) !important;
+  border-color: var(--border-strong, #cbd5e1) !important;
+  color: var(--text-main, #0f172a) !important;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-outline {
+  background: transparent !important;
+  color: var(--color-primary, #0d9488) !important;
+  border: 1.5px solid var(--color-primary-border, #99f6e4) !important;
+}
+
+.btn-outline:hover {
+  background: var(--color-primary-light, #f0fdfa) !important;
+  border-color: var(--color-primary, #0d9488) !important;
+  color: var(--color-primary-hover, #0f766e) !important;
+}
+
+.btn-danger {
+  background: #ef4444 !important;
+  color: #ffffff !important;
+  border-color: #ef4444 !important;
+  box-shadow: 0 2px 6px rgba(239, 68, 68, 0.25);
+}
+
+.btn-danger:hover {
+  background: #dc2626 !important;
+  border-color: #dc2626 !important;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
+}
+
+.btn-warning {
+  background: #f59e0b !important;
+  color: #ffffff !important;
+  border-color: #f59e0b !important;
+}
+
+.btn-warning:hover {
+  background: #d97706 !important;
+  border-color: #d97706 !important;
+}
+
+/* ==========================================================================
+   EXAM PREPARATION - TYPOGRAPHY & CARD DESIGN SYSTEM OVERHAUL
+   ========================================================================== */
+#view-exam-prep,
+#view-exam-prep *,
+.exam-modal-overlay,
+.exam-modal-overlay * {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+}
+
 .gate-compulsory-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -16303,13 +16435,14 @@ table, .comparison-matrix-table, .opportunity-table {
 }
 
 .compulsory-card {
-  border-left: 4px solid var(--primary, #0284c7) !important;
+  border-left: 4px solid var(--color-primary, #0d9488) !important;
   background: var(--bg-surface, #ffffff);
 }
 
 .badge-compulsory {
-  background: #0284c7;
-  color: #ffffff;
+  background: var(--color-primary-light, #f0fdfa);
+  color: var(--color-primary, #0d9488);
+  border: 1px solid var(--color-primary-border, #99f6e4);
 }
 
 .gate-compulsory-tag {
@@ -16317,29 +16450,37 @@ table, .comparison-matrix-table, .opportunity-table {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  padding: 0.2rem 0.55rem;
-  border-radius: 9999px;
-  background: #f0fdf4;
-  color: #166534;
-  border: 1px solid #bbf7d0;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-full, 9999px);
+  background: var(--color-primary-light, #f0fdfa);
+  color: var(--color-primary-hover, #0f766e);
+  border: 1px solid var(--color-primary-border, #99f6e4);
 }
 
 .csir-part-a-card {
   background: var(--bg-surface, #ffffff);
-  border: 1px solid var(--border-color, #e2e8f0);
-  border-left: 4px solid #6366f1;
-  border-radius: 14px;
+  border: 1.5px solid var(--border-color, #e2e8f0);
+  border-left: 4px solid var(--color-emerald, #059669) !important;
+  border-radius: var(--radius-lg, 16px);
   padding: 1.5rem;
   margin-bottom: 2rem;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.85rem;
+  transition: all var(--transition-normal);
+}
+
+.csir-part-a-card:hover {
+  box-shadow: var(--shadow-hover);
+  border-color: var(--color-primary-border, #99f6e4);
+  transform: translateY(-2px);
 }
 
 .badge-part-a {
-  background: #6366f1;
-  color: #ffffff;
+  background: var(--color-emerald-light, #ecfdf5);
+  color: var(--color-emerald, #059669);
+  border: 1px solid rgba(5, 150, 105, 0.25);
 }
 
 .part-a-title {
@@ -16347,25 +16488,178 @@ table, .comparison-matrix-table, .opportunity-table {
   font-weight: 800;
   color: var(--text-main, #0f172a);
   margin: 0;
+  letter-spacing: -0.01em;
 }
 
 .part-a-desc {
-  font-size: 0.9rem;
+  font-size: 0.88rem;
+  color: var(--text-secondary, #475569);
+  line-height: 1.55;
+  margin: 0;
+}
+
+.part-a-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+/* Modernized CSIR Unit Cards */
+.csir-unit-card {
+  background: var(--bg-surface, #ffffff);
+  border: 1.5px solid var(--border-color, #e2e8f0);
+  border-radius: var(--radius-lg, 16px);
+  padding: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.85rem;
+  transition: all var(--transition-normal);
+  box-shadow: var(--shadow-sm);
+  position: relative;
+}
+
+.csir-unit-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--color-primary-border, #99f6e4);
+  box-shadow: var(--shadow-hover);
+}
+
+.csir-unit-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.csir-unit-badge {
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--radius-sm, 6px);
+  background: var(--color-emerald-light, #ecfdf5);
+  color: var(--color-emerald, #059669);
+  border: 1px solid rgba(5, 150, 105, 0.25);
+}
+
+.csir-unit-count-tag {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-full, 9999px);
+  background: var(--bg-subtle, #f1f5f9);
+  color: var(--text-secondary, #475569);
+  border: 1px solid var(--border-color, #e2e8f0);
+}
+
+.csir-unit-title {
+  font-size: 1.05rem;
+  font-weight: 750;
+  color: var(--text-main, #0f172a);
+  margin: 0;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+.csir-unit-short {
+  font-size: 0.84rem;
   color: var(--text-secondary, #64748b);
+  font-weight: 600;
+}
+
+.csir-unit-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border-color, #e2e8f0);
+}
+
+/* Modernized GATE Subject Cards */
+.gate-subject-card {
+  background: var(--bg-surface, #ffffff);
+  border: 1.5px solid var(--border-color, #e2e8f0);
+  border-radius: var(--radius-lg, 16px);
+  padding: 1.35rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.85rem;
+  transition: all var(--transition-normal);
+  box-shadow: var(--shadow-sm);
+  position: relative;
+}
+
+.gate-subject-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--color-primary-border, #99f6e4);
+  box-shadow: var(--shadow-hover);
+}
+
+.gate-subject-card.selected {
+  border-color: var(--color-primary, #0d9488) !important;
+  background: var(--color-primary-light, #f0fdfa) !important;
+  box-shadow: 0 0 0 1.5px var(--color-primary, #0d9488);
+}
+
+.gate-code-badge {
+  font-size: 0.82rem;
+  font-weight: 800;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--radius-sm, 6px);
+  background: var(--color-primary-light, #f0fdfa);
+  color: var(--color-primary, #0d9488);
+  border: 1px solid var(--color-primary-border, #99f6e4);
+}
+
+.gate-verified-count-tag {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-full, 9999px);
+  background: var(--bg-subtle, #f1f5f9);
+  color: var(--text-secondary, #475569);
+  border: 1px solid var(--border-color, #e2e8f0);
+}
+
+.gate-subject-name {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text-main, #0f172a);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.gate-subject-desc {
+  font-size: 0.86rem;
+  color: var(--text-secondary, #475569);
   line-height: 1.5;
   margin: 0;
 }
 
-/* Syllabus In-App Modal */
+.gate-subject-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border-color, #e2e8f0);
+}
+
+/* Syllabus In-App Modal Overhaul */
 .syllabus-modal-card {
   background: var(--bg-surface, #ffffff);
-  border-radius: 18px;
+  border-radius: var(--radius-xl, 20px);
   width: 95%;
-  max-width: 1050px;
-  max-height: 94vh;
+  max-width: 1100px;
+  max-height: 92vh;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.4);
   border: 1px solid var(--border-color, #e2e8f0);
   overflow: hidden;
 }
@@ -16376,84 +16670,98 @@ table, .comparison-matrix-table, .opportunity-table {
   align-items: center;
   padding: 1.25rem 1.75rem;
   border-bottom: 1px solid var(--border-color, #e2e8f0);
-  background: var(--bg-surface-secondary, #f8fafc);
+  background: var(--bg-surface, #ffffff);
 }
 
 .syllabus-auth-pill {
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 800;
   text-transform: uppercase;
-  color: #0284c7;
+  color: var(--color-primary, #0d9488);
   letter-spacing: 0.05em;
+  display: inline-block;
+  margin-bottom: 0.2rem;
 }
 
 .syllabus-modal-title {
   font-size: 1.35rem;
-  font-weight: 850;
+  font-weight: 800;
   color: var(--text-main, #0f172a);
-  margin: 0.15rem 0 0 0;
+  margin: 0;
+  letter-spacing: -0.01em;
 }
 
 .btn-close-modal {
-  background: transparent;
-  border: none;
-  font-size: 1.85rem;
-  line-height: 1;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bg-subtle, #f1f5f9);
+  border: 1px solid var(--border-color, #e2e8f0);
   color: var(--text-secondary, #64748b);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1;
   cursor: pointer;
-  padding: 0.25rem 0.5rem;
-  border-radius: 8px;
-  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-fast);
+  padding: 0;
 }
 
 .btn-close-modal:hover {
-  color: var(--text-main, #0f172a);
-  background: rgba(0, 0, 0, 0.06);
+  background: #fee2e2;
+  color: #ef4444;
+  border-color: #fca5a5;
+  transform: rotate(90deg);
 }
 
 .syllabus-tabs-strip {
   display: flex;
   gap: 0.5rem;
-  padding: 0.75rem 1.5rem;
+  padding: 0.75rem 1.75rem;
   overflow-x: auto;
   border-bottom: 1px solid var(--border-color, #e2e8f0);
-  background: var(--bg-surface, #ffffff);
+  background: var(--bg-subtle, #f8fafc);
   white-space: nowrap;
+  scrollbar-width: thin;
 }
 
 .syllabus-tab-pill {
-  padding: 0.5rem 0.9rem;
-  border-radius: 9999px;
+  padding: 0.5rem 1.05rem;
+  border-radius: var(--radius-full, 9999px);
   font-size: 0.82rem;
-  font-weight: 650;
-  border: 1px solid var(--border-color, #e2e8f0);
+  font-weight: 700;
+  border: 1.5px solid var(--border-color, #e2e8f0);
   background: var(--bg-surface, #ffffff);
-  color: var(--text-secondary, #64748b);
+  color: var(--text-secondary, #475569);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all var(--transition-fast);
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.45rem;
 }
 
 .syllabus-tab-pill:hover {
-  background: var(--bg-surface-secondary, #f8fafc);
-  color: var(--text-main, #0f172a);
+  background: var(--color-primary-light, #f0fdfa);
+  border-color: var(--color-primary-border, #99f6e4);
+  color: var(--color-primary, #0d9488);
 }
 
 .syllabus-tab-pill.active {
-  background: #0284c7;
-  color: #ffffff;
-  border-color: #0284c7;
-  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
+  background: var(--color-primary, #0d9488) !important;
+  color: #ffffff !important;
+  border-color: var(--color-primary, #0d9488) !important;
+  box-shadow: 0 2px 8px rgba(13, 148, 136, 0.3);
 }
 
 .syllabus-notice-bar {
-  padding: 0.6rem 1.5rem;
-  background: #eff6ff;
-  border-bottom: 1px solid #bfdbfe;
-  font-size: 0.82rem;
-  color: #1e40af;
+  padding: 0.65rem 1.75rem;
+  background: var(--color-primary-light, #f0fdfa);
+  border-bottom: 1px solid var(--color-primary-border, #99f6e4);
+  font-size: 0.84rem;
+  color: var(--color-primary-hover, #0f766e);
+  font-weight: 600;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -16463,7 +16771,7 @@ table, .comparison-matrix-table, .opportunity-table {
   flex: 1;
   min-height: 55vh;
   max-height: 68vh;
-  background: #525659;
+  background: #334155;
   position: relative;
 }
 
@@ -16478,31 +16786,33 @@ table, .comparison-matrix-table, .opportunity-table {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1rem 1.5rem;
+  padding: 1rem 1.75rem;
   border-top: 1px solid var(--border-color, #e2e8f0);
-  background: var(--bg-surface-secondary, #f8fafc);
+  background: var(--bg-surface, #ffffff);
   flex-wrap: wrap;
   gap: 0.75rem;
 }
 
 .pdf-file-info {
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   color: var(--text-secondary, #64748b);
+  font-weight: 500;
 }
 
 .syllabus-footer-actions {
   display: flex;
   gap: 0.75rem;
+  align-items: center;
 }
 
-/* Custom Filter Modal */
+/* Custom Filter Modal Overhaul */
 .custom-filter-modal-card {
   background: var(--bg-surface, #ffffff);
-  border-radius: 18px;
+  border-radius: var(--radius-xl, 20px);
   width: 95%;
   max-width: 560px;
-  padding: 1.75rem;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+  padding: 2rem;
+  box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.4);
   border: 1px solid var(--border-color, #e2e8f0);
 }
 
@@ -16510,14 +16820,15 @@ table, .comparison-matrix-table, .opportunity-table {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.5rem;
 }
 
 .filter-modal-title {
   font-size: 1.35rem;
-  font-weight: 850;
+  font-weight: 800;
   color: var(--text-main, #0f172a);
   margin: 0;
+  letter-spacing: -0.01em;
 }
 
 .filter-modal-subtitle {
@@ -16529,17 +16840,17 @@ table, .comparison-matrix-table, .opportunity-table {
 .filter-form {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1.35rem;
 }
 
 .filter-form-group {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.5rem;
 }
 
 .filter-label {
-  font-size: 0.84rem;
+  font-size: 0.86rem;
   font-weight: 750;
   color: var(--text-main, #0f172a);
 }
@@ -16563,20 +16874,46 @@ table, .comparison-matrix-table, .opportunity-table {
 
 .count-pill span {
   display: inline-block;
-  padding: 0.45rem 0.85rem;
-  border-radius: 8px;
-  font-size: 0.82rem;
-  font-weight: 650;
-  border: 1px solid var(--border-color, #e2e8f0);
+  padding: 0.5rem 0.95rem;
+  border-radius: var(--radius-sm, 6px);
+  font-size: 0.84rem;
+  font-weight: 700;
+  border: 1.5px solid var(--border-color, #e2e8f0);
   background: var(--bg-surface, #ffffff);
   color: var(--text-secondary, #64748b);
-  transition: all 0.15s ease;
+  transition: all var(--transition-fast);
+}
+
+.count-pill:hover span {
+  border-color: var(--color-primary-border, #99f6e4);
+  color: var(--color-primary, #0d9488);
 }
 
 .count-pill input:checked + span {
-  background: #0284c7;
-  color: #ffffff;
-  border-color: #0284c7;
+  background: var(--color-primary, #0d9488) !important;
+  color: #ffffff !important;
+  border-color: var(--color-primary, #0d9488) !important;
+  box-shadow: 0 2px 6px rgba(13, 148, 136, 0.25);
+}
+
+.filter-form select,
+.filter-form input[type="number"],
+.filter-form input[type="text"] {
+  padding: 0.65rem 0.95rem;
+  border-radius: var(--radius-md, 10px);
+  border: 1.5px solid var(--border-color, #e2e8f0);
+  background: var(--bg-surface, #ffffff);
+  color: var(--text-main, #0f172a);
+  font-size: 0.9rem;
+  font-weight: 600;
+  outline: none;
+  transition: all var(--transition-fast);
+}
+
+.filter-form select:focus,
+.filter-form input:focus {
+  border-color: var(--color-primary, #0d9488);
+  box-shadow: 0 0 0 3px var(--color-primary-subtle, #ccfbf1);
 }
 
 .year-range-row {
@@ -16590,7 +16927,7 @@ table, .comparison-matrix-table, .opportunity-table {
   justify-content: flex-end;
   gap: 0.75rem;
   margin-top: 0.75rem;
-  padding-top: 1rem;
+  padding-top: 1.25rem;
   border-top: 1px solid var(--border-color, #e2e8f0);
 }
 
@@ -16600,13 +16937,13 @@ table, .comparison-matrix-table, .opportunity-table {
   bottom: 2rem;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(15, 23, 42, 0.9);
+  background: rgba(15, 23, 42, 0.92);
   color: #ffffff;
   padding: 0.75rem 1.5rem;
-  border-radius: 9999px;
+  border-radius: var(--radius-full, 9999px);
   font-size: 0.88rem;
-  font-weight: 650;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+  font-weight: 700;
+  box-shadow: var(--shadow-lg);
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -16627,35 +16964,122 @@ table, .comparison-matrix-table, .opportunity-table {
   to { transform: rotate(360deg); }
 }
 
-/* Dark mode overrides */
+/* ==========================================================================
+   THEME HARMONIZATION (Night & Study Modes)
+   ========================================================================== */
 [data-theme="night"] .syllabus-modal-card,
 [data-theme="night"] .custom-filter-modal-card,
 [data-theme="night"] .compulsory-card,
-[data-theme="night"] .csir-part-a-card {
-  background: #1e293b;
-  border-color: #334155;
+[data-theme="night"] .csir-part-a-card,
+[data-theme="night"] .csir-unit-card,
+[data-theme="night"] .gate-subject-card,
+[data-theme="night"] .qotd-card,
+[data-theme="night"] .exam-mode-card {
+  background: #111827 !important;
+  border-color: #1f293d !important;
 }
 
 [data-theme="night"] .syllabus-modal-header,
 [data-theme="night"] .syllabus-tabs-strip,
-[data-theme="night"] .syllabus-modal-footer {
-  background: #0f172a;
-  border-color: #334155;
-}
-
-[data-theme="night"] .count-pill span {
-  background: #0f172a;
-  border-color: #334155;
-  color: #cbd5e1;
-}
-
-[data-theme="night"] .count-pill input:checked + span {
-  background: #0284c7;
-  color: #ffffff;
+[data-theme="night"] .syllabus-modal-footer,
+[data-theme="night"] .gate-subject-footer,
+[data-theme="night"] .csir-unit-footer {
+  background: #0f172a !important;
+  border-color: #1f293d !important;
 }
 
 [data-theme="night"] .syllabus-tab-pill {
-  background: #0f172a;
-  border-color: #334155;
-  color: #cbd5e1;
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #cbd5e1 !important;
 }
+
+[data-theme="night"] .syllabus-tab-pill:hover {
+  background: rgba(13, 148, 136, 0.2) !important;
+  border-color: var(--color-primary) !important;
+  color: #2dd4bf !important;
+}
+
+[data-theme="night"] .syllabus-tab-pill.active {
+  background: var(--color-primary, #0d9488) !important;
+  color: #ffffff !important;
+  border-color: var(--color-primary) !important;
+}
+
+[data-theme="night"] .count-pill span {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #cbd5e1 !important;
+}
+
+[data-theme="night"] .count-pill input:checked + span {
+  background: var(--color-primary, #0d9488) !important;
+  color: #ffffff !important;
+  border-color: var(--color-primary, #0d9488) !important;
+}
+
+[data-theme="night"] .btn-secondary {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #f8fafc !important;
+}
+
+[data-theme="night"] .btn-secondary:hover {
+  background: #334155 !important;
+  color: #ffffff !important;
+}
+
+[data-theme="night"] .exam-option-item {
+  background: #111827 !important;
+  border-color: #1f293d !important;
+  color: #f8fafc !important;
+}
+
+[data-theme="night"] .exam-option-item:hover {
+  background: #1e293b !important;
+  border-color: var(--color-primary-border, #99f6e4) !important;
+}
+
+[data-theme="night"] .exam-option-item.selected {
+  background: rgba(13, 148, 136, 0.2) !important;
+  border-color: var(--color-primary, #0d9488) !important;
+}
+
+[data-theme="night"] .palette-btn {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #cbd5e1 !important;
+}
+
+/* Study Theme Overrides */
+[data-theme="study"] .syllabus-modal-card,
+[data-theme="study"] .custom-filter-modal-card,
+[data-theme="study"] .compulsory-card,
+[data-theme="study"] .csir-part-a-card,
+[data-theme="study"] .csir-unit-card,
+[data-theme="study"] .gate-subject-card,
+[data-theme="study"] .qotd-card,
+[data-theme="study"] .exam-mode-card {
+  background: #fffdf9 !important;
+  border-color: #e5ded5 !important;
+}
+
+[data-theme="study"] .syllabus-modal-header,
+[data-theme="study"] .syllabus-tabs-strip,
+[data-theme="study"] .syllabus-modal-footer,
+[data-theme="study"] .gate-subject-footer,
+[data-theme="study"] .csir-unit-footer {
+  background: #fbf5ee !important;
+  border-color: #e5ded5 !important;
+}
+
+[data-theme="study"] .btn-secondary {
+  background: #fffdf9 !important;
+  border-color: #e5ded5 !important;
+  color: #2c241b !important;
+}
+
+[data-theme="study"] .btn-secondary:hover {
+  background: #f5ede1 !important;
+}
+
