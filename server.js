@@ -1950,6 +1950,32 @@ if (process.env.NODE_ENV !== 'test' && require.main === module) {
     console.log(` ☁️ Supabase Auth:     ${sbConfig.configured ? 'Configured [PROTECTED]' : 'Guest Scholar Mode (Optional)'}`);
     console.log(` 🤖 AI Model:          ${DEFAULT_MODEL}`);
     console.log(` 🛡️ Rate Limit:        ${RATE_LIMIT_PER_MINUTE} requests/min per IP`);
+
+    // Render Free-Tier Keep-Alive Ping (prevents 15-minute inactivity spin-down)
+    const renderExternalUrl = (process.env.RENDER_EXTERNAL_URL || 'https://biobuddy-2wq3.onrender.com').replace(/\/+$/, '');
+    const KEEP_ALIVE_INTERVAL_MS = 10 * 60 * 1000; // 10 minutes
+
+    if (process.env.RENDER || process.env.NODE_ENV === 'production' || process.env.RENDER_EXTERNAL_URL) {
+      console.log(` ⏱️ Keep-Alive:         Active (pinging ${renderExternalUrl}/api/health every 10 min)`);
+      const pingTimer = setInterval(() => {
+        try {
+          const pingUrl = new URL(`${renderExternalUrl}/api/health?_keepalive=${Date.now()}`);
+          const client = pingUrl.protocol === 'https:' ? require('node:https') : require('node:http');
+          const pingReq = client.get(pingUrl.toString(), { timeout: 8000 }, (pingRes) => {
+            pingRes.resume();
+          });
+          pingReq.on('error', (err) => {
+            console.log(`[KeepAlive] Ping notice: ${err.message}`);
+          });
+          pingReq.on('timeout', () => {
+            pingReq.destroy();
+          });
+        } catch (e) {
+          // ignore
+        }
+      }, KEEP_ALIVE_INTERVAL_MS);
+      if (pingTimer.unref) pingTimer.unref();
+    }
     console.log('================================================================');
   });
 }

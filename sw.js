@@ -1,4 +1,4 @@
-const CACHE_NAME = 'biobuddy-cache-v4';
+const CACHE_NAME = 'biobuddy-cache-v5';
 const urlsToCache = [
   '/',
   '/index.html',
@@ -14,25 +14,85 @@ const urlsToCache = [
   '/assets/icons/apple-touch-icon.png'
 ];
 
+// Helper: detect if a response is Render's free tier cold-start interstitial page
+function isRenderStartupContent(text) {
+  if (!text || typeof text !== 'string') return false;
+  const lower = text.toLowerCase();
+  return (
+    lower.includes('welcome to render') ||
+    lower.includes('allocating compute') ||
+    lower.includes('your app is almost live') ||
+    lower.includes('service waking up') ||
+    lower.includes('service making up')
+  );
+}
+
+// Helper: verify that HTML belongs to the authentic BioBuddy application
+function isAuthenticBioBuddyHtml(text) {
+  if (!text || typeof text !== 'string') return false;
+  if (isRenderStartupContent(text)) return false;
+  return (
+    text.includes('BioBuddy') ||
+    text.includes('appOpeningScreen') ||
+    text.includes('welcome-hero')
+  );
+}
+
 self.addEventListener('install', event => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => {
-        return cache.addAll(urlsToCache);
-      })
+    caches.open(CACHE_NAME).then(async cache => {
+      for (const url of urlsToCache) {
+        try {
+          const response = await fetch(url, { cache: 'no-cache' });
+          if (response && response.status === 200) {
+            // For HTML assets, ensure we never cache Render's cold-start interstitial
+            if (url === '/' || url === '/index.html' || url.endsWith('.html')) {
+              const text = await response.clone().text();
+              if (isAuthenticBioBuddyHtml(text)) {
+                await cache.put(url, response);
+              }
+            } else {
+              await cache.put(url, response);
+            }
+          }
+        } catch (_) {
+          // Pre-caching error should not block install
+        }
+      }
+    })
   );
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(cacheNames => {
+      // Purge all legacy and mismatched caches immediately
       return Promise.all(
         cacheNames
           .filter(name => name !== CACHE_NAME)
           .map(name => caches.delete(name))
       );
-    }).then(() => self.clients.claim())
+    }).then(async () => {
+      // Deep-clean current cache of any corrupted HTML containing Render startup text
+      try {
+        const cache = await caches.open(CACHE_NAME);
+        const keys = await cache.keys();
+        for (const req of keys) {
+          const resp = await cache.match(req);
+          if (resp) {
+            const cType = resp.headers.get('content-type') || '';
+            if (cType.includes('text/html')) {
+              const text = await resp.text();
+              if (isRenderStartupContent(text) || !isAuthenticBioBuddyHtml(text)) {
+                await cache.delete(req);
+              }
+            }
+          }
+        }
+      } catch (_) {}
+      return self.clients.claim();
+    })
   );
 });
 
@@ -45,43 +105,73 @@ self.addEventListener('fetch', event => {
   // Network-First for HTML page navigations to guarantee fresh UI updates
   if (event.request.mode === 'navigate') {
     event.respondWith(
-      fetch(event.request)
-        .then(response => {
-          if (response && response.status === 200) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+      (async () => {
+        try {
+          const networkResponse = await fetch(event.request);
+          if (networkResponse && networkResponse.status === 200) {
+            const copy = networkResponse.clone();
+            const text = await copy.text();
+
+            // Intercept Render's spin-up screen if served while sleeping
+            if (isRenderStartupContent(text)) {
+              console.warn('[SW] Render spin-up page intercepted from network. Serving clean BioBuddy fallback...');
+              const cached = await caches.match('/index.html');
+              if (cached) {
+                const cachedText = await cached.clone().text();
+                if (isAuthenticBioBuddyHtml(cachedText)) {
+                  return cached;
+                }
+              }
+              // If no clean cache, let the response through without caching it
+              return networkResponse;
+            }
+
+            // Only cache verified BioBuddy HTML
+            if (isAuthenticBioBuddyHtml(text)) {
+              const cache = await caches.open(CACHE_NAME);
+              await cache.put(event.request, networkResponse.clone());
+              await cache.put('/index.html', networkResponse.clone());
+            }
+
+            return networkResponse;
           }
-          return response;
-        })
-        .catch(() => {
-          return caches.match('/index.html');
-        })
+
+          // Non-200 network response: fallback to cached index.html
+          const cached = await caches.match('/index.html');
+          if (cached) return cached;
+          return networkResponse;
+        } catch (err) {
+          // Network failure / offline: serve cached index.html
+          const cached = await caches.match('/index.html');
+          if (cached) return cached;
+          throw err;
+        }
+      })()
     );
     return;
   }
 
   // Stale-While-Revalidate for static assets
   event.respondWith(
-    caches.match(event.request)
-      .then(response => {
-        if (response) {
-          fetch(event.request)
-            .then(networkResponse => {
-              if (networkResponse && networkResponse.status === 200) {
-                const copy = networkResponse.clone();
-                caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
-              }
-            })
-            .catch(() => {});
-          return response;
+    caches.match(event.request).then(cachedResponse => {
+      if (cachedResponse) {
+        fetch(event.request)
+          .then(async networkResponse => {
+            if (networkResponse && networkResponse.status === 200) {
+              const cache = await caches.open(CACHE_NAME);
+              await cache.put(event.request, networkResponse.clone());
+            }
+          })
+          .catch(() => {});
+        return cachedResponse;
+      }
+      return fetch(event.request).then(async networkResponse => {
+        if (networkResponse && networkResponse.status === 200) {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(event.request, networkResponse.clone());
         }
-        return fetch(event.request).then(networkResponse => {
-          if (networkResponse && networkResponse.status === 200) {
-            const copy = networkResponse.clone();
-            caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
-          }
-          return networkResponse;
-        });
-      })
+        return networkResponse;
+      });
+    })
   );
 });

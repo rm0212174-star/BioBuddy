@@ -3355,7 +3355,19 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch(err => {
+        // Immediate client-side purge of legacy and corrupted caches
+        if (window.caches) {
+          caches.keys().then(names => {
+            names.forEach(name => {
+              if (name !== 'biobuddy-cache-v5') {
+                caches.delete(name);
+              }
+            });
+          }).catch(() => {});
+        }
+        navigator.serviceWorker.register('/sw.js?v=2.9.0').then(reg => {
+          if (reg) reg.update();
+        }).catch(err => {
           console.warn('Service worker registration failed:', err);
         });
       });
