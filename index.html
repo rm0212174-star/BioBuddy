@@ -283,10 +283,9 @@
           </div>
 
           <!-- Student Profile Avatar & Quick Points Chip -->
-          <div class="topbar-student-chip" id="topbarStudentChip" style="cursor:pointer;" title="View Student Profile & Badges" role="button" tabindex="0">
-            <div class="topbar-avatar-circle" id="topbarAvatar"><i data-lucide="user"></i></div>
+          <div class="topbar-student-chip" id="topbarStudentChip" style="cursor:pointer;" title="View Student Profile" role="button" tabindex="0">
+            <div class="topbar-avatar-circle" id="topbarAvatar" role="button" tabindex="0" title="View Student Profile" aria-label="View Student Profile"><i data-lucide="user"></i></div>
             <span class="topbar-points-text" id="topbarPoints">0 pts</span>
-            <span class="topbar-streak-chip" id="topbarStreak"><i data-lucide="flame" class="streak-icon"></i> 1d</span>
           </div>
 
           <!-- Supabase Cloud Sync / Auth Button Container -->
@@ -2323,23 +2322,26 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
 
           <div class="ai-workspace-container">
             <div class="ai-workspace-card">
-              <!-- Chat Header -->
+              <!-- Chat Header & Reorganized Toolbar -->
               <div class="ai-chat-header">
                 <div class="ai-header-info">
-                  <button type="button" class="ai-header-back-btn" data-back-to="dashboard" aria-label="Back to Dashboard" title="Back to Dashboard">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <button type="button" class="ai-btn-sm ai-header-back-btn" data-back-to="dashboard" aria-label="Back to Dashboard" title="Back to Dashboard">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <line x1="19" y1="12" x2="5" y2="12"></line>
                       <polyline points="12 19 5 12 12 5"></polyline>
                     </svg>
+                    <span class="ai-btn-text">Back</span>
                   </button>
-                  <div class="ai-avatar-icon"><i data-lucide="bot"></i></div>
+                  <div class="ai-avatar-icon" aria-hidden="true"><i data-lucide="bot"></i></div>
                   <div class="ai-title-wrap">
                     <h3 class="ai-title-full">Ask BioBuddy AI Tutor</h3>
                     <h3 class="ai-title-compact">BioBuddy AI</h3>
-                    <p>Academic AI assistant for Biotechnology, Genetics, Biochemistry, Cell Biology &amp; Bioprocess</p>
+                    <p>Academic AI assistant for Biotechnology, Genetics, Biochemistry &amp; Bioprocess</p>
                   </div>
                 </div>
-                <div class="ai-header-badges-row">
+
+                <!-- Preserved for Internal Tracking & Tests (Visually Hidden) -->
+                <div class="ai-header-badges-row" style="display: none !important;" aria-hidden="true">
                   <span class="ai-status-pill disconnected" id="aiStatusPill">
                     <span class="status-dot"></span>
                     <span id="aiStatusText">Checking AI Status...</span>
@@ -2349,24 +2351,26 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
                     <span id="aiAllowanceText"><span class="ai-allowance-full">10 of 10 questions remaining today</span><span class="ai-allowance-compact">10/10 remaining</span></span>
                   </span>
                 </div>
-                <div class="ai-header-action-buttons">
+
+                <!-- Reorganized AI Tutor Toolbar -->
+                <div class="ai-header-action-buttons" role="toolbar" aria-label="AI Tutor Controls">
                   <button type="button" class="ai-btn-sm" id="btnOpenAiHistory" title="View past conversation history" aria-label="Chat History">
-                    <i data-lucide="history" class="btn-icon"></i> <span class="ai-btn-text">History</span>
-                  </button>
-                  <button type="button" class="ai-btn-sm" id="btnNewAiChat" title="Start a fresh conversation" aria-label="New Chat">
-                    <i data-lucide="plus-circle" class="btn-icon"></i> <span class="ai-btn-text">New Chat</span>
+                    <i data-lucide="history" class="btn-icon" aria-hidden="true"></i> <span class="ai-btn-text">History</span>
                   </button>
                   <button type="button" class="ai-btn-sm" id="btnOpenAiConfig" title="View AI Server Status and Settings" aria-label="Settings">
-                    <i data-lucide="settings" class="btn-icon"></i> <span class="ai-btn-text">Settings</span>
+                    <i data-lucide="settings" class="btn-icon" aria-hidden="true"></i> <span class="ai-btn-text">Settings</span>
                   </button>
-                  <button type="button" class="ai-btn-sm" id="btnClearAiChat" title="Clear chat history" aria-label="Clear chat">
-                    <i data-lucide="trash-2" class="btn-icon"></i> <span class="ai-btn-text">Clear</span>
+                  <button type="button" class="ai-btn-sm ai-btn-danger" id="btnClearAiChat" title="Clear conversation thread" aria-label="Clear chat">
+                    <i data-lucide="trash-2" class="btn-icon" aria-hidden="true"></i> <span class="ai-btn-text">Clear</span>
+                  </button>
+                  <button type="button" class="ai-btn-sm ai-btn-primary" id="btnNewAiChat" title="Start a fresh conversation" aria-label="New Chat">
+                    <i data-lucide="plus-circle" class="btn-icon" aria-hidden="true"></i> <span class="ai-btn-text">New Chat</span>
                   </button>
                 </div>
               </div>
 
-              <!-- Quick Suggested Inquiry Chips -->
-              <div class="ai-quick-prompts-bar">
+              <!-- Quick Suggested Inquiry Chips: Preserved in DOM for Scripts, Hidden from View -->
+              <div class="ai-quick-prompts-bar" style="display: none !important;" aria-hidden="true">
                 <span class="ai-quick-label">Ask About:</span>
                 <button type="button" class="ai-prompt-chip" data-prompt="Explain the role of Taq polymerase in PCR"><i data-lucide="flask-conical" class="btn-icon"></i> Taq Polymerase in PCR</button>
                 <button type="button" class="ai-prompt-chip" data-prompt="Explain CRISPR-Cas9 mechanism step-by-step"><i data-lucide="dna" class="btn-icon"></i> CRISPR-Cas9 Steps</button>
@@ -2384,7 +2388,7 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
                     <p><strong>Hello! I am BioBuddy AI, your academic science and research tutor.</strong></p>
                     <p>You can ask me questions across biotechnology, molecular biology, biochemistry, genetics, immunology, bioprocess engineering, chemistry, physics, lab protocols, calculations, or research methods.</p>
                     <p style="font-size:0.84rem; color:var(--text-muted); margin-top:0.5rem;">
-                      <i data-lucide="lightbulb" class="btn-icon" style="color:var(--color-primary);"></i> <em>Ask any scientific question for real-time generative tutoring, or select a suggested topic chip above!</em>
+                      <i data-lucide="lightbulb" class="btn-icon" style="color:var(--color-primary);"></i> <em>Ask any scientific question for real-time generative tutoring across biotechnology, genetics, and molecular biology!</em>
                     </p>
                   </div>
                 </div>

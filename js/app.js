@@ -1702,11 +1702,19 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (btnNewAiChat) {
-    btnNewAiChat.addEventListener('click', startNewAiConversation);
+    btnNewAiChat.addEventListener('click', () => {
+      startNewAiConversation();
+      showToast('New conversation started.', '✨');
+    });
   }
 
   if (btnClearAiChat) {
-    btnClearAiChat.addEventListener('click', startNewAiConversation);
+    btnClearAiChat.addEventListener('click', () => {
+      if (confirm('Clear the current conversation thread?')) {
+        startNewAiConversation();
+        showToast('Conversation cleared.', '🗑️');
+      }
+    });
   }
 
   if (aiStopBtn) {
@@ -6510,7 +6518,20 @@ Please provide a rigorous biological interpretation of this experimental dataset
   const quizExitBtn = document.getElementById('quizExitBtn');
   if (quizExitBtn) quizExitBtn.addEventListener('click', () => switchView('questionBank'));
 
-  // Topbar student chip -> Profile
+  // Topbar student chip & avatar -> Profile
+  if (topbarAvatar) {
+    topbarAvatar.addEventListener('click', (e) => {
+      e.stopPropagation();
+      switchView('profile');
+    });
+    topbarAvatar.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        e.stopPropagation();
+        switchView('profile');
+      }
+    });
+  }
   if (topbarStudentChip) {
     topbarStudentChip.addEventListener('click', () => switchView('profile'));
   }
@@ -6734,6 +6755,8 @@ Please provide a rigorous biological interpretation of this experimental dataset
 
   window.addEventListener('hashchange', handleRoute);
   window.addEventListener('popstate', handleRoute);
+
+  window.switchView = switchView;
 
   initTheme();
   handleRoute();
