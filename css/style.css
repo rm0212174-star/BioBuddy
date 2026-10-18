@@ -589,16 +589,7 @@ ul, ol {
 }
 
 .academic-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.35rem 0.75rem;
-  background-color: var(--color-primary-light);
-  border: 1px solid var(--color-primary-border);
-  border-radius: var(--radius-full);
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--color-primary);
+  display: none !important;
 }
 
 .academic-badge .dot {
@@ -1239,25 +1230,14 @@ ul, ol {
    12. APPLICATION FOOTER
    -------------------------------------------------------------------------- */
 .app-footer {
-  margin-top: 3rem;
-  padding: 1.75rem 0;
-  border-top: 1px solid var(--border-color);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 1rem;
+  margin-top: 1.5rem;
+  padding: 0;
+  border-top: none;
 }
 
-.footer-brand-note {
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
-
+.footer-brand-note,
 .footer-disclaimer {
-  font-size: 0.75rem;
-  color: var(--text-light);
-  max-width: 580px;
+  display: none !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -3349,8 +3329,8 @@ ul, ol {
 /* Quick Access Hub */
 .quick-access-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 0.85rem;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.75rem;
   margin-bottom: 2rem;
 }
 
@@ -3358,15 +3338,20 @@ ul, ol {
   background: var(--bg-surface);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
-  padding: 1rem 0.85rem;
+  padding: 0.85rem 0.5rem;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   text-align: center;
-  gap: 0.4rem;
+  gap: 0.35rem;
   cursor: pointer;
   transition: all var(--transition-fast);
   box-shadow: var(--shadow-xs);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 116px;
+  height: 100%;
 }
 
 .quick-hub-btn:hover {
@@ -3377,18 +3362,50 @@ ul, ol {
 }
 
 .quick-hub-icon {
-  font-size: 1.6rem;
+  font-size: 1.5rem;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin: 0 auto;
+}
+
+.quick-hub-icon svg,
+.quick-hub-icon i {
+  width: 24px;
+  height: 24px;
 }
 
 .quick-hub-name {
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 700;
   color: var(--text-main);
+  line-height: 1.25;
+  height: 2.5em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+  word-break: break-word;
+  margin: 0;
+  width: 100%;
 }
 
 .quick-hub-sub {
   font-size: 0.7rem;
   color: var(--text-muted);
+  line-height: 1.2;
+  height: 1.25em;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
 }
 
 /* Leaderboard Podium Top 3 Snippet */
@@ -9961,16 +9978,45 @@ html, body, .app-container, .main-wrapper, .content-canvas, .dashboard-content {
   }
 
   .quick-access-grid {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(2, 1fr) !important;
     gap: 0.65rem;
   }
 
   .quick-hub-btn {
     padding: 0.75rem 0.5rem;
+    min-height: 105px;
+    height: 100%;
+    box-sizing: border-box;
+  }
+
+  .quick-hub-icon {
+    width: 28px;
+    height: 28px;
+  }
+
+  .quick-hub-icon svg,
+  .quick-hub-icon i {
+    width: 22px;
+    height: 22px;
   }
 
   .quick-hub-name {
     font-size: 0.78rem;
+    height: 2.5em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+  }
+
+  .quick-hub-sub {
+    font-size: 0.68rem;
+    height: 1.25em;
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin: 0;
   }
 }
 
@@ -10221,7 +10267,7 @@ html, body, .app-container, .main-wrapper, .content-canvas, .dashboard-content {
   }
 
   .quick-access-grid {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(2, 1fr) !important;
     gap: 0.5rem;
   }
 
@@ -10310,20 +10356,46 @@ html, body, .app-container, .main-wrapper, .content-canvas, .dashboard-content {
   }
 
   .quick-access-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, 1fr) !important;
     gap: 0.5rem;
   }
 
   .quick-hub-btn {
     padding: 0.65rem 0.5rem;
+    min-height: 100px;
+    height: 100%;
+    box-sizing: border-box;
   }
 
   .quick-hub-icon {
     font-size: 1.35rem;
+    width: 26px;
+    height: 26px;
+  }
+
+  .quick-hub-icon svg,
+  .quick-hub-icon i {
+    width: 20px;
+    height: 20px;
   }
 
   .quick-hub-name {
     font-size: 0.75rem;
+    height: 2.5em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+  }
+
+  .quick-hub-sub {
+    font-size: 0.66rem;
+    height: 1.25em;
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin: 0;
   }
 
   .search-form {
