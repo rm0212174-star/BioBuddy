@@ -358,8 +358,8 @@
 <meta charset="utf-8">
 <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>${title}</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->
 <style>
-  th { background-color: #10b981; color: #ffffff; font-family: sans-serif; font-weight: bold; border: 1px solid #d1d5db; padding: 6px 12px; }
-  td { font-family: sans-serif; border: 1px solid #e5e7eb; padding: 5px 10px; }
+  th { background-color: #10b981; color: #ffffff; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-weight: bold; border: 1px solid #d1d5db; padding: 6px 12px; }
+  td { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; border: 1px solid #e5e7eb; padding: 5px 10px; }
 </style>
 </head>
 <body>
