@@ -237,6 +237,31 @@
             </span>
           </div>
         </div>
+
+        <!-- Sidebar / Hamburger Menu Auth & Sign Out Controls (Moved from header) -->
+        <div class="topbar-auth-wrap" id="topbarAuthWrap">
+          <!-- Signed-Out State: Modern Pill Sign In Button -->
+          <button type="button" class="topbar-auth-btn" id="topbarAuthBtn" title="Sign in with Google to sync progress across devices" aria-label="Sign In">
+            <svg class="topbar-auth-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+              <polyline points="10 17 15 12 10 7"></polyline>
+              <line x1="15" y1="12" x2="3" y2="12"></line>
+            </svg>
+            <span class="auth-btn-label" id="topbarAuthLabel">Sign In</span>
+          </button>
+
+          <!-- Signed-In State: Real Profile Name & Clearly Accessible Sign Out Button -->
+          <div class="topbar-user-control" id="topbarUserControl" style="display:none;">
+            <button type="button" class="topbar-user-btn" id="topbarUserBtn" title="Signed in. Click to view account" aria-label="Account details">
+              <span class="user-status-dot" aria-hidden="true"></span>
+              <span class="topbar-user-name" id="topbarUserName">Scholar</span>
+            </button>
+            <button type="button" class="topbar-signout-btn" id="topbarSignOutBtn" title="Sign Out of BioBuddy" aria-label="Sign Out">
+              <span class="signout-label">Sign Out</span>
+              <span class="signout-icon" data-lucide="log-out" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
       </div>
     </aside>
 
@@ -287,32 +312,6 @@
             <div class="topbar-avatar-circle" id="topbarAvatar" role="button" tabindex="0" title="View Student Profile" aria-label="View Student Profile"><i data-lucide="user"></i></div>
             <span class="topbar-points-text" id="topbarPoints">0 pts</span>
           </div>
-
-          <!-- Supabase Cloud Sync / Auth Button Container -->
-          <div class="topbar-auth-wrap" id="topbarAuthWrap">
-            <!-- Signed-Out State: Modern Pill Sign In Button -->
-            <button type="button" class="topbar-auth-btn" id="topbarAuthBtn" title="Sign in with Google to sync progress across devices" aria-label="Sign In">
-              <svg class="topbar-auth-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
-                <polyline points="10 17 15 12 10 7"></polyline>
-                <line x1="15" y1="12" x2="3" y2="12"></line>
-              </svg>
-              <span class="auth-btn-label" id="topbarAuthLabel">Sign In</span>
-            </button>
-
-            <!-- Signed-In State: Real Profile Name & Clearly Accessible Sign Out Button -->
-            <div class="topbar-user-control" id="topbarUserControl" style="display:none;">
-              <button type="button" class="topbar-user-btn" id="topbarUserBtn" title="Signed in. Click to view account" aria-label="Account details">
-                <span class="user-status-dot" aria-hidden="true"></span>
-                <span class="topbar-user-name" id="topbarUserName">Scholar</span>
-              </button>
-              <button type="button" class="topbar-signout-btn" id="topbarSignOutBtn" title="Sign Out of BioBuddy" aria-label="Sign Out">
-                <span class="signout-label">Sign Out</span>
-                <span class="signout-icon" data-lucide="log-out" aria-hidden="true"></span>
-              </button>
-            </div>
-          </div>
-
 
           <!-- Notification Trigger Button -->
           <button class="topbar-btn" id="notificationBtn" aria-label="View notifications">

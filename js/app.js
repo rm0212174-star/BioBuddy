@@ -4344,7 +4344,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Event Listeners for Auth
-  if (topbarAuthBtn) topbarAuthBtn.addEventListener('click', () => switchView('login'));
+  if (topbarAuthBtn) topbarAuthBtn.addEventListener('click', () => {
+    closeMobileSidebar();
+    switchView('login');
+  });
   if (profileAuthActionBtn) {
     profileAuthActionBtn.addEventListener('click', () => {
       const isAuth = Boolean(window.BioBuddyAuth && window.BioBuddyAuth.isAuthenticated());
@@ -4398,6 +4401,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Sign Out Handler (Clears session and redirects student to Sign In screen)
   async function handleSignOut() {
+    closeMobileSidebar();
     pendingProtectedNavigation = null;
     try {
       sessionStorage.removeItem('biobuddy_pending_protected_nav');
@@ -6522,18 +6526,23 @@ Please provide a rigorous biological interpretation of this experimental dataset
   if (topbarAvatar) {
     topbarAvatar.addEventListener('click', (e) => {
       e.stopPropagation();
+      closeMobileSidebar();
       switchView('profile');
     });
     topbarAvatar.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         e.stopPropagation();
+        closeMobileSidebar();
         switchView('profile');
       }
     });
   }
   if (topbarStudentChip) {
-    topbarStudentChip.addEventListener('click', () => switchView('profile'));
+    topbarStudentChip.addEventListener('click', () => {
+      closeMobileSidebar();
+      switchView('profile');
+    });
   }
 
   // View full leaderboard button from dashboard
