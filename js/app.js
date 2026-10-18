@@ -4020,21 +4020,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const inUser = document.getElementById('profInputUsername');
     const inEmail = document.getElementById('profInputEmail');
     const inCourse = document.getElementById('profInputCourse');
-    const inSpec = document.getElementById('profInputSpecialization');
-    const inGrad = document.getElementById('profInputGradYear');
     const inInst = document.getElementById('profInputInstitution');
     const inBio = document.getElementById('profInputBio');
-    const inInt = document.getElementById('profInputInterests');
 
     if (inName) inName.value = prof.displayName || '';
     if (inUser) inUser.value = prof.username || '';
     if (inEmail) inEmail.value = isAuth && userEmail ? userEmail : 'Guest Scholar (Sign in with Google to sync)';
     if (inCourse) inCourse.value = prof.course || '';
-    if (inSpec) inSpec.value = prof.specialization || '';
-    if (inGrad) inGrad.value = prof.gradYear || '';
     if (inInst) inInst.value = prof.institution || '';
     if (inBio) inBio.value = prof.bio || '';
-    if (inInt) inInt.value = prof.interests || '';
 
     // Badges Shelf
     const shelf = document.getElementById('profileBadgesShelf');
@@ -4173,11 +4167,8 @@ document.addEventListener('DOMContentLoaded', () => {
       gamification.profile.displayName = document.getElementById('profInputDisplayName')?.value.trim() || 'Scholar';
       gamification.profile.username = document.getElementById('profInputUsername')?.value.trim() || 'scholar';
       gamification.profile.course = document.getElementById('profInputCourse')?.value.trim() || '';
-      gamification.profile.specialization = document.getElementById('profInputSpecialization')?.value.trim() || '';
-      gamification.profile.gradYear = document.getElementById('profInputGradYear')?.value.trim() || '';
       gamification.profile.institution = document.getElementById('profInputInstitution')?.value.trim() || '';
       gamification.profile.bio = document.getElementById('profInputBio')?.value.trim() || '';
-      gamification.profile.interests = document.getElementById('profInputInterests')?.value.trim() || '';
       gamification.saveProfile();
       if (window.BioBuddyAuth && window.BioBuddyAuth.isAuthenticated()) {
         window.BioBuddyAuth.syncProfileToCloud(gamification.profile);

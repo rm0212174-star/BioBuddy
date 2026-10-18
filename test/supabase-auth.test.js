@@ -859,9 +859,15 @@ async function runTests() {
       assert.ok(html.includes('id="btnRemovePhoto"'), 'Must have remove photo button');
       assert.ok(html.includes('id="profilePhotoInput"'), 'Must have file input for photo upload');
       assert.ok(html.includes('id="profileEmailDisplay"'), 'Must display scholar email in sidebar');
+      assert.ok(html.includes('id="profInputDisplayName"'), 'Must have display name field');
+      assert.ok(html.includes('id="profInputUsername"'), 'Must have username field');
       assert.ok(html.includes('id="profInputEmail"'), 'Must have email field in form');
-      assert.ok(html.includes('id="profInputSpecialization"'), 'Must have specialization field');
-      assert.ok(html.includes('id="profInputGradYear"'), 'Must have expected grad year field');
+      assert.ok(html.includes('id="profInputCourse"'), 'Must have degree field');
+      assert.ok(html.includes('id="profInputInstitution"'), 'Must have institution field');
+      assert.ok(html.includes('id="profInputBio"'), 'Must have bio field');
+      assert.ok(!html.includes('id="profInputSpecialization"'), 'Specialization field must be removed');
+      assert.ok(!html.includes('id="profInputGradYear"'), 'Expected grad year field must be removed');
+      assert.ok(!html.includes('id="profInputInterests"'), 'Biotechnology interests field must be removed');
       assert.ok(html.includes('id="btnCancelProfile"'), 'Must have cancel profile edit button');
       assert.ok(html.includes('id="profQuizzesCompleted"'), 'Must show quizzes completed metric');
       assert.ok(html.includes('id="profQuestionsAnswered"'), 'Must show questions answered metric');
