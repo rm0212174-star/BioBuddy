@@ -812,6 +812,7 @@ ul, ol {
 .search-input-wrapper {
   position: relative;
   flex: 1;
+  width: 100%;
 }
 
 .search-input-icon {
@@ -823,16 +824,19 @@ ul, ol {
   pointer-events: none;
   display: flex;
   align-items: center;
+  justify-content: center;
+  z-index: 2;
 }
 
 .search-input-icon svg {
   width: 18px;
   height: 18px;
+  display: block;
 }
 
 .search-input {
   width: 100%;
-  padding: 0.8rem 1rem 0.8rem 2.75rem;
+  padding: 0.8rem 1rem 0.8rem 2.85rem;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   font-size: 0.92rem;
@@ -840,6 +844,8 @@ ul, ol {
   color: var(--text-main);
   transition: all var(--transition-fast);
   outline: none;
+  box-sizing: border-box;
+  text-overflow: ellipsis;
 }
 
 .search-input:focus {
@@ -850,6 +856,9 @@ ul, ol {
 
 .search-input::placeholder {
   color: var(--text-light);
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
 }
 
 .search-btn {
@@ -10402,9 +10411,42 @@ html, body, .app-container, .main-wrapper, .content-canvas, .dashboard-content {
     gap: 0.5rem;
   }
 
+  .search-input-wrapper {
+    position: relative;
+    width: 100%;
+  }
+
+  .search-input-icon {
+    left: 0.85rem;
+  }
+
+  .search-input-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
   .search-input {
     font-size: 0.85rem;
-    padding: 0.6rem 0.85rem;
+    padding: 0.65rem 0.85rem 0.65rem 2.65rem;
+    box-sizing: border-box;
+    text-overflow: ellipsis;
+  }
+
+  .search-input::placeholder {
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 360px) {
+  .search-input-icon {
+    left: 0.75rem;
+  }
+
+  .search-input {
+    font-size: 0.82rem;
+    padding: 0.6rem 0.75rem 0.6rem 2.5rem;
   }
 }
 
