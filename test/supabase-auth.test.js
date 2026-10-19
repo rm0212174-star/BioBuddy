@@ -138,6 +138,8 @@ async function runTests() {
       assert.ok('missingFields' in res.json);
       assert.ok('diagnostics' in res.json);
       assert.strictEqual(res.headers['x-content-type-options'], 'nosniff');
+      assert.strictEqual(res.headers['referrer-policy'], 'strict-origin-when-cross-origin');
+      assert.strictEqual(res.headers['permissions-policy'], 'camera=(), microphone=(), geolocation=()');
     });
 
     // Test 4: /api/auth/config NEVER leaks service_role secret even if set in env

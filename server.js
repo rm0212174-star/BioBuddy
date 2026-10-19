@@ -261,22 +261,8 @@ async function handleArcadeProgress(req, res) {
 }
 
 function getUserIdFromRequest(req, body = {}) {
-  // 1. Check custom user identity headers
-  const headers = (req && req.headers) ? req.headers : {};
-  const headerUserId = headers['x-biobuddy-user-id'] || headers['x-user-id'];
-  if (headerUserId && typeof headerUserId === 'string' && headerUserId.trim()) {
-    return headerUserId.trim();
-  }
-
-  // 2. Check JSON body fields
-  if (body && typeof body === 'object') {
-    if (typeof body.studentId === 'string' && body.studentId.trim()) return body.studentId.trim();
-    if (typeof body.userId === 'string' && body.userId.trim()) return body.userId.trim();
-    if (typeof body.userEmail === 'string' && body.userEmail.trim()) return body.userEmail.trim().toLowerCase();
-  }
-
-  // 3. Inspect Authorization header (Supabase JWT payload)
-  const authHeader = req.headers.authorization || req.headers.Authorization;
+  // 1. Inspect Authorization header first (authoritative verified Supabase JWT payload)
+  const authHeader = (req && req.headers) ? (req.headers.authorization || req.headers.Authorization) : null;
   if (authHeader && typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
     const token = authHeader.slice(7).trim();
     try {
@@ -284,10 +270,28 @@ function getUserIdFromRequest(req, body = {}) {
       if (parts.length === 3) {
         const payloadStr = Buffer.from(parts[1], 'base64url').toString('utf8');
         const payload = JSON.parse(payloadStr);
-        if (payload.sub) return payload.sub;
-        if (payload.email) return String(payload.email).toLowerCase();
+        if (payload.sub && typeof payload.sub === 'string' && payload.sub.trim()) {
+          return payload.sub.trim();
+        }
+        if (payload.email && typeof payload.email === 'string' && payload.email.trim()) {
+          return String(payload.email).toLowerCase().trim();
+        }
       }
     } catch (_) {}
+  }
+
+  // 2. Check custom user identity headers (fallback for guest/local clients)
+  const headers = (req && req.headers) ? req.headers : {};
+  const headerUserId = headers['x-biobuddy-user-id'] || headers['x-user-id'];
+  if (headerUserId && typeof headerUserId === 'string' && headerUserId.trim()) {
+    return headerUserId.trim().slice(0, 128);
+  }
+
+  // 3. Check JSON body fields
+  if (body && typeof body === 'object') {
+    if (typeof body.studentId === 'string' && body.studentId.trim()) return body.studentId.trim().slice(0, 128);
+    if (typeof body.userId === 'string' && body.userId.trim()) return body.userId.trim().slice(0, 128);
+    if (typeof body.userEmail === 'string' && body.userEmail.trim()) return body.userEmail.trim().toLowerCase().slice(0, 128);
   }
 
   // 4. Fallback to client IP address
@@ -500,6 +504,8 @@ function sendJson(req, res, statusCode, data, headers = {}) {
     'Content-Length': Buffer.byteLength(json),
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': 'SAMEORIGIN',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
     ...corsHeaders,
     ...headers
   });
@@ -718,6 +724,8 @@ function parseGeminiError(err) {
     .replace(/key=[a-zA-Z0-9_\-]+/gi, 'key=[REDACTED]')
     .replace(/AIzaSy[a-zA-Z0-9_\-]+/gi, '[REDACTED_API_KEY]')
     .replace(/Bearer\s+[a-zA-Z0-9._\-]+/gi, 'Bearer [REDACTED]')
+    .replace(/sbp_[a-zA-Z0-9_\-]+/gi, '[REDACTED_TOKEN]')
+    .replace(/service_role/gi, '[REDACTED_ROLE]')
     .trim();
 
   return {
@@ -1465,13 +1473,14 @@ function extractExamUserContext(req, body = {}) {
     } catch (_) {}
   }
 
-  // 2. Custom header verification
-  const headerUser = req.headers['x-biobuddy-user-id'] || req.headers['x-user-id'];
-  if (headerUser && typeof headerUser === 'string' && headerUser.trim()) {
-    userId = headerUser.trim();
-  }
-  if (body && typeof body.userId === 'string' && body.userId.trim()) {
-    userId = body.userId.trim();
+  // 2. Custom header verification (fallback for unauthenticated/guest clients)
+  if (userId === 'guest') {
+    const headerUser = req.headers['x-biobuddy-user-id'] || req.headers['x-user-id'];
+    if (headerUser && typeof headerUser === 'string' && headerUser.trim()) {
+      userId = headerUser.trim().slice(0, 128);
+    } else if (body && typeof body.userId === 'string' && body.userId.trim()) {
+      userId = body.userId.trim().slice(0, 128);
+    }
   }
 
   // Premium entitlement header verification
@@ -1689,8 +1698,8 @@ async function handleBlastSubmit(req, res) {
     });
   });
 
-  proxyReq.on('error', (err) => {
-    sendJson(req, res, 502, { ok: false, error: 'Failed connecting to NCBI BLAST: ' + err.message });
+  proxyReq.on('error', () => {
+    sendJson(req, res, 502, { ok: false, error: 'Failed connecting to NCBI BLAST service. Please try again later.' });
   });
 
   proxyReq.write(postData);
@@ -1711,8 +1720,8 @@ function handleBlastStatus(req, res, parsedUrl) {
       if (data.includes('Status=FAILED') || data.includes('Status=UNKNOWN')) return sendJson(req, res, 200, { ok: true, status: 'FAILED' });
       return sendJson(req, res, 200, { ok: true, status: 'WAITING' });
     });
-  }).on('error', err => {
-    sendJson(req, res, 502, { ok: false, error: err.message });
+  }).on('error', () => {
+    sendJson(req, res, 502, { ok: false, error: 'Failed connecting to NCBI BLAST status service. Please try again later.' });
   });
 }
 
@@ -1755,8 +1764,8 @@ function handleBlastResults(req, res, parsedUrl) {
       }
       return sendJson(req, res, 200, { ok: true, hits, text: data });
     });
-  }).on('error', err => {
-    sendJson(req, res, 502, { ok: false, error: err.message });
+  }).on('error', () => {
+    sendJson(req, res, 502, { ok: false, error: 'Failed retrieving NCBI BLAST results. Please try again later.' });
   });
 }
 
@@ -1854,6 +1863,8 @@ function sendStaticError(req, res, statusCode, message) {
     'Content-Type': 'text/plain; charset=utf-8',
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': 'SAMEORIGIN',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
     ...getCorsHeaders(req)
   });
   return res.end(`${statusCode} ${message}`);
@@ -1976,6 +1987,8 @@ function serveStatic(req, res, parsedUrl) {
           'Content-Length': indexData.length,
           'X-Content-Type-Options': 'nosniff',
           'X-Frame-Options': 'SAMEORIGIN',
+          'Referrer-Policy': 'strict-origin-when-cross-origin',
+          'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
           ...getCorsHeaders(req),
           'Cache-Control': 'no-cache, no-store, must-revalidate'
         });
@@ -2008,6 +2021,8 @@ function serveStatic(req, res, parsedUrl) {
       'Content-Length': stats.size,
       'X-Content-Type-Options': 'nosniff',
       'X-Frame-Options': 'SAMEORIGIN',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+      'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
       ...getCorsHeaders(req),
       'Cache-Control': ext === '.html' || ext === '.js' || ext === '.css'
         ? 'no-cache, no-store, must-revalidate'

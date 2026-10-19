@@ -275,13 +275,22 @@ async function runStaticSecurityTests() {
     });
 
     // -------------------------------------------------------------
-    // PART 5: SECURITY HEADERS ON ERROR RESPONSES
+    // PART 5: SECURITY HEADERS ON RESPONSES
     // -------------------------------------------------------------
-    await test('Security headers (nosniff, SAMEORIGIN) present on 404 responses', async () => {
+    await test('Security headers (nosniff, SAMEORIGIN, Referrer-Policy, Permissions-Policy) present on 404 responses', async () => {
       const res = await makeRequest('GET', '/non-existent-file.txt');
       assert.strictEqual(res.status, 404);
       assert.strictEqual(res.headers['x-content-type-options'], 'nosniff');
       assert.strictEqual(res.headers['x-frame-options'], 'SAMEORIGIN');
+      assert.strictEqual(res.headers['referrer-policy'], 'strict-origin-when-cross-origin');
+      assert.strictEqual(res.headers['permissions-policy'], 'camera=(), microphone=(), geolocation=()');
+    });
+
+    await test('Security headers (Referrer-Policy, Permissions-Policy) present on 200 static asset responses', async () => {
+      const res = await makeRequest('GET', '/css/style.css');
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.headers['referrer-policy'], 'strict-origin-when-cross-origin');
+      assert.strictEqual(res.headers['permissions-policy'], 'camera=(), microphone=(), geolocation=()');
     });
 
   } finally {
