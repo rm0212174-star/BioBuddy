@@ -4269,9 +4269,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const gisMount = document.getElementById('gisButtonMount');
     if (window.BioBuddyAuth && typeof window.BioBuddyAuth.initGoogleIdentityServices === 'function') {
       window.BioBuddyAuth.initGoogleIdentityServices('gisButtonMount').then(res => {
-        if (res && res.ok && gisMount && gisMount.children.length > 0) {
+        if (res && res.ok) {
           if (authGoogleBtn) authGoogleBtn.style.display = 'none';
           if (authGoogleFallbackLink) authGoogleFallbackLink.style.display = 'inline-block';
+          // Verify that GIS content actually mounted after asynchronous render
+          setTimeout(() => {
+            if (gisMount && (!gisMount.firstElementChild || gisMount.children.length === 0)) {
+              if (authGoogleBtn) authGoogleBtn.style.display = 'inline-flex';
+              if (authGoogleFallbackLink) authGoogleFallbackLink.style.display = 'none';
+            }
+          }, 5000);
         } else {
           if (authGoogleBtn) authGoogleBtn.style.display = 'inline-flex';
           if (authGoogleFallbackLink) authGoogleFallbackLink.style.display = 'none';

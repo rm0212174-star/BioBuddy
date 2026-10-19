@@ -31,6 +31,7 @@
       this.oauthError = null;
       this.currentRawNonce = null;
       this.gisInitialized = false;
+      this.gisPrompted = false;
     }
 
     /**
@@ -411,57 +412,82 @@
         return { ok: false, reason: 'CLIENT_ID_MISSING' };
       }
 
-      const googleObj = (typeof root !== 'undefined' && root.google) || (typeof google !== 'undefined' ? google : null);
+      // If GIS SDK is still downloading in a browser environment, wait for it
+      let googleObj = (typeof root !== 'undefined' && root.google) || (typeof google !== 'undefined' ? google : null);
+      const isBrowser = typeof window !== 'undefined' && typeof document !== 'undefined';
+      const waitTimeout = typeof options.waitTimeoutMs === 'number' ? options.waitTimeoutMs : (isBrowser ? 3000 : 0);
+
+      if ((!googleObj || !googleObj.accounts || !googleObj.accounts.id) && waitTimeout > 0) {
+        await new Promise(resolve => {
+          let elapsed = 0;
+          const interval = setInterval(() => {
+            elapsed += 50;
+            const g = (typeof root !== 'undefined' && root.google) || (typeof google !== 'undefined' ? google : null);
+            if ((g && g.accounts && g.accounts.id) || elapsed >= waitTimeout) {
+              clearInterval(interval);
+              resolve();
+            }
+          }, 50);
+        });
+        googleObj = (typeof root !== 'undefined' && root.google) || (typeof google !== 'undefined' ? google : null);
+      }
+
       if (!googleObj || !googleObj.accounts || !googleObj.accounts.id) {
         return { ok: false, reason: 'GIS_SDK_NOT_LOADED' };
       }
 
       try {
-        const { rawNonce, hashedNonce } = await this.generateAuthNonce();
-        this.currentRawNonce = rawNonce;
+        if (!this.gisInitialized) {
+          const { rawNonce, hashedNonce } = await this.generateAuthNonce();
+          this.currentRawNonce = rawNonce;
 
-        googleObj.accounts.id.initialize({
-          client_id: googleClientId,
-          callback: async (response) => {
-            if (!response || !response.credential) {
-              return;
-            }
-            if (typeof root.dispatchEvent === 'function') {
-              root.dispatchEvent(new root.CustomEvent('biobuddy:gis-submitting'));
-            }
-            const res = await this.signInWithGoogleIdToken(response.credential, this.currentRawNonce);
-            if (!res.ok) {
-              this.oauthError = res.message;
-              if (typeof root.dispatchEvent === 'function') {
-                root.dispatchEvent(new root.CustomEvent('biobuddy:gis-error', { detail: res }));
+          googleObj.accounts.id.initialize({
+            client_id: googleClientId,
+            callback: async (response) => {
+              if (!response || !response.credential) {
+                return;
               }
-            }
-          },
-          nonce: hashedNonce,
-          auto_select: false,
-          cancel_on_tap_outside: true,
-          use_fedcm_for_prompt: true
-        });
-
-        this.gisInitialized = true;
-
-        const mountElem = typeof document !== 'undefined' ? document.getElementById(mountId) : null;
-        if (mountElem) {
-          mountElem.innerHTML = '';
-          const isNight = typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'night';
-          googleObj.accounts.id.renderButton(mountElem, {
-            type: 'standard',
-            theme: isNight ? 'filled_black' : 'outline',
-            size: 'large',
-            text: 'signin_with',
-            shape: 'rectangular',
-            logo_alignment: 'left',
-            width: 280
+              if (typeof root.dispatchEvent === 'function') {
+                root.dispatchEvent(new root.CustomEvent('biobuddy:gis-submitting'));
+              }
+              const res = await this.signInWithGoogleIdToken(response.credential, this.currentRawNonce);
+              if (!res.ok) {
+                this.oauthError = res.message;
+                if (typeof root.dispatchEvent === 'function') {
+                  root.dispatchEvent(new root.CustomEvent('biobuddy:gis-error', { detail: res }));
+                }
+              }
+            },
+            nonce: hashedNonce,
+            auto_select: false,
+            cancel_on_tap_outside: true,
+            use_fedcm_for_prompt: true
           });
+
+          this.gisInitialized = true;
+        }
+
+        const docObj = (typeof document !== 'undefined' ? document : null) || (typeof root !== 'undefined' ? root.document : null);
+        const mountElem = docObj ? docObj.getElementById(mountId) : null;
+        if (mountElem) {
+          if (!mountElem.firstElementChild || mountElem.children.length === 0) {
+            mountElem.innerHTML = '';
+            const isNight = docObj && docObj.documentElement && typeof docObj.documentElement.getAttribute === 'function' && docObj.documentElement.getAttribute('data-theme') === 'night';
+            googleObj.accounts.id.renderButton(mountElem, {
+              type: 'standard',
+              theme: isNight ? 'filled_black' : 'outline',
+              size: 'large',
+              text: 'signin_with',
+              shape: 'rectangular',
+              logo_alignment: 'left',
+              width: 280
+            });
+          }
           mountElem.style.display = 'flex';
         }
 
-        if (!this.isAuthenticated() && !options.skipPrompt) {
+        if (!this.isAuthenticated() && !this.gisPrompted && !options.skipPrompt) {
+          this.gisPrompted = true;
           try {
             googleObj.accounts.id.prompt((notification) => {
               if (notification && typeof notification.isNotDisplayed === 'function' && notification.isNotDisplayed()) {
@@ -515,6 +541,7 @@
 
       this.session = null;
       this.user = null;
+      this.gisPrompted = false;
 
       // Disable GIS auto-select on sign-out to prevent immediate re-authentication
       const googleObj = (typeof root !== 'undefined' && root.google) || (typeof google !== 'undefined' ? google : null);

@@ -1001,6 +1001,108 @@ async function runTests() {
       assert.ok(html.includes('id="authGoogleFallbackLink"'), 'Must have authGoogleFallbackLink');
     });
 
+    // Test 47: initGoogleIdentityServices is idempotent: repeated calls invoke initialize and prompt only once
+    await testAsync('BioBuddyAuthManager initGoogleIdentityServices is idempotent across repeated calls', async () => {
+      let initCount = 0;
+      let promptCount = 0;
+      let renderCount = 0;
+
+      const mockMount = {
+        firstElementChild: null,
+        children: [],
+        innerHTML: '',
+        style: {}
+      };
+
+      const mockGoogle = {
+        accounts: {
+          id: {
+            initialize: () => { initCount++; },
+            renderButton: (elem) => {
+              renderCount++;
+              elem.children.push({ tagName: 'IFRAME' });
+              elem.firstElementChild = elem.children[0];
+            },
+            prompt: () => { promptCount++; }
+          }
+        }
+      };
+
+      const sandbox = createAuthSandbox({
+        google: mockGoogle,
+        fetch: async () => ({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            configured: true,
+            url: 'https://test.supabase.co',
+            anonKey: 'anon',
+            googleClientId: 'test-client-id.apps.googleusercontent.com'
+          })
+        })
+      });
+      sandbox.document = {
+        getElementById: (id) => (id === 'gisButtonMount' ? mockMount : null),
+        documentElement: { getAttribute: () => 'light' }
+      };
+      const auth = sandbox.BioBuddyAuth;
+      auth.configured = true;
+      auth.client = { auth: {} };
+      auth.config = { googleClientId: 'test-client-id.apps.googleusercontent.com' };
+
+      // First call: initialize, render, and prompt
+      const res1 = await auth.initGoogleIdentityServices('gisButtonMount');
+      assert.strictEqual(res1.ok, true);
+      assert.strictEqual(initCount, 1, 'Must initialize GIS on first call');
+      assert.strictEqual(renderCount, 1, 'Must render button on first call');
+      assert.strictEqual(promptCount, 1, 'Must prompt on first call');
+
+      // Subsequent calls (simulating rapid view switches / re-openings):
+      const res2 = await auth.initGoogleIdentityServices('gisButtonMount');
+      const res3 = await auth.initGoogleIdentityServices('gisButtonMount');
+      assert.strictEqual(res2.ok, true);
+      assert.strictEqual(res3.ok, true);
+
+      // Verify no duplicate initialization or FedCM prompt calls occurred
+      assert.strictEqual(initCount, 1, 'Must NOT re-initialize GIS on subsequent calls');
+      assert.strictEqual(promptCount, 1, 'Must NOT re-prompt FedCM on subsequent calls');
+      assert.strictEqual(renderCount, 1, 'Must NOT re-render button if mount container already has child elements');
+    });
+
+    // Test 48: initGoogleIdentityServices handles missing or blocked GIS SDK gracefully
+    await testAsync('BioBuddyAuthManager initGoogleIdentityServices gracefully handles missing or blocked GIS SDK', async () => {
+      const sandbox = createAuthSandbox({
+        google: undefined // Simulating blocked or unreached SDK
+      });
+      const auth = sandbox.BioBuddyAuth;
+      auth.configured = true;
+      auth.client = { auth: {} };
+      auth.config = { googleClientId: 'test-client-id.apps.googleusercontent.com' };
+
+      const res = await auth.initGoogleIdentityServices('gisButtonMount');
+      assert.strictEqual(res.ok, false);
+      assert.strictEqual(res.reason, 'GIS_SDK_NOT_LOADED');
+    });
+
+    // Test 49: signOut resets gisPrompted so One Tap can prompt when returning to login
+    await testAsync('BioBuddyAuthManager signOut resets gisPrompted state', async () => {
+      const sandbox = createAuthSandbox();
+      const auth = sandbox.BioBuddyAuth;
+      auth.gisPrompted = true;
+
+      await auth.signOut();
+      assert.strictEqual(auth.gisPrompted, false, 'signOut must reset gisPrompted to false');
+    });
+
+    // Test 50: js/app.js updateAuthScreenState integrates GIS with verification fallback timer
+    test('js/app.js updateAuthScreenState hides authGoogleBtn when GIS resolves ok with fallback verification timer', () => {
+      const appJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'app.js'), 'utf8');
+      assert.ok(appJs.includes("window.BioBuddyAuth.initGoogleIdentityServices('gisButtonMount')"), 'Must mount GIS button');
+      assert.ok(appJs.includes("if (authGoogleBtn) authGoogleBtn.style.display = 'none';"), 'Must hide standard button on GIS success');
+      assert.ok(appJs.includes("if (authGoogleFallbackLink) authGoogleFallbackLink.style.display = 'inline-block';"), 'Must show fallback link');
+      assert.ok(appJs.includes("setTimeout(() => {"), 'Must include verification timer');
+    });
+
   } finally {
     await new Promise(resolve => server.close(resolve));
   }

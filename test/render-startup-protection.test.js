@@ -6,10 +6,10 @@
  * Verifies:
  * 1. sw.js defines isRenderStartupContent detecting all Render cold-start text.
  * 2. sw.js defines isAuthenticBioBuddyHtml distinguishing real app from Render spin-up.
- * 3. sw.js uses upgraded biobuddy-cache-v5 and purges legacy caches.
+ * 3. sw.js uses upgraded biobuddy-cache-v6 and purges legacy caches.
  * 4. sw.js fetch handler protects navigations and never caches Render startup screens.
  * 5. server.js implements keep-alive ping targeting /api/health to prevent Render sleep.
- * 6. index.html registers sw.js?v=2.9.0 and includes client cache sanitation.
+ * 6. index.html registers sw.js?v=2.10.0 and includes client cache sanitation.
  * 7. Live /index.html and SPA routes serve authentic BioBuddy application.
  * ==============================================================================
  */
@@ -88,10 +88,10 @@ async function runTests() {
     assert.strictEqual(isAuthenticBioBuddyHtml('<html><body>Random Page</body></html>'), false);
   });
 
-  // 3. sw.js uses upgraded biobuddy-cache-v5 and purges legacy caches
-  it('sw.js uses biobuddy-cache-v5 and purges legacy cache versions', () => {
-    assert.ok(swCode.includes("const CACHE_NAME = 'biobuddy-cache-v5'"), 'Must use biobuddy-cache-v5');
-    assert.ok(!swCode.includes("const CACHE_NAME = 'biobuddy-cache-v4'"), 'Must not use biobuddy-cache-v4');
+  // 3. sw.js uses upgraded biobuddy-cache-v6 and purges legacy caches
+  it('sw.js uses biobuddy-cache-v6 and purges legacy cache versions', () => {
+    assert.ok(swCode.includes("const CACHE_NAME = 'biobuddy-cache-v6'"), 'Must use biobuddy-cache-v6');
+    assert.ok(!swCode.includes("const CACHE_NAME = 'biobuddy-cache-v5'"), 'Must not use biobuddy-cache-v5');
     assert.ok(swCode.includes('caches.delete(name)'), 'Must delete older caches in activate listener');
   });
 
@@ -109,9 +109,9 @@ async function runTests() {
     assert.ok(serverCode.includes('/api/health?_keepalive='), 'Must ping /api/health with keepalive param');
   });
 
-  // 6. index.html registers sw.js?v=2.9.0 and includes client cache sanitation
-  it('index.html registers sw.js?v=2.9.0 and purges legacy caches on page load', () => {
-    assert.ok(indexHtml.includes("navigator.serviceWorker.register('/sw.js?v=2.9.0')"), 'Must register sw.js with version param');
+  // 6. index.html registers sw.js?v=2.10.0 and includes client cache sanitation
+  it('index.html registers sw.js?v=2.10.0 and purges legacy caches on page load', () => {
+    assert.ok(indexHtml.includes("navigator.serviceWorker.register('/sw.js?v=2.10.0')"), 'Must register sw.js with version param');
     assert.ok(indexHtml.includes('caches.delete(name)'), 'Must include client-side legacy cache purge');
   });
 
