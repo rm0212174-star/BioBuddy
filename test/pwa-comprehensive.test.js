@@ -147,7 +147,7 @@ async function runTests() {
   const indexHtml = fs.readFileSync(indexPath, 'utf8');
 
   it('index.html links to manifest.json and apple-touch-icon', () => {
-    assert.ok(indexHtml.includes('<link rel="manifest" href="manifest.json">'), 'Must link to manifest.json');
+    assert.ok(indexHtml.includes('rel="manifest"') && indexHtml.includes('manifest.json'), 'Must link to manifest.json');
     assert.ok(indexHtml.includes('<link rel="apple-touch-icon"'), 'Must define apple-touch-icon');
     assert.ok(indexHtml.includes('name="theme-color" content="#10b981"'), 'Must define theme-color');
     assert.ok(indexHtml.includes('name="apple-mobile-web-app-capable" content="yes"'), 'Must define iOS app-capable');
@@ -155,7 +155,12 @@ async function runTests() {
     assert.ok(indexHtml.includes('name="msapplication-TileColor" content="#10b981"'), 'Must define TileColor');
   });
 
-  it('index.html contains discreet install elements: sidebar, topbar, modal, and offline indicator', () => {
+  it('index.html contains early beforeinstallprompt capture script in head', () => {
+    assert.ok(indexHtml.includes('window.__biobuddy_deferred_prompt'), 'Must define window.__biobuddy_deferred_prompt');
+    assert.ok(indexHtml.includes("addEventListener('beforeinstallprompt'"), 'Must attach early beforeinstallprompt listener');
+  });
+
+  it('index.html contains discreet install elements: sidebar, topbar, modals, and offline indicator', () => {
     assert.ok(indexHtml.includes('id="sidebarInstallItem"'), 'Must include sidebarInstallItem');
     assert.ok(indexHtml.includes('id="sidebarInstallBtn"'), 'Must include sidebarInstallBtn');
     assert.ok(indexHtml.includes('id="topbarInstallBtn"'), 'Must include topbarInstallBtn');
@@ -163,6 +168,9 @@ async function runTests() {
     assert.ok(indexHtml.includes('id="iosInstallModal"'), 'Must include iosInstallModal');
     assert.ok(indexHtml.includes('id="iosInstallCloseBtn"'), 'Must include iosInstallCloseBtn');
     assert.ok(indexHtml.includes('id="iosInstallDoneBtn"'), 'Must include iosInstallDoneBtn');
+    assert.ok(indexHtml.includes('id="androidInstallModal"'), 'Must include androidInstallModal');
+    assert.ok(indexHtml.includes('id="androidInstallCloseBtn"'), 'Must include androidInstallCloseBtn');
+    assert.ok(indexHtml.includes('id="androidInstallDoneBtn"'), 'Must include androidInstallDoneBtn');
   });
 
   it('index.html registers service worker with cache-v6 cleanup', () => {
@@ -194,10 +202,13 @@ async function runTests() {
     assert.ok(appJsCode.includes('navigator.onLine'), 'Must check navigator.onLine');
   });
 
-  it('js/app.js provides iOS Safari manual installation guidance trigger', () => {
+  it('js/app.js provides Android and iOS Safari installation guidance triggers', () => {
+    assert.ok(appJsCode.includes('isAndroid'), 'Must detect Android');
     assert.ok(appJsCode.includes('isIos'), 'Must detect iOS');
+    assert.ok(appJsCode.includes('androidInstallModal'), 'Must reference androidInstallModal');
     assert.ok(appJsCode.includes('iosInstallModal'), 'Must reference iosInstallModal');
-    assert.ok(appJsCode.includes('closeIosModal'), 'Must provide close handler');
+    assert.ok(appJsCode.includes('closeAndroidModal'), 'Must provide Android close handler');
+    assert.ok(appJsCode.includes('closeIosModal'), 'Must provide iOS close handler');
   });
 
   // ============================================================================

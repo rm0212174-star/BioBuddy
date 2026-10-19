@@ -6895,13 +6895,20 @@ Please provide a rigorous biological interpretation of this experimental dataset
   // 14B. PROGRESSIVE WEB APP (PWA) INSTALL & OFFLINE CONTROLLER
   // ----------------------------------------------------------------------------
   function initPwaManager() {
-    let deferredInstallPrompt = null;
+    // Pick up early prompt if captured in <head>
+    let deferredInstallPrompt = (window.__biobuddy_deferred_prompt && typeof window.__biobuddy_deferred_prompt.prompt === 'function')
+      ? window.__biobuddy_deferred_prompt
+      : null;
+
     const sidebarInstallItem = document.getElementById('sidebarInstallItem');
     const sidebarInstallBtn = document.getElementById('sidebarInstallBtn');
     const topbarInstallBtn = document.getElementById('topbarInstallBtn');
     const iosInstallModal = document.getElementById('iosInstallModal');
     const iosInstallCloseBtn = document.getElementById('iosInstallCloseBtn');
     const iosInstallDoneBtn = document.getElementById('iosInstallDoneBtn');
+    const androidInstallModal = document.getElementById('androidInstallModal');
+    const androidInstallCloseBtn = document.getElementById('androidInstallCloseBtn');
+    const androidInstallDoneBtn = document.getElementById('androidInstallDoneBtn');
     const offlineIndicator = document.getElementById('offlineIndicator');
 
     const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
@@ -6909,6 +6916,9 @@ Please provide a rigorous biological interpretation of this experimental dataset
 
     const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent || '') ||
       (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
+
+    const isAndroid = /android/i.test(window.navigator.userAgent || '');
+    const isMobile = isAndroid || isIos || (window.innerWidth <= 768);
 
     function showInstallUi() {
       if (isStandalone) return;
@@ -6921,17 +6931,52 @@ Please provide a rigorous biological interpretation of this experimental dataset
       if (topbarInstallBtn) topbarInstallBtn.style.display = 'none';
     }
 
+    // Modal controllers
+    function openIosModal() {
+      if (iosInstallModal) {
+        iosInstallModal.style.display = 'flex';
+        iosInstallModal.setAttribute('aria-hidden', 'false');
+      }
+    }
+
+    function closeIosModal() {
+      if (iosInstallModal) {
+        iosInstallModal.style.display = 'none';
+        iosInstallModal.setAttribute('aria-hidden', 'true');
+      }
+    }
+
+    function openAndroidModal() {
+      if (androidInstallModal) {
+        androidInstallModal.style.display = 'flex';
+        androidInstallModal.setAttribute('aria-hidden', 'false');
+      }
+    }
+
+    function closeAndroidModal() {
+      if (androidInstallModal) {
+        androidInstallModal.style.display = 'none';
+        androidInstallModal.setAttribute('aria-hidden', 'true');
+      }
+    }
+
     // 1. Android & Desktop Chrome native prompt capture
-    window.addEventListener('beforeinstallprompt', (e) => {
+    function handleBeforeInstallPrompt(e) {
       e.preventDefault();
       deferredInstallPrompt = e;
+      window.__biobuddy_deferred_prompt = e;
       showInstallUi();
-    });
+    }
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
 
     // 2. Prompt completion / App installed confirmation
     window.addEventListener('appinstalled', () => {
       deferredInstallPrompt = null;
+      window.__biobuddy_deferred_prompt = null;
       hideInstallUi();
+      closeIosModal();
+      closeAndroidModal();
       showToast('BioBuddy installed successfully! Launch it anytime from your home screen or apps.', '🎉', 5000);
     });
 
@@ -6943,18 +6988,31 @@ Please provide a rigorous biological interpretation of this experimental dataset
           const choiceResult = await deferredInstallPrompt.userChoice;
           if (choiceResult && choiceResult.outcome === 'accepted') {
             showToast('Installing BioBuddy...', '🚀', 3000);
+            hideInstallUi();
+          } else {
+            showToast('Installation cancelled. You can install anytime from the menu.', 'ℹ️', 3000);
           }
         } catch (err) {
           console.warn('[PWA] Prompt error:', err);
+          if (isAndroid) {
+            openAndroidModal();
+          } else if (isIos) {
+            openIosModal();
+          }
         }
         deferredInstallPrompt = null;
-      } else if (isIos && !isStandalone) {
-        if (iosInstallModal) {
-          iosInstallModal.style.display = 'flex';
-          iosInstallModal.setAttribute('aria-hidden', 'false');
-        }
+        window.__biobuddy_deferred_prompt = null;
+      } else if (isAndroid) {
+        // Fallback instructions for Android browsers when beforeinstallprompt has not fired
+        openAndroidModal();
+      } else if (isIos) {
+        // iOS Safari manual instructions
+        openIosModal();
+      } else if (isStandalone) {
+        showToast('BioBuddy is already installed.', '✅', 3000);
       } else {
-        showToast('BioBuddy is already installed or your browser does not support web installation.', 'ℹ️', 3500);
+        // Desktop browser fallback
+        showToast('To install BioBuddy on desktop: click the install icon (🖥️ or ⊕) in your browser address bar.', 'ℹ️', 5000);
       }
     }
 
@@ -6965,29 +7023,33 @@ Please provide a rigorous biological interpretation of this experimental dataset
       topbarInstallBtn.addEventListener('click', handleInstallClick);
     }
 
-    // 4. iOS Safari Modal Dismissal
-    function closeIosModal() {
-      if (iosInstallModal) {
-        iosInstallModal.style.display = 'none';
-        iosInstallModal.setAttribute('aria-hidden', 'true');
-      }
-    }
-
-    if (iosInstallCloseBtn) {
-      iosInstallCloseBtn.addEventListener('click', closeIosModal);
-    }
-    if (iosInstallDoneBtn) {
-      iosInstallDoneBtn.addEventListener('click', closeIosModal);
-    }
+    // 4. Modal Dismissal Events
+    if (iosInstallCloseBtn) iosInstallCloseBtn.addEventListener('click', closeIosModal);
+    if (iosInstallDoneBtn) iosInstallDoneBtn.addEventListener('click', closeIosModal);
     if (iosInstallModal) {
       iosInstallModal.addEventListener('click', (e) => {
         if (e.target === iosInstallModal) closeIosModal();
       });
     }
 
-    // 5. iOS initial check (Safari does not emit beforeinstallprompt)
-    if (isIos && !isStandalone) {
-      showInstallUi();
+    if (androidInstallCloseBtn) androidInstallCloseBtn.addEventListener('click', closeAndroidModal);
+    if (androidInstallDoneBtn) androidInstallDoneBtn.addEventListener('click', closeAndroidModal);
+    if (androidInstallModal) {
+      androidInstallModal.addEventListener('click', (e) => {
+        if (e.target === androidInstallModal) closeAndroidModal();
+      });
+    }
+
+    // 5. Initial Visibility Check:
+    // If not running in standalone mode, guarantee that the Install option is available
+    if (!isStandalone) {
+      // In sidebar navigation, always show the install link for easy discovery
+      if (sidebarInstallItem) sidebarInstallItem.style.display = '';
+
+      // On mobile viewports or when deferred prompt is already available, show topbar button
+      if (isMobile || deferredInstallPrompt) {
+        if (topbarInstallBtn) topbarInstallBtn.style.display = 'inline-flex';
+      }
     }
 
     // 6. Online / Offline network status listener
@@ -7010,15 +7072,20 @@ Please provide a rigorous biological interpretation of this experimental dataset
 
     updateNetworkStatus();
 
-    // Export test hooks
+    // Export test & controller hooks
     window.BioBuddyPwa = {
       isStandalone: () => isStandalone,
       isIos: () => isIos,
+      isAndroid: () => isAndroid,
       showInstallUi,
       hideInstallUi,
       handleInstallClick,
+      openIosModal,
       closeIosModal,
+      openAndroidModal,
+      closeAndroidModal,
       updateNetworkStatus,
+      onBeforeInstallPrompt: handleBeforeInstallPrompt,
       getDeferredPrompt: () => deferredInstallPrompt,
       setDeferredPrompt: (p) => { deferredInstallPrompt = p; }
     };

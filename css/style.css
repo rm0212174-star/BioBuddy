@@ -19140,18 +19140,22 @@ textarea:focus {
   .offline-indicator {
     bottom: calc(68px + env(safe-area-inset-bottom, 0px));
   }
-}
-
-@media (max-width: 480px) {
   .topbar-install-btn .topbar-install-label {
-    display: none;
+    display: none !important;
   }
   .topbar-install-btn {
-    width: 28px;
-    height: 28px;
-    padding: 0;
-    justify-content: center;
-    border-radius: var(--radius-sm);
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: var(--radius-full) !important;
+  }
+  .topbar-install-btn svg {
+    width: 15px !important;
+    height: 15px !important;
   }
 }
 

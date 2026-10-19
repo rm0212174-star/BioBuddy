@@ -39,10 +39,10 @@
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png">
   <link rel="shortcut icon" href="favicon.ico">
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
 
   <!-- PWA Manifest & Web App Metadata -->
-  <link rel="manifest" href="manifest.json">
+  <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#10b981">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -50,7 +50,19 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="application-name" content="BioBuddy">
   <meta name="msapplication-TileColor" content="#10b981">
-  <meta name="msapplication-TileImage" content="assets/icons/biobuddy-icon-192.png">
+  <meta name="msapplication-TileImage" content="/assets/icons/biobuddy-icon-192.png">
+
+  <!-- Early PWA Install Prompt Capture (Guarantees beforeinstallprompt is never lost on Android / mobile Chrome) -->
+  <script>
+    window.__biobuddy_deferred_prompt = null;
+    window.addEventListener('beforeinstallprompt', function(e) {
+      e.preventDefault();
+      window.__biobuddy_deferred_prompt = e;
+      if (window.BioBuddyPwa && typeof window.BioBuddyPwa.onBeforeInstallPrompt === 'function') {
+        window.BioBuddyPwa.onBeforeInstallPrompt(e);
+      }
+    });
+  </script>
 </head>
 <body>
   <!-- =======================================================================
@@ -3411,6 +3423,45 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
       </div>
       <div class="ios-install-footer">
         <button type="button" class="btn-primary ios-install-done-btn" id="iosInstallDoneBtn">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Android Chrome / Mobile Browser Add to Home Screen Instructions Modal -->
+  <div class="ios-install-modal-overlay" id="androidInstallModal" style="display: none;" aria-hidden="true" role="dialog" aria-labelledby="androidInstallTitle">
+    <div class="ios-install-modal-card">
+      <div class="ios-install-header">
+        <div class="ios-install-brand">
+          <img src="/assets/icons/biobuddy-icon-192.png" alt="BioBuddy Logo" width="44" height="44" class="ios-install-icon">
+          <div class="ios-install-meta">
+            <h3 class="ios-install-title" id="androidInstallTitle">Install BioBuddy on Android</h3>
+            <p class="ios-install-subtitle">Fast, standalone access with offline support</p>
+          </div>
+        </div>
+        <button type="button" class="ios-install-close-btn" id="androidInstallCloseBtn" aria-label="Close instructions">&times;</button>
+      </div>
+      <div class="ios-install-body">
+        <div class="ios-step-item">
+          <div class="ios-step-num">1</div>
+          <div class="ios-step-text">
+            Tap the browser menu <strong>(three dots <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" class="ios-inline-icon" aria-hidden="true" style="vertical-align:-2px;"><circle cx="12" cy="5" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="12" cy="19" r="2"></circle></svg>)</strong> in Chrome or your browser's toolbar.
+          </div>
+        </div>
+        <div class="ios-step-item">
+          <div class="ios-step-num">2</div>
+          <div class="ios-step-text">
+            Select <strong>Install app</strong> (or <strong>Add to Home screen</strong>) <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="ios-inline-icon" aria-hidden="true" style="vertical-align:-2px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>.
+          </div>
+        </div>
+        <div class="ios-step-item">
+          <div class="ios-step-num">3</div>
+          <div class="ios-step-text">
+            Tap <strong>Install</strong> to add BioBuddy to your app drawer and home screen.
+          </div>
+        </div>
+      </div>
+      <div class="ios-install-footer">
+        <button type="button" class="btn-primary ios-install-done-btn" id="androidInstallDoneBtn">Got It</button>
       </div>
     </div>
   </div>
