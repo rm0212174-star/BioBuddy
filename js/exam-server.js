@@ -155,7 +155,8 @@ class BioBuddyExamServer {
       yearStart = 2020,
       yearEnd = 2026,
       difficulty,
-      sourceMode = 'all'
+      sourceMode = 'all',
+      topic = null
     } = filters;
 
     const isGate = exam.toLowerCase().includes('gate');
@@ -210,6 +211,12 @@ class BioBuddyExamServer {
       }
       if (sourceMode === 'practice_only' && q.verificationStatus !== 'original_practice') {
         return false;
+      }
+
+      // Topic filter
+      if (topic && String(topic).trim()) {
+        const normTopic = String(topic).toLowerCase().trim();
+        if (!(q.topic || '').toLowerCase().includes(normTopic)) return false;
       }
 
       return true;
@@ -754,8 +761,9 @@ class BioBuddyExamServer {
       subjectBreakdown[subj].maxScore += qMarks;
 
       const studentAns = attempt.answers.get(idx);
+      const isUnattempted = studentAns === undefined || studentAns === null || (typeof studentAns === 'string' && studentAns.trim() === '');
 
-      if (studentAns === undefined || studentAns === null) {
+      if (isUnattempted) {
         unattemptedCount++;
         questionEvaluations.push({
           questionIndex: idx,
@@ -842,9 +850,12 @@ class BioBuddyExamServer {
         }
       } else if (q.type === 'NAT') {
         // Numerical Answer Type
-        const val = parseFloat(studentAns);
-        const [minTol, maxTol] = q.toleranceRange || [q.correctValue, q.correctValue];
-        isCorrect = !isNaN(val) && val >= minTol && val <= maxTol;
+        const val = parseFloat(String(studentAns).trim());
+        const correctVal = q.correctValue !== undefined ? q.correctValue : q.correct;
+        const [minTol, maxTol] = (q.toleranceRange && Array.isArray(q.toleranceRange))
+          ? q.toleranceRange
+          : [correctVal, correctVal];
+        isCorrect = !isNaN(val) && isFinite(val) && val >= minTol && val <= maxTol;
 
         if (isCorrect) {
           correctCount++;
@@ -993,18 +1004,23 @@ class BioBuddyExamServer {
           verificationStatus: q.verificationStatus
         };
       } else if (q.type === 'NAT') {
-        const val = parseFloat(studentAns);
-        const [minTol, maxTol] = q.toleranceRange || [q.correctValue, q.correctValue];
-        const isCorrect = !isNaN(val) && val >= minTol && val <= maxTol;
+        const isAttempted = studentAns !== undefined && studentAns !== null && String(studentAns).trim() !== '';
+        const val = isAttempted ? parseFloat(String(studentAns).trim()) : null;
+        const correctVal = q.correctValue !== undefined ? q.correctValue : q.correct;
+        const [minTol, maxTol] = (q.toleranceRange && Array.isArray(q.toleranceRange))
+          ? q.toleranceRange
+          : [correctVal, correctVal];
+        const isCorrect = isAttempted && !isNaN(val) && isFinite(val) && val >= minTol && val <= maxTol;
 
         return {
           questionIndex: idx,
           id: q.id,
           type: 'NAT',
           question: q.question,
-          correctValue: q.correctValue,
-          toleranceRange: q.toleranceRange,
-          studentAnswer: isNaN(val) ? null : val,
+          correctValue: correctVal,
+          toleranceRange: q.toleranceRange || [correctVal, correctVal],
+          studentAnswer: isAttempted && !isNaN(val) ? val : null,
+          isAttempted,
           isCorrect,
           marksAwarded: isCorrect ? q.marks : 0,
           maxMarks: q.marks,
@@ -1064,9 +1080,11 @@ class BioBuddyExamServer {
         question: q.question,
         options: q.options,
         correct: q.correct,
+        toleranceRange: q.toleranceRange || (typeof q.correct === 'number' ? [q.correct, q.correct] : null),
         explanation: q.explanation,
         source: q.source,
-        sourceUrl: q.sourceUrl
+        sourceUrl: q.sourceUrl,
+        verificationStatus: q.verificationStatus
       }
     };
   }

@@ -110,6 +110,8 @@
           const data = await res.json();
           if (data.ok) {
             this.qotdData = data.question;
+            this.qotdSelectedOption = null;
+            this.qotdSubmitted = false;
             this.qotdAnswerRevealed = false;
             this.renderQotd();
           }
@@ -643,12 +645,13 @@
       }
 
       const q = this.qotdData;
+      const qType = String(q.type || (q.options && q.options.length > 0 ? 'MCQ' : 'NAT')).toUpperCase();
       const storageKey = `biobuddy_qotd_attempt_${q.id || String(q.question).slice(0, 20)}`;
       const savedAttemptStr = typeof localStorage !== 'undefined' ? localStorage.getItem(storageKey) : null;
       if (savedAttemptStr && !this.qotdSubmitted) {
         try {
           const parsed = JSON.parse(savedAttemptStr);
-          this.qotdSelectedOption = parsed.selectedOption;
+          this.qotdSelectedOption = parsed.userAnswer !== undefined ? parsed.userAnswer : parsed.selectedOption;
           this.qotdSubmitted = true;
           this.qotdAnswerRevealed = true;
         } catch (_) {}
@@ -657,8 +660,156 @@
       const isSubmitted = Boolean(this.qotdSubmitted);
       const isRevealed = Boolean(this.qotdAnswerRevealed);
       const selectedOpt = this.qotdSelectedOption;
-      const isCorrect = selectedOpt !== null && selectedOpt === q.correct;
+
+      // Evaluation of correctness
+      let isCorrect = false;
+      if (isSubmitted && selectedOpt !== null && selectedOpt !== undefined) {
+        if (qType === 'NAT') {
+          const num = parseFloat(String(selectedOpt).trim());
+          const correctVal = typeof q.correct === 'number' ? q.correct : parseFloat(q.correct);
+          const [minTol, maxTol] = (q.toleranceRange && Array.isArray(q.toleranceRange))
+            ? q.toleranceRange
+            : [correctVal - 0.05, correctVal + 0.05];
+          isCorrect = !isNaN(num) && isFinite(num) && num >= minTol && num <= maxTol;
+        } else if (qType === 'MSQ') {
+          const studentArr = Array.isArray(selectedOpt) ? [...selectedOpt].map(Number).sort((a, b) => a - b) : [];
+          const correctArr = Array.isArray(q.correct) ? [...q.correct].map(Number).sort((a, b) => a - b) : [Number(q.correct)];
+          isCorrect = studentArr.length === correctArr.length && studentArr.every((v, i) => v === correctArr[i]);
+        } else {
+          isCorrect = selectedOpt === q.correct;
+        }
+      }
+
       const hasVerifiedProvenance = q.verificationStatus === 'verified_official';
+
+      // Has student provided an answer ready to submit?
+      let hasAnswer = false;
+      if (qType === 'NAT') {
+        hasAnswer = selectedOpt !== null && selectedOpt !== undefined && String(selectedOpt).trim() !== '';
+      } else if (qType === 'MSQ') {
+        hasAnswer = Array.isArray(selectedOpt) && selectedOpt.length > 0;
+      } else {
+        hasAnswer = selectedOpt !== null && selectedOpt !== undefined;
+      }
+
+      // Format feedback message
+      let feedbackText = '';
+      if (isSubmitted) {
+        if (qType === 'NAT') {
+          const tolStr = q.toleranceRange ? ` (Accepted Range: ${q.toleranceRange[0]} – ${q.toleranceRange[1]})` : '';
+          feedbackText = isCorrect
+            ? `Correct! Outstanding numerical calculation. Your answer (${selectedOpt}) matches the accepted value (${q.correct}).`
+            : `Incorrect. You entered ${selectedOpt !== null && selectedOpt !== undefined ? selectedOpt : 'no answer'}, but the official answer is ${q.correct}${tolStr}.`;
+        } else if (qType === 'MSQ') {
+          const studentLetters = Array.isArray(selectedOpt) ? selectedOpt.map(i => String.fromCharCode(65 + i)).join(', ') : 'none';
+          const correctLetters = Array.isArray(q.correct) ? q.correct.map(i => String.fromCharCode(65 + i)).join(', ') : String.fromCharCode(65 + q.correct);
+          feedbackText = isCorrect
+            ? `Correct! You correctly identified all official options (${correctLetters}).`
+            : `Incorrect. You selected Option(s) ${studentLetters}, but the official answer key is Option(s) ${correctLetters}.`;
+        } else {
+          feedbackText = isCorrect
+            ? 'Correct! Outstanding scientific reasoning.'
+            : `Incorrect. You chose Option ${selectedOpt !== null ? String.fromCharCode(65 + selectedOpt) : 'none'}, but the official answer key is Option ${String.fromCharCode(65 + q.correct)}.`;
+        }
+      }
+
+      // Render answer input area based on qType
+      let answerAreaHtml = '';
+      if (qType === 'NAT') {
+        answerAreaHtml = `
+          <div class="qotd-nat-box">
+            <div class="nat-instruction">
+              <span data-lucide="hash" class="bio-inline-icon"></span>
+              <strong>Numerical Answer Type (NAT):</strong> Enter numerical value (decimals &amp; negative numbers accepted). No negative marks.
+            </div>
+            <div class="nat-input-group">
+              <label for="qotdNatInput" class="nat-field-label">Your Numerical Answer:</label>
+              <div class="nat-input-row">
+                <input type="text"
+                       inputmode="decimal"
+                       id="qotdNatInput"
+                       class="nat-numeric-field qotd-nat-field"
+                       placeholder="e.g. 1.7 or -5.2"
+                       value="${selectedOpt !== null && selectedOpt !== undefined ? selectedOpt : ''}"
+                       ${isSubmitted ? 'readonly disabled' : ''}
+                       autocomplete="off"
+                       spellcheck="false"
+                       aria-label="Numerical Answer Input">
+                ${!isSubmitted ? `
+                  <button type="button" class="btn btn-outline btn-sm nat-clear-btn" id="btnQotdClearNat" style="${selectedOpt !== null && selectedOpt !== undefined && String(selectedOpt).trim() !== '' ? 'display:inline-flex;' : 'display:none;'}" title="Clear numerical input">
+                    Clear
+                  </button>
+                ` : ''}
+              </div>
+              <div class="nat-input-hint">Enter your calculated numerical value. Round to specified decimal places if indicated in question.</div>
+              <div id="qotdNatValidation" class="nat-validation-msg" style="display:none;" role="alert"></div>
+            </div>
+          </div>
+        `;
+      } else if (qType === 'MSQ') {
+        const savedArr = Array.isArray(selectedOpt) ? selectedOpt : [];
+        const correctArr = Array.isArray(q.correct) ? q.correct : [q.correct];
+        answerAreaHtml = `
+          <div class="msq-instruction" style="margin-bottom:0.75rem;">
+            <strong>Multiple Select Question (MSQ):</strong> One or more options may be correct. Select all that apply.
+          </div>
+          <div class="qotd-options-list" role="group" aria-label="Question of the Day MSQ Options">
+            ${(q.options || []).map((opt, i) => {
+              const isChosen = savedArr.includes(i);
+              const isCorrectOpt = correctArr.includes(i);
+              let optClass = 'qotd-option-item';
+              if (isChosen) optClass += ' selected';
+              if (isSubmitted) {
+                if (isCorrectOpt) optClass += ' opt-revealed-correct';
+                else if (isChosen && !isCorrectOpt) optClass += ' opt-user-incorrect';
+              }
+              return `
+                <div class="${optClass}" data-opt-idx="${i}" role="checkbox" aria-checked="${isChosen}" tabindex="0">
+                  <span class="qotd-opt-checkbox ${isChosen ? 'checked' : ''}"></span>
+                  <span class="qotd-opt-letter">${String.fromCharCode(65 + i)}</span>
+                  <span class="qotd-opt-text">${opt}</span>
+                  ${isSubmitted && isCorrectOpt ? '<span class="qotd-key-pill">Official Key</span>' : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else {
+        // Standard MCQ
+        answerAreaHtml = `
+          <div class="qotd-options-list" role="radiogroup" aria-label="Question of the Day Options">
+            ${(q.options || []).map((opt, i) => {
+              const isChosen = selectedOpt === i;
+              let optClass = 'qotd-option-item';
+              if (isChosen) optClass += ' selected';
+              if (isSubmitted) {
+                if (i === q.correct) optClass += ' opt-revealed-correct';
+                else if (isChosen && !isCorrect) optClass += ' opt-user-incorrect';
+              }
+              return `
+                <div class="${optClass}" data-opt-idx="${i}" role="radio" aria-checked="${isChosen}" tabindex="0">
+                  <span class="qotd-opt-radio"></span>
+                  <span class="qotd-opt-letter">${String.fromCharCode(65 + i)}</span>
+                  <span class="qotd-opt-text">${opt}</span>
+                  ${isSubmitted && i === q.correct ? '<span class="qotd-key-pill">Official Key</span>' : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      // Official Answer display text for Explanation Box
+      let correctDisplay = '';
+      if (qType === 'NAT') {
+        const tolStr = q.toleranceRange ? ` (Accepted Range: ${q.toleranceRange[0]} – ${q.toleranceRange[1]})` : '';
+        correctDisplay = `${q.correct}${tolStr}`;
+      } else if (qType === 'MSQ') {
+        const correctArr = Array.isArray(q.correct) ? q.correct : [q.correct];
+        correctDisplay = correctArr.map(i => `${String.fromCharCode(65 + i)}: ${q.options ? q.options[i] : ''}`).join('; ');
+      } else {
+        correctDisplay = q.options ? `${String.fromCharCode(65 + q.correct)} — ${q.options[q.correct]}` : q.correct;
+      }
 
       container.innerHTML = `
         <div class="qotd-card" id="qotdCard">
@@ -669,6 +820,7 @@
                 Question of the Day
               </span>
               <span class="qotd-subject-pill">${q.subjectCode || q.subjectName || q.part || 'Life Sciences'}${q.year ? ` · ${q.year}` : ''}</span>
+              <span class="qotd-type-pill">${qType}</span>
               ${q.marks ? `<span class="qotd-marks-pill">${q.marks} Mark${q.marks > 1 ? 's' : ''}</span>` : ''}
               ${q.topic ? `<span class="qotd-topic-pill">Topic: ${q.topic}</span>` : ''}
             </div>
@@ -688,33 +840,15 @@
           ${isSubmitted ? `
             <div class="qotd-feedback-banner ${isCorrect ? 'feedback-correct' : 'feedback-incorrect'}">
               <span data-lucide="${isCorrect ? 'check-circle' : 'alert-circle'}"></span>
-              <span>${isCorrect ? 'Correct! Outstanding scientific reasoning.' : `Incorrect. You chose Option ${String.fromCharCode(65 + selectedOpt)}, but the official answer key is Option ${String.fromCharCode(65 + q.correct)}.`}</span>
+              <span>${feedbackText}</span>
             </div>
           ` : ''}
 
-          <div class="qotd-options-list" role="radiogroup" aria-label="Question of the Day Options">
-            ${q.options && q.options.length > 0 ? q.options.map((opt, i) => {
-              const isChosen = selectedOpt === i;
-              let optClass = 'qotd-option-item';
-              if (isChosen) optClass += ' selected';
-              if (isSubmitted) {
-                if (i === q.correct) optClass += ' opt-revealed-correct';
-                else if (isChosen && !isCorrect) optClass += ' opt-user-incorrect';
-              }
-              return `
-                <div class="${optClass}" data-opt-idx="${i}" role="radio" aria-checked="${isChosen}" tabindex="0">
-                  <span class="qotd-opt-radio"></span>
-                  <span class="qotd-opt-letter">${String.fromCharCode(65 + i)}</span>
-                  <span class="qotd-opt-text">${opt}</span>
-                  ${isSubmitted && i === q.correct ? '<span class="qotd-key-pill">Official Key</span>' : ''}
-                </div>
-              `;
-            }).join('') : '<p class="text-muted">Numerical Answer Type (NAT) Problem</p>'}
-          </div>
+          ${answerAreaHtml}
 
           <div class="qotd-footer">
             <div class="qotd-actions-row">
-              <button type="button" class="btn btn-primary btn-sm" id="btnSubmitQotdAnswer" ${selectedOpt === null || isSubmitted ? 'disabled' : ''}>
+              <button type="button" class="btn btn-primary btn-sm" id="btnSubmitQotdAnswer" ${!hasAnswer || isSubmitted ? 'disabled' : ''}>
                 <span data-lucide="check-circle" class="btn-icon"></span> ${isSubmitted ? 'Answer Submitted' : 'Submit Answer'}
               </button>
               <button type="button" class="btn btn-secondary btn-sm" id="btnRevealQotdAnswer">
@@ -733,7 +867,7 @@
                 <span data-lucide="check-circle-2" class="banner-icon"></span>
                 <div>
                   <strong>Correct Answer:</strong>
-                  <span>${q.options ? `${String.fromCharCode(65 + q.correct)} — ${q.options[q.correct]}` : q.correct}</span>
+                  <span>${correctDisplay}</span>
                 </div>
               </div>
               <div class="qotd-explanation-text">
@@ -751,32 +885,117 @@
         </div>
       `;
 
-      // Attach option click & keyboard selection
-      container.querySelectorAll('.qotd-option-item').forEach(item => {
-        item.addEventListener('click', () => {
-          if (this.qotdSubmitted) return; // Frozen after submission
-          const idx = parseInt(item.getAttribute('data-opt-idx'), 10);
-          this.qotdSelectedOption = idx;
-          this.renderQotd();
-        });
-        item.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            item.click();
-          }
-        });
-      });
+      // Wire interactive events
+      this.wireQotdEvents(container, q, qType, storageKey);
+    }
 
+    wireQotdEvents(container, q, qType, storageKey) {
+      if (qType === 'NAT') {
+        const natInp = container.querySelector('#qotdNatInput');
+        const btnClear = container.querySelector('#btnQotdClearNat');
+        const btnSubmit = container.querySelector('#btnSubmitQotdAnswer');
+        const valMsg = container.querySelector('#qotdNatValidation');
+
+        const validateAndSet = (raw) => {
+          if (this.qotdSubmitted) return;
+          const trimmed = raw.trim();
+          if (btnClear) {
+            btnClear.style.display = trimmed.length > 0 ? 'inline-flex' : 'none';
+          }
+          if (trimmed === '') {
+            this.qotdSelectedOption = null;
+            if (btnSubmit) btnSubmit.disabled = true;
+            if (valMsg) valMsg.style.display = 'none';
+          } else {
+            const num = parseFloat(trimmed);
+            const isValid = !isNaN(num) && isFinite(num) && /^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(trimmed);
+            if (isValid) {
+              this.qotdSelectedOption = num;
+              if (btnSubmit) btnSubmit.disabled = false;
+              if (valMsg) valMsg.style.display = 'none';
+            } else {
+              this.qotdSelectedOption = null;
+              if (btnSubmit) btnSubmit.disabled = true;
+              if (valMsg) {
+                valMsg.textContent = 'Please enter a valid numerical value (e.g. 42, 3.14, or -0.5)';
+                valMsg.style.display = 'block';
+              }
+            }
+          }
+        };
+
+        if (natInp && !this.qotdSubmitted) {
+          natInp.addEventListener('input', (e) => validateAndSet(e.target.value));
+          natInp.addEventListener('change', (e) => validateAndSet(e.target.value));
+          natInp.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              if (btnSubmit && !btnSubmit.disabled) btnSubmit.click();
+            }
+          });
+        }
+
+        if (btnClear && !this.qotdSubmitted) {
+          btnClear.addEventListener('click', () => {
+            if (natInp) {
+              natInp.value = '';
+              validateAndSet('');
+              natInp.focus();
+            }
+          });
+        }
+      } else if (qType === 'MSQ') {
+        container.querySelectorAll('.qotd-option-item').forEach(item => {
+          item.addEventListener('click', () => {
+            if (this.qotdSubmitted) return;
+            const idx = parseInt(item.getAttribute('data-opt-idx'), 10);
+            let current = Array.isArray(this.qotdSelectedOption) ? [...this.qotdSelectedOption] : [];
+            if (current.includes(idx)) {
+              current = current.filter(x => x !== idx);
+            } else {
+              current.push(idx);
+            }
+            this.qotdSelectedOption = current.sort((a, b) => a - b);
+            this.renderQotd();
+          });
+          item.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              item.click();
+            }
+          });
+        });
+      } else {
+        // MCQ
+        container.querySelectorAll('.qotd-option-item').forEach(item => {
+          item.addEventListener('click', () => {
+            if (this.qotdSubmitted) return;
+            const idx = parseInt(item.getAttribute('data-opt-idx'), 10);
+            this.qotdSelectedOption = idx;
+            this.renderQotd();
+          });
+          item.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              item.click();
+            }
+          });
+        });
+      }
+
+      // Submit Button
       const btnSubmit = container.querySelector('#btnSubmitQotdAnswer');
       if (btnSubmit) {
         btnSubmit.addEventListener('click', () => {
-          if (this.qotdSelectedOption === null || this.qotdSubmitted) return;
+          if (this.qotdSelectedOption === null || this.qotdSelectedOption === undefined || this.qotdSubmitted) return;
           this.qotdSubmitted = true;
           this.qotdAnswerRevealed = true;
           if (typeof localStorage !== 'undefined') {
             try {
               localStorage.setItem(storageKey, JSON.stringify({
                 selectedOption: this.qotdSelectedOption,
+                userAnswer: this.qotdSelectedOption,
+                type: qType,
                 submittedAt: Date.now()
               }));
             } catch (_) {}
@@ -785,6 +1004,7 @@
         });
       }
 
+      // Reveal Button
       const btnReveal = container.querySelector('#btnRevealQotdAnswer');
       if (btnReveal) {
         btnReveal.addEventListener('click', () => {
@@ -793,6 +1013,7 @@
         });
       }
 
+      // Practice Topic Button
       const btnTopic = container.querySelector('#btnPracticeQotdTopic');
       if (btnTopic && q.topic) {
         btnTopic.addEventListener('click', () => {
@@ -1819,11 +2040,12 @@
     renderQuestionInputControls(q) {
       const att = this.activeAttempt;
       const savedAns = att.answers[this.currentQuestionIdx];
+      const qType = String(q.type || (q.options && q.options.length > 0 ? 'MCQ' : 'NAT')).toUpperCase();
 
-      if (q.type === 'MCQ') {
+      if (qType === 'MCQ') {
         return `
-          <div class="question-options-list">
-            ${q.options.map((opt, i) => `
+          <div class="question-options-list" role="radiogroup" aria-label="Question Options">
+            ${(q.options || []).map((opt, i) => `
               <label class="exam-option-item ${savedAns === i ? 'selected' : ''}">
                 <input type="radio" name="arenaMcqChoice" value="${i}" ${savedAns === i ? 'checked' : ''} style="display:none;">
                 <span class="option-prefix">${String.fromCharCode(65 + i)}</span>
@@ -1832,12 +2054,12 @@
             `).join('')}
           </div>
         `;
-      } else if (q.type === 'MSQ') {
+      } else if (qType === 'MSQ') {
         const savedArr = Array.isArray(savedAns) ? savedAns : [];
         return `
-          <div class="question-options-list">
+          <div class="question-options-list" role="group" aria-label="Multiple Select Question Options">
             <div class="msq-instruction">Multiple Select Question (MSQ): One or more options may be correct. No negative marks.</div>
-            ${q.options.map((opt, i) => `
+            ${(q.options || []).map((opt, i) => `
               <label class="exam-option-item ${savedArr.includes(i) ? 'selected' : ''}">
                 <input type="checkbox" name="arenaMsqChoice" value="${i}" ${savedArr.includes(i) ? 'checked' : ''} style="display:none;">
                 <span class="option-prefix">${String.fromCharCode(65 + i)}</span>
@@ -1846,13 +2068,31 @@
             `).join('')}
           </div>
         `;
-      } else if (q.type === 'NAT') {
+      } else if (qType === 'NAT') {
+        const hasSaved = savedAns !== undefined && savedAns !== null;
         return `
           <div class="nat-input-container">
-            <div class="nat-instruction">Numerical Answer Type (NAT): Enter numerical value with decimals if required. No negative marks.</div>
-            <div class="nat-input-wrapper">
-              <input type="number" step="any" id="natAnswerInput" class="nat-numeric-field" value="${savedAns !== undefined && savedAns !== null ? savedAns : ''}" placeholder="Enter numerical answer...">
+            <div class="nat-instruction">
+              <span data-lucide="hash" class="bio-inline-icon"></span>
+              <strong>Numerical Answer Type (NAT):</strong> Enter numerical value (decimals &amp; negative values accepted). No negative marks.
             </div>
+            <label for="natAnswerInput" class="nat-field-label">Your Numerical Answer:</label>
+            <div class="nat-input-wrapper">
+              <input type="text"
+                     inputmode="decimal"
+                     id="natAnswerInput"
+                     class="nat-numeric-field"
+                     value="${hasSaved ? savedAns : ''}"
+                     placeholder="Enter numerical answer..."
+                     autocomplete="off"
+                     spellcheck="false"
+                     aria-label="Numerical Answer Input">
+              <button type="button" class="btn btn-outline btn-sm nat-clear-btn" id="btnNatClearInput" style="${hasSaved ? 'display:inline-flex;' : 'display:none;'}" title="Clear numerical input">
+                Clear
+              </button>
+            </div>
+            <div class="nat-input-hint">Decimals, negative values, and zero are supported. Round off according to question instructions.</div>
+            <div id="natValidationMsg" class="nat-validation-msg" style="display:none;" role="alert"></div>
           </div>
         `;
       }
@@ -1893,13 +2133,71 @@
             container.querySelectorAll('.exam-option-item').forEach(l => l.classList.remove('selected'));
             label.classList.add('selected');
             this.saveCurrentAnswer();
+            this.updatePaletteButton(this.currentQuestionIdx);
           } else if (checkbox && e.target !== checkbox) {
             checkbox.checked = !checkbox.checked;
             label.classList.toggle('selected', checkbox.checked);
             this.saveCurrentAnswer();
+            this.updatePaletteButton(this.currentQuestionIdx);
           }
         });
       });
+
+      // NAT Answer Input live handler
+      const natInp = container.querySelector('#natAnswerInput');
+      const natClearBtn = container.querySelector('#btnNatClearInput');
+      const natValMsg = container.querySelector('#natValidationMsg');
+
+      const handleNatLiveInput = () => {
+        const raw = natInp ? natInp.value : '';
+        const trimmed = raw.trim();
+        if (natClearBtn) {
+          natClearBtn.style.display = trimmed.length > 0 ? 'inline-flex' : 'none';
+        }
+        if (trimmed === '') {
+          delete att.answers[this.currentQuestionIdx];
+          this.recordAnswerOnServer(this.currentQuestionIdx, null);
+          if (natValMsg) natValMsg.style.display = 'none';
+          this.updatePaletteButton(this.currentQuestionIdx);
+          return;
+        }
+
+        const num = parseFloat(trimmed);
+        const isValid = !isNaN(num) && isFinite(num) && /^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(trimmed);
+        if (isValid) {
+          att.answers[this.currentQuestionIdx] = num;
+          this.recordAnswerOnServer(this.currentQuestionIdx, num);
+          if (natValMsg) natValMsg.style.display = 'none';
+          this.updatePaletteButton(this.currentQuestionIdx);
+        } else {
+          if (natValMsg) {
+            natValMsg.textContent = 'Please enter a valid numerical value (e.g. 42, 3.14, or -0.5)';
+            natValMsg.style.display = 'block';
+          }
+        }
+      };
+
+      if (natInp) {
+        natInp.addEventListener('input', handleNatLiveInput);
+        natInp.addEventListener('change', handleNatLiveInput);
+        natInp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            const btnNext = container.querySelector('#btnSaveAndNext');
+            if (btnNext) btnNext.click();
+          }
+        });
+      }
+
+      if (natClearBtn) {
+        natClearBtn.addEventListener('click', () => {
+          if (natInp) {
+            natInp.value = '';
+            handleNatLiveInput();
+            natInp.focus();
+          }
+        });
+      }
 
       // Clear response button
       const btnClear = container.querySelector('#btnClearResponse');
@@ -1958,15 +2256,23 @@
       const att = this.activeAttempt;
       if (!att) return;
       const q = att.questions[this.currentQuestionIdx];
+      if (!q) return;
 
-      if (q.type === 'MCQ') {
+      const qType = String(q.type || (q.options && q.options.length > 0 ? 'MCQ' : 'NAT')).toUpperCase();
+
+      if (qType === 'MCQ') {
         const checked = document.querySelector('input[name="arenaMcqChoice"]:checked');
         if (checked) {
           const val = parseInt(checked.value, 10);
           att.answers[this.currentQuestionIdx] = val;
           this.recordAnswerOnServer(this.currentQuestionIdx, val);
+        } else {
+          if (att.answers[this.currentQuestionIdx] !== undefined) {
+            delete att.answers[this.currentQuestionIdx];
+            this.recordAnswerOnServer(this.currentQuestionIdx, null);
+          }
         }
-      } else if (q.type === 'MSQ') {
+      } else if (qType === 'MSQ') {
         const checked = Array.from(document.querySelectorAll('input[name="arenaMsqChoice"]:checked')).map(c => parseInt(c.value, 10));
         if (checked.length > 0) {
           att.answers[this.currentQuestionIdx] = checked;
@@ -1975,15 +2281,53 @@
           delete att.answers[this.currentQuestionIdx];
           this.recordAnswerOnServer(this.currentQuestionIdx, null);
         }
-      } else if (q.type === 'NAT') {
+      } else if (qType === 'NAT') {
         const inp = document.getElementById('natAnswerInput');
         if (inp && inp.value.trim() !== '') {
-          const val = parseFloat(inp.value.trim());
-          if (!isNaN(val)) {
+          const raw = inp.value.trim();
+          const val = parseFloat(raw);
+          const isValid = !isNaN(val) && isFinite(val) && /^[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(raw);
+          if (isValid) {
             att.answers[this.currentQuestionIdx] = val;
             this.recordAnswerOnServer(this.currentQuestionIdx, val);
           }
+        } else {
+          if (att.answers[this.currentQuestionIdx] !== undefined) {
+            delete att.answers[this.currentQuestionIdx];
+            this.recordAnswerOnServer(this.currentQuestionIdx, null);
+          }
         }
+      }
+    }
+
+    updatePaletteButton(idx) {
+      const att = this.activeAttempt;
+      if (!att) return;
+      const btn = document.querySelector(`.palette-btn[data-jump-idx="${idx}"]`);
+      if (btn) {
+        const isAns = att.answers[idx] !== undefined && att.answers[idx] !== null;
+        const isRev = att.markedForReview && att.markedForReview.has(idx);
+        const isCurr = idx === this.currentQuestionIdx;
+
+        btn.className = 'palette-btn';
+        if (isRev && isAns) btn.classList.add('marked-answered');
+        else if (isRev) btn.classList.add('marked');
+        else if (isAns) btn.classList.add('answered');
+        else btn.classList.add('not-visited');
+
+        if (isCurr) btn.classList.add('current');
+      }
+
+      const summaryBox = document.querySelector('.palette-summary-box');
+      if (summaryBox) {
+        const answered = Object.keys(att.answers).length;
+        const total = att.questions.length;
+        const review = att.markedForReview ? att.markedForReview.size : 0;
+        summaryBox.innerHTML = `
+          <div>Answered: <strong>${answered}</strong></div>
+          <div>Unanswered: <strong>${total - answered}</strong></div>
+          <div>Marked Review: <strong>${review}</strong></div>
+        `;
       }
     }
 
@@ -2075,6 +2419,8 @@
       if (this.isSubmitting) return;
       this.isSubmitting = true;
       clearInterval(this.timerInterval);
+
+      this.saveCurrentAnswer();
 
       const att = this.activeAttempt;
       if (!att) return;
@@ -2212,8 +2558,8 @@
                     </div>
                   ` : (q.type === 'NAT' ? `
                     <div class="rev-nat-info">
-                      <div>Official Correct Value: <strong>${q.correctValue}</strong></div>
-                      <div>Your Answer: <strong>${q.studentAnswer !== null ? q.studentAnswer : 'None'}</strong></div>
+                      <div>Official Correct Value: <strong>${q.correctValue}</strong>${q.toleranceRange ? ` <span class="rev-tolerance-note">(Accepted Range: ${q.toleranceRange[0]} – ${q.toleranceRange[1]})</span>` : ''}</div>
+                      <div>Your Answer: <strong>${q.studentAnswer !== null && q.studentAnswer !== undefined ? q.studentAnswer : '<span class="rev-unattempted-text">Not Attempted</span>'}</strong></div>
                     </div>
                   ` : '')}
 
