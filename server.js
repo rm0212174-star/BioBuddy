@@ -1401,10 +1401,17 @@ function getSupabaseConfig() {
     ? 'Supabase configuration complete.'
     : `Missing environment variable(s): ${missingFields.join(', ')}. Configure in server environment.`;
 
+  const googleClientId = (
+    process.env.GOOGLE_CLIENT_ID ||
+    process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ||
+    '552950465162-4jouha3836srnjgoabl3nfouc8q5ab1p.apps.googleusercontent.com'
+  ).trim();
+
   return {
     configured,
     url: configured ? url : '',
     anonKey: configured ? anonKey : '',
+    googleClientId: configured ? googleClientId : '',
     authMode: configured ? 'supabase_google' : 'guest_local',
     missingFields,
     diagnostics

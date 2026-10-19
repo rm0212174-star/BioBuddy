@@ -361,8 +361,10 @@
               <!-- OAuth Error Message Box -->
               <div id="authGoogleError" class="auth-error-msg" style="display: none;" role="alert"></div>
 
-              <!-- Primary Google Sign-In Action -->
+              <!-- Primary Google Sign-In Action (GIS One Tap & Branded Button with OAuth Fallback) -->
               <div class="auth-screen-actions">
+                <div id="gisButtonMount" class="gis-button-mount" style="min-height: 44px; display: flex; justify-content: center; align-items: center; margin-bottom: 0.5rem;"></div>
+
                 <button type="button" id="authGoogleBtn" class="btn-google-auth btn-google-auth-lg" aria-label="Sign in with Google">
                   <svg class="google-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
                     <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
@@ -373,10 +375,13 @@
                   <span id="authGoogleBtnLabel">Sign in with Google</span>
                 </button>
 
+                <!-- Fallback link if GIS button is active -->
+                <button type="button" id="authGoogleFallbackLink" class="auth-fallback-link" style="display: none; background: none; border: none; color: var(--text-muted, #64748b); font-size: 0.82rem; cursor: pointer; text-decoration: underline; margin-top: 0.5rem;">Having trouble? Sign in via browser redirect</button>
+
                 <!-- Loading State Indicator -->
                 <div id="authGoogleLoading" class="auth-loading-state" style="display: none;">
                   <span class="auth-spinner" data-lucide="loader-2" aria-hidden="true"></span>
-                  <span>Redirecting to Google Sign-In...</span>
+                  <span id="authGoogleLoadingText">Signing in with Google...</span>
                 </div>
               </div>
 
@@ -3349,9 +3354,11 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
 
   <!-- BioBuddy Modular Scripts -->
   <script src="js/scientific-renderer.js?v=2.8.0"></script>
+  <!-- Google Identity Services (GIS) Client SDK -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <!-- Supabase Cloud Auth & Database Client -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/auth-supabase.js?v=2.4.0"></script>
+  <script src="js/auth-supabase.js?v=2.5.0"></script>
   <script src="js/gamification.js?v=2.1.0"></script>
   <script src="js/equipment-data.js?v=2.1.0"></script>
   <script src="js/diagrams-data.js?v=2.1.0"></script>

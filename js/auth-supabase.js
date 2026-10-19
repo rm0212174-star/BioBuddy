@@ -29,6 +29,8 @@
       this.isInitialized = false;
       this.isSyncing = false;
       this.oauthError = null;
+      this.currentRawNonce = null;
+      this.gisInitialized = false;
     }
 
     /**
@@ -291,6 +293,193 @@
     }
 
     /**
+     * Cryptographically generates a fresh raw nonce (UUID v4)
+     * and computes its SHA-256 hash formatted as a hex string.
+     * Complies strictly with OIDC / Google Identity Services & Supabase Auth standards.
+     */
+    async generateAuthNonce() {
+      const cryptoObj = (typeof root !== 'undefined' && root.crypto) || (typeof crypto !== 'undefined' ? crypto : null);
+      let rawNonce = '';
+      if (cryptoObj && typeof cryptoObj.randomUUID === 'function') {
+        rawNonce = cryptoObj.randomUUID();
+      } else if (cryptoObj && typeof cryptoObj.getRandomValues === 'function') {
+        const bytes = new Uint8Array(16);
+        cryptoObj.getRandomValues(bytes);
+        rawNonce = Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+      } else {
+        rawNonce = 'bb_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+      }
+
+      let hashedNonce = '';
+      if (cryptoObj && cryptoObj.subtle && typeof cryptoObj.subtle.digest === 'function') {
+        const TextEncoderClass = (typeof root !== 'undefined' && root.TextEncoder) || (typeof TextEncoder !== 'undefined' ? TextEncoder : null);
+        const utf8 = TextEncoderClass ? new TextEncoderClass().encode(rawNonce) : Buffer.from(rawNonce, 'utf8');
+        const hashBuffer = await cryptoObj.subtle.digest('SHA-256', utf8);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        hashedNonce = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+      } else {
+        try {
+          const nodeCrypto = typeof require === 'function' ? require('node:crypto') : null;
+          if (nodeCrypto) {
+            hashedNonce = nodeCrypto.createHash('sha256').update(rawNonce).digest('hex');
+          }
+        } catch (_) {}
+      }
+
+      return { rawNonce, hashedNonce: hashedNonce || rawNonce };
+    }
+
+    /**
+     * Authenticates user with Supabase using a verified Google Identity Services ID Token.
+     * GoTrue cryptographically checks:
+     * 1. SHA-256(rawNonce) === jwt.claims.nonce
+     * 2. RS256 signature from Google JWKS
+     * 3. jwt.aud matches the configured Google Client ID
+     */
+    async signInWithGoogleIdToken(idToken, rawNonce) {
+      await this.ensureInitialized();
+
+      if (!this.isConfigured() || !this.client) {
+        return {
+          ok: false,
+          error: 'NOT_CONFIGURED',
+          message: 'Authentication is currently running in Guest Scholar Mode.'
+        };
+      }
+
+      const nonceToUse = rawNonce || this.currentRawNonce;
+      if (!nonceToUse) {
+        return {
+          ok: false,
+          error: 'NONCE_MISSING',
+          message: 'Security validation failed: missing authentication nonce.'
+        };
+      }
+
+      try {
+        const { data, error } = await this.client.auth.signInWithIdToken({
+          provider: 'google',
+          token: idToken,
+          nonce: nonceToUse
+        });
+
+        if (error) {
+          let friendlyMessage = error.message || 'Google identity verification failed.';
+          if (friendlyMessage.toLowerCase().includes('provider is not enabled')) {
+            friendlyMessage = 'Google Sign-In is not enabled in cloud provider settings. Please check your Supabase dashboard configuration.';
+          }
+          return { ok: false, error: error.code || 'ID_TOKEN_ERROR', message: friendlyMessage };
+        }
+
+        const candidateUser = data?.user || (await this.client.auth.getUser()).data?.user;
+        if (!this.isEmailVerified(candidateUser)) {
+          console.warn('[BioBuddy Auth] Unverified Google email in GIS sign-in; signing out safely.');
+          try { await this.client.auth.signOut(); } catch (_) {}
+          this.session = null;
+          this.user = null;
+          this.oauthError = 'Access Denied: Your Google account email is not verified. Please verify your email with Google or sign in with a verified account.';
+          this._dispatchAuthChange('SIGNED_OUT');
+          return { ok: false, error: 'EMAIL_UNVERIFIED', message: this.oauthError };
+        }
+
+        this.session = data.session;
+        this.user = candidateUser;
+        await this.syncOnLogin();
+        this._dispatchAuthChange('SIGNED_IN');
+        return { ok: true, data };
+      } catch (err) {
+        return { ok: false, error: 'AUTH_EXCEPTION', message: err.message || 'Authentication error.' };
+      }
+    }
+
+    /**
+     * Initializes Google Identity Services (GIS) on demand:
+     * - Renders branded Google button in mount container (#gisButtonMount)
+     * - Prompts One Tap card if student is unauthenticated
+     * - Gracefully falls back to browser redirect button if GIS is blocked or unavailable
+     */
+    async initGoogleIdentityServices(options = {}) {
+      const mountId = typeof options === 'string' ? options : (options?.mountId || 'gisButtonMount');
+      await this.ensureInitialized();
+
+      if (!this.isConfigured() || !this.client) {
+        return { ok: false, reason: 'NOT_CONFIGURED' };
+      }
+
+      const googleClientId = this.config.googleClientId;
+      if (!googleClientId) {
+        return { ok: false, reason: 'CLIENT_ID_MISSING' };
+      }
+
+      const googleObj = (typeof root !== 'undefined' && root.google) || (typeof google !== 'undefined' ? google : null);
+      if (!googleObj || !googleObj.accounts || !googleObj.accounts.id) {
+        return { ok: false, reason: 'GIS_SDK_NOT_LOADED' };
+      }
+
+      try {
+        const { rawNonce, hashedNonce } = await this.generateAuthNonce();
+        this.currentRawNonce = rawNonce;
+
+        googleObj.accounts.id.initialize({
+          client_id: googleClientId,
+          callback: async (response) => {
+            if (!response || !response.credential) {
+              return;
+            }
+            if (typeof root.dispatchEvent === 'function') {
+              root.dispatchEvent(new root.CustomEvent('biobuddy:gis-submitting'));
+            }
+            const res = await this.signInWithGoogleIdToken(response.credential, this.currentRawNonce);
+            if (!res.ok) {
+              this.oauthError = res.message;
+              if (typeof root.dispatchEvent === 'function') {
+                root.dispatchEvent(new root.CustomEvent('biobuddy:gis-error', { detail: res }));
+              }
+            }
+          },
+          nonce: hashedNonce,
+          auto_select: false,
+          cancel_on_tap_outside: true,
+          use_fedcm_for_prompt: true
+        });
+
+        this.gisInitialized = true;
+
+        const mountElem = typeof document !== 'undefined' ? document.getElementById(mountId) : null;
+        if (mountElem) {
+          mountElem.innerHTML = '';
+          const isNight = typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'night';
+          googleObj.accounts.id.renderButton(mountElem, {
+            type: 'standard',
+            theme: isNight ? 'filled_black' : 'outline',
+            size: 'large',
+            text: 'signin_with',
+            shape: 'rectangular',
+            logo_alignment: 'left',
+            width: 280
+          });
+          mountElem.style.display = 'flex';
+        }
+
+        if (!this.isAuthenticated() && !options.skipPrompt) {
+          try {
+            googleObj.accounts.id.prompt((notification) => {
+              if (notification && typeof notification.isNotDisplayed === 'function' && notification.isNotDisplayed()) {
+                // One Tap suppressed (e.g. cooldown or 3rd-party cookie restriction)
+                // The rendered button remains fully active and clickable
+              }
+            });
+          } catch (_) {}
+        }
+
+        return { ok: true };
+      } catch (err) {
+        console.warn('[BioBuddy Auth] Google Identity Services initialization warning:', err.message);
+        return { ok: false, error: err.message };
+      }
+    }
+
+    /**
      * Deprecated: Email OTP has been removed in favor of Supabase Google OAuth.
      */
     async sendOtp() {
@@ -326,6 +515,14 @@
 
       this.session = null;
       this.user = null;
+
+      // Disable GIS auto-select on sign-out to prevent immediate re-authentication
+      const googleObj = (typeof root !== 'undefined' && root.google) || (typeof google !== 'undefined' ? google : null);
+      if (googleObj && googleObj.accounts && googleObj.accounts.id && typeof googleObj.accounts.id.disableAutoSelect === 'function') {
+        try {
+          googleObj.accounts.id.disableAutoSelect();
+        } catch (_) {}
+      }
 
       // Reset gamification to clean Guest Scholar state
       if (root.BioBuddyGamification && typeof root.BioBuddyGamification.resetGuestProfile === 'function') {

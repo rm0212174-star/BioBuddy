@@ -247,6 +247,8 @@ async function runTests() {
       const sandbox = {
         URLSearchParams: global.URLSearchParams || URLSearchParams,
         URL: global.URL || URL,
+        crypto: globalThis.crypto || (typeof require === 'function' ? require('node:crypto').webcrypto : null),
+        TextEncoder: global.TextEncoder || TextEncoder,
         dispatchEvent: () => {},
         CustomEvent: class { constructor(t, opt) { this.type = t; this.detail = opt ? opt.detail : {}; } },
         BioBuddyGamification: { resetGuestProfile: () => {} },
@@ -891,6 +893,112 @@ async function runTests() {
       const gamificationJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'gamification.js'), 'utf8');
       assert.ok(gamificationJs.includes('specialization:'), 'DEFAULT_PROFILE must have specialization');
       assert.ok(gamificationJs.includes('gradYear:'), 'DEFAULT_PROFILE must have gradYear');
+    });
+
+    // Test 42: /api/auth/config and getSupabaseConfig supply public googleClientId
+    await testAsync('/api/auth/config supplies public googleClientId', async () => {
+      process.env.SUPABASE_URL = 'https://ydcksomyjcgpkytgafzn.supabase.co';
+      process.env.SUPABASE_ANON_KEY = 'test_anon_key';
+      process.env.GOOGLE_CLIENT_ID = 'test-client-id.apps.googleusercontent.com';
+
+      const conf = getSupabaseConfig();
+      assert.strictEqual(conf.googleClientId, 'test-client-id.apps.googleusercontent.com');
+
+      const res = await makeRequest('GET', '/api/auth/config');
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.json.googleClientId, 'test-client-id.apps.googleusercontent.com');
+
+      delete process.env.SUPABASE_URL;
+      delete process.env.SUPABASE_ANON_KEY;
+      delete process.env.GOOGLE_CLIENT_ID;
+    });
+
+    // Test 43: BioBuddyAuthManager.generateAuthNonce generates cryptographic UUID and SHA-256 hex
+    await testAsync('BioBuddyAuthManager generateAuthNonce produces valid UUID and 64-char SHA-256 hex', async () => {
+      const sandbox = createAuthSandbox();
+      const auth = sandbox.BioBuddyAuth;
+
+      const { rawNonce, hashedNonce } = await auth.generateAuthNonce();
+      assert.ok(rawNonce, 'Must return rawNonce');
+      assert.ok(hashedNonce, 'Must return hashedNonce');
+      assert.strictEqual(typeof rawNonce, 'string');
+      assert.strictEqual(typeof hashedNonce, 'string');
+      assert.match(hashedNonce, /^[a-f0-9]{64}$/, 'Hashed nonce must be a valid 64-character hex string');
+      assert.notStrictEqual(rawNonce, hashedNonce, 'Raw nonce must differ from hashed nonce');
+    });
+
+    // Test 44: BioBuddyAuthManager.signInWithGoogleIdToken securely validates nonce and calls signInWithIdToken
+    await testAsync('BioBuddyAuthManager signInWithGoogleIdToken validates nonce and delegates to client', async () => {
+      let receivedParams = null;
+      const sandbox = createAuthSandbox();
+      const auth = sandbox.BioBuddyAuth;
+
+      auth.configured = true;
+      auth.client = {
+        auth: {
+          signInWithIdToken: async (params) => {
+            receivedParams = params;
+            return {
+              data: {
+                session: { access_token: 'test_gis_jwt' },
+                user: { id: 'gis_usr_1', email: 'scholar@uni.edu', email_confirmed_at: '2026-10-19T10:00:00Z' }
+              },
+              error: null
+            };
+          },
+          signOut: async () => ({})
+        },
+        from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }) })
+      };
+
+      // 1. Rejects if nonce is missing
+      const failRes = await auth.signInWithGoogleIdToken('fake_jwt_credential', null);
+      assert.strictEqual(failRes.ok, false);
+      assert.strictEqual(failRes.error, 'NONCE_MISSING');
+
+      // 2. Succeeds when valid nonce and token are provided
+      const successRes = await auth.signInWithGoogleIdToken('fake_jwt_credential', 'raw_uuid_nonce_123');
+      assert.strictEqual(successRes.ok, true);
+      assert.strictEqual(receivedParams.provider, 'google');
+      assert.strictEqual(receivedParams.token, 'fake_jwt_credential');
+      assert.strictEqual(receivedParams.nonce, 'raw_uuid_nonce_123');
+      assert.strictEqual(auth.isAuthenticated(), true);
+    });
+
+    // Test 45: BioBuddyAuthManager.signInWithGoogleIdToken enforces email verification and signs out unverified
+    await testAsync('BioBuddyAuthManager signInWithGoogleIdToken rejects unverified email addresses', async () => {
+      let signOutCalled = false;
+      const sandbox = createAuthSandbox();
+      const auth = sandbox.BioBuddyAuth;
+
+      auth.configured = true;
+      auth.client = {
+        auth: {
+          signInWithIdToken: async () => ({
+            data: {
+              session: { access_token: 'test_gis_jwt' },
+              user: { id: 'unverified_usr', email: 'unverified@uni.edu' }
+            },
+            error: null
+          }),
+          signOut: async () => { signOutCalled = true; }
+        }
+      };
+
+      const res = await auth.signInWithGoogleIdToken('fake_jwt', 'valid_nonce_456');
+      assert.strictEqual(res.ok, false);
+      assert.strictEqual(res.error, 'EMAIL_UNVERIFIED');
+      assert.strictEqual(signOutCalled, true);
+      assert.strictEqual(auth.isAuthenticated(), false);
+    });
+
+    // Test 46: index.html contains GIS SDK script, gisButtonMount, and preserved authGoogleBtn fallback
+    test('index.html contains GIS SDK script, gisButtonMount, and preserved authGoogleBtn fallback', () => {
+      const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+      assert.ok(html.includes('https://accounts.google.com/gsi/client'), 'Must include GIS client SDK in index.html');
+      assert.ok(html.includes('id="gisButtonMount"'), 'Must have gisButtonMount container in view-login');
+      assert.ok(html.includes('id="authGoogleBtn"'), 'Must preserve authGoogleBtn redirect fallback');
+      assert.ok(html.includes('id="authGoogleFallbackLink"'), 'Must have authGoogleFallbackLink');
     });
 
   } finally {

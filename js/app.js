@@ -4220,7 +4220,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const authGoogleBtn = document.getElementById('authGoogleBtn');
   const authGoogleLoading = document.getElementById('authGoogleLoading');
+  const authGoogleLoadingText = document.getElementById('authGoogleLoadingText');
   const authGoogleError = document.getElementById('authGoogleError');
+  const authGoogleFallbackLink = document.getElementById('authGoogleFallbackLink');
   const authSyncNowBtn = document.getElementById('authSyncNowBtn');
   const authSignOutBtn = document.getElementById('authSignOutBtn');
 
@@ -4262,6 +4264,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (authGoogleBtn) authGoogleBtn.disabled = false;
     if (authGoogleLoading) authGoogleLoading.style.display = 'none';
+
+    // Mount Google Identity Services (GIS) button with seamless redirect fallback
+    const gisMount = document.getElementById('gisButtonMount');
+    if (window.BioBuddyAuth && typeof window.BioBuddyAuth.initGoogleIdentityServices === 'function') {
+      window.BioBuddyAuth.initGoogleIdentityServices('gisButtonMount').then(res => {
+        if (res && res.ok && gisMount && gisMount.children.length > 0) {
+          if (authGoogleBtn) authGoogleBtn.style.display = 'none';
+          if (authGoogleFallbackLink) authGoogleFallbackLink.style.display = 'inline-block';
+        } else {
+          if (authGoogleBtn) authGoogleBtn.style.display = 'inline-flex';
+          if (authGoogleFallbackLink) authGoogleFallbackLink.style.display = 'none';
+        }
+      }).catch(() => {
+        if (authGoogleBtn) authGoogleBtn.style.display = 'inline-flex';
+        if (authGoogleFallbackLink) authGoogleFallbackLink.style.display = 'none';
+      });
+    } else {
+      if (authGoogleBtn) authGoogleBtn.style.display = 'inline-flex';
+      if (authGoogleFallbackLink) authGoogleFallbackLink.style.display = 'none';
+    }
   }
 
   function updateAuthButtonsAndBadges() {
@@ -4385,7 +4407,10 @@ document.addEventListener('DOMContentLoaded', () => {
     authGoogleBtn.addEventListener('click', async () => {
       if (authGoogleError) authGoogleError.style.display = 'none';
       authGoogleBtn.disabled = true;
-      if (authGoogleLoading) authGoogleLoading.style.display = 'flex';
+      if (authGoogleLoading) {
+        authGoogleLoading.style.display = 'flex';
+        if (authGoogleLoadingText) authGoogleLoadingText.textContent = 'Redirecting to Google Sign-In...';
+      }
 
       if (pendingProtectedNavigation) {
         try {
@@ -4405,6 +4430,51 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
+
+  // Google Sign-In Fallback Link Handler (for users preferring standard redirect)
+  if (authGoogleFallbackLink) {
+    authGoogleFallbackLink.addEventListener('click', async () => {
+      if (authGoogleError) authGoogleError.style.display = 'none';
+      if (authGoogleLoading) {
+        authGoogleLoading.style.display = 'flex';
+        if (authGoogleLoadingText) authGoogleLoadingText.textContent = 'Redirecting to Google Sign-In...';
+      }
+
+      if (pendingProtectedNavigation) {
+        try {
+          sessionStorage.setItem('biobuddy_pending_protected_nav', JSON.stringify(pendingProtectedNavigation));
+        } catch (_) {}
+      }
+
+      const res = await window.BioBuddyAuth.signInWithGoogle();
+      if (!res.ok) {
+        if (authGoogleLoading) authGoogleLoading.style.display = 'none';
+        if (authGoogleError) {
+          authGoogleError.textContent = res.message || 'Unable to connect to Google sign-in. Please try again.';
+          authGoogleError.style.display = 'block';
+        }
+        showToast(res.message || 'Google sign-in could not be initiated.', '⚠️', 4000);
+      }
+    });
+  }
+
+  // GIS Event Listeners for seamless feedback
+  window.addEventListener('biobuddy:gis-submitting', () => {
+    if (authGoogleError) authGoogleError.style.display = 'none';
+    if (authGoogleLoading) {
+      authGoogleLoading.style.display = 'flex';
+      if (authGoogleLoadingText) authGoogleLoadingText.textContent = 'Verifying Google scholar credentials...';
+    }
+  });
+
+  window.addEventListener('biobuddy:gis-error', (e) => {
+    if (authGoogleLoading) authGoogleLoading.style.display = 'none';
+    if (authGoogleError) {
+      authGoogleError.textContent = e.detail?.message || 'Google sign-in could not be completed.';
+      authGoogleError.style.display = 'block';
+    }
+    if (authGoogleBtn) authGoogleBtn.style.display = 'inline-flex';
+  });
 
   // Manual Sync Now
   if (authSyncNowBtn) {
