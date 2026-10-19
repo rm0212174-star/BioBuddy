@@ -382,6 +382,27 @@ document.addEventListener('DOMContentLoaded', () => {
     switchView(parent.viewName, parent.payload, true);
   }
 
+  // Canonical 1-click Back to Dashboard action across entire application
+  function navigateToDashboard() {
+    closeMobileSidebar();
+    // Dismiss any active modals / overlays
+    const openModals = document.querySelectorAll(
+      '.modal-overlay.active, .modal.show, #aiConfigModal, #careerRoleModal, #careerApplyModal, #quizInterruptionShield, #imageZoomModal'
+    );
+    openModals.forEach((m) => {
+      m.style.display = 'none';
+      if (m.classList) {
+        m.classList.remove('active', 'show');
+      }
+    });
+
+    // Reset viewHistory to prevent back loops
+    viewHistory.length = 0;
+
+    switchView('dashboard');
+  }
+  window.navigateToDashboard = navigateToDashboard;
+
   function switchView(viewName, payload = null, isBackAction = false) {
     // Normalize view aliases
     if (viewName === 'diagram-library' || viewName === 'scientific-diagrams' || viewName === 'diagramLibrary') {
@@ -6445,7 +6466,19 @@ Please provide a rigorous biological interpretation of this experimental dataset
   // Brand click -> dashboard
   const brandWrapper = document.getElementById('brandWrapper');
   if (brandWrapper) {
-    brandWrapper.addEventListener('click', () => switchView('dashboard'));
+    brandWrapper.addEventListener('click', () => navigateToDashboard());
+  }
+
+  // Breadcrumb root click -> dashboard
+  const breadcrumbRoot = document.getElementById('breadcrumbRoot');
+  if (breadcrumbRoot) {
+    breadcrumbRoot.addEventListener('click', () => navigateToDashboard());
+    breadcrumbRoot.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        navigateToDashboard();
+      }
+    });
   }
 
   // Dashboard Dock Buttons
@@ -6482,13 +6515,32 @@ Please provide a rigorous biological interpretation of this experimental dataset
       return;
     }
 
-    const btn = e.target.closest('.view-back-btn, .ai-header-back-btn, [data-back-to]');
+    // Action A: Dedicated Back to Dashboard (1-click direct to main dashboard)
+    const dashBtn = e.target.closest(
+      '.btn-back-dashboard, [data-action="back-dashboard"], #btnQuizSummaryBackDashboard, #btnResultsBackMainDashboard, #breadcrumbRoot'
+    );
+    if (dashBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      navigateToDashboard();
+      return;
+    }
+
+    // Action B: Contextual Back to parent view / screen
+    const btn = e.target.closest(
+      '.btn-back-parent, [data-action="back-parent"], .view-back-btn, .ai-header-back-btn, [data-back-to], #diagramDetailBackBtn, #equipmentBackBtn, #quizExitBtn, #btnBackToQbank'
+    );
     if (!btn) return;
 
     e.preventDefault();
     e.stopPropagation();
 
     const backTo = btn.getAttribute('data-back-to');
+    if (backTo === 'dashboard') {
+      navigateToDashboard();
+      return;
+    }
+
     if (backTo === 'diagrams' || backTo === 'diagram-library') {
       switchView('diagrams', null, true);
     } else if (backTo === 'equipment') {
@@ -6501,26 +6553,21 @@ Please provide a rigorous biological interpretation of this experimental dataset
       }
     } else if (backTo === 'questionBank' || backTo === 'question-bank') {
       switchView('questionBank', null, true);
-    } else if (backTo === 'dashboard') {
-      const btnText = (btn.textContent || '').trim().toLowerCase();
-      if (btnText.includes('dashboard')) {
-        switchView('dashboard', null, true);
-      } else {
-        goBack();
-      }
+    } else if (backTo === 'examPrep' || backTo === 'exam-prep') {
+      switchView('examPrep', null, true);
     } else {
       goBack();
     }
   });
 
   const equipmentBackBtn = document.getElementById('equipmentBackBtn');
-  if (equipmentBackBtn) equipmentBackBtn.addEventListener('click', goBack);
+  if (equipmentBackBtn) equipmentBackBtn.addEventListener('click', () => switchView('equipment', null, true));
 
   const diagramDetailBackBtn = document.getElementById('diagramDetailBackBtn');
-  if (diagramDetailBackBtn) diagramDetailBackBtn.addEventListener('click', () => switchView('diagrams'));
+  if (diagramDetailBackBtn) diagramDetailBackBtn.addEventListener('click', () => switchView('diagrams', null, true));
 
   const quizExitBtn = document.getElementById('quizExitBtn');
-  if (quizExitBtn) quizExitBtn.addEventListener('click', () => switchView('questionBank'));
+  if (quizExitBtn) quizExitBtn.addEventListener('click', () => switchView('questionBank', null, true));
 
   // Topbar student chip & avatar -> Profile
   if (topbarAvatar) {
@@ -6746,10 +6793,10 @@ Please provide a rigorous biological interpretation of this experimental dataset
       return;
     }
 
-    if (lower === 'exam-prep' || lower === 'examprep' || lower === 'exam-preparation' || lower === 'gate-xl' || lower === 'csir-net' || rawPath.startsWith('exam-prep/') || rawPath.startsWith('gate-xl/') || rawPath.startsWith('csir-net/')) {
+    if (lower === 'exam-prep' || lower === 'examprep' || lower === 'exam-preparation' || lower === 'gate-xl' || lower === 'csir-net' || lower.startsWith('exam-prep/') || lower.startsWith('gate-xl/') || lower.startsWith('csir-net/')) {
       let sub = null;
-      if (rawPath.includes('/')) {
-        sub = rawPath.split('/')[1];
+      if (raw.includes('/')) {
+        sub = raw.split('/')[1];
       } else if (lower === 'gate-xl') {
         sub = 'gate-xl';
       } else if (lower === 'csir-net') {
@@ -6766,6 +6813,7 @@ Please provide a rigorous biological interpretation of this experimental dataset
   window.addEventListener('popstate', handleRoute);
 
   window.switchView = switchView;
+  window.getCurrentViewName = () => currentViewName;
 
   initTheme();
   handleRoute();

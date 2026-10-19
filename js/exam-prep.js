@@ -225,6 +225,17 @@
 
       container.innerHTML = `
         <div class="exam-prep-wrapper">
+          <div class="view-header-back-bar" style="margin-bottom:0.85rem;">
+            <button type="button" class="back-btn view-back-btn btn-back-dashboard" data-action="back-dashboard" data-back-to="dashboard" title="Back to Dashboard">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7"></rect>
+                <rect x="14" y="3" width="7" height="7"></rect>
+                <rect x="14" y="14" width="7" height="7"></rect>
+                <rect x="3" y="14" width="7" height="7"></rect>
+              </svg>
+              <span>Back to Dashboard</span>
+            </button>
+          </div>
           <!-- Top Header Strip & Breadcrumb -->
           <header class="exam-header-strip">
             <div class="exam-title-block">
@@ -1788,9 +1799,20 @@
               <h1 class="results-title">${s.exam.toUpperCase()} Examination Results</h1>
               <p class="results-meta">Completed on ${new Date(s.completedAt).toLocaleString()} · Duration: ${Math.round(s.durationSeconds / 60)} mins</p>
             </div>
-            <button type="button" class="btn btn-primary" id="btnResultsBackDashboard">
-              Back to Exam Preparation Hub
-            </button>
+            <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-back-dashboard" id="btnResultsBackMainDashboard" data-action="back-dashboard" data-back-to="dashboard" style="cursor:pointer;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px; margin-right:4px;">
+                  <rect x="3" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="14" width="7" height="7"></rect>
+                  <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+                Back to Dashboard
+              </button>
+              <button type="button" class="btn btn-primary" id="btnResultsBackDashboard">
+                Back to Exam Preparation Hub
+              </button>
+            </div>
           </div>
 
           <!-- Score Card -->
@@ -1889,6 +1911,16 @@
         if (this.calculator) this.calculator.hide();
         this.currentMode = 'dashboard';
         this.render();
+      });
+
+      const btnMainDash = container.querySelector('#btnResultsBackMainDashboard');
+      if (btnMainDash) btnMainDash.addEventListener('click', () => {
+        if (this.calculator) this.calculator.hide();
+        if (typeof root.navigateToDashboard === 'function') {
+          root.navigateToDashboard();
+        } else if (typeof root.switchView === 'function') {
+          root.switchView('dashboard');
+        }
       });
 
       // Filter review cards

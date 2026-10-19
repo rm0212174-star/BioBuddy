@@ -292,7 +292,11 @@
 
           <!-- Breadcrumb Path -->
           <div class="breadcrumb" aria-label="Breadcrumb navigation">
-            <span class="breadcrumb-item">BioBuddy</span>
+            <span class="breadcrumb-item breadcrumb-root-btn" id="breadcrumbRoot" role="button" tabindex="0" title="Back to Dashboard" aria-label="Back to Dashboard" style="cursor: pointer;">
+              <svg class="breadcrumb-home-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align: -1px; margin-right: 2px;">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+              </svg>BioBuddy</span>
             <span class="breadcrumb-separator" aria-hidden="true">/</span>
             <span class="breadcrumb-item active" id="breadcrumbCurrent">Dashboard</span>
           </div>
@@ -778,13 +782,24 @@
              =================================================================== -->
         <div id="view-equipment-detail" class="app-view" style="display: none;">
           <div class="view-header-back-bar">
-            <button type="button" class="back-btn" id="equipmentBackBtn" data-back-to="equipment">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="19" y1="12" x2="5" y2="12"></line>
-                <polyline points="12 19 5 12 12 5"></polyline>
-              </svg>
-              <span>Back to Lab Equipment</span>
-            </button>
+            <div class="view-header-back-row" style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+              <button type="button" class="back-btn view-back-btn btn-back-dashboard" data-action="back-dashboard" data-back-to="dashboard" title="Back to Dashboard">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="14" width="7" height="7"></rect>
+                  <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+                <span>Back to Dashboard</span>
+              </button>
+              <button type="button" class="back-btn btn-back-parent" id="equipmentBackBtn" data-action="back-parent" data-back-to="equipment" title="Back to Lab Equipment">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="19" y1="12" x2="5" y2="12"></line>
+                  <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                <span>Back to Lab Equipment</span>
+              </button>
+            </div>
           </div>
 
           <div class="equipment-detail-container" id="equipmentDetailContainer">
@@ -858,13 +873,24 @@
              =================================================================== -->
         <div id="view-diagram-detail" class="app-view" style="display: none;">
           <div class="view-header-back-bar" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
-            <button type="button" class="back-btn" id="diagramDetailBackBtn" data-back-to="diagrams">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="19" y1="12" x2="5" y2="12"></line>
-                <polyline points="12 19 5 12 12 5"></polyline>
-              </svg>
-              <span>Back to Diagram Library</span>
-            </button>
+            <div class="view-header-back-row" style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+              <button type="button" class="back-btn view-back-btn btn-back-dashboard" data-action="back-dashboard" data-back-to="dashboard" title="Back to Dashboard">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="14" width="7" height="7"></rect>
+                  <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+                <span>Back to Dashboard</span>
+              </button>
+              <button type="button" class="back-btn btn-back-parent" id="diagramDetailBackBtn" data-action="back-parent" data-back-to="diagrams" title="Back to Diagram Library">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="19" y1="12" x2="5" y2="12"></line>
+                  <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                <span>Back to Diagram Library</span>
+              </button>
+            </div>
             <div id="diagramDetailTopActions" style="display: flex; gap: 0.6rem; align-items: center;">
               <!-- Populated dynamically with bookmark toggle -->
             </div>
@@ -930,13 +956,24 @@
              =================================================================== -->
         <div id="view-quiz" class="app-view" style="display: none;">
           <div class="view-header-back-bar">
-            <button type="button" class="back-btn" id="quizExitBtn">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="19" y1="12" x2="5" y2="12"></line>
-                <polyline points="12 19 5 12 12 5"></polyline>
-              </svg>
-              <span>Exit Quiz Session</span>
-            </button>
+            <div class="view-header-back-row" style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+              <button type="button" class="back-btn view-back-btn btn-back-dashboard" data-action="back-dashboard" data-back-to="dashboard" title="Back to Dashboard">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="14" width="7" height="7"></rect>
+                  <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+                <span>Back to Dashboard</span>
+              </button>
+              <button type="button" class="back-btn btn-back-parent" id="quizExitBtn" data-action="back-parent" data-back-to="questionBank" title="Back to Question Bank">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="19" y1="12" x2="5" y2="12"></line>
+                  <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                <span>Back to Question Bank</span>
+              </button>
+            </div>
           </div>
 
           <div class="quiz-workspace-card">
@@ -1029,6 +1066,9 @@
               </button>
               <button type="button" class="btn-summary-action outline" id="btnBackToQbank">
                 <i data-lucide="book-open" class="btn-icon"></i> Back to Question Bank
+              </button>
+              <button type="button" class="btn-summary-action outline btn-back-dashboard" id="btnQuizSummaryBackDashboard" data-action="back-dashboard" data-back-to="dashboard">
+                <i data-lucide="layout-grid" class="btn-icon"></i> Back to Dashboard
               </button>
             </div>
           </div>
