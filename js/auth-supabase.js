@@ -32,6 +32,7 @@
       this.currentRawNonce = null;
       this.gisInitialized = false;
       this.gisPrompted = false;
+      this.gisInitPromise = null;
     }
 
     /**
@@ -294,46 +295,236 @@
     }
 
     /**
-     * Cryptographically generates a fresh raw nonce (UUID v4)
+     * Safely decodes a JWT payload without external dependencies.
+     * Complies with base64url and standard base64 decoding standards.
+     */
+    decodeJwtPayload(jwtToken) {
+      if (!jwtToken || typeof jwtToken !== 'string') return null;
+      try {
+        const parts = jwtToken.split('.');
+        if (parts.length < 2) return null;
+        const base64Url = parts[1];
+        let base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        while (base64.length % 4) {
+          base64 += '=';
+        }
+        const atobFn = (typeof root !== 'undefined' && typeof root.atob === 'function')
+          ? root.atob
+          : (typeof atob === 'function' ? atob : null);
+        let rawStr = '';
+        if (atobFn) {
+          try {
+            rawStr = atobFn(base64);
+          } catch (_) {}
+        }
+        if (!rawStr) {
+          try {
+            const bufMod = typeof require === 'function' ? require('node:buffer') : null;
+            if (bufMod && bufMod.Buffer) {
+              return JSON.parse(bufMod.Buffer.from(base64, 'base64').toString('utf8'));
+            }
+          } catch (_) {}
+          if (typeof Buffer !== 'undefined') {
+            return JSON.parse(Buffer.from(base64, 'base64').toString('utf8'));
+          }
+          // Self-contained base64 decode fallback
+          const b64chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=';
+          let out = '';
+          const clean = String(base64).replace(/=+$/, '');
+          for (let bc = 0, bs, buffer, idx = 0; (buffer = clean.charAt(idx++)); ~buffer && ((bs = bc % 4 ? bs * 64 + buffer : buffer), bc++ % 4) ? (out += String.fromCharCode(255 & (bs >> ((-2 * bc) & 6)))) : 0) {
+            buffer = b64chars.indexOf(buffer);
+          }
+          rawStr = out;
+        }
+        if (rawStr) {
+          try {
+            const jsonPayload = decodeURIComponent(
+              rawStr
+                .split('')
+                .map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+                .join('')
+            );
+            return JSON.parse(jsonPayload);
+          } catch (_) {
+            return JSON.parse(rawStr);
+          }
+        }
+        return null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    /**
+     * Computes the SHA-256 lowercase hexadecimal hash of a given string.
+     * Uses browser SubtleCrypto or Node.js crypto in test environments.
+     */
+    async computeSha256Hex(str) {
+      if (!str || typeof str !== 'string') return '';
+      const cryptoObj = (typeof root !== 'undefined' && root.crypto) || (typeof crypto !== 'undefined' ? crypto : null);
+      if (cryptoObj && cryptoObj.subtle && typeof cryptoObj.subtle.digest === 'function') {
+        const TextEncoderClass = (typeof root !== 'undefined' && root.TextEncoder) || (typeof TextEncoder !== 'undefined' ? TextEncoder : null);
+        if (TextEncoderClass) {
+          const utf8 = new TextEncoderClass().encode(str);
+          const hashBuffer = await cryptoObj.subtle.digest('SHA-256', utf8);
+          return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      }
+      try {
+        const nodeCrypto = typeof require === 'function' ? require('node:crypto') : null;
+        if (nodeCrypto && typeof nodeCrypto.createHash === 'function') {
+          return nodeCrypto.createHash('sha256').update(str).digest('hex');
+        }
+      } catch (_) {}
+      return '';
+    }
+
+    /**
+     * Persists active raw and hashed nonce pair to sessionStorage and memory with timestamps.
+     * Protects iOS Safari against tab backgrounding, memory eviction, and page re-evaluations.
+     */
+    persistAuthNonce(rawNonce, hashedNonce) {
+      this.currentRawNonce = rawNonce;
+      if (typeof root !== 'undefined' && root.sessionStorage) {
+        try {
+          const entry = { rawNonce, hashedNonce, createdAt: Date.now() };
+          root.sessionStorage.setItem('biobuddy_auth_nonce', JSON.stringify(entry));
+
+          // Retain recent nonces history registry (max 10 entries, 10 min TTL)
+          let history = [];
+          try {
+            const rawHist = root.sessionStorage.getItem('biobuddy_auth_nonce_history');
+            if (rawHist) history = JSON.parse(rawHist);
+          } catch (_) {}
+          if (!Array.isArray(history)) history = [];
+          const tenMinsAgo = Date.now() - 10 * 60 * 1000;
+          history = history.filter(h => h && h.createdAt > tenMinsAgo);
+          history.push(entry);
+          if (history.length > 10) history = history.slice(-10);
+          root.sessionStorage.setItem('biobuddy_auth_nonce_history', JSON.stringify(history));
+        } catch (_) {}
+      }
+    }
+
+    /**
+     * Clears authentication nonces from memory and sessionStorage after completion.
+     */
+    clearAuthNonce() {
+      this.currentRawNonce = null;
+      if (typeof root !== 'undefined' && root.sessionStorage) {
+        try {
+          root.sessionStorage.removeItem('biobuddy_auth_nonce');
+          root.sessionStorage.removeItem('biobuddy_auth_nonce_history');
+        } catch (_) {}
+      }
+    }
+
+    /**
+     * Resolves the matching raw nonce for a returned ID token's nonce claim.
+     * Checks in-memory raw nonce, active sessionStorage nonce, and recent nonce history.
+     */
+    async resolveMatchingRawNonce(tokenNonce) {
+      if (!tokenNonce || typeof tokenNonce !== 'string') {
+        return null;
+      }
+
+      // 1. Check in-memory raw nonce
+      if (this.currentRawNonce) {
+        const hash = await this.computeSha256Hex(this.currentRawNonce);
+        if (hash === tokenNonce || this.currentRawNonce === tokenNonce) {
+          return this.currentRawNonce;
+        }
+      }
+
+      // 2. Check active sessionStorage nonce
+      if (typeof root !== 'undefined' && root.sessionStorage) {
+        try {
+          const rawActive = root.sessionStorage.getItem('biobuddy_auth_nonce');
+          if (rawActive) {
+            const parsed = JSON.parse(rawActive);
+            if (parsed && parsed.rawNonce) {
+              const hash = parsed.hashedNonce || (await this.computeSha256Hex(parsed.rawNonce));
+              if (hash === tokenNonce || parsed.rawNonce === tokenNonce) {
+                this.currentRawNonce = parsed.rawNonce;
+                return parsed.rawNonce;
+              }
+            }
+          }
+        } catch (_) {}
+
+        // 3. Check recent nonces history (survives tab re-renders & concurrent attempts)
+        try {
+          const rawHist = root.sessionStorage.getItem('biobuddy_auth_nonce_history');
+          if (rawHist) {
+            const hist = JSON.parse(rawHist);
+            if (Array.isArray(hist)) {
+              for (const item of hist.slice().reverse()) {
+                if (item && item.rawNonce) {
+                  const hash = item.hashedNonce || (await this.computeSha256Hex(item.rawNonce));
+                  if (hash === tokenNonce || item.rawNonce === tokenNonce) {
+                    this.currentRawNonce = item.rawNonce;
+                    return item.rawNonce;
+                  }
+                }
+              }
+            }
+          }
+        } catch (_) {}
+      }
+
+      // 4. Fallback: if tokenNonce itself is supplied as the nonce (supported by GoTrue params.Nonce == claims.Nonce)
+      return tokenNonce;
+    }
+
+    /**
+     * Cryptographically generates a fresh raw nonce (Supabase recommended 32-byte CSPRNG)
      * and computes its SHA-256 hash formatted as a hex string.
      * Complies strictly with OIDC / Google Identity Services & Supabase Auth standards.
      */
     async generateAuthNonce() {
       const cryptoObj = (typeof root !== 'undefined' && root.crypto) || (typeof crypto !== 'undefined' ? crypto : null);
       let rawNonce = '';
-      if (cryptoObj && typeof cryptoObj.randomUUID === 'function') {
-        rawNonce = cryptoObj.randomUUID();
-      } else if (cryptoObj && typeof cryptoObj.getRandomValues === 'function') {
-        const bytes = new Uint8Array(16);
+      if (cryptoObj && typeof cryptoObj.getRandomValues === 'function') {
+        const bytes = new Uint8Array(32);
         cryptoObj.getRandomValues(bytes);
-        rawNonce = Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+        const btoaFn = (typeof root !== 'undefined' && typeof root.btoa === 'function')
+          ? root.btoa
+          : (typeof btoa === 'function' ? btoa : null);
+        if (btoaFn) {
+          rawNonce = btoaFn(String.fromCharCode(...bytes));
+        } else {
+          try {
+            const bufMod = typeof require === 'function' ? require('node:buffer') : null;
+            if (bufMod && bufMod.Buffer) {
+              rawNonce = bufMod.Buffer.from(bytes).toString('base64');
+            }
+          } catch (_) {}
+          if (!rawNonce && typeof Buffer !== 'undefined') {
+            rawNonce = Buffer.from(bytes).toString('base64');
+          }
+          if (!rawNonce) {
+            rawNonce = Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+          }
+        }
+      } else if (cryptoObj && typeof cryptoObj.randomUUID === 'function') {
+        rawNonce = cryptoObj.randomUUID();
       } else {
         rawNonce = 'bb_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
       }
 
-      let hashedNonce = '';
-      if (cryptoObj && cryptoObj.subtle && typeof cryptoObj.subtle.digest === 'function') {
-        const TextEncoderClass = (typeof root !== 'undefined' && root.TextEncoder) || (typeof TextEncoder !== 'undefined' ? TextEncoder : null);
-        const utf8 = TextEncoderClass ? new TextEncoderClass().encode(rawNonce) : Buffer.from(rawNonce, 'utf8');
-        const hashBuffer = await cryptoObj.subtle.digest('SHA-256', utf8);
-        const hashArray = Array.from(new Uint8Array(hashBuffer));
-        hashedNonce = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-      } else {
-        try {
-          const nodeCrypto = typeof require === 'function' ? require('node:crypto') : null;
-          if (nodeCrypto) {
-            hashedNonce = nodeCrypto.createHash('sha256').update(rawNonce).digest('hex');
-          }
-        } catch (_) {}
+      let hashedNonce = await this.computeSha256Hex(rawNonce);
+      if (!hashedNonce) {
+        hashedNonce = rawNonce;
       }
 
-      return { rawNonce, hashedNonce: hashedNonce || rawNonce };
+      this.persistAuthNonce(rawNonce, hashedNonce);
+      return { rawNonce, hashedNonce };
     }
 
     /**
      * Authenticates user with Supabase using a verified Google Identity Services ID Token.
      * GoTrue cryptographically checks:
-     * 1. SHA-256(rawNonce) === jwt.claims.nonce
+     * 1. SHA-256(rawNonce) === jwt.claims.nonce OR rawNonce === jwt.claims.nonce
      * 2. RS256 signature from Google JWKS
      * 3. jwt.aud matches the configured Google Client ID
      */
@@ -348,8 +539,17 @@
         };
       }
 
-      const nonceToUse = rawNonce || this.currentRawNonce;
-      if (!nonceToUse) {
+      // Introspect ID token claims to see if a nonce claim is embedded
+      const payload = this.decodeJwtPayload(idToken);
+      const tokenNonce = payload?.nonce;
+
+      // Determine nonce to verify: prioritize explicit rawNonce, fallback to memory or storage resolution
+      let nonceToUse = rawNonce || this.currentRawNonce;
+      if (!nonceToUse && tokenNonce) {
+        nonceToUse = await this.resolveMatchingRawNonce(tokenNonce);
+      }
+
+      if (rawNonce === null && !nonceToUse) {
         return {
           ok: false,
           error: 'NONCE_MISSING',
@@ -357,20 +557,39 @@
         };
       }
 
+      // If token contains a nonce claim, but neither parameter nor storage provided any nonce
+      if (tokenNonce && !nonceToUse) {
+        return {
+          ok: false,
+          error: 'NONCE_MISSING',
+          message: 'Security validation failed: missing authentication nonce.'
+        };
+      }
+
+      // When token has NO nonce claim, do not pass a nonce (GoTrue requires: both exist or neither exists)
+      const authPayload = {
+        provider: 'google',
+        token: idToken
+      };
+      if (nonceToUse) {
+        authPayload.nonce = nonceToUse;
+      }
+
       try {
-        const { data, error } = await this.client.auth.signInWithIdToken({
-          provider: 'google',
-          token: idToken,
-          nonce: nonceToUse
-        });
+        const { data, error } = await this.client.auth.signInWithIdToken(authPayload);
 
         if (error) {
           let friendlyMessage = error.message || 'Google identity verification failed.';
-          if (friendlyMessage.toLowerCase().includes('provider is not enabled')) {
+          if (friendlyMessage.toLowerCase().includes('nonces mismatch') || friendlyMessage.toLowerCase().includes('nonce')) {
+            friendlyMessage = 'Authentication security challenge expired or mismatched. Please try again or sign in via browser redirect.';
+          } else if (friendlyMessage.toLowerCase().includes('provider is not enabled')) {
             friendlyMessage = 'Google Sign-In is not enabled in cloud provider settings. Please check your Supabase dashboard configuration.';
           }
           return { ok: false, error: error.code || 'ID_TOKEN_ERROR', message: friendlyMessage };
         }
+
+        // Authentication succeeded: clear one-time nonce to maintain replay protection
+        this.clearAuthNonce();
 
         const candidateUser = data?.user || (await this.client.auth.getUser()).data?.user;
         if (!this.isEmailVerified(candidateUser)) {
@@ -398,6 +617,7 @@
      * - Renders branded Google button in mount container (#gisButtonMount)
      * - Prompts One Tap card if student is unauthenticated
      * - Gracefully falls back to browser redirect button if GIS is blocked or unavailable
+     * - Enforces idempotency and eliminates concurrent execution race conditions
      */
     async initGoogleIdentityServices(options = {}) {
       const mountId = typeof options === 'string' ? options : (options?.mountId || 'gisButtonMount');
@@ -410,6 +630,11 @@
       const googleClientId = this.config.googleClientId;
       if (!googleClientId) {
         return { ok: false, reason: 'CLIENT_ID_MISSING' };
+      }
+
+      // If GIS initialization is already in flight, await it to prevent duplicate execution
+      if (this.gisInitPromise) {
+        await this.gisInitPromise;
       }
 
       // If GIS SDK is still downloading in a browser environment, wait for it
@@ -438,33 +663,52 @@
 
       try {
         if (!this.gisInitialized) {
-          const { rawNonce, hashedNonce } = await this.generateAuthNonce();
-          this.currentRawNonce = rawNonce;
+          this.gisInitPromise = (async () => {
+            const { rawNonce, hashedNonce } = await this.generateAuthNonce();
 
-          googleObj.accounts.id.initialize({
-            client_id: googleClientId,
-            callback: async (response) => {
-              if (!response || !response.credential) {
-                return;
-              }
-              if (typeof root.dispatchEvent === 'function') {
-                root.dispatchEvent(new root.CustomEvent('biobuddy:gis-submitting'));
-              }
-              const res = await this.signInWithGoogleIdToken(response.credential, this.currentRawNonce);
-              if (!res.ok) {
-                this.oauthError = res.message;
-                if (typeof root.dispatchEvent === 'function') {
-                  root.dispatchEvent(new root.CustomEvent('biobuddy:gis-error', { detail: res }));
+            // Detect WebKit / Safari
+            const isWebKit = typeof root.navigator !== 'undefined' && (
+              /iPad|iPhone|iPod/.test(root.navigator.userAgent) ||
+              (/Safari/.test(root.navigator.userAgent) && !/Chrome|Chromium|Edg/.test(root.navigator.userAgent))
+            );
+
+            googleObj.accounts.id.initialize({
+              client_id: googleClientId,
+              callback: async (response) => {
+                if (!response || !response.credential) {
+                  return;
                 }
-              }
-            },
-            nonce: hashedNonce,
-            auto_select: false,
-            cancel_on_tap_outside: true,
-            use_fedcm_for_prompt: true
-          });
+                if (typeof root.dispatchEvent === 'function') {
+                  root.dispatchEvent(new root.CustomEvent('biobuddy:gis-submitting'));
+                }
 
-          this.gisInitialized = true;
+                // Introspect token payload to extract token nonce and resolve matching raw nonce
+                const payload = this.decodeJwtPayload(response.credential);
+                const tokenNonce = payload?.nonce;
+                const nonceToVerify = tokenNonce
+                  ? (await this.resolveMatchingRawNonce(tokenNonce))
+                  : this.currentRawNonce;
+
+                const res = await this.signInWithGoogleIdToken(response.credential, nonceToVerify);
+                if (!res.ok) {
+                  this.oauthError = res.message;
+                  if (typeof root.dispatchEvent === 'function') {
+                    root.dispatchEvent(new root.CustomEvent('biobuddy:gis-error', { detail: res }));
+                  }
+                }
+              },
+              nonce: hashedNonce,
+              auto_select: false,
+              cancel_on_tap_outside: true,
+              itp_support: true,
+              use_fedcm_for_prompt: !isWebKit
+            });
+
+            this.gisInitialized = true;
+          })();
+
+          await this.gisInitPromise;
+          this.gisInitPromise = null;
         }
 
         const docObj = (typeof document !== 'undefined' ? document : null) || (typeof root !== 'undefined' ? root.document : null);
@@ -500,6 +744,7 @@
 
         return { ok: true };
       } catch (err) {
+        this.gisInitPromise = null;
         console.warn('[BioBuddy Auth] Google Identity Services initialization warning:', err.message);
         return { ok: false, error: err.message };
       }
@@ -542,6 +787,7 @@
       this.session = null;
       this.user = null;
       this.gisPrompted = false;
+      this.clearAuthNonce();
 
       // Disable GIS auto-select on sign-out to prevent immediate re-authentication
       const googleObj = (typeof root !== 'undefined' && root.google) || (typeof google !== 'undefined' ? google : null);

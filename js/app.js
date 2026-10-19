@@ -4476,11 +4476,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.addEventListener('biobuddy:gis-error', (e) => {
     if (authGoogleLoading) authGoogleLoading.style.display = 'none';
+    let rawMsg = e.detail?.message || '';
+    if (rawMsg.toLowerCase().includes('nonces mismatch') || rawMsg.toLowerCase().includes('nonce')) {
+      rawMsg = 'Authentication security challenge expired. Please sign in via the button below.';
+    } else if (!rawMsg) {
+      rawMsg = 'Google sign-in could not be completed.';
+    }
     if (authGoogleError) {
-      authGoogleError.textContent = e.detail?.message || 'Google sign-in could not be completed.';
+      authGoogleError.textContent = rawMsg;
       authGoogleError.style.display = 'block';
     }
     if (authGoogleBtn) authGoogleBtn.style.display = 'inline-flex';
+    if (authGoogleFallbackLink) authGoogleFallbackLink.style.display = 'inline-block';
   });
 
   // Manual Sync Now

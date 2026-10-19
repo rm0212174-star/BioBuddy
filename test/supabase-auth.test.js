@@ -1105,6 +1105,198 @@ async function runTests() {
       assert.ok(appJs.includes("setTimeout(() => {"), 'Must include verification timer');
     });
 
+    // Test 51: decodeJwtPayload correctly parses base64url JWT payload and handles malformed strings safely
+    test('BioBuddyAuthManager decodeJwtPayload parses base64url claims and returns null on bad input', () => {
+      const sandbox = createAuthSandbox();
+      const auth = sandbox.BioBuddyAuth;
+
+      // Construct sample token: header.payload.signature
+      const header = Buffer.from(JSON.stringify({ alg: 'RS256', typ: 'JWT' })).toString('base64url');
+      const payloadObj = { iss: 'https://accounts.google.com', sub: '12345', email: 'scholar@uni.edu', nonce: 'test_hash_hex_123' };
+      const payload = Buffer.from(JSON.stringify(payloadObj)).toString('base64url');
+      const token = `${header}.${payload}.mock_sig`;
+
+      const decoded = auth.decodeJwtPayload(token);
+      assert.strictEqual(decoded.email, 'scholar@uni.edu');
+      assert.strictEqual(decoded.nonce, 'test_hash_hex_123');
+
+      // Test bad input
+      assert.strictEqual(auth.decodeJwtPayload(null), null);
+      assert.strictEqual(auth.decodeJwtPayload('not_a_jwt'), null);
+      assert.strictEqual(auth.decodeJwtPayload('header.invalid-base64-json!.sig'), null);
+    });
+
+    // Test 52: computeSha256Hex accurately calculates lowercase hex hash matching standard SHA-256
+    await testAsync('BioBuddyAuthManager computeSha256Hex calculates exact SHA-256 lowercase hex', async () => {
+      const sandbox = createAuthSandbox();
+      const auth = sandbox.BioBuddyAuth;
+
+      const testInput = 'biobuddy-scholar-nonce-entropy';
+      const expectedHash = require('node:crypto').createHash('sha256').update(testInput).digest('hex');
+
+      const computed = await auth.computeSha256Hex(testInput);
+      assert.strictEqual(computed, expectedHash);
+      assert.match(computed, /^[a-f0-9]{64}$/);
+    });
+
+    // Test 53: persistAuthNonce and clearAuthNonce manage sessionStorage and history
+    test('BioBuddyAuthManager persistAuthNonce and clearAuthNonce maintain sessionStorage persistence', () => {
+      const mockStorage = {};
+      const sandbox = createAuthSandbox({
+        sessionStorage: {
+          getItem: (k) => mockStorage[k] || null,
+          setItem: (k, v) => { mockStorage[k] = String(v); },
+          removeItem: (k) => { delete mockStorage[k]; }
+        }
+      });
+      const auth = sandbox.BioBuddyAuth;
+
+      auth.persistAuthNonce('raw_nonce_abc', 'hash_nonce_123');
+      assert.strictEqual(auth.currentRawNonce, 'raw_nonce_abc');
+
+      const storedActive = JSON.parse(mockStorage['biobuddy_auth_nonce']);
+      assert.strictEqual(storedActive.rawNonce, 'raw_nonce_abc');
+      assert.strictEqual(storedActive.hashedNonce, 'hash_nonce_123');
+
+      const storedHistory = JSON.parse(mockStorage['biobuddy_auth_nonce_history']);
+      assert.ok(Array.isArray(storedHistory));
+      assert.strictEqual(storedHistory.length, 1);
+      assert.strictEqual(storedHistory[0].rawNonce, 'raw_nonce_abc');
+
+      auth.clearAuthNonce();
+      assert.strictEqual(auth.currentRawNonce, null);
+      assert.strictEqual(mockStorage['biobuddy_auth_nonce'], undefined);
+      assert.strictEqual(mockStorage['biobuddy_auth_nonce_history'], undefined);
+    });
+
+    // Test 54: resolveMatchingRawNonce recovers raw nonce after simulated iOS tab backgrounding / memory wipe
+    await testAsync('BioBuddyAuthManager resolveMatchingRawNonce recovers raw nonce from sessionStorage across memory eviction', async () => {
+      const mockStorage = {};
+      const sandbox = createAuthSandbox({
+        sessionStorage: {
+          getItem: (k) => mockStorage[k] || null,
+          setItem: (k, v) => { mockStorage[k] = String(v); },
+          removeItem: (k) => { delete mockStorage[k]; }
+        }
+      });
+      const auth = sandbox.BioBuddyAuth;
+
+      const rawNonce = 'ios_safari_persisted_nonce_999';
+      const hashedNonce = require('node:crypto').createHash('sha256').update(rawNonce).digest('hex');
+
+      // Persist nonce and then simulate in-memory heap eviction on iOS
+      auth.persistAuthNonce(rawNonce, hashedNonce);
+      auth.currentRawNonce = null; // Memory wiped by iOS WebKit tab suspension
+
+      // Verify that resolveMatchingRawNonce successfully recovers rawNonce using tokenNonce claim
+      const recovered = await auth.resolveMatchingRawNonce(hashedNonce);
+      assert.strictEqual(recovered, rawNonce, 'Must recover raw nonce from sessionStorage');
+      assert.strictEqual(auth.currentRawNonce, rawNonce, 'Must re-hydrate in-memory reference');
+    });
+
+    // Test 55: signInWithGoogleIdToken introspects JWT payload to match embedded nonce and passes to Supabase
+    await testAsync('BioBuddyAuthManager signInWithGoogleIdToken introspects JWT and sends matched nonce', async () => {
+      let receivedParams = null;
+      const mockStorage = {};
+      const sandbox = createAuthSandbox({
+        sessionStorage: {
+          getItem: (k) => mockStorage[k] || null,
+          setItem: (k, v) => { mockStorage[k] = String(v); },
+          removeItem: (k) => { delete mockStorage[k]; }
+        }
+      });
+      const auth = sandbox.BioBuddyAuth;
+      auth.configured = true;
+
+      const rawNonce = 'my_raw_scholar_nonce_777';
+      const hashedNonce = require('node:crypto').createHash('sha256').update(rawNonce).digest('hex');
+      auth.persistAuthNonce(rawNonce, hashedNonce);
+
+      auth.client = {
+        auth: {
+          signInWithIdToken: async (params) => {
+            receivedParams = params;
+            return {
+              data: {
+                session: { access_token: 'auth_jwt' },
+                user: { id: 'usr_verified', email: 'scholar@uni.edu', email_confirmed_at: '2026-10-19T10:00:00Z' }
+              },
+              error: null
+            };
+          }
+        },
+        from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null }) }) }) })
+      };
+
+      // Construct valid JWT carrying hashedNonce
+      const header = Buffer.from(JSON.stringify({ alg: 'RS256' })).toString('base64url');
+      const payload = Buffer.from(JSON.stringify({ iss: 'https://accounts.google.com', nonce: hashedNonce, email: 'scholar@uni.edu' })).toString('base64url');
+      const idToken = `${header}.${payload}.sig`;
+
+      // Call without explicit rawNonce - manager must introspect and match
+      const res = await auth.signInWithGoogleIdToken(idToken);
+      assert.strictEqual(res.ok, true);
+      assert.strictEqual(receivedParams.nonce, rawNonce, 'Must supply matched raw nonce to Supabase');
+      assert.strictEqual(auth.isAuthenticated(), true);
+    });
+
+    // Test 56: signInWithGoogleIdToken maps "Nonces mismatch" error to clear explanation
+    await testAsync('BioBuddyAuthManager signInWithGoogleIdToken maps Nonces mismatch to friendly explanation', async () => {
+      const sandbox = createAuthSandbox();
+      const auth = sandbox.BioBuddyAuth;
+      auth.configured = true;
+      auth.client = {
+        auth: {
+          signInWithIdToken: async () => ({
+            data: null,
+            error: { code: 'validation_failed', message: 'Nonces mismatch' }
+          })
+        }
+      };
+
+      const res = await auth.signInWithGoogleIdToken('mock_jwt', 'mismatched_nonce');
+      assert.strictEqual(res.ok, false);
+      assert.strictEqual(res.error, 'validation_failed');
+      assert.ok(res.message.includes('Authentication security challenge expired or mismatched'), 'Must provide friendly challenge message');
+    });
+
+    // Test 57: initGoogleIdentityServices configures itp_support: true and disables FedCM on WebKit
+    await testAsync('BioBuddyAuthManager initGoogleIdentityServices enables itp_support and disables FedCM on WebKit', async () => {
+      let initOptions = null;
+      const mockGoogle = {
+        accounts: {
+          id: {
+            initialize: (opts) => { initOptions = opts; },
+            renderButton: () => {},
+            prompt: () => {}
+          }
+        }
+      };
+
+      // Simulate iPhone Safari user agent
+      const sandbox = createAuthSandbox({
+        google: mockGoogle,
+        navigator: { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1' }
+      });
+      const auth = sandbox.BioBuddyAuth;
+      auth.configured = true;
+      auth.client = { auth: {} };
+      auth.config = { googleClientId: 'test-google-client.apps.googleusercontent.com' };
+
+      const res = await auth.initGoogleIdentityServices('gisButtonMount');
+      assert.strictEqual(res.ok, true);
+      assert.ok(initOptions, 'Must call initialize');
+      assert.strictEqual(initOptions.itp_support, true, 'Must enable itp_support for Safari/WebKit');
+      assert.strictEqual(initOptions.use_fedcm_for_prompt, false, 'Must disable FedCM on WebKit/iOS');
+    });
+
+    // Test 58: js/app.js biobuddy:gis-error maps nonce mismatch and reveals fallback link
+    test('js/app.js biobuddy:gis-error maps nonce error and exposes authGoogleFallbackLink', () => {
+      const appJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'app.js'), 'utf8');
+      assert.ok(appJs.includes("if (rawMsg.toLowerCase().includes('nonces mismatch') || rawMsg.toLowerCase().includes('nonce'))"), 'Must detect nonce error');
+      assert.ok(appJs.includes("if (authGoogleFallbackLink) authGoogleFallbackLink.style.display = 'inline-block';"), 'Must display fallback link on error');
+    });
+
   } finally {
     await new Promise(resolve => server.close(resolve));
   }
