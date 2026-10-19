@@ -8,6 +8,8 @@
    1. CSS VARIABLES & DESIGN SYSTEM TOKENS
    -------------------------------------------------------------------------- */
 :root {
+  color-scheme: light;
+
   /* Primary Biotech Palette (Teal / Emerald / Deep Slate) */
   --color-primary: #0d9488;          /* Biotech Teal */
   --color-primary-hover: #0f766e;
@@ -32,6 +34,7 @@
   --bg-app: #f8fafc;                 /* Main workspace background */
   --bg-surface: #ffffff;             /* Card and panel background */
   --bg-subtle: #f1f5f9;              /* Secondary backgrounds */
+  --bg-hover: rgba(15, 23, 42, 0.04);/* Interactive hover state */
   --bg-sidebar: #ffffff;             /* Clean sidebar surface */
 
   /* Typography Colors */
@@ -2565,9 +2568,11 @@ ul, ol {
 
 /* Study Mode: Warm cream, sepia, comfortable reading contrast */
 [data-theme="study"] {
+  color-scheme: light;
   --bg-app: #fcf9f2;
   --bg-surface: #fffdf9;
   --bg-subtle: #f4ecdf;
+  --bg-hover: rgba(56, 46, 41, 0.05);
   --bg-sidebar: #faf4e8;
   --text-main: #382e29;
   --text-secondary: #5c4f46;
@@ -2608,9 +2613,11 @@ ul, ol {
 [data-theme="dark"],
 .night-theme,
 .dark-theme {
+  color-scheme: dark;
   --bg-app: #080d1a;
   --bg-surface: #0f172a;
   --bg-subtle: #1e293b;
+  --bg-hover: rgba(255, 255, 255, 0.06);
   --bg-sidebar: #0b1222;
   --text-main: #f8fafc;
   --text-secondary: #cbd5e1;
@@ -2619,8 +2626,9 @@ ul, ol {
   --border-subtle: #162032;
   --border-color: #1e293b;
   --border-strong: #334155;
-  --color-primary: #14b8a6;
-  --color-primary-hover: #2dd4bf;
+  --color-primary: #0d9488;
+  --color-primary-hover: #0f766e;
+  --color-primary-accent: #2dd4bf;
   --color-primary-light: #112830;
   --color-primary-subtle: #133a44;
   --color-primary-border: #134e4a;
@@ -11715,15 +11723,28 @@ table, .comparison-matrix-table, .opportunity-table {
   transform: translateY(-1px);
 }
 
-[data-theme="night"] .profile-signout-btn {
-  background: rgba(239, 68, 68, 0.15);
-  color: #f87171;
-  border-color: rgba(239, 68, 68, 0.35);
+[data-theme="night"] .profile-signout-btn,
+[data-theme="dark"] .profile-signout-btn {
+  background: #2a151b !important;
+  color: #fca5a5 !important;
+  border: 1px solid #7f1d1d !important;
 }
 
-[data-theme="night"] .profile-signout-btn:hover {
-  background: rgba(239, 68, 68, 0.25);
-  color: #fca5a5;
+[data-theme="night"] .profile-signout-btn:hover,
+[data-theme="dark"] .profile-signout-btn:hover {
+  background: #451a1a !important;
+  color: #ffffff !important;
+}
+
+[data-theme="study"] .profile-signout-btn {
+  background: #fbf0ee !important;
+  color: #a83832 !important;
+  border: 1px solid #e8c4c1 !important;
+}
+
+[data-theme="study"] .profile-signout-btn:hover {
+  background: #f5dfdc !important;
+  color: #7f1d1d !important;
 }
 
 /* ==============================================================================
@@ -16709,6 +16730,49 @@ table, .comparison-matrix-table, .opportunity-table {
   font-weight: 700;
   border-radius: var(--radius-sm, 6px);
   min-height: 36px;
+  background: var(--bg-surface, #ffffff);
+  color: var(--text-main, #0f172a);
+  border: 1.5px solid var(--border-color, #e2e8f0);
+  box-shadow: var(--shadow-xs, 0 1px 2px rgba(0, 0, 0, 0.04));
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  transition: all var(--transition-fast, 0.18s ease);
+}
+
+.btn-sm:hover {
+  background: var(--bg-subtle, #f1f5f9);
+  border-color: var(--border-strong, #cbd5e1);
+  color: var(--text-main, #0f172a);
+}
+
+.btn-sm:active {
+  transform: translateY(1px);
+}
+
+.btn-sm:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.btn-sm.primary,
+.btn-sm.btn-primary {
+  background: var(--color-primary, #0d9488) !important;
+  color: #ffffff !important;
+  border-color: var(--color-primary, #0d9488) !important;
+  box-shadow: 0 2px 6px rgba(13, 148, 136, 0.25);
+}
+
+.btn-sm.primary:hover,
+.btn-sm.btn-primary:hover {
+  background: var(--color-primary-hover, #0f766e) !important;
+  border-color: var(--color-primary-hover, #0f766e) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 10px rgba(13, 148, 136, 0.35);
 }
 
 .btn-lg {
@@ -18388,15 +18452,166 @@ textarea:focus {
   border-color: var(--color-primary, #0d9488) !important;
 }
 
-[data-theme="night"] .btn-secondary {
+[data-theme="night"] .btn-secondary,
+[data-theme="night"] .btn-sm,
+[data-theme="night"] .seq-header-buttons .btn-sm,
+[data-theme="night"] .excel-toolbar .btn-sm,
+[data-theme="night"] .graph-data-controls .btn-sm,
+[data-theme="dark"] .btn-secondary,
+[data-theme="dark"] .btn-sm,
+[data-theme="dark"] .seq-header-buttons .btn-sm,
+[data-theme="dark"] .excel-toolbar .btn-sm,
+[data-theme="dark"] .graph-data-controls .btn-sm {
   background: #1e293b !important;
   border-color: #334155 !important;
   color: #f8fafc !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3) !important;
 }
 
-[data-theme="night"] .btn-secondary:hover {
+[data-theme="night"] .btn-secondary:hover,
+[data-theme="night"] .btn-sm:hover,
+[data-theme="night"] .seq-header-buttons .btn-sm:hover,
+[data-theme="night"] .excel-toolbar .btn-sm:hover,
+[data-theme="night"] .graph-data-controls .btn-sm:hover,
+[data-theme="dark"] .btn-secondary:hover,
+[data-theme="dark"] .btn-sm:hover,
+[data-theme="dark"] .seq-header-buttons .btn-sm:hover,
+[data-theme="dark"] .excel-toolbar .btn-sm:hover,
+[data-theme="dark"] .graph-data-controls .btn-sm:hover {
+  background: #334155 !important;
+  border-color: #475569 !important;
+  color: #ffffff !important;
+}
+
+[data-theme="night"] .btn-sm.primary,
+[data-theme="night"] .btn-sm.btn-primary,
+[data-theme="night"] .excel-toolbar .btn-sm.primary,
+[data-theme="night"] .graph-data-controls .btn-sm.primary,
+[data-theme="dark"] .btn-sm.primary,
+[data-theme="dark"] .btn-sm.btn-primary,
+[data-theme="dark"] .excel-toolbar .btn-sm.primary,
+[data-theme="dark"] .graph-data-controls .btn-sm.primary {
+  background: var(--color-primary, #0d9488) !important;
+  border-color: var(--color-primary, #0d9488) !important;
+  color: #ffffff !important;
+}
+
+[data-theme="night"] .btn-sm.primary:hover,
+[data-theme="night"] .btn-sm.btn-primary:hover,
+[data-theme="night"] .excel-toolbar .btn-sm.primary:hover,
+[data-theme="night"] .graph-data-controls .btn-sm.primary:hover,
+[data-theme="dark"] .btn-sm.primary:hover,
+[data-theme="dark"] .btn-sm.btn-primary:hover,
+[data-theme="dark"] .excel-toolbar .btn-sm.primary:hover,
+[data-theme="dark"] .graph-data-controls .btn-sm.primary:hover {
+  background: var(--color-primary-hover, #0f766e) !important;
+  border-color: var(--color-primary-hover, #0f766e) !important;
+  color: #ffffff !important;
+}
+
+/* Exam Prep Hero Buttons in Night Mode */
+[data-theme="night"] .btn-hero-mock,
+[data-theme="dark"] .btn-hero-mock {
+  background: #1e293b !important;
+  color: #38bdf8 !important;
+  border: 1.5px solid #334155 !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4) !important;
+}
+
+[data-theme="night"] .btn-hero-mock:hover,
+[data-theme="dark"] .btn-hero-mock:hover {
   background: #334155 !important;
   color: #ffffff !important;
+  border-color: #475569 !important;
+}
+
+[data-theme="night"] .btn-hero-filter,
+[data-theme="dark"] .btn-hero-filter {
+  background: rgba(30, 41, 59, 0.7) !important;
+  border: 1.5px solid #334155 !important;
+  color: #cbd5e1 !important;
+}
+
+[data-theme="night"] .btn-hero-filter:hover,
+[data-theme="dark"] .btn-hero-filter:hover {
+  background: #334155 !important;
+  color: #ffffff !important;
+  border-color: #475569 !important;
+}
+
+[data-theme="night"] .btn-hero-builder,
+[data-theme="dark"] .btn-hero-builder {
+  background: #1e293b !important;
+  color: #38bdf8 !important;
+  border: 1.5px solid #334155 !important;
+}
+
+[data-theme="night"] .btn-hero-builder:hover,
+[data-theme="dark"] .btn-hero-builder:hover {
+  background: #334155 !important;
+  color: #ffffff !important;
+}
+
+[data-theme="night"] .btn-rec-action,
+[data-theme="dark"] .btn-rec-action {
+  background: #1e293b !important;
+  color: #fbbf24 !important;
+  border-color: #d97706 !important;
+}
+
+[data-theme="night"] .btn-rec-action:hover,
+[data-theme="dark"] .btn-rec-action:hover {
+  background: #2d2618 !important;
+  color: #fde68a !important;
+}
+
+/* BioExcel & Graph Studio Grid & Results in Night Mode */
+[data-theme="night"] .excel-tab-btn,
+[data-theme="dark"] .excel-tab-btn {
+  color: #94a3b8;
+}
+
+[data-theme="night"] .excel-tab-btn:hover,
+[data-theme="dark"] .excel-tab-btn:hover {
+  color: #f8fafc;
+}
+
+[data-theme="night"] .excel-tab-btn.active,
+[data-theme="dark"] .excel-tab-btn.active {
+  background: #0f172a !important;
+  color: #2dd4bf !important;
+  border-color: #1e293b !important;
+  border-bottom-color: #0f172a !important;
+}
+
+[data-theme="night"] .excel-grid-table th,
+[data-theme="dark"] .excel-grid-table th {
+  background: #1e293b !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+
+[data-theme="night"] .excel-grid-table td,
+[data-theme="dark"] .excel-grid-table td {
+  background: #0f172a !important;
+  border-color: #1e293b !important;
+}
+
+[data-theme="night"] .excel-grid-table td input,
+[data-theme="dark"] .excel-grid-table td input {
+  color: #f8fafc !important;
+}
+
+[data-theme="night"] .excel-grid-table td input:focus,
+[data-theme="dark"] .excel-grid-table td input:focus {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+[data-theme="night"] .calc-result-box,
+[data-theme="dark"] .calc-result-box {
+  background: #111a2e !important;
+  border-color: #1e293b !important;
+  color: #f8fafc !important;
 }
 
 [data-theme="night"] .exam-option-item {
@@ -18443,13 +18658,110 @@ textarea:focus {
   border-color: #e5ded5 !important;
 }
 
-[data-theme="study"] .btn-secondary {
+[data-theme="study"] .btn-secondary,
+[data-theme="study"] .btn-sm,
+[data-theme="study"] .seq-header-buttons .btn-sm,
+[data-theme="study"] .excel-toolbar .btn-sm,
+[data-theme="study"] .graph-data-controls .btn-sm {
   background: #fffdf9 !important;
-  border-color: #e5ded5 !important;
-  color: #2c241b !important;
+  border-color: #e5dac7 !important;
+  color: #382e29 !important;
+  box-shadow: 0 1px 2px rgba(56, 46, 41, 0.05) !important;
 }
 
-[data-theme="study"] .btn-secondary:hover {
-  background: #f5ede1 !important;
+[data-theme="study"] .btn-secondary:hover,
+[data-theme="study"] .btn-sm:hover,
+[data-theme="study"] .seq-header-buttons .btn-sm:hover,
+[data-theme="study"] .excel-toolbar .btn-sm:hover,
+[data-theme="study"] .graph-data-controls .btn-sm:hover {
+  background: #f4ecdf !important;
+  border-color: #d2c3ac !important;
+  color: #382e29 !important;
+}
+
+[data-theme="study"] .btn-sm.primary,
+[data-theme="study"] .btn-sm.btn-primary,
+[data-theme="study"] .excel-toolbar .btn-sm.primary,
+[data-theme="study"] .graph-data-controls .btn-sm.primary {
+  background: var(--color-primary, #8a5836) !important;
+  border-color: var(--color-primary, #8a5836) !important;
+  color: #ffffff !important;
+}
+
+[data-theme="study"] .btn-sm.primary:hover,
+[data-theme="study"] .btn-sm.btn-primary:hover,
+[data-theme="study"] .excel-toolbar .btn-sm.primary:hover,
+[data-theme="study"] .graph-data-controls .btn-sm.primary:hover {
+  background: var(--color-primary-hover, #734526) !important;
+  border-color: var(--color-primary-hover, #734526) !important;
+  color: #ffffff !important;
+}
+
+[data-theme="study"] .excel-tab-btn.active {
+  background: #fffdf9 !important;
+  color: #8a5836 !important;
+  border-color: #e5dac7 !important;
+  border-bottom-color: #fffdf9 !important;
+}
+
+[data-theme="study"] .excel-grid-table th {
+  background: #f4ecdf !important;
+  color: #382e29 !important;
+  border-color: #e5dac7 !important;
+}
+
+[data-theme="study"] .excel-grid-table td {
+  background: #fffdf9 !important;
+  border-color: #e5dac7 !important;
+}
+
+[data-theme="study"] .excel-grid-table td input {
+  color: #382e29 !important;
+}
+
+[data-theme="study"] .excel-grid-table td input:focus {
+  background: rgba(56, 46, 41, 0.05) !important;
+}
+
+[data-theme="study"] .calc-result-box {
+  background: #fbf5ee !important;
+  border-color: #e5dac7 !important;
+  color: #382e29 !important;
+}
+
+/* Exam Prep Hero Buttons in Study Mode */
+[data-theme="study"] .btn-hero-mock {
+  background: #fffdf9 !important;
+  color: #8a5836 !important;
+  border: 1.5px solid #d2c3ac !important;
+  box-shadow: 0 4px 14px rgba(56, 46, 41, 0.12) !important;
+}
+
+[data-theme="study"] .btn-hero-mock:hover {
+  background: #f4ecdf !important;
+  border-color: #8a5836 !important;
+}
+
+[data-theme="study"] .btn-hero-filter {
+  background: rgba(255, 253, 249, 0.85) !important;
+  border: 1.5px solid #dec7ab !important;
+  color: #734526 !important;
+}
+
+[data-theme="study"] .btn-hero-filter:hover {
+  background: #f4ecdf !important;
+  border-color: #8a5836 !important;
+  color: #382e29 !important;
+}
+
+[data-theme="study"] .btn-hero-builder {
+  background: #fffdf9 !important;
+  color: #8a5836 !important;
+  border: 1.5px solid #dec7ab !important;
+}
+
+[data-theme="study"] .btn-hero-builder:hover {
+  background: #f4ecdf !important;
+  color: #734526 !important;
 }
 
