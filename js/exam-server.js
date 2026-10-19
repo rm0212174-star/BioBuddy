@@ -126,6 +126,24 @@ class BioBuddyExamServer {
     };
   }
 
+  // Helper: Resilient multi-tier difficulty matching (Fundamental/Easy, Exam-Level/Moderate, Advanced/Hard)
+  matchesDifficulty(qDiff, targetDiff) {
+    if (!targetDiff || targetDiff === 'All' || targetDiff === 'all') return true;
+    const target = String(targetDiff).toLowerCase().trim();
+    const q = String(qDiff || '').toLowerCase().trim();
+    if (q === target) return true;
+    if (target === 'easy' || target === 'fundamental' || target === 'basic') {
+      return q.includes('easy') || q.includes('fundamental') || q.includes('basic');
+    }
+    if (target === 'moderate' || target === 'exam-level' || target === 'exam_level' || target === 'intermediate' || target === 'medium') {
+      return q.includes('moderate') || q.includes('exam') || q.includes('medium') || q.includes('intermediate') || q.includes('standard');
+    }
+    if (target === 'hard' || target === 'advanced' || target === 'advanced challenge' || target === 'difficult') {
+      return q.includes('hard') || q.includes('advanced') || q.includes('challenge') || q.includes('difficult');
+    }
+    return false;
+  }
+
   // ----------------------------------------------------------------------------
   // 5. INVENTORY & AVAILABILITY CALCULATION (Zero Answer Leakage)
   // ----------------------------------------------------------------------------
@@ -143,8 +161,13 @@ class BioBuddyExamServer {
     const isGate = exam.toLowerCase().includes('gate');
     const pool = isGate ? this.gateQuestions : this.csirQuestions;
 
-    const start = parseInt(yearStart, 10) || 2020;
-    const end = parseInt(yearEnd, 10) || 2026;
+    let start = parseInt(yearStart, 10) || 2020;
+    let end = parseInt(yearEnd, 10) || 2026;
+    if (start > end) {
+      const tmp = start;
+      start = end;
+      end = tmp;
+    }
     const normSubjCodes = Array.isArray(subjectCodes) ? subjectCodes.map(s => String(s).toUpperCase()) : [];
     const normUnits = Array.isArray(units) ? units.map(u => String(u).toLowerCase()) : [];
 
@@ -178,7 +201,7 @@ class BioBuddyExamServer {
 
       // Difficulty
       if (difficulty && difficulty !== 'All' && difficulty !== 'all') {
-        if ((q.difficulty || '').toLowerCase() !== difficulty.toLowerCase()) return false;
+        if (!this.matchesDifficulty(q.difficulty, difficulty)) return false;
       }
 
       // Source Mode
@@ -343,8 +366,13 @@ class BioBuddyExamServer {
 
     const isGate = exam.toLowerCase().includes('gate');
     const requested = Math.min(Math.max(1, parseInt(questionCount, 10) || 10), 100);
-    const start = parseInt(yearStart, 10) || 2020;
-    const end = parseInt(yearEnd, 10) || 2026;
+    let start = parseInt(yearStart, 10) || 2020;
+    let end = parseInt(yearEnd, 10) || 2026;
+    if (start > end) {
+      const tmp = start;
+      start = end;
+      end = tmp;
+    }
 
     // 2. 100% Free Access for All Authenticated Students (Zero Freemium Gating)
     // All test modes, question counts up to 100, historical years, and mock exams are completely free.
@@ -379,7 +407,7 @@ class BioBuddyExamServer {
       }
 
       if (difficulty && difficulty !== 'All' && difficulty !== 'all') {
-        if ((q.difficulty || '').toLowerCase() !== difficulty.toLowerCase()) return false;
+        if (!this.matchesDifficulty(q.difficulty, difficulty)) return false;
       }
 
       if (sourceMode === 'verified_only' && q.verificationStatus !== 'verified_official' && q.verificationStatus !== 'verified_answer_key') {
@@ -620,6 +648,11 @@ class BioBuddyExamServer {
       exam,
       mode,
       questionCount: clientQuestions.length,
+      requestedCount: requested,
+      actualCount: clientQuestions.length,
+      inventoryNotice: clientQuestions.length < requested
+        ? `Session started with all ${clientQuestions.length} available matching questions (requested: ${requested}).`
+        : null,
       timeLimitSeconds,
       expiresAt,
       calculatorPermitted: isGate, // GATE permits virtual scientific calculator, CSIR does not

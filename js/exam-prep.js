@@ -158,8 +158,8 @@
       const payload = {
         exam: this.activeExam,
         mode,
-        subjectCodes: params.subjectCodes || (isGate ? Array.from(this.selectedGateSubjects) : []),
-        units: params.units || (!isGate ? ['Unit 1'] : []),
+        subjectCodes: params.subjectCodes || (isGate && this.selectedGateSubjects && this.selectedGateSubjects.size > 0 ? Array.from(this.selectedGateSubjects) : []),
+        units: params.units || [],
         topic: params.topic || null,
         questionCount: params.questionCount || defaultQuestionCount,
         yearStart: params.yearStart || 2020,
@@ -186,8 +186,17 @@
         toast.remove();
 
         if (!res.ok || !data.ok) {
-          alert(`Could not start practice test: ${data.message || 'Please check filters.'}`);
+          const errMsg = data.message || 'No eligible questions found matching criteria. Please check your filters.';
+          if (typeof root.showToast === 'function') {
+            root.showToast(`Could not start practice test: ${errMsg}`, '⚠️', 4500);
+          } else {
+            alert(`Could not start practice test: ${errMsg}`);
+          }
           return;
+        }
+
+        if (data.inventoryNotice && typeof root.showToast === 'function') {
+          root.showToast(data.inventoryNotice, 'ℹ️', 4500);
         }
 
         this.activeAttempt = {
@@ -1261,81 +1270,218 @@
     // --------------------------------------------------------------------------
     openCustomFilterModal(initialParams = {}) {
       const isGate = this.activeExam === 'gate-xl';
-      const inv = this.inventoryData || {};
-      const bySub = inv.bySubject || {};
+      const existingModal = document.getElementById('customFilterModalOverlay');
+      if (existingModal) existingModal.remove();
 
       const modal = document.createElement('div');
       modal.className = 'exam-modal-overlay';
       modal.id = 'customFilterModalOverlay';
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      modal.setAttribute('aria-labelledby', 'customFilterModalTitle');
+
+      // Preselected values from initialParams if provided
+      const defaultCount = initialParams.questionCount ? String(initialParams.questionCount) : '10';
+      const defaultDiff = initialParams.difficulty ? String(initialParams.difficulty) : 'All';
+      const defaultSource = initialParams.sourceMode ? String(initialParams.sourceMode) : 'all';
+      const defaultYearStart = initialParams.yearStart ? String(initialParams.yearStart) : '2020';
+      const defaultYearEnd = initialParams.yearEnd ? String(initialParams.yearEnd) : '2026';
 
       modal.innerHTML = `
         <div class="custom-filter-modal-card">
+          <!-- Header -->
           <div class="filter-modal-header">
-            <div>
-              <h2 class="filter-modal-title">Custom Practice Settings</h2>
+            <div class="filter-header-text">
+              <div class="filter-modal-badge">
+                <span class="badge-icon">⚙️</span>
+                <span class="badge-exam-name">${isGate ? 'GATE XL Drill' : 'CSIR NET Drill'}</span>
+              </div>
+              <h2 class="filter-modal-title" id="customFilterModalTitle">Custom Practice Settings</h2>
               <p class="filter-modal-subtitle">Configure question volume and filters for an individualized drill session.</p>
             </div>
-            <button type="button" class="btn-close-modal" id="btnCloseFilterModal">&times;</button>
+            <button type="button" class="btn-close-modal" id="btnCloseFilterModal" aria-label="Close modal">&times;</button>
+          </div>
+
+          <!-- Real-Time Availability Banner -->
+          <div class="filter-availability-banner is-ready" id="filterAvailabilityBanner" role="status" aria-live="polite">
+            <div class="availability-status-row">
+              <span class="availability-status-icon" id="availabilityStatusIcon">✓</span>
+              <span class="availability-status-text" id="availabilityStatusText">Checking live question availability...</span>
+            </div>
+            <div class="availability-recovery-row" id="availabilityRecoveryRow" style="display: none;">
+              <button type="button" class="btn-recovery-action" id="btnResetFilters">Reset Filters to Recommended</button>
+            </div>
           </div>
 
           <form id="customPracticeForm" class="filter-form">
-            <!-- Question Count -->
-            <div class="filter-form-group">
-              <label class="filter-label">Number of Questions</label>
-              <div class="count-pill-selector">
-                <label class="count-pill"><input type="radio" name="customCount" value="5"><span>5 Qs (Sprint)</span></label>
-                <label class="count-pill"><input type="radio" name="customCount" value="10" checked><span>10 Qs (Standard)</span></label>
-                <label class="count-pill"><input type="radio" name="customCount" value="15"><span>15 Qs</span></label>
-                <label class="count-pill"><input type="radio" name="customCount" value="25"><span>25 Qs</span></label>
-                <label class="count-pill"><input type="radio" name="customCount" value="50"><span>50 Qs</span></label>
+            <div class="filter-modal-body">
+              <!-- 1. Question Count -->
+              <div class="filter-form-group">
+                <div class="filter-label-row">
+                  <label class="filter-label">Number of Questions</label>
+                  <span class="filter-label-hint" id="countSelectionHint">${defaultCount} Questions</span>
+                </div>
+                <div class="count-pill-grid" role="radiogroup" aria-label="Number of Questions">
+                  <label class="count-pill-card">
+                    <input type="radio" name="customCount" value="5" ${defaultCount === '5' ? 'checked' : ''}>
+                    <span class="pill-card-inner">
+                      <span class="pill-main-num">5</span>
+                      <span class="pill-sub-txt">Sprint</span>
+                    </span>
+                  </label>
+                  <label class="count-pill-card">
+                    <input type="radio" name="customCount" value="10" ${defaultCount === '10' ? 'checked' : ''}>
+                    <span class="pill-card-inner">
+                      <span class="pill-main-num">10</span>
+                      <span class="pill-sub-txt">Standard</span>
+                    </span>
+                  </label>
+                  <label class="count-pill-card">
+                    <input type="radio" name="customCount" value="15" ${defaultCount === '15' ? 'checked' : ''}>
+                    <span class="pill-card-inner">
+                      <span class="pill-main-num">15</span>
+                      <span class="pill-sub-txt">Focused</span>
+                    </span>
+                  </label>
+                  <label class="count-pill-card">
+                    <input type="radio" name="customCount" value="25" ${defaultCount === '25' ? 'checked' : ''}>
+                    <span class="pill-card-inner">
+                      <span class="pill-main-num">25</span>
+                      <span class="pill-sub-txt">Deep Drill</span>
+                    </span>
+                  </label>
+                  <label class="count-pill-card">
+                    <input type="radio" name="customCount" value="50" ${defaultCount === '50' ? 'checked' : ''}>
+                    <span class="pill-card-inner">
+                      <span class="pill-main-num">50</span>
+                      <span class="pill-sub-txt">Marathon</span>
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- 2. Difficulty Level -->
+              <div class="filter-form-group">
+                <div class="filter-label-row">
+                  <label class="filter-label">Difficulty Level</label>
+                  <span class="filter-label-hint" id="diffSelectionHint">All levels</span>
+                </div>
+                <div class="difficulty-pill-grid" role="radiogroup" aria-label="Difficulty Level">
+                  <label class="difficulty-pill-card">
+                    <input type="radio" name="customDiff" value="All" ${defaultDiff === 'All' ? 'checked' : ''}>
+                    <span class="diff-card-inner">
+                      <span class="diff-title">All Levels</span>
+                      <span class="diff-desc">Mixed spectrum</span>
+                    </span>
+                  </label>
+                  <label class="difficulty-pill-card">
+                    <input type="radio" name="customDiff" value="Easy" ${defaultDiff === 'Easy' ? 'checked' : ''}>
+                    <span class="diff-card-inner">
+                      <span class="diff-title">Fundamental</span>
+                      <span class="diff-desc">Core concepts</span>
+                    </span>
+                  </label>
+                  <label class="difficulty-pill-card">
+                    <input type="radio" name="customDiff" value="Moderate" ${defaultDiff === 'Moderate' ? 'checked' : ''}>
+                    <span class="diff-card-inner">
+                      <span class="diff-title">Exam-Level</span>
+                      <span class="diff-desc">Standard pattern</span>
+                    </span>
+                  </label>
+                  <label class="difficulty-pill-card">
+                    <input type="radio" name="customDiff" value="Hard" ${defaultDiff === 'Hard' ? 'checked' : ''}>
+                    <span class="diff-card-inner">
+                      <span class="diff-title">Advanced</span>
+                      <span class="diff-desc">Higher analytical</span>
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- 3. Question Bank Source -->
+              <div class="filter-form-group">
+                <div class="filter-label-row">
+                  <label class="filter-label">Question Bank Source</label>
+                </div>
+                <div class="source-pill-grid" role="radiogroup" aria-label="Question Bank Source">
+                  <label class="source-pill-card">
+                    <input type="radio" name="customSource" value="all" ${defaultSource === 'all' ? 'checked' : ''}>
+                    <span class="source-card-inner">
+                      <span class="source-icon">📚</span>
+                      <span class="source-meta">
+                        <span class="source-title">All Questions</span>
+                        <span class="source-desc">Complete bank (Official verified PYQs + BioBuddy practice)</span>
+                      </span>
+                    </span>
+                  </label>
+                  <label class="source-pill-card">
+                    <input type="radio" name="customSource" value="verified_only" ${defaultSource === 'verified_only' ? 'checked' : ''}>
+                    <span class="source-card-inner">
+                      <span class="source-icon">🏛️</span>
+                      <span class="source-meta">
+                        <span class="source-title">Verified Official PYQs Only</span>
+                        <span class="source-desc">Authentic past-year questions with official answer keys</span>
+                      </span>
+                    </span>
+                  </label>
+                  <label class="source-pill-card">
+                    <input type="radio" name="customSource" value="practice_only" ${defaultSource === 'practice_only' ? 'checked' : ''}>
+                    <span class="source-card-inner">
+                      <span class="source-icon">🧪</span>
+                      <span class="source-meta">
+                        <span class="source-title">BioBuddy Practice Only</span>
+                        <span class="source-desc">Curriculum-mapped original practice questions</span>
+                      </span>
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- 4. Year Range -->
+              <div class="filter-form-group">
+                <div class="filter-label-row">
+                  <label class="filter-label">Exam Cycle Year Range</label>
+                  <span class="filter-label-hint" id="yearRangeHint">2020 – 2026</span>
+                </div>
+                <div class="year-range-grid">
+                  <div class="year-select-group">
+                    <label for="filterYearStart" class="year-field-label">From Year</label>
+                    <div class="year-select-wrap">
+                      <select id="filterYearStart" class="form-select year-select" aria-label="From Year">
+                        <option value="2020" ${defaultYearStart === '2020' ? 'selected' : ''}>2020</option>
+                        <option value="2021" ${defaultYearStart === '2021' ? 'selected' : ''}>2021</option>
+                        <option value="2022" ${defaultYearStart === '2022' ? 'selected' : ''}>2022</option>
+                        <option value="2023" ${defaultYearStart === '2023' ? 'selected' : ''}>2023</option>
+                        <option value="2024" ${defaultYearStart === '2024' ? 'selected' : ''}>2024</option>
+                        <option value="2025" ${defaultYearStart === '2025' ? 'selected' : ''}>2025</option>
+                        <option value="2026" ${defaultYearStart === '2026' ? 'selected' : ''}>2026</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="year-range-divider" aria-hidden="true">&rarr;</div>
+                  <div class="year-select-group">
+                    <label for="filterYearEnd" class="year-field-label">To Year</label>
+                    <div class="year-select-wrap">
+                      <select id="filterYearEnd" class="form-select year-select" aria-label="To Year">
+                        <option value="2020" ${defaultYearEnd === '2020' ? 'selected' : ''}>2020</option>
+                        <option value="2021" ${defaultYearEnd === '2021' ? 'selected' : ''}>2021</option>
+                        <option value="2022" ${defaultYearEnd === '2022' ? 'selected' : ''}>2022</option>
+                        <option value="2023" ${defaultYearEnd === '2023' ? 'selected' : ''}>2023</option>
+                        <option value="2024" ${defaultYearEnd === '2024' ? 'selected' : ''}>2024</option>
+                        <option value="2025" ${defaultYearEnd === '2025' ? 'selected' : ''}>2025</option>
+                        <option value="2026" ${defaultYearEnd === '2026' ? 'selected' : ''}>2026 (Latest)</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <!-- Difficulty -->
-            <div class="filter-form-group">
-              <label class="filter-label">Difficulty Level</label>
-              <div class="count-pill-selector">
-                <label class="count-pill"><input type="radio" name="customDiff" value="All" checked><span>All Levels</span></label>
-                <label class="count-pill"><input type="radio" name="customDiff" value="Easy"><span>Fundamental</span></label>
-                <label class="count-pill"><input type="radio" name="customDiff" value="Moderate"><span>Exam-Level</span></label>
-                <label class="count-pill"><input type="radio" name="customDiff" value="Hard"><span>Advanced</span></label>
-              </div>
-            </div>
-
-            <!-- Question Source Filter -->
-            <div class="filter-form-group">
-              <label class="filter-label">Question Bank Source</label>
-              <div class="count-pill-selector">
-                <label class="count-pill"><input type="radio" name="customSource" value="all" checked><span>All Questions</span></label>
-                <label class="count-pill"><input type="radio" name="customSource" value="verified_only"><span>Verified Official PYQs Only</span></label>
-                <label class="count-pill"><input type="radio" name="customSource" value="practice_only"><span>BioBuddy Practice Only</span></label>
-              </div>
-            </div>
-
-            <!-- Year Range -->
-            <div class="filter-form-group">
-              <label class="filter-label">Year Range (2020 – 2026)</label>
-              <div class="year-range-row">
-                <select id="filterYearStart" class="form-select">
-                  <option value="2020" selected>From 2020</option>
-                  <option value="2021">From 2021</option>
-                  <option value="2022">From 2022</option>
-                  <option value="2023">From 2023</option>
-                  <option value="2024">From 2024</option>
-                </select>
-                <span>to</span>
-                <select id="filterYearEnd" class="form-select">
-                  <option value="2026" selected>2026 (Latest Cycle)</option>
-                  <option value="2024">2024</option>
-                  <option value="2023">2023</option>
-                </select>
-              </div>
-            </div>
-
+            <!-- Actions Footer -->
             <div class="filter-form-actions">
-              <button type="button" class="btn btn-secondary" id="btnCancelFilterModal">Cancel</button>
-              <button type="submit" class="btn btn-primary" id="btnSubmitCustomFilter">
-                Start Practice Now &rarr;
+              <button type="button" class="btn btn-secondary filter-btn-cancel" id="btnCancelFilterModal">Cancel</button>
+              <button type="submit" class="btn btn-primary filter-btn-submit" id="btnSubmitCustomFilter">
+                <span class="submit-btn-text" id="submitBtnText">Start Practice Now &rarr;</span>
               </button>
             </div>
           </form>
@@ -1344,16 +1490,196 @@
 
       document.body.appendChild(modal);
 
-      modal.querySelector('#btnCloseFilterModal').addEventListener('click', () => modal.remove());
-      modal.querySelector('#btnCancelFilterModal').addEventListener('click', () => modal.remove());
+      const form = modal.querySelector('#customPracticeForm');
+      const btnClose = modal.querySelector('#btnCloseFilterModal');
+      const btnCancel = modal.querySelector('#btnCancelFilterModal');
+      const btnSubmit = modal.querySelector('#btnSubmitCustomFilter');
+      const submitText = modal.querySelector('#submitBtnText');
+      const yearStartSelect = modal.querySelector('#filterYearStart');
+      const yearEndSelect = modal.querySelector('#filterYearEnd');
+      const yearHint = modal.querySelector('#yearRangeHint');
+      const countHint = modal.querySelector('#countSelectionHint');
+      const diffHint = modal.querySelector('#diffSelectionHint');
+      const availBanner = modal.querySelector('#filterAvailabilityBanner');
+      const availIcon = modal.querySelector('#availabilityStatusIcon');
+      const availText = modal.querySelector('#availabilityStatusText');
+      const recoveryRow = modal.querySelector('#availabilityRecoveryRow');
+      const btnReset = modal.querySelector('#btnResetFilters');
 
-      modal.querySelector('#customPracticeForm').addEventListener('submit', (e) => {
+      const closeModal = () => modal.remove();
+      if (btnClose) btnClose.addEventListener('click', closeModal);
+      if (btnCancel) btnCancel.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      // Synchronize year range
+      const syncYearRange = () => {
+        let s = parseInt(yearStartSelect.value, 10);
+        let e = parseInt(yearEndSelect.value, 10);
+        if (s > e) {
+          yearEndSelect.value = String(s);
+          e = s;
+        }
+        if (yearHint) yearHint.textContent = `${s} – ${e}`;
+      };
+
+      let previewAbortCtrl = null;
+      let lastAvailableCount = 10;
+
+      const updatePreview = async () => {
+        if (previewAbortCtrl) previewAbortCtrl.abort();
+        previewAbortCtrl = new AbortController();
+
+        const countVal = parseInt(modal.querySelector('input[name="customCount"]:checked')?.value || 10, 10);
+        const diffVal = modal.querySelector('input[name="customDiff"]:checked')?.value || 'All';
+        const sourceVal = modal.querySelector('input[name="customSource"]:checked')?.value || 'all';
+        const yStart = parseInt(yearStartSelect.value, 10) || 2020;
+        const yEnd = parseInt(yearEndSelect.value, 10) || 2026;
+
+        try {
+          const res = await fetch('/api/exams/custom-test/preview', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: previewAbortCtrl.signal,
+            body: JSON.stringify({
+              exam: this.activeExam,
+              mode: initialParams.mode || 'subject_wise',
+              subjectCodes: initialParams.subjectCodes || [],
+              units: initialParams.units || [],
+              questionCount: countVal,
+              difficulty: diffVal,
+              sourceMode: sourceVal,
+              yearStart: yStart,
+              yearEnd: yEnd
+            })
+          });
+
+          if (!res.ok) return;
+          const data = await res.json();
+          lastAvailableCount = data.availableCount !== undefined ? data.availableCount : 0;
+
+          if (lastAvailableCount === 0) {
+            availBanner.className = 'filter-availability-banner is-empty';
+            if (availIcon) availIcon.textContent = '⚠️';
+            if (availText) {
+              availText.innerHTML = `<strong>0 matching questions</strong> in database for this filter combination. Try selecting "All Levels" or a wider year range.`;
+            }
+            if (recoveryRow) recoveryRow.style.display = 'block';
+            btnSubmit.disabled = true;
+            if (submitText) submitText.textContent = 'No Questions Available';
+          } else if (lastAvailableCount < countVal) {
+            availBanner.className = 'filter-availability-banner is-limited';
+            if (availIcon) availIcon.textContent = 'ℹ️';
+            if (availText) {
+              availText.innerHTML = `<strong>${lastAvailableCount} matching questions available</strong> (requested ${countVal}). Session will launch with all ${lastAvailableCount} available questions.`;
+            }
+            if (recoveryRow) recoveryRow.style.display = 'none';
+            btnSubmit.disabled = false;
+            if (submitText) submitText.textContent = `Start Practice (${lastAvailableCount} Qs) \u2192`;
+          } else {
+            availBanner.className = 'filter-availability-banner is-ready';
+            if (availIcon) availIcon.textContent = '✓';
+            if (availText) {
+              availText.innerHTML = `<strong>${lastAvailableCount} questions available</strong> matching filters (${data.verifiedCount || 0} Verified PYQs + ${data.practiceCount || 0} Practice).`;
+            }
+            if (recoveryRow) recoveryRow.style.display = 'none';
+            btnSubmit.disabled = false;
+            if (submitText) submitText.textContent = `Start Practice Now (${countVal} Qs) \u2192`;
+          }
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+          // Fallback if network preview encounters issue
+          availBanner.className = 'filter-availability-banner is-ready';
+          btnSubmit.disabled = false;
+          if (submitText) submitText.textContent = `Start Practice Now (${countVal} Qs) \u2192`;
+        }
+      };
+
+      yearStartSelect.addEventListener('change', () => {
+        syncYearRange();
+        updatePreview();
+      });
+
+      yearEndSelect.addEventListener('change', () => {
+        let s = parseInt(yearStartSelect.value, 10);
+        let e = parseInt(yearEndSelect.value, 10);
+        if (e < s) {
+          yearStartSelect.value = String(e);
+        }
+        syncYearRange();
+        updatePreview();
+      });
+
+      // Live updates on radio button changes
+      modal.querySelectorAll('input[name="customCount"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+          if (countHint) {
+            const countLabels = {
+              '5': '5 Questions (Sprint)',
+              '10': '10 Questions (Standard)',
+              '15': '15 Questions (Focused)',
+              '25': '25 Questions (Deep Drill)',
+              '50': '50 Questions (Marathon)'
+            };
+            countHint.textContent = countLabels[radio.value] || `${radio.value} Questions`;
+          }
+          updatePreview();
+        });
+      });
+
+      modal.querySelectorAll('input[name="customDiff"]').forEach(radio => {
+        radio.addEventListener('change', () => {
+          if (diffHint) {
+            const diffLabels = {
+              'All': 'All difficulty tiers',
+              'Easy': 'Fundamental concepts',
+              'Moderate': 'Exam-level standard',
+              'Hard': 'Advanced analytical'
+            };
+            diffHint.textContent = diffLabels[radio.value] || radio.value;
+          }
+          updatePreview();
+        });
+      });
+
+      modal.querySelectorAll('input[name="customSource"]').forEach(radio => {
+        radio.addEventListener('change', updatePreview);
+      });
+
+      // Reset filters button
+      if (btnReset) {
+        btnReset.addEventListener('click', () => {
+          const diffAll = modal.querySelector('input[name="customDiff"][value="All"]');
+          if (diffAll) diffAll.checked = true;
+          const sourceAll = modal.querySelector('input[name="customSource"][value="all"]');
+          if (sourceAll) sourceAll.checked = true;
+          yearStartSelect.value = '2020';
+          yearEndSelect.value = '2026';
+          syncYearRange();
+          updatePreview();
+        });
+      }
+
+      // Initial preview check
+      syncYearRange();
+      updatePreview();
+
+      // Form submission with duplicate-tap prevention
+      let isSubmitting = false;
+      form.addEventListener('submit', (e) => {
         e.preventDefault();
+        if (isSubmitting || btnSubmit.disabled) return;
+
+        isSubmitting = true;
+        btnSubmit.disabled = true;
+        btnSubmit.innerHTML = '<span class="loading-spinner" style="width:16px;height:16px;border-width:2px;display:inline-block;vertical-align:middle;margin-right:6px;"></span> Preparing Test Session...';
+
         const count = parseInt(modal.querySelector('input[name="customCount"]:checked').value, 10);
         const difficulty = modal.querySelector('input[name="customDiff"]:checked').value;
         const sourceMode = modal.querySelector('input[name="customSource"]:checked').value;
-        const yearStart = parseInt(modal.querySelector('#filterYearStart').value, 10);
-        const yearEnd = parseInt(modal.querySelector('#filterYearEnd').value, 10);
+        const yearStart = parseInt(yearStartSelect.value, 10);
+        const yearEnd = parseInt(yearEndSelect.value, 10);
 
         modal.remove();
 
