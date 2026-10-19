@@ -1,13 +1,15 @@
 {
-  "name": "BioBuddy - Biotechnology Learning Platform",
+  "name": "BioBuddy — Biotechnology Learning Platform",
   "short_name": "BioBuddy",
+  "id": "/",
   "description": "Academic Biotechnology & Life Sciences Learning Platform. Master lab equipment, verified diagrams, scholarly research, and practice curriculum.",
   "start_url": "/index.html",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait-primary",
+  "orientation": "any",
   "background_color": "#ffffff",
   "theme_color": "#10b981",
+  "categories": ["education", "books", "productivity"],
   "icons": [
     {
       "src": "assets/icons/biobuddy-icon-192.png",

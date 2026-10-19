@@ -6891,6 +6891,140 @@ Please provide a rigorous biological interpretation of this experimental dataset
 
   window.switchView = switchView;
   window.getCurrentViewName = () => currentViewName;
+  // ----------------------------------------------------------------------------
+  // 14B. PROGRESSIVE WEB APP (PWA) INSTALL & OFFLINE CONTROLLER
+  // ----------------------------------------------------------------------------
+  function initPwaManager() {
+    let deferredInstallPrompt = null;
+    const sidebarInstallItem = document.getElementById('sidebarInstallItem');
+    const sidebarInstallBtn = document.getElementById('sidebarInstallBtn');
+    const topbarInstallBtn = document.getElementById('topbarInstallBtn');
+    const iosInstallModal = document.getElementById('iosInstallModal');
+    const iosInstallCloseBtn = document.getElementById('iosInstallCloseBtn');
+    const iosInstallDoneBtn = document.getElementById('iosInstallDoneBtn');
+    const offlineIndicator = document.getElementById('offlineIndicator');
+
+    const isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+      (window.navigator && window.navigator.standalone === true);
+
+    const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent || '') ||
+      (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
+
+    function showInstallUi() {
+      if (isStandalone) return;
+      if (sidebarInstallItem) sidebarInstallItem.style.display = '';
+      if (topbarInstallBtn) topbarInstallBtn.style.display = 'inline-flex';
+    }
+
+    function hideInstallUi() {
+      if (sidebarInstallItem) sidebarInstallItem.style.display = 'none';
+      if (topbarInstallBtn) topbarInstallBtn.style.display = 'none';
+    }
+
+    // 1. Android & Desktop Chrome native prompt capture
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      showInstallUi();
+    });
+
+    // 2. Prompt completion / App installed confirmation
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      hideInstallUi();
+      showToast('BioBuddy installed successfully! Launch it anytime from your home screen or apps.', '🎉', 5000);
+    });
+
+    // 3. User clicks Install button (either topbar or sidebar)
+    async function handleInstallClick() {
+      if (deferredInstallPrompt) {
+        try {
+          deferredInstallPrompt.prompt();
+          const choiceResult = await deferredInstallPrompt.userChoice;
+          if (choiceResult && choiceResult.outcome === 'accepted') {
+            showToast('Installing BioBuddy...', '🚀', 3000);
+          }
+        } catch (err) {
+          console.warn('[PWA] Prompt error:', err);
+        }
+        deferredInstallPrompt = null;
+      } else if (isIos && !isStandalone) {
+        if (iosInstallModal) {
+          iosInstallModal.style.display = 'flex';
+          iosInstallModal.setAttribute('aria-hidden', 'false');
+        }
+      } else {
+        showToast('BioBuddy is already installed or your browser does not support web installation.', 'ℹ️', 3500);
+      }
+    }
+
+    if (sidebarInstallBtn) {
+      sidebarInstallBtn.addEventListener('click', handleInstallClick);
+    }
+    if (topbarInstallBtn) {
+      topbarInstallBtn.addEventListener('click', handleInstallClick);
+    }
+
+    // 4. iOS Safari Modal Dismissal
+    function closeIosModal() {
+      if (iosInstallModal) {
+        iosInstallModal.style.display = 'none';
+        iosInstallModal.setAttribute('aria-hidden', 'true');
+      }
+    }
+
+    if (iosInstallCloseBtn) {
+      iosInstallCloseBtn.addEventListener('click', closeIosModal);
+    }
+    if (iosInstallDoneBtn) {
+      iosInstallDoneBtn.addEventListener('click', closeIosModal);
+    }
+    if (iosInstallModal) {
+      iosInstallModal.addEventListener('click', (e) => {
+        if (e.target === iosInstallModal) closeIosModal();
+      });
+    }
+
+    // 5. iOS initial check (Safari does not emit beforeinstallprompt)
+    if (isIos && !isStandalone) {
+      showInstallUi();
+    }
+
+    // 6. Online / Offline network status listener
+    function updateNetworkStatus() {
+      const isOnline = navigator.onLine;
+      if (offlineIndicator) {
+        offlineIndicator.style.display = isOnline ? 'none' : 'block';
+      }
+    }
+
+    window.addEventListener('online', () => {
+      updateNetworkStatus();
+      showToast('Internet connection restored. AI Tutor and Cloud Sync are available.', '🟢', 3000);
+    });
+
+    window.addEventListener('offline', () => {
+      updateNetworkStatus();
+      showToast('You are offline. Cached curriculum, diagrams, and equipment remain active.', '📡', 4000);
+    });
+
+    updateNetworkStatus();
+
+    // Export test hooks
+    window.BioBuddyPwa = {
+      isStandalone: () => isStandalone,
+      isIos: () => isIos,
+      showInstallUi,
+      hideInstallUi,
+      handleInstallClick,
+      closeIosModal,
+      updateNetworkStatus,
+      getDeferredPrompt: () => deferredInstallPrompt,
+      setDeferredPrompt: (p) => { deferredInstallPrompt = p; }
+    };
+  }
+
+  initPwaManager();
 
   initTheme();
   handleRoute();

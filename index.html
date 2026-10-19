@@ -49,6 +49,8 @@
   <meta name="apple-mobile-web-app-title" content="BioBuddy">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="application-name" content="BioBuddy">
+  <meta name="msapplication-TileColor" content="#10b981">
+  <meta name="msapplication-TileImage" content="assets/icons/biobuddy-icon-192.png">
 </head>
 <body>
   <!-- =======================================================================
@@ -222,6 +224,13 @@
                 <span class="nav-label">Student Profile</span>
               </a>
             </li>
+            <li class="nav-item" id="sidebarInstallItem" style="display: none;">
+              <button type="button" class="nav-link sidebar-install-btn" id="sidebarInstallBtn" aria-label="Install BioBuddy App">
+                <span class="nav-icon" data-lucide="download" aria-hidden="true"></span>
+                <span class="nav-label">Install App</span>
+                <span class="nav-badge nav-badge-pwa" id="sidebarInstallBadge">App</span>
+              </button>
+            </li>
           </ul>
         </div>
       </nav>
@@ -310,6 +319,16 @@
             <button class="theme-pill-btn" data-set-theme="study" title="Study Mode (Warm Sepia)"><span class="theme-icon" data-lucide="book-open"></span><span class="theme-pill-label"> Study</span></button>
             <button class="theme-pill-btn" data-set-theme="night" title="Night Mode (Dark Navy)"><span class="theme-icon" data-lucide="moon"></span><span class="theme-pill-label"> Night</span></button>
           </div>
+
+          <!-- Install App Quick Action (PWA, hidden by default until eligible) -->
+          <button type="button" class="topbar-btn topbar-install-btn" id="topbarInstallBtn" style="display: none;" title="Install BioBuddy App" aria-label="Install BioBuddy App">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span class="topbar-install-label">Install</span>
+          </button>
 
           <!-- Student Profile Avatar & Quick Points Chip -->
           <div class="topbar-student-chip" id="topbarStudentChip" style="cursor:pointer;" title="View Student Profile" role="button" tabindex="0">
@@ -3346,6 +3365,53 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
         <button type="button" class="career-modal-close-btn" id="closeCareerApplyModalBtn" aria-label="Close modal">&times;</button>
       </div>
       <div class="career-modal-scroll" id="careerApplyModalContent"></div>
+    </div>
+  </div>
+
+  <!-- PWA Offline Status Banner / Indicator -->
+  <div class="offline-indicator" id="offlineIndicator" style="display: none;" role="status" aria-live="polite">
+    <div class="offline-indicator-content">
+      <span class="offline-dot" aria-hidden="true"></span>
+      <span class="offline-text">Offline Mode &mdash; Cached curriculum and tools are accessible. AI Tutor &amp; Cloud Sync require internet.</span>
+    </div>
+  </div>
+
+  <!-- iOS Safari Add to Home Screen Instructions Modal -->
+  <div class="ios-install-modal-overlay" id="iosInstallModal" style="display: none;" aria-hidden="true" role="dialog" aria-labelledby="iosInstallTitle">
+    <div class="ios-install-modal-card">
+      <div class="ios-install-header">
+        <div class="ios-install-brand">
+          <img src="assets/icons/biobuddy-icon-192.png" alt="BioBuddy Logo" width="44" height="44" class="ios-install-icon">
+          <div class="ios-install-meta">
+            <h3 class="ios-install-title" id="iosInstallTitle">Install BioBuddy</h3>
+            <p class="ios-install-subtitle">Fast, full-screen learning on iPhone &amp; iPad</p>
+          </div>
+        </div>
+        <button type="button" class="ios-install-close-btn" id="iosInstallCloseBtn" aria-label="Close instructions">&times;</button>
+      </div>
+      <div class="ios-install-body">
+        <div class="ios-step-item">
+          <div class="ios-step-num">1</div>
+          <div class="ios-step-text">
+            Tap the <strong>Share</strong> button <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ios-inline-icon" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg> in Safari's toolbar.
+          </div>
+        </div>
+        <div class="ios-step-item">
+          <div class="ios-step-num">2</div>
+          <div class="ios-step-text">
+            Scroll down the share sheet and tap <strong>Add to Home Screen</strong> <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ios-inline-icon" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>.
+          </div>
+        </div>
+        <div class="ios-step-item">
+          <div class="ios-step-num">3</div>
+          <div class="ios-step-text">
+            Tap <strong>Add</strong> in the top-right corner to launch BioBuddy like a native app.
+          </div>
+        </div>
+      </div>
+      <div class="ios-install-footer">
+        <button type="button" class="btn-primary ios-install-done-btn" id="iosInstallDoneBtn">Got It</button>
+      </div>
     </div>
   </div>
 

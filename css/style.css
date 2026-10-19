@@ -18765,3 +18765,394 @@ textarea:focus {
   color: #734526 !important;
 }
 
+/* ==========================================================================
+   PROGRESSIVE WEB APP (PWA) STYLES
+   Install Buttons, iOS Instructions Modal, and Offline Mode Banner
+   ========================================================================== */
+
+/* 1. Sidebar Install Button & Badge */
+.sidebar-install-btn {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.85rem;
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+}
+
+.sidebar-install-btn:hover {
+  color: var(--color-primary);
+  background-color: var(--color-primary-light, rgba(13, 148, 136, 0.08));
+  border-color: var(--color-primary-border, rgba(13, 148, 136, 0.25));
+}
+
+.nav-badge-pwa {
+  margin-left: auto;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.15rem 0.45rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-subtle, #ccfbf1);
+  color: var(--color-primary, #0d9488);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+/* 2. Topbar Install Button */
+.topbar-install-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--color-primary-light, #f0fdfa);
+  color: var(--color-primary, #0d9488);
+  border: 1px solid var(--color-primary-border, #99f6e4);
+  padding: 0.35rem 0.7rem;
+  border-radius: var(--radius-full);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.topbar-install-btn:hover {
+  background: var(--color-primary, #0d9488);
+  color: #ffffff;
+  border-color: var(--color-primary-hover, #0f766e);
+  box-shadow: 0 2px 8px rgba(13, 148, 136, 0.25);
+  transform: translateY(-1px);
+}
+
+.topbar-install-btn:active {
+  transform: translateY(0);
+}
+
+.topbar-install-btn svg {
+  flex-shrink: 0;
+}
+
+/* 3. Offline Mode Status Indicator */
+.offline-indicator {
+  position: fixed;
+  bottom: 1.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  max-width: 90vw;
+  width: auto;
+  animation: pwa-slide-up 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.offline-indicator-content {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #334155;
+  border-radius: var(--radius-full);
+  padding: 0.5rem 1rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35);
+  pointer-events: auto;
+  white-space: normal;
+  text-align: center;
+}
+
+.offline-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f59e0b;
+  box-shadow: 0 0 8px #f59e0b;
+  flex-shrink: 0;
+  animation: pulse-dot 1.8s infinite ease-in-out;
+}
+
+@keyframes pwa-slide-up {
+  from { opacity: 0; transform: translate(-50%, 12px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* 4. iOS Safari Add to Home Screen Modal Dialog */
+.ios-install-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  box-sizing: border-box;
+}
+
+.ios-install-modal-card {
+  background: var(--bg-surface, #ffffff);
+  color: var(--text-main, #0f172a);
+  border: 1px solid var(--border-color, #e2e8f0);
+  border-radius: var(--radius-xl, 20px);
+  max-width: 440px;
+  width: 100%;
+  box-shadow: var(--shadow-lg, 0 20px 25px -5px rgba(0, 0, 0, 0.2));
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.ios-install-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--border-subtle, #f1f5f9);
+}
+
+.ios-install-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.ios-install-icon {
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  flex-shrink: 0;
+}
+
+.ios-install-title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text-main, #0f172a);
+}
+
+.ios-install-subtitle {
+  margin: 0.15rem 0 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted, #64748b);
+}
+
+.ios-install-close-btn {
+  background: transparent;
+  border: none;
+  font-size: 1.6rem;
+  color: var(--text-muted, #64748b);
+  cursor: pointer;
+  line-height: 1;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-sm);
+  transition: color var(--transition-fast);
+}
+
+.ios-install-close-btn:hover {
+  color: var(--text-main, #0f172a);
+}
+
+.ios-install-body {
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.ios-step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--text-secondary, #475569);
+}
+
+.ios-step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-primary-subtle, #ccfbf1);
+  color: var(--color-primary, #0d9488);
+  font-weight: 700;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+
+.ios-step-text strong {
+  color: var(--text-main, #0f172a);
+}
+
+.ios-inline-icon {
+  vertical-align: -3px;
+  color: var(--color-primary, #0d9488);
+}
+
+.ios-install-footer {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--border-subtle, #f1f5f9);
+  display: flex;
+  justify-content: flex-end;
+  background: var(--bg-subtle, #f8fafc);
+}
+
+.ios-install-done-btn {
+  padding: 0.55rem 1.4rem;
+  border-radius: var(--radius-md);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+/* 5. Theme Support for Study Mode */
+[data-theme="study"] .sidebar-install-btn:hover {
+  color: var(--color-primary, #8a5836);
+  background-color: rgba(138, 88, 54, 0.08);
+  border-color: rgba(138, 88, 54, 0.25);
+}
+
+[data-theme="study"] .nav-badge-pwa {
+  background: #f4ecdf;
+  color: #8a5836;
+}
+
+[data-theme="study"] .topbar-install-btn {
+  background: #fbf5ee;
+  color: #8a5836;
+  border-color: #d2c3ac;
+}
+
+[data-theme="study"] .topbar-install-btn:hover {
+  background: #8a5836;
+  color: #ffffff;
+  border-color: #734526;
+}
+
+[data-theme="study"] .ios-install-modal-card {
+  background: #fffdf9;
+  border-color: #e5dac7;
+  color: #382e29;
+}
+
+[data-theme="study"] .ios-install-header {
+  border-color: #e5dac7;
+  background: #f7efe4;
+}
+
+[data-theme="study"] .ios-install-footer {
+  border-color: #e5dac7;
+  background: #f7efe4;
+}
+
+[data-theme="study"] .ios-install-title {
+  color: #382e29;
+}
+
+[data-theme="study"] .ios-step-num {
+  background: #f4ecdf;
+  color: #8a5836;
+}
+
+[data-theme="study"] .ios-inline-icon {
+  color: #8a5836;
+}
+
+/* 6. Theme Support for Night Mode */
+[data-theme="night"] .sidebar-install-btn:hover {
+  color: #38bdf8;
+  background-color: rgba(56, 189, 248, 0.1);
+  border-color: rgba(56, 189, 248, 0.25);
+}
+
+[data-theme="night"] .nav-badge-pwa {
+  background: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+}
+
+[data-theme="night"] .topbar-install-btn {
+  background: #0f172a;
+  color: #38bdf8;
+  border-color: #1e293b;
+}
+
+[data-theme="night"] .topbar-install-btn:hover {
+  background: #0284c7;
+  color: #ffffff;
+  border-color: #38bdf8;
+}
+
+[data-theme="night"] .ios-install-modal-card {
+  background: #0f172a;
+  border-color: #1e293b;
+  color: #f1f5f9;
+}
+
+[data-theme="night"] .ios-install-header {
+  border-color: #1e293b;
+  background: #090d16;
+}
+
+[data-theme="night"] .ios-install-footer {
+  border-color: #1e293b;
+  background: #090d16;
+}
+
+[data-theme="night"] .ios-install-title {
+  color: #f1f5f9;
+}
+
+[data-theme="night"] .ios-install-subtitle {
+  color: #94a3b8;
+}
+
+[data-theme="night"] .ios-step-item {
+  color: #cbd5e1;
+}
+
+[data-theme="night"] .ios-step-text strong {
+  color: #f1f5f9;
+}
+
+[data-theme="night"] .ios-step-num {
+  background: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+}
+
+[data-theme="night"] .ios-inline-icon {
+  color: #38bdf8;
+}
+
+/* 7. Mobile Viewport Adaptations */
+@media (max-width: 768px) {
+  .offline-indicator {
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 480px) {
+  .topbar-install-btn .topbar-install-label {
+    display: none;
+  }
+  .topbar-install-btn {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    justify-content: center;
+    border-radius: var(--radius-sm);
+  }
+}
+
+

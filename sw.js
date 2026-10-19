@@ -4,11 +4,15 @@ const urlsToCache = [
   '/index.html',
   '/css/style.css',
   '/js/app.js',
+  '/js/icons.js',
+  '/js/lucide.min.js',
   '/js/ai-assistant.js',
   '/manifest.json',
   '/favicon.ico',
   '/assets/icons/biobuddy-icon-192.png',
   '/assets/icons/biobuddy-icon-512.png',
+  '/assets/icons/biobuddy-maskable-192.png',
+  '/assets/icons/biobuddy-maskable-512.png',
   '/assets/icons/biobuddy-logo.png',
   '/assets/icons/biobuddy-wordmark.svg',
   '/assets/icons/apple-touch-icon.png'
@@ -101,6 +105,8 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   // Never intercept API calls, dynamic AI prompts, or scholarly searches
   if (event.request.url.includes('/api/')) return;
+  // Never intercept or cache third-party auth, Google Identity Services, or Supabase traffic
+  if (event.request.url.includes('accounts.google.com') || event.request.url.includes('supabase.co')) return;
 
   // Network-First for HTML page navigations to guarantee fresh UI updates
   if (event.request.mode === 'navigate') {
