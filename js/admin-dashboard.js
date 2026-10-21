@@ -619,16 +619,24 @@
 
             <!-- Student Directory Table Container -->
             <div class="admin-table-card">
-              <div class="admin-table-responsive">
+              <div class="admin-table-responsive" tabindex="0" role="region" aria-label="Student Account Directory Table Scroll Area">
                 <table class="admin-table" aria-label="Student Account Directory">
+                  <colgroup>
+                    <col class="col-scholar" />
+                    <col class="col-email" />
+                    <col class="col-status" />
+                    <col class="col-joined" />
+                    <col class="col-active" />
+                    <col class="col-xp" />
+                  </colgroup>
                   <thead>
                     <tr>
-                      <th>Scholar</th>
-                      <th>Email Address</th>
-                      <th>Email Verification</th>
-                      <th>Joined On (IST)</th>
-                      <th>Last Active (IST)</th>
-                      <th>Learning XP</th>
+                      <th scope="col" class="th-scholar">Scholar</th>
+                      <th scope="col" class="th-email">Email Address</th>
+                      <th scope="col" class="th-status">Email Verification</th>
+                      <th scope="col" class="th-joined">Joined On (IST)</th>
+                      <th scope="col" class="th-active">Last Active (IST)</th>
+                      <th scope="col" class="th-xp">Learning XP</th>
                     </tr>
                   </thead>
                   <tbody id="adminStudentTableBody">
@@ -868,12 +876,12 @@
     }
 
     /**
-     * Renders student table rows with authentic emails and verification badges.
+     * Renders student table rows with authentic emails, clear verification badges, and robust responsive layout.
      */
     renderStudentRows() {
       if (!this.students || this.students.length === 0) {
         return `
-          <tr>
+          <tr class="admin-table-empty-row">
             <td colspan="6" class="admin-table-empty">
               <div class="admin-empty-state">
                 <i data-lucide="users-2" class="empty-icon"></i>
@@ -885,36 +893,61 @@
       }
 
       return this.students.map(s => {
-        const initials = (s.name || 'S').slice(0, 2).toUpperCase();
+        const displayName = (s.name && s.name.trim()) ? s.name.trim() : (s.username ? s.username.trim() : 'Student');
+        const displayUsername = (s.username && s.username.trim()) ? s.username.trim() : 'scholar';
+        const displayEmail = (s.email && s.email.trim()) ? s.email.trim() : 'No email provided';
         const verifiedBadge = s.emailVerified
           ? `<span class="badge badge-success"><i data-lucide="check" class="badge-icon"></i> Verified</span>`
-          : `<span class="badge badge-warning"><i data-lucide="clock" class="badge-icon"></i> Unverified</span>`;
+          : `<span class="badge badge-warning"><i data-lucide="clock" class="badge-icon"></i> Pending</span>`;
+
+        let lastActiveHtml = '';
+        if (!s.lastActiveDisplay || s.lastActiveDisplay === 'Never Active' || s.lastActiveDisplay === 'N/A' || s.lastActiveDisplay === 'Unknown') {
+          lastActiveHtml = `<span class="admin-not-available">Not available</span>`;
+        } else {
+          lastActiveHtml = `<span class="admin-date-val" title="${escapeHtml(s.lastActiveDisplay)}">${escapeHtml(s.lastActiveDisplay)}</span>`;
+        }
+
+        const joinedDisplay = s.createdAtDisplay || 'Recent';
 
         return `
           <tr class="admin-student-row">
-            <td>
+            <td data-label="Scholar" class="admin-col-scholar">
               <div class="admin-student-cell">
-                <div class="admin-avatar">${escapeHtml(s.avatar || '👩‍🔬')}</div>
-                <div>
-                  <div class="admin-student-name">${escapeHtml(s.name || 'Scholar')}</div>
-                  <div class="admin-student-username">@${escapeHtml(s.username || 'scholar')}</div>
+                <div class="admin-avatar" aria-hidden="true">${escapeHtml(s.avatar || '👩‍🔬')}</div>
+                <div class="admin-student-meta">
+                  <div class="admin-student-name" title="${escapeHtml(displayName)}">${escapeHtml(displayName)}</div>
+                  <div class="admin-student-username" title="@${escapeHtml(displayUsername)}">@${escapeHtml(displayUsername)}</div>
                 </div>
               </div>
             </td>
-            <td>
+            <td data-label="Email Address" class="admin-col-email">
               <div class="admin-email-cell">
-                <span class="admin-email-text" title="${escapeHtml(s.email)}">${escapeHtml(s.email)}</span>
-                <button type="button" class="admin-copy-email-btn" data-copy="${escapeHtml(s.email)}" title="Copy email address">
-                  <i data-lucide="copy" class="btn-icon"></i>
-                </button>
+                <span class="admin-email-text" title="${escapeHtml(displayEmail)}">${escapeHtml(displayEmail)}</span>
+                ${s.email ? `
+                  <button
+                    type="button"
+                    class="admin-copy-email-btn"
+                    data-copy="${escapeHtml(displayEmail)}"
+                    title="Copy ${escapeHtml(displayEmail)}"
+                    aria-label="Copy ${escapeHtml(displayEmail)}"
+                  >
+                    <i data-lucide="copy" class="btn-icon"></i>
+                  </button>
+                ` : ''}
               </div>
             </td>
-            <td>${verifiedBadge}</td>
-            <td class="admin-date-cell">${escapeHtml(s.createdAtDisplay || 'Recent')}</td>
-            <td class="admin-date-cell">${escapeHtml(s.lastActiveDisplay || 'Never Active')}</td>
-            <td>
+            <td data-label="Email Verification" class="admin-col-status">
+              ${verifiedBadge}
+            </td>
+            <td data-label="Joined On (IST)" class="admin-col-joined admin-date-cell">
+              <span class="admin-date-val" title="${escapeHtml(joinedDisplay)}">${escapeHtml(joinedDisplay)}</span>
+            </td>
+            <td data-label="Last Active (IST)" class="admin-col-active admin-date-cell">
+              ${lastActiveHtml}
+            </td>
+            <td data-label="Learning XP" class="admin-col-xp admin-xp-cell">
               <div class="admin-xp-pill">
-                <strong>${s.lifetimePoints || 0}</strong> XP
+                <span class="admin-xp-val"><strong>${(s.lifetimePoints || 0).toLocaleString()}</strong> <span class="admin-xp-unit">XP</span></span>
                 <span class="admin-xp-sub">(${s.quizzesCompleted || 0} quizzes)</span>
               </div>
             </td>
@@ -1041,17 +1074,27 @@
         };
       }
 
-      // 7. Copy Email Buttons
+      // 7. Copy Email Buttons with robust clipboard API & fallback
       const copyButtons = document.querySelectorAll('.admin-copy-email-btn');
       copyButtons.forEach(btn => {
         btn.onclick = (e) => {
-          const emailToCopy = e.currentTarget.getAttribute('data-copy');
-          if (emailToCopy && global.navigator && global.navigator.clipboard) {
-            global.navigator.clipboard.writeText(emailToCopy).then(() => {
-              if (typeof global.showToast === 'function') {
-                global.showToast(`Copied ${emailToCopy} to clipboard!`, 'success');
-              }
-            }).catch(() => {});
+          e.preventDefault();
+          e.stopPropagation();
+          const emailToCopy = btn.getAttribute('data-copy');
+          if (!emailToCopy) return;
+
+          const notifySuccess = () => {
+            if (typeof global.showToast === 'function') {
+              global.showToast(`Copied ${emailToCopy} to clipboard!`, 'success');
+            }
+          };
+
+          if (global.navigator && global.navigator.clipboard && typeof global.navigator.clipboard.writeText === 'function') {
+            global.navigator.clipboard.writeText(emailToCopy).then(notifySuccess).catch(() => {
+              fallbackCopy(emailToCopy, notifySuccess);
+            });
+          } else {
+            fallbackCopy(emailToCopy, notifySuccess);
           }
         };
       });
@@ -1063,6 +1106,24 @@
         global.lucide.createIcons();
       }
     }
+  }
+
+  function fallbackCopy(text, onSuccess) {
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
+      textarea.style.top = '0';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      const successful = document.execCommand('copy');
+      document.body.removeChild(textarea);
+      if (successful && typeof onSuccess === 'function') {
+        onSuccess();
+      }
+    } catch (_) {}
   }
 
   function escapeHtml(str) {
