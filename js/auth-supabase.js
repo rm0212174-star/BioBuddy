@@ -928,7 +928,20 @@
               lastStudiedSubjectName: cloudProg.last_studied_subject_name || 'Molecular Biology',
               lastStudiedTopicName: cloudProg.last_studied_topic_name || '',
               earnedBadgeIds: Array.isArray(cloudData.badges) ? cloudData.badges : [],
-              recentActivity: []
+              recentActivity: (Array.isArray(cloudData.scores) && cloudData.scores.length > 0)
+                ? cloudData.scores.map(s => {
+                    const acc = s.total_questions > 0 ? Math.round((s.score / s.total_questions) * 100) : 0;
+                    return {
+                      type: 'quiz',
+                      title: `${s.subject_id || 'Question Bank'} Quiz`,
+                      score: `${s.score}/${s.total_questions} (${acc}%)`,
+                      pointsEarned: (s.score || 0) * 10,
+                      timestamp: s.completed_at ? new Date(s.completed_at).toLocaleDateString() : 'Recent'
+                    };
+                  })
+                : (gamificationInstance.profile && Array.isArray(gamificationInstance.profile.recentActivity)
+                    ? gamificationInstance.profile.recentActivity
+                    : [])
             };
 
             gamificationInstance.profile = authenticProfile;
@@ -987,16 +1000,18 @@
       const userId = this.user.id;
 
       try {
-        const [profRes, progRes, badgeRes] = await Promise.all([
+        const [profRes, progRes, badgeRes, scoresRes] = await Promise.all([
           this.client.from('profiles').select('*').eq('id', userId).maybeSingle(),
           this.client.from('learning_progress').select('*').eq('user_id', userId).maybeSingle(),
-          this.client.from('user_badges').select('badge_id').eq('user_id', userId)
+          this.client.from('user_badges').select('badge_id').eq('user_id', userId),
+          this.client.from('quiz_scores').select('id, subject_id, score, total_questions, completed_at').eq('user_id', userId).order('completed_at', { ascending: false }).limit(6)
         ]);
 
         return {
           profile: profRes.data || null,
           progress: progRes.data || null,
-          badges: badgeRes.data ? badgeRes.data.map(b => b.badge_id) : []
+          badges: badgeRes.data ? badgeRes.data.map(b => b.badge_id) : [],
+          scores: (scoresRes && scoresRes.data) ? scoresRes.data : []
         };
       } catch (err) {
         console.warn('[BioBuddy Auth] Error loading cloud profile:', err.message);

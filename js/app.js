@@ -3288,9 +3288,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!customQuestionsList || customQuestionsList.length === 0) {
       try {
         const student = gamification ? gamification.getStudent() : { displayName: 'Student', username: 'student', avatar: '👩‍🔬' };
+        const headers = { 'Content-Type': 'application/json' };
+        if (window.BioBuddyAuth && typeof window.BioBuddyAuth.getToken === 'function') {
+          const t = window.BioBuddyAuth.getToken();
+          if (t) headers['Authorization'] = `Bearer ${t}`;
+        }
         const res = await fetch('/api/quiz/start', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify({
             mode: 'subject_quiz',
             subjectId: subjectId,
@@ -3363,8 +3368,10 @@ document.addEventListener('DOMContentLoaded', () => {
       attemptId: attemptId,
       sessionToken: sessionToken,
       expiresAt: expiresAt,
+      startedAt: Date.now(),
       interruptions: 0,
-      finished: false
+      finished: false,
+      claimed: false
     };
 
     switchView('quiz');
@@ -3531,9 +3538,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (quizSession.isServerMode) {
       // Validate on server
       try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (window.BioBuddyAuth && typeof window.BioBuddyAuth.getToken === 'function') {
+          const t = window.BioBuddyAuth.getToken();
+          if (t) headers['Authorization'] = `Bearer ${t}`;
+        }
         const res = await fetch('/api/quiz/answer', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify({
             attemptId: quizSession.attemptId,
             sessionToken: quizSession.sessionToken,
@@ -3629,7 +3641,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function finishQuiz() {
-    if (!quizSession) return;
+    if (!quizSession || quizSession.finished) return;
     quizSession.finished = true;
 
     if (quizTimerInterval) {
@@ -3648,6 +3660,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const score = quizSession.score;
     const accuracy = total > 0 ? Math.round((score / total) * 100) : 0;
     const ptsEarned = score * 10;
+    const durationSeconds = Math.max(1, Math.round((Date.now() - (quizSession.startedAt || Date.now())) / 1000));
+    quizSession.durationSeconds = durationSeconds;
 
     // Update Results Stats
     const sumScore = document.getElementById('sumFinalScore');
@@ -3658,45 +3672,137 @@ document.addEventListener('DOMContentLoaded', () => {
     if (sumAcc) sumAcc.textContent = `${accuracy}%`;
     if (sumPts) sumPts.textContent = `+${ptsEarned}`;
 
-    // If server mode, notify server of completion
+    function updateQuizSyncStatus(status, message) {
+      const box = document.getElementById('quizSyncStatusBox');
+      if (!box) return;
+      if (status === 'loading') {
+        box.innerHTML = `
+          <div style="display:inline-flex; align-items:center; gap:0.45rem; padding:0.5rem 1rem; border-radius:6px; background:rgba(59,130,246,0.1); color:var(--color-primary); font-size:0.85rem; font-weight:600;">
+            <i data-lucide="loader" class="btn-icon spin" style="width:16px; height:16px;"></i>
+            <span>${message}</span>
+          </div>
+        `;
+      } else if (status === 'success') {
+        box.innerHTML = `
+          <div style="display:inline-flex; align-items:center; gap:0.45rem; padding:0.5rem 1rem; border-radius:6px; background:rgba(16,185,129,0.12); color:#059669; font-size:0.85rem; font-weight:600; border:1px solid rgba(16,185,129,0.25);">
+            <i data-lucide="shield-check" class="btn-icon" style="width:16px; height:16px;"></i>
+            <span>${message}</span>
+          </div>
+        `;
+      } else if (status === 'error') {
+        box.innerHTML = `
+          <div style="display:inline-flex; align-items:center; gap:0.45rem; padding:0.5rem 1rem; border-radius:6px; background:rgba(239,68,68,0.12); color:#dc2626; font-size:0.85rem; font-weight:600; border:1px solid rgba(239,68,68,0.25);">
+            <i data-lucide="alert-circle" class="btn-icon" style="width:16px; height:16px;"></i>
+            <span>${message}</span>
+          </div>
+        `;
+      }
+      if (window.BioBuddyIcons && typeof window.BioBuddyIcons.render === 'function') {
+        window.BioBuddyIcons.render(box);
+      }
+    }
+
+    // Persist scores and update gamification state
     if (quizSession.isServerMode) {
+      updateQuizSyncStatus('loading', 'Saving score and updating standings...');
+      const headers = { 'Content-Type': 'application/json' };
+      if (window.BioBuddyAuth && typeof window.BioBuddyAuth.getToken === 'function') {
+        const t = window.BioBuddyAuth.getToken();
+        if (t) headers['Authorization'] = `Bearer ${t}`;
+      }
+
       try {
-        await fetch('/api/quiz/finish', {
+        const res = await fetch('/api/quiz/finish', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify({
             attemptId: quizSession.attemptId,
-            sessionToken: quizSession.sessionToken
+            sessionToken: quizSession.sessionToken,
+            clientScore: score,
+            subjectId: quizSession.subjectId,
+            mode: quizSession.mode || 'subject_quiz',
+            durationSeconds: quizSession.durationSeconds
           })
         });
+
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok) {
+          if (data.newLifetimePoints !== undefined && gamification && gamification.profile) {
+            gamification.profile.lifetimePoints = data.newLifetimePoints;
+            if (data.newWeeklyPoints !== undefined) gamification.profile.weeklyPoints = data.newWeeklyPoints;
+            if (data.newQuizzesCompleted !== undefined) gamification.profile.quizzesCompleted = data.newQuizzesCompleted;
+            if (typeof gamification.setLastStudied === 'function') {
+              gamification.setLastStudied(quizSession.subjectId, quizSession.subjectName);
+            }
+            gamification.checkBadgeUnlocks();
+            gamification.saveProfile();
+            window.dispatchEvent(new CustomEvent('biobuddy:pointsUpdated', {
+              detail: { pointsAdded: data.pointsAwarded || 0, newTotal: data.newLifetimePoints, reason: `Quiz: ${quizSession.subjectName}` }
+            }));
+          } else if (gamification) {
+            gamification.recordQuizResult(score, total, `${quizSession.subjectName} Practice`);
+            if (typeof gamification.setLastStudied === 'function') {
+              gamification.setLastStudied(quizSession.subjectId, quizSession.subjectName);
+            }
+            refreshTopbarProfile();
+          }
+
+          const successMsg = data.alreadyCompleted
+            ? 'Quiz attempt already recorded (no duplicate rewards).'
+            : '✓ Score saved & standings updated on Leaderboard!';
+          updateQuizSyncStatus('success', successMsg);
+        } else {
+          updateQuizSyncStatus('error', (data && data.message) || 'Server error while saving score.');
+        }
       } catch (err) {
         console.warn('[Quiz] Finish notification error:', err);
+        updateQuizSyncStatus('error', 'Network error while saving score.');
       }
+
       try {
         sessionStorage.removeItem('biobuddy_active_attempt');
       } catch (e) {}
-    }
-
-    // Award Points locally
-    if (gamification) {
-      gamification.recordQuizResult(score, total, `${quizSession.subjectName} Practice`);
-      refreshTopbarProfile();
-    }
-
-    // Sync validated quiz attempt to Supabase cloud if authenticated
-    if (window.BioBuddyAuth && window.BioBuddyAuth.isAuthenticated()) {
-      window.BioBuddyAuth.recordQuizScoreToCloud({
-        attemptId: quizSession.attemptId || `quiz_${Date.now()}`,
-        subjectId: quizSession.subjectId || 'general',
-        mode: quizSession.mode || 'subject_quiz',
-        score,
-        totalQuestions: total,
-        durationSeconds: quizSession.durationSeconds || 0,
-        accuracyPct: total > 0 ? Math.round((score / total) * 100) : 0
-      });
+    } else {
+      // Local practice mode
       if (gamification) {
-        window.BioBuddyAuth.syncProfileToCloud(gamification.getProfile());
+        gamification.recordQuizResult(score, total, `${quizSession.subjectName} Practice`);
+        if (typeof gamification.setLastStudied === 'function') {
+          gamification.setLastStudied(quizSession.subjectId, quizSession.subjectName);
+        }
+        refreshTopbarProfile();
       }
+
+      if (window.BioBuddyAuth && window.BioBuddyAuth.isAuthenticated()) {
+        updateQuizSyncStatus('loading', 'Saving score to cloud...');
+        try {
+          const scoreRes = await window.BioBuddyAuth.recordQuizScoreToCloud({
+            attemptId: quizSession.attemptId || `quiz_${Date.now()}`,
+            subjectId: quizSession.subjectId || 'general',
+            mode: quizSession.mode || 'subject_quiz',
+            score,
+            totalQuestions: total,
+            durationSeconds: quizSession.durationSeconds,
+            accuracyPct: accuracy
+          });
+
+          if (scoreRes && scoreRes.ok) {
+            if (gamification) {
+              await window.BioBuddyAuth.syncProfileToCloud(gamification.getProfile());
+            }
+            updateQuizSyncStatus('success', '✓ Score saved & standings updated on Leaderboard!');
+          } else {
+            updateQuizSyncStatus('error', (scoreRes && scoreRes.error) || 'Failed to save score to cloud.');
+          }
+        } catch (err) {
+          updateQuizSyncStatus('error', err.message || 'Error saving score to cloud.');
+        }
+      }
+    }
+
+    // View Leaderboard button
+    const lbBtn = document.getElementById('btnQuizViewLeaderboard');
+    if (lbBtn) {
+      lbBtn.onclick = () => switchView('leaderboard');
     }
 
     // Retry Missed Button & Review List

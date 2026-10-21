@@ -148,7 +148,8 @@ class BioBuddyQuizServer {
     username = 'student',
     avatar = '👩‍🔬',
     questionCount = 10,
-    timeLimitSeconds = null
+    timeLimitSeconds = null,
+    userId = null
   }) {
     // Check rate limit
     const rateCheck = this.checkEndpointRateLimit(clientIp, 'start', this.config.maxQuizStartsPerMinute);
@@ -242,6 +243,7 @@ class BioBuddyQuizServer {
       displayName: (String(displayName).trim().slice(0, 32)) || 'Student',
       username: (String(username).trim().slice(0, 32)) || 'student',
       avatar: (String(avatar).slice(0, 8)) || '👩‍🔬',
+      userId: userId || null,
       startedAt: now,
       timeLimitSeconds: effectiveLimit,
       expiresAt,
@@ -480,7 +482,11 @@ class BioBuddyQuizServer {
       interruptions: attempt.interruptions,
       flagged: attempt.flagged,
       flagReasons: attempt.flagReasons,
-      verified: true
+      verified: true,
+      subjectId: attempt.subjectId,
+      subjectName: attempt.subjectName,
+      mode: attempt.mode,
+      userId: attempt.userId
     };
   }
 
