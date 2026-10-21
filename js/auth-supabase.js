@@ -109,7 +109,9 @@
                   this.user = candidateUser;
                   await this.syncOnLogin();
                   if (typeof window !== 'undefined' && window.history && typeof window.history.replaceState === 'function') {
-                    if (window.location.hash && window.location.hash.includes('access_token=')) {
+                    const hasToken = window.location.hash && window.location.hash.includes('access_token=');
+                    const hasCode = window.location.search && (window.location.search.includes('code=') || window.location.search.includes('error='));
+                    if (hasToken || hasCode) {
                       window.history.replaceState(null, '', window.location.pathname || '/');
                     }
                   }
@@ -180,6 +182,20 @@
         return this.initPromise;
       }
       return this.init();
+    }
+
+    /**
+     * Detects iOS (iPhone, iPad, iPod), WebKit/Safari, or mobile touch platforms
+     * where third-party iframe popups are blocked or fail to deliver cross-window postMessage credentials.
+     */
+    isMobileOrWebKit() {
+      const nav = (typeof root !== 'undefined' && root.navigator) || (typeof navigator !== 'undefined' ? navigator : null);
+      if (!nav) return false;
+      const ua = nav.userAgent || '';
+      const isIOS = /iPad|iPhone|iPod/i.test(ua) || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
+      const isWebKit = /Safari/i.test(ua) && !/Chrome|Chromium|Edg/i.test(ua);
+      const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(ua);
+      return Boolean(isIOS || isWebKit || isMobile);
     }
 
     isConfigured() {
@@ -288,6 +304,18 @@
           return { ok: false, error: error.code || 'OAUTH_ERROR', message: friendlyMessage };
         }
 
+        // Guarantee immediate full-page navigation across all mobile and desktop browsers
+        const navTarget = (typeof window !== 'undefined' && window.location && typeof window.location.assign === 'function')
+          ? window.location
+          : ((typeof root !== 'undefined' && root.location && typeof root.location.assign === 'function')
+            ? root.location
+            : ((typeof root !== 'undefined' && root.window && root.window.location && typeof root.window.location.assign === 'function')
+              ? root.window.location
+              : null));
+        if (data && data.url && navTarget && typeof navTarget.assign === 'function') {
+          navTarget.assign(data.url);
+        }
+
         return { ok: true, data };
       } catch (err) {
         return { ok: false, error: 'NETWORK_ERROR', message: 'Connection error during sign-in. Please check your internet.' };
@@ -385,12 +413,12 @@
      */
     persistAuthNonce(rawNonce, hashedNonce) {
       this.currentRawNonce = rawNonce;
+      const entry = { rawNonce, hashedNonce, createdAt: Date.now() };
+
+      // Persist to sessionStorage
       if (typeof root !== 'undefined' && root.sessionStorage) {
         try {
-          const entry = { rawNonce, hashedNonce, createdAt: Date.now() };
           root.sessionStorage.setItem('biobuddy_auth_nonce', JSON.stringify(entry));
-
-          // Retain recent nonces history registry (max 10 entries, 10 min TTL)
           let history = [];
           try {
             const rawHist = root.sessionStorage.getItem('biobuddy_auth_nonce_history');
@@ -404,10 +432,28 @@
           root.sessionStorage.setItem('biobuddy_auth_nonce_history', JSON.stringify(history));
         } catch (_) {}
       }
+
+      // Also persist to localStorage (survives tab switches, popups, and memory pressure across iOS Safari tabs)
+      if (typeof root !== 'undefined' && root.localStorage) {
+        try {
+          root.localStorage.setItem('biobuddy_auth_nonce', JSON.stringify(entry));
+          let history = [];
+          try {
+            const rawHist = root.localStorage.getItem('biobuddy_auth_nonce_history');
+            if (rawHist) history = JSON.parse(rawHist);
+          } catch (_) {}
+          if (!Array.isArray(history)) history = [];
+          const tenMinsAgo = Date.now() - 10 * 60 * 1000;
+          history = history.filter(h => h && h.createdAt > tenMinsAgo);
+          history.push(entry);
+          if (history.length > 10) history = history.slice(-10);
+          root.localStorage.setItem('biobuddy_auth_nonce_history', JSON.stringify(history));
+        } catch (_) {}
+      }
     }
 
     /**
-     * Clears authentication nonces from memory and sessionStorage after completion.
+     * Clears authentication nonces from memory, sessionStorage, and localStorage.
      */
     clearAuthNonce() {
       this.currentRawNonce = null;
@@ -415,6 +461,12 @@
         try {
           root.sessionStorage.removeItem('biobuddy_auth_nonce');
           root.sessionStorage.removeItem('biobuddy_auth_nonce_history');
+        } catch (_) {}
+      }
+      if (typeof root !== 'undefined' && root.localStorage) {
+        try {
+          root.localStorage.removeItem('biobuddy_auth_nonce');
+          root.localStorage.removeItem('biobuddy_auth_nonce_history');
         } catch (_) {}
       }
     }
@@ -428,52 +480,80 @@
         return null;
       }
 
+      const target = tokenNonce.trim().toLowerCase();
+
       // 1. Check in-memory raw nonce
       if (this.currentRawNonce) {
         const hash = await this.computeSha256Hex(this.currentRawNonce);
-        if (hash === tokenNonce || this.currentRawNonce === tokenNonce) {
+        if (hash.toLowerCase() === target || this.currentRawNonce.toLowerCase() === target) {
           return this.currentRawNonce;
         }
       }
+
+      // Helper to test an entry
+      const testEntry = async (entry) => {
+        if (!entry || !entry.rawNonce) return null;
+        const hash = entry.hashedNonce || (await this.computeSha256Hex(entry.rawNonce));
+        if (hash.toLowerCase() === target || entry.rawNonce.toLowerCase() === target) {
+          this.currentRawNonce = entry.rawNonce;
+          return entry.rawNonce;
+        }
+        return null;
+      };
 
       // 2. Check active sessionStorage nonce
       if (typeof root !== 'undefined' && root.sessionStorage) {
         try {
           const rawActive = root.sessionStorage.getItem('biobuddy_auth_nonce');
           if (rawActive) {
-            const parsed = JSON.parse(rawActive);
-            if (parsed && parsed.rawNonce) {
-              const hash = parsed.hashedNonce || (await this.computeSha256Hex(parsed.rawNonce));
-              if (hash === tokenNonce || parsed.rawNonce === tokenNonce) {
-                this.currentRawNonce = parsed.rawNonce;
-                return parsed.rawNonce;
-              }
-            }
+            const matched = await testEntry(JSON.parse(rawActive));
+            if (matched) return matched;
           }
         } catch (_) {}
 
-        // 3. Check recent nonces history (survives tab re-renders & concurrent attempts)
+        // Check sessionStorage history
         try {
           const rawHist = root.sessionStorage.getItem('biobuddy_auth_nonce_history');
           if (rawHist) {
             const hist = JSON.parse(rawHist);
             if (Array.isArray(hist)) {
               for (const item of hist.slice().reverse()) {
-                if (item && item.rawNonce) {
-                  const hash = item.hashedNonce || (await this.computeSha256Hex(item.rawNonce));
-                  if (hash === tokenNonce || item.rawNonce === tokenNonce) {
-                    this.currentRawNonce = item.rawNonce;
-                    return item.rawNonce;
-                  }
-                }
+                const matched = await testEntry(item);
+                if (matched) return matched;
               }
             }
           }
         } catch (_) {}
       }
 
-      // 4. Fallback: if tokenNonce itself is supplied as the nonce (supported by GoTrue params.Nonce == claims.Nonce)
-      return tokenNonce;
+      // 3. Check active localStorage nonce (cross-tab / popup survivor)
+      if (typeof root !== 'undefined' && root.localStorage) {
+        try {
+          const rawActive = root.localStorage.getItem('biobuddy_auth_nonce');
+          if (rawActive) {
+            const matched = await testEntry(JSON.parse(rawActive));
+            if (matched) return matched;
+          }
+        } catch (_) {}
+
+        // Check localStorage history
+        try {
+          const rawHist = root.localStorage.getItem('biobuddy_auth_nonce_history');
+          if (rawHist) {
+            const hist = JSON.parse(rawHist);
+            if (Array.isArray(hist)) {
+              for (const item of hist.slice().reverse()) {
+                const matched = await testEntry(item);
+                if (matched) return matched;
+              }
+            }
+          }
+        } catch (_) {}
+      }
+
+      // DO NOT return tokenNonce: returning the SHA-256 hash causes GoTrue to hash it again,
+      // resulting in an unavoidable "Nonces mismatch" error. Return null so the manager handles it cleanly.
+      return null;
     }
 
     /**
@@ -557,12 +637,12 @@
         };
       }
 
-      // If token contains a nonce claim, but neither parameter nor storage provided any nonce
+      // If token contains a nonce claim, but neither parameter nor storage provided any matching raw nonce
       if (tokenNonce && !nonceToUse) {
         return {
           ok: false,
-          error: 'NONCE_MISSING',
-          message: 'Security validation failed: missing authentication nonce.'
+          error: 'NONCE_EXPIRED',
+          message: 'Authentication session expired. Please sign in via the button below.'
         };
       }
 

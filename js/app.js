@@ -4265,8 +4265,28 @@ document.addEventListener('DOMContentLoaded', () => {
     if (authGoogleBtn) authGoogleBtn.disabled = false;
     if (authGoogleLoading) authGoogleLoading.style.display = 'none';
 
-    // Mount Google Identity Services (GIS) button with seamless redirect fallback
     const gisMount = document.getElementById('gisButtonMount');
+    const isMobileOrApple = Boolean(
+      window.BioBuddyAuth && typeof window.BioBuddyAuth.isMobileOrWebKit === 'function'
+        ? window.BioBuddyAuth.isMobileOrWebKit()
+        : (typeof navigator !== 'undefined' && (
+            /iPad|iPhone|iPod/i.test(navigator.userAgent) ||
+            (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ||
+            (/Safari/i.test(navigator.userAgent) && !/Chrome|Chromium|Edg/i.test(navigator.userAgent)) ||
+            /Mobi|Android/i.test(navigator.userAgent)
+          ))
+    );
+
+    // On iOS Safari and mobile viewports where GIS iframe popups hang with white screens,
+    // present the native full-screen redirect button directly as the primary action.
+    if (isMobileOrApple) {
+      if (gisMount) gisMount.style.display = 'none';
+      if (authGoogleBtn) authGoogleBtn.style.display = 'inline-flex';
+      if (authGoogleFallbackLink) authGoogleFallbackLink.style.display = 'none';
+      return;
+    }
+
+    // On supported desktop browsers, mount Google Identity Services with seamless fallback
     if (window.BioBuddyAuth && typeof window.BioBuddyAuth.initGoogleIdentityServices === 'function') {
       window.BioBuddyAuth.initGoogleIdentityServices('gisButtonMount').then(res => {
         if (res && res.ok) {
@@ -6700,8 +6720,11 @@ Please provide a rigorous biological interpretation of this experimental dataset
     }
 
     let raw = (window.location.hash || '').replace(/^#\/?/, '').trim();
-    // Ignore OAuth callback hash tokens / errors so they don't break routing
+    // Ignore OAuth callback hash tokens / query params so they don't break routing
     if (raw.startsWith('access_token=') || raw.startsWith('error=') || raw.includes('access_token=')) {
+      raw = '';
+    }
+    if (window.location.search && (window.location.search.includes('code=') || window.location.search.includes('error='))) {
       raw = '';
     }
     if (!raw) {

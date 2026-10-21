@@ -506,6 +506,7 @@ function sendJson(req, res, statusCode, data, headers = {}) {
     'X-Frame-Options': 'SAMEORIGIN',
     'Referrer-Policy': 'strict-origin-when-cross-origin',
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+    'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
     ...corsHeaders,
     ...headers
   });
@@ -1865,6 +1866,7 @@ function sendStaticError(req, res, statusCode, message) {
     'X-Frame-Options': 'SAMEORIGIN',
     'Referrer-Policy': 'strict-origin-when-cross-origin',
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+    'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
     ...getCorsHeaders(req)
   });
   return res.end(`${statusCode} ${message}`);
@@ -1989,6 +1991,7 @@ function serveStatic(req, res, parsedUrl) {
           'X-Frame-Options': 'SAMEORIGIN',
           'Referrer-Policy': 'strict-origin-when-cross-origin',
           'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+    'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
           ...getCorsHeaders(req),
           'Cache-Control': 'no-cache, no-store, must-revalidate'
         });
@@ -2023,6 +2026,7 @@ function serveStatic(req, res, parsedUrl) {
       'X-Frame-Options': 'SAMEORIGIN',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
       'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+    'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
       ...getCorsHeaders(req),
       'Cache-Control': ext === '.html' || ext === '.js' || ext === '.css'
         ? 'no-cache, no-store, must-revalidate'

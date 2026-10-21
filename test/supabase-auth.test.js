@@ -1297,6 +1297,123 @@ async function runTests() {
       assert.ok(appJs.includes("if (authGoogleFallbackLink) authGoogleFallbackLink.style.display = 'inline-block';"), 'Must display fallback link on error');
     });
 
+    // Test 59: BioBuddyAuthManager isMobileOrWebKit accurately detects iOS and Safari
+    test('BioBuddyAuthManager isMobileOrWebKit detects iOS, WebKit Safari, and mobile user agents', () => {
+      const iphoneSandbox = createAuthSandbox({
+        navigator: { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4_1 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1', maxTouchPoints: 5 }
+      });
+      assert.strictEqual(iphoneSandbox.BioBuddyAuth.isMobileOrWebKit(), true, 'Must detect iPhone');
+
+      const ipadSandbox = createAuthSandbox({
+        navigator: { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15', platform: 'MacIntel', maxTouchPoints: 5 }
+      });
+      assert.strictEqual(ipadSandbox.BioBuddyAuth.isMobileOrWebKit(), true, 'Must detect iPad');
+
+      const desktopChromeSandbox = createAuthSandbox({
+        navigator: { userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36', maxTouchPoints: 0 }
+      });
+      assert.strictEqual(desktopChromeSandbox.BioBuddyAuth.isMobileOrWebKit(), false, 'Must recognize desktop Chrome');
+    });
+
+    // Test 60: resolveMatchingRawNonce checks localStorage and avoids returning tokenNonce hash
+    await testAsync('BioBuddyAuthManager resolveMatchingRawNonce checks localStorage and avoids returning tokenNonce hash', async () => {
+      const mockLocal = {};
+      const sandbox = createAuthSandbox({
+        sessionStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+        localStorage: {
+          getItem: (k) => mockLocal[k] || null,
+          setItem: (k, v) => { mockLocal[k] = String(v); },
+          removeItem: (k) => { delete mockLocal[k]; }
+        }
+      });
+      const auth = sandbox.BioBuddyAuth;
+
+      const rawNonce = 'local_storage_survivor_nonce_123';
+      const hashedNonce = require('node:crypto').createHash('sha256').update(rawNonce).digest('hex');
+
+      // Persist to localStorage
+      auth.persistAuthNonce(rawNonce, hashedNonce);
+
+      // Verify resolution from localStorage when memory and sessionStorage are empty
+      auth.currentRawNonce = null;
+      const resolved = await auth.resolveMatchingRawNonce(hashedNonce);
+      assert.strictEqual(resolved, rawNonce, 'Must resolve raw nonce from localStorage');
+
+      // Crucial test: When tokenNonce has NO match, must return null (NEVER return hashed tokenNonce)
+      const unresolvable = await auth.resolveMatchingRawNonce('unknown_foreign_hash_999');
+      assert.strictEqual(unresolvable, null, 'Must return null rather than hash to prevent GoTrue crash');
+    });
+
+    // Test 61: signInWithGoogleIdToken safely handles unresolvable nonce as NONCE_EXPIRED
+    await testAsync('BioBuddyAuthManager signInWithGoogleIdToken rejects unresolvable nonce as NONCE_EXPIRED', async () => {
+      const sandbox = createAuthSandbox({
+        sessionStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+        localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} }
+      });
+      const auth = sandbox.BioBuddyAuth;
+      auth.configured = true;
+      auth.client = { auth: { signInWithIdToken: async () => ({ data: null, error: null }) } };
+      auth.currentRawNonce = null;
+
+      const header = Buffer.from(JSON.stringify({ alg: 'RS256' })).toString('base64url');
+      const payload = Buffer.from(JSON.stringify({ iss: 'https://accounts.google.com', nonce: 'unmatched_hash_888', email: 'scholar@uni.edu' })).toString('base64url');
+      const idToken = `${header}.${payload}.sig`;
+
+      const res = await auth.signInWithGoogleIdToken(idToken);
+      assert.strictEqual(res.ok, false);
+      assert.strictEqual(res.error, 'NONCE_EXPIRED');
+      assert.ok(res.message.includes('Authentication session expired'), 'Must provide friendly expired message');
+    });
+
+    // Test 62: signInWithGoogle assigns data.url to window.location
+    await testAsync('BioBuddyAuthManager signInWithGoogle triggers window.location.assign for direct OAuth redirect', async () => {
+      let assignedUrl = null;
+      const locObj = {
+        origin: 'https://biobuddy-2wq3.onrender.com',
+        assign: (url) => { assignedUrl = url; }
+      };
+      const sandbox = createAuthSandbox({
+        location: locObj,
+        window: {
+          location: locObj
+        }
+      });
+      const auth = sandbox.BioBuddyAuth;
+      auth.configured = true;
+      auth.client = {
+        auth: {
+          signInWithOAuth: async () => ({
+            data: { provider: 'google', url: 'https://accounts.google.com/o/oauth2/v2/auth?test=1' },
+            error: null
+          })
+        }
+      };
+
+      const res = await auth.signInWithGoogle();
+      assert.strictEqual(res.ok, true);
+      assert.strictEqual(assignedUrl, 'https://accounts.google.com/o/oauth2/v2/auth?test=1', 'Must assign OAuth url');
+    });
+
+    // Test 63: server.js includes Cross-Origin-Opener-Policy: same-origin-allow-popups
+    test('server.js includes Cross-Origin-Opener-Policy: same-origin-allow-popups', () => {
+      const srvCode = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
+      assert.ok(srvCode.includes("'Cross-Origin-Opener-Policy': 'same-origin-allow-popups'"), 'Must include COOP header');
+    });
+
+    // Test 64: sw.js excludes auth-supabase.js from service worker caching
+    test('sw.js excludes auth-supabase.js from service worker caching', () => {
+      const swCode = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
+      assert.ok(swCode.includes("event.request.url.includes('auth-supabase.js')"), 'Must exclude auth-supabase.js');
+    });
+
+    // Test 65: js/app.js updateAuthScreenState shows authGoogleBtn directly on iOS/mobile
+    test('js/app.js updateAuthScreenState shows authGoogleBtn directly on iOS/mobile', () => {
+      const appCode = fs.readFileSync(path.join(__dirname, '..', 'js', 'app.js'), 'utf8');
+      assert.ok(appCode.includes('if (isMobileOrApple) {'), 'Must check isMobileOrApple');
+      assert.ok(appCode.includes("if (authGoogleBtn) authGoogleBtn.style.display = 'inline-flex';"), 'Must show authGoogleBtn on mobile');
+      assert.ok(appCode.includes("if (gisMount) gisMount.style.display = 'none';"), 'Must hide gisMount on mobile');
+    });
+
   } finally {
     await new Promise(resolve => server.close(resolve));
   }

@@ -107,6 +107,8 @@ self.addEventListener('fetch', event => {
   if (event.request.url.includes('/api/')) return;
   // Never intercept or cache third-party auth, Google Identity Services, or Supabase traffic
   if (event.request.url.includes('accounts.google.com') || event.request.url.includes('supabase.co')) return;
+  // Never intercept or cache authentication scripts to guarantee real-time updates and prevent stale auth logic
+  if (event.request.url.includes('auth-supabase.js')) return;
 
   // Network-First for HTML page navigations to guarantee fresh UI updates
   if (event.request.mode === 'navigate') {
