@@ -689,6 +689,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (views.arcade) views.arcade.style.display = 'block';
         if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Puzzle Arcade';
         if (window.BioBuddyArcade) {
+          if (window.BioBuddyArcade.manager && typeof window.BioBuddyArcade.manager.syncCloudProgress === 'function') {
+            window.BioBuddyArcade.manager.syncCloudProgress().catch(() => {});
+          }
           window.BioBuddyArcade.initOrResume(payload);
         }
         break;

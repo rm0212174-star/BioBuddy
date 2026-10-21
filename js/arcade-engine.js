@@ -1227,6 +1227,11 @@
       return 'guest';
     }
 
+    isAuthenticatedStudent() {
+      const id = this.getStudentId();
+      return Boolean(id && id !== 'guest' && !id.startsWith('guest_') && id !== 'anonymous');
+    }
+
     getCanonicalDate() {
       return getIstDateKey(new Date(Date.now() + this.serverOffsetMs));
     }
@@ -1249,6 +1254,70 @@
         }
       } catch (_) {
         // Fallback to local clock in Asia/Kolkata
+      }
+      if (this.isAuthenticatedStudent()) {
+        this.syncCloudProgress().catch(() => {});
+      }
+    }
+
+    async syncCloudProgress() {
+      if (typeof window === 'undefined' || typeof fetch === 'undefined') return;
+      const studentId = this.getStudentId();
+      if (!this.isAuthenticatedStudent()) return;
+
+      let authToken = null;
+      if (window.BioBuddyAuth) {
+        if (typeof window.BioBuddyAuth.getToken === 'function') {
+          authToken = window.BioBuddyAuth.getToken();
+        } else if (typeof window.BioBuddyAuth.getSession === 'function') {
+          const sess = window.BioBuddyAuth.getSession();
+          if (sess && sess.access_token) authToken = sess.access_token;
+        }
+      }
+
+      try {
+        const headers = {};
+        if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
+        const res = await fetch(`/api/arcade/user-progress?userId=${encodeURIComponent(studentId)}`, {
+          headers,
+          cache: 'no-store'
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !data.ok) return;
+
+        const periodKey = data.periodKey || this.getCanonicalDate();
+        if (data.completedGames && typeof data.completedGames === 'object') {
+          for (const [gameId, isCompleted] of Object.entries(data.completedGames)) {
+            if (isCompleted) {
+              const prog = this.getDailyChallengeProgress(gameId, periodKey, studentId);
+              prog.isCompleted = true;
+              prog.completedCount = prog.totalLimit;
+              prog.syncedToCloud = true;
+              this.saveDailyChallengeProgress(gameId, prog, periodKey, studentId);
+            }
+          }
+        }
+
+        if (data.lifetimePoints !== undefined && data.lifetimePoints !== null) {
+          if (window.BioBuddyGamification && window.BioBuddyGamification.profile) {
+            if (data.lifetimePoints > (window.BioBuddyGamification.profile.lifetimePoints || 0)) {
+              window.BioBuddyGamification.profile.lifetimePoints = data.lifetimePoints;
+              window.BioBuddyGamification.saveProfile();
+              if (typeof window.dispatchEvent === 'function' && typeof CustomEvent !== 'undefined') {
+                window.dispatchEvent(new CustomEvent('biobuddy:pointsUpdated', {
+                  detail: { pointsAdded: 0, newTotal: data.lifetimePoints, reason: 'Arcade Cloud Sync' }
+                }));
+              }
+            }
+          }
+        }
+
+        if (typeof this.updateHubStats === 'function') {
+          this.updateHubStats();
+        }
+      } catch (_) {
+        // Graceful offline fallback
       }
     }
 
@@ -1600,12 +1669,18 @@
 
     init() {
       this.manager.updateHubStats();
+      if (this.manager && typeof this.manager.syncCloudProgress === 'function' && this.manager.isAuthenticatedStudent()) {
+        this.manager.syncCloudProgress().catch(() => {});
+      }
       this.setupDOMEventHandlers();
       this.startMidnightRolloverWatcher();
     }
 
     initOrResume(gameId) {
       this.init();
+      if (this.manager && typeof this.manager.syncCloudProgress === 'function' && this.manager.isAuthenticatedStudent()) {
+        this.manager.syncCloudProgress().catch(() => {});
+      }
       if (gameId && gameId !== 'lobby') {
         this.launchGame(gameId);
       } else {
@@ -1629,6 +1704,9 @@
     handleMidnightRollover(newPeriod) {
       console.log(`[Arcade] Midnight IST rollover detected: ${newPeriod}`);
       this.manager.updateHubStats();
+      if (this.manager && typeof this.manager.syncCloudProgress === 'function' && this.manager.isAuthenticatedStudent()) {
+        this.manager.syncCloudProgress().catch(() => {});
+      }
 
       // If on lobby view, refresh stats
       if (!this.activeGameId) {
@@ -1650,6 +1728,9 @@
         arena.innerHTML = '';
       }
       this.manager.updateHubStats();
+      if (this.manager && typeof this.manager.syncCloudProgress === 'function' && this.manager.isAuthenticatedStudent()) {
+        this.manager.syncCloudProgress().catch(() => {});
+      }
       try {
         if (window.history && typeof window.history.replaceState === 'function') {
           if (window.location.hash !== '#arcade' && window.location.hash !== '#puzzle-arcade') {

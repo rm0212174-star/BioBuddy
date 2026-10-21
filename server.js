@@ -430,6 +430,134 @@ async function handleArcadeProgress(req, res) {
   });
 }
 
+/**
+ * GET /api/arcade/user-progress
+ * Returns user's daily challenge completion status, streak days, and points across devices.
+ */
+async function handleArcadeUserProgress(req, res, parsedUrl) {
+  const authHeader = (req && req.headers) ? (req.headers.authorization || req.headers.Authorization) : null;
+  let authUser = null;
+  if (authHeader && typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
+    const token = authHeader.slice(7).trim();
+    authUser = verifySupabaseToken(token);
+  }
+
+  const queryUser = parsedUrl ? (parsedUrl.searchParams?.get('userId') || parsedUrl.query?.userId) : null;
+  const studentId = authUser ? authUser.id : (queryUser || getUserIdFromRequest(req));
+  const currentPeriod = getKolkataDateString();
+  const isAuthUser = Boolean(authUser || (studentId && !studentId.startsWith('guest_') && studentId !== 'anonymous'));
+
+  if (!isAuthUser || !studentId) {
+    return sendJson(req, res, 200, {
+      ok: true,
+      guest: true,
+      periodKey: currentPeriod,
+      streakDays: 1,
+      lifetimePoints: 0,
+      weeklyPoints: 0,
+      completedGames: {
+        nameDetective: false,
+        unscramble: false,
+        matchConnect: false,
+        escapeLab: false,
+        dailyChallenge: false
+      }
+    });
+  }
+
+  const completedGames = {
+    nameDetective: false,
+    unscramble: false,
+    matchConnect: false,
+    escapeLab: false,
+    dailyChallenge: false
+  };
+
+  let lifetimePoints = 0;
+  let weeklyPoints = 0;
+  let streakDays = 1;
+
+  // 1. In-memory check
+  for (const gameId of Object.keys(ARCADE_GAMES_CONFIG)) {
+    const memKey = `${studentId}_${gameId}_${currentPeriod}`;
+    const memRecord = arcadeDailyCompletions.get(memKey);
+    if (memRecord && memRecord.completed) {
+      completedGames[gameId] = true;
+    }
+  }
+
+  // 2. Activity buffer check
+  for (const act of serverActivityBuffer) {
+    if (act.user_id === studentId && act.feature === 'puzzle_arcade') {
+      for (const gameId of Object.keys(ARCADE_GAMES_CONFIG)) {
+        if (act.action === `completed_${gameId}_${currentPeriod}`) {
+          completedGames[gameId] = true;
+        }
+      }
+    }
+  }
+
+  // 3. Test database or Supabase check
+  const config = getSupabaseConfig();
+  if (process.env.NODE_ENV === 'test') {
+    if (Array.isArray(testDatabaseStore.user_activity_events)) {
+      for (const gameId of Object.keys(ARCADE_GAMES_CONFIG)) {
+        const actionKey = `completed_${gameId}_${currentPeriod}`;
+        const found = testDatabaseStore.user_activity_events.find(
+          e => e.user_id === studentId && e.feature === 'puzzle_arcade' && e.action === actionKey
+        );
+        if (found) {
+          completedGames[gameId] = true;
+        }
+      }
+    }
+    if (Array.isArray(testDatabaseStore.learning_progress)) {
+      const lp = testDatabaseStore.learning_progress.find(p => p.user_id === studentId);
+      if (lp) {
+        lifetimePoints = Number(lp.lifetime_points || 0);
+        weeklyPoints = Number(lp.weekly_points || 0);
+        streakDays = Number(lp.streak_days || 1);
+      }
+    }
+  } else if (config.configured) {
+    try {
+      const tokenToUse = authHeader ? authHeader.slice(7) : (config.serviceRoleKey || config.anonKey);
+      const [progRows, actRows] = await Promise.all([
+        fetchSupabaseTable(`learning_progress?user_id=eq.${encodeURIComponent(studentId)}&select=lifetime_points,weekly_points,streak_days`, config, tokenToUse),
+        fetchSupabaseTable(`user_activity_events?user_id=eq.${encodeURIComponent(studentId)}&feature=eq.puzzle_arcade&created_at=gte.${encodeURIComponent(currentPeriod)}T00:00:00Z&select=action`, config, tokenToUse)
+      ]);
+
+      if (Array.isArray(progRows) && progRows.length > 0) {
+        lifetimePoints = Number(progRows[0].lifetime_points || 0);
+        weeklyPoints = Number(progRows[0].weekly_points || 0);
+        streakDays = Number(progRows[0].streak_days || 1);
+      }
+
+      if (Array.isArray(actRows)) {
+        actRows.forEach(row => {
+          for (const gameId of Object.keys(ARCADE_GAMES_CONFIG)) {
+            if (row.action === `completed_${gameId}_${currentPeriod}`) {
+              completedGames[gameId] = true;
+            }
+          }
+        });
+      }
+    } catch (err) {
+      console.warn('[ArcadeUserProgress] Supabase query warning:', err.message);
+    }
+  }
+
+  return sendJson(req, res, 200, {
+    ok: true,
+    studentId,
+    periodKey: currentPeriod,
+    streakDays,
+    lifetimePoints,
+    weeklyPoints,
+    completedGames
+  });
+}
+
 function getUserIdFromRequest(req, body = {}) {
   // 1. Inspect Authorization header first (authoritative verified Supabase JWT payload)
   const authHeader = (req && req.headers) ? (req.headers.authorization || req.headers.Authorization) : null;
@@ -581,11 +709,13 @@ setInterval(() => {
 
 // Helper: get client IP safely
 function getClientIp(req) {
-  const forwarded = req.headers['x-forwarded-for'];
+  if (!req) return '127.0.0.1';
+  const headers = req.headers || {};
+  const forwarded = headers['x-forwarded-for'];
   if (forwarded) {
     return forwarded.split(',')[0].trim();
   }
-  return req.socket.remoteAddress || '127.0.0.1';
+  return (req.socket && req.socket.remoteAddress) || '127.0.0.1';
 }
 
 // --- 4. Request Body Parser ---
@@ -1843,6 +1973,85 @@ async function handleQuizFinish(req, res) {
 }
 
 /**
+ * GET /api/quiz/history
+ * Returns user's completed quiz history across devices.
+ */
+async function handleQuizHistory(req, res, parsedUrl) {
+  const authHeader = (req && req.headers) ? (req.headers.authorization || req.headers.Authorization) : null;
+  let authUser = null;
+  if (authHeader && typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
+    const token = authHeader.slice(7).trim();
+    authUser = verifySupabaseToken(token);
+  }
+
+  const queryUser = parsedUrl ? (parsedUrl.searchParams?.get('userId') || parsedUrl.query?.userId) : null;
+  const studentId = authUser ? authUser.id : (queryUser || getUserIdFromRequest(req));
+  const isAuthUser = Boolean(authUser || (studentId && !studentId.startsWith('guest_') && studentId !== 'anonymous'));
+
+  if (!isAuthUser || !studentId) {
+    return sendJson(req, res, 200, {
+      ok: true,
+      guest: true,
+      history: []
+    });
+  }
+
+  let history = [];
+
+  if (process.env.NODE_ENV === 'test') {
+    if (Array.isArray(testDatabaseStore.quiz_scores)) {
+      history = testDatabaseStore.quiz_scores
+        .filter(q => q.user_id === studentId)
+        .sort((a, b) => new Date(b.completed_at).getTime() - new Date(a.completed_at).getTime())
+        .map(q => ({
+          id: q.id,
+          attemptId: q.attempt_id,
+          subjectId: q.subject_id,
+          mode: q.mode,
+          score: Number(q.score || 0),
+          totalQuestions: Number(q.total_questions || 10),
+          durationSeconds: Number(q.duration_seconds || 0),
+          accuracyPct: Number(q.accuracy_pct || 0),
+          completedAt: q.completed_at
+        }));
+    }
+  } else {
+    const config = getSupabaseConfig();
+    if (config.configured) {
+      try {
+        const tokenToUse = authHeader ? authHeader.slice(7) : (config.serviceRoleKey || config.anonKey);
+        const rows = await fetchSupabaseTable(
+          `quiz_scores?user_id=eq.${encodeURIComponent(studentId)}&select=id,attempt_id,subject_id,mode,score,total_questions,duration_seconds,accuracy_pct,completed_at&order=completed_at.desc&limit=50`,
+          config,
+          tokenToUse
+        );
+        if (Array.isArray(rows)) {
+          history = rows.map(r => ({
+            id: r.id,
+            attemptId: r.attempt_id,
+            subjectId: r.subject_id,
+            mode: r.mode,
+            score: Number(r.score || 0),
+            totalQuestions: Number(r.total_questions || 10),
+            durationSeconds: Number(r.duration_seconds || 0),
+            accuracyPct: Number(r.accuracy_pct || 0),
+            completedAt: r.completed_at
+          }));
+        }
+      } catch (err) {
+        console.warn('[QuizHistory] Supabase fetch warning:', err.message);
+      }
+    }
+  }
+
+  return sendJson(req, res, 200, {
+    ok: true,
+    studentId,
+    history
+  });
+}
+
+/**
  * GET /api/quiz/leaderboard
  * Returns server-validated rankings with tie-breaking and pattern detection indicators.
  */
@@ -3071,6 +3280,67 @@ async function handleExamSubmitAttempt(req, res, parsedUrl) {
     sessionToken: body.sessionToken
   });
 
+  if (!result.ok) {
+    return sendJson(req, res, result.statusCode || 400, result);
+  }
+
+  // Cross-Device Sync: Persist attempt to Supabase and Activity Buffer
+  const userCtx = extractExamUserContext(req, body);
+  const isAuthUser = Boolean(userCtx.userId && userCtx.userId !== 'guest' && !userCtx.userId.startsWith('guest_'));
+  const scoreResult = result.result;
+
+  if (isAuthUser && scoreResult) {
+    const actRecord = {
+      id: `act_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      user_id: userCtx.userId,
+      feature: 'exam_prep',
+      action: `completed_${scoreResult.exam || 'gate-xl'}`,
+      created_at: new Date().toISOString()
+    };
+    serverActivityBuffer.push(actRecord);
+    if (serverActivityBuffer.length > MAX_ACTIVITY_BUFFER) {
+      serverActivityBuffer.shift();
+    }
+
+    const examAttemptRecord = {
+      id: `exam_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      user_id: userCtx.userId,
+      attempt_id: attemptId,
+      exam: scoreResult.exam || 'gate-xl',
+      mode: scoreResult.mode || 'subject_wise',
+      raw_score: scoreResult.rawScore,
+      max_score: scoreResult.maxScore,
+      accuracy_pct: scoreResult.accuracyPct,
+      duration_seconds: scoreResult.durationSeconds,
+      completed_at: scoreResult.completedAt || new Date().toISOString()
+    };
+
+    if (process.env.NODE_ENV === 'test') {
+      if (Array.isArray(testDatabaseStore.user_activity_events)) {
+        testDatabaseStore.user_activity_events.push(actRecord);
+      }
+      if (Array.isArray(testDatabaseStore.exam_attempts)) {
+        testDatabaseStore.exam_attempts.push(examAttemptRecord);
+      }
+    } else {
+      const config = getSupabaseConfig();
+      if (config.configured) {
+        const authHeader = req.headers.authorization || req.headers.Authorization;
+        const tokenToUse = (authHeader && authHeader.startsWith('Bearer ')) ? authHeader.slice(7) : (config.serviceRoleKey || config.anonKey);
+        fetch(`${config.url}/rest/v1/exam_attempts`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': config.anonKey,
+            'Authorization': `Bearer ${tokenToUse}`,
+            'Prefer': 'return=minimal'
+          },
+          body: JSON.stringify(examAttemptRecord)
+        }).catch(err => console.warn('[ExamPersistence] Failed to persist exam attempt to Supabase:', err.message));
+      }
+    }
+  }
+
   return sendJson(req, res, result.statusCode || (result.ok ? 200 : 400), result);
 }
 
@@ -3092,9 +3362,66 @@ function handleExamQotd(req, res, parsedUrl) {
   return sendJson(req, res, result.ok ? 200 : 404, result);
 }
 
-function handleExamHistory(req, res, parsedUrl) {
+async function handleExamHistory(req, res, parsedUrl) {
   const userCtx = extractExamUserContext(req);
-  const history = serverExamService.userHistory.get(userCtx.userId) || [];
+  const isAuthUser = Boolean(userCtx.userId && userCtx.userId !== 'guest' && !userCtx.userId.startsWith('guest_'));
+
+  if (!isAuthUser) {
+    const memHistory = serverExamService.userHistory.get(userCtx.userId) || [];
+    return sendJson(req, res, 200, { ok: true, userId: userCtx.userId, history: memHistory });
+  }
+
+  let history = [];
+
+  if (process.env.NODE_ENV === 'test') {
+    if (Array.isArray(testDatabaseStore.exam_attempts)) {
+      history = testDatabaseStore.exam_attempts
+        .filter(a => a.user_id === userCtx.userId)
+        .sort((a, b) => new Date(b.completed_at).getTime() - new Date(a.completed_at).getTime())
+        .map(a => ({
+          attemptId: a.attempt_id,
+          exam: a.exam,
+          mode: a.mode,
+          rawScore: Number(a.raw_score || 0),
+          maxScore: Number(a.max_score || 0),
+          accuracyPct: Number(a.accuracy_pct || 0),
+          durationSeconds: Number(a.duration_seconds || 0),
+          completedAt: a.completed_at
+        }));
+    }
+  } else {
+    const config = getSupabaseConfig();
+    if (config.configured) {
+      try {
+        const authHeader = req.headers.authorization || req.headers.Authorization;
+        const tokenToUse = (authHeader && authHeader.startsWith('Bearer ')) ? authHeader.slice(7) : (config.serviceRoleKey || config.anonKey);
+        const rows = await fetchSupabaseTable(
+          `exam_attempts?user_id=eq.${encodeURIComponent(userCtx.userId)}&select=attempt_id,exam,mode,raw_score,max_score,accuracy_pct,duration_seconds,completed_at&order=completed_at.desc&limit=50`,
+          config,
+          tokenToUse
+        );
+        if (Array.isArray(rows) && rows.length > 0) {
+          history = rows.map(r => ({
+            attemptId: r.attempt_id,
+            exam: r.exam,
+            mode: r.mode,
+            rawScore: Number(r.raw_score || 0),
+            maxScore: Number(r.max_score || 0),
+            accuracyPct: Number(r.accuracy_pct || 0),
+            durationSeconds: Number(r.duration_seconds || 0),
+            completedAt: r.completed_at
+          }));
+        }
+      } catch (err) {
+        console.warn('[ExamHistory] Supabase fetch error:', err.message);
+      }
+    }
+  }
+
+  if (history.length === 0) {
+    history = serverExamService.userHistory.get(userCtx.userId) || [];
+  }
+
   return sendJson(req, res, 200, { ok: true, userId: userCtx.userId, history });
 }
 
@@ -3571,6 +3898,10 @@ const server = http.createServer((req, res) => {
     return handleQuizFinish(req, res);
   }
 
+  if (pathname === '/api/quiz/history' && method === 'GET') {
+    return handleQuizHistory(req, res, parsedUrl);
+  }
+
   if (pathname === '/api/quiz/leaderboard' && method === 'GET') {
     return handleQuizLeaderboard(req, res, parsedUrl);
   }
@@ -3582,6 +3913,10 @@ const server = http.createServer((req, res) => {
 
   if (pathname === '/api/arcade/progress' && method === 'POST') {
     return handleArcadeProgress(req, res);
+  }
+
+  if (pathname === '/api/arcade/user-progress' && method === 'GET') {
+    return handleArcadeUserProgress(req, res, parsedUrl);
   }
 
   // Supabase Auth Configuration Route
@@ -3783,6 +4118,13 @@ module.exports = {
   getIstMidnightInfo,
   handleArcadeDaily,
   handleArcadeProgress,
+  handleArcadeUserProgress,
+  handleQuizFinish,
+  handleQuizHistory,
+  handleExamSubmitAttempt,
+  handleExamHistory,
+  serverExamService,
+  serverQuizService,
   ARCADE_GAMES_CONFIG,
   arcadeDailyCompletions,
   quizCompletedAttempts

@@ -952,6 +952,14 @@
             if (typeof gamificationInstance.renderTopbarChip === 'function') {
               gamificationInstance.renderTopbarChip();
             }
+            if (typeof root.dispatchEvent === 'function' && typeof CustomEvent !== 'undefined') {
+              root.dispatchEvent(new CustomEvent('biobuddy:pointsUpdated', {
+                detail: { pointsAdded: 0, newTotal: authenticProfile.lifetimePoints, reason: 'Cloud Sync on Login' }
+              }));
+            }
+            if (root.BioBuddyArcade && root.BioBuddyArcade.manager && typeof root.BioBuddyArcade.manager.syncCloudProgress === 'function') {
+              root.BioBuddyArcade.manager.syncCloudProgress().catch(() => {});
+            }
             if (root.BioBuddyArcade && root.BioBuddyArcade.manager && typeof root.BioBuddyArcade.manager.reconcileLocalProgress === 'function') {
               root.BioBuddyArcade.manager.reconcileLocalProgress().catch(() => {});
             }
@@ -1259,6 +1267,42 @@
         console.warn('[BioBuddy Auth] Error fetching cloud points leaderboard:', err.message);
         return { ok: false, error: err.message, leaderboard: [] };
       }
+    }
+
+    /**
+     * Fetches authenticated user's quiz history across devices.
+     */
+    async fetchUserQuizHistory() {
+      if (!this.isAuthenticated()) return { ok: true, history: [] };
+      const token = this.getToken();
+      const headers = {};
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+      try {
+        const res = await fetch(`/api/quiz/history?userId=${encodeURIComponent(this.user.id)}`, { headers });
+        if (res.ok) {
+          const data = await res.json();
+          return data;
+        }
+      } catch (_) {}
+      return { ok: false, history: [] };
+    }
+
+    /**
+     * Fetches authenticated user's exam prep history across devices.
+     */
+    async fetchUserExamHistory() {
+      if (!this.isAuthenticated()) return { ok: true, history: [] };
+      const token = this.getToken();
+      const headers = {};
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+      try {
+        const res = await fetch('/api/exams/history', { headers });
+        if (res.ok) {
+          const data = await res.json();
+          return data;
+        }
+      } catch (_) {}
+      return { ok: false, history: [] };
     }
 
     _dispatchAuthChange(eventName) {
