@@ -997,14 +997,20 @@ document.addEventListener('DOMContentLoaded', () => {
       container.innerHTML = `
         <div style="text-align:center; padding:1.25rem 0.5rem; color:var(--text-muted); font-size:0.82rem;">
           <span style="display:flex; justify-content:center; margin-bottom:0.25rem;"><i data-lucide="trophy" style="width:24px; height:24px; color:var(--color-amber);"></i></span>
-          No leaderboard entries yet.<br>Complete a quiz to earn your podium spot!
+          No leaderboard entries yet.<br>Complete a quiz or arcade challenge to earn your podium spot!
         </div>
       `;
       // Asynchronously check cloud leaderboard if Supabase is active
       if (window.BioBuddyAuth && window.BioBuddyAuth.isConfigured()) {
-        window.BioBuddyAuth.fetchLeaderboard({ limit: 3 }).then((res) => {
-          if (res && res.ok && Array.isArray(res.leaderboard) && res.leaderboard.length > 0) {
-            container.innerHTML = res.leaderboard
+        Promise.all([
+          window.BioBuddyAuth.fetchPointsLeaderboard({ limit: 3 }),
+          window.BioBuddyAuth.fetchLeaderboard({ limit: 3 })
+        ]).then(([xpRes, quizRes]) => {
+          const list = (xpRes && xpRes.ok && Array.isArray(xpRes.leaderboard) && xpRes.leaderboard.length > 0)
+            ? xpRes.leaderboard
+            : ((quizRes && quizRes.ok && Array.isArray(quizRes.leaderboard)) ? quizRes.leaderboard : []);
+          if (list.length > 0) {
+            container.innerHTML = list
               .map(
                 (s) => `
                 <div class="podium-mini-row">
@@ -1012,12 +1018,13 @@ document.addEventListener('DOMContentLoaded', () => {
                   <div class="podium-mini-avatar">${(window.BioBuddyIcons) ? window.BioBuddyIcons.get(s.avatar || 'user', { size: 16 }) : (s.avatar || '👤')}</div>
                   <div class="podium-mini-meta">
                     <span class="podium-mini-name">${escapeHtml(s.displayName || s.username || 'Scholar')}</span>
-                    <span class="podium-mini-pts">${s.score}/${s.totalQuestions} pts</span>
+                    <span class="podium-mini-pts">${s.lifetimePoints !== undefined ? s.lifetimePoints : (s.score || 0)} pts</span>
                   </div>
                 </div>
               `
               )
               .join('');
+            if (window.BioBuddyIcons) window.BioBuddyIcons.render(container);
           }
         }).catch(() => {});
       }
@@ -4017,7 +4024,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         tableBody.innerHTML = xpEntries
           .map(
-            (s) => `
+            (s) => {
+              if (s.isCurrentUser && myRankPos) {
+                myRankPos.textContent = `#${s.rank}`;
+              }
+              return `
             <tr class="${s.isCurrentUser ? 'current-student-row' : ''}">
               <td style="font-weight:800; color:var(--text-main);">#${s.rank}</td>
               <td>
@@ -4034,9 +4045,11 @@ document.addEventListener('DOMContentLoaded', () => {
               <td style="text-align:right; font-weight:700; color:var(--color-primary);">${s.weeklyPoints || 0}</td>
               <td style="text-align:right;">${s.lifetimePoints || 0}</td>
             </tr>
-          `
+          `;
+            }
           )
           .join('');
+        if (window.BioBuddyIcons) window.BioBuddyIcons.render(tableBody);
       }
     }
   }
@@ -4647,6 +4660,17 @@ document.addEventListener('DOMContentLoaded', () => {
         switchView('login');
       }
     }
+  });
+
+  // Listen to biobuddy:pointsUpdated event for real-time header and widget sync
+  window.addEventListener('biobuddy:pointsUpdated', (e) => {
+    refreshTopbarProfile();
+    const dbPts = document.getElementById('dbStudentPoints');
+    const dbWeekly = document.getElementById('dbStudentWeekly');
+    const student = getSafeStudent();
+    if (dbPts) dbPts.textContent = student.lifetimePoints || 0;
+    if (dbWeekly) dbWeekly.textContent = student.weeklyPoints || 0;
+    renderDashboardPodium();
   });
 
   // Initial UI sync

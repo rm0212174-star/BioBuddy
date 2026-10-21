@@ -1307,11 +1307,28 @@
     }
 
     async syncProgressToServer(gameId, progress) {
-      if (typeof window === 'undefined' || typeof fetch === 'undefined') return;
+      if (typeof window === 'undefined' || typeof fetch === 'undefined') return { ok: false, error: 'NO_WINDOW' };
+
+      const headers = { 'Content-Type': 'application/json' };
+      let authToken = null;
+      if (window.BioBuddyAuth) {
+        if (typeof window.BioBuddyAuth.getToken === 'function') {
+          authToken = window.BioBuddyAuth.getToken();
+        } else if (typeof window.BioBuddyAuth.getSession === 'function') {
+          const sess = window.BioBuddyAuth.getSession();
+          if (sess && sess.access_token) authToken = sess.access_token;
+        }
+      }
+      if (authToken) {
+        headers['Authorization'] = `Bearer ${authToken}`;
+      }
+
+      this.updateVictorySyncStatus('loading', 'Saving score and updating leaderboard...');
+
       try {
-        await fetch('/api/arcade/progress', {
+        const res = await fetch('/api/arcade/progress', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify({
             gameId,
             periodKey: progress.periodKey,
@@ -1322,7 +1339,103 @@
             userId: this.getStudentId()
           })
         });
-      } catch (_) {}
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          const errMsg = errData.message || 'Server error while saving score.';
+          this.updateVictorySyncStatus('error', errMsg);
+          return { ok: false, error: errData.error || 'SERVER_ERROR', message: errMsg };
+        }
+
+        const data = await res.json();
+        if (data && data.success) {
+          // If server returned new authoritative lifetime points, ensure client profile matches
+          if (typeof window !== 'undefined' && window.BioBuddyGamification && window.BioBuddyGamification.profile) {
+            if (data.newLifetimePoints !== undefined && data.newLifetimePoints !== null) {
+              window.BioBuddyGamification.profile.lifetimePoints = data.newLifetimePoints;
+              window.BioBuddyGamification.saveProfile();
+              window.dispatchEvent(new CustomEvent('biobuddy:pointsUpdated', {
+                detail: { pointsAdded: data.pointsAwarded || 0, newTotal: data.newLifetimePoints, reason: `Arcade: ${gameId}` }
+              }));
+            }
+          }
+
+          // Immediate cloud profile sync
+          if (window.BioBuddyAuth && typeof window.BioBuddyAuth.syncProfileToCloud === 'function' && window.BioBuddyAuth.isAuthenticated()) {
+            try {
+              await window.BioBuddyAuth.syncProfileToCloud(window.BioBuddyGamification.getProfile());
+            } catch (_) {}
+          }
+
+          progress.syncedToCloud = true;
+          this.saveState();
+
+          const statusMsg = data.alreadyCompleted
+            ? 'Daily challenge already recorded for today (no duplicate rewards).'
+            : '✓ Score saved & standings updated on Leaderboard!';
+          this.updateVictorySyncStatus('success', statusMsg);
+          return { ok: true, data };
+        } else {
+          this.updateVictorySyncStatus('error', 'Score saved locally; could not sync to leaderboard.');
+          return { ok: false, error: 'SAVE_FAILED' };
+        }
+      } catch (err) {
+        this.updateVictorySyncStatus('error', 'Network error. Score saved locally.');
+        return { ok: false, error: err.message };
+      }
+    }
+
+    updateVictorySyncStatus(status, message) {
+      if (typeof document === 'undefined') return;
+      const statusBox = document.getElementById('arcadeSyncStatusBox');
+      if (!statusBox) return;
+
+      if (status === 'loading') {
+        statusBox.innerHTML = `
+          <div style="display:inline-flex; align-items:center; gap:0.4rem; padding:0.45rem 0.9rem; border-radius:6px; background:rgba(59,130,246,0.1); color:var(--color-primary); font-size:0.85rem; font-weight:600;">
+            <i data-lucide="loader" class="btn-icon spin" style="width:16px; height:16px;"></i>
+            <span>${message}</span>
+          </div>
+        `;
+      } else if (status === 'success') {
+        statusBox.innerHTML = `
+          <div style="display:inline-flex; align-items:center; gap:0.4rem; padding:0.45rem 0.9rem; border-radius:6px; background:rgba(16,185,129,0.12); color:#059669; font-size:0.85rem; font-weight:600; border:1px solid rgba(16,185,129,0.25);">
+            <i data-lucide="shield-check" class="btn-icon" style="width:16px; height:16px;"></i>
+            <span>${message}</span>
+          </div>
+        `;
+      } else {
+        statusBox.innerHTML = `
+          <div style="display:inline-flex; align-items:center; gap:0.4rem; padding:0.45rem 0.9rem; border-radius:6px; background:rgba(239,68,68,0.1); color:#dc2626; font-size:0.85rem; font-weight:600; border:1px solid rgba(239,68,68,0.25);">
+            <i data-lucide="alert-circle" class="btn-icon" style="width:16px; height:16px;"></i>
+            <span>${message}</span>
+          </div>
+        `;
+      }
+      if (typeof window !== 'undefined' && window.BioBuddyIcons && typeof window.BioBuddyIcons.render === 'function') {
+        window.BioBuddyIcons.render(statusBox);
+      }
+    }
+
+    async reconcileLocalProgress() {
+      if (typeof window === 'undefined' || !window.BioBuddyAuth || !window.BioBuddyAuth.isAuthenticated()) return;
+      const studentId = this.getStudentId();
+      if (!studentId || studentId.startsWith('guest_')) return;
+
+      const studentData = this.state.students && this.state.students[studentId];
+      if (!studentData || !studentData.dailyChallenges) return;
+
+      for (const periodKey of Object.keys(studentData.dailyChallenges)) {
+        const periodChallenges = studentData.dailyChallenges[periodKey];
+        for (const gameId of Object.keys(periodChallenges)) {
+          const challenge = periodChallenges[gameId];
+          if (challenge && challenge.isCompleted && !challenge.syncedToCloud && (challenge.score || challenge.xpAwarded) > 0) {
+            try {
+              await this.syncProgressToServer(gameId, challenge);
+            } catch (_) {}
+          }
+        }
+      }
     }
 
     recordDailyQuestionAnswer(gameId, questionId, isCorrect, points = 100, periodKey = this.getCanonicalDate(), studentId = this.getStudentId()) {
@@ -1376,9 +1489,9 @@
       this.saveState();
     }
 
-    syncWithProfileGamification() {
-      if (typeof window !== 'undefined' && window.BioBuddyGamification && typeof window.BioBuddyGamification.awardPoints === 'function') {
-        // Gamification bridge
+    syncWithProfileGamification(amount = 0, gameKey = '') {
+      if (amount > 0 && typeof window !== 'undefined' && window.BioBuddyGamification && typeof window.BioBuddyGamification.awardPoints === 'function') {
+        window.BioBuddyGamification.awardPoints(amount, `Arcade: ${gameKey || 'Challenge'}`);
       }
     }
 
@@ -1387,6 +1500,7 @@
       if (gameKey && this.state.gamesPlayed[gameKey] !== undefined) {
         this.state.gamesPlayed[gameKey] += 1;
       }
+      this.syncWithProfileGamification(amount, gameKey);
       this.saveState();
       this.updateHubStats();
     }
@@ -1650,9 +1764,26 @@
             <span>Tomorrow\'s fresh challenge unlocks at <strong>12:00 AM IST</strong> (${resetInfo.formattedCountdown} remaining).</span>
           </div>
 
-          <div style="display:flex; justify-content:center; gap:0.75rem;">
+          <div id="arcadeSyncStatusBox" class="arcade-sync-status-box" style="margin-bottom:1.25rem; display:flex; justify-content:center;">
+            ${progress.syncedToCloud ? `
+              <div style="display:inline-flex; align-items:center; gap:0.4rem; padding:0.45rem 0.9rem; border-radius:6px; background:rgba(16,185,129,0.12); color:#059669; font-size:0.85rem; font-weight:600; border:1px solid rgba(16,185,129,0.25);">
+                <i data-lucide="shield-check" class="btn-icon" style="width:16px; height:16px;"></i>
+                <span>✓ Score Verified &amp; Saved to Global Leaderboard</span>
+              </div>
+            ` : `
+              <div style="display:inline-flex; align-items:center; gap:0.4rem; padding:0.45rem 0.9rem; border-radius:6px; background:rgba(59,130,246,0.1); color:var(--color-primary); font-size:0.85rem; font-weight:600;">
+                <i data-lucide="loader" class="btn-icon spin" style="width:16px; height:16px;"></i>
+                <span>Saving score and updating leaderboard...</span>
+              </div>
+            `}
+          </div>
+
+          <div style="display:flex; justify-content:center; gap:0.75rem; flex-wrap:wrap;">
             <button type="button" class="back-btn arcade-lobby-back-btn" id="arcadeVictoryLobbyBtn">
               &larr; Return to Arcade Lobby
+            </button>
+            <button type="button" class="continue-resume-btn" id="arcadeVictoryLeaderboardBtn" style="padding:0.6rem 1.25rem; font-size:0.88rem; display:inline-flex; align-items:center; gap:0.4rem;">
+              <i data-lucide="trophy" class="btn-icon"></i> View Leaderboard
             </button>
           </div>
         </div>
@@ -1713,8 +1844,16 @@
         if (window.BioBuddyIcons) window.BioBuddyIcons.render(arena);
         const victoryBtn = document.getElementById('arcadeVictoryLobbyBtn');
         const backBtn = document.getElementById('arcadeBackToLobbyBtn');
+        const lbBtn = document.getElementById('arcadeVictoryLeaderboardBtn');
         if (victoryBtn) victoryBtn.addEventListener('click', () => this.showLobby());
         if (backBtn) backBtn.addEventListener('click', () => this.showLobby());
+        if (lbBtn) lbBtn.addEventListener('click', () => {
+          if (typeof window !== 'undefined' && typeof window.switchView === 'function') {
+            window.switchView('leaderboard');
+          } else if (window.BioBuddyApp && typeof window.BioBuddyApp.switchView === 'function') {
+            window.BioBuddyApp.switchView('leaderboard');
+          }
+        });
         return;
       }
 
@@ -1985,8 +2124,16 @@
         if (window.BioBuddyIcons) window.BioBuddyIcons.render(arena);
         const victoryBtn = document.getElementById('arcadeVictoryLobbyBtn');
         const backBtn = document.getElementById('arcadeBackToLobbyBtn');
+        const lbBtn = document.getElementById('arcadeVictoryLeaderboardBtn');
         if (victoryBtn) victoryBtn.addEventListener('click', () => this.showLobby());
         if (backBtn) backBtn.addEventListener('click', () => this.showLobby());
+        if (lbBtn) lbBtn.addEventListener('click', () => {
+          if (typeof window !== 'undefined' && typeof window.switchView === 'function') {
+            window.switchView('leaderboard');
+          } else if (window.BioBuddyApp && typeof window.BioBuddyApp.switchView === 'function') {
+            window.BioBuddyApp.switchView('leaderboard');
+          }
+        });
         return;
       }
 
@@ -2245,8 +2392,16 @@
         if (window.BioBuddyIcons) window.BioBuddyIcons.render(arena);
         const victoryBtn = document.getElementById('arcadeVictoryLobbyBtn');
         const backBtn = document.getElementById('arcadeBackToLobbyBtn');
+        const lbBtn = document.getElementById('arcadeVictoryLeaderboardBtn');
         if (victoryBtn) victoryBtn.addEventListener('click', () => this.showLobby());
         if (backBtn) backBtn.addEventListener('click', () => this.showLobby());
+        if (lbBtn) lbBtn.addEventListener('click', () => {
+          if (typeof window !== 'undefined' && typeof window.switchView === 'function') {
+            window.switchView('leaderboard');
+          } else if (window.BioBuddyApp && typeof window.BioBuddyApp.switchView === 'function') {
+            window.BioBuddyApp.switchView('leaderboard');
+          }
+        });
         return;
       }
 
@@ -2412,8 +2567,16 @@
         if (window.BioBuddyIcons) window.BioBuddyIcons.render(arena);
         const victoryBtn = document.getElementById('arcadeVictoryLobbyBtn');
         const backBtn = document.getElementById('arcadeBackToLobbyBtn');
+        const lbBtn = document.getElementById('arcadeVictoryLeaderboardBtn');
         if (victoryBtn) victoryBtn.addEventListener('click', () => this.showLobby());
         if (backBtn) backBtn.addEventListener('click', () => this.showLobby());
+        if (lbBtn) lbBtn.addEventListener('click', () => {
+          if (typeof window !== 'undefined' && typeof window.switchView === 'function') {
+            window.switchView('leaderboard');
+          } else if (window.BioBuddyApp && typeof window.BioBuddyApp.switchView === 'function') {
+            window.BioBuddyApp.switchView('leaderboard');
+          }
+        });
         return;
       }
 
@@ -2626,8 +2789,16 @@
         if (window.BioBuddyIcons) window.BioBuddyIcons.render(arena);
         const victoryBtn = document.getElementById('arcadeVictoryLobbyBtn');
         const backBtn = document.getElementById('arcadeBackToLobbyBtn');
+        const lbBtn = document.getElementById('arcadeVictoryLeaderboardBtn');
         if (victoryBtn) victoryBtn.addEventListener('click', () => this.showLobby());
         if (backBtn) backBtn.addEventListener('click', () => this.showLobby());
+        if (lbBtn) lbBtn.addEventListener('click', () => {
+          if (typeof window !== 'undefined' && typeof window.switchView === 'function') {
+            window.switchView('leaderboard');
+          } else if (window.BioBuddyApp && typeof window.BioBuddyApp.switchView === 'function') {
+            window.BioBuddyApp.switchView('leaderboard');
+          }
+        });
         return;
       }
 

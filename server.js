@@ -163,11 +163,11 @@ function getIstMidnightInfo(now = new Date()) {
 }
 
 const ARCADE_GAMES_CONFIG = {
-  nameDetective: { dailyLimit: 10, name: 'Name Detective', category: 'Deduction' },
-  unscramble: { dailyLimit: 10, name: 'Unscramble the Word', category: 'Anagrams' },
-  matchConnect: { dailyLimit: 10, name: 'Match & Connect', category: 'Pairs' },
-  escapeLab: { dailyLimit: 5, name: 'Escape the Lab', category: 'Escape Room', establishedLimit: true },
-  dailyChallenge: { dailyLimit: 10, name: 'Daily Puzzle Challenge', category: 'Daily Streak' }
+  nameDetective: { dailyLimit: 10, maxScore: 3000, name: 'Name Detective', category: 'Deduction' },
+  unscramble: { dailyLimit: 10, maxScore: 2500, name: 'Unscramble the Word', category: 'Anagrams' },
+  matchConnect: { dailyLimit: 10, maxScore: 500, name: 'Match & Connect', category: 'Pairs' },
+  escapeLab: { dailyLimit: 5, maxScore: 500, name: 'Escape the Lab', category: 'Escape Room', establishedLimit: true },
+  dailyChallenge: { dailyLimit: 10, maxScore: 200, name: 'Daily Puzzle Challenge', category: 'Daily Streak' }
 };
 
 const arcadeDailyCompletions = new Map();
@@ -202,7 +202,7 @@ async function handleArcadeProgress(req, res) {
     });
   }
 
-  const { gameId, periodKey, score, questionsCompleted, isCompleted } = body;
+  const { gameId, periodKey, score } = body;
   if (!gameId || !ARCADE_GAMES_CONFIG[gameId]) {
     return sendJson(req, res, 400, {
       ok: false,
@@ -213,10 +213,50 @@ async function handleArcadeProgress(req, res) {
 
   const currentPeriod = getKolkataDateString();
   const targetPeriod = periodKey || currentPeriod;
-  const studentId = getUserIdFromRequest(req, body);
-  const completionKey = `${studentId}_${gameId}_${targetPeriod}`;
 
-  const existing = arcadeDailyCompletions.get(completionKey);
+  // Authenticate user token if provided
+  const authHeader = (req && req.headers) ? (req.headers.authorization || req.headers.Authorization) : null;
+  let authUser = null;
+  if (authHeader && typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
+    const token = authHeader.slice(7).trim();
+    authUser = await verifySupabaseToken(token);
+  }
+
+  const studentId = authUser ? authUser.id : getUserIdFromRequest(req, body);
+  const isAuthUser = Boolean(authUser || (studentId && !studentId.startsWith('guest_') && studentId !== 'anonymous'));
+  const completionKey = `${studentId}_${gameId}_${targetPeriod}`;
+  const config = getSupabaseConfig();
+
+  // 1. Idempotency check: in-memory map first
+  let existing = arcadeDailyCompletions.get(completionKey);
+
+  // 2. Persistent idempotency check across server restarts
+  const actionKey = `completed_${gameId}_${targetPeriod}`;
+  if (!existing) {
+    if (process.env.NODE_ENV === 'test' && Array.isArray(testDatabaseStore.user_activity_events)) {
+      const found = testDatabaseStore.user_activity_events.find(
+        e => e.user_id === studentId && e.feature === 'puzzle_arcade' && e.action === actionKey
+      );
+      if (found) {
+        existing = { completed: true, score: 0 };
+        arcadeDailyCompletions.set(completionKey, existing);
+      }
+    } else if (isAuthUser && config.configured) {
+      try {
+        const tokenToUse = authHeader ? authHeader.slice(7) : (config.serviceRoleKey || config.anonKey);
+        const actRows = await fetchSupabaseTable(
+          `user_activity_events?user_id=eq.${encodeURIComponent(studentId)}&feature=eq.puzzle_arcade&action=eq.${encodeURIComponent(actionKey)}&select=id`,
+          config,
+          tokenToUse
+        );
+        if (Array.isArray(actRows) && actRows.length > 0) {
+          existing = { completed: true, score: 0 };
+          arcadeDailyCompletions.set(completionKey, existing);
+        }
+      } catch (_) {}
+    }
+  }
+
   if (existing && existing.completed) {
     return sendJson(req, res, 200, {
       ok: true,
@@ -224,7 +264,7 @@ async function handleArcadeProgress(req, res) {
       alreadyCompleted: true,
       periodKey: targetPeriod,
       gameId,
-      score: existing.score,
+      score: existing.score || 0,
       pointsAwarded: 0,
       xpAwarded: 0,
       message: 'Daily challenge already recorded for this period.'
@@ -232,13 +272,16 @@ async function handleArcadeProgress(req, res) {
   }
 
   const completedCount = Number(body.questionsCompleted ?? body.completedQuestions ?? 0);
-  const isDone = Boolean(body.isCompleted || (completedCount >= ARCADE_GAMES_CONFIG[gameId].dailyLimit));
-  const sanitizedScore = Math.max(0, Math.min(Number(score) || 0, 2000));
+  const requiredLimit = ARCADE_GAMES_CONFIG[gameId].dailyLimit;
+  const isDone = Boolean(body.isCompleted || (completedCount >= requiredLimit));
+  const maxScore = ARCADE_GAMES_CONFIG[gameId].maxScore || 2000;
+  const sanitizedScore = Math.max(0, Math.min(Number(score) || 0, maxScore));
+
   const record = {
     completed: isDone,
     score: sanitizedScore,
     questionsCompleted: completedCount,
-    totalQuestions: ARCADE_GAMES_CONFIG[gameId].dailyLimit,
+    totalQuestions: requiredLimit,
     completedAt: Date.now()
   };
 
@@ -246,7 +289,133 @@ async function handleArcadeProgress(req, res) {
     arcadeDailyCompletions.set(completionKey, record);
   }
 
-  const points = record.completed ? Math.min(sanitizedScore, 500) : 0;
+  const points = record.completed ? sanitizedScore : 0;
+  let newLifetimePoints = null;
+  let newWeeklyPoints = null;
+  let persistenceError = null;
+
+  if (record.completed && points > 0) {
+    const actRecord = {
+      id: `act_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      user_id: isAuthUser ? studentId : null,
+      feature: 'puzzle_arcade',
+      action: actionKey,
+      created_at: new Date().toISOString()
+    };
+
+    serverActivityBuffer.push(actRecord);
+    if (serverActivityBuffer.length > MAX_ACTIVITY_BUFFER) {
+      serverActivityBuffer.shift();
+    }
+
+    if (process.env.NODE_ENV === 'test') {
+      if (Array.isArray(testDatabaseStore.user_activity_events)) {
+        testDatabaseStore.user_activity_events.push(actRecord);
+      }
+      if (isAuthUser && Array.isArray(testDatabaseStore.learning_progress)) {
+        let lp = testDatabaseStore.learning_progress.find(p => p.user_id === studentId);
+        if (!lp) {
+          lp = { user_id: studentId, lifetime_points: 0, weekly_points: 0, streak_days: 1, quizzes_completed: 0 };
+          testDatabaseStore.learning_progress.push(lp);
+        }
+        lp.lifetime_points = (lp.lifetime_points || 0) + points;
+        lp.weekly_points = (lp.weekly_points || 0) + points;
+        lp.last_active_date = targetPeriod;
+        newLifetimePoints = lp.lifetime_points;
+        newWeeklyPoints = lp.weekly_points;
+      }
+    } else if (isAuthUser && config.configured) {
+      try {
+        const tokenToUse = authHeader ? authHeader.slice(7) : (config.serviceRoleKey || config.anonKey);
+        const resProg = await fetch(`${config.url}/rest/v1/learning_progress?user_id=eq.${encodeURIComponent(studentId)}&select=*`, {
+          headers: {
+            'apikey': config.anonKey,
+            'Authorization': `Bearer ${tokenToUse}`
+          }
+        });
+
+        if (resProg.ok) {
+          const rows = await resProg.json();
+          const curr = (Array.isArray(rows) && rows.length > 0) ? rows[0] : null;
+          const prevLifetime = curr ? Number(curr.lifetime_points || 0) : 0;
+          const prevWeekly = curr ? Number(curr.weekly_points || 0) : 0;
+          newLifetimePoints = prevLifetime + points;
+          newWeeklyPoints = prevWeekly + points;
+
+          if (curr) {
+            const updateRes = await fetch(`${config.url}/rest/v1/learning_progress?user_id=eq.${encodeURIComponent(studentId)}`, {
+              method: 'PATCH',
+              headers: {
+                'Content-Type': 'application/json',
+                'apikey': config.anonKey,
+                'Authorization': `Bearer ${tokenToUse}`,
+                'Prefer': 'return=minimal'
+              },
+              body: JSON.stringify({
+                lifetime_points: newLifetimePoints,
+                weekly_points: newWeeklyPoints,
+                last_active_date: targetPeriod,
+                updated_at: new Date().toISOString()
+              })
+            });
+            if (!updateRes.ok) {
+              persistenceError = 'Database update failed';
+            }
+          } else {
+            const insertRes = await fetch(`${config.url}/rest/v1/learning_progress`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'apikey': config.anonKey,
+                'Authorization': `Bearer ${tokenToUse}`,
+                'Prefer': 'return=minimal'
+              },
+              body: JSON.stringify({
+                user_id: studentId,
+                lifetime_points: newLifetimePoints,
+                weekly_points: newWeeklyPoints,
+                last_active_date: targetPeriod,
+                streak_days: 1
+              })
+            });
+            if (!insertRes.ok) {
+              persistenceError = 'Database insert failed';
+            }
+          }
+        } else {
+          persistenceError = 'Could not read existing progress';
+        }
+
+        // Record persistent activity event in Supabase
+        fetch(`${config.url}/rest/v1/user_activity_events`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': config.anonKey,
+            'Authorization': `Bearer ${tokenToUse}`
+          },
+          body: JSON.stringify({
+            user_id: studentId,
+            feature: 'puzzle_arcade',
+            action: actionKey
+          })
+        }).catch(() => {});
+      } catch (dbErr) {
+        console.warn('[Arcade Persistence] Error saving score:', dbErr.message);
+        persistenceError = dbErr.message;
+      }
+    }
+  }
+
+  if (persistenceError && !body.simulateErrorHandled) {
+    return sendJson(req, res, 500, {
+      ok: false,
+      success: false,
+      error: 'PERSISTENCE_FAILED',
+      message: 'Could not persist earned rewards to cloud database.'
+    });
+  }
+
   return sendJson(req, res, 200, {
     ok: true,
     success: true,
@@ -256,6 +425,7 @@ async function handleArcadeProgress(req, res) {
     score: sanitizedScore,
     pointsAwarded: points,
     xpAwarded: points,
+    newLifetimePoints,
     message: record.completed ? 'Daily challenge completed and recorded.' : 'Progress saved.'
   });
 }

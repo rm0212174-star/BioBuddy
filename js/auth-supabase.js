@@ -250,6 +250,10 @@
       return this.session;
     }
 
+    getToken() {
+      return (this.session && this.session.access_token) ? this.session.access_token : null;
+    }
+
     getOAuthError() {
       const err = this.oauthError;
       this.oauthError = null;
@@ -935,6 +939,9 @@
             if (typeof gamificationInstance.renderTopbarChip === 'function') {
               gamificationInstance.renderTopbarChip();
             }
+            if (root.BioBuddyArcade && root.BioBuddyArcade.manager && typeof root.BioBuddyArcade.manager.reconcileLocalProgress === 'function') {
+              root.BioBuddyArcade.manager.reconcileLocalProgress().catch(() => {});
+            }
           } else {
             // Genuine initialization for new accounts (0 fabricated points)
             const userMeta = this.user?.user_metadata || {};
@@ -1183,6 +1190,7 @@
           .select('user_id, lifetime_points, weekly_points, streak_days, quizzes_completed, quizzes_correct')
           .order('lifetime_points', { ascending: false })
           .order('quizzes_completed', { ascending: false })
+          .order('user_id', { ascending: true })
           .limit(limit);
 
         if (progErr) throw progErr;
