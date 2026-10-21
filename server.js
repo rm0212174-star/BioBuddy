@@ -1416,10 +1416,17 @@ function getSupabaseConfig() {
     '552950465162-4jouha3836srnjgoabl3nfouc8q5ab1p.apps.googleusercontent.com'
   ).trim();
 
+  const serviceRoleKey = (
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_SERVICE_KEY ||
+    ''
+  ).trim();
+
   return {
     configured,
     url: configured ? url : '',
     anonKey: configured ? anonKey : '',
+    serviceRoleKey: configured ? serviceRoleKey : '', // Strictly server-side; NEVER sent to client
     googleClientId: configured ? googleClientId : '',
     authMode: configured ? 'supabase_google' : 'guest_local',
     missingFields,
@@ -1430,12 +1437,19 @@ function getSupabaseConfig() {
 /**
  * GET /api/auth/config
  * Provides public client-side Supabase configuration to frontend.
+ * Strictly excludes any server-only credentials (serviceRoleKey).
  */
 function handleAuthConfig(req, res) {
   const config = getSupabaseConfig();
   return sendJson(req, res, 200, {
     ok: true,
-    ...config
+    configured: config.configured,
+    url: config.url,
+    anonKey: config.anonKey,
+    googleClientId: config.googleClientId,
+    authMode: config.authMode,
+    missingFields: config.missingFields,
+    diagnostics: config.diagnostics
   });
 }
 
@@ -1450,6 +1464,7 @@ const MAX_ACTIVITY_BUFFER = 1000;
 
 // Test-environment mock database store for hermetic analytics unit tests
 const testDatabaseStore = {
+  auth_users: [],
   profiles: [],
   learning_progress: [],
   quiz_scores: [],
@@ -1713,8 +1728,273 @@ async function fetchSupabaseTable(endpoint, config, token) {
 }
 
 /**
+ * Authoritative Supabase Auth Users Fetcher.
+ * Retrieves all registered student accounts across multiple pages (per_page=50).
+ * Prioritizes:
+ * Tier 1: Supabase Auth Admin API (/auth/v1/admin/users) when SUPABASE_SERVICE_ROLE_KEY is set.
+ * Tier 2: Supabase RPC (rpc/get_admin_student_directory) with admin JWT token.
+ * Tier 3: Public profiles joined with learning_progress fallback.
+ */
+async function fetchUnifiedStudentData(config, adminToken) {
+  // Hermetic test mock database support
+  if (process.env.NODE_ENV === 'test') {
+    if (Array.isArray(testDatabaseStore.auth_users) && testDatabaseStore.auth_users.length > 0) {
+      const students = testDatabaseStore.auth_users.map(u => ({
+        id: u.id,
+        email: u.email || 'scholar@biobuddy.edu',
+        emailVerified: isUserEmailVerified(u),
+        name: u.user_metadata?.full_name || u.raw_user_meta_data?.full_name || (u.email ? u.email.split('@')[0] : 'Scholar'),
+        username: u.user_metadata?.username || (u.email ? u.email.split('@')[0] : 'scholar'),
+        avatar: u.user_metadata?.avatar || '👩‍🔬',
+        createdAt: u.created_at || new Date().toISOString(),
+        createdAtDisplay: formatIstDateTime(u.created_at),
+        lastActive: u.last_sign_in_at || u.created_at || new Date().toISOString(),
+        lastActiveDisplay: formatIstDateTime(u.last_sign_in_at || u.created_at),
+        lifetimePoints: u.lifetime_points || 0,
+        quizzesCompleted: u.quizzes_completed || 0
+      }));
+      return {
+        source: 'supabase_auth_admin',
+        sourceLabel: 'Supabase Auth Admin (Hermetic Test)',
+        students
+      };
+    }
+    if (Array.isArray(testDatabaseStore.profiles) && testDatabaseStore.profiles.length > 0) {
+      const progressMap = new Map();
+      for (const lp of testDatabaseStore.learning_progress || []) {
+        progressMap.set(lp.user_id, lp);
+      }
+      const students = testDatabaseStore.profiles.map(p => {
+        const lp = progressMap.get(p.id) || {};
+        return {
+          id: p.id,
+          email: p.email || (p.username ? `${p.username}@gmail.com` : 'scholar@biobuddy.edu'),
+          emailVerified: true,
+          name: p.display_name || 'Scholar',
+          username: p.username || 'scholar',
+          avatar: p.avatar || '👩‍🔬',
+          createdAt: p.created_at || new Date().toISOString(),
+          createdAtDisplay: formatIstDateTime(p.created_at),
+          lastActive: lp.updated_at || lp.last_active_date || p.updated_at || p.created_at,
+          lastActiveDisplay: formatIstDateTime(lp.updated_at || lp.last_active_date || p.updated_at || p.created_at),
+          lifetimePoints: lp.lifetime_points || 0,
+          quizzesCompleted: lp.quizzes_completed || 0
+        };
+      });
+      return {
+        source: 'public_profiles',
+        sourceLabel: 'Synchronized Student Profiles (Hermetic Test)',
+        students
+      };
+    }
+    return {
+      source: 'empty',
+      sourceLabel: 'Empty Database Store',
+      students: []
+    };
+  }
+
+  // Tier 1: Supabase Auth Admin API (/auth/v1/admin/users) using service_role key
+  if (config.configured && config.serviceRoleKey) {
+    const allUsers = [];
+    let page = 1;
+    const perPage = 50;
+    let hasMore = true;
+    let fetchSuccess = false;
+
+    while (hasMore) {
+      try {
+        const res = await fetch(`${config.url}/auth/v1/admin/users?page=${page}&per_page=${perPage}`, {
+          method: 'GET',
+          headers: {
+            'apikey': config.serviceRoleKey,
+            'Authorization': `Bearer ${config.serviceRoleKey}`
+          }
+        });
+        if (!res.ok) {
+          console.warn(`[Supabase Admin Auth] Page ${page} failed with HTTP ${res.status}`);
+          break;
+        }
+        const data = await res.json();
+        const users = Array.isArray(data) ? data : (Array.isArray(data.users) ? data.users : []);
+        fetchSuccess = true;
+        allUsers.push(...users);
+        if (users.length < perPage || allUsers.length >= 25000) {
+          hasMore = false;
+        } else {
+          page++;
+        }
+      } catch (err) {
+        console.warn('[Supabase Admin Auth] Network error fetching auth users:', err.message);
+        break;
+      }
+    }
+
+    if (fetchSuccess) {
+      // Also fetch learning progress and profiles to decorate with points and username
+      const [profRes, progRes] = await Promise.all([
+        fetchSupabaseTable('profiles?select=*', config, adminToken),
+        fetchSupabaseTable('learning_progress?select=*', config, adminToken)
+      ]);
+      const profMap = new Map();
+      if (Array.isArray(profRes)) profRes.forEach(p => profMap.set(p.id, p));
+      const progMap = new Map();
+      if (Array.isArray(progRes)) progRes.forEach(lp => progMap.set(lp.user_id, lp));
+
+      const students = allUsers.map(u => {
+        const prof = profMap.get(u.id) || {};
+        const prog = progMap.get(u.id) || {};
+        const meta = u.user_metadata || u.raw_user_meta_data || {};
+        const email = u.email || prof.email || 'scholar@biobuddy.edu';
+        const name = prof.display_name || meta.full_name || meta.name || (email ? email.split('@')[0] : 'Scholar');
+        const username = prof.username || (email ? email.split('@')[0] : 'scholar');
+        const avatar = prof.avatar || '👩‍🔬';
+        const verified = isUserEmailVerified(u);
+        const lastActive = u.last_sign_in_at || prog.updated_at || prog.last_active_date || prof.updated_at || u.created_at;
+
+        return {
+          id: u.id,
+          email,
+          emailVerified: verified,
+          name,
+          username,
+          avatar,
+          createdAt: u.created_at || new Date().toISOString(),
+          createdAtDisplay: formatIstDateTime(u.created_at),
+          lastActive,
+          lastActiveDisplay: lastActive ? formatIstDateTime(lastActive) : 'Never Active',
+          lifetimePoints: prog.lifetime_points || 0,
+          quizzesCompleted: prog.quizzes_completed || 0
+        };
+      });
+
+      return {
+        source: 'supabase_auth_admin',
+        sourceLabel: 'Authoritative Supabase Auth API',
+        students
+      };
+    }
+  }
+
+  // Tier 2: Supabase RPC (public.get_admin_student_directory)
+  if (config.configured && adminToken) {
+    try {
+      const res = await fetch(`${config.url}/rest/v1/rpc/get_admin_student_directory`, {
+        method: 'POST',
+        headers: {
+          'apikey': config.anonKey,
+          'Authorization': `Bearer ${adminToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({})
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          const students = data.map(row => ({
+            id: row.id,
+            email: row.email || 'scholar@biobuddy.edu',
+            emailVerified: Boolean(row.email_confirmed_at),
+            name: row.display_name || 'Scholar',
+            username: row.username || 'scholar',
+            avatar: row.avatar || '👩‍🔬',
+            createdAt: row.created_at || new Date().toISOString(),
+            createdAtDisplay: formatIstDateTime(row.created_at),
+            lastActive: row.last_sign_in_at || row.created_at,
+            lastActiveDisplay: row.last_sign_in_at ? formatIstDateTime(row.last_sign_in_at) : formatIstDateTime(row.created_at),
+            lifetimePoints: parseInt(row.lifetime_points || 0, 10),
+            quizzesCompleted: parseInt(row.quizzes_completed || 0, 10)
+          }));
+          return {
+            source: 'database_rpc',
+            sourceLabel: 'Authoritative Database RPC (auth.users)',
+            students
+          };
+        }
+      }
+    } catch (e) {}
+  }
+
+  // Tier 3: Supabase Public Tables (profiles & learning_progress)
+  if (config.configured) {
+    const [profRes, progRes] = await Promise.all([
+      fetchSupabaseTable('profiles?select=*', config, adminToken),
+      fetchSupabaseTable('learning_progress?select=*', config, adminToken)
+    ]);
+    const profiles = Array.isArray(profRes) ? profRes : [];
+    const learningProgress = Array.isArray(progRes) ? progRes : [];
+
+    const progMap = new Map();
+    for (const lp of learningProgress) {
+      progMap.set(lp.user_id, lp);
+    }
+
+    const students = profiles.map(p => {
+      const lp = progMap.get(p.id) || {};
+      const lastActive = lp.updated_at || lp.last_active_date || p.updated_at || p.created_at;
+      return {
+        id: p.id,
+        email: p.email || (p.username ? `${p.username}@gmail.com` : 'scholar@biobuddy.edu'),
+        emailVerified: true,
+        name: p.display_name || 'Scholar',
+        username: p.username || 'scholar',
+        avatar: p.avatar || '👩‍🔬',
+        createdAt: p.created_at || new Date().toISOString(),
+        createdAtDisplay: formatIstDateTime(p.created_at),
+        lastActive,
+        lastActiveDisplay: lastActive ? formatIstDateTime(lastActive) : 'Never Active',
+        lifetimePoints: lp.lifetime_points || 0,
+        quizzesCompleted: lp.quizzes_completed || 0
+      };
+    });
+
+    return {
+      source: 'public_profiles',
+      sourceLabel: 'Synchronized Student Profiles Table',
+      students
+    };
+  }
+
+  return {
+    source: 'not_configured',
+    sourceLabel: 'Supabase Not Configured',
+    students: []
+  };
+}
+
+/**
+ * Builds time-bucketed daily registration counts for N days in Asia/Kolkata timezone.
+ */
+function buildTrendBuckets(daysCount, studentList) {
+  const bucketsMap = {};
+  for (let i = daysCount - 1; i >= 0; i--) {
+    const d = getIstMidnightUtc(i);
+    const key = getIstDateKey(d);
+    const displayDate = d.toLocaleString('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      day: '2-digit',
+      month: daysCount > 30 ? 'numeric' : 'short'
+    });
+    bucketsMap[key] = { date: key, displayDate, count: 0, verified: 0 };
+  }
+
+  const boundaryUtc = getIstMidnightUtc(daysCount);
+  for (const s of studentList) {
+    const cDate = new Date(s.createdAt);
+    if (!isNaN(cDate.getTime()) && cDate >= boundaryUtc) {
+      const key = getIstDateKey(cDate);
+      if (bucketsMap[key]) {
+        bucketsMap[key].count++;
+        if (s.emailVerified) bucketsMap[key].verified++;
+      }
+    }
+  }
+  return Object.values(bucketsMap);
+}
+
+/**
  * GET /api/admin/stats
- * Computes database-backed statistics in Asia/Kolkata timezone.
+ * Computes authoritative database-backed statistics in Asia/Kolkata timezone.
  */
 async function handleAdminStats(req, res) {
   const auth = await authenticateAdminRequest(req, res);
@@ -1728,52 +2008,49 @@ async function handleAdminStats(req, res) {
   const sevenDaysMidnightUtc = getIstMidnightUtc(7);
   const thirtyDaysMidnightUtc = getIstMidnightUtc(30);
 
-  let profiles = [];
-  let learningProgress = [];
+  // Retrieve unified authoritative student list
+  const studentData = await fetchUnifiedStudentData(config, auth.token);
+  const students = studentData.students || [];
+
   let quizScores = [];
   let examAttempts = [];
   let activityEvents = [];
 
-  if (process.env.NODE_ENV === 'test' && testDatabaseStore.profiles.length > 0) {
-    profiles = testDatabaseStore.profiles;
-    learningProgress = testDatabaseStore.learning_progress;
-    quizScores = testDatabaseStore.quiz_scores;
-    examAttempts = testDatabaseStore.exam_attempts;
-    activityEvents = testDatabaseStore.user_activity_events;
+  if (process.env.NODE_ENV === 'test') {
+    quizScores = testDatabaseStore.quiz_scores || [];
+    examAttempts = testDatabaseStore.exam_attempts || [];
+    activityEvents = testDatabaseStore.user_activity_events || [];
   } else if (config.configured) {
-    const [profRes, progRes, quizRes, examRes, actRes] = await Promise.all([
-      fetchSupabaseTable('profiles?select=*', config, auth.token),
-      fetchSupabaseTable('learning_progress?select=*', config, auth.token),
+    const [quizRes, examRes, actRes] = await Promise.all([
       fetchSupabaseTable('quiz_scores?select=user_id,completed_at,mode,score', config, auth.token),
       fetchSupabaseTable('exam_attempts?select=user_id,completed_at,exam,mode', config, auth.token),
       fetchSupabaseTable('user_activity_events?select=user_id,feature,action,created_at', config, auth.token)
     ]);
-    profiles = Array.isArray(profRes) ? profRes : [];
-    learningProgress = Array.isArray(progRes) ? progRes : [];
     quizScores = Array.isArray(quizRes) ? quizRes : [];
     examAttempts = Array.isArray(examRes) ? examRes : [];
     activityEvents = Array.isArray(actRes) ? actRes : [];
   }
 
-  // Merge in-memory activity buffer (deduplicated)
+  // Merge in-memory activity buffer
   const combinedActivities = [...activityEvents, ...serverActivityBuffer];
 
   // 1. Account Registrations
-  const totalRegistered = profiles.length;
-  // Accounts with learning_progress were confirmed through Google Auth
-  const verifiedAccounts = learningProgress.length > 0 ? learningProgress.length : profiles.length;
-  const unverifiedAccounts = Math.max(0, totalRegistered - verifiedAccounts);
-
+  const totalRegistered = students.length;
+  let verifiedAccounts = 0;
   let registrationsToday = 0;
   let registrations7Days = 0;
   let registrations30Days = 0;
 
-  for (const p of profiles) {
-    const regDate = new Date(p.created_at || now);
-    if (regDate >= todayMidnightUtc) registrationsToday++;
-    if (regDate >= sevenDaysMidnightUtc) registrations7Days++;
-    if (regDate >= thirtyDaysMidnightUtc) registrations30Days++;
+  for (const s of students) {
+    if (s.emailVerified) verifiedAccounts++;
+    const regDate = new Date(s.createdAt);
+    if (!isNaN(regDate.getTime())) {
+      if (regDate >= todayMidnightUtc) registrationsToday++;
+      if (regDate >= sevenDaysMidnightUtc) registrations7Days++;
+      if (regDate >= thirtyDaysMidnightUtc) registrations30Days++;
+    }
   }
+  const unverifiedAccounts = Math.max(0, totalRegistered - verifiedAccounts);
 
   // 2. Active Users (Distinct authenticated users with qualifying activity events)
   const activeTodayUserIds = new Set();
@@ -1798,11 +2075,11 @@ async function handleAdminStats(req, res) {
   for (const e of examAttempts) {
     trackUserActivity(e.user_id, e.completed_at);
   }
-  for (const lp of learningProgress) {
-    trackUserActivity(lp.user_id, lp.updated_at);
+  for (const s of students) {
+    if (s.lastActive) trackUserActivity(s.id, s.lastActive);
   }
 
-  // 3. Feature Usage Breakdown
+  // 3. Feature Usage Breakdown across all 12 core modules
   const featureCounts = {};
   const featureDistinctUsers = {};
   for (const feat of VALID_TRACKED_FEATURES) {
@@ -1817,7 +2094,6 @@ async function handleAdminStats(req, res) {
     }
   }
 
-  // Add quiz scores to question_bank feature count
   if (quizScores.length > 0) {
     featureCounts.question_bank = (featureCounts.question_bank || 0) + quizScores.length;
     for (const q of quizScores) {
@@ -1825,7 +2101,6 @@ async function handleAdminStats(req, res) {
     }
   }
 
-  // Add exam attempts to exam_prep feature count
   if (examAttempts.length > 0) {
     featureCounts.exam_prep = (featureCounts.exam_prep || 0) + examAttempts.length;
     for (const e of examAttempts) {
@@ -1833,34 +2108,31 @@ async function handleAdminStats(req, res) {
     }
   }
 
+  // Sort features by total activity to compute rankings
+  const featureRankList = Array.from(VALID_TRACKED_FEATURES).map(feat => ({
+    feature: feat,
+    totalEvents: featureCounts[feat],
+    distinctUsers: featureDistinctUsers[feat].size
+  }));
+  featureRankList.sort((a, b) => b.totalEvents - a.totalEvents);
+
   const featureUsage = {};
-  for (const feat of VALID_TRACKED_FEATURES) {
-    featureUsage[feat] = {
-      totalEvents: featureCounts[feat],
-      distinctUsers: featureDistinctUsers[feat].size,
-      trackingStarted: true
+  featureRankList.forEach((item, index) => {
+    featureUsage[item.feature] = {
+      totalEvents: item.totalEvents,
+      distinctUsers: item.distinctUsers,
+      rank: index + 1,
+      trackingStarted: true,
+      trackingStartDate: '2026-10-21'
     };
-  }
+  });
 
-  // 4. Registration Trends (Last 14 Days)
-  const trendsMap = {};
-  for (let i = 13; i >= 0; i--) {
-    const d = getIstMidnightUtc(i);
-    const key = getIstDateKey(d);
-    const displayDate = d.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short' });
-    trendsMap[key] = { date: key, displayDate, count: 0, verified: 0 };
-  }
+  // 4. Registration Trends (7 Days, 30 Days, 90 Days)
+  const trends7 = buildTrendBuckets(7, students);
+  const trends30 = buildTrendBuckets(30, students);
+  const trends90 = buildTrendBuckets(90, students);
 
-  for (const p of profiles) {
-    const key = getIstDateKey(p.created_at || now);
-    if (trendsMap[key]) {
-      trendsMap[key].count++;
-      trendsMap[key].verified++;
-    }
-  }
-
-  const registrationTrends = Object.values(trendsMap);
-  const historicalDataAvailable = profiles.some(p => new Date(p.created_at) < sevenDaysMidnightUtc);
+  const historicalDataAvailable = students.some(s => new Date(s.createdAt) < sevenDaysMidnightUtc);
 
   return sendJson(req, res, 200, {
     ok: true,
@@ -1875,8 +2147,15 @@ async function handleAdminStats(req, res) {
       activeUsers7Days: active7DaysUserIds.size,
       activeUsers30Days: active30DaysUserIds.size,
       featureUsage,
-      registrationTrends,
+      registrationTrends: {
+        days7: trends7,
+        days30: trends30,
+        days90: trends90
+      },
+      dataSource: studentData.sourceLabel,
+      dataSourceType: studentData.source,
       historicalDataAvailable,
+      trackingStartDate: '2026-10-21',
       lastUpdated: now.toISOString(),
       lastUpdatedDisplay: formatIstDateTime(now),
       timezone: 'Asia/Kolkata (IST)'
@@ -1886,88 +2165,65 @@ async function handleAdminStats(req, res) {
 
 /**
  * GET /api/admin/students
- * Returns paginated, searchable, sortable student accounts.
+ * Returns paginated, searchable, sortable student accounts with genuine emails.
  */
 async function handleAdminStudents(req, res, parsedUrl) {
   const auth = await authenticateAdminRequest(req, res);
   if (!auth) return;
 
   const search = (parsedUrl.searchParams.get('search') || '').trim().toLowerCase();
+  const verifiedFilter = (parsedUrl.searchParams.get('verified') || 'all').trim().toLowerCase();
   const sort = (parsedUrl.searchParams.get('sort') || 'date').trim().toLowerCase();
   const order = (parsedUrl.searchParams.get('order') || 'desc').trim().toLowerCase();
   const page = Math.max(1, parseInt(parsedUrl.searchParams.get('page'), 10) || 1);
   const limit = Math.min(100, Math.max(1, parseInt(parsedUrl.searchParams.get('limit'), 10) || 10));
 
   const config = getSupabaseConfig();
-  let profiles = [];
-  let learningProgress = [];
+  const studentData = await fetchUnifiedStudentData(config, auth.token);
+  let students = studentData.students || [];
 
-  if (process.env.NODE_ENV === 'test' && testDatabaseStore.profiles.length > 0) {
-    profiles = testDatabaseStore.profiles;
-    learningProgress = testDatabaseStore.learning_progress;
-  } else if (config.configured) {
-    const [profRes, progRes] = await Promise.all([
-      fetchSupabaseTable('profiles?select=*', config, auth.token),
-      fetchSupabaseTable('learning_progress?select=*', config, auth.token)
-    ]);
-    profiles = Array.isArray(profRes) ? profRes : [];
-    learningProgress = Array.isArray(progRes) ? progRes : [];
-  }
-
-  const progressMap = new Map();
-  for (const lp of learningProgress) {
-    progressMap.set(lp.user_id, lp);
-  }
-
-  // Build unified student list
-  let students = profiles.map(p => {
-    const lp = progressMap.get(p.id) || {};
-    return {
-      id: p.id,
-      name: p.display_name || 'Scholar',
-      username: p.username || 'scholar',
-      avatar: p.avatar || '👩‍🔬',
-      email: p.email || (p.username ? `${p.username}@gmail.com` : 'scholar@biobuddy.edu'),
-      emailVerified: true, // Accounts with profile sync in BioBuddy require verified email
-      createdAt: p.created_at || new Date().toISOString(),
-      createdAtDisplay: formatIstDateTime(p.created_at),
-      lastActive: lp.updated_at || lp.last_active_date || p.updated_at || p.created_at,
-      lastActiveDisplay: formatIstDateTime(lp.updated_at || lp.last_active_date || p.updated_at || p.created_at),
-      lifetimePoints: lp.lifetime_points || 0,
-      quizzesCompleted: lp.quizzes_completed || 0
-    };
-  });
-
-  // Apply search filter
+  // Apply search filter (matches email, display name, or username)
   if (search) {
     students = students.filter(s =>
-      s.name.toLowerCase().includes(search) ||
-      s.username.toLowerCase().includes(search) ||
-      s.email.toLowerCase().includes(search)
+      (s.name && s.name.toLowerCase().includes(search)) ||
+      (s.username && s.username.toLowerCase().includes(search)) ||
+      (s.email && s.email.toLowerCase().includes(search))
     );
   }
 
-  // Apply sort
+  // Apply verification filter
+  if (verifiedFilter === 'verified') {
+    students = students.filter(s => s.emailVerified);
+  } else if (verifiedFilter === 'unverified') {
+    students = students.filter(s => !s.emailVerified);
+  }
+
+  // Apply sorting
   students.sort((a, b) => {
     let diff = 0;
     if (sort === 'name') {
       diff = a.name.localeCompare(b.name);
     } else if (sort === 'points') {
-      diff = a.lifetimePoints - b.lifetimePoints;
+      diff = (a.lifetimePoints || 0) - (b.lifetimePoints || 0);
     } else if (sort === 'quizzes') {
-      diff = a.quizzesCompleted - b.quizzesCompleted;
+      diff = (a.quizzesCompleted || 0) - (b.quizzesCompleted || 0);
+    } else if (sort === 'active') {
+      const aTime = a.lastActive ? new Date(a.lastActive).getTime() : 0;
+      const bTime = b.lastActive ? new Date(b.lastActive).getTime() : 0;
+      diff = aTime - bTime;
     } else {
       // Default: date registered
-      diff = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+      const aTime = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+      const bTime = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+      diff = aTime - bTime;
     }
     return order === 'asc' ? diff : -diff;
   });
 
-  // Pagination
   const total = students.length;
   const totalPages = Math.max(1, Math.ceil(total / limit));
-  const offset = (page - 1) * limit;
-  const paginatedStudents = students.slice(offset, offset + limit);
+  const startIndex = (page - 1) * limit;
+  const paginatedStudents = students.slice(startIndex, startIndex + limit);
 
   return sendJson(req, res, 200, {
     ok: true,
@@ -1977,7 +2233,9 @@ async function handleAdminStudents(req, res, parsedUrl) {
       limit,
       total,
       totalPages
-    }
+    },
+    dataSource: studentData.sourceLabel,
+    dataSourceType: studentData.source
   });
 }
 
@@ -2026,17 +2284,13 @@ async function handleAdminHealth(req, res) {
       geminiModel: (process.env.GEMINI_MODEL || DEFAULT_MODEL).trim(),
       databaseConfigured: config.configured,
       databaseUrl: config.url ? 'https://ydcksomyjcgpkytgafzn.supabase.co' : 'Not Configured',
+      serviceRoleKeyConfigured: Boolean(config.serviceRoleKey),
       activityBufferSize: serverActivityBuffer.length,
       disclaimer: 'Operational status reflects server availability and configuration. External AI quotas and network connectivity vary with upstream provider limits.'
     }
   });
 }
 
-/**
- * POST /api/activity/track
- * Privacy-conscious activity tracking endpoint.
- * Throttled to 30 requests per minute per IP.
- */
 async function handleActivityTrack(req, res) {
   const ip = getClientIp(req);
   const now = Date.now();

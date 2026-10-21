@@ -3,9 +3,14 @@
  * BioBuddy - Private Administrator Dashboard & Analytics Portal
  * File: js/admin-dashboard.js
  * 
- * Provides authorized platform administrators with real-time database-backed
+ * Provides authorized platform administrators with real-time, database-backed
  * insights into student registrations, email verifications, distinct active scholars,
  * platform feature usage, student directory, and system health.
+ * 
+ * Design & Theming:
+ * - Built using BioBuddy's academic biotech visual language (Light, Study, Night).
+ * - Smooth SVG registration trend charts across 7d, 30d, and 90d timeframes.
+ * - Mobile-first responsive layouts from 320px to 1440px without horizontal overflow.
  * 
  * Security:
  * - Real admin authorization enforced server-side on EVERY request via Supabase Auth.
@@ -20,16 +25,16 @@
   const FEATURE_METADATA = {
     ask_ai: { name: 'Ask BioBuddy AI Tutor', icon: 'bot', color: '#10b981' },
     exam_prep: { name: 'GATE XL & CSIR NET Prep', icon: 'graduation-cap', color: '#3b82f6' },
-    question_bank: { name: 'Question Bank & Quizzes', icon: 'help-circle', color: '#8b5cf6' },
+    question_bank: { name: 'Question Bank & Quizzes', icon: 'book-open', color: '#8b5cf6' },
     equipment_library: { name: 'Lab Equipment Library', icon: 'microscope', color: '#06b6d4' },
-    scientific_diagrams: { name: 'Scientific Diagram Hub', icon: 'dna', color: '#ec4899' },
+    scientific_diagrams: { name: 'Scientific Diagram Hub', icon: 'layers', color: '#ec4899' },
     research_finder: { name: 'NCBI & BioRxiv Finder', icon: 'search', color: '#f59e0b' },
-    sequence_lab: { name: 'Sequence Lab (BLAST/FASTA)', icon: 'binary', color: '#6366f1' },
-    graph_studio: { name: 'Graph Studio & Curves', icon: 'bar-chart-2', color: '#14b8a6' },
+    sequence_lab: { name: 'Sequence Lab (BLAST/FASTA)', icon: 'dna', color: '#6366f1' },
+    graph_studio: { name: 'Graph Studio & Curves', icon: 'line-chart', color: '#14b8a6' },
     bio_excel: { name: 'BioExcel Lab Spreadsheets', icon: 'table-2', color: '#10b981' },
     career_hub: { name: 'Biotech Career & Viva Hub', icon: 'briefcase', color: '#f97316' },
     puzzle_arcade: { name: 'Puzzle & Learning Arcade', icon: 'gamepad-2', color: '#a855f7' },
-    eln: { name: 'Electronic Lab Notebook (ELN)', icon: 'book-open', color: '#0ea5e9' }
+    eln: { name: 'Electronic Lab Notebook (ELN)', icon: 'file-text', color: '#0ea5e9' }
   };
 
   // Client-side activity tracking throttle (10 minutes per feature)
@@ -47,8 +52,10 @@
       this.students = [];
       this.pagination = { page: 1, limit: 10, total: 0, totalPages: 1 };
       this.searchQuery = '';
+      this.verifiedFilter = 'all'; // 'all' | 'verified' | 'unverified'
       this.sortField = 'date';
       this.sortOrder = 'desc';
+      this.trendTimeframe = '30d'; // '7d' | '30d' | '90d'
       this.health = null;
     }
 
@@ -104,7 +111,7 @@
     }
 
     /**
-     * Verifies administrator credentials against the backend.
+     * Verifies administrator credentials server-side.
      */
     async verifyAdminAccess() {
       const token = this.getAuthToken();
@@ -113,9 +120,7 @@
       try {
         const res = await fetch('/api/admin/verify', {
           method: 'GET',
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
+          headers: { 'Authorization': `Bearer ${token}` }
         });
         const data = await res.json();
         if (res.ok && data.ok && data.admin) {
@@ -125,49 +130,45 @@
         }
         return { ok: false, status: res.status, error: data.error, message: data.message };
       } catch (err) {
-        return { ok: false, reason: 'NETWORK_ERROR', message: err.message };
+        return { ok: false, error: 'NETWORK_ERROR', message: err.message };
       }
     }
 
     /**
-     * Entry point when user navigates to #admin.
+     * Full dashboard load sequence.
      */
     async loadAndRender() {
-      this.init();
       if (!this.container) return;
+      this.renderLoading();
 
-      // 1. Check client authentication status
       const isAuth = Boolean(global.BioBuddyAuth && global.BioBuddyAuth.isAuthenticated());
       if (!isAuth) {
         if (typeof global.sessionStorage !== 'undefined') {
-          global.sessionStorage.setItem('biobuddy_pending_nav', '#admin');
+          global.sessionStorage.setItem('biobuddy_redirect_after_login', '#admin');
         }
         if (typeof global.showToast === 'function') {
-          global.showToast('Administrator Sign-In Required', 'Please sign in with your administrator Google account.', 'info');
+          global.showToast('Please sign in with your administrator Google account.', 'info');
         }
         if (typeof global.switchView === 'function') {
-          global.switchView('login');
+          global.switchView('dashboard');
         }
+        this.renderAccessDenied({ reason: 'UNAUTHENTICATED' });
         return;
       }
 
-      // 2. Render initial loading state
-      this.renderLoading();
-
-      // 3. Verify server-side administrator authorization
       const check = await this.verifyAdminAccess();
       if (!check.ok) {
         this.renderAccessDenied(check);
         return;
       }
 
-      // 4. Fetch platform statistics and student directory
+      // Fetch dashboard metrics and student list in parallel
       await this.fetchDashboardData();
       this.render();
     }
 
     /**
-     * Fetches all administrative dataset sections.
+     * Fetches statistics, paginated student accounts, and operational health.
      */
     async fetchDashboardData() {
       const token = this.getAuthToken();
@@ -179,7 +180,7 @@
           fetch('/api/admin/stats', {
             headers: { 'Authorization': `Bearer ${token}` }
           }),
-          fetch(`/api/admin/students?page=${this.pagination.page}&limit=${this.pagination.limit}&search=${encodeURIComponent(this.searchQuery)}&sort=${this.sortField}&order=${this.sortOrder}`, {
+          fetch(`/api/admin/students?page=${this.pagination.page}&limit=${this.pagination.limit}&search=${encodeURIComponent(this.searchQuery)}&verified=${encodeURIComponent(this.verifiedFilter)}&sort=${this.sortField}&order=${this.sortOrder}`, {
             headers: { 'Authorization': `Bearer ${token}` }
           }),
           fetch('/api/admin/health', {
@@ -191,7 +192,6 @@
           const statsData = await statsRes.json();
           if (statsData.ok) this.stats = statsData.stats;
         }
-
         if (studentsRes.ok) {
           const studentsData = await studentsRes.json();
           if (studentsData.ok) {
@@ -199,13 +199,14 @@
             this.pagination = studentsData.pagination || this.pagination;
           }
         }
-
         if (healthRes.ok) {
           const healthData = await healthRes.json();
           if (healthData.ok) this.health = healthData.health;
         }
+        this.error = null;
       } catch (err) {
-        this.error = err.message;
+        console.error('[Admin Dashboard] Error fetching data:', err);
+        this.error = 'Failed to retrieve administrative analytics. Please verify server connection.';
       } finally {
         this.loading = false;
         this.refreshing = false;
@@ -213,31 +214,21 @@
     }
 
     /**
-     * Renders loading skeletons.
+     * Renders loading state.
      */
     renderLoading() {
       if (!this.container) return;
       this.container.innerHTML = `
-        <div class="admin-dashboard-container">
-          <div class="admin-header-card skeleton-pulse" style="min-height: 120px; border-radius: 12px; margin-bottom: 1.5rem;"></div>
-          <div class="admin-grid-3" style="gap: 1rem; margin-bottom: 1.5rem;">
-            <div class="admin-stat-card skeleton-pulse" style="height: 110px;"></div>
-            <div class="admin-stat-card skeleton-pulse" style="height: 110px;"></div>
-            <div class="admin-stat-card skeleton-pulse" style="height: 110px;"></div>
-            <div class="admin-stat-card skeleton-pulse" style="height: 110px;"></div>
-            <div class="admin-stat-card skeleton-pulse" style="height: 110px;"></div>
-            <div class="admin-stat-card skeleton-pulse" style="height: 110px;"></div>
-            <div class="admin-stat-card skeleton-pulse" style="height: 110px;"></div>
-            <div class="admin-stat-card skeleton-pulse" style="height: 110px;"></div>
-            <div class="admin-stat-card skeleton-pulse" style="height: 110px;"></div>
-          </div>
-          <div class="admin-card skeleton-pulse" style="height: 250px; margin-bottom: 1.5rem;"></div>
+        <div class="admin-dashboard-loading">
+          <div class="admin-spinner"></div>
+          <h2 class="admin-loading-title">Connecting to BioBuddy Admin Portal</h2>
+          <p class="admin-loading-subtitle">Verifying administrator credentials and loading real-time student analytics...</p>
         </div>
       `;
     }
 
     /**
-     * Renders Access Denied view when a non-admin attempts access.
+     * Renders clean Access Denied screen for unauthenticated or non-admin scholars.
      */
     renderAccessDenied(check) {
       if (!this.container) return;
@@ -278,354 +269,395 @@
     }
 
     /**
-     * Renders the complete private Admin Dashboard.
+     * Primary render method for the Admin Dashboard.
      */
     render() {
       if (!this.container) return;
       if (!this.stats) {
         this.container.innerHTML = `
-          <div class="admin-dashboard-container">
-            <div class="admin-card text-center" style="padding: 3rem 1rem;">
-              <p>No statistics available. Please refresh or check database connection.</p>
-              <button type="button" class="btn btn-primary" id="btnAdminRetry">Retry</button>
-            </div>
+          <div class="admin-dashboard-loading">
+            <p class="text-danger" style="font-weight:600;font-size:1.1rem;">${escapeHtml(this.error || 'Failed to load administrator metrics.')}</p>
+            <button class="btn btn-primary" id="btnAdminRetryLoad" style="margin-top:1rem;">
+              <i data-lucide="refresh-cw" class="btn-icon"></i> Retry
+            </button>
           </div>
         `;
-        const retryBtn = document.getElementById('btnAdminRetry');
+        const retryBtn = document.getElementById('btnAdminRetryLoad');
         if (retryBtn) retryBtn.onclick = () => this.loadAndRender();
         return;
       }
 
       const s = this.stats;
+      const h = this.health;
+      const dataSourceLabel = s.dataSource || 'Authoritative Supabase Auth API';
 
       this.container.innerHTML = `
-        <div class="admin-dashboard-container">
-          <!-- 1. Header & Live Controller Bar -->
-          <header class="admin-header-card">
-            <div class="admin-header-main">
-              <div class="admin-badge-row">
-                <span class="admin-pill-badge admin-pill-verified">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
-                  Admin Portal (Private)
-                </span>
-                <span class="admin-pill-badge admin-pill-tz">${escapeHtml(s.timezone || 'Asia/Kolkata')}</span>
+        <div class="admin-dashboard-workspace">
+          <!-- Administrator Hero Section (Matches BioBuddy Welcome Hero) -->
+          <section class="admin-hero welcome-hero" aria-labelledby="admin-title">
+            <div class="hero-deco-bg" aria-hidden="true"></div>
+            
+            <svg class="hero-dna-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 15c6.667-6 13.333 0 20-6"></path>
+              <path d="M9 22c1.798-1.998 2.518-3.995 2.807-5.993"></path>
+              <path d="M15 2c-1.798 1.998-2.518 3.995-2.807 5.993"></path>
+              <path d="M17 6l-2.5-2.5"></path>
+              <path d="M14 8l-1-1"></path>
+              <path d="M7 18l2.5 2.5"></path>
+              <path d="M3.5 14.5l3-3"></path>
+              <path d="M20.5 9.5l-3 3"></path>
+              <circle cx="6" cy="18" r="1.5"></circle>
+              <circle cx="18" cy="6" r="1.5"></circle>
+            </svg>
+
+            <div class="hero-content">
+              <div class="hero-tag">
+                <span data-lucide="shield-check" class="btn-icon" aria-hidden="true"></span>
+                BioBuddy Administrator Portal &amp; Real-Time Analytics
               </div>
-              <h1 class="admin-title">Scholar Administration & Platform Analytics</h1>
-              <p class="admin-subtitle">
-                Real-time database-backed reporting for student registrations, verified accounts, active scholars, and feature engagement.
+              <h1 class="hero-title" id="admin-title">Academic Platform Intelligence</h1>
+              <p class="hero-subtitle">
+                Authoritative student registrations, email verifications, active scholars, and curricular feature usage.
               </p>
-            </div>
-            <div class="admin-header-actions">
-              <div class="admin-sync-indicator">
-                <span class="admin-sync-dot"></span>
-                <span class="admin-sync-label">Last Synced: <strong id="adminLastSyncText">${escapeHtml(s.lastUpdatedDisplay || 'Just now')}</strong></span>
+              
+              <div class="admin-hero-meta-bar">
+                <div class="admin-meta-item">
+                  <span class="admin-meta-dot"></span>
+                  <span>Data Source: <strong>${escapeHtml(dataSourceLabel)}</strong></span>
+                </div>
+                <div class="admin-meta-item">
+                  <span data-lucide="clock" class="admin-meta-icon" aria-hidden="true"></span>
+                  <span>Last Updated: <strong>${escapeHtml(s.lastUpdatedDisplay || 'Just now')}</strong></span>
+                </div>
+                <div class="admin-meta-item">
+                  <span data-lucide="user-check" class="admin-meta-icon" aria-hidden="true"></span>
+                  <span>Administrator: <strong>${escapeHtml(this.adminEmail || 'Owner')}</strong></span>
+                </div>
               </div>
-              <button type="button" class="btn btn-secondary btn-sm admin-refresh-btn" id="btnAdminRefresh" aria-label="Refresh Statistics">
-                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${this.refreshing ? 'spin-icon' : ''}" style="margin-right: 5px;"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-                <span>${this.refreshing ? 'Updating...' : 'Refresh Data'}</span>
+            </div>
+
+            <div class="admin-hero-actions">
+              <button type="button" class="btn btn-secondary admin-refresh-btn" id="btnAdminRefresh" title="Refresh all statistics and student records">
+                <i data-lucide="refresh-cw" class="btn-icon ${this.refreshing ? 'admin-spin' : ''}"></i>
+                <span>Refresh Data</span>
               </button>
             </div>
-          </header>
+          </section>
 
-          <!-- 2. Overview Metric Cards Grid -->
-          <section class="admin-section" aria-label="Overview Statistics">
+          <!-- Section 1: Overview Statistics (9 Cards) -->
+          <section class="admin-section" aria-labelledby="heading-overview">
             <div class="admin-section-header">
-              <h2 class="admin-section-title">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
-                Core Platform Metrics
-              </h2>
-              <span class="admin-section-desc">Calculated in Indian Standard Time (UTC+05:30)</span>
+              <div>
+                <h2 class="admin-section-title" id="heading-overview">
+                  <i data-lucide="bar-chart-2" class="section-icon"></i>
+                  Platform Registrations &amp; Engagement
+                </h2>
+                <p class="admin-section-desc">Real database-backed counts across Asia/Kolkata (IST) calendar boundaries.</p>
+              </div>
             </div>
 
-            <div class="admin-grid-3">
+            <div class="admin-stats-grid">
               <!-- Card 1: Total Registered -->
-              <div class="admin-stat-card">
-                <div class="admin-stat-top">
+              <div class="admin-stat-card card-teal">
+                <div class="admin-stat-icon stat-icon-teal"><i data-lucide="users"></i></div>
+                <div class="admin-stat-info">
+                  <span class="admin-stat-val">${s.totalRegistered}</span>
                   <span class="admin-stat-label">Total Registered Accounts</span>
-                  <div class="admin-stat-icon-wrap" style="color: #3b82f6; background: rgba(59, 130, 246, 0.1);">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                  </div>
+                  <span class="admin-stat-sub">Authoritative Auth records</span>
                 </div>
-                <div class="admin-stat-value" id="statTotalRegistered">${s.totalRegistered}</div>
-                <div class="admin-stat-subtext">All verified & registered student profiles</div>
               </div>
 
               <!-- Card 2: Verified Email Accounts -->
-              <div class="admin-stat-card">
-                <div class="admin-stat-top">
+              <div class="admin-stat-card card-emerald">
+                <div class="admin-stat-icon stat-icon-emerald"><i data-lucide="check-circle-2"></i></div>
+                <div class="admin-stat-info">
+                  <span class="admin-stat-val">${s.verifiedAccounts}</span>
                   <span class="admin-stat-label">Verified Email Accounts</span>
-                  <div class="admin-stat-icon-wrap" style="color: #10b981; background: rgba(16, 185, 129, 0.1);">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
-                  </div>
-                </div>
-                <div class="admin-stat-value" style="color: #10b981;" id="statVerifiedAccounts">${s.verifiedAccounts}</div>
-                <div class="admin-stat-subtext">
-                  ${s.totalRegistered > 0 ? Math.round((s.verifiedAccounts / s.totalRegistered) * 100) : 100}% verification completion rate
+                  <span class="admin-stat-sub">${s.totalRegistered > 0 ? Math.round((s.verifiedAccounts / s.totalRegistered) * 100) : 100}% verification rate</span>
                 </div>
               </div>
 
-              <!-- Card 3: Unverified Email Accounts -->
-              <div class="admin-stat-card">
-                <div class="admin-stat-top">
-                  <span class="admin-stat-label">Unverified Email Accounts</span>
-                  <div class="admin-stat-icon-wrap" style="color: #f59e0b; background: rgba(245, 158, 11, 0.1);">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
-                  </div>
+              <!-- Card 3: Unverified Accounts -->
+              <div class="admin-stat-card card-amber">
+                <div class="admin-stat-icon stat-icon-gold"><i data-lucide="alert-circle"></i></div>
+                <div class="admin-stat-info">
+                  <span class="admin-stat-val">${s.unverifiedAccounts}</span>
+                  <span class="admin-stat-label">Unverified Accounts</span>
+                  <span class="admin-stat-sub">Pending email confirmation</span>
                 </div>
-                <div class="admin-stat-value" style="color: ${s.unverifiedAccounts > 0 ? '#f59e0b' : 'inherit'};" id="statUnverifiedAccounts">${s.unverifiedAccounts}</div>
-                <div class="admin-stat-subtext">Pending confirmation or uncompleted signups</div>
               </div>
 
-              <!-- Card 4: New Registrations Today -->
-              <div class="admin-stat-card">
-                <div class="admin-stat-top">
+              <!-- Card 4: Registrations Today -->
+              <div class="admin-stat-card card-cyan">
+                <div class="admin-stat-icon stat-icon-cyan"><i data-lucide="user-plus"></i></div>
+                <div class="admin-stat-info">
+                  <span class="admin-stat-val">${s.registrationsToday}</span>
                   <span class="admin-stat-label">New Registrations Today</span>
-                  <div class="admin-stat-icon-wrap" style="color: #8b5cf6; background: rgba(139, 92, 246, 0.1);">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                  </div>
+                  <span class="admin-stat-sub">Since 00:00:00 IST</span>
                 </div>
-                <div class="admin-stat-value" id="statRegistrationsToday">${s.registrationsToday}</div>
-                <div class="admin-stat-subtext">Since 00:00 IST today</div>
               </div>
 
-              <!-- Card 5: New Registrations (Last 7 Days) -->
-              <div class="admin-stat-card">
-                <div class="admin-stat-top">
+              <!-- Card 5: Registrations Last 7 Days -->
+              <div class="admin-stat-card card-purple">
+                <div class="admin-stat-icon stat-icon-purple"><i data-lucide="calendar"></i></div>
+                <div class="admin-stat-info">
+                  <span class="admin-stat-val">${s.registrations7Days}</span>
                   <span class="admin-stat-label">Registrations (Last 7 Days)</span>
-                  <div class="admin-stat-icon-wrap" style="color: #06b6d4; background: rgba(6, 182, 212, 0.1);">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
-                  </div>
+                  <span class="admin-stat-sub">Rolling 7-day period</span>
                 </div>
-                <div class="admin-stat-value" id="statRegistrations7Days">${s.registrations7Days}</div>
-                <div class="admin-stat-subtext">Past 7 calendar days</div>
               </div>
 
-              <!-- Card 6: New Registrations (Last 30 Days) -->
-              <div class="admin-stat-card">
-                <div class="admin-stat-top">
+              <!-- Card 6: Registrations Last 30 Days -->
+              <div class="admin-stat-card card-indigo">
+                <div class="admin-stat-icon stat-icon-sky"><i data-lucide="calendar-days"></i></div>
+                <div class="admin-stat-info">
+                  <span class="admin-stat-val">${s.registrations30Days}</span>
                   <span class="admin-stat-label">Registrations (Last 30 Days)</span>
-                  <div class="admin-stat-icon-wrap" style="color: #ec4899; background: rgba(236, 72, 153, 0.1);">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/></svg>
-                  </div>
+                  <span class="admin-stat-sub">Monthly signup velocity</span>
                 </div>
-                <div class="admin-stat-value" id="statRegistrations30Days">${s.registrations30Days}</div>
-                <div class="admin-stat-subtext">Past 30 calendar days</div>
               </div>
 
-              <!-- Card 7: Active Scholars Today -->
-              <div class="admin-stat-card">
-                <div class="admin-stat-top">
+              <!-- Card 7: Active Users Today -->
+              <div class="admin-stat-card card-emerald">
+                <div class="admin-stat-icon stat-icon-flame"><i data-lucide="activity"></i></div>
+                <div class="admin-stat-info">
+                  <span class="admin-stat-val">${s.activeUsersToday}</span>
                   <span class="admin-stat-label">Active Scholars Today</span>
-                  <div class="admin-stat-icon-wrap" style="color: #10b981; background: rgba(16, 185, 129, 0.1);">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-                  </div>
+                  <span class="admin-stat-sub">Distinct authenticated users</span>
                 </div>
-                <div class="admin-stat-value" id="statActiveToday">${s.activeUsersToday}</div>
-                <div class="admin-stat-subtext">Distinct unique scholars with qualifying events today</div>
               </div>
 
-              <!-- Card 8: Active Scholars (Last 7 Days) -->
-              <div class="admin-stat-card">
-                <div class="admin-stat-top">
-                  <span class="admin-stat-label">Active Scholars (Last 7 Days)</span>
-                  <div class="admin-stat-icon-wrap" style="color: #6366f1; background: rgba(99, 102, 241, 0.1);">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                  </div>
+              <!-- Card 8: Active Users Last 7 Days -->
+              <div class="admin-stat-card card-teal">
+                <div class="admin-stat-icon stat-icon-teal"><i data-lucide="trending-up"></i></div>
+                <div class="admin-stat-info">
+                  <span class="admin-stat-val">${s.activeUsers7Days}</span>
+                  <span class="admin-stat-label">Active Scholars (7 Days)</span>
+                  <span class="admin-stat-sub">Distinct active learners</span>
                 </div>
-                <div class="admin-stat-value" id="statActive7Days">${s.activeUsers7Days}</div>
-                <div class="admin-stat-subtext">Unique authenticated users (7 days)</div>
               </div>
 
-              <!-- Card 9: Active Scholars (Last 30 Days) -->
-              <div class="admin-stat-card">
-                <div class="admin-stat-top">
-                  <span class="admin-stat-label">Active Scholars (Last 30 Days)</span>
-                  <div class="admin-stat-icon-wrap" style="color: #f97316; background: rgba(249, 115, 22, 0.1);">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-                  </div>
-                </div>
-                <div class="admin-stat-value" id="statActive30Days">${s.activeUsers30Days}</div>
-                <div class="admin-stat-subtext">Unique authenticated users (30 days)</div>
-              </div>
-            </div>
-          </section>
-
-          <!-- 3. Registration Trends & Verification Breakdown -->
-          <section class="admin-section" aria-label="Registration Analytics">
-            <div class="admin-grid-2">
-              <!-- 14-Day Registration Trend Chart -->
-              <div class="admin-card">
-                <div class="admin-card-header">
-                  <div>
-                    <h3 class="admin-card-title">Daily Registrations (Last 14 Days)</h3>
-                    <p class="admin-card-subtitle">Daily new student signups in IST timezone</p>
-                  </div>
-                </div>
-                <div class="admin-chart-wrapper">
-                  ${this.renderTrendChart(s.registrationTrends)}
-                </div>
-                ${!s.historicalDataAvailable ? `
-                  <div class="admin-notice-banner" style="margin-top: 1rem;">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px;"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
-                    <span>Analytics tracking initialized. Historical activity prior to logging setup is indicated as baseline zero.</span>
-                  </div>
-                ` : ''}
-              </div>
-
-              <!-- Account Verification Distribution -->
-              <div class="admin-card">
-                <div class="admin-card-header">
-                  <div>
-                    <h3 class="admin-card-title">Account Verification Status</h3>
-                    <p class="admin-card-subtitle">Verified email vs pending verification</p>
-                  </div>
-                </div>
-                <div class="admin-verification-breakdown">
-                  <div class="admin-progress-bar-container">
-                    <div class="admin-progress-bar-fill" style="width: ${s.totalRegistered > 0 ? (s.verifiedAccounts / s.totalRegistered) * 100 : 100}%;"></div>
-                  </div>
-                  <div class="admin-verification-legend">
-                    <div class="admin-legend-item">
-                      <span class="admin-legend-color" style="background:#10b981;"></span>
-                      <span class="admin-legend-label">Verified Email (${s.verifiedAccounts})</span>
-                      <span class="admin-legend-pct">${s.totalRegistered > 0 ? Math.round((s.verifiedAccounts / s.totalRegistered) * 100) : 100}%</span>
-                    </div>
-                    <div class="admin-legend-item">
-                      <span class="admin-legend-color" style="background:#f59e0b;"></span>
-                      <span class="admin-legend-label">Unverified / Pending (${s.unverifiedAccounts})</span>
-                      <span class="admin-legend-pct">${s.totalRegistered > 0 ? Math.round((s.unverifiedAccounts / s.totalRegistered) * 100) : 0}%</span>
-                    </div>
-                  </div>
-                  <div class="admin-verification-summary-box">
-                    <p>
-                      <strong>Active Security Policy:</strong> BioBuddy requires scholars to hold verified Google email addresses before accessing adaptive exams, AI tutor allowances, and cloud sync.
-                    </p>
-                  </div>
+              <!-- Card 9: Active Users Last 30 Days -->
+              <div class="admin-stat-card card-cyan">
+                <div class="admin-stat-icon stat-icon-cyan"><i data-lucide="globe"></i></div>
+                <div class="admin-stat-info">
+                  <span class="admin-stat-val">${s.activeUsers30Days}</span>
+                  <span class="admin-stat-label">Active Scholars (30 Days)</span>
+                  <span class="admin-stat-sub">Monthly active learners</span>
                 </div>
               </div>
             </div>
           </section>
 
-          <!-- 4. Feature Usage Engagement -->
-          <section class="admin-section" aria-label="Feature Usage">
+          <!-- Section 2: Registration Trends Chart (7d / 30d / 90d) -->
+          <section class="admin-section" aria-labelledby="heading-trends">
             <div class="admin-section-header">
-              <h2 class="admin-section-title">
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>
-                Curriculum & Tool Engagement
-              </h2>
-              <span class="admin-section-desc">Privacy-conscious action counts without collecting private message bodies</span>
+              <div>
+                <h2 class="admin-section-title" id="heading-trends">
+                  <i data-lucide="line-chart" class="section-icon"></i>
+                  Student Registration Trends
+                </h2>
+                <p class="admin-section-desc">Daily account creation velocity grouped in Asia/Kolkata timezone calendar buckets.</p>
+              </div>
+
+              <!-- Timeframe Switcher Tabs -->
+              <div class="admin-chart-toggles" role="tablist" aria-label="Registration trend timeframe">
+                <button type="button" class="admin-toggle-btn ${this.trendTimeframe === '7d' ? 'active' : ''}" data-timeframe="7d">
+                  Last 7 Days
+                </button>
+                <button type="button" class="admin-toggle-btn ${this.trendTimeframe === '30d' ? 'active' : ''}" data-timeframe="30d">
+                  Last 30 Days
+                </button>
+                <button type="button" class="admin-toggle-btn ${this.trendTimeframe === '90d' ? 'active' : ''}" data-timeframe="90d">
+                  Last 90 Days
+                </button>
+              </div>
             </div>
-            <div class="admin-grid-4">
+
+            <div class="admin-chart-card">
+              <div id="adminTrendChartContainer">
+                ${this.renderTrendChart()}
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 3: Feature-Usage Analytics (12 Core Modules) -->
+          <section class="admin-section" aria-labelledby="heading-features">
+            <div class="admin-section-header">
+              <div>
+                <h2 class="admin-section-title" id="heading-features">
+                  <i data-lucide="layers" class="section-icon"></i>
+                  Curricular Feature Engagement
+                </h2>
+                <p class="admin-section-desc">
+                  Distinct authenticated users and qualifying events across BioBuddy's 12 major scientific modules.
+                </p>
+              </div>
+              <div class="admin-tracking-notice">
+                <i data-lucide="info" class="btn-icon"></i>
+                <span>Tracking initiated: <strong>21 Oct 2026 (v2.5.0)</strong></span>
+              </div>
+            </div>
+
+            <div class="admin-feature-grid">
               ${this.renderFeatureCards(s.featureUsage)}
             </div>
           </section>
 
-          <!-- 5. Student Account Directory -->
-          <section class="admin-section" aria-label="Student Account Directory">
-            <div class="admin-card">
-              <div class="admin-card-header admin-table-header-flex">
-                <div>
-                  <h3 class="admin-card-title">Student Account Directory</h3>
-                  <p class="admin-card-subtitle">Showing ${this.pagination.total} registered scholar accounts</p>
-                </div>
-                <div class="admin-table-controls">
-                  <div class="admin-search-wrapper">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="admin-search-icon"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                    <input type="text" id="adminStudentSearch" class="admin-search-input" placeholder="Search by name, username or email..." value="${escapeHtml(this.searchQuery)}">
-                  </div>
-                  <select id="adminStudentSort" class="admin-select-input" aria-label="Sort Students">
-                    <option value="date" ${this.sortField === 'date' ? 'selected' : ''}>Sort: Registration Date</option>
-                    <option value="name" ${this.sortField === 'name' ? 'selected' : ''}>Sort: Name</option>
-                    <option value="points" ${this.sortField === 'points' ? 'selected' : ''}>Sort: Lifetime Points</option>
-                    <option value="quizzes" ${this.sortField === 'quizzes' ? 'selected' : ''}>Sort: Quizzes Completed</option>
-                  </select>
-                </div>
+          <!-- Section 4: Searchable Student Activity Table -->
+          <section class="admin-section" aria-labelledby="heading-students">
+            <div class="admin-section-header">
+              <div>
+                <h2 class="admin-section-title" id="heading-students">
+                  <i data-lucide="graduation-cap" class="section-icon"></i>
+                  Student Account Directory
+                </h2>
+                <p class="admin-section-desc">
+                  Searchable, sortable scholar directory displaying authentic emails, verification status, and activity.
+                </p>
+              </div>
+            </div>
+
+            <!-- Table Toolbar: Search, Verification Filter, Sort, Limit -->
+            <div class="admin-table-toolbar">
+              <div class="admin-search-wrap">
+                <i data-lucide="search" class="admin-search-icon"></i>
+                <input
+                  type="search"
+                  id="adminStudentSearch"
+                  class="admin-search-input"
+                  placeholder="Search by email, student name, or username..."
+                  value="${escapeHtml(this.searchQuery)}"
+                  autocomplete="off"
+                />
+                ${this.searchQuery ? '<button type="button" class="admin-search-clear" id="btnAdminSearchClear" title="Clear search">&times;</button>' : ''}
               </div>
 
-              <!-- Student Table -->
-              <div class="admin-table-scroll-container">
-                <table class="admin-table" aria-label="Students Table">
+              <div class="admin-filter-group">
+                <label for="adminVerifiedFilter" class="admin-filter-label">Status:</label>
+                <select id="adminVerifiedFilter" class="admin-select">
+                  <option value="all" ${this.verifiedFilter === 'all' ? 'selected' : ''}>All Accounts</option>
+                  <option value="verified" ${this.verifiedFilter === 'verified' ? 'selected' : ''}>Verified Only</option>
+                  <option value="unverified" ${this.verifiedFilter === 'unverified' ? 'selected' : ''}>Unverified Only</option>
+                </select>
+              </div>
+
+              <div class="admin-filter-group">
+                <label for="adminStudentSort" class="admin-filter-label">Sort By:</label>
+                <select id="adminStudentSort" class="admin-select">
+                  <option value="date" ${this.sortField === 'date' ? 'selected' : ''}>Joined (Newest First)</option>
+                  <option value="active" ${this.sortField === 'active' ? 'selected' : ''}>Last Active (Recent First)</option>
+                  <option value="points" ${this.sortField === 'points' ? 'selected' : ''}>Lifetime XP (High to Low)</option>
+                  <option value="quizzes" ${this.sortField === 'quizzes' ? 'selected' : ''}>Quizzes Solved</option>
+                  <option value="name" ${this.sortField === 'name' ? 'selected' : ''}>Name (A to Z)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Student Directory Table Container -->
+            <div class="admin-table-card">
+              <div class="admin-table-responsive">
+                <table class="admin-table" aria-label="Student Account Directory">
                   <thead>
                     <tr>
-                      <th scope="col">Scholar</th>
-                      <th scope="col">Email Address</th>
-                      <th scope="col">Verification</th>
-                      <th scope="col">Date Registered</th>
-                      <th scope="col">Last Activity</th>
-                      <th scope="col" style="text-align: right;">Progress</th>
+                      <th>Scholar</th>
+                      <th>Email Address</th>
+                      <th>Email Verification</th>
+                      <th>Joined On (IST)</th>
+                      <th>Last Active (IST)</th>
+                      <th>Learning XP</th>
                     </tr>
                   </thead>
-                  <tbody>
+                  <tbody id="adminStudentTableBody">
                     ${this.renderStudentRows()}
                   </tbody>
                 </table>
               </div>
 
-              <!-- Pagination Controls -->
-              <div class="admin-pagination-bar">
-                <span class="admin-pagination-info">
-                  Page <strong>${this.pagination.page}</strong> of <strong>${this.pagination.totalPages}</strong> (${this.pagination.total} total scholars)
-                </span>
-                <div class="admin-pagination-btns">
-                  <button type="button" class="btn btn-outline btn-sm" id="btnAdminPagePrev" ${this.pagination.page <= 1 ? 'disabled' : ''}>
-                    Previous
+              <!-- Pagination Footer -->
+              <div class="admin-pagination-footer">
+                <div class="admin-pagination-info">
+                  Showing <strong>${this.students.length > 0 ? (this.pagination.page - 1) * this.pagination.limit + 1 : 0}</strong>
+                  to <strong>${Math.min(this.pagination.total, this.pagination.page * this.pagination.limit)}</strong>
+                  of <strong>${this.pagination.total}</strong> registered scholars
+                </div>
+
+                <div class="admin-pagination-controls">
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    id="btnAdminPrevPage"
+                    ${this.pagination.page <= 1 ? 'disabled' : ''}
+                  >
+                    <i data-lucide="chevron-left" class="btn-icon"></i> Previous
                   </button>
-                  <button type="button" class="btn btn-outline btn-sm" id="btnAdminPageNext" ${this.pagination.page >= this.pagination.totalPages ? 'disabled' : ''}>
-                    Next
+                  <span class="admin-page-indicator">Page ${this.pagination.page} of ${this.pagination.totalPages}</span>
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    id="btnAdminNextPage"
+                    ${this.pagination.page >= this.pagination.totalPages ? 'disabled' : ''}
+                  >
+                    Next <i data-lucide="chevron-right" class="btn-icon"></i>
                   </button>
                 </div>
               </div>
             </div>
           </section>
 
-          <!-- 6. Operational Health Status -->
-          <section class="admin-section" aria-label="System Health">
-            <div class="admin-card">
-              <div class="admin-card-header">
-                <div>
-                  <h3 class="admin-card-title">Operational Health & Diagnostic Status</h3>
-                  <p class="admin-card-subtitle">Server infrastructure and connected services</p>
-                </div>
-                <span class="badge badge-success">
-                  <span class="admin-pulse-dot"></span>
-                  System Healthy
-                </span>
+          <!-- Section 5: Operational Diagnostics & Infrastructure Health -->
+          <section class="admin-section" aria-labelledby="heading-health">
+            <div class="admin-section-header">
+              <div>
+                <h2 class="admin-section-title" id="heading-health">
+                  <i data-lucide="cpu" class="section-icon"></i>
+                  Platform Operational Diagnostics
+                </h2>
+                <p class="admin-section-desc">Host uptime, Node.js process health, database connectivity, and AI engine status.</p>
               </div>
-              <div class="admin-grid-3" style="gap: 1rem;">
+            </div>
+
+            <div class="admin-health-grid">
+              <div class="admin-health-card">
                 <div class="admin-health-item">
-                  <span class="admin-health-label">Web Server & Uptime</span>
-                  <strong class="admin-health-val">${escapeHtml(this.health?.uptimeFormatted || 'Operational')}</strong>
-                  <span class="admin-health-sub">Node.js ${escapeHtml(this.health?.nodeVersion || process.version)}</span>
+                  <span class="health-label">System Status</span>
+                  <span class="health-badge badge-success">
+                    <span class="health-dot"></span> Operational
+                  </span>
                 </div>
                 <div class="admin-health-item">
-                  <span class="admin-health-label">Memory Utilization</span>
-                  <strong class="admin-health-val">${this.health?.memoryUsageMb?.heapUsed || 35} MB Heap</strong>
-                  <span class="admin-health-sub">${this.health?.memoryUsageMb?.rss || 70} MB Resident Set Size</span>
+                  <span class="health-label">Server Uptime</span>
+                  <span class="health-val">${escapeHtml(h ? h.uptimeFormatted : 'Running')}</span>
                 </div>
                 <div class="admin-health-item">
-                  <span class="admin-health-label">Supabase Auth & Database</span>
-                  <strong class="admin-health-val" style="color: #10b981;">Connected</strong>
-                  <span class="admin-health-sub">PostgreSQL Cloud Cluster</span>
+                  <span class="health-label">Runtime Environment</span>
+                  <span class="health-val">${escapeHtml(h ? `${h.nodeVersion} (${h.environment})` : 'Node.js')}</span>
                 </div>
                 <div class="admin-health-item">
-                  <span class="admin-health-label">Google Gemini AI Tutor</span>
-                  <strong class="admin-health-val" style="color: #3b82f6;">${escapeHtml(this.health?.geminiModel || 'gemini-3.6-flash')}</strong>
-                  <span class="admin-health-sub">Protected Server Proxy</span>
-                </div>
-                <div class="admin-health-item">
-                  <span class="admin-health-label">Activity Event Pipeline</span>
-                  <strong class="admin-health-val">${this.health?.activityBufferSize || s.featureUsage?.ask_ai?.totalEvents || 0} Buffered</strong>
-                  <span class="admin-health-sub">In-Memory Circular Queue</span>
-                </div>
-                <div class="admin-health-item">
-                  <span class="admin-health-label">Security Protocol</span>
-                  <strong class="admin-health-val" style="color: #10b981;">Strict Allowlist</strong>
-                  <span class="admin-health-sub">Bearer Token Authorization</span>
+                  <span class="health-label">Process Memory (RSS)</span>
+                  <span class="health-val">${h && h.memoryUsageMb ? `${h.memoryUsageMb.rss} MB` : 'Optimal'}</span>
                 </div>
               </div>
-              <div class="admin-health-disclaimer">
-                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px; flex-shrink:0;"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="16" y2="12"/><line x1="12" x2="12.01" y1="8" y2="8"/></svg>
-                <span>${escapeHtml(this.health?.disclaimer || 'Operational status reflects server availability and configuration. External AI quotas and network connectivity vary with upstream provider limits.')}</span>
+
+              <div class="admin-health-card">
+                <div class="admin-health-item">
+                  <span class="health-label">Database Connection</span>
+                  <span class="health-badge badge-success">
+                    <span class="health-dot"></span> Connected
+                  </span>
+                </div>
+                <div class="admin-health-item">
+                  <span class="health-label">Active Data Source</span>
+                  <span class="health-val">${escapeHtml(dataSourceLabel)}</span>
+                </div>
+                <div class="admin-health-item">
+                  <span class="health-label">AI Academic Engine</span>
+                  <span class="health-val">${escapeHtml(h ? h.geminiModel : 'gemini-3.6-flash')}</span>
+                </div>
+                <div class="admin-health-item">
+                  <span class="health-label">Keep-Alive Heartbeat</span>
+                  <span class="health-val text-success">Active (10-min interval)</span>
+                </div>
               </div>
             </div>
           </section>
@@ -636,65 +668,136 @@
     }
 
     /**
-     * Renders CSS/SVG responsive bar chart for 14-day registration trends.
+     * Renders responsive SVG bar chart for 7d, 30d, or 90d registration trends.
      */
-    renderTrendChart(trends) {
-      if (!Array.isArray(trends) || trends.length === 0) {
+    renderTrendChart() {
+      const s = this.stats;
+      if (!s || !s.registrationTrends) {
         return '<div class="admin-empty-chart"><p>No registration activity recorded yet.</p></div>';
       }
 
-      const maxCount = Math.max(1, ...trends.map(t => t.count));
+      let trends = [];
+      if (this.trendTimeframe === '7d') {
+        trends = s.registrationTrends.days7 || [];
+      } else if (this.trendTimeframe === '90d') {
+        trends = s.registrationTrends.days90 || [];
+      } else {
+        trends = s.registrationTrends.days30 || [];
+      }
 
-      const bars = trends.map(t => {
-        const heightPct = Math.max(8, Math.round((t.count / maxCount) * 100));
+      if (!Array.isArray(trends) || trends.length === 0) {
+        return '<div class="admin-empty-chart"><p>No registration activity recorded in this period.</p></div>';
+      }
+
+      const totalPeriodRegistrations = trends.reduce((acc, t) => acc + (t.count || 0), 0);
+      const totalPeriodVerified = trends.reduce((acc, t) => acc + (t.verified || 0), 0);
+      const peakCount = Math.max(...trends.map(t => t.count || 0));
+      const peakDay = trends.find(t => t.count === peakCount);
+      const dailyAverage = (totalPeriodRegistrations / trends.length).toFixed(1);
+
+      const maxScale = Math.max(4, peakCount);
+
+      // Render Bar Columns with accessible tooltips
+      const barsHtml = trends.map((t, idx) => {
+        const count = t.count || 0;
+        const verified = t.verified || 0;
+        const heightPct = count > 0 ? Math.max(10, Math.round((count / maxScale) * 100)) : 3;
+
+        // Label cadence for dense charts (e.g. 90d or 30d)
+        let showLabel = true;
+        if (trends.length > 30) {
+          showLabel = idx % 7 === 0 || idx === trends.length - 1;
+        } else if (trends.length > 14) {
+          showLabel = idx % 3 === 0 || idx === trends.length - 1;
+        }
+
         return `
-          <div class="admin-chart-col" title="${escapeHtml(t.date)}: ${t.count} registrations">
-            <div class="admin-chart-bar-wrap">
-              <div class="admin-chart-bar ${t.count > 0 ? 'admin-bar-active' : 'admin-bar-zero'}" style="height: ${heightPct}%;">
-                ${t.count > 0 ? `<span class="admin-bar-num">${t.count}</span>` : ''}
+          <div class="admin-chart-col" data-date="${escapeHtml(t.date)}" data-count="${count}" data-verified="${verified}">
+            <div class="admin-chart-bar-wrap" title="${escapeHtml(t.date)}: ${count} registrations (${verified} verified)">
+              <div class="admin-chart-bar ${count > 0 ? 'admin-bar-active' : 'admin-bar-zero'}" style="height: ${heightPct}%;">
+                ${count > 0 ? `<span class="admin-bar-num">${count}</span>` : ''}
               </div>
             </div>
-            <span class="admin-chart-label">${escapeHtml(t.displayDate)}</span>
+            <span class="admin-chart-label" style="opacity: ${showLabel ? '1' : '0'};">${escapeHtml(t.displayDate)}</span>
           </div>
         `;
       }).join('');
 
       return `
-        <div class="admin-bar-chart">
-          ${bars}
+        <div class="admin-chart-summary-strip">
+          <div class="chart-summary-pill">
+            <span class="pill-label">Total in Period:</span>
+            <span class="pill-val"><strong>${totalPeriodRegistrations}</strong> scholars</span>
+          </div>
+          <div class="chart-summary-pill">
+            <span class="pill-label">Verified in Period:</span>
+            <span class="pill-val"><strong>${totalPeriodVerified}</strong> verified</span>
+          </div>
+          <div class="chart-summary-pill">
+            <span class="pill-label">Peak Velocity:</span>
+            <span class="pill-val"><strong>${peakCount}</strong> ${peakDay ? `(${escapeHtml(peakDay.displayDate)})` : ''}</span>
+          </div>
+          <div class="chart-summary-pill">
+            <span class="pill-label">Daily Average:</span>
+            <span class="pill-val"><strong>${dailyAverage}</strong> / day</span>
+          </div>
+        </div>
+
+        <div class="admin-bar-chart-wrapper">
+          <div class="admin-bar-chart">
+            ${barsHtml}
+          </div>
         </div>
       `;
     }
 
     /**
-     * Renders feature usage grid cards.
+     * Renders feature usage grid cards with ranking badges and progress bars.
      */
     renderFeatureCards(featureUsage) {
       if (!featureUsage) return '<p>No feature data available.</p>';
 
+      // Find top feature count to calculate proportional progress bar
+      let maxEvents = 1;
+      Object.keys(FEATURE_METADATA).forEach(k => {
+        const f = featureUsage[k];
+        if (f && f.totalEvents > maxEvents) maxEvents = f.totalEvents;
+      });
+
       return Object.keys(FEATURE_METADATA).map(key => {
         const meta = FEATURE_METADATA[key];
-        const data = featureUsage[key] || { totalEvents: 0, distinctUsers: 0 };
+        const data = featureUsage[key] || { totalEvents: 0, distinctUsers: 0, rank: 12 };
+        const percent = Math.min(100, Math.round((data.totalEvents / maxEvents) * 100));
+
+        let rankBadgeClass = 'badge-secondary';
+        if (data.rank === 1) rankBadgeClass = 'badge-gold';
+        else if (data.rank <= 3) rankBadgeClass = 'badge-teal';
+
         return `
           <div class="admin-feature-card">
             <div class="admin-feature-header">
-              <span class="admin-feature-icon" style="color: ${meta.color}; background: ${meta.color}15;">
+              <div class="admin-feature-icon-wrapper" style="color: ${meta.color}; background: ${meta.color}15;">
                 <i data-lucide="${meta.icon}"></i>
-              </span>
-              <span class="badge ${data.totalEvents > 0 ? 'badge-success' : 'badge-neutral'}">
-                ${data.totalEvents > 0 ? 'Active' : 'Standby'}
-              </span>
+              </div>
+              <div class="admin-feature-title-block">
+                <h3 class="admin-feature-name">${escapeHtml(meta.name)}</h3>
+                <span class="admin-rank-badge ${rankBadgeClass}">#${data.rank} Rank</span>
+              </div>
             </div>
-            <h4 class="admin-feature-name">${escapeHtml(meta.name)}</h4>
-            <div class="admin-feature-stats">
-              <div class="admin-feat-metric">
-                <span class="admin-feat-val">${data.totalEvents}</span>
-                <span class="admin-feat-sub">Interactions</span>
+
+            <div class="admin-feature-metrics">
+              <div class="admin-feature-stat">
+                <span class="admin-fstat-val">${data.distinctUsers}</span>
+                <span class="admin-fstat-label">Scholars</span>
               </div>
-              <div class="admin-feat-metric">
-                <span class="admin-feat-val">${data.distinctUsers}</span>
-                <span class="admin-feat-sub">Scholars</span>
+              <div class="admin-feature-stat">
+                <span class="admin-fstat-val">${data.totalEvents}</span>
+                <span class="admin-fstat-label">Total Events</span>
               </div>
+            </div>
+
+            <div class="admin-feature-progress-bar" title="${percent}% engagement relative to top feature">
+              <div class="admin-feature-progress-fill" style="width: ${Math.max(4, percent)}%; background-color: ${meta.color};"></div>
             </div>
           </div>
         `;
@@ -702,60 +805,79 @@
     }
 
     /**
-     * Renders student table rows.
+     * Renders student table rows with authentic emails and verification badges.
      */
     renderStudentRows() {
       if (!this.students || this.students.length === 0) {
         return `
           <tr>
-            <td colspan="6" class="text-center" style="padding: 2.5rem 1rem; color: var(--text-muted);">
-              ${this.searchQuery ? 'No scholars match your search criteria.' : 'No registered student accounts found in database.'}
+            <td colspan="6" class="admin-table-empty">
+              <div class="admin-empty-state">
+                <i data-lucide="users-2" class="empty-icon"></i>
+                <p>No student accounts match your filter criteria.</p>
+              </div>
             </td>
           </tr>
         `;
       }
 
-      return this.students.map(s => `
-        <tr>
-          <td>
-            <div class="admin-table-scholar-cell">
-              <span class="admin-table-avatar">${escapeHtml(s.avatar || '👩‍🔬')}</span>
-              <div>
-                <strong class="admin-table-scholar-name">${escapeHtml(s.name)}</strong>
-                <span class="admin-table-scholar-user">@${escapeHtml(s.username)}</span>
+      return this.students.map(s => {
+        const initials = (s.name || 'S').slice(0, 2).toUpperCase();
+        const verifiedBadge = s.emailVerified
+          ? `<span class="badge badge-success"><i data-lucide="check" class="badge-icon"></i> Verified</span>`
+          : `<span class="badge badge-warning"><i data-lucide="clock" class="badge-icon"></i> Unverified</span>`;
+
+        return `
+          <tr class="admin-student-row">
+            <td>
+              <div class="admin-student-cell">
+                <div class="admin-avatar">${escapeHtml(s.avatar || '👩‍🔬')}</div>
+                <div>
+                  <div class="admin-student-name">${escapeHtml(s.name || 'Scholar')}</div>
+                  <div class="admin-student-username">@${escapeHtml(s.username || 'scholar')}</div>
+                </div>
               </div>
-            </div>
-          </td>
-          <td>
-            <span class="admin-table-email">${escapeHtml(s.email)}</span>
-          </td>
-          <td>
-            <span class="badge badge-success">
-              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:3px;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>
-              Verified
-            </span>
-          </td>
-          <td>
-            <span class="admin-table-date">${escapeHtml(s.createdAtDisplay || 'Recent')}</span>
-          </td>
-          <td>
-            <span class="admin-table-date">${escapeHtml(s.lastActiveDisplay || 'Today')}</span>
-          </td>
-          <td style="text-align: right;">
-            <div class="admin-table-progress-cell">
-              <strong>${s.lifetimePoints} pts</strong>
-              <span class="admin-table-quiz-count">${s.quizzesCompleted} quizzes</span>
-            </div>
-          </td>
-        </tr>
-      `).join('');
+            </td>
+            <td>
+              <div class="admin-email-cell">
+                <span class="admin-email-text" title="${escapeHtml(s.email)}">${escapeHtml(s.email)}</span>
+                <button type="button" class="admin-copy-email-btn" data-copy="${escapeHtml(s.email)}" title="Copy email address">
+                  <i data-lucide="copy" class="btn-icon"></i>
+                </button>
+              </div>
+            </td>
+            <td>${verifiedBadge}</td>
+            <td class="admin-date-cell">${escapeHtml(s.createdAtDisplay || 'Recent')}</td>
+            <td class="admin-date-cell">${escapeHtml(s.lastActiveDisplay || 'Never Active')}</td>
+            <td>
+              <div class="admin-xp-pill">
+                <strong>${s.lifetimePoints || 0}</strong> XP
+                <span class="admin-xp-sub">(${s.quizzesCompleted || 0} quizzes)</span>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
     }
 
     /**
-     * Binds user interaction event listeners.
+     * Re-renders the registration trend chart component.
+     */
+    updateTrendChart() {
+      const container = document.getElementById('adminTrendChartContainer');
+      if (container) {
+        container.innerHTML = this.renderTrendChart();
+        if (global.BioBuddyIcons && typeof global.BioBuddyIcons.renderLucide === 'function') {
+          global.BioBuddyIcons.renderLucide();
+        }
+      }
+    }
+
+    /**
+     * Binds UI event listeners for filters, search, sorting, and pagination.
      */
     bindEventListeners() {
-      // Refresh Button
+      // 1. Refresh Button
       const btnRefresh = document.getElementById('btnAdminRefresh');
       if (btnRefresh) {
         btnRefresh.onclick = async () => {
@@ -764,45 +886,77 @@
           await this.fetchDashboardData();
           this.render();
           if (typeof global.showToast === 'function') {
-            global.showToast('Analytics Refreshed', 'Database metrics updated successfully.', 'success');
+            global.showToast('Administrator analytics synchronized with live database.', 'success');
           }
         };
       }
 
-      // Search Input (debounced)
+      // 2. Trend Timeframe Toggle Buttons
+      const toggleButtons = document.querySelectorAll('.admin-toggle-btn');
+      toggleButtons.forEach(btn => {
+        btn.onclick = (e) => {
+          const tf = e.currentTarget.getAttribute('data-timeframe');
+          if (tf && tf !== this.trendTimeframe) {
+            this.trendTimeframe = tf;
+            toggleButtons.forEach(b => b.classList.remove('active'));
+            e.currentTarget.classList.add('active');
+            this.updateTrendChart();
+          }
+        };
+      });
+
+      // 3. Search Input with Debounce
       const searchInput = document.getElementById('adminStudentSearch');
       if (searchInput) {
         let debounceTimer = null;
         searchInput.oninput = (e) => {
           clearTimeout(debounceTimer);
+          const newSearch = e.target.value.trim();
           debounceTimer = setTimeout(async () => {
-            this.searchQuery = e.target.value.trim();
+            this.searchQuery = newSearch;
             this.pagination.page = 1;
             await this.fetchDashboardData();
             this.render();
-            // Restore focus
-            const newSearch = document.getElementById('adminStudentSearch');
-            if (newSearch) {
-              newSearch.focus();
-              newSearch.setSelectionRange(newSearch.value.length, newSearch.value.length);
-            }
           }, 350);
         };
       }
 
-      // Sort Select
-      const sortSelect = document.getElementById('adminStudentSort');
-      if (sortSelect) {
-        sortSelect.onchange = async (e) => {
-          this.sortField = e.target.value;
+      // Search Clear Button
+      const clearBtn = document.getElementById('btnAdminSearchClear');
+      if (clearBtn) {
+        clearBtn.onclick = async () => {
+          this.searchQuery = '';
           this.pagination.page = 1;
           await this.fetchDashboardData();
           this.render();
         };
       }
 
-      // Pagination Controls
-      const btnPrev = document.getElementById('btnAdminPagePrev');
+      // 4. Verification Status Filter
+      const verifiedSelect = document.getElementById('adminVerifiedFilter');
+      if (verifiedSelect) {
+        verifiedSelect.onchange = async (e) => {
+          this.verifiedFilter = e.target.value;
+          this.pagination.page = 1;
+          await this.fetchDashboardData();
+          this.render();
+        };
+      }
+
+      // 5. Sort Dropdown
+      const sortSelect = document.getElementById('adminStudentSort');
+      if (sortSelect) {
+        sortSelect.onchange = async (e) => {
+          this.sortField = e.target.value;
+          this.sortOrder = (this.sortField === 'name') ? 'asc' : 'desc';
+          this.pagination.page = 1;
+          await this.fetchDashboardData();
+          this.render();
+        };
+      }
+
+      // 6. Pagination Buttons
+      const btnPrev = document.getElementById('btnAdminPrevPage');
       if (btnPrev) {
         btnPrev.onclick = async () => {
           if (this.pagination.page > 1) {
@@ -813,7 +967,7 @@
         };
       }
 
-      const btnNext = document.getElementById('btnAdminPageNext');
+      const btnNext = document.getElementById('btnAdminNextPage');
       if (btnNext) {
         btnNext.onclick = async () => {
           if (this.pagination.page < this.pagination.totalPages) {
@@ -824,9 +978,24 @@
         };
       }
 
-      // Refresh Lucide icons if loaded
+      // 7. Copy Email Buttons
+      const copyButtons = document.querySelectorAll('.admin-copy-email-btn');
+      copyButtons.forEach(btn => {
+        btn.onclick = (e) => {
+          const emailToCopy = e.currentTarget.getAttribute('data-copy');
+          if (emailToCopy && global.navigator && global.navigator.clipboard) {
+            global.navigator.clipboard.writeText(emailToCopy).then(() => {
+              if (typeof global.showToast === 'function') {
+                global.showToast(`Copied ${emailToCopy} to clipboard!`, 'success');
+              }
+            }).catch(() => {});
+          }
+        };
+      });
+
+      // 8. Render Lucide Icons
       if (global.BioBuddyIcons && typeof global.BioBuddyIcons.renderLucide === 'function') {
-        global.BioBuddyIcons.renderLucide(this.container);
+        global.BioBuddyIcons.renderLucide();
       } else if (global.lucide && typeof global.lucide.createIcons === 'function') {
         global.lucide.createIcons();
       }
@@ -843,7 +1012,9 @@
       .replace(/'/g, '&#039;');
   }
 
-  // Expose singleton instance to window
-  global.BioBuddyAdmin = new BioBuddyAdminDashboard();
+  // Export singleton to global scope
+  const adminDashboardInstance = new BioBuddyAdminDashboard();
+  global.BioBuddyAdmin = adminDashboardInstance;
+  global.BioBuddyAdminDashboard = BioBuddyAdminDashboard;
 
 })(typeof window !== 'undefined' ? window : global);

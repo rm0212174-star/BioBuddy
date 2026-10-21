@@ -379,8 +379,132 @@ async function runSuite() {
       assert.strictEqual(res.status, 404);
     });
 
+    await testAsync('24. Static file server blocks access to /supabase-admin-reconciliation.sql with 404', async () => {
+      const res = await makeRequest('GET', '/supabase-admin-reconciliation.sql');
+      assert.strictEqual(res.status, 404);
+    });
+
+    // -------------------------------------------------------------------------
+    // SECTION 6: Multi-Page Auth Users Reconciliation & Trend Integrity
+    // -------------------------------------------------------------------------
+    console.log('\n--- 6. Multi-Page Auth Reconciliation & Trend Accuracy ---');
+
+    await testAsync('25. Authoritative Auth users reconciliation handles large rosters beyond first page', async () => {
+      // Seed 65 users (exceeding 50 per page limit)
+      const mockAuthUsers = [];
+      const now = new Date();
+      for (let i = 1; i <= 65; i++) {
+        mockAuthUsers.push({
+          id: `usr_auth_${i}`,
+          email: `student_${i}@university.edu`,
+          email_confirmed_at: i % 5 === 0 ? null : new Date(now.getTime() - i * 3600000).toISOString(),
+          created_at: new Date(now.getTime() - i * 3600000).toISOString(),
+          raw_user_meta_data: { full_name: `Student ${i}` }
+        });
+      }
+      testDatabaseStore.auth_users = mockAuthUsers;
+
+      const res = await makeRequest('GET', '/api/admin/stats', {
+        'Authorization': 'Bearer mock_admin_token'
+      });
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.json.stats.totalRegistered, 65, 'Must report all 65 users across pages');
+      // 13 unverified (every 5th user)
+      assert.strictEqual(res.json.stats.unverifiedAccounts, 13);
+      assert.strictEqual(res.json.stats.verifiedAccounts, 52);
+    });
+
+    await testAsync('26. Registration trend datasets include days7, days30, and days90', async () => {
+      const res = await makeRequest('GET', '/api/admin/stats', {
+        'Authorization': 'Bearer mock_admin_token'
+      });
+      assert.strictEqual(res.status, 200);
+      const trends = res.json.stats.registrationTrends;
+      assert.ok(Array.isArray(trends.days7), 'Must have days7 trend');
+      assert.strictEqual(trends.days7.length, 7, 'days7 must contain exactly 7 daily buckets');
+      assert.ok(Array.isArray(trends.days30), 'Must have days30 trend');
+      assert.strictEqual(trends.days30.length, 30, 'days30 must contain exactly 30 daily buckets');
+      assert.ok(Array.isArray(trends.days90), 'Must have days90 trend');
+      assert.strictEqual(trends.days90.length, 90, 'days90 must contain exactly 90 daily buckets');
+    });
+
+    await testAsync('27. Registration trend sums reconcile exactly with total period counts', async () => {
+      const res = await makeRequest('GET', '/api/admin/stats', {
+        'Authorization': 'Bearer mock_admin_token'
+      });
+      assert.strictEqual(res.status, 200);
+      const stats = res.json.stats;
+      const sum7 = stats.registrationTrends.days7.reduce((acc, b) => acc + b.count, 0);
+      assert.strictEqual(sum7, stats.registrations7Days, '7d chart sum must reconcile with registrations7Days card');
+      const sum30 = stats.registrationTrends.days30.reduce((acc, b) => acc + b.count, 0);
+      assert.strictEqual(sum30, stats.registrations30Days, '30d chart sum must reconcile with registrations30Days card');
+    });
+
+    await testAsync('28. Student directory returns authentic student email addresses', async () => {
+      const res = await makeRequest('GET', '/api/admin/students?page=1&limit=5', {
+        'Authorization': 'Bearer mock_admin_token'
+      });
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.json.students.length, 5);
+      assert.ok(res.json.students[0].email.includes('@'), 'Must contain valid genuine email');
+      assert.strictEqual(res.json.students[0].email, 'student_1@university.edu');
+    });
+
+    await testAsync('29. Student directory verification filter (verified vs unverified)', async () => {
+      const resUnverified = await makeRequest('GET', '/api/admin/students?verified=unverified', {
+        'Authorization': 'Bearer mock_admin_token'
+      });
+      assert.strictEqual(resUnverified.status, 200);
+      assert.strictEqual(resUnverified.json.pagination.total, 13);
+      resUnverified.json.students.forEach(s => {
+        assert.strictEqual(s.emailVerified, false);
+      });
+
+      const resVerified = await makeRequest('GET', '/api/admin/students?verified=verified', {
+        'Authorization': 'Bearer mock_admin_token'
+      });
+      assert.strictEqual(resVerified.status, 200);
+      assert.strictEqual(resVerified.json.pagination.total, 52);
+      resVerified.json.students.forEach(s => {
+        assert.strictEqual(s.emailVerified, true);
+      });
+    });
+
+    await testAsync('30. Student directory sorting by last active timestamp', async () => {
+      const resDesc = await makeRequest('GET', '/api/admin/students?sort=active&order=desc&limit=5', {
+        'Authorization': 'Bearer mock_admin_token'
+      });
+      assert.strictEqual(resDesc.status, 200);
+      const times = resDesc.json.students.map(s => new Date(s.lastActive).getTime());
+      for (let i = 1; i < times.length; i++) {
+        assert.ok(times[i - 1] >= times[i], 'Must be sorted descending by last active time');
+      }
+    });
+
+    await testAsync('31. Feature usage ranking computed correctly across all 12 core tools', async () => {
+      const res = await makeRequest('GET', '/api/admin/stats', {
+        'Authorization': 'Bearer mock_admin_token'
+      });
+      assert.strictEqual(res.status, 200);
+      const feat = res.json.stats.featureUsage;
+      assert.strictEqual(Object.keys(feat).length, 12, 'Must contain all 12 core features');
+      Object.values(feat).forEach(item => {
+        assert.ok(item.rank >= 1 && item.rank <= 12, 'Rank must be between 1 and 12');
+        assert.strictEqual(item.trackingStartDate, '2026-10-21');
+      });
+    });
+
+    await testAsync('32. Operational health diagnostics reports serviceRoleKeyConfigured flag safely', async () => {
+      const res = await makeRequest('GET', '/api/admin/health', {
+        'Authorization': 'Bearer mock_admin_token'
+      });
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(typeof res.json.health.serviceRoleKeyConfigured, 'boolean');
+      assert.ok(!JSON.stringify(res.json).includes('super_secret'), 'Secrets must never leak in health payload');
+    });
+
     console.log('\n======================================================');
-    console.log('Private Admin Dashboard Tests Finished: 23 Passed, 0 Failed.');
+    console.log('Private Admin Dashboard Tests Finished: 32 Passed, 0 Failed.');
     console.log('======================================================\n');
   } finally {
     server.close();

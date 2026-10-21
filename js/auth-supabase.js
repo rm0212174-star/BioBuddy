@@ -1011,6 +1011,7 @@
         // 1. Update profiles table
         const profilePayload = {
           id: userId,
+          email: (this.user && this.user.email) ? this.user.email : '',
           display_name: profile.displayName || 'Scholar',
           username: profile.username || 'scholar',
           avatar: profile.avatar || '👩‍🔬',

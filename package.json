@@ -1,6 +1,6 @@
 {
   "name": "biobuddy",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "BioBuddy - Academic Biotechnology & Life Sciences Learning Platform with Secure Server-Side AI Tutor",
   "main": "server.js",
   "type": "commonjs",

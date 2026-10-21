@@ -10,6 +10,7 @@
 -- 1. Create Student Profiles Table
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
+  email text,
   display_name text not null default 'Scholar',
   username text not null default 'scholar',
   avatar text not null default 'ðŸ‘©â€ðŸ”¬',
