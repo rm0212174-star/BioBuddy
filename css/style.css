@@ -20181,6 +20181,18 @@ textarea:focus {
   margin-top: 0.4rem;
   white-space: nowrap;
   user-select: none;
+  transition: opacity 0.15s ease;
+}
+
+.admin-chart-label.no-tick-desktop {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.admin-chart-label.tick-desktop {
+  opacity: 1;
+  visibility: visible;
 }
 
 .admin-empty-chart {
@@ -20194,6 +20206,20 @@ textarea:focus {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 1.15rem;
+}
+
+@media (min-width: 560px) and (max-width: 1023px) {
+  .admin-feature-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 559px) {
+  .admin-feature-grid {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
 }
 
 .admin-feature-card {
@@ -20227,6 +20253,7 @@ textarea:focus {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .admin-feature-icon-wrapper svg {
@@ -20239,7 +20266,8 @@ textarea:focus {
   min-width: 0;
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
+  gap: 0.5rem;
 }
 
 .admin-feature-name {
@@ -20247,9 +20275,10 @@ textarea:focus {
   font-weight: 700;
   color: var(--text-main);
   margin: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  line-height: 1.3;
 }
 
 .admin-rank-badge {
@@ -20258,6 +20287,7 @@ textarea:focus {
   padding: 0.2rem 0.5rem;
   border-radius: 9999px;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .badge-gold { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
@@ -20385,6 +20415,182 @@ textarea:focus {
 
 .admin-select:focus {
   border-color: var(--color-primary);
+}
+
+.admin-toolbar-filters {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.admin-desktop-table-wrap {
+  width: 100%;
+}
+
+.admin-desktop-only {
+  display: block !important;
+}
+
+.admin-mobile-only {
+  display: none !important;
+}
+
+.admin-mobile-cards-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 0.85rem;
+}
+
+.admin-scholar-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg, 12px);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  box-shadow: var(--shadow-xs);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.admin-scholar-card:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.admin-scard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.admin-scard-identity {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.admin-scard-avatar {
+  font-size: 1.25rem;
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  border-radius: 50%;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.admin-scard-names {
+  min-width: 0;
+  flex: 1;
+}
+
+.admin-scard-name {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--text-main);
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-scard-username {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.2;
+  margin-top: 0.15rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-scard-status {
+  flex-shrink: 0;
+}
+
+.admin-scard-email-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md, 8px);
+  padding: 0.45rem 0.65rem;
+  min-width: 0;
+}
+
+.admin-scard-email-text {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.80rem;
+  color: var(--text-secondary);
+  word-break: break-all;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.admin-scard-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding-top: 0.45rem;
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.admin-scard-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.82rem;
+}
+
+.admin-scard-label {
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.admin-scard-val {
+  color: var(--text-main);
+  font-weight: 600;
+  text-align: right;
+  max-width: 65%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-scard-xp-val {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-scard-xp-val strong {
+  font-weight: 800;
+  font-size: 0.90rem;
+}
+
+.admin-scard-quiz-sub {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  font-weight: normal;
 }
 
 .admin-table-card {
@@ -20811,7 +21017,8 @@ textarea:focus {
 [data-theme="study"] .admin-health-card,
 [data-theme="study"] .admin-access-denied-card,
 [data-theme="study"] .admin-stat-card,
-[data-theme="study"] .admin-student-row {
+[data-theme="study"] .admin-student-row,
+[data-theme="study"] .admin-scholar-card {
   background: #ffffff;
   border-color: #e6dfd5;
 }
@@ -20847,6 +21054,11 @@ textarea:focus {
   color: #2e6b4f;
 }
 
+[data-theme="study"] .admin-scard-email-strip {
+  background: #f7f4ef;
+  border-color: #e6dfd5;
+}
+
 /* --- Theme Support: Night Mode (Deep Slate & Neon Cyan) --- */
 [data-theme="night"] .admin-hero.welcome-hero,
 [data-theme="dark"] .admin-hero.welcome-hero,
@@ -20863,7 +21075,9 @@ textarea:focus {
 [data-theme="night"] .admin-stat-card,
 [data-theme="dark"] .admin-stat-card,
 [data-theme="night"] .admin-student-row,
-[data-theme="dark"] .admin-student-row {
+[data-theme="dark"] .admin-student-row,
+[data-theme="night"] .admin-scholar-card,
+[data-theme="dark"] .admin-scholar-card {
   background: #1e293b;
   border-color: #334155;
 }
@@ -20887,6 +21101,12 @@ textarea:focus {
   color: #2dd4bf;
 }
 
+[data-theme="night"] .admin-scard-email-strip,
+[data-theme="dark"] .admin-scard-email-strip {
+  background: #0f172a;
+  border-color: #334155;
+}
+
 [data-theme="night"] .admin-bar-active,
 [data-theme="dark"] .admin-bar-active {
   background: linear-gradient(180deg, #2dd4bf 0%, rgba(45, 212, 191, 0.75) 100%);
@@ -20906,7 +21126,9 @@ textarea:focus {
 /* --- Responsive Layout for Mobile & Small Tablets (< 768px down to 320px) --- */
 @media (max-width: 768px) {
   .admin-dashboard-workspace {
-    padding: 1rem 0.65rem 4.5rem;
+    padding: 1rem 0.65rem calc(75px + env(safe-area-inset-bottom, 0px));
+    max-width: 100%;
+    overflow-x: hidden;
   }
 
   .admin-hero.welcome-hero {
@@ -20954,133 +21176,152 @@ textarea:focus {
     font-size: 0.75rem;
   }
 
-  .admin-feature-grid {
-    grid-template-columns: 1fr;
+  /* Compact 2x2 Grid for Chart Summary Pills */
+  .admin-chart-summary-strip {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.65rem;
+    padding-bottom: 0.85rem;
+    margin-bottom: 0.85rem;
   }
 
+  .chart-summary-pill {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.15rem;
+    font-size: 0.78rem;
+    min-width: 0;
+  }
+
+  .chart-summary-pill .pill-label {
+    font-size: 0.70rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  .chart-summary-pill .pill-val {
+    font-size: 0.82rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  /* Mobile-friendly bar chart height (140px) */
+  .admin-bar-chart {
+    height: 140px;
+    padding-top: 1rem;
+    min-width: 0;
+    gap: 0.2rem;
+  }
+
+  .admin-bar-chart-wrapper {
+    overflow-x: hidden;
+    padding-bottom: 0.25rem;
+  }
+
+  /* Mobile tick cadence */
+  .admin-chart-label.no-tick-mobile {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  .admin-chart-label.tick-mobile {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  .admin-chart-label {
+    font-size: 0.65rem;
+    margin-top: 0.3rem;
+  }
+
+  .admin-bar-num {
+    top: -16px;
+    font-size: 0.65rem;
+  }
+
+  /* Toolbar: Search 100%, Filters in 2-Column Grid */
   .admin-table-toolbar {
     flex-direction: column;
     align-items: stretch;
+    gap: 0.65rem;
   }
 
-  .admin-search-wrap,
-  .admin-filter-group,
-  .admin-select {
+  .admin-search-wrap {
     width: 100%;
-    box-sizing: border-box;
   }
 
-  /* Table collapses to clean responsive cards on mobile */
+  .admin-toolbar-filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    width: 100%;
+  }
+
+  .admin-toolbar-filters .admin-filter-group {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+
+  .admin-toolbar-filters .admin-filter-label {
+    font-size: 0.75rem;
+  }
+
+  .admin-toolbar-filters .admin-select {
+    width: 100%;
+    font-size: 0.80rem;
+    padding: 0.5rem 1.5rem 0.5rem 0.6rem;
+  }
+
+  /* Desktop Table Hidden on Mobile */
+  .admin-desktop-only {
+    display: none !important;
+  }
+
+  /* Mobile Cards Displayed on Mobile */
+  .admin-mobile-only {
+    display: flex !important;
+  }
+
+  .admin-mobile-cards-wrap {
+    padding: 0.65rem 0;
+  }
+
   .admin-table-card {
     background: transparent;
     border: none;
     box-shadow: none;
-    overflow: visible;
     border-radius: 0;
+    overflow: visible;
   }
 
-  .admin-table-responsive {
-    overflow-x: visible;
-  }
-
-  .admin-table {
-    display: block;
-    width: 100%;
-    min-width: 0 !important;
-    table-layout: auto;
-  }
-
-  .admin-table colgroup,
-  .admin-table thead {
-    display: none;
-  }
-
-  .admin-table tbody {
-    display: flex;
-    flex-direction: column;
-    gap: 0.80rem;
-    width: 100%;
-  }
-
-  .admin-student-row {
-    display: block;
-    width: 100%;
-    box-sizing: border-box;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-lg, 12px);
-    box-shadow: var(--shadow-sm);
-    padding: 0.80rem 0.90rem;
-    margin-bottom: 0;
-  }
-
-  .admin-table td {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0.45rem 0;
-    border-bottom: 1px dashed var(--border-subtle);
-    font-size: 0.82rem;
-    min-width: 0;
-    width: 100%;
-    box-sizing: border-box;
-  }
-
-  .admin-table td:last-child {
-    border-bottom: none;
-    padding-bottom: 0;
-  }
-
-  /* Scholar card header on mobile */
-  .admin-table td.admin-col-scholar {
-    padding-top: 0;
-    padding-bottom: 0.60rem;
-    border-bottom: 1px solid var(--border-color);
-    margin-bottom: 0.20rem;
-  }
-
-  .admin-table td.admin-col-scholar::before {
-    display: none !important;
-  }
-
-  .admin-table td.admin-col-scholar .admin-student-cell {
-    width: 100%;
-  }
-
-  .admin-table td::before {
-    content: attr(data-label);
-    font-weight: 700;
-    font-size: 0.72rem;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    flex-shrink: 0;
-    margin-right: 0.75rem;
-  }
-
-  .admin-table td.admin-col-email .admin-email-cell {
-    justify-content: flex-end;
-    max-width: calc(100% - 105px);
-  }
-
-  .admin-table td.admin-col-xp {
-    text-align: right;
-  }
-
-  .admin-table td.admin-col-xp .admin-xp-pill {
-    align-items: flex-end;
-  }
-
+  /* Pagination Footer on Mobile */
   .admin-pagination-footer {
     flex-direction: column;
     align-items: stretch;
     text-align: center;
     gap: 0.75rem;
-    margin-top: 0.75rem;
+    padding: 0.85rem;
+    border-radius: var(--radius-lg, 12px);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
   }
 
   .admin-pagination-controls {
     justify-content: center;
+  }
+
+  /* Diagnostics Grid on Mobile */
+  .admin-health-grid {
+    grid-template-columns: 1fr;
   }
 }
 

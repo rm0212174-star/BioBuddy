@@ -40,6 +40,34 @@
   // Client-side activity tracking throttle (10 minutes per feature)
   const lastTrackedMap = new Map();
 
+  /**
+   * Defensive validator to detect internal database UUIDs, IDs, or tokens.
+   */
+  function isUuidOrToken(str) {
+    if (!str || typeof str !== 'string') return true;
+    const s = str.trim();
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s) ||
+           s.startsWith('usr_') ||
+           /^[0-9a-f]{20,}$/i.test(s);
+  }
+
+  function sanitizeScholarDisplayName(name, username) {
+    if (name && typeof name === 'string' && !isUuidOrToken(name)) {
+      return name.trim();
+    }
+    if (username && typeof username === 'string' && !isUuidOrToken(username)) {
+      return username.trim().replace(/^@+/, '');
+    }
+    return 'Student';
+  }
+
+  function sanitizeScholarUsername(username) {
+    if (username && typeof username === 'string' && !isUuidOrToken(username)) {
+      return username.trim().replace(/^@+/, '');
+    }
+    return 'scholar';
+  }
+
   class BioBuddyAdminDashboard {
     constructor() {
       this.container = null;
@@ -596,53 +624,63 @@
                 ${this.searchQuery ? '<button type="button" class="admin-search-clear" id="btnAdminSearchClear" title="Clear search">&times;</button>' : ''}
               </div>
 
-              <div class="admin-filter-group">
-                <label for="adminVerifiedFilter" class="admin-filter-label">Status:</label>
-                <select id="adminVerifiedFilter" class="admin-select">
-                  <option value="all" ${this.verifiedFilter === 'all' ? 'selected' : ''}>All Accounts</option>
-                  <option value="verified" ${this.verifiedFilter === 'verified' ? 'selected' : ''}>Verified Only</option>
-                  <option value="unverified" ${this.verifiedFilter === 'unverified' ? 'selected' : ''}>Unverified Only</option>
-                </select>
-              </div>
+              <div class="admin-toolbar-filters">
+                <div class="admin-filter-group">
+                  <label for="adminVerifiedFilter" class="admin-filter-label">Status:</label>
+                  <select id="adminVerifiedFilter" class="admin-select">
+                    <option value="all" ${this.verifiedFilter === 'all' ? 'selected' : ''}>All Accounts</option>
+                    <option value="verified" ${this.verifiedFilter === 'verified' ? 'selected' : ''}>Verified Only</option>
+                    <option value="unverified" ${this.verifiedFilter === 'unverified' ? 'selected' : ''}>Unverified Only</option>
+                  </select>
+                </div>
 
-              <div class="admin-filter-group">
-                <label for="adminStudentSort" class="admin-filter-label">Sort By:</label>
-                <select id="adminStudentSort" class="admin-select">
-                  <option value="date" ${this.sortField === 'date' ? 'selected' : ''}>Joined (Newest First)</option>
-                  <option value="active" ${this.sortField === 'active' ? 'selected' : ''}>Last Active (Recent First)</option>
-                  <option value="points" ${this.sortField === 'points' ? 'selected' : ''}>Lifetime XP (High to Low)</option>
-                  <option value="quizzes" ${this.sortField === 'quizzes' ? 'selected' : ''}>Quizzes Solved</option>
-                  <option value="name" ${this.sortField === 'name' ? 'selected' : ''}>Name (A to Z)</option>
-                </select>
+                <div class="admin-filter-group">
+                  <label for="adminStudentSort" class="admin-filter-label">Sort By:</label>
+                  <select id="adminStudentSort" class="admin-select">
+                    <option value="date" ${this.sortField === 'date' ? 'selected' : ''}>Joined (Newest First)</option>
+                    <option value="active" ${this.sortField === 'active' ? 'selected' : ''}>Last Active (Recent First)</option>
+                    <option value="points" ${this.sortField === 'points' ? 'selected' : ''}>Lifetime XP (High to Low)</option>
+                    <option value="quizzes" ${this.sortField === 'quizzes' ? 'selected' : ''}>Quizzes Solved</option>
+                    <option value="name" ${this.sortField === 'name' ? 'selected' : ''}>Name (A to Z)</option>
+                  </select>
+                </div>
               </div>
             </div>
 
-            <!-- Student Directory Table Container -->
+            <!-- Student Directory Container -->
             <div class="admin-table-card">
-              <div class="admin-table-responsive" tabindex="0" role="region" aria-label="Student Account Directory Table Scroll Area">
-                <table class="admin-table" aria-label="Student Account Directory">
-                  <colgroup>
-                    <col class="col-scholar" />
-                    <col class="col-email" />
-                    <col class="col-status" />
-                    <col class="col-joined" />
-                    <col class="col-active" />
-                    <col class="col-xp" />
-                  </colgroup>
-                  <thead>
-                    <tr>
-                      <th scope="col" class="th-scholar">Scholar</th>
-                      <th scope="col" class="th-email">Email Address</th>
-                      <th scope="col" class="th-status">Email Verification</th>
-                      <th scope="col" class="th-joined">Joined On (IST)</th>
-                      <th scope="col" class="th-active">Last Active (IST)</th>
-                      <th scope="col" class="th-xp">Learning XP</th>
-                    </tr>
-                  </thead>
-                  <tbody id="adminStudentTableBody">
-                    ${this.renderStudentRows()}
-                  </tbody>
-                </table>
+              <!-- Desktop Table View (> 768px) -->
+              <div class="admin-desktop-table-wrap admin-desktop-only">
+                <div class="admin-table-responsive" tabindex="0" role="region" aria-label="Student Account Directory Table Scroll Area">
+                  <table class="admin-table" aria-label="Student Account Directory">
+                    <colgroup>
+                      <col class="col-scholar" />
+                      <col class="col-email" />
+                      <col class="col-status" />
+                      <col class="col-joined" />
+                      <col class="col-active" />
+                      <col class="col-xp" />
+                    </colgroup>
+                    <thead>
+                      <tr>
+                        <th scope="col" class="th-scholar">Scholar</th>
+                        <th scope="col" class="th-email">Email Address</th>
+                        <th scope="col" class="th-status">Email Verification</th>
+                        <th scope="col" class="th-joined">Joined On (IST)</th>
+                        <th scope="col" class="th-active">Last Active (IST)</th>
+                        <th scope="col" class="th-xp">Learning XP</th>
+                      </tr>
+                    </thead>
+                    <tbody id="adminStudentTableBody">
+                      ${this.renderStudentRows()}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Mobile Cards View (<= 768px) -->
+              <div class="admin-mobile-cards-wrap admin-mobile-only" id="adminStudentCardsContainer">
+                ${this.renderStudentCards()}
               </div>
 
               <!-- Pagination Footer -->
@@ -774,12 +812,28 @@
         const verified = t.verified || 0;
         const heightPct = count > 0 ? Math.max(10, Math.round((count / maxScale) * 100)) : 3;
 
-        // Label cadence for dense charts (e.g. 90d or 30d)
-        let showLabel = true;
-        if (trends.length > 30) {
-          showLabel = idx % 7 === 0 || idx === trends.length - 1;
-        } else if (trends.length > 14) {
-          showLabel = idx % 3 === 0 || idx === trends.length - 1;
+        // Responsive label cadence for dense charts (7d, 30d, 90d)
+        let showDesktop = true;
+        let showMobile = false;
+
+        if (trends.length <= 7) {
+          // 7d view:
+          // Desktop: show all 7 ticks
+          showDesktop = true;
+          // Mobile: show 4 evenly spaced ticks (days 0, 2, 4, 6)
+          showMobile = (idx === 0 || idx === 2 || idx === 4 || idx === trends.length - 1);
+        } else if (trends.length <= 30) {
+          // 30d view:
+          // Desktop: show every 3rd and last
+          showDesktop = (idx % 3 === 0 || idx === trends.length - 1);
+          // Mobile: show 5 ticks (every 7th and last, e.g. 0, 7, 14, 21, 29)
+          showMobile = (idx % 7 === 0 || idx === trends.length - 1);
+        } else {
+          // 90d view:
+          // Desktop: show every 7th and last
+          showDesktop = (idx % 7 === 0 || idx === trends.length - 1);
+          // Mobile: show 4 ticks (every 28th and last, e.g. 0, 28, 56, 89)
+          showMobile = (idx % 28 === 0 || idx === trends.length - 1);
         }
 
         return `
@@ -789,7 +843,7 @@
                 ${count > 0 ? `<span class="admin-bar-num">${count}</span>` : ''}
               </div>
             </div>
-            <span class="admin-chart-label" style="opacity: ${showLabel ? '1' : '0'};">${escapeHtml(t.displayDate)}</span>
+            <span class="admin-chart-label ${showDesktop ? 'tick-desktop' : 'no-tick-desktop'} ${showMobile ? 'tick-mobile' : 'no-tick-mobile'}">${escapeHtml(t.displayDate)}</span>
           </div>
         `;
       }).join('');
@@ -893,8 +947,10 @@
       }
 
       return this.students.map(s => {
-        const displayName = (s.name && s.name.trim()) ? s.name.trim() : (s.username ? s.username.trim() : 'Student');
-        const displayUsername = (s.username && s.username.trim()) ? s.username.trim() : 'scholar';
+        const rawName = (s.name && s.name.trim()) ? s.name.trim() : '';
+        const rawUsername = (s.username && s.username.trim()) ? s.username.trim() : '';
+        const displayName = sanitizeScholarDisplayName(rawName, rawUsername);
+        const displayUsername = sanitizeScholarUsername(rawUsername);
         const displayEmail = (s.email && s.email.trim()) ? s.email.trim() : 'No email provided';
         const verifiedBadge = s.emailVerified
           ? `<span class="badge badge-success"><i data-lucide="check" class="badge-icon"></i> Verified</span>`
@@ -952,6 +1008,91 @@
               </div>
             </td>
           </tr>
+        `;
+      }).join('');
+    }
+
+    /**
+     * Renders dedicated responsive student cards for mobile screens (<= 768px).
+     * Eliminates table squishing, provides touch-friendly layout, safe email wrapping, and copy button.
+     */
+    renderStudentCards() {
+      if (!this.students || this.students.length === 0) {
+        return `
+          <div class="admin-empty-state" style="padding: 2.5rem 1rem;">
+            <i data-lucide="users-2" class="empty-icon"></i>
+            <p>No student accounts match your filter criteria.</p>
+          </div>
+        `;
+      }
+
+      return this.students.map(s => {
+        const rawName = (s.name && s.name.trim()) ? s.name.trim() : '';
+        const rawUsername = (s.username && s.username.trim()) ? s.username.trim() : '';
+        const displayName = sanitizeScholarDisplayName(rawName, rawUsername);
+        const displayUsername = sanitizeScholarUsername(rawUsername);
+        const displayEmail = (s.email && s.email.trim()) ? s.email.trim() : 'No email provided';
+        const verifiedBadge = s.emailVerified
+          ? `<span class="badge badge-success"><i data-lucide="check" class="badge-icon"></i> Verified</span>`
+          : `<span class="badge badge-warning"><i data-lucide="clock" class="badge-icon"></i> Pending</span>`;
+
+        let lastActiveHtml = '';
+        if (!s.lastActiveDisplay || s.lastActiveDisplay === 'Never Active' || s.lastActiveDisplay === 'N/A' || s.lastActiveDisplay === 'Unknown') {
+          lastActiveHtml = `<span class="admin-not-available">Not available</span>`;
+        } else {
+          lastActiveHtml = `<span class="admin-date-val" title="${escapeHtml(s.lastActiveDisplay)}">${escapeHtml(s.lastActiveDisplay)}</span>`;
+        }
+
+        const joinedDisplay = s.createdAtDisplay || 'Recent';
+
+        return `
+          <div class="admin-scholar-card">
+            <div class="admin-scard-header">
+              <div class="admin-scard-identity">
+                <div class="admin-avatar admin-scard-avatar" aria-hidden="true">${escapeHtml(s.avatar || '👩‍🔬')}</div>
+                <div class="admin-scard-names">
+                  <div class="admin-scard-name" title="${escapeHtml(displayName)}">${escapeHtml(displayName)}</div>
+                  <div class="admin-scard-username" title="@${escapeHtml(displayUsername)}">@${escapeHtml(displayUsername)}</div>
+                </div>
+              </div>
+              <div class="admin-scard-status">
+                ${verifiedBadge}
+              </div>
+            </div>
+
+            <div class="admin-scard-email-strip">
+              <span class="admin-scard-email-text" title="${escapeHtml(displayEmail)}">${escapeHtml(displayEmail)}</span>
+              ${s.email ? `
+                <button
+                  type="button"
+                  class="admin-copy-email-btn"
+                  data-copy="${escapeHtml(displayEmail)}"
+                  title="Copy ${escapeHtml(displayEmail)}"
+                  aria-label="Copy ${escapeHtml(displayEmail)}"
+                >
+                  <i data-lucide="copy" class="btn-icon"></i>
+                </button>
+              ` : ''}
+            </div>
+
+            <div class="admin-scard-details">
+              <div class="admin-scard-row">
+                <span class="admin-scard-label">Joined (IST):</span>
+                <span class="admin-scard-val">${escapeHtml(joinedDisplay)}</span>
+              </div>
+              <div class="admin-scard-row">
+                <span class="admin-scard-label">Last Active:</span>
+                <span class="admin-scard-val">${lastActiveHtml}</span>
+              </div>
+              <div class="admin-scard-row admin-scard-xp-row">
+                <span class="admin-scard-label">Learning XP:</span>
+                <div class="admin-scard-xp-val">
+                  <strong>${(s.lifetimePoints || 0).toLocaleString()}</strong> <span class="admin-xp-unit">XP</span>
+                  <span class="admin-scard-quiz-sub">(${s.quizzesCompleted || 0} quizzes)</span>
+                </div>
+              </div>
+            </div>
+          </div>
         `;
       }).join('');
     }

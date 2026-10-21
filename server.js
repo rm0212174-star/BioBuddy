@@ -1728,6 +1728,39 @@ async function fetchSupabaseTable(endpoint, config, token) {
 }
 
 /**
+ * Validates whether a value is a raw internal UUID, database key, or auth token.
+ */
+function isUuidOrToken(str) {
+  if (!str || typeof str !== 'string') return true;
+  const s = str.trim();
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s) ||
+         s.startsWith('usr_') ||
+         /^[0-9a-f]{20,}$/i.test(s);
+}
+
+function resolveCleanScholarName(rawName, email) {
+  if (rawName && typeof rawName === 'string' && !isUuidOrToken(rawName)) {
+    return rawName.trim();
+  }
+  if (email && typeof email === 'string' && email.includes('@')) {
+    const prefix = email.split('@')[0].trim();
+    if (prefix && !isUuidOrToken(prefix)) return prefix;
+  }
+  return 'Student';
+}
+
+function resolveCleanScholarUsername(rawUsername, email) {
+  if (rawUsername && typeof rawUsername === 'string' && !isUuidOrToken(rawUsername)) {
+    return rawUsername.trim().replace(/^@+/, '');
+  }
+  if (email && typeof email === 'string' && email.includes('@')) {
+    const prefix = email.split('@')[0].trim().replace(/^@+/, '');
+    if (prefix && !isUuidOrToken(prefix)) return prefix;
+  }
+  return 'scholar';
+}
+
+/**
  * Authoritative Supabase Auth Users Fetcher.
  * Retrieves all registered student accounts across multiple pages (per_page=50).
  * Prioritizes:
@@ -1739,20 +1772,25 @@ async function fetchUnifiedStudentData(config, adminToken) {
   // Hermetic test mock database support
   if (process.env.NODE_ENV === 'test') {
     if (Array.isArray(testDatabaseStore.auth_users) && testDatabaseStore.auth_users.length > 0) {
-      const students = testDatabaseStore.auth_users.map(u => ({
-        id: u.id,
-        email: u.email || 'scholar@biobuddy.edu',
-        emailVerified: isUserEmailVerified(u),
-        name: u.user_metadata?.full_name || u.raw_user_meta_data?.full_name || (u.email ? u.email.split('@')[0] : 'Scholar'),
-        username: u.user_metadata?.username || (u.email ? u.email.split('@')[0] : 'scholar'),
-        avatar: u.user_metadata?.avatar || '👩‍🔬',
-        createdAt: u.created_at || new Date().toISOString(),
-        createdAtDisplay: formatIstDateTime(u.created_at),
-        lastActive: u.last_sign_in_at || u.created_at || new Date().toISOString(),
-        lastActiveDisplay: formatIstDateTime(u.last_sign_in_at || u.created_at),
-        lifetimePoints: u.lifetime_points || 0,
-        quizzesCompleted: u.quizzes_completed || 0
-      }));
+      const students = testDatabaseStore.auth_users.map(u => {
+        const email = u.email || 'scholar@biobuddy.edu';
+        const rawName = u.user_metadata?.full_name || u.raw_user_meta_data?.full_name || (u.email ? u.email.split('@')[0] : 'Student');
+        const rawUsername = u.user_metadata?.username || (u.email ? u.email.split('@')[0] : 'scholar');
+        return {
+          id: u.id,
+          email,
+          emailVerified: isUserEmailVerified(u),
+          name: resolveCleanScholarName(rawName, email),
+          username: resolveCleanScholarUsername(rawUsername, email),
+          avatar: u.user_metadata?.avatar || '👩‍🔬',
+          createdAt: u.created_at || new Date().toISOString(),
+          createdAtDisplay: formatIstDateTime(u.created_at),
+          lastActive: u.last_sign_in_at || u.created_at || new Date().toISOString(),
+          lastActiveDisplay: formatIstDateTime(u.last_sign_in_at || u.created_at),
+          lifetimePoints: u.lifetime_points || 0,
+          quizzesCompleted: u.quizzes_completed || 0
+        };
+      });
       return {
         source: 'supabase_auth_admin',
         sourceLabel: 'Supabase Auth Admin (Hermetic Test)',
@@ -1846,8 +1884,8 @@ async function fetchUnifiedStudentData(config, adminToken) {
         const prog = progMap.get(u.id) || {};
         const meta = u.user_metadata || u.raw_user_meta_data || {};
         const email = u.email || prof.email || 'scholar@biobuddy.edu';
-        const name = prof.display_name || meta.full_name || meta.name || (email ? email.split('@')[0] : 'Scholar');
-        const username = prof.username || (email ? email.split('@')[0] : 'scholar');
+        const rawName = prof.display_name || meta.full_name || meta.name || (email ? email.split('@')[0] : 'Student');
+        const rawUsername = prof.username || (email ? email.split('@')[0] : 'scholar');
         const avatar = prof.avatar || '👩‍🔬';
         const verified = isUserEmailVerified(u);
         const lastActive = u.last_sign_in_at || prog.updated_at || prog.last_active_date || prof.updated_at || u.created_at;
@@ -1856,8 +1894,8 @@ async function fetchUnifiedStudentData(config, adminToken) {
           id: u.id,
           email,
           emailVerified: verified,
-          name,
-          username,
+          name: resolveCleanScholarName(rawName, email),
+          username: resolveCleanScholarUsername(rawUsername, email),
           avatar,
           createdAt: u.created_at || new Date().toISOString(),
           createdAtDisplay: formatIstDateTime(u.created_at),
@@ -1891,20 +1929,23 @@ async function fetchUnifiedStudentData(config, adminToken) {
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data)) {
-          const students = data.map(row => ({
-            id: row.id,
-            email: row.email || 'scholar@biobuddy.edu',
-            emailVerified: Boolean(row.email_confirmed_at),
-            name: row.display_name || 'Scholar',
-            username: row.username || 'scholar',
-            avatar: row.avatar || '👩‍🔬',
-            createdAt: row.created_at || new Date().toISOString(),
-            createdAtDisplay: formatIstDateTime(row.created_at),
-            lastActive: row.last_sign_in_at || row.created_at,
-            lastActiveDisplay: row.last_sign_in_at ? formatIstDateTime(row.last_sign_in_at) : formatIstDateTime(row.created_at),
-            lifetimePoints: parseInt(row.lifetime_points || 0, 10),
-            quizzesCompleted: parseInt(row.quizzes_completed || 0, 10)
-          }));
+          const students = data.map(row => {
+            const email = row.email || 'scholar@biobuddy.edu';
+            return {
+              id: row.id,
+              email,
+              emailVerified: Boolean(row.email_confirmed_at),
+              name: resolveCleanScholarName(row.display_name, email),
+              username: resolveCleanScholarUsername(row.username, email),
+              avatar: row.avatar || '👩‍🔬',
+              createdAt: row.created_at || new Date().toISOString(),
+              createdAtDisplay: formatIstDateTime(row.created_at),
+              lastActive: row.last_sign_in_at || row.created_at,
+              lastActiveDisplay: row.last_sign_in_at ? formatIstDateTime(row.last_sign_in_at) : formatIstDateTime(row.created_at),
+              lifetimePoints: parseInt(row.lifetime_points || 0, 10),
+              quizzesCompleted: parseInt(row.quizzes_completed || 0, 10)
+            };
+          });
           return {
             source: 'database_rpc',
             sourceLabel: 'Authoritative Database RPC (auth.users)',
@@ -1932,12 +1973,13 @@ async function fetchUnifiedStudentData(config, adminToken) {
     const students = profiles.map(p => {
       const lp = progMap.get(p.id) || {};
       const lastActive = lp.updated_at || lp.last_active_date || p.updated_at || p.created_at;
+      const email = p.email || (p.username ? `${p.username}@gmail.com` : 'scholar@biobuddy.edu');
       return {
         id: p.id,
-        email: p.email || (p.username ? `${p.username}@gmail.com` : 'scholar@biobuddy.edu'),
+        email,
         emailVerified: true,
-        name: p.display_name || 'Scholar',
-        username: p.username || 'scholar',
+        name: resolveCleanScholarName(p.display_name, email),
+        username: resolveCleanScholarUsername(p.username, email),
         avatar: p.avatar || '👩‍🔬',
         createdAt: p.created_at || new Date().toISOString(),
         createdAtDisplay: formatIstDateTime(p.created_at),
