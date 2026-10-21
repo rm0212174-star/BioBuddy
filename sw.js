@@ -4,6 +4,7 @@ const urlsToCache = [
   '/index.html',
   '/css/style.css',
   '/js/app.js',
+  '/js/admin-dashboard.js',
   '/js/icons.js',
   '/js/lucide.min.js',
   '/js/ai-assistant.js',

@@ -60,10 +60,21 @@
     }
 
     /**
+     * Resolves the admin container element reliably.
+     */
+    getContainer() {
+      if (!this.container || !this.container.isConnected) {
+        this.container = document.getElementById('view-admin');
+      }
+      return this.container;
+    }
+
+    /**
      * Initializes the admin container.
      */
     init(container) {
       this.container = container || document.getElementById('view-admin');
+      return this.container;
     }
 
     /**
@@ -135,36 +146,51 @@
     }
 
     /**
-     * Full dashboard load sequence.
+     * Full dashboard load sequence with complete error boundary.
      */
-    async loadAndRender() {
-      if (!this.container) return;
-      this.renderLoading();
+    async loadAndRender(targetContainer = null) {
+      if (this._loadInFlight) return this._loadInFlight;
+      this._loadInFlight = (async () => {
+        try {
+          if (targetContainer) this.container = targetContainer;
+          const container = this.getContainer();
+          if (!container) {
+            console.warn('[BioBuddy Admin] Target container #view-admin not found in DOM.');
+            return;
+          }
 
-      const isAuth = Boolean(global.BioBuddyAuth && global.BioBuddyAuth.isAuthenticated());
-      if (!isAuth) {
-        if (typeof global.sessionStorage !== 'undefined') {
-          global.sessionStorage.setItem('biobuddy_redirect_after_login', '#admin');
-        }
-        if (typeof global.showToast === 'function') {
-          global.showToast('Please sign in with your administrator Google account.', 'info');
-        }
-        if (typeof global.switchView === 'function') {
-          global.switchView('dashboard');
-        }
-        this.renderAccessDenied({ reason: 'UNAUTHENTICATED' });
-        return;
-      }
+          this.renderLoading();
 
-      const check = await this.verifyAdminAccess();
-      if (!check.ok) {
-        this.renderAccessDenied(check);
-        return;
-      }
+          const isAuth = Boolean(global.BioBuddyAuth && global.BioBuddyAuth.isAuthenticated());
+          if (!isAuth) {
+            if (typeof global.sessionStorage !== 'undefined') {
+              global.sessionStorage.setItem('biobuddy_redirect_after_login', '#admin');
+            }
+            if (typeof global.showToast === 'function') {
+              global.showToast('Please sign in with your administrator Google account.', 'info');
+            }
+            this.renderAccessDenied({ reason: 'UNAUTHENTICATED' });
+            return;
+          }
 
-      // Fetch dashboard metrics and student list in parallel
-      await this.fetchDashboardData();
-      this.render();
+          const check = await this.verifyAdminAccess();
+          if (!check.ok) {
+            this.renderAccessDenied(check);
+            return;
+          }
+
+          // Fetch dashboard metrics and student list in parallel
+          await this.fetchDashboardData();
+          this.render();
+        } catch (err) {
+          console.error('[BioBuddy Admin] Error loading admin dashboard:', err);
+          this.error = err.message || 'Failed to load administrator metrics.';
+          this.renderErrorCard(this.error);
+        } finally {
+          this._loadInFlight = null;
+        }
+      })();
+      return this._loadInFlight;
     }
 
     /**
@@ -217,8 +243,9 @@
      * Renders loading state.
      */
     renderLoading() {
-      if (!this.container) return;
-      this.container.innerHTML = `
+      const container = this.getContainer();
+      if (!container) return;
+      container.innerHTML = `
         <div class="admin-dashboard-loading">
           <div class="admin-spinner"></div>
           <h2 class="admin-loading-title">Connecting to BioBuddy Admin Portal</h2>
@@ -228,12 +255,47 @@
     }
 
     /**
+     * Renders dedicated error boundary card.
+     */
+    renderErrorCard(errMsg) {
+      const container = this.getContainer();
+      if (!container) return;
+      container.innerHTML = `
+        <div class="admin-access-denied-container">
+          <div class="admin-access-denied-card">
+            <div class="admin-lock-icon-wrapper" style="background: rgba(239, 68, 68, 0.1);">
+              <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <h2 class="admin-denied-title">Administrator Dashboard Notice</h2>
+            <p class="admin-denied-subtitle">${escapeHtml(errMsg || 'An unexpected issue occurred while rendering the dashboard.')}</p>
+            <div class="admin-denied-actions" style="display:flex; gap:0.75rem; justify-content:center; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" id="btnAdminErrRetry">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:0.4rem;"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path><path d="M16 16h5v5"></path></svg>
+                Retry
+              </button>
+              <button type="button" class="btn btn-secondary" id="btnAdminErrReturn">
+                Return to Dashboard
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      const retryBtn = document.getElementById('btnAdminErrRetry');
+      if (retryBtn) retryBtn.onclick = () => this.loadAndRender();
+      const returnBtn = document.getElementById('btnAdminErrReturn');
+      if (returnBtn) returnBtn.onclick = () => {
+        if (typeof global.switchView === 'function') global.switchView('dashboard');
+      };
+    }
+
+    /**
      * Renders clean Access Denied screen for unauthenticated or non-admin scholars.
      */
     renderAccessDenied(check) {
-      if (!this.container) return;
+      const container = this.getContainer();
+      if (!container) return;
       const userEmail = (global.BioBuddyAuth && global.BioBuddyAuth.user) ? global.BioBuddyAuth.user.email : 'Current Account';
-      this.container.innerHTML = `
+      container.innerHTML = `
         <div class="admin-access-denied-container">
           <div class="admin-access-denied-card">
             <div class="admin-lock-icon-wrapper">
@@ -272,9 +334,10 @@
      * Primary render method for the Admin Dashboard.
      */
     render() {
-      if (!this.container) return;
+      const container = this.getContainer();
+      if (!container) return;
       if (!this.stats) {
-        this.container.innerHTML = `
+        container.innerHTML = `
           <div class="admin-dashboard-loading">
             <p class="text-danger" style="font-weight:600;font-size:1.1rem;">${escapeHtml(this.error || 'Failed to load administrator metrics.')}</p>
             <button class="btn btn-primary" id="btnAdminRetryLoad" style="margin-top:1rem;">
@@ -291,7 +354,7 @@
       const h = this.health;
       const dataSourceLabel = s.dataSource || 'Authoritative Supabase Auth API';
 
-      this.container.innerHTML = `
+      container.innerHTML = `
         <div class="admin-dashboard-workspace">
           <!-- Administrator Hero Section (Matches BioBuddy Welcome Hero) -->
           <section class="admin-hero welcome-hero" aria-labelledby="admin-title">

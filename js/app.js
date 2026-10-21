@@ -123,16 +123,13 @@ document.addEventListener('DOMContentLoaded', () => {
   views['admin-dashboard'] = views.admin;
   views['analytics'] = views.admin;
 
-  // Global Scholar Google Authentication Gate (All Student-Only Features Strictly Protected)
+  // Initialize Administrator Dashboard singleton with views.admin mount point
+  if (window.BioBuddyAdmin && typeof window.BioBuddyAdmin.init === 'function') {
+    window.BioBuddyAdmin.init(views.admin);
+  }
+
+  // Global Scholar Google Authentication Gate (Features Strictly Requiring Scholar Account)
   const PROTECTED_VIEWS = new Set([
-    'dashboard',
-    'equipment',
-    'equipmentDetail',
-    'diagrams',
-    'diagramDetail',
-    'sequenceLab',
-    'graphStudio',
-    'bioExcel',
     'askAi',
     'researchFinder',
     'questionBank',
@@ -141,11 +138,7 @@ document.addEventListener('DOMContentLoaded', () => {
     'career',
     'leaderboard',
     'profile',
-    'multiomics',
-    'admin',
-    'eln',
-    'examPrep',
-    'exam-prep'
+    'admin'
   ]);
 
   const PROTECTED_FEATURE_NAMES = {
@@ -805,9 +798,29 @@ document.addEventListener('DOMContentLoaded', () => {
         if (views.admin) views.admin.style.display = 'block';
         if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Scholar Administration';
         if (window.BioBuddyAdmin && typeof window.BioBuddyAdmin.loadAndRender === 'function') {
-          window.BioBuddyAdmin.loadAndRender();
+          try {
+            window.BioBuddyAdmin.loadAndRender();
+          } catch (adminErr) {
+            console.error('[BioBuddy Navigation] Admin render error:', adminErr);
+          }
         }
         break;
+
+      default:
+        console.warn(`[BioBuddy Navigation] Unrecognized view "${viewName}". Defaulting to dashboard.`);
+        if (views.dashboard) views.dashboard.style.display = 'block';
+        if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Dashboard';
+        try { refreshDashboardWidgets(); } catch (_) {}
+        break;
+    }
+
+    // Safety Fallback Boundary: Ensure at least one view container is visibly displayed
+    const hasVisibleView = Object.values(views).some(v => v && v.style.display !== 'none');
+    if (!hasVisibleView && views.dashboard) {
+      console.warn(`[BioBuddy Navigation] No view was visible after navigating to "${viewName}". Activating dashboard fallback.`);
+      views.dashboard.style.display = 'block';
+      if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Dashboard';
+      try { refreshDashboardWidgets(); } catch (_) {}
     }
 
     // Scroll main canvas back to top
@@ -6795,10 +6808,6 @@ Please provide a rigorous biological interpretation of this experimental dataset
     const isAuth = Boolean(window.BioBuddyAuth && window.BioBuddyAuth.isAuthenticated());
 
     if (!raw) {
-      if (!isAuth) {
-        switchView('login');
-        return;
-      }
       const resumed = checkAndResumePendingNavigation();
       if (resumed) return;
       switchView('dashboard');
@@ -6829,9 +6838,6 @@ Please provide a rigorous biological interpretation of this experimental dataset
         return;
       }
       switchView('admin');
-      if (window.BioBuddyAdmin && typeof window.BioBuddyAdmin.loadAndRender === 'function') {
-        window.BioBuddyAdmin.loadAndRender();
-      }
       return;
     }
 
