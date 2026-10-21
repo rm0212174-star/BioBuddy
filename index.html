@@ -2731,6 +2731,7 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
                     <span class="auth-status-badge" id="profileAuthBadge">Guest Mode</span>
                     <button type="button" class="continue-resume-btn" id="profileAuthActionBtn" style="padding:0.5rem 1.1rem; font-size:0.82rem;"><i data-lucide="log-in" class="btn-icon"></i> Sign In</button>
                     <button type="button" class="profile-signout-btn" id="profileSignOutBtn" style="display:none;" title="Sign out of your Scholar account"><i data-lucide="log-out" class="btn-icon"></i> Sign Out</button>
+                    <button type="button" class="btn btn-outline btn-sm admin-portal-btn" id="profileAdminPortalBtn" style="display:none; align-items:center; gap:0.4rem; padding:0.45rem 0.9rem; font-size:0.82rem; font-weight:600; border-radius:8px; border:1px solid var(--border-subtle); color:var(--text-main); background:var(--bg-card);" title="Open Private Admin Dashboard"><i data-lucide="shield" class="btn-icon"></i> Admin Portal</button>
                   </div>
                 </div>
               </div>
@@ -3087,6 +3088,9 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
              VIEW: EXAM PREPARATION (GATE XL & CSIR-UGC NET LIFE SCIENCES)
              =================================================================== -->
         <div id="view-exam-prep" class="app-view" style="display: none;"></div>
+
+        <!-- VIEW: PRIVATE ADMINISTRATOR DASHBOARD -->
+        <div id="view-admin" class="app-view" style="display: none;"></div>
 
         <!-- ELN New/Edit Entry Modal -->
         <div class="career-modal-overlay" id="elnEditorModal" style="display:none;" aria-hidden="true" role="dialog">
@@ -3519,7 +3523,8 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
   <script src="js/scientific-calculator.js?v=3.0.0"></script>
   <script src="js/pdf.min.js?v=3.11.174"></script>
   <script src="js/exam-prep.js?v=3.0.0"></script>
-  <script src="js/app.js?v=2.4.0"></script>
+  <script src="js/admin-dashboard.js?v=1.0.0"></script>
+  <script src="js/app.js?v=2.5.0"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {

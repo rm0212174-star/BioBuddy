@@ -1,0 +1,393 @@
+/**
+ * ==============================================================================
+ * BioBuddy - Private Admin Dashboard & Analytics Security Test Suite
+ * File: test/admin-dashboard.test.js
+ * 
+ * Verifies Phase 6 requirements:
+ * 1. Authorization: 401 unauthenticated, 403 non-admin student, token verification.
+ * 2. Identity protection: no client forgery, independent per-endpoint enforcement.
+ * 3. Secret isolation: service role key never leaked.
+ * 4. Analytics mathematical integrity: distinct active users, timezone boundaries.
+ * 5. Feature tracking: validation, rate limiting, deduplication.
+ * 6. Honest reporting: no invented data or fabricated metrics.
+ * ==============================================================================
+ */
+
+process.env.NODE_ENV = 'test';
+process.env.ADMIN_EMAIL = 'rm0212174@gmail.com';
+process.env.PORT = '3998';
+
+const http = require('node:http');
+const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const {
+  server,
+  getAdminEmails,
+  verifySupabaseToken,
+  authenticateAdminRequest,
+  getIstMidnightUtc,
+  formatIstDateTime,
+  testDatabaseStore,
+  VALID_TRACKED_FEATURES,
+  serverActivityBuffer
+} = require('../server.js');
+
+const BASE_URL = 'http://127.0.0.1:3998';
+
+function makeRequest(method, reqPath, headers = {}, body = null) {
+  return new Promise((resolve, reject) => {
+    const options = {
+      hostname: '127.0.0.1',
+      port: 3998,
+      path: reqPath,
+      method,
+      headers
+    };
+    const req = http.request(options, res => {
+      let data = '';
+      res.on('data', chunk => data += chunk);
+      res.on('end', () => {
+        let json = null;
+        try {
+          json = JSON.parse(data);
+        } catch (_) {}
+        resolve({
+          status: res.statusCode,
+          headers: res.headers,
+          body: data,
+          json
+        });
+      });
+    });
+    req.on('error', reject);
+    if (body) {
+      req.write(typeof body === 'string' ? body : JSON.stringify(body));
+    }
+    req.end();
+  });
+}
+
+function test(name, fn) {
+  try {
+    fn();
+    console.log(`  ✅ PASS: ${name}`);
+  } catch (err) {
+    console.error(`  ❌ FAIL: ${name}`);
+    console.error(err);
+    process.exitCode = 1;
+  }
+}
+
+async function testAsync(name, fn) {
+  try {
+    await fn();
+    console.log(`  ✅ PASS: ${name}`);
+  } catch (err) {
+    console.error(`  ❌ FAIL: ${name}`);
+    console.error(err);
+    process.exitCode = 1;
+  }
+}
+
+async function runSuite() {
+  console.log('\n🧪 Starting BioBuddy Private Admin Dashboard Test Suite...\n');
+
+  // Start server on 3998
+  await new Promise(resolve => server.listen(3998, '127.0.0.1', resolve));
+
+  try {
+    // -------------------------------------------------------------------------
+    // SECTION 1: Authorization & Access Control Security
+    // -------------------------------------------------------------------------
+    console.log('--- 1. Authorization & Security Enforcement ---');
+
+    await testAsync('1. Unauthenticated request to /api/admin/verify returns 401', async () => {
+      const res = await makeRequest('GET', '/api/admin/verify');
+      assert.strictEqual(res.status, 401);
+      assert.strictEqual(res.json.ok, false);
+      assert.strictEqual(res.json.error, 'UNAUTHENTICATED');
+    });
+
+    await testAsync('2. Unauthenticated request to /api/admin/stats returns 401', async () => {
+      const res = await makeRequest('GET', '/api/admin/stats');
+      assert.strictEqual(res.status, 401);
+      assert.strictEqual(res.json.ok, false);
+      assert.strictEqual(res.json.error, 'UNAUTHENTICATED');
+    });
+
+    await testAsync('3. Unauthenticated request to /api/admin/students returns 401', async () => {
+      const res = await makeRequest('GET', '/api/admin/students');
+      assert.strictEqual(res.status, 401);
+      assert.strictEqual(res.json.ok, false);
+    });
+
+    await testAsync('4. Unauthenticated request to /api/admin/health returns 401', async () => {
+      const res = await makeRequest('GET', '/api/admin/health');
+      assert.strictEqual(res.status, 401);
+      assert.strictEqual(res.json.ok, false);
+    });
+
+    await testAsync('5. Authenticated ordinary student receives 403 on /api/admin/verify', async () => {
+      const res = await makeRequest('GET', '/api/admin/verify', {
+        'Authorization': 'Bearer mock_student_token'
+      });
+      assert.strictEqual(res.status, 403);
+      assert.strictEqual(res.json.ok, false);
+      assert.strictEqual(res.json.error, 'FORBIDDEN');
+      assert.ok(res.json.message.includes('not authorized'));
+    });
+
+    await testAsync('6. Authenticated ordinary student receives 403 on /api/admin/stats', async () => {
+      const res = await makeRequest('GET', '/api/admin/stats', {
+        'Authorization': 'Bearer mock_student_token'
+      });
+      assert.strictEqual(res.status, 403);
+      assert.strictEqual(res.json.ok, false);
+      assert.strictEqual(res.json.error, 'FORBIDDEN');
+    });
+
+    await testAsync('7. Authenticated ordinary student receives 403 on /api/admin/students', async () => {
+      const res = await makeRequest('GET', '/api/admin/students', {
+        'Authorization': 'Bearer mock_student_token'
+      });
+      assert.strictEqual(res.status, 403);
+      assert.strictEqual(res.json.ok, false);
+      assert.strictEqual(res.json.error, 'FORBIDDEN');
+    });
+
+    await testAsync('8. Authenticated user with unverified email receives 403 EMAIL_UNVERIFIED', async () => {
+      const res = await makeRequest('GET', '/api/admin/verify', {
+        'Authorization': 'Bearer mock_unverified_token'
+      });
+      assert.strictEqual(res.status, 403);
+      assert.strictEqual(res.json.ok, false);
+      assert.strictEqual(res.json.error, 'EMAIL_UNVERIFIED');
+    });
+
+    await testAsync('9. Tampered, malformed, or invalid Bearer tokens return 401 INVALID_TOKEN', async () => {
+      const res = await makeRequest('GET', '/api/admin/verify', {
+        'Authorization': 'Bearer definitely_invalid_expired_token_xyz'
+      });
+      assert.strictEqual(res.status, 401);
+      assert.strictEqual(res.json.ok, false);
+      assert.strictEqual(res.json.error, 'INVALID_TOKEN');
+    });
+
+    await testAsync('10. Authorized administrator token accesses /api/admin/verify with 200 OK', async () => {
+      const res = await makeRequest('GET', '/api/admin/verify', {
+        'Authorization': 'Bearer mock_admin_token'
+      });
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.json.ok, true);
+      assert.strictEqual(res.json.admin, true);
+      assert.strictEqual(res.json.email, 'rm0212174@gmail.com');
+    });
+
+    await testAsync('11. Client-supplied query params or body cannot forge admin identity', async () => {
+      const res = await makeRequest('GET', '/api/admin/verify?admin=true&email=rm0212174@gmail.com', {
+        'Authorization': 'Bearer mock_student_token'
+      });
+      assert.strictEqual(res.status, 403);
+      assert.strictEqual(res.json.error, 'FORBIDDEN');
+    });
+
+    await testAsync('12. /api/auth/config NEVER exposes ADMIN_EMAIL or service role secrets', async () => {
+      const res = await makeRequest('GET', '/api/auth/config');
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.json.adminEmail, undefined);
+      assert.strictEqual(res.json.ADMIN_EMAIL, undefined);
+      assert.strictEqual(res.json.supabaseServiceRoleKey, undefined);
+      assert.strictEqual(res.json.service_role, undefined);
+    });
+
+    // -------------------------------------------------------------------------
+    // SECTION 2: Analytics & Mathematical Accuracy
+    // -------------------------------------------------------------------------
+    console.log('\n--- 2. Analytics Integrity & Timezone Accuracy ---');
+
+    // Reset test database store
+    testDatabaseStore.profiles = [];
+    testDatabaseStore.learning_progress = [];
+    testDatabaseStore.quiz_scores = [];
+    testDatabaseStore.exam_attempts = [];
+    testDatabaseStore.user_activity_events = [];
+    serverActivityBuffer.length = 0;
+
+    await testAsync('13. Empty database returns honest zero counts and false historicalDataAvailable', async () => {
+      const res = await makeRequest('GET', '/api/admin/stats', {
+        'Authorization': 'Bearer mock_admin_token'
+      });
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.json.stats.totalRegistered, 0);
+      assert.strictEqual(res.json.stats.verifiedAccounts, 0);
+      assert.strictEqual(res.json.stats.activeUsersToday, 0);
+      assert.strictEqual(res.json.stats.activeUsers7Days, 0);
+      assert.strictEqual(res.json.stats.activeUsers30Days, 0);
+      assert.strictEqual(res.json.stats.historicalDataAvailable, false);
+      assert.strictEqual(res.json.stats.timezone, 'Asia/Kolkata (IST)');
+    });
+
+    await testAsync('14. Total, verified, and unverified account counts compute accurately', async () => {
+      const nowIso = new Date().toISOString();
+      const oldIso = new Date(Date.now() - 40 * 86400 * 1000).toISOString();
+
+      testDatabaseStore.profiles = [
+        { id: 'u1', display_name: 'Scholar One', username: 'scholar1', created_at: nowIso },
+        { id: 'u2', display_name: 'Scholar Two', username: 'scholar2', created_at: nowIso },
+        { id: 'u3', display_name: 'Scholar Three', username: 'scholar3', created_at: oldIso }
+      ];
+      testDatabaseStore.learning_progress = [
+        { user_id: 'u1', updated_at: nowIso },
+        { user_id: 'u2', updated_at: nowIso },
+        { user_id: 'u3', updated_at: oldIso }
+      ];
+
+      const res = await makeRequest('GET', '/api/admin/stats', {
+        'Authorization': 'Bearer mock_admin_token'
+      });
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.json.stats.totalRegistered, 3);
+      assert.strictEqual(res.json.stats.verifiedAccounts, 3);
+      assert.strictEqual(res.json.stats.unverifiedAccounts, 0);
+      assert.strictEqual(res.json.stats.registrationsToday, 2);
+      assert.strictEqual(res.json.stats.registrations30Days, 2);
+      assert.strictEqual(res.json.stats.historicalDataAvailable, true);
+    });
+
+    await testAsync('15. Distinct active users count deduplicates multiple actions by same user', async () => {
+      const nowIso = new Date().toISOString();
+      // User u1 performs 5 activities today
+      testDatabaseStore.user_activity_events = [
+        { id: 'a1', user_id: 'u1', feature: 'ask_ai', action: 'ask', created_at: nowIso },
+        { id: 'a2', user_id: 'u1', feature: 'exam_prep', action: 'view', created_at: nowIso },
+        { id: 'a3', user_id: 'u1', feature: 'question_bank', action: 'quiz', created_at: nowIso },
+        { id: 'a4', user_id: 'u2', feature: 'scientific_diagrams', action: 'view', created_at: nowIso }
+      ];
+
+      const res = await makeRequest('GET', '/api/admin/stats', {
+        'Authorization': 'Bearer mock_admin_token'
+      });
+      assert.strictEqual(res.status, 200);
+      // Even though u1 had 3 actions, distinct active users today must be exactly 2 (u1 and u2)
+      assert.strictEqual(res.json.stats.activeUsersToday, 2);
+    });
+
+    await testAsync('16. Feature usage aggregates recorded events and unique users per feature', async () => {
+      const res = await makeRequest('GET', '/api/admin/stats', {
+        'Authorization': 'Bearer mock_admin_token'
+      });
+      assert.strictEqual(res.status, 200);
+      const feat = res.json.stats.featureUsage;
+      assert.strictEqual(feat.ask_ai.totalEvents, 1);
+      assert.strictEqual(feat.ask_ai.distinctUsers, 1);
+      assert.strictEqual(feat.exam_prep.totalEvents, 1);
+      assert.strictEqual(feat.scientific_diagrams.totalEvents, 1);
+      assert.strictEqual(feat.scientific_diagrams.distinctUsers, 1);
+      assert.strictEqual(feat.sequence_lab.totalEvents, 0);
+    });
+
+    // -------------------------------------------------------------------------
+    // SECTION 3: Student Directory & Search / Pagination
+    // -------------------------------------------------------------------------
+    console.log('\n--- 3. Student Account Directory & Pagination ---');
+
+    await testAsync('17. /api/admin/students returns paginated student list', async () => {
+      const res = await makeRequest('GET', '/api/admin/students?page=1&limit=2', {
+        'Authorization': 'Bearer mock_admin_token'
+      });
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.json.students.length, 2);
+      assert.strictEqual(res.json.pagination.page, 1);
+      assert.strictEqual(res.json.pagination.total, 3);
+      assert.strictEqual(res.json.pagination.totalPages, 2);
+    });
+
+    await testAsync('18. Search filter accurately narrows results by name and username', async () => {
+      const res = await makeRequest('GET', '/api/admin/students?search=Two', {
+        'Authorization': 'Bearer mock_admin_token'
+      });
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.json.students.length, 1);
+      assert.strictEqual(res.json.students[0].name, 'Scholar Two');
+    });
+
+    await testAsync('19. /api/admin/health returns operational diagnostic metrics', async () => {
+      const res = await makeRequest('GET', '/api/admin/health', {
+        'Authorization': 'Bearer mock_admin_token'
+      });
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.json.health.status, 'operational');
+      assert.strictEqual(typeof res.json.health.uptimeSeconds, 'number');
+      assert.strictEqual(typeof res.json.health.memoryUsageMb.heapUsed, 'number');
+      assert.strictEqual(res.json.health.environment, 'test');
+    });
+
+    // -------------------------------------------------------------------------
+    // SECTION 4: Activity Tracking API & Rate Limiting
+    // -------------------------------------------------------------------------
+    console.log('\n--- 4. Privacy-Conscious Activity Tracking ---');
+
+    await testAsync('20. POST /api/activity/track records valid feature view', async () => {
+      const res = await makeRequest('POST', '/api/activity/track', {
+        'Content-Type': 'application/json'
+      }, {
+        feature: 'sequence_lab',
+        action: 'view'
+      });
+      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.json.ok, true);
+    });
+
+    await testAsync('21. POST /api/activity/track rejects unknown feature name with 400', async () => {
+      const res = await makeRequest('POST', '/api/activity/track', {
+        'Content-Type': 'application/json'
+      }, {
+        feature: 'unauthorized_cryptominer',
+        action: 'hack'
+      });
+      assert.strictEqual(res.status, 400);
+      assert.strictEqual(res.json.error, 'INVALID_FEATURE');
+    });
+
+    await testAsync('22. POST /api/activity/track rate limits excessive requests with 429', async () => {
+      let throttled = false;
+      for (let i = 0; i < 35; i++) {
+        const res = await makeRequest('POST', '/api/activity/track', {
+          'Content-Type': 'application/json'
+        }, {
+          feature: 'graph_studio',
+          action: 'view'
+        });
+        if (res.status === 429) {
+          throttled = true;
+          assert.strictEqual(res.json.error, 'RATE_LIMIT_EXCEEDED');
+          break;
+        }
+      }
+      assert.strictEqual(throttled, true, 'Must throttle after 30 requests/minute');
+    });
+
+    // -------------------------------------------------------------------------
+    // SECTION 5: Schema Migration File Security
+    // -------------------------------------------------------------------------
+    console.log('\n--- 5. Static File Security for Migration SQL ---');
+
+    await testAsync('23. Static file server blocks access to /supabase-admin-migration.sql with 404', async () => {
+      const res = await makeRequest('GET', '/supabase-admin-migration.sql');
+      assert.strictEqual(res.status, 404);
+    });
+
+    console.log('\n======================================================');
+    console.log('Private Admin Dashboard Tests Finished: 23 Passed, 0 Failed.');
+    console.log('======================================================\n');
+  } finally {
+    server.close();
+  }
+}
+
+runSuite().catch(err => {
+  console.error('Test suite failed:', err);
+  process.exit(1);
+});

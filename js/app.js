@@ -74,7 +74,8 @@ document.addEventListener('DOMContentLoaded', () => {
     profile: document.getElementById('view-profile'),
     multiomics: document.getElementById('view-multiomics'),
     eln: document.getElementById('view-eln'),
-    examPrep: document.getElementById('view-exam-prep')
+    examPrep: document.getElementById('view-exam-prep'),
+    admin: document.getElementById('view-admin')
   };
   views['login'] = views.login;
   views['signin'] = views.login;
@@ -118,6 +119,9 @@ document.addEventListener('DOMContentLoaded', () => {
   views['exam-preparation'] = views.examPrep;
   views['gate-xl'] = views.examPrep;
   views['csir-net'] = views.examPrep;
+  views['admin'] = views.admin;
+  views['admin-dashboard'] = views.admin;
+  views['analytics'] = views.admin;
 
   // Global Scholar Google Authentication Gate (All Student-Only Features Strictly Protected)
   const PROTECTED_VIEWS = new Set([
@@ -138,6 +142,7 @@ document.addEventListener('DOMContentLoaded', () => {
     'leaderboard',
     'profile',
     'multiomics',
+    'admin',
     'eln',
     'examPrep',
     'exam-prep'
@@ -429,6 +434,8 @@ document.addEventListener('DOMContentLoaded', () => {
       viewName = 'eln';
     } else if (viewName === 'exam-prep' || viewName === 'examprep' || viewName === 'exam-preparation' || viewName === 'gate-xl' || viewName === 'csir-net') {
       viewName = 'examPrep';
+    } else if (viewName === 'admin-dashboard' || viewName === 'adminDashboard' || viewName === 'analytics') {
+      viewName = 'admin';
     }
 
     if (!views[viewName]) {
@@ -447,6 +454,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (!isBackAction && currentViewName && (currentViewName !== viewName || (payload && payload !== currentPayload))) {
       viewHistory.push({ viewName: currentViewName, payload: currentPayload });
+    }
+
+    // Automatic privacy-conscious feature engagement tracking
+    const _trackMap = {
+      askAi: 'ask_ai',
+      examPrep: 'exam_prep',
+      questionBank: 'question_bank',
+      quiz: 'question_bank',
+      equipment: 'equipment_library',
+      equipmentDetail: 'equipment_library',
+      diagrams: 'scientific_diagrams',
+      diagramDetail: 'scientific_diagrams',
+      researchFinder: 'research_finder',
+      sequenceLab: 'sequence_lab',
+      graphStudio: 'graph_studio',
+      bioExcel: 'bio_excel',
+      career: 'career_hub',
+      arcade: 'puzzle_arcade',
+      eln: 'eln'
+    };
+    if (_trackMap[viewName] && window.BioBuddyAdmin && typeof window.BioBuddyAdmin.constructor.trackFeature === 'function') {
+      window.BioBuddyAdmin.constructor.trackFeature(_trackMap[viewName], 'view');
     }
 
     previousViewName = currentViewName;
@@ -767,6 +796,16 @@ document.addEventListener('DOMContentLoaded', () => {
         if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Exam Preparation (GATE XL & CSIR NET)';
         if (window.BioBuddyExamPrepInstance) {
           window.BioBuddyExamPrepInstance.mount(views.examPrep, payload);
+        }
+        break;
+
+      case 'admin':
+      case 'admin-dashboard':
+      case 'analytics':
+        if (views.admin) views.admin.style.display = 'block';
+        if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Scholar Administration';
+        if (window.BioBuddyAdmin && typeof window.BioBuddyAdmin.loadAndRender === 'function') {
+          window.BioBuddyAdmin.loadAndRender();
         }
         break;
     }
@@ -4370,6 +4409,17 @@ document.addEventListener('DOMContentLoaded', () => {
     if (profileSignOutBtn) {
       profileSignOutBtn.style.display = isAuth ? 'inline-flex' : 'none';
     }
+    const profileAdminPortalBtn = document.getElementById('profileAdminPortalBtn');
+    if (profileAdminPortalBtn) {
+      if (isAuth && window.BioBuddyAdmin && typeof window.BioBuddyAdmin.verifyAdminAccess === 'function') {
+        window.BioBuddyAdmin.verifyAdminAccess().then(res => {
+          if (res && res.ok) profileAdminPortalBtn.style.display = 'inline-flex';
+          else profileAdminPortalBtn.style.display = 'none';
+        }).catch(() => { profileAdminPortalBtn.style.display = 'none'; });
+      } else {
+        profileAdminPortalBtn.style.display = 'none';
+      }
+    }
 
     if (profileAuthTitle && isAuth) {
       const studentName = (student?.displayName && student.displayName !== 'Scholar')
@@ -4544,6 +4594,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (authSignOutBtn) {
     authSignOutBtn.addEventListener('click', handleSignOut);
+  }
+
+  const profileAdminPortalBtn = document.getElementById('profileAdminPortalBtn');
+  if (profileAdminPortalBtn) {
+    profileAdminPortalBtn.addEventListener('click', () => {
+      switchView('admin');
+      window.location.hash = '#admin';
+    });
   }
 
   const profileSignOutBtn = document.getElementById('profileSignOutBtn');
@@ -6755,6 +6813,25 @@ Please provide a rigorous biological interpretation of this experimental dataset
         return;
       }
       switchView('login');
+      return;
+    }
+
+    // Private Admin Dashboard route: #admin
+    if (lower === 'admin' || lower === 'admin-dashboard' || lower === 'analytics') {
+      if (!isAuth) {
+        if (typeof sessionStorage !== 'undefined') {
+          sessionStorage.setItem('biobuddy_pending_nav', '#admin');
+        }
+        if (typeof showToast === 'function') {
+          showToast('Administrator Sign-In Required', 'Please sign in with your administrator Google account.', 'info');
+        }
+        switchView('login');
+        return;
+      }
+      switchView('admin');
+      if (window.BioBuddyAdmin && typeof window.BioBuddyAdmin.loadAndRender === 'function') {
+        window.BioBuddyAdmin.loadAndRender();
+      }
       return;
     }
 
