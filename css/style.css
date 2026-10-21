@@ -20642,6 +20642,37 @@ textarea:focus {
 .col-active, .th-active { width: 13%; min-width: 120px; }
 .col-xp, .th-xp { width: 10%; min-width: 90px; text-align: right; }
 
+.admin-col-scholar {
+  width: 23%;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-col-email {
+  width: 27%;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-col-status {
+  width: 14%;
+  white-space: nowrap;
+}
+
+.admin-col-joined,
+.admin-col-active {
+  width: 13%;
+  white-space: nowrap;
+}
+
+.admin-col-xp {
+  width: 10%;
+  text-align: right;
+  white-space: nowrap;
+}
+
 .admin-table thead {
   background: var(--bg-subtle);
   border-bottom: 1px solid var(--border-color);
@@ -20683,6 +20714,8 @@ textarea:focus {
   align-items: center;
   gap: 0.75rem;
   min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .admin-avatar {
@@ -20712,6 +20745,7 @@ textarea:focus {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  max-width: 100%;
 }
 
 .admin-student-username {
@@ -20720,6 +20754,7 @@ textarea:focus {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  max-width: 100%;
 }
 
 .admin-email-cell {
@@ -20728,6 +20763,7 @@ textarea:focus {
   gap: 0.45rem;
   min-width: 0;
   max-width: 100%;
+  overflow: hidden;
 }
 
 .admin-email-text {

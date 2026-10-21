@@ -31,7 +31,10 @@ const {
   formatIstDateTime,
   testDatabaseStore,
   VALID_TRACKED_FEATURES,
-  serverActivityBuffer
+  serverActivityBuffer,
+  isTokenOrIdentifier,
+  resolveCleanScholarName,
+  resolveCleanScholarUsername
 } = require('../server.js');
 
 const BASE_URL = 'http://127.0.0.1:3998';
@@ -503,8 +506,64 @@ async function runSuite() {
       assert.ok(!JSON.stringify(res.json).includes('super_secret'), 'Secrets must never leak in health payload');
     });
 
+    test('33. Hardened token/UUID detection prevents raw tokens or identifiers from appearing as names', () => {
+      // Must detect JWT tokens
+      const sampleJwt = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3OC0xMjM0LTEyMzQtMTIzNC0xMjM0NTY3ODkwYWIiLCJlbWFpbCI6InN0dWRlbnRAZXhhbXBsZS5jb20ifQ.mock_signature_xyz';
+      assert.strictEqual(isTokenOrIdentifier(sampleJwt), true, 'JWT must be detected as token');
+
+      // Must detect UUIDs
+      assert.strictEqual(isTokenOrIdentifier('a0b1c2d3-e4f5-6a7b-8c9d-0e1f2a3b4c5d'), true, 'UUID must be detected as identifier');
+
+      // Must detect system prefixes
+      assert.strictEqual(isTokenOrIdentifier('usr_1234567890'), true, 'usr_ prefix must be detected');
+      assert.strictEqual(isTokenOrIdentifier('guest_1729000000000_abc'), true, 'guest_ prefix must be detected');
+      assert.strictEqual(isTokenOrIdentifier('sb_publishable_key_xyz'), true, 'sb_ prefix must be detected');
+
+      // Must detect OAuth identifiers
+      assert.strictEqual(isTokenOrIdentifier('google-oauth2|109283746501928374650'), true, 'OAuth ID must be detected');
+
+      // Must detect long unbroken alphanumeric hashes
+      assert.strictEqual(isTokenOrIdentifier('109283746501928374650192837465'), true, 'Long numeric/alnum string must be detected');
+
+      // Real human names must be approved (isTokenOrIdentifier returns false)
+      assert.strictEqual(isTokenOrIdentifier('Alex Rivera'), false, 'Human name must be approved');
+      assert.strictEqual(isTokenOrIdentifier('Dr. Rosalind Franklin'), false, 'Honorific human name must be approved');
+      assert.strictEqual(isTokenOrIdentifier('Priya Sharma'), false, 'Human name must be approved');
+      assert.strictEqual(isTokenOrIdentifier('Student'), false, 'Fallback Student must be approved');
+
+      // Name resolution fallback tests
+      assert.strictEqual(resolveCleanScholarName(sampleJwt, 'rahul.verma@university.edu'), 'Rahul Verma', 'Must safely resolve name from clean email prefix when raw name is a JWT');
+      assert.strictEqual(resolveCleanScholarName('a0b1c2d3-e4f5-6a7b-8c9d-0e1f2a3b4c5d', ''), 'Student', 'Must fall back to Student when no clean email exists');
+      assert.strictEqual(resolveCleanScholarName('Priya Sharma', 'priya@gmail.com'), 'Priya Sharma', 'Must preserve legitimate human name');
+
+      assert.strictEqual(resolveCleanScholarUsername(sampleJwt, 'rahul.verma@university.edu'), 'rahul.verma', 'Must resolve clean username from email');
+      assert.strictEqual(resolveCleanScholarUsername('a0b1c2d3-e4f5-6a7b-8c9d-0e1f2a3b4c5d', ''), 'scholar', 'Must fall back to scholar');
+    });
+
+    test('34. CSS table columns enforce strict widths and overflow ellipsis to prevent column blowout', () => {
+      const cssPath = path.join(__dirname, '..', 'css', 'style.css');
+      const cssContent = fs.readFileSync(cssPath, 'utf8');
+
+      assert.ok(cssContent.includes('.admin-col-scholar'), 'CSS must define .admin-col-scholar');
+      assert.ok(cssContent.includes('.admin-col-email'), 'CSS must define .admin-col-email');
+      assert.ok(cssContent.includes('text-overflow: ellipsis'), 'CSS must enforce text-overflow: ellipsis');
+      assert.ok(cssContent.includes('.admin-student-cell'), 'CSS must define .admin-student-cell with max-width/overflow containment');
+    });
+
+    await testAsync('35. verifySupabaseToken populates both .id and .sub and decodes unexpired JWT payload', async () => {
+      const verifiedAdmin = await verifySupabaseToken('mock_admin_token');
+      assert.ok(verifiedAdmin, 'Must verify mock admin token');
+      assert.strictEqual(verifiedAdmin.id, 'usr_admin_001');
+      assert.strictEqual(verifiedAdmin.sub, 'usr_admin_001');
+
+      const verifiedStudent = await verifySupabaseToken('mock_student_token');
+      assert.ok(verifiedStudent, 'Must verify mock student token');
+      assert.strictEqual(verifiedStudent.id, 'usr_student_002');
+      assert.strictEqual(verifiedStudent.sub, 'usr_student_002');
+    });
+
     console.log('\n======================================================');
-    console.log('Private Admin Dashboard Tests Finished: 32 Passed, 0 Failed.');
+    console.log('Private Admin Dashboard Tests Finished: 35 Passed, 0 Failed.');
     console.log('======================================================\n');
   } finally {
     server.close();

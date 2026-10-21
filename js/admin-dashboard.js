@@ -41,29 +41,81 @@
   const lastTrackedMap = new Map();
 
   /**
-   * Defensive validator to detect internal database UUIDs, IDs, or tokens.
+   * Rigorously checks whether a string is an internal identifier, auth token, UUID, JWT, or database key.
+   * Prevents any internal tokens or random session identifiers from leaking as student display names.
    */
-  function isUuidOrToken(str) {
+  function isTokenOrIdentifier(str) {
     if (!str || typeof str !== 'string') return true;
     const s = str.trim();
-    return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s) ||
-           s.startsWith('usr_') ||
-           /^[0-9a-f]{20,}$/i.test(s);
+    if (s.length === 0) return true;
+
+    // 1. JWT tokens: starts with 'eyJ' or contains 2+ dots with 25+ chars
+    if (s.startsWith('eyJ') || /^ey[a-zA-Z0-9_-]{10,}\.[a-zA-Z0-9_-]{10,}/.test(s)) return true;
+    if ((s.match(/\./g) || []).length >= 2 && s.length >= 25) return true;
+
+    // 2. Standard UUID format (8-4-4-4-12 hex digits)
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s)) return true;
+
+    // 3. Known system prefixes
+    const lower = s.toLowerCase();
+    if (/^(usr_|user_|guest_|anon_|sub_|sess_|token_|sb_|sbp_|auth_|google-|accounts\.google\.com|id_|sec_|admin_|mock_)/i.test(lower)) {
+      return true;
+    }
+
+    // 4. OAuth subject strings or provider IDs containing pipes, colons, or percent escapes
+    if (lower.includes('google-oauth2|') || lower.includes('oauth|') || (lower.includes('|') && s.length > 15) || lower.includes('%7c')) {
+      return true;
+    }
+
+    // 5. Hexadecimal or base64 hashes without spaces (length >= 20)
+    if (/^[0-9a-f]{20,}$/i.test(s) || /^[a-zA-Z0-9_-]{24,}$/.test(s)) {
+      return true;
+    }
+
+    // 6. Long unbroken strings without spaces (no legitimate human name has 20+ unbroken characters)
+    if (!/\s/.test(s) && s.length >= 20) {
+      return true;
+    }
+
+    // 7. Base64 padding or double dots
+    if (s.includes('..') || s.endsWith('==') || (s.includes('=') && s.length > 15)) {
+      return true;
+    }
+
+    return false;
   }
 
-  function sanitizeScholarDisplayName(name, username) {
-    if (name && typeof name === 'string' && !isUuidOrToken(name)) {
-      return name.trim();
+  function isUuidOrToken(str) {
+    return isTokenOrIdentifier(str);
+  }
+
+  function sanitizeScholarDisplayName(name, username, email) {
+    if (name && typeof name === 'string' && !isTokenOrIdentifier(name)) {
+      const cleaned = name.trim();
+      if (cleaned.length > 0 && cleaned.length <= 60) return cleaned;
     }
-    if (username && typeof username === 'string' && !isUuidOrToken(username)) {
-      return username.trim().replace(/^@+/, '');
+    if (username && typeof username === 'string' && !isTokenOrIdentifier(username)) {
+      const cleaned = username.trim().replace(/^@+/, '');
+      if (cleaned.length > 0 && cleaned.length <= 30) return cleaned;
+    }
+    if (email && typeof email === 'string' && email.includes('@')) {
+      const prefix = email.split('@')[0].trim();
+      if (prefix && !isTokenOrIdentifier(prefix)) {
+        const cleaned = prefix.replace(/[._-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()).trim();
+        if (cleaned && !isTokenOrIdentifier(cleaned)) return cleaned;
+      }
     }
     return 'Student';
   }
 
-  function sanitizeScholarUsername(username) {
-    if (username && typeof username === 'string' && !isUuidOrToken(username)) {
-      return username.trim().replace(/^@+/, '');
+  function sanitizeScholarUsername(username, email) {
+    if (username && typeof username === 'string' && !isTokenOrIdentifier(username)) {
+      const cleaned = username.trim().replace(/^@+/, '');
+      if (cleaned.length > 0 && cleaned.length <= 30) return cleaned;
+    }
+    if (email && typeof email === 'string' && email.includes('@')) {
+      const prefix = email.split('@')[0].trim().replace(/^@+/, '');
+      if (prefix && !isTokenOrIdentifier(prefix)) return prefix.slice(0, 24);
     }
     return 'scholar';
   }
@@ -949,9 +1001,10 @@
       return this.students.map(s => {
         const rawName = (s.name && s.name.trim()) ? s.name.trim() : '';
         const rawUsername = (s.username && s.username.trim()) ? s.username.trim() : '';
-        const displayName = sanitizeScholarDisplayName(rawName, rawUsername);
-        const displayUsername = sanitizeScholarUsername(rawUsername);
-        const displayEmail = (s.email && s.email.trim()) ? s.email.trim() : 'No email provided';
+        const rawEmail = (s.email && s.email.trim()) ? s.email.trim() : '';
+        const displayName = sanitizeScholarDisplayName(rawName, rawUsername, rawEmail);
+        const displayUsername = sanitizeScholarUsername(rawUsername, rawEmail);
+        const displayEmail = rawEmail || 'No email provided';
         const verifiedBadge = s.emailVerified
           ? `<span class="badge badge-success"><i data-lucide="check" class="badge-icon"></i> Verified</span>`
           : `<span class="badge badge-warning"><i data-lucide="clock" class="badge-icon"></i> Pending</span>`;
@@ -1029,9 +1082,10 @@
       return this.students.map(s => {
         const rawName = (s.name && s.name.trim()) ? s.name.trim() : '';
         const rawUsername = (s.username && s.username.trim()) ? s.username.trim() : '';
-        const displayName = sanitizeScholarDisplayName(rawName, rawUsername);
-        const displayUsername = sanitizeScholarUsername(rawUsername);
-        const displayEmail = (s.email && s.email.trim()) ? s.email.trim() : 'No email provided';
+        const rawEmail = (s.email && s.email.trim()) ? s.email.trim() : '';
+        const displayName = sanitizeScholarDisplayName(rawName, rawUsername, rawEmail);
+        const displayUsername = sanitizeScholarUsername(rawUsername, rawEmail);
+        const displayEmail = rawEmail || 'No email provided';
         const verifiedBadge = s.emailVerified
           ? `<span class="badge badge-success"><i data-lucide="check" class="badge-icon"></i> Verified</span>`
           : `<span class="badge badge-warning"><i data-lucide="clock" class="badge-icon"></i> Pending</span>`;

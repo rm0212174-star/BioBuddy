@@ -18,6 +18,7 @@ const server = require('../server');
 const {
   handleArcadeProgress,
   handleArcadeUserProgress,
+  handleQuizStart,
   handleQuizFinish,
   handleQuizHistory,
   handleExamSubmitAttempt,
@@ -657,6 +658,31 @@ function createMockResponse() {
     const quizHistPayload = JSON.stringify(resQuizHist.getData());
 
     assert.strictEqual(quizHistPayload.includes('alex.scholar@biobuddy.edu'), false, 'Private email must not be exposed in quiz history');
+  });
+
+  // --------------------------------------------------------------------------
+  // Scenario 16: Authenticated Bearer Token Verification in Quiz & Arcade
+  // --------------------------------------------------------------------------
+  await itAsync('16. Bearer token authentication in Quiz and Arcade awaits verification and populates authenticated userId', async () => {
+    const reqArcadeBearer = {
+      method: 'GET',
+      headers: { 'authorization': 'Bearer mock_student_token' }
+    };
+    const resArcadeBearer = createMockResponse();
+    await handleArcadeUserProgress(reqArcadeBearer, resArcadeBearer, { searchParams: new URLSearchParams() });
+    const arcadeData = resArcadeBearer.getData();
+    assert.strictEqual(arcadeData.ok, true, 'Arcade user progress must succeed');
+    assert.strictEqual(arcadeData.guest, undefined, 'Must recognize as authenticated user, not guest');
+
+    const reqQuizHistBearer = {
+      method: 'GET',
+      headers: { 'authorization': 'Bearer mock_student_token' }
+    };
+    const resQuizHistBearer = createMockResponse();
+    await handleQuizHistory(reqQuizHistBearer, resQuizHistBearer, { searchParams: new URLSearchParams() });
+    const quizHistData = resQuizHistBearer.getData();
+    assert.strictEqual(quizHistData.ok, true, 'Quiz history must succeed');
+    assert.strictEqual(quizHistData.guest, undefined, 'Must recognize as authenticated user, not guest');
   });
 
   console.log(`\n======================================================`);
