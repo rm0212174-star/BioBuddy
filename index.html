@@ -518,7 +518,7 @@
                   <span class="chip-icon" data-lucide="layers" aria-hidden="true"></span> 30 Scientific Diagrams
                 </span>
                 <span class="hero-chip" style="cursor:pointer;" data-nav="question-bank">
-                  <span class="chip-icon" data-lucide="book-open" aria-hidden="true"></span> 24 Subject Curricula
+                  <span class="chip-icon" data-lucide="book-open" aria-hidden="true"></span> 24 Subject Modules
                 </span>
                 <span class="hero-chip" style="cursor:pointer;" data-nav="exam-prep">
                   <span class="chip-icon" data-lucide="graduation-cap" aria-hidden="true"></span> GATE XL &amp; CSIR NET Prep
@@ -3114,14 +3114,14 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
         <div class="career-modal-overlay" id="elnEditorModal" style="display:none;" aria-hidden="true" role="dialog">
           <div class="career-modal-dialog eln-modal-dialog">
             <div class="career-modal-header-bar">
-              <div style="display:flex; align-items:center; gap:0.5rem;">
-                <span data-lucide="book-open" class="card-title-icon"></span>
-                <span style="font-weight:700; font-size:0.95rem; color:var(--text-main);" id="elnModalTitle">New Laboratory Experiment Record</span>
+              <div class="career-modal-title-wrap" style="display:flex; align-items:center; gap:0.5rem; min-width:0; flex:1 1 auto; overflow:hidden;">
+                <span data-lucide="book-open" class="card-title-icon" style="flex-shrink:0;"></span>
+                <span style="font-weight:700; font-size:0.95rem; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;" id="elnModalTitle">New Laboratory Experiment Record</span>
               </div>
               <button type="button" class="career-modal-close-btn" id="closeElnEditorModalBtn" aria-label="Close modal">&times;</button>
             </div>
             
-            <div class="career-modal-scroll" style="padding:1.5rem;">
+            <div class="career-modal-scroll eln-modal-scroll">
               <form id="elnEntryForm" onsubmit="return false;">
                 <input type="hidden" id="elnEntryId" value="">
 
@@ -3202,10 +3202,10 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
         <div class="career-modal-overlay" id="elnViewModal" style="display:none;" aria-hidden="true" role="dialog">
           <div class="career-modal-dialog eln-modal-dialog">
             <div class="career-modal-header-bar">
-              <span style="font-weight:700; font-size:0.95rem; color:var(--text-main);">Academic Laboratory Dossier</span>
+              <span style="font-weight:700; font-size:0.95rem; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; flex:1 1 auto;">Academic Laboratory Dossier</span>
               <button type="button" class="career-modal-close-btn" id="closeElnViewModalBtn" aria-label="Close modal">&times;</button>
             </div>
-            <div class="career-modal-scroll" id="elnViewContent" style="padding:1.5rem;">
+            <div class="career-modal-scroll eln-modal-scroll" id="elnViewContent">
               <!-- Populated dynamically -->
             </div>
             <div class="image-modal-footer">

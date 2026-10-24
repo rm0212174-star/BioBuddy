@@ -6506,10 +6506,23 @@ Please provide a rigorous biological interpretation of this experimental dataset
       }
 
       editorModal.style.display = 'flex';
+      if (typeof document !== 'undefined' && document.body) {
+        document.body.classList.add('modal-open');
+      }
     }
 
     function closeEditor() {
       if (editorModal) editorModal.style.display = 'none';
+      if (typeof document !== 'undefined' && document.body) {
+        document.body.classList.remove('modal-open');
+      }
+    }
+
+    function closeViewDossier() {
+      if (viewModal) viewModal.style.display = 'none';
+      if (typeof document !== 'undefined' && document.body) {
+        document.body.classList.remove('modal-open');
+      }
     }
 
     function openViewDossier(entry) {
@@ -6572,6 +6585,9 @@ Please provide a rigorous biological interpretation of this experimental dataset
       `;
 
       viewModal.style.display = 'flex';
+      if (typeof document !== 'undefined' && document.body) {
+        document.body.classList.add('modal-open');
+      }
     }
 
     if (newEntryBtn) newEntryBtn.addEventListener('click', () => openEditor());
@@ -6579,9 +6595,20 @@ Please provide a rigorous biological interpretation of this experimental dataset
     if (closeEditorBtn) closeEditorBtn.addEventListener('click', closeEditor);
     if (cancelEditorBtn) cancelEditorBtn.addEventListener('click', closeEditor);
 
-    if (closeViewBtn) closeViewBtn.addEventListener('click', () => { if (viewModal) viewModal.style.display = 'none'; });
-    if (dismissViewBtn) dismissViewBtn.addEventListener('click', () => { if (viewModal) viewModal.style.display = 'none'; });
+    if (closeViewBtn) closeViewBtn.addEventListener('click', closeViewDossier);
+    if (dismissViewBtn) dismissViewBtn.addEventListener('click', closeViewDossier);
     if (printBtn) printBtn.addEventListener('click', () => window.print());
+
+    if (editorModal) {
+      editorModal.addEventListener('click', (e) => {
+        if (e.target === editorModal) closeEditor();
+      });
+    }
+    if (viewModal) {
+      viewModal.addEventListener('click', (e) => {
+        if (e.target === viewModal) closeViewDossier();
+      });
+    }
 
     if (saveEntryBtn) {
       saveEntryBtn.addEventListener('click', () => {
