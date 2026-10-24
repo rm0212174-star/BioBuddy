@@ -2297,6 +2297,90 @@ const activityRateLimits = new Map(); // ip -> [timestamps]
 const serverActivityBuffer = []; // In-memory sliding window activity buffer (max 1000)
 const MAX_ACTIVITY_BUFFER = 1000;
 
+// Persistent Authorized Scholars Registry file location
+const SCHOLARS_REGISTRY_FILE = path.join(__dirname, 'data', 'registered-scholars.json');
+
+function loadPersistentScholarsRegistry() {
+  try {
+    if (fs.existsSync(SCHOLARS_REGISTRY_FILE)) {
+      const raw = fs.readFileSync(SCHOLARS_REGISTRY_FILE, 'utf8');
+      const data = JSON.parse(raw);
+      if (Array.isArray(data)) return data;
+    }
+  } catch (err) {
+    console.warn('[Scholars Registry] Error reading persistent registry:', err.message);
+  }
+  return [];
+}
+
+function savePersistentScholarsRegistry(scholars) {
+  if (process.env.NODE_ENV === 'test' && !process.env.FORCE_PERSIST_TEST) return;
+  try {
+    const dataDir = path.dirname(SCHOLARS_REGISTRY_FILE);
+    if (!fs.existsSync(dataDir)) {
+      fs.mkdirSync(dataDir, { recursive: true });
+    }
+    fs.writeFileSync(SCHOLARS_REGISTRY_FILE, JSON.stringify(scholars, null, 2), 'utf8');
+  } catch (err) {
+    console.warn('[Scholars Registry] Error saving persistent registry:', err.message);
+  }
+}
+
+function upsertScholarInRegistry(scholarInfo) {
+  if (!scholarInfo || !scholarInfo.id) return;
+  const uid = scholarInfo.id;
+  if (typeof uid !== 'string' || uid.startsWith('guest_') || uid === 'anonymous') return;
+
+  const current = loadPersistentScholarsRegistry();
+  const existingIdx = current.findIndex(s => s.id === uid);
+  const nowIso = new Date().toISOString();
+
+  if (existingIdx >= 0) {
+    const item = current[existingIdx];
+    current[existingIdx] = {
+      ...item,
+      ...scholarInfo,
+      email: scholarInfo.email || item.email || '',
+      emailVerified: scholarInfo.emailVerified !== undefined ? Boolean(scholarInfo.emailVerified) : Boolean(item.emailVerified),
+      name: (scholarInfo.name && scholarInfo.name !== 'Student') ? scholarInfo.name : (item.name || scholarInfo.name || 'Student'),
+      username: (scholarInfo.username && scholarInfo.username !== 'scholar') ? scholarInfo.username : (item.username || scholarInfo.username || 'scholar'),
+      lastActive: scholarInfo.lastActive || item.lastActive || nowIso,
+      lifetimePoints: Math.max(Number(item.lifetimePoints || 0), Number(scholarInfo.lifetimePoints || 0)),
+      quizzesCompleted: Math.max(Number(item.quizzesCompleted || 0), Number(scholarInfo.quizzesCompleted || 0))
+    };
+  } else {
+    current.push({
+      id: uid,
+      email: scholarInfo.email || '',
+      emailVerified: Boolean(scholarInfo.emailVerified),
+      name: scholarInfo.name || 'Student',
+      username: scholarInfo.username || 'scholar',
+      avatar: scholarInfo.avatar || '👩‍🔬',
+      createdAt: scholarInfo.createdAt || nowIso,
+      lastActive: scholarInfo.lastActive || nowIso,
+      lifetimePoints: Number(scholarInfo.lifetimePoints || 0),
+      quizzesCompleted: Number(scholarInfo.quizzesCompleted || 0)
+    });
+  }
+  savePersistentScholarsRegistry(current);
+}
+
+async function syncProfileRowToCloud(config, token, profileData) {
+  if (!config.url || !config.anonKey || !profileData || !profileData.id) return;
+  try {
+    await fetch(`${config.url}/rest/v1/profiles`, {
+      method: 'POST',
+      headers: {
+        'apikey': config.anonKey,
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates'
+      },
+      body: JSON.stringify(profileData)
+    });
+  } catch (_) {}
+}
+
 // Test-environment mock database store for hermetic analytics unit tests
 const testDatabaseStore = {
   auth_users: [],
@@ -2304,7 +2388,8 @@ const testDatabaseStore = {
   learning_progress: [],
   quiz_scores: [],
   exam_attempts: [],
-  user_activity_events: []
+  user_activity_events: [],
+  registered_scholars: []
 };
 
 const VALID_TRACKED_FEATURES = new Set([
@@ -2478,6 +2563,18 @@ async function verifySupabaseToken(token) {
           if (!user.sub && user.id) user.sub = user.id;
           if (!user.id && user.sub) user.id = user.sub;
           adminTokenCache.set(token, { user, expiresAt: now + 60000 });
+          if (process.env.NODE_ENV !== 'test') {
+            upsertScholarInRegistry({
+              id: user.id,
+              email: user.email,
+              emailVerified: isUserEmailVerified(user),
+              name: user.user_metadata?.full_name || user.raw_user_meta_data?.full_name || (user.email ? user.email.split('@')[0] : 'Student'),
+              username: user.user_metadata?.username || (user.email ? user.email.split('@')[0] : 'scholar'),
+              avatar: user.user_metadata?.avatar || '👩‍🔬',
+              createdAt: user.created_at || new Date().toISOString(),
+              lastActive: user.last_sign_in_at || new Date().toISOString()
+            });
+          }
           return user;
         }
       }
@@ -2502,6 +2599,18 @@ async function verifySupabaseToken(token) {
         email_confirmed_at: payload.email_confirmed_at || null
       };
       adminTokenCache.set(token, { user, expiresAt: now + 60000 });
+      if (process.env.NODE_ENV !== 'test') {
+        upsertScholarInRegistry({
+          id: userId,
+          email: user.email,
+          emailVerified: isUserEmailVerified(user),
+          name: user.user_metadata?.full_name || (user.email ? user.email.split('@')[0] : 'Student'),
+          username: user.user_metadata?.username || (user.email ? user.email.split('@')[0] : 'scholar'),
+          avatar: user.user_metadata?.avatar || '👩‍🔬',
+          createdAt: new Date().toISOString(),
+          lastActive: new Date().toISOString()
+        });
+      }
       return user;
     }
   }
@@ -2752,6 +2861,13 @@ async function fetchUnifiedStudentData(config, adminToken) {
         students
       };
     }
+    if (Array.isArray(testDatabaseStore.registered_scholars) && testDatabaseStore.registered_scholars.length > 0) {
+      return {
+        source: 'authoritative_registry',
+        sourceLabel: 'Authoritative Synchronized Student Registry (Hermetic Test)',
+        students: testDatabaseStore.registered_scholars
+      };
+    }
     return {
       source: 'empty',
       sourceLabel: 'Empty Database Store',
@@ -2796,7 +2912,6 @@ async function fetchUnifiedStudentData(config, adminToken) {
     }
 
     if (fetchSuccess) {
-      // Also fetch learning progress and profiles to decorate with points and username
       const [profRes, progRes] = await Promise.all([
         fetchSupabaseTable('profiles?select=*', config, adminToken),
         fetchSupabaseTable('learning_progress?select=*', config, adminToken)
@@ -2817,7 +2932,7 @@ async function fetchUnifiedStudentData(config, adminToken) {
         const verified = isUserEmailVerified(u);
         const lastActive = u.last_sign_in_at || prog.updated_at || prog.last_active_date || prof.updated_at || u.created_at;
 
-        return {
+        const studentObj = {
           id: u.id,
           email,
           emailVerified: verified,
@@ -2831,6 +2946,9 @@ async function fetchUnifiedStudentData(config, adminToken) {
           lifetimePoints: prog.lifetime_points || 0,
           quizzesCompleted: prog.quizzes_completed || 0
         };
+
+        upsertScholarInRegistry(studentObj);
+        return studentObj;
       });
 
       return {
@@ -2858,7 +2976,7 @@ async function fetchUnifiedStudentData(config, adminToken) {
         if (Array.isArray(data)) {
           const students = data.map(row => {
             const email = row.email || 'scholar@biobuddy.edu';
-            return {
+            const studentObj = {
               id: row.id,
               email,
               emailVerified: Boolean(row.email_confirmed_at),
@@ -2872,6 +2990,8 @@ async function fetchUnifiedStudentData(config, adminToken) {
               lifetimePoints: parseInt(row.lifetime_points || 0, 10),
               quizzesCompleted: parseInt(row.quizzes_completed || 0, 10)
             };
+            upsertScholarInRegistry(studentObj);
+            return studentObj;
           });
           return {
             source: 'database_rpc',
@@ -2883,8 +3003,8 @@ async function fetchUnifiedStudentData(config, adminToken) {
     } catch (e) {}
   }
 
-  // Tier 3: Supabase Public Tables (profiles & learning_progress + discovered authentic activity)
-  if (config.configured) {
+  // Tier 3: Supabase Public Tables + Authoritative Persistent Scholars Registry
+  if (config.configured || process.env.NODE_ENV !== 'test') {
     const [profRes, progRes, quizRes, actRes] = await Promise.all([
       fetchSupabaseTable('profiles?select=*', config, adminToken),
       fetchSupabaseTable('learning_progress?select=*', config, adminToken),
@@ -2896,16 +3016,24 @@ async function fetchUnifiedStudentData(config, adminToken) {
 
     const progMap = new Map();
     for (const lp of learningProgress) {
-      progMap.set(lp.user_id, lp);
+      if (lp.user_id) progMap.set(lp.user_id, lp);
     }
 
     const profMap = new Map();
     for (const p of profiles) {
-      profMap.set(p.id, p);
+      if (p.id) profMap.set(p.id, p);
     }
 
-    // Discover all authentic registered user IDs across tables & memory
+    // Load persistent registry
+    const persistentScholars = loadPersistentScholarsRegistry();
+    const registryMap = new Map();
+    for (const reg of persistentScholars) {
+      if (reg.id) registryMap.set(reg.id, reg);
+    }
+
+    // Discover all authentic registered user IDs across tables, persistent registry & RAM
     const allDiscoveredUserIds = new Set();
+    registryMap.forEach((_, id) => allDiscoveredUserIds.add(id));
     profiles.forEach(p => allDiscoveredUserIds.add(p.id));
     learningProgress.forEach(lp => {
       if (lp.user_id && !lp.user_id.startsWith('guest_') && lp.user_id !== 'anonymous') {
@@ -2935,32 +3063,66 @@ async function fetchUnifiedStudentData(config, adminToken) {
 
     const students = Array.from(allDiscoveredUserIds).map(uid => {
       const p = profMap.get(uid);
+      const reg = registryMap.get(uid);
       const lp = progMap.get(uid) || serverUserPointsMap.get(uid) || {};
-      const lastActive = lp.updated_at || lp.last_active_date || p?.updated_at || p?.created_at;
-      const rawEmail = p?.email || (p?.username ? `${p.username}@gmail.com` : '');
-      const email = resolveCleanScholarEmail(rawEmail);
-      const rawName = p?.display_name || (email ? email.split('@')[0] : 'Student');
-      const rawUsername = p?.username || (email ? email.split('@')[0] : 'scholar');
+
+      const rawEmail = p?.email || reg?.email || (p?.username ? `${p.username}@gmail.com` : '');
+      const email = resolveCleanScholarEmail(rawEmail) || reg?.email || '';
+
+      const emailVerified = reg?.emailVerified !== undefined
+        ? Boolean(reg.emailVerified)
+        : (isUserEmailVerified(reg) || Boolean(p?.email));
+
+      const rawName = p?.display_name || reg?.name || (email ? email.split('@')[0] : 'Student');
+      const rawUsername = p?.username || reg?.username || (email ? email.split('@')[0] : 'scholar');
+
+      const avatar = p?.avatar || reg?.avatar || '👩‍🔬';
+      const createdAt = reg?.createdAt || p?.created_at || lp?.created_at || new Date().toISOString();
+      const lastActive = reg?.lastActive || lp?.updated_at || lp?.last_active_date || p?.updated_at || p?.created_at;
+
+      const lifetimePoints = Math.max(
+        Number(lp?.lifetime_points || 0),
+        Number(reg?.lifetimePoints || 0),
+        Number(serverUserPointsMap.get(uid)?.lifetime_points || 0)
+      );
+      const quizzesCompleted = Math.max(
+        Number(lp?.quizzes_completed || 0),
+        Number(reg?.quizzesCompleted || 0)
+      );
+
+      // Background self-healing: if scholar has email but is missing from Supabase profiles, attempt upsert
+      if (adminToken && !p && email && config.url && config.anonKey) {
+        syncProfileRowToCloud(config, adminToken, {
+          id: uid,
+          email,
+          display_name: resolveCleanScholarName(rawName, email),
+          username: resolveCleanScholarUsername(rawUsername, email),
+          avatar
+        }).catch(() => {});
+      }
 
       return {
         id: uid,
         email,
-        emailVerified: true,
+        emailVerified,
         name: resolveCleanScholarName(rawName, email),
         username: resolveCleanScholarUsername(rawUsername, email),
-        avatar: p?.avatar || '👩‍🔬',
-        createdAt: p?.created_at || lp.created_at || new Date().toISOString(),
-        createdAtDisplay: formatIstDateTime(p?.created_at || lp.created_at || new Date().toISOString()),
+        avatar,
+        createdAt,
+        createdAtDisplay: formatIstDateTime(createdAt),
         lastActive,
         lastActiveDisplay: lastActive ? formatIstDateTime(lastActive) : 'Never Active',
-        lifetimePoints: lp.lifetime_points || 0,
-        quizzesCompleted: lp.quizzes_completed || 0
+        lifetimePoints,
+        quizzesCompleted
       };
     });
 
+    // Save updated registry back to disk
+    savePersistentScholarsRegistry(students);
+
     return {
-      source: 'public_profiles',
-      sourceLabel: 'Synchronized Student Profiles Table',
+      source: 'authoritative_registry',
+      sourceLabel: 'Authoritative Synchronized Student Registry',
       students
     };
   }
@@ -2972,9 +3134,6 @@ async function fetchUnifiedStudentData(config, adminToken) {
   };
 }
 
-/**
- * Builds time-bucketed daily registration counts for N days in Asia/Kolkata timezone.
- */
 function buildTrendBuckets(daysCount, studentList) {
   const bucketsMap = {};
   for (let i = daysCount - 1; i >= 0; i--) {
@@ -2988,7 +3147,7 @@ function buildTrendBuckets(daysCount, studentList) {
     bucketsMap[key] = { date: key, displayDate, count: 0, verified: 0 };
   }
 
-  const boundaryUtc = getIstMidnightUtc(daysCount);
+  const boundaryUtc = getIstMidnightUtc(daysCount - 1);
   for (const s of studentList) {
     const cDate = new Date(s.createdAt);
     if (!isNaN(cDate.getTime()) && cDate >= boundaryUtc) {
@@ -3015,8 +3174,8 @@ async function handleAdminStats(req, res) {
 
   // Time boundaries in Asia/Kolkata
   const todayMidnightUtc = getIstMidnightUtc(0);
-  const sevenDaysMidnightUtc = getIstMidnightUtc(7);
-  const thirtyDaysMidnightUtc = getIstMidnightUtc(30);
+  const sevenDaysMidnightUtc = getIstMidnightUtc(6);
+  const thirtyDaysMidnightUtc = getIstMidnightUtc(29);
 
   // Retrieve unified authoritative student list
   const studentData = await fetchUnifiedStudentData(config, auth.token);
@@ -3192,12 +3351,13 @@ async function handleAdminStudents(req, res, parsedUrl) {
   const studentData = await fetchUnifiedStudentData(config, auth.token);
   let students = studentData.students || [];
 
-  // Apply search filter (matches email, display name, or username)
+  // Apply search filter (matches email, display name, username, or ID)
   if (search) {
     students = students.filter(s =>
       (s.name && s.name.toLowerCase().includes(search)) ||
       (s.username && s.username.toLowerCase().includes(search)) ||
-      (s.email && s.email.toLowerCase().includes(search))
+      (s.email && s.email.toLowerCase().includes(search)) ||
+      (s.id && s.id.toLowerCase().includes(search))
     );
   }
 
@@ -3244,7 +3404,7 @@ async function handleAdminStudents(req, res, parsedUrl) {
       total,
       totalPages
     },
-    dataSource: studentData.sourceLabel,
+    dataSource: studentData.sourceLabel || 'Authoritative Synchronized Student Registry',
     dataSourceType: studentData.source
   });
 }
@@ -4421,5 +4581,8 @@ module.exports = {
   resolveCleanScholarEmail,
   handleLeaderboard,
   fetchUnifiedStudentData,
-  serverUserPointsMap
+  serverUserPointsMap,
+  loadPersistentScholarsRegistry,
+  savePersistentScholarsRegistry,
+  upsertScholarInRegistry
 };
