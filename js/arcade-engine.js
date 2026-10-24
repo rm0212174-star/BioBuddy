@@ -1529,7 +1529,10 @@
       }
 
       // Check if all questions in today's challenge are finished
-      if (progress.completedCount >= progress.totalLimit && !progress.isCompleted) {
+      const answeredKeys = Object.keys(progress.answers || {});
+      const totalAnswered = Math.max(progress.completedCount, answeredKeys.length);
+      if (totalAnswered >= progress.totalLimit && !progress.isCompleted) {
+        progress.completedCount = progress.totalLimit;
         progress.isCompleted = true;
         progress.completedAt = Date.now();
         progress.xpAwarded = progress.score;
@@ -1871,6 +1874,46 @@
       `;
     }
 
+    wireVictoryButtons(arena = document.getElementById('arcadeGameArena')) {
+      if (!arena) return;
+      const victoryBtn = arena.querySelector('#arcadeVictoryLobbyBtn') || document.getElementById('arcadeVictoryLobbyBtn');
+      const backBtn = arena.querySelector('#arcadeBackToLobbyBtn') || document.getElementById('arcadeBackToLobbyBtn');
+      const lbBtn = arena.querySelector('#arcadeVictoryLeaderboardBtn') || document.getElementById('arcadeVictoryLeaderboardBtn');
+
+      let lobbyHandled = false;
+      const handleLobby = (e) => {
+        if (lobbyHandled) return;
+        lobbyHandled = true;
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        this.showLobby();
+      };
+
+      let lbHandled = false;
+      const handleLb = (e) => {
+        if (lbHandled) return;
+        lbHandled = true;
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        if (typeof window !== 'undefined' && typeof window.switchView === 'function') {
+          window.switchView('leaderboard');
+        } else if (window.BioBuddyApp && typeof window.BioBuddyApp.switchView === 'function') {
+          window.BioBuddyApp.switchView('leaderboard');
+        }
+      };
+
+      if (victoryBtn) {
+        victoryBtn.addEventListener('click', handleLobby);
+        victoryBtn.addEventListener('touchend', handleLobby, { passive: false });
+      }
+      if (backBtn) {
+        backBtn.addEventListener('click', handleLobby);
+        backBtn.addEventListener('touchend', handleLobby, { passive: false });
+      }
+      if (lbBtn) {
+        lbBtn.addEventListener('click', handleLb);
+        lbBtn.addEventListener('touchend', handleLb, { passive: false });
+      }
+    }
+
     // --------------------------------------------------------------------------
     // GAME 1: NAME DETECTIVE (10 Daily Mysteries)
     // --------------------------------------------------------------------------
@@ -1882,7 +1925,11 @@
       // Deterministic selection of 10 items for today
       const { items } = deterministicSelect(this.data.nameDetective, 10, periodKey, 'nameDetective', studentId);
 
-      const activeIdx = presetIndex !== null ? presetIndex : Math.min(progress.completedCount, items.length - 1);
+      let activeIdx = presetIndex;
+      if (activeIdx === null) {
+        const firstUnanswered = items.findIndex((it) => !progress.answers[it.id]);
+        activeIdx = firstUnanswered !== -1 ? firstUnanswered : Math.min(progress.completedCount, items.length - 1);
+      }
       const item = items[activeIdx];
 
       this.gameSession = {
@@ -1923,18 +1970,7 @@
           </div>
         `;
         if (window.BioBuddyIcons) window.BioBuddyIcons.render(arena);
-        const victoryBtn = document.getElementById('arcadeVictoryLobbyBtn');
-        const backBtn = document.getElementById('arcadeBackToLobbyBtn');
-        const lbBtn = document.getElementById('arcadeVictoryLeaderboardBtn');
-        if (victoryBtn) victoryBtn.addEventListener('click', () => this.showLobby());
-        if (backBtn) backBtn.addEventListener('click', () => this.showLobby());
-        if (lbBtn) lbBtn.addEventListener('click', () => {
-          if (typeof window !== 'undefined' && typeof window.switchView === 'function') {
-            window.switchView('leaderboard');
-          } else if (window.BioBuddyApp && typeof window.BioBuddyApp.switchView === 'function') {
-            window.BioBuddyApp.switchView('leaderboard');
-          }
-        });
+        this.wireVictoryButtons(arena);
         return;
       }
 
@@ -2052,8 +2088,18 @@
     wireNameDetectiveEvents() {
       const backBtn = document.getElementById('arcadeBackToLobbyBtn');
       const lobbyBtn = document.getElementById('ndLobbyReturnBtn');
-      if (backBtn) backBtn.addEventListener('click', () => this.showLobby());
-      if (lobbyBtn) lobbyBtn.addEventListener('click', () => this.showLobby());
+      const goToLobby = (e) => {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        this.showLobby();
+      };
+      if (backBtn) {
+        backBtn.addEventListener('click', goToLobby);
+        backBtn.addEventListener('touchend', goToLobby, { passive: false });
+      }
+      if (lobbyBtn) {
+        lobbyBtn.addEventListener('click', goToLobby);
+        lobbyBtn.addEventListener('touchend', goToLobby, { passive: false });
+      }
 
       const nextClueBtn = document.getElementById('ndNextClueBtn');
       if (nextClueBtn) {
@@ -2102,9 +2148,36 @@
 
       const finishBtn = document.getElementById('ndFinishChallengeBtn');
       if (finishBtn) {
-        finishBtn.addEventListener('click', () => {
+        let finishTriggered = false;
+        const handleFinish = (e) => {
+          if (finishTriggered) return;
+          finishTriggered = true;
+          if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+          const periodKey = this.manager.getCanonicalDate();
+          const studentId = this.manager.getStudentId();
+          const progress = this.manager.getDailyChallengeProgress('nameDetective', periodKey, studentId);
+          progress.isCompleted = true;
+          progress.completedAt = progress.completedAt || Date.now();
+          progress.completedCount = progress.totalLimit;
+          progress.xpAwarded = progress.score;
+
+          this.manager.recordConsecutiveStreak(periodKey);
+          this.manager.saveDailyChallengeProgress('nameDetective', progress, periodKey, studentId);
+          this.manager.updateHubStats();
+          this.manager.syncWithProfileGamification(progress.score, 'Name Detective Challenge');
+          this.manager.syncProgressToServer('nameDetective', progress);
+
+          if (this.gameSession) {
+            this.gameSession.progress = progress;
+          }
           this.renderNameDetectiveUI();
-        });
+        };
+
+        finishBtn.addEventListener('click', handleFinish);
+        finishBtn.addEventListener('touchend', handleFinish, { passive: false });
       }
 
       const form = document.getElementById('ndGuessForm');
@@ -2149,7 +2222,11 @@
       // Deterministic selection of 10 terms for today
       const { items } = deterministicSelect(this.data.unscrambleWords, 10, periodKey, 'unscramble', studentId);
 
-      const activeIdx = presetIndex !== null ? presetIndex : Math.min(progress.completedCount, items.length - 1);
+      let activeIdx = presetIndex;
+      if (activeIdx === null) {
+        const firstUnanswered = items.findIndex((it) => !progress.answers[it.word]);
+        activeIdx = firstUnanswered !== -1 ? firstUnanswered : Math.min(progress.completedCount, items.length - 1);
+      }
       const item = items[activeIdx];
 
       // Deterministic scramble seeded by term + periodKey
@@ -2203,18 +2280,7 @@
           </div>
         `;
         if (window.BioBuddyIcons) window.BioBuddyIcons.render(arena);
-        const victoryBtn = document.getElementById('arcadeVictoryLobbyBtn');
-        const backBtn = document.getElementById('arcadeBackToLobbyBtn');
-        const lbBtn = document.getElementById('arcadeVictoryLeaderboardBtn');
-        if (victoryBtn) victoryBtn.addEventListener('click', () => this.showLobby());
-        if (backBtn) backBtn.addEventListener('click', () => this.showLobby());
-        if (lbBtn) lbBtn.addEventListener('click', () => {
-          if (typeof window !== 'undefined' && typeof window.switchView === 'function') {
-            window.switchView('leaderboard');
-          } else if (window.BioBuddyApp && typeof window.BioBuddyApp.switchView === 'function') {
-            window.BioBuddyApp.switchView('leaderboard');
-          }
-        });
+        this.wireVictoryButtons(arena);
         return;
       }
 
@@ -2312,8 +2378,18 @@
     wireUnscrambleEvents() {
       const backBtn = document.getElementById('arcadeBackToLobbyBtn');
       const lobbyBtn = document.getElementById('unsLobbyReturnBtn');
-      if (backBtn) backBtn.addEventListener('click', () => this.showLobby());
-      if (lobbyBtn) lobbyBtn.addEventListener('click', () => this.showLobby());
+      const goToLobby = (e) => {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        this.showLobby();
+      };
+      if (backBtn) {
+        backBtn.addEventListener('click', goToLobby);
+        backBtn.addEventListener('touchend', goToLobby, { passive: false });
+      }
+      if (lobbyBtn) {
+        lobbyBtn.addEventListener('click', goToLobby);
+        lobbyBtn.addEventListener('touchend', goToLobby, { passive: false });
+      }
 
       const nextWordBtn = document.getElementById('unsNextWordBtn');
       if (nextWordBtn) {
@@ -2324,9 +2400,36 @@
 
       const finishBtn = document.getElementById('unsFinishChallengeBtn');
       if (finishBtn) {
-        finishBtn.addEventListener('click', () => {
+        let finishTriggered = false;
+        const handleFinish = (e) => {
+          if (finishTriggered) return;
+          finishTriggered = true;
+          if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+          const periodKey = this.manager.getCanonicalDate();
+          const studentId = this.manager.getStudentId();
+          const progress = this.manager.getDailyChallengeProgress('unscramble', periodKey, studentId);
+          progress.isCompleted = true;
+          progress.completedAt = progress.completedAt || Date.now();
+          progress.completedCount = progress.totalLimit;
+          progress.xpAwarded = progress.score;
+
+          this.manager.recordConsecutiveStreak(periodKey);
+          this.manager.saveDailyChallengeProgress('unscramble', progress, periodKey, studentId);
+          this.manager.updateHubStats();
+          this.manager.syncWithProfileGamification(progress.score, 'Unscramble the Word Challenge');
+          this.manager.syncProgressToServer('unscramble', progress);
+
+          if (this.gameSession) {
+            this.gameSession.progress = progress;
+          }
           this.renderUnscrambleUI();
-        });
+        };
+
+        finishBtn.addEventListener('click', handleFinish);
+        finishBtn.addEventListener('touchend', handleFinish, { passive: false });
       }
 
       document.querySelectorAll('.uns-tile-btn').forEach((btn) => {
@@ -2471,18 +2574,7 @@
           </div>
         `;
         if (window.BioBuddyIcons) window.BioBuddyIcons.render(arena);
-        const victoryBtn = document.getElementById('arcadeVictoryLobbyBtn');
-        const backBtn = document.getElementById('arcadeBackToLobbyBtn');
-        const lbBtn = document.getElementById('arcadeVictoryLeaderboardBtn');
-        if (victoryBtn) victoryBtn.addEventListener('click', () => this.showLobby());
-        if (backBtn) backBtn.addEventListener('click', () => this.showLobby());
-        if (lbBtn) lbBtn.addEventListener('click', () => {
-          if (typeof window !== 'undefined' && typeof window.switchView === 'function') {
-            window.switchView('leaderboard');
-          } else if (window.BioBuddyApp && typeof window.BioBuddyApp.switchView === 'function') {
-            window.BioBuddyApp.switchView('leaderboard');
-          }
-        });
+        this.wireVictoryButtons(arena);
         return;
       }
 
@@ -2646,18 +2738,7 @@
           </div>
         `;
         if (window.BioBuddyIcons) window.BioBuddyIcons.render(arena);
-        const victoryBtn = document.getElementById('arcadeVictoryLobbyBtn');
-        const backBtn = document.getElementById('arcadeBackToLobbyBtn');
-        const lbBtn = document.getElementById('arcadeVictoryLeaderboardBtn');
-        if (victoryBtn) victoryBtn.addEventListener('click', () => this.showLobby());
-        if (backBtn) backBtn.addEventListener('click', () => this.showLobby());
-        if (lbBtn) lbBtn.addEventListener('click', () => {
-          if (typeof window !== 'undefined' && typeof window.switchView === 'function') {
-            window.switchView('leaderboard');
-          } else if (window.BioBuddyApp && typeof window.BioBuddyApp.switchView === 'function') {
-            window.BioBuddyApp.switchView('leaderboard');
-          }
-        });
+        this.wireVictoryButtons(arena);
         return;
       }
 
@@ -2868,18 +2949,7 @@
           </div>
         `;
         if (window.BioBuddyIcons) window.BioBuddyIcons.render(arena);
-        const victoryBtn = document.getElementById('arcadeVictoryLobbyBtn');
-        const backBtn = document.getElementById('arcadeBackToLobbyBtn');
-        const lbBtn = document.getElementById('arcadeVictoryLeaderboardBtn');
-        if (victoryBtn) victoryBtn.addEventListener('click', () => this.showLobby());
-        if (backBtn) backBtn.addEventListener('click', () => this.showLobby());
-        if (lbBtn) lbBtn.addEventListener('click', () => {
-          if (typeof window !== 'undefined' && typeof window.switchView === 'function') {
-            window.switchView('leaderboard');
-          } else if (window.BioBuddyApp && typeof window.BioBuddyApp.switchView === 'function') {
-            window.BioBuddyApp.switchView('leaderboard');
-          }
-        });
+        this.wireVictoryButtons(arena);
         return;
       }
 

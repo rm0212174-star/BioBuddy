@@ -120,6 +120,13 @@
     return 'scholar';
   }
 
+  function sanitizeScholarEmail(rawEmail) {
+    if (rawEmail && typeof rawEmail === 'string' && rawEmail.includes('@') && !isTokenOrIdentifier(rawEmail)) {
+      return rawEmail.trim();
+    }
+    return '';
+  }
+
   class BioBuddyAdminDashboard {
     constructor() {
       this.container = null;
@@ -1004,7 +1011,8 @@
         const rawEmail = (s.email && s.email.trim()) ? s.email.trim() : '';
         const displayName = sanitizeScholarDisplayName(rawName, rawUsername, rawEmail);
         const displayUsername = sanitizeScholarUsername(rawUsername, rawEmail);
-        const displayEmail = rawEmail || 'No email provided';
+        const cleanEmail = sanitizeScholarEmail(rawEmail);
+        const displayEmail = cleanEmail || 'Registered Scholar';
         const verifiedBadge = s.emailVerified
           ? `<span class="badge badge-success"><i data-lucide="check" class="badge-icon"></i> Verified</span>`
           : `<span class="badge badge-warning"><i data-lucide="clock" class="badge-icon"></i> Pending</span>`;
@@ -1032,13 +1040,13 @@
             <td data-label="Email Address" class="admin-col-email">
               <div class="admin-email-cell">
                 <span class="admin-email-text" title="${escapeHtml(displayEmail)}">${escapeHtml(displayEmail)}</span>
-                ${s.email ? `
+                ${cleanEmail ? `
                   <button
                     type="button"
                     class="admin-copy-email-btn"
-                    data-copy="${escapeHtml(displayEmail)}"
-                    title="Copy ${escapeHtml(displayEmail)}"
-                    aria-label="Copy ${escapeHtml(displayEmail)}"
+                    data-copy="${escapeHtml(cleanEmail)}"
+                    title="Copy ${escapeHtml(cleanEmail)}"
+                    aria-label="Copy ${escapeHtml(cleanEmail)}"
                   >
                     <i data-lucide="copy" class="btn-icon"></i>
                   </button>
@@ -1085,7 +1093,8 @@
         const rawEmail = (s.email && s.email.trim()) ? s.email.trim() : '';
         const displayName = sanitizeScholarDisplayName(rawName, rawUsername, rawEmail);
         const displayUsername = sanitizeScholarUsername(rawUsername, rawEmail);
-        const displayEmail = rawEmail || 'No email provided';
+        const cleanEmail = sanitizeScholarEmail(rawEmail);
+        const displayEmail = cleanEmail || 'Registered Scholar';
         const verifiedBadge = s.emailVerified
           ? `<span class="badge badge-success"><i data-lucide="check" class="badge-icon"></i> Verified</span>`
           : `<span class="badge badge-warning"><i data-lucide="clock" class="badge-icon"></i> Pending</span>`;
@@ -1116,13 +1125,13 @@
 
             <div class="admin-scard-email-strip">
               <span class="admin-scard-email-text" title="${escapeHtml(displayEmail)}">${escapeHtml(displayEmail)}</span>
-              ${s.email ? `
+              ${cleanEmail ? `
                 <button
                   type="button"
                   class="admin-copy-email-btn"
-                  data-copy="${escapeHtml(displayEmail)}"
-                  title="Copy ${escapeHtml(displayEmail)}"
-                  aria-label="Copy ${escapeHtml(displayEmail)}"
+                  data-copy="${escapeHtml(cleanEmail)}"
+                  title="Copy ${escapeHtml(cleanEmail)}"
+                  aria-label="Copy ${escapeHtml(cleanEmail)}"
                 >
                   <i data-lucide="copy" class="btn-icon"></i>
                 </button>

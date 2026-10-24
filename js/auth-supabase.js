@@ -918,15 +918,15 @@
               course: cloudProf.course || '',
               institution: cloudProf.institution || '',
               interests: cloudProf.interests || '',
-              lifetimePoints: Number(cloudProg.lifetime_points || 0),
-              weeklyPoints: Number(cloudProg.weekly_points || 0),
-              streakDays: Number(cloudProg.streak_days || 1),
-              quizzesCompleted: Number(cloudProg.quizzes_completed || 0),
-              quizzesCorrect: Number(cloudProg.quizzes_correct || 0),
-              quizzesTotalQuestions: Number(cloudProg.quizzes_total_questions || 0),
-              lastStudiedSubjectId: cloudProg.last_studied_subject_id || 'molecular-biology',
-              lastStudiedSubjectName: cloudProg.last_studied_subject_name || 'Molecular Biology',
-              lastStudiedTopicName: cloudProg.last_studied_topic_name || '',
+              lifetimePoints: Math.max(Number(cloudProg.lifetime_points || 0), Number(gamificationInstance.profile?.lifetimePoints || 0)),
+              weeklyPoints: Math.max(Number(cloudProg.weekly_points || 0), Number(gamificationInstance.profile?.weeklyPoints || 0)),
+              streakDays: Math.max(Number(cloudProg.streak_days || 1), Number(gamificationInstance.profile?.streakDays || 1)),
+              quizzesCompleted: Math.max(Number(cloudProg.quizzes_completed || 0), Number(gamificationInstance.profile?.quizzesCompleted || 0)),
+              quizzesCorrect: Math.max(Number(cloudProg.quizzes_correct || 0), Number(gamificationInstance.profile?.quizzesCorrect || 0)),
+              quizzesTotalQuestions: Math.max(Number(cloudProg.quizzes_total_questions || 0), Number(gamificationInstance.profile?.quizzesTotalQuestions || 0)),
+              lastStudiedSubjectId: cloudProg.last_studied_subject_id || gamificationInstance.profile?.lastStudiedSubjectId || 'molecular-biology',
+              lastStudiedSubjectName: cloudProg.last_studied_subject_name || gamificationInstance.profile?.lastStudiedSubjectName || 'Molecular Biology',
+              lastStudiedTopicName: cloudProg.last_studied_topic_name || gamificationInstance.profile?.lastStudiedTopicName || '',
               earnedBadgeIds: Array.isArray(cloudData.badges) ? cloudData.badges : [],
               recentActivity: (Array.isArray(cloudData.scores) && cloudData.scores.length > 0)
                 ? cloudData.scores.map(s => {
@@ -1068,10 +1068,17 @@
           updated_at: new Date().toISOString()
         };
 
-        await Promise.all([
+        const [profRes, progRes] = await Promise.all([
           this.client.from('profiles').upsert(profilePayload),
           this.client.from('learning_progress').upsert(progressPayload)
         ]);
+
+        if (profRes && profRes.error) {
+          console.warn('[BioBuddy Auth] Profile upsert error, retrying with minimal fields:', profRes.error.message);
+          const minimalProfile = Object.assign({}, profilePayload);
+          delete minimalProfile.email;
+          await this.client.from('profiles').upsert(minimalProfile).catch(() => {});
+        }
 
         // 3. Sync earned badges
         if (Array.isArray(profile.earnedBadgeIds) && profile.earnedBadgeIds.length > 0) {
@@ -1079,7 +1086,7 @@
             user_id: userId,
             badge_id: badgeId
           }));
-          await this.client.from('user_badges').upsert(badgeRows, { onConflict: 'user_id,badge_id' });
+          await this.client.from('user_badges').upsert(badgeRows, { onConflict: 'user_id,badge_id' }).catch(() => {});
         }
 
         return { ok: true };
@@ -1192,6 +1199,15 @@
         return { ok: true, total: ranked.length, leaderboard: ranked };
       } catch (err) {
         console.warn('[BioBuddy Auth] Error fetching cloud leaderboard:', err.message);
+        try {
+          const sRes = await fetch(`/api/quiz/leaderboard?limit=${limit}${mode ? `&mode=${encodeURIComponent(mode)}` : ''}${subjectId ? `&subjectId=${encodeURIComponent(subjectId)}` : ''}`);
+          if (sRes.ok) {
+            const sData = await sRes.json();
+            if (sData && Array.isArray(sData.leaderboard) && sData.leaderboard.length > 0) {
+              return { ok: true, total: sData.leaderboard.length, leaderboard: sData.leaderboard };
+            }
+          }
+        } catch (_) {}
         return { ok: false, error: err.message, leaderboard: [] };
       }
     }
@@ -1216,14 +1232,28 @@
           .order('user_id', { ascending: true })
           .limit(limit);
 
-        if (progErr) throw progErr;
-        if (!progressRows || progressRows.length === 0) {
+        if (progErr || !progressRows || progressRows.length === 0) {
+          const sRes = await fetch('/api/leaderboard?limit=' + limit).catch(() => null);
+          if (sRes && sRes.ok) {
+            const sData = await sRes.json();
+            if (sData && Array.isArray(sData.leaderboard) && sData.leaderboard.length > 0) {
+              return { ok: true, total: sData.leaderboard.length, leaderboard: sData.leaderboard };
+            }
+          }
+          if (progErr) throw progErr;
           return { ok: true, total: 0, leaderboard: [] };
         }
 
         // Filter out zero-activity accounts so empty state shows if no genuine learning has occurred
         const activeRows = progressRows.filter(r => (r.lifetime_points || 0) > 0 || (r.quizzes_completed || 0) > 0);
         if (activeRows.length === 0) {
+          const sRes = await fetch('/api/leaderboard?limit=' + limit).catch(() => null);
+          if (sRes && sRes.ok) {
+            const sData = await sRes.json();
+            if (sData && Array.isArray(sData.leaderboard) && sData.leaderboard.length > 0) {
+              return { ok: true, total: sData.leaderboard.length, leaderboard: sData.leaderboard };
+            }
+          }
           return { ok: true, total: 0, leaderboard: [] };
         }
 
@@ -1265,6 +1295,15 @@
         return { ok: true, total: ranked.length, leaderboard: ranked };
       } catch (err) {
         console.warn('[BioBuddy Auth] Error fetching cloud points leaderboard:', err.message);
+        try {
+          const sRes = await fetch('/api/leaderboard?limit=' + limit);
+          if (sRes.ok) {
+            const sData = await sRes.json();
+            if (sData && Array.isArray(sData.leaderboard) && sData.leaderboard.length > 0) {
+              return { ok: true, total: sData.leaderboard.length, leaderboard: sData.leaderboard };
+            }
+          }
+        } catch (_) {}
         return { ok: false, error: err.message, leaderboard: [] };
       }
     }

@@ -642,4 +642,103 @@ end $$;
 grant insert, select on public.user_activity_events to authenticated;
 grant insert on public.user_activity_events to anon;
 
+-- Universal Table & Schema Permissions for anon & authenticated roles under RLS
+grant usage on schema public to anon, authenticated;
+grant select, insert, update on all tables in schema public to anon, authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+alter default privileges in schema public grant select, insert, update on tables to anon, authenticated;
+alter default privileges in schema public grant usage, select on sequences to anon, authenticated;
+
+-- Automatic Account Sync Trigger: When a new user signs up in auth.users, create profiles & learning_progress
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer set search_path = public
+as $$
+begin
+  insert into public.profiles (id, email, display_name, username, avatar)
+  values (
+    new.id,
+    new.email,
+    coalesce(new.raw_user_meta_data->>'full_name', new.raw_user_meta_data->>'name', split_part(new.email, '@', 1), 'Scholar'),
+    coalesce(new.raw_user_meta_data->>'username', split_part(new.email, '@', 1), 'scholar'),
+    coalesce(new.raw_user_meta_data->>'avatar', '👩‍🔬')
+  )
+  on conflict (id) do update set
+    email = excluded.email,
+    display_name = case when public.profiles.display_name = 'Scholar' then excluded.display_name else public.profiles.display_name end,
+    updated_at = now();
+
+  insert into public.learning_progress (user_id, lifetime_points, weekly_points, streak_days)
+  values (new.id, 0, 0, 1)
+  on conflict (user_id) do nothing;
+
+  return new;
+end;
+$$;
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_trigger
+    where tgname = 'on_auth_user_created'
+  ) then
+    create trigger on_auth_user_created
+      after insert on auth.users
+      for each row execute function public.handle_new_user();
+  end if;
+end $$;
+
+-- Retroactive sync for all existing auth.users into profiles and learning_progress
+insert into public.profiles (id, email, display_name, username, avatar)
+select
+  id,
+  email,
+  coalesce(raw_user_meta_data->>'full_name', raw_user_meta_data->>'name', split_part(email, '@', 1), 'Scholar'),
+  coalesce(raw_user_meta_data->>'username', split_part(email, '@', 1), 'scholar'),
+  coalesce(raw_user_meta_data->>'avatar', '👩‍🔬')
+from auth.users
+on conflict (id) do nothing;
+
+insert into public.learning_progress (user_id, lifetime_points, weekly_points, streak_days)
+select id, 0, 0, 1 from auth.users
+on conflict (user_id) do nothing;
+
+-- Admin Directory RPC function
+create or replace function public.get_admin_student_directory()
+returns table (
+  id uuid,
+  email text,
+  display_name text,
+  username text,
+  avatar text,
+  email_confirmed_at timestamptz,
+  created_at timestamptz,
+  last_sign_in_at timestamptz,
+  lifetime_points integer,
+  quizzes_completed integer
+)
+language sql
+security definer
+set search_path = public, auth
+as $$
+  select
+    u.id,
+    u.email::text,
+    coalesce(p.display_name, u.raw_user_meta_data->>'full_name', u.raw_user_meta_data->>'name', split_part(u.email, '@', 1), 'Scholar')::text as display_name,
+    coalesce(p.username, u.raw_user_meta_data->>'username', split_part(u.email, '@', 1), 'scholar')::text as username,
+    coalesce(p.avatar, '👩‍🔬')::text as avatar,
+    u.email_confirmed_at,
+    u.created_at,
+    u.last_sign_in_at,
+    coalesce(lp.lifetime_points, 0)::integer as lifetime_points,
+    coalesce(lp.quizzes_completed, 0)::integer as quizzes_completed
+  from auth.users u
+  left join public.profiles p on p.id = u.id
+  left join public.learning_progress lp on lp.user_id = u.id
+  order by u.created_at desc;
+$$;
+
+grant execute on function public.get_admin_student_directory() to authenticated, anon;
+
 
