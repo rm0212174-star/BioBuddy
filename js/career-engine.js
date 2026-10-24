@@ -55,13 +55,21 @@
      * Initialize DOM elements and event handlers
      */
     init() {
-      if (!this.data) return;
+      if (this._initialized) return;
+      if (!this.data) {
+        if (typeof window !== 'undefined' && window.BIOBUDDY_CAREER_DATA) {
+          this.data = window.BIOBUDDY_CAREER_DATA;
+        } else if (typeof require !== 'undefined') {
+          try { this.data = require('./career-data.js'); } catch (_) {}
+        }
+      }
       this.bindTabNavigation();
       this.bindDirectoryControls();
       this.bindQuestionnaire();
       this.bindMockInterviewControls();
       this.bindChecklist();
       this.renderCurrentView();
+      this._initialized = true;
     }
 
     /**
@@ -128,6 +136,20 @@
           if (e.target === applyModal) this.closeApplyModal();
         });
       }
+
+      // Keyboard Accessibility: Escape key dismisses active career modals
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' || e.key === 'Esc') {
+          const roleModal = document.getElementById('careerRoleModal');
+          if (roleModal && roleModal.style.display === 'flex') {
+            this.closeRoleModal();
+          }
+          const applyModal = document.getElementById('careerApplyModal');
+          if (applyModal && applyModal.style.display === 'flex') {
+            this.closeApplyModal();
+          }
+        }
+      });
     }
 
     switchModule(moduleKey) {
@@ -264,7 +286,8 @@
     }
 
     openRoleModal(roleId) {
-      const role = this.data.industryRoles.find(r => r.id === roleId);
+      if (!this._initialized) this.init();
+      const role = (this.data && this.data.industryRoles || []).find(r => r.id === roleId);
       if (!role) return;
 
       const modal = document.getElementById('careerRoleModal');
@@ -315,8 +338,13 @@
         </div>
       `;
 
+      content.scrollTop = 0;
+      const scrollContainer = modal.querySelector('.career-modal-scroll');
+      if (scrollContainer) scrollContainer.scrollTop = 0;
+
       modal.style.display = 'flex';
       modal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('modal-open');
     }
 
     closeRoleModal() {
@@ -324,6 +352,10 @@
       if (modal) {
         modal.style.display = 'none';
         modal.setAttribute('aria-hidden', 'true');
+      }
+      const anyModalOpen = document.querySelector('.career-modal-overlay:not(#careerRoleModal)[style*="display: flex"], .career-modal-overlay:not(#careerRoleModal)[style*="display:flex"]');
+      if (!anyModalOpen) {
+        document.body.classList.remove('modal-open');
       }
     }
 
@@ -999,51 +1031,105 @@
     }
 
     openApplyModal(orgId) {
-      const org = (this.data.organizationDirectory || []).find(o => o.id === orgId);
-      if (!org) return;
+      if (!this._initialized) this.init();
+      if (!this.data || !this.data.organizationDirectory) {
+        if (window.BIOBUDDY_CAREER_DATA && window.BIOBUDDY_CAREER_DATA.organizationDirectory) {
+          this.data = window.BIOBUDDY_CAREER_DATA;
+        }
+      }
 
       const modal = document.getElementById('careerApplyModal');
       const content = document.getElementById('careerApplyModalContent');
       if (!modal || !content) return;
 
-      content.innerHTML = `
-        <div class="apply-modal-header">
-          <span class="apply-modal-city">📍 ${this.escapeHtml(org.city)}, ${this.escapeHtml(org.state)}</span>
-          <h2 class="apply-modal-title">${this.escapeHtml(org.name)}</h2>
-          <div class="apply-modal-opp">${this.escapeHtml(org.opportunityTitle)}</div>
-        </div>
+      const org = (this.data && this.data.organizationDirectory || []).find(o => o.id === orgId);
 
-        <div class="apply-modal-body">
-          <div class="apply-step-box">
-            <h4>Step 1: Check Minimum Eligibility</h4>
-            <p>${this.escapeHtml(org.eligibility)}</p>
+      if (org) {
+        content.innerHTML = `
+          <div class="apply-modal-header">
+            <span class="apply-modal-city">📍 ${this.escapeHtml(org.city || 'National')}, ${this.escapeHtml(org.state || 'India')}</span>
+            <h2 class="apply-modal-title">${this.escapeHtml(org.name || 'Organization')}</h2>
+            <div class="apply-modal-opp">${this.escapeHtml(org.opportunityTitle || 'Internship & Research Position')}</div>
           </div>
 
-          <div class="apply-step-box">
-            <h4>Step 2: Stipend / Compensation Terms</h4>
-            <p>${this.escapeHtml(org.stipendInfo)}</p>
+          <div class="apply-modal-body">
+            <div class="apply-step-box">
+              <h4>Step 1: Check Minimum Eligibility</h4>
+              <p>${this.escapeHtml(org.eligibility || 'Check official career portal for specific eligibility criteria.')}</p>
+            </div>
+
+            <div class="apply-step-box">
+              <h4>Step 2: Stipend / Compensation Terms</h4>
+              <p>${this.escapeHtml(org.stipendInfo || 'Refer to the institution or organization notification.')}</p>
+            </div>
+
+            <div class="apply-step-box">
+              <h4>Step 3: Application Instructions</h4>
+              <p>${this.escapeHtml(org.applicationProcedure || 'Submit via the official application portal or email before deadline.')}</p>
+            </div>
+
+            <div class="apply-step-box">
+              <h4>Step 4: Required Application Dossier</h4>
+              <p>Ensure your ATS-formatted CV, college No Objection Certificate (NOC), first-year Master's transcripts, and statement of research interests are combined into clean PDFs before emailing or uploading.</p>
+            </div>
           </div>
 
-          <div class="apply-step-box">
-            <h4>Step 3: Application Instructions</h4>
-            <p>${this.escapeHtml(org.applicationProcedure)}</p>
+          <div class="apply-modal-footer">
+            <a href="${this.escapeHtml(org.careersUrl || '#')}" target="_blank" rel="noopener noreferrer" class="btn-modal-visit-portal">
+              Go to Official ${this.escapeHtml(org.name || 'Organization')} Portal &rarr;
+            </a>
+          </div>
+        `;
+      } else {
+        // High-value fallback guidelines if modal opened without specific org
+        content.innerHTML = `
+          <div class="apply-modal-header">
+            <span class="apply-modal-city">🔬 BioBuddy Career Guidance</span>
+            <h2 class="apply-modal-title">Biotechnology Internship &amp; Research Protocol</h2>
+            <div class="apply-modal-opp">Standard Operating Guidelines for Indian Biotechnology Candidates</div>
           </div>
 
-          <div class="apply-step-box">
-            <h4>Step 4: Required Application Dossier</h4>
-            <p>Ensure your ATS-formatted CV, college No Objection Certificate (NOC), first-year Master's transcripts, and statement of research interests are combined into clean PDFs before emailing or uploading.</p>
-          </div>
-        </div>
+          <div class="apply-modal-body">
+            <div class="apply-step-box">
+              <h4>Step 1: Verify Academic &amp; Degree Eligibility</h4>
+              <p>Premier research institutes (CSIR, DBT, ICMR, IISc, IITs) and biotechnology enterprises require candidates to be enrolled in or recently graduated from accredited B.Sc, B.Tech, M.Sc, M.Tech, or Integrated Ph.D programs in Life Sciences, Biotechnology, Microbiology, or Bioinformatics.</p>
+            </div>
 
-        <div class="apply-modal-footer">
-          <a href="${this.escapeHtml(org.careersUrl)}" target="_blank" rel="noopener noreferrer" class="btn-modal-visit-portal">
-            Go to Official ${this.escapeHtml(org.name)} Portal &rarr;
-          </a>
-        </div>
-      `;
+            <div class="apply-step-box">
+              <h4>Step 2: Stipend &amp; Project Terms</h4>
+              <p>Government training programs may offer DBT-sponsored or project-tied stipends, while several academic summer training slots are self-funded or institutional. Commercial biotech and biopharma corporations (Biocon, Syngene, Dr. Reddy's) provide structured corporate stipends.</p>
+            </div>
+
+            <div class="apply-step-box">
+              <h4>Step 3: Official Notification &amp; Application Window</h4>
+              <p>Review current recruitment cycles in the Organization Directory. Submit applications through official institutional portals or designated HR and principal investigator emails adhering strictly to application deadlines.</p>
+            </div>
+
+            <div class="apply-step-box">
+              <h4>Step 4: Standard Application Dossier</h4>
+              <p>Prepare an ATS-compliant Curriculum Vitae (CV), a formal Recommendation / No Objection Certificate (NOC) from your Head of Department, consolidated grade transcripts, and a focused Statement of Purpose (SOP).</p>
+            </div>
+          </div>
+
+          <div class="apply-modal-footer">
+            <button type="button" class="btn-modal-visit-portal" id="btnModalCloseGeneral" style="border:none; cursor:pointer;">
+              Close Guidelines &rarr;
+            </button>
+          </div>
+        `;
+        const fallbackCloseBtn = content.querySelector('#btnModalCloseGeneral');
+        if (fallbackCloseBtn) {
+          fallbackCloseBtn.addEventListener('click', () => this.closeApplyModal());
+        }
+      }
+
+      content.scrollTop = 0;
+      const scrollContainer = modal.querySelector('.career-modal-scroll');
+      if (scrollContainer) scrollContainer.scrollTop = 0;
 
       modal.style.display = 'flex';
       modal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('modal-open');
     }
 
     closeApplyModal() {
@@ -1051,6 +1137,10 @@
       if (modal) {
         modal.style.display = 'none';
         modal.setAttribute('aria-hidden', 'true');
+      }
+      const anyModalOpen = document.querySelector('.career-modal-overlay:not(#careerApplyModal)[style*="display: flex"], .career-modal-overlay:not(#careerApplyModal)[style*="display:flex"]');
+      if (!anyModalOpen) {
+        document.body.classList.remove('modal-open');
       }
     }
 
@@ -1132,5 +1222,14 @@
   }
   if (typeof window !== 'undefined') {
     window.BioBuddyCareerEngine = new CareerHubEngine();
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => {
+        if (!window.BioBuddyCareerEngine._initialized) {
+          window.BioBuddyCareerEngine.init();
+        }
+      });
+    } else {
+      window.BioBuddyCareerEngine.init();
+    }
   }
 })();
