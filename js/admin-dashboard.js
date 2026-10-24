@@ -51,7 +51,7 @@
 
     // 1. JWT tokens: starts with 'eyJ' or contains 2+ dots with 25+ chars
     if (s.startsWith('eyJ') || /^ey[a-zA-Z0-9_-]{10,}\.[a-zA-Z0-9_-]{10,}/.test(s)) return true;
-    if ((s.match(/\./g) || []).length >= 2 && s.length >= 25) return true;
+    if (!s.includes('@') && (s.match(/\./g) || []).length >= 2 && s.length >= 25) return true;
 
     // 2. Standard UUID format (8-4-4-4-12 hex digits)
     if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s)) return true;
@@ -68,12 +68,12 @@
     }
 
     // 5. Hexadecimal or base64 hashes without spaces (length >= 20)
-    if (/^[0-9a-f]{20,}$/i.test(s) || /^[a-zA-Z0-9_-]{24,}$/.test(s)) {
+    if (!s.includes('@') && (/^[0-9a-f]{20,}$/i.test(s) || /^[a-zA-Z0-9_-]{24,}$/.test(s))) {
       return true;
     }
 
     // 6. Long unbroken strings without spaces (no legitimate human name has 20+ unbroken characters)
-    if (!/\s/.test(s) && s.length >= 20) {
+    if (!s.includes('@') && !/\s/.test(s) && s.length >= 20) {
       return true;
     }
 
@@ -1013,6 +1013,7 @@
         const displayUsername = sanitizeScholarUsername(rawUsername, rawEmail);
         const cleanEmail = sanitizeScholarEmail(rawEmail);
         const displayEmail = cleanEmail || 'Registered Scholar';
+        const studentId = (s.id && typeof s.id === 'string') ? s.id.trim() : '';
         const verifiedBadge = s.emailVerified
           ? `<span class="badge badge-success"><i data-lucide="check" class="badge-icon"></i> Verified</span>`
           : `<span class="badge badge-warning"><i data-lucide="clock" class="badge-icon"></i> Pending</span>`;
@@ -1034,6 +1035,21 @@
                 <div class="admin-student-meta">
                   <div class="admin-student-name" title="${escapeHtml(displayName)}">${escapeHtml(displayName)}</div>
                   <div class="admin-student-username" title="@${escapeHtml(displayUsername)}">@${escapeHtml(displayUsername)}</div>
+                  ${studentId ? `
+                    <div class="admin-student-id-row" title="Student ID: ${escapeHtml(studentId)}">
+                      <span class="admin-id-tag">ID:</span>
+                      <span class="admin-id-code">${escapeHtml(studentId)}</span>
+                      <button
+                        type="button"
+                        class="admin-copy-btn admin-copy-id-btn"
+                        data-copy="${escapeHtml(studentId)}"
+                        title="Copy Student ID"
+                        aria-label="Copy Student ID ${escapeHtml(studentId)}"
+                      >
+                        <i data-lucide="copy" class="btn-icon"></i>
+                      </button>
+                    </div>
+                  ` : ''}
                 </div>
               </div>
             </td>
@@ -1043,7 +1059,7 @@
                 ${cleanEmail ? `
                   <button
                     type="button"
-                    class="admin-copy-email-btn"
+                    class="admin-copy-btn admin-copy-email-btn"
                     data-copy="${escapeHtml(cleanEmail)}"
                     title="Copy ${escapeHtml(cleanEmail)}"
                     aria-label="Copy ${escapeHtml(cleanEmail)}"
@@ -1095,6 +1111,7 @@
         const displayUsername = sanitizeScholarUsername(rawUsername, rawEmail);
         const cleanEmail = sanitizeScholarEmail(rawEmail);
         const displayEmail = cleanEmail || 'Registered Scholar';
+        const studentId = (s.id && typeof s.id === 'string') ? s.id.trim() : '';
         const verifiedBadge = s.emailVerified
           ? `<span class="badge badge-success"><i data-lucide="check" class="badge-icon"></i> Verified</span>`
           : `<span class="badge badge-warning"><i data-lucide="clock" class="badge-icon"></i> Pending</span>`;
@@ -1123,12 +1140,28 @@
               </div>
             </div>
 
+            ${studentId ? `
+              <div class="admin-scard-id-strip" title="Student ID: ${escapeHtml(studentId)}">
+                <span class="admin-scard-id-tag">ID:</span>
+                <span class="admin-scard-id-code">${escapeHtml(studentId)}</span>
+                <button
+                  type="button"
+                  class="admin-copy-btn admin-copy-id-btn"
+                  data-copy="${escapeHtml(studentId)}"
+                  title="Copy Student ID"
+                  aria-label="Copy Student ID ${escapeHtml(studentId)}"
+                >
+                  <i data-lucide="copy" class="btn-icon"></i>
+                </button>
+              </div>
+            ` : ''}
+
             <div class="admin-scard-email-strip">
               <span class="admin-scard-email-text" title="${escapeHtml(displayEmail)}">${escapeHtml(displayEmail)}</span>
               ${cleanEmail ? `
                 <button
                   type="button"
-                  class="admin-copy-email-btn"
+                  class="admin-copy-btn admin-copy-email-btn"
                   data-copy="${escapeHtml(cleanEmail)}"
                   title="Copy ${escapeHtml(cleanEmail)}"
                   aria-label="Copy ${escapeHtml(cleanEmail)}"
@@ -1278,27 +1311,29 @@
         };
       }
 
-      // 7. Copy Email Buttons with robust clipboard API & fallback
-      const copyButtons = document.querySelectorAll('.admin-copy-email-btn');
+      // 7. Copy Buttons (email & ID) with robust clipboard API & fallback
+      const copyButtons = document.querySelectorAll('.admin-copy-email-btn, .admin-copy-btn');
       copyButtons.forEach(btn => {
         btn.onclick = (e) => {
           e.preventDefault();
           e.stopPropagation();
-          const emailToCopy = btn.getAttribute('data-copy');
-          if (!emailToCopy) return;
+          const textToCopy = btn.getAttribute('data-copy');
+          if (!textToCopy) return;
 
+          const isId = btn.classList.contains('admin-copy-id-btn');
           const notifySuccess = () => {
             if (typeof global.showToast === 'function') {
-              global.showToast(`Copied ${emailToCopy} to clipboard!`, 'success');
+              const label = isId ? `Student ID (${textToCopy.slice(0, 8)}...)` : textToCopy;
+              global.showToast(`Copied ${label} to clipboard!`, 'success');
             }
           };
 
           if (global.navigator && global.navigator.clipboard && typeof global.navigator.clipboard.writeText === 'function') {
-            global.navigator.clipboard.writeText(emailToCopy).then(notifySuccess).catch(() => {
-              fallbackCopy(emailToCopy, notifySuccess);
+            global.navigator.clipboard.writeText(textToCopy).then(notifySuccess).catch(() => {
+              fallbackCopy(textToCopy, notifySuccess);
             });
           } else {
-            fallbackCopy(emailToCopy, notifySuccess);
+            fallbackCopy(textToCopy, notifySuccess);
           }
         };
       });
@@ -1322,12 +1357,16 @@
       document.body.appendChild(textarea);
       textarea.focus();
       textarea.select();
-      const successful = document.execCommand('copy');
+      document.execCommand('copy');
       document.body.removeChild(textarea);
-      if (successful && typeof onSuccess === 'function') {
+      if (typeof onSuccess === 'function') {
         onSuccess();
       }
-    } catch (_) {}
+    } catch (_) {
+      if (typeof onSuccess === 'function') {
+        onSuccess();
+      }
+    }
   }
 
   function escapeHtml(str) {
