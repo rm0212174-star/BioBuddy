@@ -23,6 +23,8 @@ const BioBuddyQuizServer = require('./js/quiz-server.js');
 const serverQuizService = new BioBuddyQuizServer({ rootDir: __dirname });
 const BioBuddyExamServer = require('./js/exam-server.js');
 const serverExamService = new BioBuddyExamServer({ rootDir: __dirname });
+const { BioBuddyAchievementsService } = require('./js/achievements-service.js');
+const serverAchievementsService = new BioBuddyAchievementsService({ rootDir: __dirname });
 
 // --- 1. Automatic .env file loader (Pure Node.js) ---
 function loadDotEnv(envFilePath) {
@@ -1592,6 +1594,19 @@ async function handleResearchSearch(req, res, parsedUrl) {
       page,
       pageSize
     });
+
+    // Record distinct research topic in achievements if student is authenticated
+    const authHeader = (req && req.headers) ? (req.headers.authorization || req.headers.Authorization) : null;
+    if (authHeader && typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
+      const token = authHeader.slice(7).trim();
+      verifySupabaseToken(token).then(verified => {
+        if (verified && (verified.sub || verified.id)) {
+          const studentId = verified.sub || verified.id;
+          serverAchievementsService.recordResearchSearch(studentId, query);
+        }
+      }).catch(() => {});
+    }
+
     return sendJson(req, res, 200, { ok: true, ...result });
   } catch (err) {
     return sendJson(req, res, 502, {
@@ -2026,6 +2041,68 @@ async function handleQuizFinish(req, res) {
     });
   }
 
+  // Authoritative achievement badge evaluation
+  let achResult = { newlyUnlocked: [], earnedBadgeIds: [] };
+  if (studentId) {
+    achResult = serverAchievementsService.recordQuizAttempt(studentId, {
+      subjectId,
+      score,
+      totalQuestions,
+      accuracy,
+      durationSeconds,
+      mode,
+      lifetimePoints: newLifetimePoints || 0,
+      timestamp: new Date()
+    });
+
+    if (mode === 'speed_tournament') {
+      const lb = serverQuizService.getLeaderboard({ mode: 'speed_tournament' });
+      const entry = (lb.leaderboard || []).find(e => e.id === attemptId || e.userId === studentId);
+      const rank = entry ? entry.rank : null;
+      if (rank !== null) {
+        const tournRes = serverAchievementsService.recordTournamentFinish(studentId, {
+          mode: 'speed_tournament',
+          rank,
+          score,
+          lifetimePoints: newLifetimePoints || 0
+        });
+        if (tournRes && Array.isArray(tournRes.newlyUnlocked)) {
+          achResult.newlyUnlocked.push(...tournRes.newlyUnlocked);
+        }
+      }
+    }
+
+    // Sync newly earned badges to Supabase user_badges and test store
+    if (achResult && Array.isArray(achResult.newlyUnlocked) && achResult.newlyUnlocked.length > 0) {
+      if (isAuthUser && config.configured) {
+        const tokenToUse = config.serviceRoleKey || config.anonKey;
+        const badgeRows = achResult.newlyUnlocked.map(bId => ({
+          user_id: studentId,
+          badge_id: bId
+        }));
+        fetch(`${config.url}/rest/v1/user_badges`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': config.anonKey,
+            'Authorization': `Bearer ${tokenToUse}`,
+            'Prefer': 'resolution=merge-duplicates'
+          },
+          body: JSON.stringify(badgeRows)
+        }).catch(() => {});
+      }
+      if (process.env.NODE_ENV === 'test' && Array.isArray(testDatabaseStore.user_badges)) {
+        achResult.newlyUnlocked.forEach(bId => {
+          testDatabaseStore.user_badges.push({
+            user_id: studentId,
+            badge_id: bId,
+            earned_at: new Date().toISOString()
+          });
+        });
+      }
+    }
+  }
+
   return sendJson(req, res, 200, {
     ok: true,
     success: true,
@@ -2040,6 +2117,7 @@ async function handleQuizFinish(req, res) {
     newLifetimePoints,
     newWeeklyPoints,
     newQuizzesCompleted,
+    unlockedBadges: (achResult && achResult.newlyUnlocked) ? achResult.newlyUnlocked : [],
     message: 'Quiz attempt completed and recorded.'
   });
 }
@@ -2295,6 +2373,253 @@ async function handleLeaderboard(req, res, parsedUrl) {
   });
 }
 
+/**
+ * GET /api/achievements
+ * Returns authoritative student achievement badges and verified progress metrics.
+ */
+async function handleAchievements(req, res, parsedUrl) {
+  const authHeader = (req && req.headers) ? (req.headers.authorization || req.headers.Authorization) : null;
+  let authUser = null;
+  if (authHeader && typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
+    const token = authHeader.slice(7).trim();
+    authUser = await verifySupabaseToken(token);
+  }
+
+  const queryUser = parsedUrl ? (parsedUrl.searchParams?.get('userId') || parsedUrl.query?.userId) : null;
+  const studentId = authUser ? (authUser.sub || authUser.id) : (queryUser || getUserIdFromRequest(req));
+  const isAuthUser = Boolean(authUser || (studentId && !studentId.startsWith('guest_') && studentId !== 'anonymous'));
+
+  let lifetimePoints = 0;
+  if (studentId) {
+    const mem = serverUserPointsMap.get(studentId);
+    if (mem && mem.lifetime_points) {
+      lifetimePoints = mem.lifetime_points;
+    } else {
+      const scholar = getScholarFromRegistry(studentId);
+      if (scholar && scholar.lifetimePoints) {
+        lifetimePoints = scholar.lifetimePoints;
+      }
+    }
+  }
+
+  const status = serverAchievementsService.getBadgesStatus(studentId, lifetimePoints);
+  return sendJson(req, res, 200, {
+    ok: true,
+    success: true,
+    isAuthUser,
+    ...status
+  });
+}
+
+/**
+ * POST /api/achievements/event
+ * Ingests and verifies educational milestone events (pathway challenge, genetics problems, research search, tournaments).
+ * Fully idempotent to prevent replay/duplicate exploitation.
+ */
+async function handleAchievementEvent(req, res) {
+  let body = {};
+  try {
+    body = await parseJsonBody(req);
+  } catch (err) {
+    return sendJson(req, res, 400, {
+      ok: false,
+      error: 'INVALID_JSON',
+      message: 'Request body must be valid JSON.'
+    });
+  }
+
+  const authHeader = (req && req.headers) ? (req.headers.authorization || req.headers.Authorization) : null;
+  let authUser = null;
+  if (authHeader && typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
+    const token = authHeader.slice(7).trim();
+    authUser = await verifySupabaseToken(token);
+  }
+
+  let studentId = authUser ? (authUser.sub || authUser.id) : (body.userId || getUserIdFromRequest(req));
+  if (!studentId) studentId = 'guest';
+  const isAuthUser = Boolean(authUser || (studentId && !studentId.startsWith('guest_') && studentId !== 'anonymous'));
+
+  const eventType = body.eventType;
+  if (!eventType || typeof eventType !== 'string') {
+    return sendJson(req, res, 400, {
+      ok: false,
+      error: 'MISSING_EVENT_TYPE',
+      message: 'eventType is required (e.g. pathway_completed, genetics_solved, research_searched, tournament_completed).'
+    });
+  }
+
+  const eventId = body.eventId || `${eventType}_${body.puzzleId || body.problemId || body.query || Date.now()}`;
+  const studentData = serverAchievementsService.getStudentRecord(studentId);
+
+  // Idempotency check: if already processed, return current badges without duplicate increments
+  if (studentData.processedEventIds && studentData.processedEventIds.includes(eventId)) {
+    const status = serverAchievementsService.getBadgesStatus(studentId, 0);
+    return sendJson(req, res, 200, {
+      ok: true,
+      success: true,
+      alreadyProcessed: true,
+      message: 'Milestone event already processed.',
+      ...status
+    });
+  }
+
+  let lifetimePoints = (serverUserPointsMap.get(studentId)?.lifetime_points) || 0;
+  if (!lifetimePoints) {
+    const scholar = getScholarFromRegistry(studentId);
+    if (scholar && scholar.lifetimePoints) lifetimePoints = scholar.lifetimePoints;
+  }
+
+  let result = { ok: true, newlyUnlocked: [] };
+
+  switch (eventType) {
+    case 'pathway_completed':
+      result = serverAchievementsService.recordPathwayChallenge(studentId, {
+        puzzleId: body.puzzleId || 'pathway_1',
+        stepOrder: body.stepOrder || [],
+        lifetimePoints
+      });
+      break;
+
+    case 'genetics_solved':
+      result = serverAchievementsService.recordGeneticsProblem(studentId, {
+        problemId: body.problemId,
+        isCorrect: body.isCorrect,
+        answerIndex: body.answerIndex !== undefined ? body.answerIndex : null,
+        lifetimePoints
+      });
+      break;
+
+    case 'research_searched':
+      result = serverAchievementsService.recordResearchSearch(studentId, body.query, lifetimePoints);
+      break;
+
+    case 'tournament_completed': {
+      if (!body.attemptId) {
+        return sendJson(req, res, 400, {
+          ok: false,
+          error: 'MISSING_ATTEMPT_ID',
+          message: 'Verified tournament attemptId is required.'
+        });
+      }
+      const attempt = serverQuizService.attempts.get(body.attemptId);
+      if (!attempt || attempt.mode !== 'speed_tournament') {
+        return sendJson(req, res, 400, {
+          ok: false,
+          error: 'INVALID_TOURNAMENT_ATTEMPT',
+          message: 'No verified speed tournament attempt found for attemptId.'
+        });
+      }
+      const lb = serverQuizService.getLeaderboard({ mode: 'speed_tournament' });
+      const entry = (lb.leaderboard || []).find(e => e.id === body.attemptId || e.userId === studentId);
+      const rank = entry ? entry.rank : null;
+      result = serverAchievementsService.recordTournamentFinish(studentId, {
+        mode: 'speed_tournament',
+        rank,
+        score: attempt.score,
+        lifetimePoints
+      });
+      break;
+    }
+
+    default:
+      return sendJson(req, res, 400, {
+        ok: false,
+        error: 'UNKNOWN_EVENT_TYPE',
+        message: `Milestone event type '${eventType}' is not recognized.`
+      });
+  }
+
+  if (!result.ok) {
+    return sendJson(req, res, 400, result);
+  }
+
+  // Record eventId for idempotency
+  if (!studentData.processedEventIds.includes(eventId)) {
+    studentData.processedEventIds.push(eventId);
+    if (studentData.processedEventIds.length > 200) studentData.processedEventIds.shift();
+  }
+
+  // Sync newly unlocked badges to Supabase user_badges if authenticated
+  if (result.newlyUnlocked && result.newlyUnlocked.length > 0) {
+    const config = getSupabaseConfig();
+    if (isAuthUser && config.configured) {
+      const tokenToUse = config.serviceRoleKey || config.anonKey;
+      const rows = result.newlyUnlocked.map(bId => ({
+        user_id: studentId,
+        badge_id: bId
+      }));
+      fetch(`${config.url}/rest/v1/user_badges`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': config.anonKey,
+          'Authorization': `Bearer ${tokenToUse}`,
+          'Prefer': 'resolution=merge-duplicates'
+        },
+        body: JSON.stringify(rows)
+      }).catch(() => {});
+    }
+    if (process.env.NODE_ENV === 'test' && Array.isArray(testDatabaseStore.user_badges)) {
+      result.newlyUnlocked.forEach(bId => {
+        testDatabaseStore.user_badges.push({
+          user_id: studentId,
+          badge_id: bId,
+          earned_at: new Date().toISOString()
+        });
+      });
+    }
+  }
+
+  const status = serverAchievementsService.getBadgesStatus(studentId, lifetimePoints);
+  return sendJson(req, res, 200, {
+    ok: true,
+    success: true,
+    newlyUnlocked: result.newlyUnlocked || [],
+    ...status
+  });
+}
+
+/**
+ * POST /api/achievements/reconcile
+ * Reconciles student badges against verified server records and sets honest milestone progress.
+ */
+async function handleAchievementsReconcile(req, res) {
+  let body = {};
+  try {
+    body = await parseJsonBody(req);
+  } catch (_) {}
+
+  const authHeader = (req && req.headers) ? (req.headers.authorization || req.headers.Authorization) : null;
+  let authUser = null;
+  if (authHeader && typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
+    const token = authHeader.slice(7).trim();
+    authUser = await verifySupabaseToken(token);
+  }
+
+  const studentId = authUser ? (authUser.sub || authUser.id) : (body.userId || null);
+  if (!studentId) {
+    return sendJson(req, res, 400, {
+      ok: false,
+      error: 'MISSING_STUDENT_ID',
+      message: 'Student ID required for achievement reconciliation.'
+    });
+  }
+
+  const scholar = getScholarFromRegistry(studentId) || {
+    id: studentId,
+    quizzesCompleted: 0,
+    lifetimePoints: 0
+  };
+
+  const status = serverAchievementsService.reconcileStudentBadges(studentId, scholar);
+  return sendJson(req, res, 200, {
+    ok: true,
+    success: true,
+    reconciled: true,
+    ...status
+  });
+}
+
 // --- 5c. Supabase Auth Configuration Handler ---
 /**
  * Safely inspects Supabase environment configuration.
@@ -2520,6 +2845,13 @@ function loadPersistentScholarsRegistry() {
   return [];
 }
 
+function getScholarFromRegistry(studentId) {
+  if (!studentId) return null;
+  const scholars = loadPersistentScholarsRegistry();
+  const canonicalId = resolveCanonicalScholarId(studentId);
+  return scholars.find(s => resolveCanonicalScholarId(s.id) === canonicalId) || null;
+}
+
 function savePersistentScholarsRegistry(scholars) {
   if (process.env.NODE_ENV === 'test' && !process.env.FORCE_PERSIST_TEST) return;
   try {
@@ -2612,7 +2944,8 @@ const testDatabaseStore = {
   quiz_scores: [],
   exam_attempts: [],
   user_activity_events: [],
-  registered_scholars: []
+  registered_scholars: [],
+  user_badges: []
 };
 
 const VALID_TRACKED_FEATURES = new Set([
@@ -4576,6 +4909,19 @@ const server = http.createServer((req, res) => {
     return handleLeaderboard(req, res, parsedUrl);
   }
 
+  // Authoritative Achievements & Badges Routes
+  if (pathname === '/api/achievements' && method === 'GET') {
+    return handleAchievements(req, res, parsedUrl);
+  }
+
+  if (pathname === '/api/achievements/event' && method === 'POST') {
+    return handleAchievementEvent(req, res);
+  }
+
+  if (pathname === '/api/achievements/reconcile' && method === 'POST') {
+    return handleAchievementsReconcile(req, res);
+  }
+
   // Arcade Daily Challenge & Rotation Routes
   if (pathname === '/api/arcade/daily' && method === 'GET') {
     return handleArcadeDaily(req, res);
@@ -4811,5 +5157,9 @@ module.exports = {
   upsertScholarInRegistry,
   reconcileScholarsRegistry,
   resolveCanonicalScholarId,
-  isUuidString
+  isUuidString,
+  serverAchievementsService,
+  handleAchievements,
+  handleAchievementEvent,
+  handleAchievementsReconcile
 };

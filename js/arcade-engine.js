@@ -1015,6 +1015,43 @@
           }
         ]
       }
+    ],
+    pathwayOrdering: [
+      {
+        id: 'pathway_1',
+        title: 'PCR Thermal Cycling Steps',
+        description: 'Arrange the three cardinal steps of a single standard PCR cycle in correct sequential order:',
+        steps: [
+          { id: 's1', text: 'Denaturation of double-stranded template DNA at 94°C–95°C', correctOrder: 1 },
+          { id: 's2', text: 'Annealing of oligonucleotide forward and reverse primers at 55°C–65°C', correctOrder: 2 },
+          { id: 's3', text: 'Enzymatic elongation/extension catalyzed by Taq polymerase at 72°C', correctOrder: 3 }
+        ]
+      },
+      {
+        id: 'pathway_2',
+        title: 'Eukaryotic Pre-mRNA Processing to Translation',
+        description: 'Order the developmental journey of an mRNA molecule from transcription to peptide translation:',
+        steps: [
+          { id: 'm1', text: 'RNA Polymerase II initiates transcription at core promoter TATA box', correctOrder: 1 },
+          { id: 'm2', text: 'Addition of 7-methylguanosine cap to 5\' end of nascent transcript', correctOrder: 2 },
+          { id: 'm3', text: 'Spliceosome excises introns and ligates mature coding exons', correctOrder: 3 },
+          { id: 'm4', text: 'Cleavage and polyadenylation of 3\' terminus forming poly-A tail', correctOrder: 4 },
+          { id: 'm5', text: 'Nuclear export through nuclear pore complex into cytoplasm', correctOrder: 5 },
+          { id: 'm6', text: 'Small ribosomal subunit scans for Kozak sequence to start translation', correctOrder: 6 }
+        ]
+      },
+      {
+        id: 'pathway_3',
+        title: 'CRISPR-Cas9 Gene Knockout Mechanism',
+        description: 'Order the molecular sequence of events during targeted CRISPR-Cas9 genome editing:',
+        steps: [
+          { id: 'c1', text: 'sgRNA forms ribonucleoprotein (RNP) complex with Cas9 endonuclease', correctOrder: 1 },
+          { id: 'c2', text: 'Cas9 interrogates genomic DNA and binds 5\'-NGG-3\' PAM motif', correctOrder: 2 },
+          { id: 'c3', text: 'R-loop formation with 20-nt guide RNA complementary to target protospacer', correctOrder: 3 },
+          { id: 'c4', text: 'RuvC and HNH catalytic domains induce double-strand break 3 bp upstream of PAM', correctOrder: 4 },
+          { id: 'c5', text: 'Error-prone NHEJ repair introduces frameshift indels (gene knockout)', correctOrder: 5 }
+        ]
+      }
     ]
   };
 
@@ -1768,6 +1805,9 @@
           break;
         case 'dailyChallenge':
           this.initDailyChallenge();
+          break;
+        case 'pathwayOrdering':
+          this.initPathwayOrdering();
           break;
         default:
           this.showLobby();
@@ -3063,6 +3103,189 @@
             if (fb) {
               fb.innerHTML = `<span style="color:#ef4444; display:flex; align-items:center; gap:0.4rem;"><i data-lucide="x-circle" class="btn-icon"></i> Incorrect guess. Review the clue and try again!</span>`;
             }
+          }
+        });
+      }
+    }
+
+    // --------------------------------------------------------------------------
+    // GAME: METABOLIC PATHWAY ORDERING (Genuine Milestone Challenge)
+    // --------------------------------------------------------------------------
+    initPathwayOrdering(puzzleIndex = 0) {
+      const pathways = this.data.pathwayOrdering || [];
+      const puzzle = pathways[puzzleIndex % pathways.length] || pathways[0];
+
+      // Shuffle steps initially so student must solve the order
+      const shuffled = puzzle.steps.slice().sort(() => Math.random() - 0.5);
+
+      this.gameSession = {
+        puzzle,
+        puzzleIndex,
+        currentSteps: shuffled,
+        isCompleted: false,
+        errorMsg: ''
+      };
+
+      this.renderPathwayOrderingUI();
+    }
+
+    renderPathwayOrderingUI() {
+      const arena = document.getElementById('arcadeGameArena');
+      if (!arena) return;
+
+      const session = this.gameSession;
+      const puzzle = session.puzzle;
+
+      arena.innerHTML = `
+        <div class="arcade-game-container">
+          <div class="arcade-header-bar">
+            <button type="button" class="back-btn arcade-lobby-back-btn" id="arcadeBackToLobbyBtn">
+              &larr; Back to Arcade Lobby
+            </button>
+            <div class="arcade-title-group">
+              <span class="arcade-badge-mode" style="background:#ecfdf5; color:#059669;"><i data-lucide="git-commit" class="btn-icon"></i> Metabolic Navigator Challenge</span>
+            </div>
+          </div>
+
+          <div class="arcade-question-card" style="margin-top:1.25rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+              <span class="arcade-card-badge" style="background:#ecfdf5; color:#059669;">Pathway ${session.puzzleIndex + 1} of ${this.data.pathwayOrdering.length}</span>
+              <span style="font-size:0.75rem; font-weight:700; color:var(--text-muted);">Sequential Ordering</span>
+            </div>
+            <h3 style="font-size:1.25rem; font-weight:800; color:var(--text-main); margin-bottom:0.5rem;">${escapeHtml(puzzle.title)}</h3>
+            <p style="font-size:0.9rem; color:var(--text-secondary); line-height:1.5; margin-bottom:1.5rem;">${escapeHtml(puzzle.description)}</p>
+
+            <div id="pathwayStepList" style="display:flex; flex-direction:column; gap:0.75rem; margin-bottom:1.5rem;">
+              ${session.currentSteps.map((step, idx) => `
+                <div class="pathway-step-card" data-step-id="${step.id}" style="display:flex; align-items:center; gap:0.75rem; background:var(--bg-card); border:1px solid var(--border-color); border-radius:10px; padding:0.85rem 1rem; box-shadow:var(--shadow-sm);">
+                  <span style="display:flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:50%; background:var(--color-primary-light); color:var(--color-primary); font-weight:800; font-size:0.85rem; flex-shrink:0;">
+                    ${idx + 1}
+                  </span>
+                  <div style="flex:1; font-size:0.9rem; font-weight:600; color:var(--text-main); line-height:1.4;">
+                    ${escapeHtml(step.text)}
+                  </div>
+                  <div style="display:flex; flex-direction:column; gap:0.25rem; flex-shrink:0;">
+                    <button type="button" class="btn btn-sm btn-subtle pathway-move-up" data-idx="${idx}" ${idx === 0 ? 'disabled style="opacity:0.3; cursor:not-allowed;"' : ''} title="Move Up" style="padding:0.2rem 0.5rem; font-size:0.75rem;">▲</button>
+                    <button type="button" class="btn btn-sm btn-subtle pathway-move-down" data-idx="${idx}" ${idx === session.currentSteps.length - 1 ? 'disabled style="opacity:0.3; cursor:not-allowed;"' : ''} title="Move Down" style="padding:0.2rem 0.5rem; font-size:0.75rem;">▼</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            ${session.errorMsg ? `<div style="background:rgba(239,68,68,0.1); border:1px solid #ef4444; color:#ef4444; border-radius:8px; padding:0.75rem 1rem; margin-bottom:1.25rem; font-size:0.85rem; font-weight:600;">${escapeHtml(session.errorMsg)}</div>` : ''}
+
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary" id="btnNextPathway" style="font-size:0.85rem;">Try Different Cascade &rarr;</button>
+              <button type="button" class="btn btn-primary" id="btnVerifyPathway" style="font-weight:700;">
+                <i data-lucide="check-circle" class="btn-icon"></i> Verify Pathway Order
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      if (window.BioBuddyIcons) window.BioBuddyIcons.render(arena);
+
+      const backBtn = document.getElementById('arcadeBackToLobbyBtn');
+      if (backBtn) backBtn.addEventListener('click', () => this.showLobby());
+
+      arena.querySelectorAll('.pathway-move-up').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.getAttribute('data-idx'), 10);
+          if (idx > 0) {
+            const temp = session.currentSteps[idx];
+            session.currentSteps[idx] = session.currentSteps[idx - 1];
+            session.currentSteps[idx - 1] = temp;
+            session.errorMsg = '';
+            this.renderPathwayOrderingUI();
+          }
+        });
+      });
+
+      arena.querySelectorAll('.pathway-move-down').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.getAttribute('data-idx'), 10);
+          if (idx < session.currentSteps.length - 1) {
+            const temp = session.currentSteps[idx];
+            session.currentSteps[idx] = session.currentSteps[idx + 1];
+            session.currentSteps[idx + 1] = temp;
+            session.errorMsg = '';
+            this.renderPathwayOrderingUI();
+          }
+        });
+      });
+
+      const nextBtn = document.getElementById('btnNextPathway');
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          this.initPathwayOrdering(session.puzzleIndex + 1);
+        });
+      }
+
+      const verifyBtn = document.getElementById('btnVerifyPathway');
+      if (verifyBtn) {
+        verifyBtn.addEventListener('click', async () => {
+          verifyBtn.disabled = true;
+          verifyBtn.innerHTML = 'Verifying...';
+
+          const token = window.BioBuddyAuth?.session?.access_token || '';
+          const res = await fetch('/api/achievements/event', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+            },
+            body: JSON.stringify({
+              eventType: 'pathway_completed',
+              puzzleId: puzzle.id,
+              stepOrder: session.currentSteps.map((s) => s.id)
+            })
+          }).catch(() => null);
+
+          const data = res ? await res.json().catch(() => null) : null;
+
+          if (data && data.ok) {
+            this.manager.audio.fanfare();
+            if (window.BioBuddyGamification) {
+              const current = new Set(window.BioBuddyGamification.profile.earnedBadgeIds || []);
+              current.add('pathway_champ_silver');
+              window.BioBuddyGamification.profile.earnedBadgeIds = Array.from(current);
+              window.BioBuddyGamification.saveProfile();
+            }
+            arena.innerHTML = `
+              <div class="arcade-game-container">
+                <div class="arcade-header-bar">
+                  <button type="button" class="back-btn arcade-lobby-back-btn" id="arcadeBackToLobbyBtn">
+                    &larr; Back to Arcade Lobby
+                  </button>
+                  <div class="arcade-title-group">
+                    <span class="arcade-badge-mode" style="background:#ecfdf5; color:#059669;"><i data-lucide="git-commit" class="btn-icon"></i> Metabolic Navigator Unlocked</span>
+                  </div>
+                </div>
+                <div class="arcade-victory-card" style="text-align:center; padding:3rem 2rem; background:var(--bg-card); border-radius:16px; border:1px solid var(--border-color); box-shadow:var(--shadow-md); margin-top:1.5rem;">
+                  <div style="font-size:3.5rem; margin-bottom:1rem;">⚡</div>
+                  <h2 style="font-size:1.75rem; font-weight:800; color:var(--text-main); margin-bottom:0.5rem;">Pathway Mastered!</h2>
+                  <p style="font-size:1rem; color:var(--text-secondary); max-width:500px; margin:0 auto 1.5rem auto; line-height:1.5;">
+                    Outstanding scientific deduction! You arranged all molecular steps in exact chronological order.
+                  </p>
+                  <div style="display:inline-flex; align-items:center; gap:0.5rem; background:rgba(16,185,129,0.15); color:#059669; font-weight:700; padding:0.5rem 1.25rem; border-radius:9999px; margin-bottom:2rem;">
+                    🏆 Achievement Unlocked: Metabolic Navigator (Silver Tier)
+                  </div>
+                  <div>
+                    <button type="button" class="btn btn-primary" id="victoryBackBtn">Return to Arcade Lobby</button>
+                  </div>
+                </div>
+              </div>
+            `;
+            if (window.BioBuddyIcons) window.BioBuddyIcons.render(arena);
+            const vBack = document.getElementById('victoryBackBtn');
+            if (vBack) vBack.addEventListener('click', () => this.showLobby());
+            const aBack = document.getElementById('arcadeBackToLobbyBtn');
+            if (aBack) aBack.addEventListener('click', () => this.showLobby());
+          } else {
+            this.manager.audio.error();
+            session.errorMsg = (data && data.message) || 'Sequence incorrect. Check biochemical reaction orders and reorder.';
+            this.renderPathwayOrderingUI();
           }
         });
       }

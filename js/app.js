@@ -1213,6 +1213,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
       currentResearchTotalPages = result.totalPages || 1;
 
+      // Notify authoritative achievements backend of distinct research query
+      try {
+        const token = window.BioBuddyAuth?.session?.access_token || '';
+        fetch('/api/achievements/event', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+          },
+          body: JSON.stringify({
+            eventType: 'research_searched',
+            query: q
+          })
+        }).catch(() => {});
+      } catch (_) {}
+
       if (rfResultsStatus) {
         if (result.papers && result.papers.length > 0) {
           const totalStr = result.totalFound > 0 ? ` (~${result.totalFound.toLocaleString()} total indexed)` : '';
@@ -3730,6 +3746,11 @@ document.addEventListener('DOMContentLoaded', () => {
             if (typeof gamification.setLastStudied === 'function') {
               gamification.setLastStudied(quizSession.subjectId, quizSession.subjectName);
             }
+            if (Array.isArray(data.unlockedBadges) && data.unlockedBadges.length > 0) {
+              const currentEarned = new Set(gamification.profile.earnedBadgeIds || []);
+              data.unlockedBadges.forEach(bId => currentEarned.add(bId));
+              gamification.profile.earnedBadgeIds = Array.from(currentEarned);
+            }
             gamification.checkBadgeUnlocks();
             gamification.saveProfile();
             window.dispatchEvent(new CustomEvent('biobuddy:pointsUpdated', {
@@ -4317,27 +4338,53 @@ document.addEventListener('DOMContentLoaded', () => {
     // Badges Shelf
     const shelf = document.getElementById('profileBadgesShelf');
     const badgesCount = document.getElementById('profileBadgesCount');
-    const badges = gamification.getBadges();
-    const earnedCount = badges.filter((b) => b.earned).length;
 
-    if (badgesCount) badgesCount.textContent = `${earnedCount} / ${badges.length} Unlocked`;
-    if (shelf) {
-      shelf.innerHTML = badges.map((b) => `
-        <div class="badge-card ${b.earned ? 'unlocked' : ''}">
-          <div class="badge-medal-icon" style="margin-bottom:0.4rem; display:flex; align-items:center; justify-content:center;">
-            ${(window.BioBuddyIcons && typeof window.BioBuddyIcons.get === 'function') ? window.BioBuddyIcons.get(b.icon, { size: 36, className: b.earned ? 'text-primary' : 'text-muted' }) : b.icon}
+    function renderBadgesShelf(badgeList) {
+      if (!shelf) return;
+      const earnedCount = badgeList.filter((b) => b.earned).length;
+      if (badgesCount) badgesCount.textContent = `${earnedCount} / ${badgeList.length} Unlocked`;
+      shelf.innerHTML = badgeList.map((b) => {
+        const progressLabel = (b.progress && b.progress.display)
+          ? `<div style="font-size:0.72rem; font-weight:700; color:var(--color-primary); margin-top:0.35rem; display:flex; align-items:center; gap:0.3rem;"><span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--color-primary);"></span> Progress: ${escapeHtml(b.progress.display)}</div>`
+          : '';
+        return `
+          <div class="badge-card ${b.earned ? 'unlocked' : ''}">
+            <div class="badge-medal-icon" style="margin-bottom:0.4rem; display:flex; align-items:center; justify-content:center;">
+              ${(window.BioBuddyIcons && typeof window.BioBuddyIcons.get === 'function') ? window.BioBuddyIcons.get(b.icon, { size: 36, className: b.earned ? 'text-primary' : 'text-muted' }) : b.icon}
+            </div>
+            <div class="badge-info" style="min-width:0; width:100%;">
+              <span class="badge-tier-tag" style="font-size:0.72rem; font-weight:700; color:var(--color-primary);">${b.tier} Tier</span>
+              <h4 class="badge-title" style="font-size:0.95rem; font-weight:700; margin:0.2rem 0; color:var(--text-main);">${b.name}</h4>
+              <p class="badge-desc" style="font-size:0.8rem; color:var(--text-muted); line-height:1.4;">${b.description}</p>
+              <span style="font-size:0.72rem; color:var(--text-light); margin-top:0.35rem; display:flex; align-items:center; gap:0.3rem;">
+                ${b.earned ? ((window.BioBuddyIcons && typeof window.BioBuddyIcons.get === 'function') ? window.BioBuddyIcons.get('check-circle-2', { size: 14, className: 'text-success' }) + ' Unlocked' : '✅ Unlocked') : ((window.BioBuddyIcons && typeof window.BioBuddyIcons.get === 'function') ? window.BioBuddyIcons.get('lock', { size: 14, className: 'text-muted' }) + ` Req: ${b.criteria}` : `🔒 Req: ${b.criteria}`)}
+              </span>
+              ${!b.earned ? progressLabel : ''}
+            </div>
           </div>
-          <div class="badge-info">
-            <span class="badge-tier-tag" style="font-size:0.72rem; font-weight:700; color:var(--color-primary);">${b.tier} Tier</span>
-            <h4 class="badge-title" style="font-size:0.95rem; font-weight:700; margin:0.2rem 0; color:var(--text-main);">${b.name}</h4>
-            <p class="badge-desc" style="font-size:0.8rem; color:var(--text-muted); line-height:1.4;">${b.description}</p>
-            <span style="font-size:0.72rem; color:var(--text-light); margin-top:0.35rem; display:flex; align-items:center; gap:0.3rem;">
-              ${b.earned ? ((window.BioBuddyIcons && typeof window.BioBuddyIcons.get === 'function') ? window.BioBuddyIcons.get('check-circle-2', { size: 14, className: 'text-success' }) + ' Unlocked' : '✅ Unlocked') : ((window.BioBuddyIcons && typeof window.BioBuddyIcons.get === 'function') ? window.BioBuddyIcons.get('lock', { size: 14, className: 'text-muted' }) + ` Req: ${b.criteria}` : `🔒 Req: ${b.criteria}`)}
-            </span>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
+
+    const currentLocalBadges = gamification.getBadges();
+    renderBadgesShelf(currentLocalBadges);
+
+    // Asynchronously fetch authoritative badges and milestone progress from backend
+    const authHeaders = {};
+    if (isAuth && window.BioBuddyAuth?.session?.access_token) {
+      authHeaders['Authorization'] = `Bearer ${window.BioBuddyAuth.session.access_token}`;
+    }
+    fetch('/api/achievements', { headers: authHeaders })
+      .then((r) => r.json())
+      .then((data) => {
+        if (data && data.ok && Array.isArray(data.badges)) {
+          const serverEarnedIds = data.badges.filter((b) => b.earned).map((b) => b.id);
+          gamification.profile.earnedBadgeIds = serverEarnedIds;
+          gamification.saveProfile();
+          renderBadgesShelf(data.badges);
+        }
+      })
+      .catch(() => {});
   }
 
   // Avatar Presets Click

@@ -21,8 +21,9 @@
       name: 'Curious Nucleotide',
       icon: '🥉',
       description: 'Completed your first scientific quiz challenge.',
-      criteria: 'Complete 1 quiz in any subject or game mode.',
-      pointsReq: 10
+      criteria: 'Complete 1 verified scientific quiz.',
+      target: 1,
+      unit: 'quiz'
     },
     {
       id: 'streak_3',
@@ -30,17 +31,19 @@
       name: 'Primer Annealer',
       icon: '🔥',
       description: 'Maintained a 3-day continuous biotechnology study streak.',
-      criteria: 'Log in and complete an educational activity 3 days in a row.',
-      pointsReq: 50
+      criteria: 'Complete educational activity on 3 consecutive calendar days (IST).',
+      target: 3,
+      unit: 'consecutive_days'
     },
     {
       id: 'mcq_master_silver',
       tier: 'Silver',
       name: 'Polymerase Prodigy',
       icon: '🥈',
-      description: 'Achieved 80%+ accuracy across at least 5 quizzes.',
-      criteria: 'Score >=80% on 5 different quizzes.',
-      pointsReq: 150
+      description: 'Achieved 80%+ accuracy across at least 5 distinct quizzes.',
+      criteria: 'Score >=80% on 5 distinct completed quizzes.',
+      target: 5,
+      unit: 'distinct_quizzes'
     },
     {
       id: 'pathway_champ_silver',
@@ -48,17 +51,19 @@
       name: 'Metabolic Navigator',
       icon: '⚡',
       description: 'Successfully solved all biological pathway ordering challenges.',
-      criteria: 'Complete the biological pathway ordering challenge.',
-      pointsReq: 200
+      criteria: 'Complete all steps of an eligible pathway challenge in correct order.',
+      target: 1,
+      unit: 'pathway_challenge'
     },
     {
       id: 'genetics_solver_gold',
       tier: 'Gold',
       name: 'Mendelian Maestro',
       icon: '🥇',
-      description: 'Solved 10 genetics probability and inheritance problems.',
-      criteria: 'Solve genetics problems with 90%+ accuracy.',
-      pointsReq: 350
+      description: 'Solved 10 distinct genetics probability and inheritance problems.',
+      criteria: 'Correctly solve 10 distinct genetics problems.',
+      target: 10,
+      unit: 'distinct_genetics_problems'
     },
     {
       id: 'streak_7_gold',
@@ -66,17 +71,19 @@
       name: 'Centrifuge Cyclone',
       icon: '🌟',
       description: 'Maintained a 7-day biotechnology learning streak.',
-      criteria: 'Maintain a 7-day consecutive activity streak.',
-      pointsReq: 500
+      criteria: 'Maintain a 7-day consecutive activity streak (IST).',
+      target: 7,
+      unit: 'consecutive_days'
     },
     {
       id: 'research_explorer_platinum',
       tier: 'Platinum',
       name: 'Literature Scholar',
       icon: '💎',
-      description: 'Explored 15 research topics in the Universal Research Finder.',
-      criteria: 'Search and inspect verified papers in the Research Finder.',
-      pointsReq: 750
+      description: 'Explored 15 distinct research topics in the Universal Research Finder.',
+      criteria: 'Search 15 distinct scientific literature topics (excluding duplicate queries).',
+      target: 15,
+      unit: 'distinct_research_topics'
     },
     {
       id: 'tournament_victor_platinum',
@@ -84,17 +91,19 @@
       name: 'Biotech Olympian',
       icon: '🏆',
       description: 'Ranked in the Top 3 of the Weekly Scientific Tournament.',
-      criteria: 'Complete a timed quiz tournament with top-tier score.',
-      pointsReq: 1000
+      criteria: 'Finish in the Top 3 of a completed, verified tournament.',
+      target: 3,
+      unit: 'tournament_top3'
     },
     {
       id: 'crown_master',
       tier: 'Crown',
       name: 'Master of Biotechnology',
       icon: '👑',
-      description: 'Demonstrated mastery across molecular biology, lab tools, and AI.',
-      criteria: 'Accumulate 1,500+ lifetime points and earn at least 6 badges.',
-      pointsReq: 1500
+      description: 'Demonstrated mastery across molecular biology, lab tools, and research.',
+      criteria: 'Accumulate 1,500+ lifetime points, earn 6+ badges across 3+ study days and multiple learning activities.',
+      target: 6,
+      unit: 'mastery'
     }
   ];
 
@@ -208,6 +217,22 @@
             try { localStorage.setItem(this.STORAGE_KEY, JSON.stringify(sanitized)); } catch (_) {}
             return sanitized;
           }
+
+          // Reconcile legacy exploit badges from localStorage
+          if (parsed && Array.isArray(parsed.earnedBadgeIds) && parsed.earnedBadgeIds.length > 2) {
+            const valid = [];
+            if ((parsed.quizzesCompleted || 0) >= 1) valid.push('first_quiz');
+            if ((parsed.quizzesCompleted || 0) >= 5) valid.push('mcq_master_silver');
+            if (Number(parsed.streakDays || 1) >= 3 && parsed.earnedBadgeIds.includes('streak_3')) valid.push('streak_3');
+            if (Number(parsed.streakDays || 1) >= 7 && parsed.earnedBadgeIds.includes('streak_7_gold')) valid.push('streak_7_gold');
+            if (parsed.verifiedAchievements && typeof parsed.verifiedAchievements === 'object') {
+              for (const [bId, isEarned] of Object.entries(parsed.verifiedAchievements)) {
+                if (isEarned && !valid.includes(bId)) valid.push(bId);
+              }
+            }
+            parsed.earnedBadgeIds = valid;
+          }
+
           return Object.assign({}, DEFAULT_PROFILE, parsed);
         }
       } catch (e) {
@@ -332,17 +357,35 @@
       BADGE_DEFINITIONS.forEach((badge) => {
         if (!currentEarned.has(badge.id)) {
           let meets = false;
-          if (badge.id === 'first_quiz' && this.profile.quizzesCompleted >= 1) meets = true;
-          if (badge.id === 'streak_3' && this.profile.streakDays >= 3) meets = true;
-          if (badge.id === 'streak_7_gold' && this.profile.streakDays >= 7) meets = true;
+          // Curious Nucleotide: >= 1 completed quiz
+          if (badge.id === 'first_quiz' && (this.profile.quizzesCompleted >= 1 || this.profile.quizzesTotalQuestions >= 1)) {
+            meets = true;
+          }
+          // Primer Annealer: >= 3 study streak
+          if (badge.id === 'streak_3' && Number(this.profile.streakDays || 1) >= 3) {
+            meets = true;
+          }
+          // Centrifuge Cyclone: >= 7 study streak
+          if (badge.id === 'streak_7_gold' && Number(this.profile.streakDays || 1) >= 7) {
+            meets = true;
+          }
+          // Polymerase Prodigy: >= 5 distinct quizzes with >= 80% accuracy
           if (
             badge.id === 'mcq_master_silver' &&
-            this.profile.quizzesCompleted >= 3 &&
+            this.profile.quizzesCompleted >= 5 &&
             this.getAccuracy() >= 80
-          )
+          ) {
             meets = true;
-          if (badge.id === 'crown_master' && this.profile.lifetimePoints >= 1500) meets = true;
-          if (this.profile.lifetimePoints >= badge.pointsReq) meets = true;
+          }
+          // Crown Master: 1500+ points and >= 6 other badges
+          if (
+            badge.id === 'crown_master' &&
+            this.profile.lifetimePoints >= 1500 &&
+            currentEarned.size >= 6 &&
+            Number(this.profile.streakDays || 1) >= 3
+          ) {
+            meets = true;
+          }
 
           if (meets) {
             currentEarned.add(badge.id);
