@@ -326,6 +326,11 @@ async function runTestSuite() {
       const uniqueIds = new Set(ids);
       assert.strictEqual(ids.length, uniqueIds.size, 'No duplicate student IDs in directory');
 
+      // Unique student emails - no duplicate students by email
+      const emails = studentsData.students.map(s => s.email && s.email.toLowerCase().trim()).filter(Boolean);
+      const uniqueEmails = new Set(emails);
+      assert.strictEqual(emails.length, uniqueEmails.size, 'No duplicate student emails in directory');
+
       reportPass('6. Admin statistics and directory have 100% mathematical consistency with zero duplicates');
     } catch (e) {
       reportFail('6. Admin statistics and directory reconciliation', e);
@@ -443,7 +448,7 @@ async function runTestSuite() {
           const admin = window.BioBuddyAdmin;
           admin.isAdmin = true;
           admin.adminEmail = 'rm0212174@gmail.com';
-          admin.stats = { totalRegistered: 4, verifiedAccounts: 3, unverifiedAccounts: 1 };
+          admin.stats = { totalRegistered: 3, verifiedAccounts: 2, unverifiedAccounts: 1 };
           admin.students = [
             {
               id: 'd4f7f982-0f29-44a5-b440-b4c885fcd8f8',
@@ -452,7 +457,7 @@ async function runTestSuite() {
               email: 'rm0212174@gmail.com',
               emailVerified: true,
               avatar: 'data:image/jpeg;base64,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',
-              createdAtDisplay: '24 Oct 2026, 11:30 PM IST',
+              createdAtDisplay: '01 Oct 2026, 09:00 AM IST',
               lastActiveDisplay: '25 Oct 2026, 03:30 PM IST'
             },
             {
@@ -474,19 +479,9 @@ async function runTestSuite() {
               avatar: '🧬',
               createdAtDisplay: '12 Oct 2026, 10:15 AM IST',
               lastActiveDisplay: '23 Oct 2026, 08:20 PM IST'
-            },
-            {
-              id: 'usr_lucifer_dev_prod_678234123',
-              name: 'Developer',
-              username: 'Lucifer',
-              email: 'rm0212174@gmail.com',
-              emailVerified: true,
-              avatar: '🔬',
-              createdAtDisplay: '01 Oct 2026, 09:00 AM IST',
-              lastActiveDisplay: '24 Oct 2026, 11:55 PM IST'
             }
           ];
-          admin.pagination = { page: 1, limit: 10, total: 4, totalPages: 1 };
+          admin.pagination = { page: 1, limit: 10, total: 3, totalPages: 1 };
           admin.render();
         }
       })()

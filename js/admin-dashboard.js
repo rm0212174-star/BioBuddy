@@ -142,6 +142,27 @@
     return `<div class="${cls}" aria-hidden="true">👩‍🔬</div>`;
   }
 
+  function deduplicateScholarRoster(students) {
+    if (!Array.isArray(students)) return [];
+    const seenIds = new Set();
+    const seenEmails = new Set();
+    const result = [];
+    for (const s of students) {
+      if (!s) continue;
+      const uid = String(s.id || '').trim();
+      const rawEmail = String(s.email || '').trim().toLowerCase();
+      const hasEmail = rawEmail.includes('@');
+
+      if (uid && seenIds.has(uid)) continue;
+      if (hasEmail && seenEmails.has(rawEmail)) continue;
+
+      if (uid) seenIds.add(uid);
+      if (hasEmail) seenEmails.add(rawEmail);
+      result.push(s);
+    }
+    return result;
+  }
+
   class BioBuddyAdminDashboard {
     constructor() {
       this.container = null;
@@ -323,7 +344,7 @@
         if (studentsRes.ok) {
           const studentsData = await studentsRes.json();
           if (studentsData.ok) {
-            this.students = studentsData.students || [];
+            this.students = deduplicateScholarRoster(studentsData.students || []);
             this.pagination = studentsData.pagination || this.pagination;
           }
         }
@@ -1007,7 +1028,8 @@
      * Renders student table rows with authentic emails, clear verification badges, and robust responsive layout.
      */
     renderStudentRows() {
-      if (!this.students || this.students.length === 0) {
+      const distinctStudents = deduplicateScholarRoster(this.students || []);
+      if (!distinctStudents || distinctStudents.length === 0) {
         return `
           <tr class="admin-table-empty-row">
             <td colspan="6" class="admin-table-empty">
@@ -1020,7 +1042,7 @@
         `;
       }
 
-      return this.students.map(s => {
+      return distinctStudents.map(s => {
         const rawName = (s.name && s.name.trim()) ? s.name.trim() : '';
         const rawUsername = (s.username && s.username.trim()) ? s.username.trim() : '';
         const rawEmail = (s.email && s.email.trim()) ? s.email.trim() : '';
@@ -1109,7 +1131,8 @@
      * Eliminates table squishing, provides touch-friendly layout, safe email wrapping, and copy button.
      */
     renderStudentCards() {
-      if (!this.students || this.students.length === 0) {
+      const distinctStudents = deduplicateScholarRoster(this.students || []);
+      if (!distinctStudents || distinctStudents.length === 0) {
         return `
           <div class="admin-empty-state" style="padding: 2.5rem 1rem;">
             <i data-lucide="users-2" class="empty-icon"></i>
@@ -1118,7 +1141,7 @@
         `;
       }
 
-      return this.students.map(s => {
+      return distinctStudents.map(s => {
         const rawName = (s.name && s.name.trim()) ? s.name.trim() : '';
         const rawUsername = (s.username && s.username.trim()) ? s.username.trim() : '';
         const rawEmail = (s.email && s.email.trim()) ? s.email.trim() : '';

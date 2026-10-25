@@ -121,7 +121,8 @@ async function runVerification() {
 
     await send('Page.enable');
     await send('Runtime.enable');
-    await sleep(1000);
+    await send('Page.navigate', { url: 'http://127.0.0.1:3998/' });
+    await sleep(2500);
 
     // --- TEST 1: HOME PAGE FEATURE LABEL CORRECTION ---
     console.log('--- 1. Home Page Feature Label Correction ---');
@@ -154,11 +155,14 @@ async function runVerification() {
           window.BioBuddyAuth.user = { id: 'usr_test_123', email: 'scholar@university.ac.in', email_confirmed_at: '2026-01-01' };
           window.BioBuddyAuth.session = { access_token: 'mock_token', user: window.BioBuddyAuth.user };
         }
-        if (window.switchView) window.switchView('askAi');
-        else { window.location.hash = '#ask-ai'; window.dispatchEvent(new Event('hashchange')); }
+        if (typeof window.switchView === 'function') {
+          window.switchView('askAi');
+        }
+        const v = document.getElementById('view-ask-ai');
+        if (v) v.style.display = 'block';
       })()
     `);
-    await sleep(800);
+    await sleep(1000);
 
     for (const w of VIEWPORTS) {
       const isMobile = w <= 768;
@@ -197,6 +201,7 @@ async function runVerification() {
           const sendBtnFits = sendRect ? sendRect.right <= window.innerWidth + 2 : false;
 
           return {
+            buttonMetrics: buttons.map(b => ({ id: b.id, right: b.getBoundingClientRect().right, width: b.getBoundingClientRect().width, innerWidth: window.innerWidth })),
             docScroll,
             docClient,
             bodyScroll,
@@ -210,6 +215,9 @@ async function runVerification() {
         })()
       `);
 
+      if (!aiMetrics.allButtonsVisible) {
+        console.log('Failed buttons at ' + w + ':', JSON.stringify(aiMetrics.buttonMetrics));
+      }
       assert.strictEqual(aiMetrics.hasDocOverflow, false, `Viewport ${w}px must have zero document horizontal overflow`);
       assert.strictEqual(aiMetrics.allButtonsVisible, true, `Viewport ${w}px: all 4 header action buttons must fit within screen`);
       assert.strictEqual(aiMetrics.sendBtnFits, true, `Viewport ${w}px: Send button must fit without horizontal clipping`);

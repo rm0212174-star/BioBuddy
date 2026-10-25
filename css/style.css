@@ -13924,6 +13924,33 @@ table, .comparison-matrix-table, .opportunity-table {
     padding: 0.25rem 0.4rem;
   }
 
+  #view-ask-ai .ai-chat-header {
+    padding: 0.4rem 0.35rem !important;
+    gap: 0.2rem !important;
+  }
+
+  #view-ask-ai .ai-header-info {
+    gap: 0.2rem !important;
+  }
+
+  #view-ask-ai .ai-header-back-btn {
+    width: 28px !important;
+    min-width: 28px !important;
+    height: 28px !important;
+    min-height: 28px !important;
+  }
+
+  #view-ask-ai .ai-header-action-buttons {
+    gap: 0.2rem !important;
+  }
+
+  #view-ask-ai .ai-header-action-buttons .ai-btn-sm {
+    width: 28px !important;
+    min-width: 28px !important;
+    height: 28px !important;
+    min-height: 28px !important;
+  }
+
   #view-ask-ai .ai-status-pill {
     max-width: 105px;
   }

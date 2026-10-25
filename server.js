@@ -2145,25 +2145,35 @@ async function handleLeaderboard(req, res, parsedUrl) {
     profiles = Array.isArray(profRes) ? profRes : [];
   }
 
-  // Merge in-memory server points
+  // Merge in-memory server points with canonical ID resolution
   const combinedMap = new Map();
   for (const r of progressRows) {
-    combinedMap.set(r.user_id, {
-      userId: r.user_id,
-      lifetimePoints: Number(r.lifetime_points || 0),
-      weeklyPoints: Number(r.weekly_points || 0),
-      streakDays: Number(r.streak_days || 1),
-      quizzesCompleted: Number(r.quizzes_completed || 0),
-      quizzesCorrect: Number(r.quizzes_correct || 0)
-    });
+    const cId = resolveCanonicalScholarId(r.user_id);
+    const existing = combinedMap.get(cId);
+    if (!existing) {
+      combinedMap.set(cId, {
+        userId: cId,
+        lifetimePoints: Number(r.lifetime_points || 0),
+        weeklyPoints: Number(r.weekly_points || 0),
+        streakDays: Number(r.streak_days || 1),
+        quizzesCompleted: Number(r.quizzes_completed || 0),
+        quizzesCorrect: Number(r.quizzes_correct || 0)
+      });
+    } else {
+      existing.lifetimePoints = Math.max(existing.lifetimePoints, Number(r.lifetime_points || 0));
+      existing.weeklyPoints = Math.max(existing.weeklyPoints, Number(r.weekly_points || 0));
+      existing.quizzesCompleted = Math.max(existing.quizzesCompleted, Number(r.quizzes_completed || 0));
+      existing.quizzesCorrect = Math.max(existing.quizzesCorrect, Number(r.quizzes_correct || 0));
+    }
   }
 
   for (const [uid, mem] of serverUserPointsMap.entries()) {
     if (!uid || uid.startsWith('guest_') || uid === 'anonymous') continue;
-    const existing = combinedMap.get(uid);
+    const cId = resolveCanonicalScholarId(uid);
+    const existing = combinedMap.get(cId);
     if (!existing) {
-      combinedMap.set(uid, {
-        userId: uid,
+      combinedMap.set(cId, {
+        userId: cId,
         lifetimePoints: mem.lifetime_points || 0,
         weeklyPoints: mem.weekly_points || 0,
         streakDays: mem.streak_days || 1,
@@ -2173,22 +2183,26 @@ async function handleLeaderboard(req, res, parsedUrl) {
     } else {
       existing.lifetimePoints = Math.max(existing.lifetimePoints, mem.lifetime_points || 0);
       existing.weeklyPoints = Math.max(existing.weeklyPoints, mem.weekly_points || 0);
+      existing.quizzesCompleted = Math.max(existing.quizzesCompleted, mem.quizzes_completed || 0);
+      existing.quizzesCorrect = Math.max(existing.quizzesCorrect, mem.quizzes_correct || 0);
     }
   }
 
   const profileMap = new Map();
   for (const p of profiles) {
-    profileMap.set(p.id, p);
+    const cId = resolveCanonicalScholarId(p.id);
+    profileMap.set(cId, p);
   }
 
   // Merge authoritative persistent scholars registry
   const persistentScholars = loadPersistentScholarsRegistry();
   for (const reg of persistentScholars) {
     if (!reg.id || reg.id.startsWith('guest_') || reg.id === 'anonymous') continue;
-    const existing = combinedMap.get(reg.id);
+    const cId = resolveCanonicalScholarId(reg.id);
+    const existing = combinedMap.get(cId);
     if (!existing) {
-      combinedMap.set(reg.id, {
-        userId: reg.id,
+      combinedMap.set(cId, {
+        userId: cId,
         lifetimePoints: Number(reg.lifetimePoints || 0),
         weeklyPoints: Number(reg.weeklyPoints || 0),
         streakDays: Number(reg.streakDays || 1),
@@ -2199,9 +2213,9 @@ async function handleLeaderboard(req, res, parsedUrl) {
       existing.lifetimePoints = Math.max(existing.lifetimePoints, Number(reg.lifetimePoints || 0));
       existing.quizzesCompleted = Math.max(existing.quizzesCompleted, Number(reg.quizzesCompleted || 0));
     }
-    if (!profileMap.has(reg.id)) {
-      profileMap.set(reg.id, {
-        id: reg.id,
+    if (!profileMap.has(cId)) {
+      profileMap.set(cId, {
+        id: cId,
         display_name: reg.name,
         username: reg.username,
         avatar: reg.avatar
@@ -2328,12 +2342,137 @@ const MAX_ACTIVITY_BUFFER = 1000;
 // Persistent Authorized Scholars Registry file location
 const SCHOLARS_REGISTRY_FILE = path.join(__dirname, 'data', 'registered-scholars.json');
 
+// Known legacy profile aliases mapped to authoritative Supabase Auth UUIDs
+const LEGACY_PROFILE_ID_MAP = new Map([
+  ['usr_lucifer_dev_prod_678234123', 'd4f7f982-0f29-44a5-b440-b4c885fcd8f8']
+]);
+
+function isUuidString(str) {
+  if (!str || typeof str !== 'string') return false;
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str.trim());
+}
+
+function resolveCanonicalScholarId(id) {
+  if (!id || typeof id !== 'string') return id;
+  const trimmed = id.trim();
+  return LEGACY_PROFILE_ID_MAP.get(trimmed) || trimmed;
+}
+
+/**
+ * Reconciles and deduplicates a roster of registered students idempotently.
+ * Groups records by canonical ID and normalized email address.
+ * Prioritizes authoritative Supabase Auth UUIDs over legacy synthetic IDs.
+ * Preserves cumulative points (Math.max), quizzes (Math.max), earliest joined date, and latest active date.
+ */
+function reconcileScholarsRegistry(scholars) {
+  if (!Array.isArray(scholars)) return [];
+  const canonicalMap = new Map(); // key -> merged scholar
+  const emailToKeyMap = new Map(); // normalized email -> key
+
+  for (const raw of scholars) {
+    if (!raw || !raw.id) continue;
+    const rawId = String(raw.id).trim();
+    if (rawId.startsWith('guest_') || rawId === 'anonymous') continue;
+
+    const canonicalId = resolveCanonicalScholarId(rawId);
+    const rawEmail = String(raw.email || '').trim().toLowerCase();
+    const hasValidEmail = rawEmail.includes('@') && !isTokenOrIdentifier(rawEmail);
+
+    let matchKey = null;
+    if (canonicalMap.has(canonicalId)) {
+      matchKey = canonicalId;
+    } else if (hasValidEmail && emailToKeyMap.has(rawEmail)) {
+      matchKey = emailToKeyMap.get(rawEmail);
+    }
+
+    if (matchKey && canonicalMap.has(matchKey)) {
+      // Merge with existing record
+      const existing = canonicalMap.get(matchKey);
+
+      // Determine authoritative ID: prioritize UUID over non-UUID
+      let resolvedId = existing.id;
+      if (!isUuidString(existing.id) && isUuidString(canonicalId)) {
+        resolvedId = canonicalId;
+      }
+
+      // Preserve earliest created date and latest active date
+      let earliestCreated = existing.createdAt || raw.createdAt || new Date().toISOString();
+      if (raw.createdAt && new Date(raw.createdAt) < new Date(earliestCreated)) {
+        earliestCreated = raw.createdAt;
+      }
+      let latestActive = existing.lastActive || raw.lastActive || earliestCreated;
+      if (raw.lastActive && new Date(raw.lastActive) > new Date(latestActive)) {
+        latestActive = raw.lastActive;
+      }
+
+      // Best avatar: prefer image URI/URL over default emoji
+      let bestAvatar = existing.avatar || '👩‍🔬';
+      const isRawImg = raw.avatar && (raw.avatar.startsWith('data:image/') || raw.avatar.startsWith('http://') || raw.avatar.startsWith('https://') || raw.avatar.startsWith('/assets/'));
+      const isExistImg = bestAvatar && (bestAvatar.startsWith('data:image/') || bestAvatar.startsWith('http://') || bestAvatar.startsWith('https://') || bestAvatar.startsWith('/assets/'));
+      if (isRawImg && !isExistImg) {
+        bestAvatar = raw.avatar;
+      } else if (!isExistImg && raw.avatar && raw.avatar !== '👩‍🔬') {
+        bestAvatar = raw.avatar;
+      }
+
+      const merged = {
+        ...existing,
+        id: resolvedId,
+        email: existing.email || raw.email || '',
+        emailVerified: Boolean(existing.emailVerified || raw.emailVerified),
+        name: (existing.name && existing.name !== 'Student') ? existing.name : (raw.name || existing.name || 'Student'),
+        username: (existing.username && existing.username !== 'scholar') ? existing.username : (raw.username || existing.username || 'scholar'),
+        avatar: bestAvatar,
+        createdAt: earliestCreated,
+        createdAtDisplay: formatIstDateTime(earliestCreated),
+        lastActive: latestActive,
+        lastActiveDisplay: formatIstDateTime(latestActive),
+        lifetimePoints: Math.max(Number(existing.lifetimePoints || 0), Number(raw.lifetimePoints || 0)),
+        quizzesCompleted: Math.max(Number(existing.quizzesCompleted || 0), Number(raw.quizzesCompleted || 0))
+      };
+
+      canonicalMap.set(matchKey, merged);
+      if (resolvedId !== matchKey) {
+        canonicalMap.delete(matchKey);
+        canonicalMap.set(resolvedId, merged);
+        if (hasValidEmail) emailToKeyMap.set(rawEmail, resolvedId);
+      }
+    } else {
+      // New distinct entry
+      const created = raw.createdAt || new Date().toISOString();
+      const active = raw.lastActive || created;
+      const entry = {
+        id: canonicalId,
+        email: raw.email || '',
+        emailVerified: Boolean(raw.emailVerified),
+        name: raw.name || 'Student',
+        username: raw.username || 'scholar',
+        avatar: raw.avatar || '👩‍🔬',
+        createdAt: created,
+        createdAtDisplay: raw.createdAtDisplay || formatIstDateTime(created),
+        lastActive: active,
+        lastActiveDisplay: raw.lastActiveDisplay || formatIstDateTime(active),
+        lifetimePoints: Number(raw.lifetimePoints || 0),
+        quizzesCompleted: Number(raw.quizzesCompleted || 0)
+      };
+      canonicalMap.set(canonicalId, entry);
+      if (hasValidEmail) {
+        emailToKeyMap.set(rawEmail, canonicalId);
+      }
+    }
+  }
+
+  return Array.from(canonicalMap.values());
+}
+
 function loadPersistentScholarsRegistry() {
   try {
     if (fs.existsSync(SCHOLARS_REGISTRY_FILE)) {
       const raw = fs.readFileSync(SCHOLARS_REGISTRY_FILE, 'utf8');
       const data = JSON.parse(raw);
-      if (Array.isArray(data)) return data;
+      if (Array.isArray(data)) {
+        return reconcileScholarsRegistry(data);
+      }
     }
   } catch (err) {
     console.warn('[Scholars Registry] Error reading persistent registry:', err.message);
@@ -2348,7 +2487,8 @@ function savePersistentScholarsRegistry(scholars) {
     if (!fs.existsSync(dataDir)) {
       fs.mkdirSync(dataDir, { recursive: true });
     }
-    fs.writeFileSync(SCHOLARS_REGISTRY_FILE, JSON.stringify(scholars, null, 2), 'utf8');
+    const reconciled = reconcileScholarsRegistry(scholars);
+    fs.writeFileSync(SCHOLARS_REGISTRY_FILE, JSON.stringify(reconciled, null, 2), 'utf8');
   } catch (err) {
     console.warn('[Scholars Registry] Error saving persistent registry:', err.message);
   }
@@ -2357,22 +2497,33 @@ function savePersistentScholarsRegistry(scholars) {
 function upsertScholarInRegistry(scholarInfo) {
   if (!scholarInfo || !scholarInfo.id) return;
   if (process.env.NODE_ENV === 'test' && !process.env.FORCE_PERSIST_TEST) return;
-  const uid = scholarInfo.id;
+  const uid = resolveCanonicalScholarId(scholarInfo.id);
   if (typeof uid !== 'string' || uid.startsWith('guest_') || uid === 'anonymous') return;
 
   const current = loadPersistentScholarsRegistry();
-  const existingIdx = current.findIndex(s => s.id === uid);
+  const normalizedEmail = (scholarInfo.email || '').trim().toLowerCase();
+
+  let existingIdx = current.findIndex(s => resolveCanonicalScholarId(s.id) === uid);
+  if (existingIdx === -1 && normalizedEmail && normalizedEmail.includes('@')) {
+    existingIdx = current.findIndex(s => s.email && s.email.trim().toLowerCase() === normalizedEmail);
+  }
+
   const nowIso = new Date().toISOString();
 
   if (existingIdx >= 0) {
     const item = current[existingIdx];
+    const isIncomingUuid = isUuidString(uid);
+    const resolvedId = isIncomingUuid ? uid : item.id;
+
     current[existingIdx] = {
       ...item,
       ...scholarInfo,
+      id: resolvedId,
       email: scholarInfo.email || item.email || '',
       emailVerified: scholarInfo.emailVerified !== undefined ? Boolean(scholarInfo.emailVerified) : Boolean(item.emailVerified),
       name: (scholarInfo.name && scholarInfo.name !== 'Student') ? scholarInfo.name : (item.name || scholarInfo.name || 'Student'),
       username: (scholarInfo.username && scholarInfo.username !== 'scholar') ? scholarInfo.username : (item.username || scholarInfo.username || 'scholar'),
+      avatar: (scholarInfo.avatar && scholarInfo.avatar !== '👩‍🔬') ? scholarInfo.avatar : (item.avatar || '👩‍🔬'),
       lastActive: scholarInfo.lastActive || item.lastActive || nowIso,
       lifetimePoints: Math.max(Number(item.lifetimePoints || 0), Number(scholarInfo.lifetimePoints || 0)),
       quizzesCompleted: Math.max(Number(item.quizzesCompleted || 0), Number(scholarInfo.quizzesCompleted || 0))
@@ -2391,7 +2542,8 @@ function upsertScholarInRegistry(scholarInfo) {
       quizzesCompleted: Number(scholarInfo.quizzesCompleted || 0)
     });
   }
-  savePersistentScholarsRegistry(current);
+  const reconciled = reconcileScholarsRegistry(current);
+  savePersistentScholarsRegistry(reconciled);
 }
 
 async function syncProfileRowToCloud(config, token, profileData) {
@@ -3062,31 +3214,31 @@ async function fetchUnifiedStudentData(config, adminToken) {
 
     // Discover all authentic registered user IDs across tables, persistent registry & RAM
     const allDiscoveredUserIds = new Set();
-    registryMap.forEach((_, id) => allDiscoveredUserIds.add(id));
-    profiles.forEach(p => allDiscoveredUserIds.add(p.id));
+    registryMap.forEach((_, id) => allDiscoveredUserIds.add(resolveCanonicalScholarId(id)));
+    profiles.forEach(p => allDiscoveredUserIds.add(resolveCanonicalScholarId(p.id)));
     learningProgress.forEach(lp => {
       if (lp.user_id && !lp.user_id.startsWith('guest_') && lp.user_id !== 'anonymous') {
-        allDiscoveredUserIds.add(lp.user_id);
+        allDiscoveredUserIds.add(resolveCanonicalScholarId(lp.user_id));
       }
     });
     (Array.isArray(quizRes) ? quizRes : []).forEach(q => {
       if (q.user_id && !q.user_id.startsWith('guest_') && q.user_id !== 'anonymous') {
-        allDiscoveredUserIds.add(q.user_id);
+        allDiscoveredUserIds.add(resolveCanonicalScholarId(q.user_id));
       }
     });
     (Array.isArray(actRes) ? actRes : []).forEach(a => {
       if (a.user_id && !a.user_id.startsWith('guest_') && a.user_id !== 'anonymous') {
-        allDiscoveredUserIds.add(a.user_id);
+        allDiscoveredUserIds.add(resolveCanonicalScholarId(a.user_id));
       }
     });
     for (const act of serverActivityBuffer) {
       if (act.user_id && !act.user_id.startsWith('guest_') && act.user_id !== 'anonymous') {
-        allDiscoveredUserIds.add(act.user_id);
+        allDiscoveredUserIds.add(resolveCanonicalScholarId(act.user_id));
       }
     }
     for (const uid of serverUserPointsMap.keys()) {
       if (uid && !uid.startsWith('guest_') && uid !== 'anonymous') {
-        allDiscoveredUserIds.add(uid);
+        allDiscoveredUserIds.add(resolveCanonicalScholarId(uid));
       }
     }
 
@@ -3146,13 +3298,14 @@ async function fetchUnifiedStudentData(config, adminToken) {
       };
     });
 
-    // Save updated registry back to disk
-    savePersistentScholarsRegistry(students);
+    // Deduplicate and save updated registry back to disk
+    const deduplicatedStudents = reconcileScholarsRegistry(students);
+    savePersistentScholarsRegistry(deduplicatedStudents);
 
     return {
       source: 'authoritative_registry',
       sourceLabel: 'Authoritative Synchronized Student Registry',
-      students
+      students: deduplicatedStudents
     };
   }
 
@@ -4613,5 +4766,8 @@ module.exports = {
   serverUserPointsMap,
   loadPersistentScholarsRegistry,
   savePersistentScholarsRegistry,
-  upsertScholarInRegistry
+  upsertScholarInRegistry,
+  reconcileScholarsRegistry,
+  resolveCanonicalScholarId,
+  isUuidString
 };

@@ -185,18 +185,18 @@ async function runTestSuite() {
               lifetimePoints: 1250,
               quizzesCompleted: 15
             },
-            // 4. Developer Lucifer (Verified)
+            // 4. Vikram Malhotra (Verified)
             {
-              id: 'usr_lucifer_dev_prod_678234123',
-              name: 'Developer',
-              username: 'Lucifer',
-              email: 'rm0212174@gmail.com',
+              id: 'c1b4e287-7f91-4e89-a212-398471029348',
+              name: 'Vikram Malhotra',
+              username: 'vikram_m',
+              email: 'vikram.malhotra.research@university.edu',
               emailVerified: true,
               avatar: '🔬',
               createdAtDisplay: '01 Oct 2026, 09:00 AM IST',
               lastActiveDisplay: '24 Oct 2026, 11:55 PM IST',
-              lifetimePoints: 5800,
-              quizzesCompleted: 62
+              lifetimePoints: 2100,
+              quizzesCompleted: 28
             },
             // 5. Dr. Ananya Sharma (Verified)
             {

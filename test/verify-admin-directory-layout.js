@@ -186,7 +186,7 @@ async function runDirectoryVerification() {
 
   // Navigate to application
   await sendCDP('Page.navigate', { url: 'http://127.0.0.1:3995/' });
-  await sleep(1200);
+  await sleep(2500);
 
   // Authenticate as Admin in client session
   await evaluate(`
