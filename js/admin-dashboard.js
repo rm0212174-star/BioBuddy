@@ -127,6 +127,21 @@
     return '';
   }
 
+  function renderScholarAvatar(avatar, extraClass) {
+    const cls = extraClass ? `admin-avatar ${extraClass}` : 'admin-avatar';
+    if (!avatar || typeof avatar !== 'string') {
+      return `<div class="${cls}" aria-hidden="true">👩‍🔬</div>`;
+    }
+    const trimmed = avatar.trim();
+    if (trimmed.startsWith('data:image/') || /^https?:\/\//i.test(trimmed) || /^\/?assets\//i.test(trimmed) || /\.(png|jpe?g|svg|webp|gif)$/i.test(trimmed)) {
+      return `<div class="${cls}" aria-hidden="true"><img src="${escapeHtml(trimmed)}" alt="" class="admin-avatar-img" loading="lazy" onerror="this.parentElement.textContent='👩‍🔬'" /></div>`;
+    }
+    if (trimmed.length <= 8) {
+      return `<div class="${cls}" aria-hidden="true">${escapeHtml(trimmed)}</div>`;
+    }
+    return `<div class="${cls}" aria-hidden="true">👩‍🔬</div>`;
+  }
+
   class BioBuddyAdminDashboard {
     constructor() {
       this.container = null;
@@ -1031,7 +1046,7 @@
           <tr class="admin-student-row">
             <td data-label="Scholar" class="admin-col-scholar">
               <div class="admin-student-cell">
-                <div class="admin-avatar" aria-hidden="true">${escapeHtml(s.avatar || '👩‍🔬')}</div>
+                ${renderScholarAvatar(s.avatar)}
                 <div class="admin-student-meta">
                   <div class="admin-student-name" title="${escapeHtml(displayName)}">${escapeHtml(displayName)}</div>
                   <div class="admin-student-username" title="@${escapeHtml(displayUsername)}">@${escapeHtml(displayUsername)}</div>
@@ -1129,7 +1144,7 @@
           <div class="admin-scholar-card">
             <div class="admin-scard-header">
               <div class="admin-scard-identity">
-                <div class="admin-avatar admin-scard-avatar" aria-hidden="true">${escapeHtml(s.avatar || '👩‍🔬')}</div>
+                ${renderScholarAvatar(s.avatar, 'admin-scard-avatar')}
                 <div class="admin-scard-names">
                   <div class="admin-scard-name" title="${escapeHtml(displayName)}">${escapeHtml(displayName)}</div>
                   <div class="admin-scard-username" title="@${escapeHtml(displayUsername)}">@${escapeHtml(displayUsername)}</div>
