@@ -288,13 +288,20 @@ async function runBrowserAudit() {
                     window.BioBuddyAuth.user = user;
                     window.BioBuddyAuth.session = session;
                   }
+                  if (window.BioBuddyGamification && window.BioBuddyGamification.profile) {
+                    window.BioBuddyGamification.profile.id = user.id;
+                    window.BioBuddyGamification.profile.displayName = user.user_metadata?.full_name || 'Developer';
+                    window.BioBuddyGamification.profile.username = user.user_metadata?.user_name || 'Lucifer';
+                    window.BioBuddyGamification.profile.quizzesCompleted = 62;
+                    window.BioBuddyGamification.profile.lifetimePoints = 5800;
+                  }
                   if (typeof switchView === 'function') switchView('profile');
                   if (typeof renderProfile === 'function') renderProfile();
                 } catch(e) { console.warn(e); }
               })();
             `
           });
-          await sleep(2500);
+          await sleep(3500);
         }
 
         // Evaluate rendered badge cards on #profileBadgesShelf

@@ -4371,10 +4371,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Asynchronously fetch authoritative badges and milestone progress from backend
     const authHeaders = {};
+    let achUrl = '/api/achievements';
+    const activeUid = (isAuth && window.BioBuddyAuth?.user?.id) ? window.BioBuddyAuth.user.id : (prof?.id || '');
+    if (activeUid && !activeUid.startsWith('guest_') && activeUid !== 'anonymous') {
+      achUrl += `?userId=${encodeURIComponent(activeUid)}`;
+    }
     if (isAuth && window.BioBuddyAuth?.session?.access_token) {
       authHeaders['Authorization'] = `Bearer ${window.BioBuddyAuth.session.access_token}`;
     }
-    fetch('/api/achievements', { headers: authHeaders })
+    fetch(achUrl, { headers: authHeaders })
       .then((r) => r.json())
       .then((data) => {
         if (data && data.ok && Array.isArray(data.badges)) {
