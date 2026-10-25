@@ -7,6 +7,9 @@
  * 4. Admin Student Directory layout constraints, token sanitization, and scholar discovery
  */
 
+process.env.NODE_ENV = 'test';
+process.env.ADMIN_EMAIL = 'rm0212174@gmail.com';
+
 const assert = require('assert');
 const http = require('http');
 const path = require('path');

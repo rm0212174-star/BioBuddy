@@ -4016,6 +4016,18 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         }
 
+        // Defensive aggregation by stable student user ID: guarantee unique students per leaderboard
+        const uniqueEntriesMap = new Map();
+        for (const entry of genuineEntries) {
+          const uid = entry.userId || entry.id;
+          if (!uid || uid.startsWith('guest_') || uid === 'anonymous') continue;
+          if (!uniqueEntriesMap.has(uid)) {
+            uniqueEntriesMap.set(uid, entry);
+          }
+        }
+        genuineEntries = Array.from(uniqueEntriesMap.values());
+        genuineEntries.forEach((s, idx) => { s.rank = idx + 1; });
+
         if (tableBody) {
           if (!genuineEntries || genuineEntries.length === 0) {
             tableBody.innerHTML = `
@@ -4036,9 +4048,14 @@ document.addEventListener('DOMContentLoaded', () => {
           tableBody.innerHTML = genuineEntries
             .map((s) => {
               const isUser = Boolean(s.isCurrentUser || s.username === student.username);
-              const min = Math.floor((s.durationSeconds || 0) / 60);
-              const sec = (s.durationSeconds || 0) % 60;
-              const durationStr = min > 0 ? `${min}m ${sec}s` : `${sec}s`;
+              const durationSec = Number(s.durationSeconds);
+              let durationStr = '--';
+              if (Number.isFinite(durationSec) && durationSec > 0) {
+                const min = Math.floor(durationSec / 60);
+                const sec = durationSec % 60;
+                durationStr = min > 0 ? `${min}m ${sec}s` : `${sec}s`;
+              }
+
               const integrityBadge = s.flagged
                 ? '<span class="lb-status-badge review" title="Flagged for review"><i data-lucide="search" class="btn-icon"></i> Review</span>'
                 : '<span class="lb-status-badge verified" title="Server verified attempt"><i data-lucide="shield-check" class="btn-icon"></i> Verified</span>';
@@ -4046,6 +4063,14 @@ document.addEventListener('DOMContentLoaded', () => {
               if (isUser && myRankPos) {
                 myRankPos.textContent = `#${s.rank}`;
               }
+
+              const scoreNum = Number(s.score || 0);
+              const totalQNum = Number(s.totalQuestions || 10);
+              // Mathematically consistent accuracy calculation:
+              // If score is 0, accuracy is 0%! Never fall back to 100%!
+              const accuracyPct = (s.accuracy !== undefined && s.accuracy !== null && !isNaN(Number(s.accuracy)))
+                ? Math.round(Number(s.accuracy))
+                : (totalQNum > 0 ? Math.round((scoreNum / totalQNum) * 100) : 0);
 
               return `
                 <tr class="${isUser ? 'current-student-row' : ''}">
@@ -4063,7 +4088,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     </div>
                   </td>
                   <td><span class="podium-tier-pill">${escapeHtml(s.subjectName || s.subjectId || 'Biotechnology')}</span></td>
-                  <td style="text-align:right; font-weight:700; color:var(--color-primary);">${s.score}/${s.totalQuestions || 5} (${s.accuracy || 100}%)</td>
+                  <td style="text-align:right; font-weight:700; color:var(--color-primary);">${scoreNum}/${totalQNum} (${accuracyPct}%)</td>
                   <td style="text-align:right; font-family:monospace; font-size:0.85rem;">${durationStr}</td>
                   <td style="text-align:center;">${integrityBadge}</td>
                 </tr>

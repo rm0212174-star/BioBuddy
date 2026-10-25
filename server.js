@@ -2181,6 +2181,34 @@ async function handleLeaderboard(req, res, parsedUrl) {
     profileMap.set(p.id, p);
   }
 
+  // Merge authoritative persistent scholars registry
+  const persistentScholars = loadPersistentScholarsRegistry();
+  for (const reg of persistentScholars) {
+    if (!reg.id || reg.id.startsWith('guest_') || reg.id === 'anonymous') continue;
+    const existing = combinedMap.get(reg.id);
+    if (!existing) {
+      combinedMap.set(reg.id, {
+        userId: reg.id,
+        lifetimePoints: Number(reg.lifetimePoints || 0),
+        weeklyPoints: Number(reg.weeklyPoints || 0),
+        streakDays: Number(reg.streakDays || 1),
+        quizzesCompleted: Number(reg.quizzesCompleted || 0),
+        quizzesCorrect: Number(reg.quizzesCorrect || 0)
+      });
+    } else {
+      existing.lifetimePoints = Math.max(existing.lifetimePoints, Number(reg.lifetimePoints || 0));
+      existing.quizzesCompleted = Math.max(existing.quizzesCompleted, Number(reg.quizzesCompleted || 0));
+    }
+    if (!profileMap.has(reg.id)) {
+      profileMap.set(reg.id, {
+        id: reg.id,
+        display_name: reg.name,
+        username: reg.username,
+        avatar: reg.avatar
+      });
+    }
+  }
+
   // Filter to active scholars
   const activeEntries = Array.from(combinedMap.values()).filter(r => r.lifetimePoints > 0 || r.quizzesCompleted > 0);
   activeEntries.sort((a, b) => b.lifetimePoints - a.lifetimePoints || b.quizzesCompleted - a.quizzesCompleted);
@@ -2328,6 +2356,7 @@ function savePersistentScholarsRegistry(scholars) {
 
 function upsertScholarInRegistry(scholarInfo) {
   if (!scholarInfo || !scholarInfo.id) return;
+  if (process.env.NODE_ENV === 'test' && !process.env.FORCE_PERSIST_TEST) return;
   const uid = scholarInfo.id;
   if (typeof uid !== 'string' || uid.startsWith('guest_') || uid === 'anonymous') return;
 

@@ -21214,6 +21214,7 @@ textarea:focus {
 .admin-student-meta {
   min-width: 0;
   flex: 1 1 0%;
+  max-width: calc(100% - 48px);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -21234,6 +21235,7 @@ textarea:focus {
   text-overflow: ellipsis;
   white-space: nowrap;
   max-width: 100%;
+  width: 100%;
 }
 
 .admin-student-username {
@@ -21247,13 +21249,14 @@ textarea:focus {
   text-overflow: ellipsis;
   white-space: nowrap;
   max-width: 100%;
+  width: 100%;
 }
 
 .admin-student-id-row {
   display: flex;
   align-items: center;
   gap: 0.35rem;
-  margin: 0.15rem 0 0 0;
+  margin: 0.2rem 0 0 0;
   padding: 0;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.70rem;
@@ -21261,7 +21264,9 @@ textarea:focus {
   color: var(--text-muted);
   max-width: 100%;
   min-width: 0;
+  width: 100%;
   box-sizing: border-box;
+  overflow: hidden;
 }
 
 .admin-id-tag {
@@ -21280,8 +21285,8 @@ textarea:focus {
   text-overflow: ellipsis;
   white-space: nowrap;
   min-width: 0;
-  max-width: 155px;
-  flex: 0 1 auto;
+  max-width: 100%;
+  flex: 1 1 0%;
 }
 
 .admin-email-cell {

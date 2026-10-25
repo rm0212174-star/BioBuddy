@@ -537,18 +537,49 @@ class BioBuddyQuizServer {
   // 9. LEADERBOARD RANKING (VALIDATED SCORE & COMPLETION TIME TIE-BREAKER)
   // ----------------------------------------------------------------------------
   addLeaderboardEntry(entry) {
-    // Avoid duplicate id
-    const existingIdx = this.leaderboard.findIndex(e => e.id === entry.id);
+    if (!entry) return;
+    const uid = entry.userId || entry.id;
+    if (!uid) return;
+
+    // A student is identified by their stable user ID: ensure each student appears once per leaderboard
+    const existingIdx = this.leaderboard.findIndex(e => (entry.userId && e.userId === entry.userId) || (e.id === uid));
     if (existingIdx !== -1) {
-      this.leaderboard[existingIdx] = entry;
+      const existing = this.leaderboard[existingIdx];
+      const newScore = Number(entry.score || 0);
+      const oldScore = Number(existing.score || 0);
+      let isBetter = false;
+      if (newScore > oldScore) {
+        isBetter = true;
+      } else if (newScore === oldScore) {
+        const newDur = Number(entry.durationSeconds || 0);
+        const oldDur = Number(existing.durationSeconds || 0);
+        if (newDur > 0 && (oldDur <= 0 || newDur < oldDur)) {
+          isBetter = true;
+        } else if (newDur === oldDur) {
+          if (new Date(entry.completedAt) < new Date(existing.completedAt)) {
+            isBetter = true;
+          }
+        }
+      }
+      if (isBetter) {
+        this.leaderboard[existingIdx] = entry;
+      }
     } else {
       this.leaderboard.push(entry);
     }
 
     // Sort: 1) Score descending, 2) durationSeconds ascending (tie-breaker), 3) completedAt ascending
     this.leaderboard.sort((a, b) => {
-      if (b.score !== a.score) return b.score - a.score;
-      if (a.durationSeconds !== b.durationSeconds) return a.durationSeconds - b.durationSeconds;
+      const bScore = Number(b.score || 0);
+      const aScore = Number(a.score || 0);
+      if (bScore !== aScore) return bScore - aScore;
+
+      const aDur = Number(a.durationSeconds || 0);
+      const bDur = Number(b.durationSeconds || 0);
+      if (aDur > 0 && bDur > 0 && aDur !== bDur) return aDur - bDur;
+      if (aDur > 0 && bDur <= 0) return -1;
+      if (bDur > 0 && aDur <= 0) return 1;
+
       return new Date(a.completedAt) - new Date(b.completedAt);
     });
 
@@ -568,8 +599,19 @@ class BioBuddyQuizServer {
       filtered = filtered.filter(e => e.subjectId === subjectId);
     }
 
+    // Enforce unique students per leaderboard
+    const seenUsers = new Set();
+    const unique = [];
+    for (const entry of filtered) {
+      const uid = entry.userId || entry.id;
+      if (uid && !seenUsers.has(uid)) {
+        seenUsers.add(uid);
+        unique.push(entry);
+      }
+    }
+
     // Add rank numbering
-    const ranked = filtered.slice(0, limit).map((entry, idx) => ({
+    const ranked = unique.slice(0, limit).map((entry, idx) => ({
       rank: idx + 1,
       ...entry
     }));

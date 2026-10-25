@@ -1158,8 +1158,51 @@
           return { ok: true, total: 0, leaderboard: [] };
         }
 
+        // Deduplicate attempts by stable user ID: keep each student's best attempt according to ranking rules
+        const bestAttemptByUser = new Map();
+        for (const s of scores) {
+          const uid = s.user_id;
+          if (!uid || uid.startsWith('guest_') || uid === 'anonymous') continue;
+
+          const existing = bestAttemptByUser.get(uid);
+          if (!existing) {
+            bestAttemptByUser.set(uid, s);
+          } else {
+            const newScore = Number(s.score || 0);
+            const oldScore = Number(existing.score || 0);
+            if (newScore > oldScore) {
+              bestAttemptByUser.set(uid, s);
+            } else if (newScore === oldScore) {
+              const newDur = Number(s.duration_seconds || 0);
+              const oldDur = Number(existing.duration_seconds || 0);
+              if (newDur > 0 && (oldDur <= 0 || newDur < oldDur)) {
+                bestAttemptByUser.set(uid, s);
+              } else if (newDur === oldDur) {
+                if (new Date(s.completed_at) < new Date(existing.completed_at)) {
+                  bestAttemptByUser.set(uid, s);
+                }
+              }
+            }
+          }
+        }
+
+        const uniqueScores = Array.from(bestAttemptByUser.values());
+        uniqueScores.sort((a, b) => {
+          const bScore = Number(b.score || 0);
+          const aScore = Number(a.score || 0);
+          if (bScore !== aScore) return bScore - aScore;
+
+          const aDur = Number(a.duration_seconds || 0);
+          const bDur = Number(b.duration_seconds || 0);
+          if (aDur > 0 && bDur > 0 && aDur !== bDur) return aDur - bDur;
+          if (aDur > 0 && bDur <= 0) return -1;
+          if (bDur > 0 && aDur <= 0) return 1;
+
+          return new Date(a.completed_at) - new Date(b.completed_at);
+        });
+
         // Fetch corresponding profile display names & avatars (without email)
-        const userIds = Array.from(new Set(scores.map(s => s.user_id)));
+        const userIds = uniqueScores.map(s => s.user_id);
         const profileMap = new Map();
 
         if (userIds.length > 0) {
@@ -1173,10 +1216,16 @@
           }
         }
 
-        // Assemble ranked genuine entries
-        const ranked = scores.map((s, idx) => {
+        // Assemble ranked unique student entries
+        const ranked = uniqueScores.slice(0, limit).map((s, idx) => {
           const prof = profileMap.get(s.user_id) || {};
           const isCurrentUser = Boolean(this.user && this.user.id === s.user_id);
+          const totalQ = Number(s.total_questions || 10);
+          const scoreVal = Number(s.score || 0);
+          const accuracyVal = (s.accuracy_pct !== undefined && s.accuracy_pct !== null && !isNaN(Number(s.accuracy_pct)))
+            ? Math.round(Number(s.accuracy_pct))
+            : (totalQ > 0 ? Math.round((scoreVal / totalQ) * 100) : 0);
+
           return {
             rank: idx + 1,
             id: s.id,
@@ -1184,10 +1233,10 @@
             displayName: prof.display_name || 'Scholar',
             username: prof.username || 'scholar',
             avatar: prof.avatar || '👩‍🔬',
-            score: s.score || 0,
-            totalQuestions: s.total_questions || 0,
+            score: scoreVal,
+            totalQuestions: totalQ,
             durationSeconds: Number(s.duration_seconds || 0),
-            accuracy: Math.round(Number(s.accuracy_pct || 0)),
+            accuracy: accuracyVal,
             mode: s.mode || 'subject_quiz',
             subjectId: s.subject_id || 'general',
             completedAt: s.completed_at,
