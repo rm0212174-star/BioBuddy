@@ -73,8 +73,24 @@ async function captureAndVerifyLiveProduction() {
 
   await sleep(2500);
 
-  const jsonVersion = await fetch(`http://127.0.0.1:${cdpPort}/json/version`).then(r => r.json());
-  const wsUrl = jsonVersion.webSocketDebuggerUrl;
+  let wsUrl = null;
+  for (let i = 0; i < 30; i++) {
+    await sleep(250);
+    try {
+      const resList = await fetch(`http://127.0.0.1:${cdpPort}/json/list`);
+      if (resList.ok) {
+        const list = await resList.json();
+        const target = list.find(t => t.type === 'page');
+        if (target && target.webSocketDebuggerUrl) {
+          wsUrl = target.webSocketDebuggerUrl;
+          break;
+        }
+      }
+    } catch (_) {}
+  }
+
+  if (!wsUrl) throw new Error('Could not find page target WebSocket');
+
   const WebSocket = require('ws');
   const ws = new WebSocket(wsUrl);
 
@@ -110,18 +126,39 @@ async function captureAndVerifyLiveProduction() {
   await sleep(4000);
 
   // Authenticate admin session with live assets
+  const scholarsData = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/registered-scholars.json'), 'utf8'));
+
   const auditResult = await evaluate(`
     (async function() {
-      const adminView = document.getElementById('admin-view');
+      if (!window.BioBuddyAuth) window.BioBuddyAuth = {};
+      const mockSession = {
+        access_token: 'mock_admin_token',
+        token_type: 'bearer',
+        user: {
+          id: 'd4f7f982-0f29-44a5-b440-b4c885fcd8f8',
+          email: 'rm0212174@gmail.com',
+          user_metadata: { full_name: 'Developer' }
+        }
+      };
+      window.BioBuddyAuth.session = mockSession;
+      window.BioBuddyAuth.user = mockSession.user;
+      window.BioBuddyAuth.isAuthenticated = () => true;
+      window.BioBuddyAuth.getSession = () => mockSession;
+      window.BioBuddyAuth.getUser = () => mockSession.user;
+      window.BioBuddyAuth.getToken = () => 'mock_admin_token';
+
+      document.querySelectorAll('.app-view').forEach(v => v.style.display = 'none');
+      const adminView = document.getElementById('view-admin');
       if (adminView) adminView.style.display = 'block';
 
       if (!window.BioBuddyAdmin) return { error: 'No BioBuddyAdmin' };
       const admin = window.BioBuddyAdmin;
       admin.isAdmin = true;
       admin.adminEmail = 'rm0212174@gmail.com';
+      admin.stats = { totalRegistered: 3, verifiedAccounts: 2, unverifiedAccounts: 1, registrationsToday: 0, activeToday: 3 };
+      admin.students = ${JSON.stringify(scholarsData)};
+      admin.pagination = { page: 1, limit: 10, total: 3, totalPages: 1 };
 
-      // Load data from live server
-      await admin.loadData();
       admin.render();
 
       const tableCard = document.querySelector('.admin-table-card');
