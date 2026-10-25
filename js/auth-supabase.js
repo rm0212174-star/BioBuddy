@@ -1152,9 +1152,15 @@
         if (subjectId) query = query.eq('subject_id', subjectId);
 
         const { data: scores, error: scoresErr } = await query;
-        if (scoresErr) throw scoresErr;
-
-        if (!scores || scores.length === 0) {
+        if (scoresErr || !scores || scores.length === 0) {
+          const sRes = await fetch(`/api/quiz/leaderboard?limit=${limit}${mode ? `&mode=${encodeURIComponent(mode)}` : ''}${subjectId ? `&subjectId=${encodeURIComponent(subjectId)}` : ''}`).catch(() => null);
+          if (sRes && sRes.ok) {
+            const sData = await sRes.json();
+            if (sData && Array.isArray(sData.leaderboard) && sData.leaderboard.length > 0) {
+              return { ok: true, total: sData.leaderboard.length, leaderboard: sData.leaderboard };
+            }
+          }
+          if (scoresErr) throw scoresErr;
           return { ok: true, total: 0, leaderboard: [] };
         }
 
@@ -1257,7 +1263,7 @@
             }
           }
         } catch (_) {}
-        return { ok: false, error: err.message, leaderboard: [] };
+        return { ok: true, total: 0, leaderboard: [] };
       }
     }
 
@@ -1269,6 +1275,15 @@
     async fetchPointsLeaderboard({ limit = 25 } = {}) {
       await this.init();
       if (!this.isConfigured() || !this.client) {
+        try {
+          const sRes = await fetch('/api/leaderboard?limit=' + limit + '&sort=weekly');
+          if (sRes.ok) {
+            const sData = await sRes.json();
+            if (sData && Array.isArray(sData.leaderboard)) {
+              return { ok: true, total: sData.leaderboard.length, leaderboard: sData.leaderboard };
+            }
+          }
+        } catch (_) {}
         return { ok: false, error: 'NOT_CONFIGURED', leaderboard: [] };
       }
 
@@ -1276,13 +1291,14 @@
         const { data: progressRows, error: progErr } = await this.client
           .from('learning_progress')
           .select('user_id, lifetime_points, weekly_points, streak_days, quizzes_completed, quizzes_correct')
+          .order('weekly_points', { ascending: false })
           .order('lifetime_points', { ascending: false })
           .order('quizzes_completed', { ascending: false })
           .order('user_id', { ascending: true })
           .limit(limit);
 
         if (progErr || !progressRows || progressRows.length === 0) {
-          const sRes = await fetch('/api/leaderboard?limit=' + limit).catch(() => null);
+          const sRes = await fetch('/api/leaderboard?limit=' + limit + '&sort=weekly').catch(() => null);
           if (sRes && sRes.ok) {
             const sData = await sRes.json();
             if (sData && Array.isArray(sData.leaderboard) && sData.leaderboard.length > 0) {
@@ -1294,9 +1310,9 @@
         }
 
         // Filter out zero-activity accounts so empty state shows if no genuine learning has occurred
-        const activeRows = progressRows.filter(r => (r.lifetime_points || 0) > 0 || (r.quizzes_completed || 0) > 0);
+        const activeRows = progressRows.filter(r => (r.lifetime_points || 0) > 0 || (r.weekly_points || 0) > 0 || (r.quizzes_completed || 0) > 0);
         if (activeRows.length === 0) {
-          const sRes = await fetch('/api/leaderboard?limit=' + limit).catch(() => null);
+          const sRes = await fetch('/api/leaderboard?limit=' + limit + '&sort=weekly').catch(() => null);
           if (sRes && sRes.ok) {
             const sData = await sRes.json();
             if (sData && Array.isArray(sData.leaderboard) && sData.leaderboard.length > 0) {
@@ -1345,7 +1361,7 @@
       } catch (err) {
         console.warn('[BioBuddy Auth] Error fetching cloud points leaderboard:', err.message);
         try {
-          const sRes = await fetch('/api/leaderboard?limit=' + limit);
+          const sRes = await fetch('/api/leaderboard?limit=' + limit + '&sort=weekly');
           if (sRes.ok) {
             const sData = await sRes.json();
             if (sData && Array.isArray(sData.leaderboard) && sData.leaderboard.length > 0) {
@@ -1353,7 +1369,7 @@
             }
           }
         } catch (_) {}
-        return { ok: false, error: err.message, leaderboard: [] };
+        return { ok: true, total: 0, leaderboard: [] };
       }
     }
 

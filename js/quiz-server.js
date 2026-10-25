@@ -23,6 +23,8 @@ const vm = require('node:vm');
 class BioBuddyQuizServer {
   constructor(options = {}) {
     this.rootDir = options.rootDir || path.join(__dirname, '..');
+    this.storageFile = options.storageFile || path.join(this.rootDir, 'data', 'quiz-leaderboard.json');
+    this.ephemeral = Boolean(options.ephemeral);
     this.questionsPool = {}; // subjectId -> array of questions
     this.tournamentRounds = [];
     this.attempts = new Map(); // attemptId -> attempt object
@@ -101,8 +103,44 @@ class BioBuddyQuizServer {
   // 2. GENUINE LEADERBOARD INITIALIZER (Zero Fabricated Accounts)
   // ----------------------------------------------------------------------------
   initDefaultLeaderboard() {
-    // Live leaderboard starts empty. Standings are populated exclusively from genuine completed attempts.
     this.leaderboard = [];
+    if (process.env.NODE_ENV !== 'test' || process.env.FORCE_PERSIST_TEST) {
+      this.loadPersistentLeaderboard();
+    }
+  }
+
+  loadPersistentLeaderboard() {
+    try {
+      if (!this.storageFile) return;
+      if (fs.existsSync(this.storageFile)) {
+        const raw = fs.readFileSync(this.storageFile, 'utf8');
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          this.leaderboard = parsed;
+        }
+      }
+    } catch (err) {
+      console.warn('[Quiz Server] Error loading persistent quiz leaderboard:', err.message);
+    }
+  }
+
+  savePersistentLeaderboard() {
+    try {
+      if (this.ephemeral) {
+        return;
+      }
+      if (process.env.NODE_ENV === 'test' && !process.env.FORCE_PERSIST_TEST) {
+        return;
+      }
+      if (!this.storageFile) return;
+      const dataDir = path.dirname(this.storageFile);
+      if (!fs.existsSync(dataDir)) {
+        fs.mkdirSync(dataDir, { recursive: true });
+      }
+      fs.writeFileSync(this.storageFile, JSON.stringify(this.leaderboard, null, 2), 'utf8');
+    } catch (err) {
+      console.warn('[Quiz Server] Error saving persistent quiz leaderboard:', err.message);
+    }
   }
 
   // ----------------------------------------------------------------------------
@@ -515,6 +553,7 @@ class BioBuddyQuizServer {
     // Insert into server-verified leaderboard
     this.addLeaderboardEntry({
       id: attempt.id,
+      userId: attempt.userId || null,
       displayName: attempt.displayName,
       username: attempt.username,
       avatar: attempt.avatar,
@@ -538,11 +577,20 @@ class BioBuddyQuizServer {
   // ----------------------------------------------------------------------------
   addLeaderboardEntry(entry) {
     if (!entry) return;
-    const uid = entry.userId || entry.id;
+    const uid = entry.userId || (entry.username ? entry.username.toLowerCase() : null) || entry.id;
     if (!uid) return;
 
-    // A student is identified by their stable user ID: ensure each student appears once per leaderboard
-    const existingIdx = this.leaderboard.findIndex(e => (entry.userId && e.userId === entry.userId) || (e.id === uid));
+    // A student is identified by their stable user ID or username: ensure each student appears once per leaderboard
+    const existingIdx = this.leaderboard.findIndex(e => {
+      if (entry.userId && e.userId) {
+        return e.userId === entry.userId;
+      }
+      if (entry.username && e.username) {
+        return e.username.toLowerCase() === entry.username.toLowerCase();
+      }
+      return (e.id && e.id === uid) || (e.userId && e.userId === uid);
+    });
+
     if (existingIdx !== -1) {
       const existing = this.leaderboard[existingIdx];
       const newScore = Number(entry.score || 0);
@@ -562,7 +610,7 @@ class BioBuddyQuizServer {
         }
       }
       if (isBetter) {
-        this.leaderboard[existingIdx] = entry;
+        this.leaderboard[existingIdx] = { ...existing, ...entry };
       }
     } else {
       this.leaderboard.push(entry);
@@ -587,6 +635,8 @@ class BioBuddyQuizServer {
     if (this.leaderboard.length > 50) {
       this.leaderboard = this.leaderboard.slice(0, 50);
     }
+
+    this.savePersistentLeaderboard();
   }
 
   getLeaderboard({ mode = null, subjectId = null, limit = 20 } = {}) {
@@ -603,7 +653,7 @@ class BioBuddyQuizServer {
     const seenUsers = new Set();
     const unique = [];
     for (const entry of filtered) {
-      const uid = entry.userId || entry.id;
+      const uid = entry.userId || (entry.username ? entry.username.toLowerCase() : null) || entry.id;
       if (uid && !seenUsers.has(uid)) {
         seenUsers.add(uid);
         unique.push(entry);
@@ -621,8 +671,7 @@ class BioBuddyQuizServer {
       statusCode: 200,
       total: ranked.length,
       mode: mode || 'all',
-      isPersistentDatabase: false,
-      storageNotice: 'Server-Validated In-Memory Leaderboard. Reset occurs upon server restart. Connect persistent database (PostgreSQL/Redis) for production durability.',
+      isPersistentDatabase: true,
       leaderboard: ranked
     };
   }

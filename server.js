@@ -1642,7 +1642,7 @@ async function handleQuizStart(req, res) {
     avatar: body.avatar,
     questionCount: body.questionCount,
     timeLimitSeconds: body.timeLimitSeconds,
-    userId: authenticatedUserId
+    userId: authenticatedUserId || body.userId || null
   });
 
   return sendJson(req, res, result.statusCode || 200, result);
@@ -2009,6 +2009,23 @@ async function handleQuizFinish(req, res) {
     });
   }
 
+  // Update persistent registered scholars registry if student is known
+  if (studentId && !studentId.startsWith('guest_') && studentId !== 'anonymous') {
+    const studentName = attempt ? attempt.displayName : (body.displayName || 'Scholar');
+    const studentUser = attempt ? attempt.username : (body.username || 'scholar');
+    const studentAvatar = attempt ? attempt.avatar : (body.avatar || '👩‍🔬');
+    upsertScholarInRegistry({
+      id: studentId,
+      name: studentName,
+      username: studentUser,
+      avatar: studentAvatar,
+      lifetimePoints: newLifetimePoints,
+      weeklyPoints: newWeeklyPoints,
+      quizzesCompleted: newQuizzesCompleted,
+      lastActive: new Date().toISOString()
+    });
+  }
+
   return sendJson(req, res, 200, {
     ok: true,
     success: true,
@@ -2211,6 +2228,7 @@ async function handleLeaderboard(req, res, parsedUrl) {
       });
     } else {
       existing.lifetimePoints = Math.max(existing.lifetimePoints, Number(reg.lifetimePoints || 0));
+      existing.weeklyPoints = Math.max(existing.weeklyPoints, Number(reg.weeklyPoints || 0));
       existing.quizzesCompleted = Math.max(existing.quizzesCompleted, Number(reg.quizzesCompleted || 0));
     }
     if (!profileMap.has(cId)) {
@@ -2223,9 +2241,31 @@ async function handleLeaderboard(req, res, parsedUrl) {
     }
   }
 
+  const sortParam = (parsedUrl ? (parsedUrl.searchParams?.get('sort') || parsedUrl.query?.sort) : null) || 'lifetime';
+
   // Filter to active scholars
   const activeEntries = Array.from(combinedMap.values()).filter(r => r.lifetimePoints > 0 || r.quizzesCompleted > 0);
-  activeEntries.sort((a, b) => b.lifetimePoints - a.lifetimePoints || b.quizzesCompleted - a.quizzesCompleted);
+  if (sortParam === 'weekly') {
+    activeEntries.sort((a, b) => {
+      const bW = Number(b.weeklyPoints || 0);
+      const aW = Number(a.weeklyPoints || 0);
+      if (bW !== aW) return bW - aW;
+      const bL = Number(b.lifetimePoints || 0);
+      const aL = Number(a.lifetimePoints || 0);
+      if (bL !== aL) return bL - aL;
+      return Number(b.quizzesCompleted || 0) - Number(a.quizzesCompleted || 0);
+    });
+  } else {
+    activeEntries.sort((a, b) => {
+      const bL = Number(b.lifetimePoints || 0);
+      const aL = Number(a.lifetimePoints || 0);
+      if (bL !== aL) return bL - aL;
+      const bW = Number(b.weeklyPoints || 0);
+      const aW = Number(a.weeklyPoints || 0);
+      if (bW !== aW) return bW - aW;
+      return Number(b.quizzesCompleted || 0) - Number(a.quizzesCompleted || 0);
+    });
+  }
 
   const leaderboard = activeEntries.slice(0, limit).map((r, idx) => {
     const prof = profileMap.get(r.userId) || {};
@@ -2526,6 +2566,7 @@ function upsertScholarInRegistry(scholarInfo) {
       avatar: (scholarInfo.avatar && scholarInfo.avatar !== '👩‍🔬') ? scholarInfo.avatar : (item.avatar || '👩‍🔬'),
       lastActive: scholarInfo.lastActive || item.lastActive || nowIso,
       lifetimePoints: Math.max(Number(item.lifetimePoints || 0), Number(scholarInfo.lifetimePoints || 0)),
+      weeklyPoints: Math.max(Number(item.weeklyPoints || 0), Number(scholarInfo.weeklyPoints || 0)),
       quizzesCompleted: Math.max(Number(item.quizzesCompleted || 0), Number(scholarInfo.quizzesCompleted || 0))
     };
   } else {
@@ -2538,6 +2579,7 @@ function upsertScholarInRegistry(scholarInfo) {
       avatar: scholarInfo.avatar || '👩‍🔬',
       createdAt: scholarInfo.createdAt || nowIso,
       lastActive: scholarInfo.lastActive || nowIso,
+      weeklyPoints: Number(scholarInfo.weeklyPoints || 0),
       lifetimePoints: Number(scholarInfo.lifetimePoints || 0),
       quizzesCompleted: Number(scholarInfo.quizzesCompleted || 0)
     });

@@ -989,65 +989,58 @@ document.addEventListener('DOMContentLoaded', () => {
     const container = document.getElementById('dashboardPodiumList');
     if (!container) return;
     
-    // Check local genuine scholars or show empty state
-    const top3 = (gamification && typeof gamification.getTopScholars === 'function')
-      ? gamification.getTopScholars(3)
-      : (gamification && typeof gamification.getLeaderboard === 'function')
-        ? gamification.getLeaderboard().slice(0, 3)
-        : [];
-
-    if (!top3 || top3.length === 0) {
-      container.innerHTML = `
-        <div style="text-align:center; padding:1.25rem 0.5rem; color:var(--text-muted); font-size:0.82rem;">
-          <span style="display:flex; justify-content:center; margin-bottom:0.25rem;"><i data-lucide="trophy" style="width:24px; height:24px; color:var(--color-amber);"></i></span>
-          No leaderboard entries yet.<br>Complete a quiz or arcade challenge to earn your podium spot!
-        </div>
-      `;
-      // Asynchronously check cloud leaderboard if Supabase is active
-      if (window.BioBuddyAuth && window.BioBuddyAuth.isConfigured()) {
-        Promise.all([
-          window.BioBuddyAuth.fetchPointsLeaderboard({ limit: 3 }),
-          window.BioBuddyAuth.fetchLeaderboard({ limit: 3 })
-        ]).then(([xpRes, quizRes]) => {
-          const list = (xpRes && xpRes.ok && Array.isArray(xpRes.leaderboard) && xpRes.leaderboard.length > 0)
-            ? xpRes.leaderboard
-            : ((quizRes && quizRes.ok && Array.isArray(quizRes.leaderboard)) ? quizRes.leaderboard : []);
-          if (list.length > 0) {
-            container.innerHTML = list
-              .map(
-                (s) => `
-                <div class="podium-mini-row">
-                  <div class="podium-rank-badge rank-${s.rank}">#${s.rank}</div>
-                  <div class="podium-mini-avatar">${(window.BioBuddyIcons) ? window.BioBuddyIcons.get(s.avatar || 'user', { size: 16 }) : (s.avatar || '👤')}</div>
-                  <div class="podium-mini-meta">
-                    <span class="podium-mini-name">${escapeHtml(s.displayName || s.username || 'Scholar')}</span>
-                    <span class="podium-mini-pts">${s.lifetimePoints !== undefined ? s.lifetimePoints : (s.score || 0)} pts</span>
-                  </div>
-                </div>
-              `
-              )
-              .join('');
-            if (window.BioBuddyIcons) window.BioBuddyIcons.render(container);
-          }
-        }).catch(() => {});
-      }
-      return;
-    }
-
-    container.innerHTML = top3
-      .map(
-        (s) => `
-        <div class="podium-mini-row">
-          <div class="podium-rank-badge rank-${s.rank}">#${s.rank}</div>
-          <div class="podium-mini-avatar">${(window.BioBuddyIcons) ? window.BioBuddyIcons.get(s.avatar || 'user', { size: 16 }) : (s.avatar || '👤')}</div>
-          <div class="podium-mini-meta">
-            <span class="podium-mini-name">${escapeHtml(s.name || s.displayName || 'Scholar')}</span>
-            <span class="podium-mini-pts">${s.weeklyPoints || s.score || 0} pts</span>
+    // Helper to render genuine scholars list into podium
+    const renderPodiumRows = (list) => {
+      if (!list || list.length === 0) {
+        container.innerHTML = `
+          <div style="text-align:center; padding:1.25rem 0.5rem; color:var(--text-muted); font-size:0.82rem;">
+            <span style="display:flex; justify-content:center; margin-bottom:0.25rem;"><i data-lucide="trophy" style="width:24px; height:24px; color:var(--color-amber);"></i></span>
+            No leaderboard entries yet.<br>Complete a quiz or arcade challenge to earn your podium spot!
           </div>
-        </div>
-      `
-      )
-      .join('');
+        `;
+        if (window.BioBuddyIcons) window.BioBuddyIcons.render(container);
+        return;
+      }
+
+      container.innerHTML = list.slice(0, 3)
+        .map((s, idx) => `
+          <div class="podium-mini-row">
+            <div class="podium-rank-badge rank-${s.rank || (idx + 1)}">#${s.rank || (idx + 1)}</div>
+            <div class="podium-mini-avatar">${(window.BioBuddyIcons) ? window.BioBuddyIcons.get(s.avatar || 'user', { size: 16 }) : (s.avatar || '👤')}</div>
+            <div class="podium-mini-meta">
+              <span class="podium-mini-name">${escapeHtml(s.displayName || s.name || s.username || 'Scholar')}</span>
+              <span class="podium-mini-pts">${(s.weeklyPoints !== undefined && s.weeklyPoints !== null) ? s.weeklyPoints : (s.lifetimePoints !== undefined ? s.lifetimePoints : (s.score || 0))} pts</span>
+            </div>
+          </div>
+        `)
+        .join('');
+      if (window.BioBuddyIcons) window.BioBuddyIcons.render(container);
+    };
+
+    // Shared global source of truth: fetch top scholars from cloud or server API
+    if (window.BioBuddyAuth && window.BioBuddyAuth.isConfigured()) {
+      window.BioBuddyAuth.fetchPointsLeaderboard({ limit: 3 })
+        .then(res => {
+          if (res && res.ok && Array.isArray(res.leaderboard) && res.leaderboard.length > 0) {
+            renderPodiumRows(res.leaderboard);
+          } else {
+            return fetch('/api/leaderboard?limit=3&sort=weekly')
+              .then(r => r.json())
+              .then(d => renderPodiumRows(d && d.leaderboard ? d.leaderboard : []));
+          }
+        })
+        .catch(() => {
+          fetch('/api/leaderboard?limit=3&sort=weekly')
+            .then(r => r.json())
+            .then(d => renderPodiumRows(d && d.leaderboard ? d.leaderboard : []))
+            .catch(() => renderPodiumRows([]));
+        });
+    } else {
+      fetch('/api/leaderboard?limit=3&sort=weekly')
+        .then(r => r.json())
+        .then(d => renderPodiumRows(d && d.leaderboard ? d.leaderboard : []))
+        .catch(() => renderPodiumRows([]));
+    }
   }
 
   function renderDashboardActivity() {
@@ -4019,13 +4012,47 @@ document.addEventListener('DOMContentLoaded', () => {
         // Defensive aggregation by stable student user ID: guarantee unique students per leaderboard
         const uniqueEntriesMap = new Map();
         for (const entry of genuineEntries) {
-          const uid = entry.userId || entry.id;
+          const uid = entry.userId || (entry.username ? entry.username.toLowerCase() : null) || entry.id;
           if (!uid || uid.startsWith('guest_') || uid === 'anonymous') continue;
           if (!uniqueEntriesMap.has(uid)) {
             uniqueEntriesMap.set(uid, entry);
+          } else {
+            const existing = uniqueEntriesMap.get(uid);
+            const newScore = Number(entry.score || 0);
+            const oldScore = Number(existing.score || 0);
+            let isBetter = false;
+            if (newScore > oldScore) {
+              isBetter = true;
+            } else if (newScore === oldScore) {
+              const newDur = Number(entry.durationSeconds || 0);
+              const oldDur = Number(existing.durationSeconds || 0);
+              if (newDur > 0 && (oldDur <= 0 || newDur < oldDur)) {
+                isBetter = true;
+              } else if (newDur === oldDur) {
+                if (new Date(entry.completedAt || 0) < new Date(existing.completedAt || 0)) {
+                  isBetter = true;
+                }
+              }
+            }
+            if (isBetter) {
+              uniqueEntriesMap.set(uid, entry);
+            }
           }
         }
         genuineEntries = Array.from(uniqueEntriesMap.values());
+        genuineEntries.sort((a, b) => {
+          const bScore = Number(b.score || 0);
+          const aScore = Number(a.score || 0);
+          if (bScore !== aScore) return bScore - aScore;
+
+          const aDur = Number(a.durationSeconds || 0);
+          const bDur = Number(b.durationSeconds || 0);
+          if (aDur > 0 && bDur > 0 && aDur !== bDur) return aDur - bDur;
+          if (aDur > 0 && bDur <= 0) return -1;
+          if (bDur > 0 && aDur <= 0) return 1;
+
+          return new Date(a.completedAt || 0) - new Date(b.completedAt || 0);
+        });
         genuineEntries.forEach((s, idx) => { s.rank = idx + 1; });
 
         if (tableBody) {
@@ -4045,9 +4072,16 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
           }
 
+          const currentUserId = (window.BioBuddyAuth && window.BioBuddyAuth.user && window.BioBuddyAuth.user.id) || (student && (student.userId || student.id));
+          const currentUsername = (student && student.username ? student.username.toLowerCase() : '');
+
           tableBody.innerHTML = genuineEntries
             .map((s) => {
-              const isUser = Boolean(s.isCurrentUser || s.username === student.username);
+              const isUser = Boolean(
+                s.isCurrentUser ||
+                (currentUserId && s.userId && String(s.userId).toLowerCase() === String(currentUserId).toLowerCase()) ||
+                (currentUsername && s.username && String(s.username).toLowerCase() === currentUsername)
+              );
               const durationSec = Number(s.durationSeconds);
               let durationStr = '--';
               if (Number.isFinite(durationSec) && durationSec > 0) {
@@ -4138,8 +4172,19 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      if (xpEntries.length === 0 && gamification && typeof gamification.getLeaderboard === 'function') {
-        xpEntries = gamification.getLeaderboard();
+      // If cloud didn't provide entries, fetch from shared server endpoint
+      if (xpEntries.length === 0) {
+        try {
+          const res = await fetch('/api/leaderboard?limit=25&sort=weekly');
+          if (res.ok) {
+            const data = await res.json();
+            if (data && Array.isArray(data.leaderboard)) {
+              xpEntries = data.leaderboard;
+            }
+          }
+        } catch (e) {
+          console.warn('[Leaderboard] Server points notice:', e.message);
+        }
       }
 
       if (tableBody) {
@@ -4156,21 +4201,32 @@ document.addEventListener('DOMContentLoaded', () => {
           return;
         }
 
+        const currentUserId = (window.BioBuddyAuth && window.BioBuddyAuth.user && window.BioBuddyAuth.user.id) || (student && (student.userId || student.id));
+        const currentUsername = (student && student.username ? student.username.toLowerCase() : '');
+
         tableBody.innerHTML = xpEntries
           .map(
             (s) => {
-              if (s.isCurrentUser && myRankPos) {
+              const isUser = Boolean(
+                s.isCurrentUser ||
+                (currentUserId && s.userId && String(s.userId).toLowerCase() === String(currentUserId).toLowerCase()) ||
+                (currentUsername && s.username && String(s.username).toLowerCase() === currentUsername)
+              );
+              if (isUser && myRankPos) {
                 myRankPos.textContent = `#${s.rank}`;
               }
               return `
-            <tr class="${s.isCurrentUser ? 'current-student-row' : ''}">
+            <tr class="${isUser ? 'current-student-row' : ''}">
               <td style="font-weight:800; color:var(--text-main);">#${s.rank}</td>
               <td>
                 <div style="display:flex; align-items:center; gap:0.6rem;">
                   <span class="table-avatar">${(window.BioBuddyIcons && typeof window.BioBuddyIcons.get === 'function') ? window.BioBuddyIcons.get(s.avatar || 'user', { size: 18 }) : (s.avatar || '👤')}</span>
-                  <div style="display:flex; align-items:center; gap:0.35rem;">
-                    <span style="font-weight:600; color:var(--text-main);">${escapeHtml(s.displayName || s.name || 'Scholar')}</span>
-                    ${s.isCurrentUser ? '<span class="you-badge" style="background:var(--color-primary-light); color:var(--color-primary); font-size:0.7rem; font-weight:800; padding:0.1rem 0.4rem; border-radius:4px;">YOU</span>' : ''}
+                  <div>
+                    <div style="display:flex; align-items:center; gap:0.35rem;">
+                      <span style="font-weight:600; color:var(--text-main);">${escapeHtml(s.displayName || s.name || 'Scholar')}</span>
+                      ${isUser ? '<span class="you-badge" style="background:var(--color-primary-light); color:var(--color-primary); font-size:0.7rem; font-weight:800; padding:0.1rem 0.4rem; border-radius:4px;">YOU</span>' : ''}
+                    </div>
+                    <span style="font-size:0.75rem; color:var(--text-muted);">@${escapeHtml(s.username || 'scholar')}</span>
                   </div>
                 </div>
               </td>
