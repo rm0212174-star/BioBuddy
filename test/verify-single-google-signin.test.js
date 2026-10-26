@@ -106,11 +106,15 @@ async function runTestSuite() {
     console.log('\n--- 3. Headless Browser CDP Multi-Viewport Layout Audit ---');
     const browserBinary = findBrowserBinary();
     const cdpPort = 9456;
+    const tmpProfile = path.join(__dirname, '../.tmp_single_signin_profile');
+    try { fs.rmSync(tmpProfile, { recursive: true, force: true }); } catch (_) {}
+
     const browserProcess = spawn(browserBinary, [
       '--headless=new',
       `--remote-debugging-port=${cdpPort}`,
       '--no-sandbox',
       '--disable-gpu',
+      `--user-data-dir=${tmpProfile}`,
       '--window-size=1440,900'
     ], { stdio: 'ignore' });
 
@@ -171,6 +175,20 @@ async function runTestSuite() {
 
       await sendCDP('Page.navigate', { url: `${BASE_URL}/#login` });
       await sleep(2000);
+
+      await evaluate(`
+        (function() {
+          localStorage.clear();
+          sessionStorage.clear();
+          if (window.BioBuddyAuth) {
+            window.BioBuddyAuth.user = null;
+            window.BioBuddyAuth.session = null;
+            window.BioBuddyAuth.isAuthenticated = () => false;
+          }
+          if (typeof switchView === 'function') switchView('login');
+        })();
+      `);
+      await sleep(500);
 
       const viewports = [
         { width: 1440, height: 900, name: 'Desktop (1440px)', mobile: false },
@@ -248,7 +266,8 @@ async function runTestSuite() {
 
       ws.close();
     } finally {
-      browserProcess.kill('SIGKILL');
+      try { browserProcess.kill(); } catch (_) {}
+      try { fs.rmSync(tmpProfile, { recursive: true, force: true }); } catch (_) {}
     }
 
     // -------------------------------------------------------------------------
