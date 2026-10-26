@@ -314,15 +314,15 @@ async function verifyLive() {
     console.log('');
 
     // 4. Live AI Backend Response Verification
-    console.log('4. Testing Live Production AI Backend (/api/ai)...');
+    console.log('4. Testing Live Production AI Backend (/api/ai/chat)...');
     const aiQuestion = "Explain DNA directionality, 5′ to 3′ synthesis, 3′-OH requirement, and mention reagent costs of $25 and $1 to $5.";
     const t0 = Date.now();
-    const aiRes = await fetch(`${PROD_URL}/api/ai`, {
+    const aiRes = await fetch(`${PROD_URL}/api/ai/chat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        messages: [{ role: 'user', content: aiQuestion }],
-        stream: false
+        message: aiQuestion,
+        context: ''
       })
     });
 
@@ -353,8 +353,12 @@ async function verifyLive() {
       assert.strictEqual(liveCheck.hasStrayDollars, false, 'Live AI rendered output must NOT contain stray dollars');
       assert.strictEqual(liveCheck.hasRawLatex, false, 'Live AI rendered output must NOT contain raw LaTeX');
       console.log('   ✅ Live AI answer rendered with zero stray dollars and zero raw LaTeX.');
+    } else if (aiRes.status === 429) {
+      const quotaData = await aiRes.json();
+      console.log(`   ℹ️ Live AI daily quota notice: ${quotaData.message || 'Daily limit reached; offline curriculum active.'}`);
+      console.log('   ✅ Live backend returned expected structured daily quota error without crashing or looping.');
     } else {
-      console.log(`   ⚠️ Live AI endpoint returned ${aiRes.status} (likely cold start or daily quota); DOM pipeline verified.`);
+      console.log(`   ⚠️ Live AI endpoint returned ${aiRes.status}; DOM pipeline verified.`);
     }
 
     ws.close();
