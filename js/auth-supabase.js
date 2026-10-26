@@ -1154,13 +1154,22 @@
     }
 
     /**
-     * Fetches genuine leaderboard standings from Supabase database.
+     * Fetches genuine leaderboard standings from Supabase database or authoritative server.
      * Uses real registered users' quiz scores and public profiles.
      * Never exposes student email addresses.
      */
     async fetchLeaderboard({ limit = 25, mode = null, subjectId = null } = {}) {
       await this.init();
       if (!this.isConfigured() || !this.client) {
+        try {
+          const sRes = await fetch(`/api/quiz/leaderboard?limit=${limit}${mode ? `&mode=${encodeURIComponent(mode)}` : ''}${subjectId ? `&subjectId=${encodeURIComponent(subjectId)}` : ''}`);
+          if (sRes.ok) {
+            const sData = await sRes.json();
+            if (sData && Array.isArray(sData.leaderboard) && sData.leaderboard.length > 0) {
+              return { ok: true, total: sData.leaderboard.length, leaderboard: sData.leaderboard };
+            }
+          }
+        } catch (_) {}
         return { ok: false, error: 'NOT_CONFIGURED', leaderboard: [] };
       }
 
@@ -1177,7 +1186,7 @@
         if (subjectId) query = query.eq('subject_id', subjectId);
 
         const { data: scores, error: scoresErr } = await query;
-        if (scoresErr || !scores || scores.length === 0) {
+        if (scoresErr || !scores || scores.length <= 1) {
           const sRes = await fetch(`/api/quiz/leaderboard?limit=${limit}${mode ? `&mode=${encodeURIComponent(mode)}` : ''}${subjectId ? `&subjectId=${encodeURIComponent(subjectId)}` : ''}`).catch(() => null);
           if (sRes && sRes.ok) {
             const sData = await sRes.json();
@@ -1186,7 +1195,9 @@
             }
           }
           if (scoresErr) throw scoresErr;
-          return { ok: true, total: 0, leaderboard: [] };
+          if (!scores || scores.length === 0) {
+            return { ok: true, total: 0, leaderboard: [] };
+          }
         }
 
         // Deduplicate attempts by stable user ID: keep each student's best attempt according to ranking rules
@@ -1293,15 +1304,15 @@
     }
 
     /**
-     * Fetches genuine XP standings from Supabase learning_progress table.
+     * Fetches genuine XP standings from Supabase learning_progress table or authoritative server.
      * Uses real registered users' lifetime and weekly points.
      * Never exposes student email addresses.
      */
-    async fetchPointsLeaderboard({ limit = 25 } = {}) {
+    async fetchPointsLeaderboard({ limit = 25, sort = 'weekly' } = {}) {
       await this.init();
       if (!this.isConfigured() || !this.client) {
         try {
-          const sRes = await fetch('/api/leaderboard?limit=' + limit + '&sort=weekly');
+          const sRes = await fetch(`/api/leaderboard?limit=${limit}&sort=${encodeURIComponent(sort)}`);
           if (sRes.ok) {
             const sData = await sRes.json();
             if (sData && Array.isArray(sData.leaderboard)) {
@@ -1322,8 +1333,8 @@
           .order('user_id', { ascending: true })
           .limit(limit);
 
-        if (progErr || !progressRows || progressRows.length === 0) {
-          const sRes = await fetch('/api/leaderboard?limit=' + limit + '&sort=weekly').catch(() => null);
+        if (progErr || !progressRows || progressRows.length <= 1) {
+          const sRes = await fetch(`/api/leaderboard?limit=${limit}&sort=${encodeURIComponent(sort)}`).catch(() => null);
           if (sRes && sRes.ok) {
             const sData = await sRes.json();
             if (sData && Array.isArray(sData.leaderboard) && sData.leaderboard.length > 0) {
@@ -1331,20 +1342,21 @@
             }
           }
           if (progErr) throw progErr;
-          return { ok: true, total: 0, leaderboard: [] };
+          if (!progressRows || progressRows.length === 0) {
+            return { ok: true, total: 0, leaderboard: [] };
+          }
         }
 
-        // Filter out zero-activity accounts so empty state shows if no genuine learning has occurred
+        // Filter out zero-activity accounts
         const activeRows = progressRows.filter(r => (r.lifetime_points || 0) > 0 || (r.weekly_points || 0) > 0 || (r.quizzes_completed || 0) > 0);
-        if (activeRows.length === 0) {
-          const sRes = await fetch('/api/leaderboard?limit=' + limit + '&sort=weekly').catch(() => null);
+        if (activeRows.length <= 1) {
+          const sRes = await fetch(`/api/leaderboard?limit=${limit}&sort=${encodeURIComponent(sort)}`).catch(() => null);
           if (sRes && sRes.ok) {
             const sData = await sRes.json();
             if (sData && Array.isArray(sData.leaderboard) && sData.leaderboard.length > 0) {
               return { ok: true, total: sData.leaderboard.length, leaderboard: sData.leaderboard };
             }
           }
-          return { ok: true, total: 0, leaderboard: [] };
         }
 
         const userIds = Array.from(new Set(activeRows.map(r => r.user_id)));
@@ -1378,6 +1390,7 @@
             challengesCompleted: r.quizzes_completed || 0,
             accuracy: `${accuracy}%`,
             tier: (r.lifetime_points || 0) >= 1000 ? 'Platinum 💎' : ((r.lifetime_points || 0) >= 400 ? 'Gold 🥇' : 'Bronze 🥉'),
+            verified: true,
             isCurrentUser
           };
         });
@@ -1386,7 +1399,7 @@
       } catch (err) {
         console.warn('[BioBuddy Auth] Error fetching cloud points leaderboard:', err.message);
         try {
-          const sRes = await fetch('/api/leaderboard?limit=' + limit + '&sort=weekly');
+          const sRes = await fetch(`/api/leaderboard?limit=${limit}&sort=${encodeURIComponent(sort)}`);
           if (sRes.ok) {
             const sData = await sRes.json();
             if (sData && Array.isArray(sData.leaderboard) && sData.leaderboard.length > 0) {

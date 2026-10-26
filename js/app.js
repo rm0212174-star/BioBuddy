@@ -4097,19 +4097,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
         let genuineEntries = [];
 
-        // 1. Try fetching from Supabase cloud if configured
-        if (window.BioBuddyAuth && window.BioBuddyAuth.isConfigured()) {
-          try {
+        // 1. Fetch authoritative global quiz high score standings
+        try {
+          if (window.BioBuddyAuth && typeof window.BioBuddyAuth.fetchLeaderboard === 'function') {
             const cloudLb = await window.BioBuddyAuth.fetchLeaderboard({ limit: 25 });
             if (cloudLb && cloudLb.ok && Array.isArray(cloudLb.leaderboard)) {
               genuineEntries = cloudLb.leaderboard;
             }
-          } catch (err) {
-            console.warn('[Leaderboard] Cloud fetch notice:', err.message);
           }
+        } catch (err) {
+          console.warn('[Leaderboard] Auth fetch notice:', err.message);
         }
 
-        // 2. Fallback to server verified in-memory leaderboard
+        // 2. Direct API fallback if needed
         if (genuineEntries.length === 0) {
           try {
             const res = await fetch('/api/quiz/leaderboard?limit=25');
@@ -4118,7 +4118,7 @@ document.addEventListener('DOMContentLoaded', () => {
               genuineEntries = data.leaderboard;
             }
           } catch (err) {
-            console.warn('[Leaderboard] Local API notice:', err.message);
+            console.warn('[Leaderboard] API fetch notice:', err.message);
           }
         }
 
@@ -4273,19 +4273,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
       let xpEntries = [];
 
-      // Try fetching points from Supabase cloud if configured
-      if (window.BioBuddyAuth && window.BioBuddyAuth.isConfigured()) {
-        try {
-          const cloudXp = await window.BioBuddyAuth.fetchPointsLeaderboard({ limit: 25 });
+      // 1. Fetch authoritative global XP standings
+      try {
+        if (window.BioBuddyAuth && typeof window.BioBuddyAuth.fetchPointsLeaderboard === 'function') {
+          const cloudXp = await window.BioBuddyAuth.fetchPointsLeaderboard({ limit: 25, sort: 'weekly' });
           if (cloudXp && cloudXp.ok && Array.isArray(cloudXp.leaderboard)) {
             xpEntries = cloudXp.leaderboard;
           }
-        } catch (e) {
-          console.warn('[Leaderboard] Cloud points notice:', e.message);
         }
+      } catch (e) {
+        console.warn('[Leaderboard] Auth points notice:', e.message);
       }
 
-      // If cloud didn't provide entries, fetch from shared server endpoint
+      // 2. Direct API fallback if needed
       if (xpEntries.length === 0) {
         try {
           const res = await fetch('/api/leaderboard?limit=25&sort=weekly');

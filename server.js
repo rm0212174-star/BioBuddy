@@ -2518,12 +2518,66 @@ async function handleQuizHistory(req, res, parsedUrl) {
 
 /**
  * GET /api/quiz/leaderboard
- * Returns server-validated rankings with tie-breaking and pattern detection indicators.
+ * Returns authoritative server-validated quiz high score rankings with tie-breaking.
+ * Merges serverQuizService and Supabase quiz_scores seamlessly.
  */
-function handleQuizLeaderboard(req, res, parsedUrl) {
-  const mode = parsedUrl.searchParams.get('mode') || null;
-  const subjectId = parsedUrl.searchParams.get('subjectId') || null;
-  const limit = parseInt(parsedUrl.searchParams.get('limit'), 10) || 20;
+async function handleQuizLeaderboard(req, res, parsedUrl) {
+  const mode = (parsedUrl ? (parsedUrl.searchParams?.get('mode') || parsedUrl.query?.mode) : null) || null;
+  const subjectId = (parsedUrl ? (parsedUrl.searchParams?.get('subjectId') || parsedUrl.query?.subjectId) : null) || null;
+  const limitParam = parsedUrl ? (parsedUrl.searchParams?.get('limit') || parsedUrl.query?.limit) : null;
+  const limit = Math.min(100, Math.max(1, parseInt(limitParam || '25', 10)));
+  const config = getSupabaseConfig();
+
+  if (config.configured && process.env.NODE_ENV !== 'test') {
+    try {
+      const tokenToUse = config.serviceRoleKey || config.anonKey;
+      const scoreRows = await fetchSupabaseTable(
+        'quiz_scores?select=id,user_id,mode,subject_id,score,total_questions,duration_seconds,accuracy_pct,integrity_flags,completed_at&order=score.desc,duration_seconds.asc,completed_at.asc&limit=100',
+        config,
+        tokenToUse
+      );
+      if (Array.isArray(scoreRows) && scoreRows.length > 0) {
+        const userIds = Array.from(new Set(scoreRows.map(s => s.user_id).filter(Boolean)));
+        let profileRows = [];
+        if (userIds.length > 0) {
+          profileRows = await fetchSupabaseTable('profiles?select=id,display_name,username,avatar', config, tokenToUse);
+        }
+        const profMap = new Map();
+        if (Array.isArray(profileRows)) {
+          profileRows.forEach(p => profMap.set(p.id, p));
+        }
+        const persistentScholars = loadPersistentScholarsRegistry();
+        const regMap = new Map();
+        persistentScholars.forEach(s => regMap.set(s.id, s));
+
+        for (const row of scoreRows) {
+          if (!row.user_id) continue;
+          const prof = profMap.get(row.user_id) || {};
+          const reg = regMap.get(row.user_id) || {};
+          const rawName = (prof.display_name && prof.display_name !== 'Student') ? prof.display_name : (reg.name || prof.display_name);
+          const rawUsername = (prof.username && prof.username !== 'scholar') ? prof.username : (reg.username || prof.username);
+          serverQuizService.addLeaderboardEntry({
+            id: row.id,
+            userId: row.user_id,
+            displayName: resolveCleanScholarName(rawName, prof.email),
+            username: resolveCleanScholarUsername(rawUsername, prof.email),
+            avatar: prof.avatar || reg.avatar || '👩‍🔬',
+            mode: row.mode || 'subject_quiz',
+            subjectId: row.subject_id || 'molecular-biology',
+            subjectName: 'Molecular Biology',
+            score: Number(row.score || 0),
+            totalQuestions: Number(row.total_questions || 10),
+            accuracy: Number(row.accuracy_pct || 0),
+            durationSeconds: Number(row.duration_seconds || 0),
+            completedAt: row.completed_at || new Date().toISOString(),
+            flagged: Boolean(row.integrity_flags && row.integrity_flags.length > 0),
+            flagReasons: Array.isArray(row.integrity_flags) ? row.integrity_flags : [],
+            verified: true
+          });
+        }
+      }
+    } catch (_) {}
+  }
 
   const result = serverQuizService.getLeaderboard({ mode, subjectId, limit });
   return sendJson(req, res, result.statusCode || 200, result);
@@ -2604,25 +2658,27 @@ async function handleLeaderboard(req, res, parsedUrl) {
     profileMap.set(cId, p);
   }
 
-  // Merge authoritative persistent scholars registry
   const persistentScholars = loadPersistentScholarsRegistry();
+  const regScholarMap = new Map();
   for (const reg of persistentScholars) {
     if (!reg.id || reg.id.startsWith('guest_') || reg.id === 'anonymous') continue;
     const cId = resolveCanonicalScholarId(reg.id);
+    regScholarMap.set(cId, reg);
     const existing = combinedMap.get(cId);
     if (!existing) {
       combinedMap.set(cId, {
         userId: cId,
         lifetimePoints: Number(reg.lifetimePoints || 0),
-        weeklyPoints: Number(reg.weeklyPoints || 0),
+        weeklyPoints: Number(reg.weeklyPoints !== undefined ? reg.weeklyPoints : (reg.lifetimePoints || 0)),
         streakDays: Number(reg.streakDays || 1),
         quizzesCompleted: Number(reg.quizzesCompleted || 0),
         quizzesCorrect: Number(reg.quizzesCorrect || 0)
       });
     } else {
       existing.lifetimePoints = Math.max(existing.lifetimePoints, Number(reg.lifetimePoints || 0));
-      existing.weeklyPoints = Math.max(existing.weeklyPoints, Number(reg.weeklyPoints || 0));
+      existing.weeklyPoints = Math.max(existing.weeklyPoints, Number(reg.weeklyPoints !== undefined ? reg.weeklyPoints : 0));
       existing.quizzesCompleted = Math.max(existing.quizzesCompleted, Number(reg.quizzesCompleted || 0));
+      existing.quizzesCorrect = Math.max(existing.quizzesCorrect, Number(reg.quizzesCorrect || 0));
     }
     if (!profileMap.has(cId)) {
       profileMap.set(cId, {
@@ -2662,14 +2718,21 @@ async function handleLeaderboard(req, res, parsedUrl) {
 
   const leaderboard = activeEntries.slice(0, limit).map((r, idx) => {
     const prof = profileMap.get(r.userId) || {};
+    const reg = regScholarMap.get(r.userId) || {};
+    const rawName = (prof.display_name && prof.display_name !== 'Student') ? prof.display_name : (reg.name || prof.display_name);
+    const rawUsername = (prof.username && prof.username !== 'scholar') ? prof.username : (reg.username || prof.username);
     const totalQ = (r.quizzesCompleted || 0) * 5;
-    const accuracy = totalQ > 0 ? Math.round(((r.quizzesCorrect || 0) / totalQ) * 100) : 100;
+    let correctQ = Number(r.quizzesCorrect || 0);
+    if (!correctQ && r.lifetimePoints > 0) {
+      correctQ = Math.min(totalQ, Math.round(r.lifetimePoints / 10));
+    }
+    const accuracy = totalQ > 0 ? Math.round((correctQ / totalQ) * 100) : 100;
     return {
       rank: idx + 1,
       userId: r.userId,
-      displayName: resolveCleanScholarName(prof.display_name, prof.email),
-      username: resolveCleanScholarUsername(prof.username, prof.email),
-      avatar: prof.avatar || '👩‍🔬',
+      displayName: resolveCleanScholarName(rawName, prof.email),
+      username: resolveCleanScholarUsername(rawUsername, prof.email),
+      avatar: prof.avatar || reg.avatar || '👩‍🔬',
       weeklyPoints: r.weeklyPoints,
       lifetimePoints: r.lifetimePoints,
       streakDays: r.streakDays,
@@ -3107,8 +3170,11 @@ function reconcileScholarsRegistry(scholars) {
         createdAtDisplay: formatIstDateTime(earliestCreated),
         lastActive: latestActive,
         lastActiveDisplay: formatIstDateTime(latestActive),
+        weeklyPoints: Math.max(Number(existing.weeklyPoints || 0), Number(raw.weeklyPoints !== undefined ? raw.weeklyPoints : 0)),
         lifetimePoints: Math.max(Number(existing.lifetimePoints || 0), Number(raw.lifetimePoints || 0)),
-        quizzesCompleted: Math.max(Number(existing.quizzesCompleted || 0), Number(raw.quizzesCompleted || 0))
+        quizzesCompleted: Math.max(Number(existing.quizzesCompleted || 0), Number(raw.quizzesCompleted || 0)),
+        quizzesCorrect: Math.max(Number(existing.quizzesCorrect || 0), Number(raw.quizzesCorrect || 0)),
+        streakDays: Math.max(Number(existing.streakDays || 1), Number(raw.streakDays || 1))
       };
 
       canonicalMap.set(matchKey, merged);
@@ -3132,8 +3198,11 @@ function reconcileScholarsRegistry(scholars) {
         createdAtDisplay: raw.createdAtDisplay || formatIstDateTime(created),
         lastActive: active,
         lastActiveDisplay: raw.lastActiveDisplay || formatIstDateTime(active),
+        weeklyPoints: Number(raw.weeklyPoints !== undefined ? raw.weeklyPoints : (raw.lifetimePoints || 0)),
         lifetimePoints: Number(raw.lifetimePoints || 0),
-        quizzesCompleted: Number(raw.quizzesCompleted || 0)
+        quizzesCompleted: Number(raw.quizzesCompleted || 0),
+        quizzesCorrect: Number(raw.quizzesCorrect || 0),
+        streakDays: Number(raw.streakDays || 1)
       };
       canonicalMap.set(canonicalId, entry);
       if (hasValidEmail) {
@@ -5623,6 +5692,7 @@ module.exports = {
   handleArcadeUserProgress,
   handleQuizFinish,
   handleQuizHistory,
+  handleQuizLeaderboard,
   handleExamSubmitAttempt,
   handleExamHistory,
   serverExamService,

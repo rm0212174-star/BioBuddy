@@ -51,7 +51,8 @@ async function runTests() {
   const server = new BioBuddyQuizServer({
     rootDir: path.join(__dirname, '..'),
     disableAutoCleanup: true,
-    perQuestionGraceMs: 2000
+    perQuestionGraceMs: 2000,
+    ephemeral: true
   });
 
   // 1. Question Bank Loading

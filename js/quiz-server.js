@@ -649,7 +649,22 @@ class BioBuddyQuizServer {
       filtered = filtered.filter(e => e.subjectId === subjectId);
     }
 
-    // Enforce unique students per leaderboard
+    // Sort: 1) Score descending, 2) durationSeconds ascending (tie-breaker), 3) completedAt ascending
+    filtered.sort((a, b) => {
+      const bScore = Number(b.score || 0);
+      const aScore = Number(a.score || 0);
+      if (bScore !== aScore) return bScore - aScore;
+
+      const aDur = Number(a.durationSeconds || 0);
+      const bDur = Number(b.durationSeconds || 0);
+      if (aDur > 0 && bDur > 0 && aDur !== bDur) return aDur - bDur;
+      if (aDur > 0 && bDur <= 0) return -1;
+      if (bDur > 0 && aDur <= 0) return 1;
+
+      return new Date(a.completedAt || 0) - new Date(b.completedAt || 0);
+    });
+
+    // Enforce unique students per leaderboard (preserving best attempt)
     const seenUsers = new Set();
     const unique = [];
     for (const entry of filtered) {
@@ -661,7 +676,8 @@ class BioBuddyQuizServer {
     }
 
     // Add rank numbering
-    const ranked = unique.slice(0, limit).map((entry, idx) => ({
+    const maxLimit = Math.min(100, Math.max(1, parseInt(limit, 10) || 20));
+    const ranked = unique.slice(0, maxLimit).map((entry, idx) => ({
       rank: idx + 1,
       ...entry
     }));
