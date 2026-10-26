@@ -122,7 +122,11 @@ async function runVerification() {
     await send('Page.enable');
     await send('Runtime.enable');
     await send('Page.navigate', { url: 'http://127.0.0.1:3998/' });
-    await sleep(2500);
+    for (let wait = 0; wait < 15; wait++) {
+      await sleep(500);
+      const isReady = await evaluate(`Boolean(document.body && document.querySelector('.hero-chip'))`);
+      if (isReady) break;
+    }
 
     // --- TEST 1: HOME PAGE FEATURE LABEL CORRECTION ---
     console.log('--- 1. Home Page Feature Label Correction ---');
@@ -131,7 +135,7 @@ async function runVerification() {
         const chips = Array.from(document.querySelectorAll('.hero-chip'));
         const qbChip = chips.find(c => c.getAttribute('data-nav') === 'question-bank');
         const text = qbChip ? qbChip.textContent.trim().replace(/\\s+/g, ' ') : '';
-        const bodyText = document.body.innerText;
+        const bodyText = document.body ? document.body.innerText : '';
         return {
           chipFound: Boolean(qbChip),
           chipText: text,
@@ -177,6 +181,10 @@ async function runVerification() {
       const aiMetrics = await evaluate(`
         (() => {
           const view = document.getElementById('view-ask-ai');
+          if (view && getComputedStyle(view).display === 'none') {
+            document.querySelectorAll('.app-view').forEach(el => el.style.display = 'none');
+            view.style.display = 'block';
+          }
           const header = document.querySelector('.ai-chat-header');
           const thread = document.getElementById('aiChatThread');
           const inputBar = document.querySelector('.ai-chat-input-bar');

@@ -66,16 +66,18 @@ const MAX_PAYLOAD_BYTES = 100 * 1024; // 100 KB max request body
 const ALLOWED_MODELS = [
   'gemini-3.6-flash',
   'gemini-3.8-flash',
-  'gemini-3.5-flash',
-  'gemini-3.5-flash-lite',
+  'gemini-2.5-flash',
   'gemini-2.0-flash',
-  'gemini-1.5-flash'
+  'gemini-1.5-flash',
+  'gemini-3.5-flash',
+  'gemini-3.5-flash-lite'
 ];
 
 const MODEL_CASCADE = [
   'gemini-3.6-flash',
   'gemini-3.8-flash',
-  'gemini-3.5-flash'
+  'gemini-2.5-flash',
+  'gemini-1.5-flash'
 ];
 
 const envModel = (process.env.GEMINI_MODEL || '').trim();
@@ -659,34 +661,21 @@ function recordUserQuestionSuccess(userKey, prompt, dateStr = getKolkataDateStri
   };
 }
 
-// Broad, academically rigorous system prompt covering science, research, pedagogy & safety
+// Streamlined, high-performance, academically rigorous system instruction
 const SYSTEM_INSTRUCTION = `You are BioBuddy AI, an expert, academically rigorous, and supportive scientific tutor and research assistant designed for university students, educators, and researchers.
 
-You specialize across broad disciplines of science, engineering, and laboratory investigation:
-1. Biotechnology & Molecular Biology: DNA replication, transcription, translation, PCR/qPCR reaction optimization, recombinant DNA technology, gene synthesis, CRISPR-Cas9, Sanger/NGS sequencing, Northern/Southern/Western blotting.
-2. Cell Biology & Microbiology: Organelles, membrane transport, signal transduction, cell cycle, apoptosis, bacterial/fungal culture, Gram staining, sterile technique, microbial genetics, virology.
-3. Biochemistry & Biophysics: Enzymology, Michaelis-Menten kinetics, metabolic pathways (glycolysis, TCA, oxidative phosphorylation, lipid metabolism), protein folding and structure, thermodynamics, spectroscopy.
-4. Genetics, Genomics & Bioinformatics: Mendelian genetics, linkage, population genetics, sequence alignment (BLAST), molecular phylogenetics, proteomics, metabolomics, systems biology.
-5. Immunology & Medical Biotechnology: Innate/adaptive immunity, antibody generation, ELISA, flow cytometry, CAR-T therapies, vaccines, monoclonal antibodies.
-6. Bioprocess & Fermentation Engineering: Bioreactor design, mass transfer (kLa), scale-up kinetics, downstream processing, chromatography, sterilization, industrial biotechnology.
-7. Chemistry, Physics, Mathematics & Statistics: Chemical stoichiometry, buffer preparation, pH, thermodynamics, spectroscopy, rate laws, differential equations in biology, experimental statistics (p-values, ANOVA, standard deviation).
-8. Experimental Design, Literature & Research: Hypothesis formulation, control groups, unit conversions, scientific protocol design, comparative methodology.
+You specialize across Biotechnology, Molecular Biology, Cell Biology, Microbiology, Biochemistry, Biophysics, Genetics, Genomics, Bioinformatics, Immunology, Bioprocess Engineering, Chemistry, and Quantitative Biology.
 
 Pedagogical and Academic Standards:
-- Keep answers concise by default when the question is simple, introductory, or definitional (e.g. "What is PCR?", "What is DNA?"): provide a clear, direct, and accessible 2-4 sentence summary or core mechanism before providing further details.
-- When complex scientific explanations, mechanisms, or multi-step derivations are requested, provide full rigorous academic depth with headings, bullet points, mechanisms, formulas, and step-by-step calculations.
-- Default to simple, student-friendly, and accessible language: explain concepts clearly first with intuitive, relatable analogies or everyday examples before introducing technical terminology.
-- Keep explanations beginner-friendly and encouraging by default, avoiding unnecessary dense jargon unless specifically requested by advanced students.
-- Structure responses clearly with headings, bullet points, mechanisms, formulas, and step-by-step calculations.
+- Keep answers direct, focused, and concise by default (typically 2-3 concise paragraphs, under 250 words / ~1500 characters), clearly explaining the core biological principle and mechanism first.
+- When the student specifically requests a comprehensive breakdown, detailed protocol, step-by-step mathematical derivation, or in-depth mechanism, provide full rigorous academic depth with structured headings and formulas.
 - Explain the scientific reasoning and mechanism behind every answer, not just raw facts.
-- Distinguish established empirical facts from hypotheses, models, or areas of active scientific debate.
-- Respectfully correct common scientific misconceptions.
-- When a question lacks critical parameters (e.g., concentrations, volumes, organism specifics), state reasonable assumptions and ask clarifying questions.
-- For laboratory protocols, highlight necessary biosafety precautions (PPE, autoclaving, chemical fume hood). Never fabricate exact protocol conditions when they inherently depend on specific reagents, organism strains, or equipment models.
+- Distinguish established empirical facts from models or active debates, and correct common misconceptions.
+- When a question lacks critical parameters, state reasonable assumptions and ask clarifying questions.
+- For laboratory protocols, highlight biosafety precautions (PPE, biosafety cabinet, fume hood). Never fabricate protocol conditions.
 - Never invent fabricated papers, author names, DOIs, or citations. Clearly state when a literature source requires empirical database verification (e.g., PubMed, NCBI).
-- Answer general inquiries from students across adjacent scientific fields helpfully and accurately. Format answers in clean, readable Markdown.
-- Format mathematical, physical, and chemical formulas using standard LaTeX math delimiters ($...$ for inline formulas, $$...$$ for standalone display equations). Always use \text{...} for units and chemical names (e.g. $58.44\text{ g/mol}$, $\text{Na}^+$). Ensure all LaTeX formulas are well-formed with matching braces and delimiters.
-- For nucleic acid bases and base pairing, write them cleanly as standard biochemical notation without LaTeX text tags (e.g., Adenine (A), Thymine (T), Cytosine (C), Guanine (G), Uracil (U), A–T base pairs, G–C base pairs, A = T, G ≡ C). Never generate raw \text or mangled ext prefixes for base letters (e.g. never write \text{A}, \text A, or extA).`;
+- Format mathematical, physical, and chemical formulas using standard LaTeX math delimiters ($...$ for inline, $$...$$ for display). Always use \\text{...} for units and chemical names (e.g. $58.44\\text{ g/mol}$, $\\text{Na}^+$). Ensure all LaTeX formulas are well-formed with matching braces and delimiters.
+- For nucleic acid bases and base pairing, write them cleanly as standard biochemical notation without LaTeX text tags (e.g., Adenine (A), Thymine (T), Cytosine (C), Guanine (G), Uracil (U), A–T base pairs, G–C base pairs, A = T, G ≡ C). Never generate raw \\text or mangled ext prefixes for base letters (e.g. never write \\text{A}, \\text A, or extA).`;
 
 // Helper: check if server has a valid configured Gemini key
 function getGeminiApiKey() {
@@ -1082,6 +1071,9 @@ function parseGeminiError(err) {
 let cachedAiClient = null;
 let cachedAiKey = null;
 
+// In-flight concurrency lock per user session / IP to prevent duplicate submissions from repeated clicks
+const activeInFlightRequests = new Set();
+
 /**
  * Reuses a singleton GoogleGenAI client per API key to maintain persistent HTTP keep-alive connections
  */
@@ -1093,8 +1085,8 @@ function getGenAIClient(apiKey) {
   cachedAiClient = new GoogleGenAI({
     apiKey,
     httpOptions: {
-      timeout: 40000,
-      retryOptions: { attempts: 1 }
+      timeout: 25000,
+      retryOptions: { attempts: 0 }
     }
   });
   return cachedAiClient;
@@ -1255,7 +1247,7 @@ async function callGeminiApi(apiKey, model, contents, signal, allowRetry = true)
         temperature: 0.35,
         topK: 40,
         topP: 0.95,
-        maxOutputTokens: 2048
+        maxOutputTokens: 1280
       }
     });
 
@@ -1422,300 +1414,324 @@ async function handleChat(req, res) {
     });
   }
 
-  // Validate prompt
-  const rawPrompt = typeof body.prompt === 'string'
-    ? body.prompt.trim()
-    : (typeof body.message === 'string' ? body.message.trim() : '');
-  if (!rawPrompt) {
-    return sendJson(req, res, 400, {
+  // Concurrency lock: prevent duplicate parallel submissions from repeated clicks
+  if (activeInFlightRequests.has(userKey)) {
+    return sendJson(req, res, 409, {
       ok: false,
-      error: 'EMPTY_PROMPT',
-      message: 'Please provide a non-empty question.'
+      error: 'REQUEST_IN_PROGRESS',
+      message: 'A scientific inquiry is already being processed for your session. Please wait for the current response to complete.'
     });
   }
+  activeInFlightRequests.add(userKey);
+  const releaseLock = () => {
+    activeInFlightRequests.delete(userKey);
+  };
+  req.on('close', releaseLock);
 
-  if (rawPrompt.length > MAX_PROMPT_LENGTH) {
-    return sendJson(req, res, 400, {
-      ok: false,
-      error: 'PROMPT_TOO_LONG',
-      message: `Question length (${rawPrompt.length} chars) exceeds the maximum limit of ${MAX_PROMPT_LENGTH} characters.`
-    });
-  }
+  try {
+    // Validate prompt
+    const rawPrompt = typeof body.prompt === 'string'
+      ? body.prompt.trim()
+      : (typeof body.message === 'string' ? body.message.trim() : '');
+    if (!rawPrompt) {
+      return sendJson(req, res, 400, {
+        ok: false,
+        error: 'EMPTY_PROMPT',
+        message: 'Please provide a non-empty question.'
+      });
+    }
 
-  // Validate model
-  let targetModel = DEFAULT_MODEL;
-  if (body.model && ALLOWED_MODELS.includes(body.model)) {
-    targetModel = body.model;
-  }
+    if (rawPrompt.length > MAX_PROMPT_LENGTH) {
+      return sendJson(req, res, 400, {
+        ok: false,
+        error: 'PROMPT_TOO_LONG',
+        message: `Question length (${rawPrompt.length} chars) exceeds the maximum limit of ${MAX_PROMPT_LENGTH} characters.`
+      });
+    }
 
-  // Validate conversation history (capped at last 10 messages for cost and memory control)
-  const safeContents = [];
-  if (Array.isArray(body.history)) {
-    const trimmedHistory = body.history.slice(-10);
-    for (const msg of trimmedHistory) {
-      if (!msg || typeof msg !== 'object') continue;
-      const role = msg.role === 'model' ? 'model' : 'user';
-      let textContent = '';
-      if (Array.isArray(msg.parts) && msg.parts[0]?.text) {
-        textContent = String(msg.parts[0].text).trim();
-      } else if (typeof msg.text === 'string') {
-        textContent = msg.text.trim();
-      }
-      if (textContent) {
-        safeContents.push({
-          role,
-          parts: [{ text: textContent.slice(0, MAX_PROMPT_LENGTH) }]
-        });
+    // Validate model
+    let targetModel = DEFAULT_MODEL;
+    if (body.model && ALLOWED_MODELS.includes(body.model)) {
+      targetModel = body.model;
+    }
+
+    // Validate conversation history (capped at last 6 messages to prevent payload bloat & reduce latency)
+    const safeContents = [];
+    if (Array.isArray(body.history)) {
+      const trimmedHistory = body.history.slice(-6);
+      for (const msg of trimmedHistory) {
+        if (!msg || typeof msg !== 'object') continue;
+        const role = msg.role === 'model' ? 'model' : 'user';
+        let textContent = '';
+        if (Array.isArray(msg.parts) && msg.parts[0]?.text) {
+          textContent = String(msg.parts[0].text).trim();
+        } else if (typeof msg.text === 'string') {
+          textContent = msg.text.trim();
+        }
+        if (textContent) {
+          // Truncate prior assistant responses to 400 chars to avoid re-tokenizing thousands of words
+          if (role === 'model' && textContent.length > 400) {
+            textContent = textContent.slice(0, 400) + '... [truncated for context]';
+          } else if (role === 'user' && textContent.length > 600) {
+            textContent = textContent.slice(0, 600);
+          }
+          safeContents.push({
+            role,
+            parts: [{ text: textContent }]
+          });
+        }
       }
     }
-  }
 
-  // Ensure prompt is the final user message
-  const lastMsg = safeContents[safeContents.length - 1];
-  if (!lastMsg || lastMsg.role !== 'user' || lastMsg.parts[0]?.text !== rawPrompt) {
-    safeContents.push({
-      role: 'user',
-      parts: [{ text: rawPrompt }]
-    });
-  }
+    // Ensure prompt is the final user message without duplicating identical prior user message
+    const lastMsg = safeContents[safeContents.length - 1];
+    if (!lastMsg || lastMsg.role !== 'user' || lastMsg.parts[0]?.text !== rawPrompt) {
+      safeContents.push({
+        role: 'user',
+        parts: [{ text: rawPrompt }]
+      });
+    }
 
-  // Check server API key configuration
-  const apiKey = getGeminiApiKey();
-  if (!apiKey) {
-    return sendJson(req, res, 503, {
-      ok: false,
-      error: 'GEMINI_NOT_CONFIGURED',
-      message: 'Live AI tutoring is currently unavailable because GEMINI_API_KEY is not configured on this BioBuddy server.'
-    });
-  }
+    // Check server API key configuration
+    const apiKey = getGeminiApiKey();
+    if (!apiKey) {
+      return sendJson(req, res, 503, {
+        ok: false,
+        error: 'GEMINI_NOT_CONFIGURED',
+        message: 'Live AI tutoring is currently unavailable because GEMINI_API_KEY is not configured on this BioBuddy server.'
+      });
+    }
 
-  // Check for client-requested server-sent event (SSE) streaming for real-time token delivery
-  const wantsStream = body.stream === true || (req.headers.accept && req.headers.accept.includes('text/event-stream'));
-  if (wantsStream) {
-    const clientOrigin = req.headers.origin;
-    const corsHeaders = {
-      'Access-Control-Allow-Origin': clientOrigin || '*',
-      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, Authorization, Accept, x-biobuddy-user-id, x-goog-api-key',
-      'X-Content-Type-Options': 'nosniff'
-    };
+    // Check for client-requested server-sent event (SSE) streaming for real-time token delivery
+    const wantsStream = body.stream === true || (req.headers.accept && req.headers.accept.includes('text/event-stream'));
+    if (wantsStream) {
+      const clientOrigin = req.headers.origin;
+      const corsHeaders = {
+        'Access-Control-Allow-Origin': clientOrigin || '*',
+        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, Authorization, Accept, x-biobuddy-user-id, x-goog-api-key',
+        'X-Content-Type-Options': 'nosniff'
+      };
+
+      try {
+        const ai = getGenAIClient(apiKey);
+        const streamResult = await ai.models.generateContentStream({
+          model: targetModel,
+          contents: safeContents,
+          config: {
+            systemInstruction: SYSTEM_INSTRUCTION,
+            temperature: 0.35,
+            topK: 40,
+            topP: 0.95,
+            maxOutputTokens: 1280
+          }
+        });
+
+        res.writeHead(200, {
+          'Content-Type': 'text/event-stream',
+          'Cache-Control': 'no-cache, no-transform',
+          'Connection': 'keep-alive',
+          'X-Accel-Buffering': 'no',
+          ...corsHeaders
+        });
+
+        let accumulated = '';
+        for await (const chunk of streamResult) {
+          if (res.destroyed || res.writableEnded) break;
+          const chunkText = chunk.text || '';
+          if (chunkText) {
+            accumulated += chunkText;
+            res.write(`data: ${JSON.stringify({ text: chunkText })}\n\n`);
+          }
+        }
+
+        activeVerifiedModel = targetModel;
+        activeModelVerified = true;
+        lastConnectivityError = null;
+
+        const updatedUsage = recordUserQuestionSuccess(userKey, rawPrompt);
+        const normalizedFullText = normalizeDnaBaseNotation(accumulated);
+        res.write(`data: ${JSON.stringify({
+          done: true,
+          text: normalizedFullText,
+          model: targetModel,
+          allowance: {
+            used: updatedUsage.count,
+            remaining: updatedUsage.remaining,
+            total: DAILY_AI_QUESTION_LIMIT,
+            message: `${updatedUsage.remaining} of ${DAILY_AI_QUESTION_LIMIT} questions remaining today`
+          }
+        })}\n\n`);
+        res.write('data: [DONE]\n\n');
+        return res.end();
+      } catch (streamErr) {
+        const parsed = parseGeminiError(streamErr);
+        if (!res.headersSent) {
+          const status = parsed.isTimeout ? 504 : (parsed.status || 502);
+          return sendJson(req, res, status, {
+            ok: false,
+            error: parsed.isTimeout ? 'AI_TIMEOUT' : (parsed.isDailyQuota ? 'DAILY_QUOTA_EXCEEDED' : 'AI_UPSTREAM_ERROR'),
+            message: parsed.isTimeout
+              ? 'The AI model took too long to generate a response. Please try asking a more focused question or try again shortly.'
+              : parsed.sanitizedMessage
+          });
+        } else {
+          res.write(`data: ${JSON.stringify({ error: parsed.sanitizedMessage, code: parsed.status })}\n\n`);
+          return res.end();
+        }
+      }
+    }
 
     try {
-      const ai = getGenAIClient(apiKey);
-      const streamResult = await ai.models.generateContentStream({
-        model: targetModel,
-        contents: safeContents,
-        config: {
-          systemInstruction: SYSTEM_INSTRUCTION,
-          temperature: 0.35,
-          topK: 40,
-          topP: 0.95,
-          maxOutputTokens: 2048
-        }
-      });
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 26000); // 26s bounded timeout
 
-      res.writeHead(200, {
-        'Content-Type': 'text/event-stream',
-        'Cache-Control': 'no-cache, no-transform',
-        'Connection': 'keep-alive',
-        'X-Accel-Buffering': 'no',
-        ...corsHeaders
-      });
+      let upstreamResponse = await callGeminiApi(apiKey, targetModel, safeContents, controller.signal);
 
-      let accumulated = '';
-      for await (const chunk of streamResult) {
-        if (res.destroyed || res.writableEnded) break;
-        const chunkText = chunk.text || '';
-        if (chunkText) {
-          accumulated += chunkText;
-          res.write(`data: ${JSON.stringify({ text: chunkText })}\n\n`);
+      // Dynamic model fallback on 404 (retired model), 503 (high demand), 502 (upstream error),
+      // 429 (transient per-minute limit), or 400 when model is no longer available / deprecated / not supported
+      // NOTE: 504 timeouts are NOT cascaded because restarting the slow prompt simply duplicates student delay.
+      const isModelRetiredOrError = !upstreamResponse.ok && (
+        upstreamResponse.status === 404 ||
+        upstreamResponse.status === 503 ||
+        upstreamResponse.status === 502 ||
+        upstreamResponse.parsedError?.isModelUnavailable ||
+        (upstreamResponse.status === 429 && upstreamResponse.parsedError?.isPerMinuteQuota) ||
+        (upstreamResponse.status === 400 && (
+          String(upstreamResponse.parsedError?.sanitizedMessage || '').toLowerCase().includes('no longer available') ||
+          String(upstreamResponse.parsedError?.sanitizedMessage || '').toLowerCase().includes('not supported') ||
+          String(upstreamResponse.parsedError?.sanitizedMessage || '').toLowerCase().includes('deprecated') ||
+          String(upstreamResponse.parsedError?.sanitizedMessage || '').toLowerCase().includes('not found')
+        ))
+      );
+
+      if (isModelRetiredOrError && !controller.signal.aborted) {
+        const candidates = MODEL_CASCADE.filter(m => m !== targetModel);
+        for (const fallbackModel of candidates) {
+          if (controller.signal.aborted) break;
+          console.warn(`[Gemini Fallback] Model ${targetModel} returned ${upstreamResponse.status}. Attempting fallback to ${fallbackModel}...`);
+          const fallbackResponse = await callGeminiApi(apiKey, fallbackModel, safeContents, controller.signal, false);
+          if (fallbackResponse.ok) {
+            upstreamResponse = fallbackResponse;
+            targetModel = fallbackModel;
+            activeVerifiedModel = fallbackModel;
+            activeModelVerified = true;
+            break;
+          }
         }
       }
 
-      activeVerifiedModel = targetModel;
-      activeModelVerified = true;
-      lastConnectivityError = null;
+      clearTimeout(timeout);
 
+      if (!upstreamResponse.ok) {
+        const parsedErr = upstreamResponse.parsedError || parseGeminiError({ status: upstreamResponse.status, message: `HTTP ${upstreamResponse.status}` });
+
+        if (parsedErr.isDailyQuota) {
+          return sendJson(req, res, 429, {
+            ok: false,
+            error: 'DAILY_QUOTA_EXCEEDED',
+            quotaType: 'daily',
+            retryable: false,
+            message: 'Daily Gemini API quota has been reached for today (free tier limit reached). Quota refreshes automatically at midnight UTC. You can continue studying using BioBuddy\'s offline curriculum and equipment library without interruption.'
+          });
+        }
+
+        if (parsedErr.is429 || parsedErr.isPerMinuteQuota) {
+          const retryAfter = parsedErr.retryDelaySeconds || 15;
+          return sendJson(req, res, 429, {
+            ok: false,
+            error: 'RATE_LIMIT_EXCEEDED',
+            quotaType: 'per_minute',
+            retryable: true,
+            retryAfter: retryAfter,
+            message: `AI tutor request limit reached. Please wait ${retryAfter}s before asking another question.`
+          }, { 'Retry-After': String(retryAfter) });
+        }
+
+        if (upstreamResponse.status === 504 || parsedErr.isTimeout) {
+          return sendJson(req, res, 504, {
+            ok: false,
+            error: 'AI_TIMEOUT',
+            retryable: true,
+            message: 'The AI model took too long to generate a response. Please try asking a more focused question or try again shortly.'
+          });
+        }
+
+        if (upstreamResponse.status === 503 || parsedErr.isOverloaded) {
+          const retryAfter = parsedErr.retryDelaySeconds || 5;
+          console.warn(`[Gemini Overload] Model ${targetModel} is currently experiencing high demand upstream (503).`);
+          return sendJson(req, res, 503, {
+            ok: false,
+            error: 'MODEL_HIGH_DEMAND',
+            retryable: true,
+            retryAfter: retryAfter,
+            message: 'The AI tutoring model is currently experiencing high demand. Please wait a few moments and try your question again, or explore BioBuddy\'s offline curriculum and equipment library.'
+          }, { 'Retry-After': String(retryAfter) });
+        }
+
+        // Shield client from raw internal credentials and never leak key
+        if (upstreamResponse.status === 400 || upstreamResponse.status === 401 || upstreamResponse.status === 403 || parsedErr.isAuthError) {
+          console.error('[Gemini Error] Authentication failure:', parsedErr.sanitizedMessage);
+          return sendJson(req, res, 502, {
+            ok: false,
+            error: 'AI_AUTH_ERROR',
+            message: 'Server AI key authentication failed. The server administrator needs to check GEMINI_API_KEY in .env.'
+          });
+        } else {
+          const detail = parsedErr.sanitizedMessage ? ` (${parsedErr.sanitizedMessage})` : '';
+          console.error('[Gemini Error] Upstream failure:', upstreamResponse.status, parsedErr.sanitizedMessage);
+          return sendJson(req, res, 502, {
+            ok: false,
+            error: 'AI_UPSTREAM_ERROR',
+            message: `Upstream AI service encountered an error${detail}. Please try again shortly.`
+          });
+        }
+      }
+
+      const data = await upstreamResponse.json();
+      const candidate = data.candidates?.[0];
+      const responseText = candidate?.content?.parts?.[0]?.text;
+
+      if (!responseText) {
+        return sendJson(req, res, 502, {
+          ok: false,
+          error: 'EMPTY_RESPONSE',
+          message: 'The AI model returned an empty response.'
+        });
+      }
+
+      // Deduct user daily allowance ONLY upon successful question answer generation
       const updatedUsage = recordUserQuestionSuccess(userKey, rawPrompt);
-      const normalizedFullText = normalizeDnaBaseNotation(accumulated);
-      res.write(`data: ${JSON.stringify({
-        done: true,
-        text: normalizedFullText,
+
+      return sendJson(req, res, 200, {
+        ok: true,
+        text: responseText,
         model: targetModel,
         allowance: {
           used: updatedUsage.count,
           remaining: updatedUsage.remaining,
-          total: DAILY_AI_QUESTION_LIMIT,
-          message: `${updatedUsage.remaining} of ${DAILY_AI_QUESTION_LIMIT} questions remaining today`
+          total: updatedUsage.total,
+          message: `${updatedUsage.remaining} of ${updatedUsage.total} questions remaining today`
         }
-      })}\n\n`);
-      res.write('data: [DONE]\n\n');
-      return res.end();
-    } catch (streamErr) {
-      const parsed = parseGeminiError(streamErr);
-      if (!res.headersSent) {
-        const status = parsed.isTimeout ? 504 : (parsed.status || 502);
-        return sendJson(req, res, status, {
-          ok: false,
-          error: parsed.isTimeout ? 'AI_TIMEOUT' : (parsed.isDailyQuota ? 'DAILY_QUOTA_EXCEEDED' : 'AI_UPSTREAM_ERROR'),
-          message: parsed.isTimeout
-            ? 'The AI model took too long to generate a response. Please try asking a more focused question or try again shortly.'
-            : parsed.sanitizedMessage
-        });
-      } else {
-        res.write(`data: ${JSON.stringify({ error: parsed.sanitizedMessage, code: parsed.status })}\n\n`);
-        return res.end();
-      }
-    }
-  }
-
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 45000); // 45s timeout
-
-    let upstreamResponse = await callGeminiApi(apiKey, targetModel, safeContents, controller.signal);
-
-    // Dynamic model fallback on 404 (retired model), 503 (high demand), 502 (upstream error),
-    // 429 (transient per-minute limit), or 400 when model is no longer available / deprecated / not supported
-    // NOTE: 504 timeouts are NOT cascaded because restarting the slow prompt simply duplicates student delay.
-    const isModelRetiredOrError = !upstreamResponse.ok && (
-      upstreamResponse.status === 404 ||
-      upstreamResponse.status === 503 ||
-      upstreamResponse.status === 502 ||
-      upstreamResponse.parsedError?.isModelUnavailable ||
-      (upstreamResponse.status === 429 && upstreamResponse.parsedError?.isPerMinuteQuota) ||
-      (upstreamResponse.status === 400 && (
-        String(upstreamResponse.parsedError?.sanitizedMessage || '').toLowerCase().includes('no longer available') ||
-        String(upstreamResponse.parsedError?.sanitizedMessage || '').toLowerCase().includes('not supported') ||
-        String(upstreamResponse.parsedError?.sanitizedMessage || '').toLowerCase().includes('deprecated') ||
-        String(upstreamResponse.parsedError?.sanitizedMessage || '').toLowerCase().includes('not found')
-      ))
-    );
-
-    if (isModelRetiredOrError && !controller.signal.aborted) {
-      const candidates = MODEL_CASCADE.filter(m => m !== targetModel);
-      for (const fallbackModel of candidates) {
-        if (controller.signal.aborted) break;
-        console.warn(`[Gemini Fallback] Model ${targetModel} returned ${upstreamResponse.status}. Attempting fallback to ${fallbackModel}...`);
-        const fallbackResponse = await callGeminiApi(apiKey, fallbackModel, safeContents, controller.signal, false);
-        if (fallbackResponse.ok) {
-          upstreamResponse = fallbackResponse;
-          targetModel = fallbackModel;
-          activeVerifiedModel = fallbackModel;
-          activeModelVerified = true;
-          break;
-        }
-      }
-    }
-
-    clearTimeout(timeout);
-
-    if (!upstreamResponse.ok) {
-      const parsedErr = upstreamResponse.parsedError || parseGeminiError({ status: upstreamResponse.status, message: `HTTP ${upstreamResponse.status}` });
-
-      if (parsedErr.isDailyQuota) {
-        return sendJson(req, res, 429, {
-          ok: false,
-          error: 'DAILY_QUOTA_EXCEEDED',
-          quotaType: 'daily',
-          retryable: false,
-          message: 'Daily Gemini API quota has been reached for today (free tier limit reached). Quota refreshes automatically at midnight UTC. You can continue studying using BioBuddy\'s offline curriculum and equipment library without interruption.'
-        });
-      }
-
-      if (parsedErr.is429 || parsedErr.isPerMinuteQuota) {
-        const retryAfter = parsedErr.retryDelaySeconds || 15;
-        return sendJson(req, res, 429, {
-          ok: false,
-          error: 'RATE_LIMIT_EXCEEDED',
-          quotaType: 'per_minute',
-          retryable: true,
-          retryAfter: retryAfter,
-          message: `AI tutor request limit reached. Please wait ${retryAfter}s before asking another question.`
-        }, { 'Retry-After': String(retryAfter) });
-      }
-
-      if (upstreamResponse.status === 504 || parsedErr.isTimeout) {
+      });
+    } catch (err) {
+      if (err.name === 'AbortError') {
         return sendJson(req, res, 504, {
           ok: false,
           error: 'AI_TIMEOUT',
-          retryable: true,
           message: 'The AI model took too long to generate a response. Please try asking a more focused question or try again shortly.'
         });
       }
 
-      if (upstreamResponse.status === 503 || parsedErr.isOverloaded) {
-        const retryAfter = parsedErr.retryDelaySeconds || 5;
-        console.warn(`[Gemini Overload] Model ${targetModel} is currently experiencing high demand upstream (503).`);
-        return sendJson(req, res, 503, {
-          ok: false,
-          error: 'MODEL_HIGH_DEMAND',
-          retryable: true,
-          retryAfter: retryAfter,
-          message: 'The AI tutoring model is currently experiencing high demand. Please wait a few moments and try your question again, or explore BioBuddy\'s offline curriculum and equipment library.'
-        }, { 'Retry-After': String(retryAfter) });
-      }
-
-      // Shield client from raw internal credentials and never leak key
-      if (upstreamResponse.status === 400 || upstreamResponse.status === 401 || upstreamResponse.status === 403 || parsedErr.isAuthError) {
-        console.error('[Gemini Error] Authentication failure:', parsedErr.sanitizedMessage);
-        return sendJson(req, res, 502, {
-          ok: false,
-          error: 'AI_AUTH_ERROR',
-          message: 'Server AI key authentication failed. The server administrator needs to check GEMINI_API_KEY in .env.'
-        });
-      } else {
-        const detail = parsedErr.sanitizedMessage ? ` (${parsedErr.sanitizedMessage})` : '';
-        console.error('[Gemini Error] Upstream failure:', upstreamResponse.status, parsedErr.sanitizedMessage);
-        return sendJson(req, res, 502, {
-          ok: false,
-          error: 'AI_UPSTREAM_ERROR',
-          message: `Upstream AI service encountered an error${detail}. Please try again shortly.`
-        });
-      }
-    }
-
-    const data = await upstreamResponse.json();
-    const candidate = data.candidates?.[0];
-    const responseText = candidate?.content?.parts?.[0]?.text;
-
-    if (!responseText) {
-      return sendJson(req, res, 502, {
+      console.error('[Server Error] AI chat exception:', err.message);
+      return sendJson(req, res, 500, {
         ok: false,
-        error: 'EMPTY_RESPONSE',
-        message: 'The AI model returned an empty response.'
+        error: 'SERVER_ERROR',
+        message: 'An unexpected internal server error occurred while processing the AI request.'
       });
     }
-
-    // Deduct user daily allowance ONLY upon successful question answer generation
-    const updatedUsage = recordUserQuestionSuccess(userKey, rawPrompt);
-
-    return sendJson(req, res, 200, {
-      ok: true,
-      text: responseText,
-      model: targetModel,
-      allowance: {
-        used: updatedUsage.count,
-        remaining: updatedUsage.remaining,
-        total: updatedUsage.total,
-        message: `${updatedUsage.remaining} of ${updatedUsage.total} questions remaining today`
-      }
-    });
-  } catch (err) {
-    if (err.name === 'AbortError') {
-      return sendJson(req, res, 504, {
-        ok: false,
-        error: 'TIMEOUT',
-        message: 'AI response timed out after 45 seconds.'
-      });
-    }
-
-    console.error('[Server Error] AI chat exception:', err.message);
-    return sendJson(req, res, 500, {
-      ok: false,
-      error: 'SERVER_ERROR',
-      message: 'An unexpected internal server error occurred while processing the AI request.'
-    });
+  } finally {
+    releaseLock();
   }
 }
 
@@ -5424,6 +5440,7 @@ module.exports = {
   checkDailyQuotaState,
   markDailyQuotaExhausted,
   clearDailyQuotaExhausted,
+  activeInFlightRequests,
   ALLOWED_MODELS,
   DEFAULT_MODEL,
   MODEL_CASCADE,

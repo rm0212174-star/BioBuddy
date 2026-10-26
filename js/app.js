@@ -1813,10 +1813,14 @@ document.addEventListener('DOMContentLoaded', () => {
     aiStopBtn.addEventListener('click', () => {
       if (aiAssistant && aiAssistant.stopGeneration()) {
         if (aiTypingIndicator) aiTypingIndicator.style.display = 'none';
-        if (aiSendBtn) aiSendBtn.disabled = false;
+        if (aiSendBtn) {
+          aiSendBtn.disabled = false;
+          aiSendBtn.classList.remove('loading');
+        }
+        if (aiInputText) aiInputText.disabled = false;
         aiStopBtn.style.display = 'none';
         isAiGenerating = false;
-        appendAiMessage('assistant', '<p style="color:var(--text-muted); font-style:italic;">⏹️ <em>Response generation stopped by user.</em></p>', true);
+        appendAiMessage('assistant', '<p style="color:var(--text-muted); font-style:italic;">⏹️ <em>Response generation cancelled by user.</em></p>', true);
         showToast('Generation cancelled.', '⏹️');
       }
     });
@@ -1896,13 +1900,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     
     isAiGenerating = true;
-    if (aiInputText && !isRetry) {
-      aiInputText.value = '';
-      aiInputText.style.height = 'auto';
+    if (aiInputText) {
+      if (!isRetry) {
+        aiInputText.value = '';
+        aiInputText.style.height = 'auto';
+      }
+      aiInputText.disabled = true;
     }
 
     // Immediately disable submit controls to prevent duplicate parallel clicks
-    if (aiSendBtn) aiSendBtn.disabled = true;
+    if (aiSendBtn) {
+      aiSendBtn.disabled = true;
+      aiSendBtn.classList.add('loading');
+    }
     document.querySelectorAll('.ai-prompt-chip').forEach(c => c.style.pointerEvents = 'none');
 
     // Remove previous error bubble on retry to avoid duplicating messages in the thread
@@ -1929,6 +1939,22 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
       convId = window.BioBuddyAiHistory ? window.BioBuddyAiHistory.getActiveConversationId() : null;
     }
+
+    let elapsedSec = 0;
+    let timerSpan = aiTypingIndicator ? aiTypingIndicator.querySelector('.ai-thinking-timer') : null;
+    if (aiTypingIndicator && !timerSpan) {
+      timerSpan = document.createElement('span');
+      timerSpan.className = 'ai-thinking-timer';
+      timerSpan.style.fontSize = '0.8rem';
+      timerSpan.style.color = 'var(--text-muted, #94a3b8)';
+      timerSpan.style.marginLeft = '0.35rem';
+      aiTypingIndicator.appendChild(timerSpan);
+    }
+    if (timerSpan) timerSpan.textContent = '';
+    const timerInterval = setInterval(() => {
+      elapsedSec++;
+      if (timerSpan) timerSpan.textContent = `(${elapsedSec}s)`;
+    }, 1000);
 
     if (aiTypingIndicator) aiTypingIndicator.style.display = 'flex';
     if (aiStopBtn) aiStopBtn.style.display = 'inline-flex';
@@ -2075,8 +2101,18 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
     } finally {
+      clearInterval(timerInterval);
+      if (timerSpan) timerSpan.textContent = '';
       isAiGenerating = false;
+      if (aiTypingIndicator) aiTypingIndicator.style.display = 'none';
       if (aiStopBtn) aiStopBtn.style.display = 'none';
+      if (aiSendBtn) aiSendBtn.classList.remove('loading');
+      if (aiInputText) {
+        const curAllowance = aiAssistant && typeof aiAssistant.getAllowance === 'function' ? aiAssistant.getAllowance() : null;
+        if (!curAllowance || curAllowance.remaining > 0 || curAllowance.allowed !== false) {
+          aiInputText.disabled = false;
+        }
+      }
       if (aiAssistant && typeof aiAssistant.getAllowance === 'function') {
         updateAiAllowanceUI(aiAssistant.getAllowance());
       } else {

@@ -416,6 +416,7 @@ Final answer: **0.50 M NaCl**
           this.activeAbortController.abort();
         } catch (_) {}
         this.activeAbortController = null;
+        this.isRequestInProgress = false;
         return true;
       }
       return false;
@@ -549,7 +550,7 @@ Final answer: **0.50 M NaCl**
         if (this.serverStatus.online && this.serverStatus.configured) {
           const controller = new AbortController();
           this.activeAbortController = controller;
-          const timeoutId = setTimeout(() => controller.abort(), 45000); // 45s client timeout
+          const timeoutId = setTimeout(() => controller.abort(), 28000); // 28s client timeout
 
           try {
             const headers = {
@@ -569,6 +570,18 @@ Final answer: **0.50 M NaCl**
               }
             }
 
+            // Compact conversation history payload to prevent token bloat & reduce latency
+            const safeHistory = this.history.slice(-6).map(m => {
+              if (m.role === 'model') {
+                const txt = m.parts?.[0]?.text || '';
+                return {
+                  role: 'model',
+                  parts: [{ text: txt.length > 400 ? txt.slice(0, 400) + '... [truncated for context]' : txt }]
+                };
+              }
+              return m;
+            });
+
             const response = await fetch(`${this.apiBaseUrl}/api/ai/chat`, {
               method: 'POST',
               headers,
@@ -577,7 +590,7 @@ Final answer: **0.50 M NaCl**
                 model: this.model,
                 userId: userId,
                 stream: Boolean(onChunk),
-                history: this.history.slice(-10)
+                history: safeHistory
               }),
               signal: controller.signal
             });
@@ -659,6 +672,11 @@ Final answer: **0.50 M NaCl**
             const data = await response.json().catch(() => ({}));
 
             if (!response.ok) {
+              if (response.status === 409 || data.error === 'REQUEST_IN_PROGRESS') {
+                const busyErr = new Error(data.message || 'A question is already being processed. Please wait for the current response to finish.');
+                busyErr.isDuplicate = true;
+                throw busyErr;
+              }
               if (response.status === 429) {
                 // Check if user daily 10-question allowance is exhausted
                 if (data.error === 'DAILY_ALLOWANCE_EXCEEDED') {

@@ -18,6 +18,8 @@ const { spawn } = require('node:child_process');
 const path = require('node:path');
 const fs = require('node:fs');
 
+const os = require('node:os');
+
 // Set test environment
 process.env.NODE_ENV = 'test';
 process.env.ADMIN_EMAIL = 'rm0212174@gmail.com';
@@ -30,10 +32,10 @@ const { server, testDatabaseStore } = require('../server.js');
 const VIEWPORTS = [320, 360, 375, 390, 414, 430, 768, 1024, 1280, 1440];
 
 function findBrowserBinary() {
-  const edgePath = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
   const chromePath = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
-  if (fs.existsSync(edgePath)) return edgePath;
+  const edgePath = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
   if (fs.existsSync(chromePath)) return chromePath;
+  if (fs.existsSync(edgePath)) return edgePath;
   throw new Error('No Chrome or Edge browser executable found on system.');
 }
 
@@ -105,8 +107,7 @@ async function runDirectoryVerification() {
   const browserBin = findBrowserBinary();
   const cdpPort = 9224;
 
-  const tmpProfile = path.join(__dirname, '../.tmp_admin_browser_profile');
-  try { fs.rmSync(tmpProfile, { recursive: true, force: true }); } catch (_) {}
+  const tmpProfile = fs.mkdtempSync(path.join(os.tmpdir(), 'biobuddy-admin-layout-'));
 
   const browserProcess = spawn(browserBin, [
     '--headless=new',
@@ -137,8 +138,9 @@ async function runDirectoryVerification() {
   }
 
   if (!wsUrl) {
-    browserProcess.kill();
-    server.close();
+    try { fs.rmSync(tmpProfile, { recursive: true, force: true }); } catch (_) {}
+  browserProcess.kill();
+  server.close();
     throw new Error('Could not connect to browser CDP WebSocket');
   }
 
@@ -532,6 +534,7 @@ async function runDirectoryVerification() {
   ws.close();
   browserProcess.kill();
   server.close();
+  try { fs.rmSync(tmpProfile, { recursive: true, force: true }); } catch (_) {}
 
   console.log('\n======================================================');
   console.log(`Admin Directory Verification: ${passedTests} Passed, ${failedTests} Failed.`);
