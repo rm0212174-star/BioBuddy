@@ -5214,14 +5214,15 @@ const MIME_TYPES = {
   '.woff': 'font/woff',
   '.woff2': 'font/woff2',
   '.ttf': 'font/ttf',
-  '.pdf': 'application/pdf'
+  '.pdf': 'application/pdf',
+  '.xml': 'application/xml; charset=utf-8'
 };
 
 const ALLOWED_STATIC_EXTENSIONS = new Set([
   '.html', '.css', '.js', '.json',
   '.png', '.jpg', '.jpeg', '.svg', '.ico', '.webp',
   '.mp4', '.mp3', '.wav', '.woff', '.woff2', '.ttf',
-  '.pdf'
+  '.pdf', '.xml'
 ]);
 
 const ALLOWED_ROOT_FILES = new Set([
@@ -5232,7 +5233,8 @@ const ALLOWED_ROOT_FILES = new Set([
   'manifest.json',
   'sw.js',
   'favicon.ico',
-  'robots.txt'
+  'robots.txt',
+  'sitemap.xml'
 ]);
 
 const ALLOWED_PUBLIC_DIRS = new Set([
@@ -5460,7 +5462,7 @@ function serveStatic(req, res, parsedUrl) {
       'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
     'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
       ...getCorsHeaders(req),
-      'Cache-Control': ext === '.html' || ext === '.js' || ext === '.css'
+      'Cache-Control': ext === '.html' || ext === '.js' || ext === '.css' || ext === '.xml'
         ? 'no-cache, no-store, must-revalidate'
         : 'public, max-age=3600'
     });
