@@ -88,12 +88,12 @@ async function runTestSuite() {
 
   try {
     // 1. Model Configuration & Defaults
-    await test('1. Default model is set to verified fast model (gemini-2.0-flash)', async () => {
-      assert.strictEqual(DEFAULT_MODEL, 'gemini-2.0-flash', 'Default model should be gemini-2.0-flash');
-      assert.ok(ALLOWED_MODELS.includes('gemini-2.0-flash'));
-      assert.ok(ALLOWED_MODELS.includes('gemini-1.5-flash'));
-      assert.strictEqual(MODEL_CASCADE[0], 'gemini-2.0-flash');
-      assert.strictEqual(MODEL_CASCADE[1], 'gemini-1.5-flash');
+    await test('1. Default model is set to verified fast model (gemini-3.6-flash)', async () => {
+      assert.strictEqual(DEFAULT_MODEL, 'gemini-3.6-flash', 'Default model should be gemini-3.6-flash');
+      assert.ok(ALLOWED_MODELS.includes('gemini-3.6-flash'));
+      assert.ok(ALLOWED_MODELS.includes('gemini-3.8-flash'));
+      assert.strictEqual(MODEL_CASCADE[0], 'gemini-3.6-flash');
+      assert.strictEqual(MODEL_CASCADE[1], 'gemini-3.8-flash');
     });
 
     // 2. GoogleGenAI Client Caching (Connection Pooling)

@@ -64,22 +64,18 @@ const MAX_PROMPT_LENGTH = parseInt(process.env.MAX_PROMPT_LENGTH, 10) || 3000;
 const MAX_PAYLOAD_BYTES = 100 * 1024; // 100 KB max request body
 
 const ALLOWED_MODELS = [
-  'gemini-2.0-flash',
-  'gemini-1.5-flash',
-  'gemini-2.5-flash',
-  'gemini-1.5-pro',
-  'gemini-2.5-pro',
   'gemini-3.6-flash',
-  'gemini-3.5-flash',
-  'gemini-2.0-flash-lite',
   'gemini-3.8-flash',
-  'gemini-3.5-flash-lite'
+  'gemini-3.5-flash',
+  'gemini-3.5-flash-lite',
+  'gemini-2.0-flash',
+  'gemini-1.5-flash'
 ];
 
 const MODEL_CASCADE = [
-  'gemini-2.0-flash',
-  'gemini-1.5-flash',
-  'gemini-1.5-pro'
+  'gemini-3.6-flash',
+  'gemini-3.8-flash',
+  'gemini-3.5-flash'
 ];
 
 const envModel = (process.env.GEMINI_MODEL || '').trim();
@@ -87,7 +83,7 @@ if (envModel && !ALLOWED_MODELS.includes(envModel)) {
   ALLOWED_MODELS.unshift(envModel);
 }
 
-const DEFAULT_MODEL = envModel && ALLOWED_MODELS.includes(envModel) ? envModel : 'gemini-2.0-flash';
+const DEFAULT_MODEL = envModel && ALLOWED_MODELS.includes(envModel) ? envModel : 'gemini-3.6-flash';
 let activeVerifiedModel = DEFAULT_MODEL;
 let activeModelVerified = true;
 let lastConnectivityError = null;

@@ -26,7 +26,7 @@ Pedagogical and Academic Standards:
 - Never invent fabricated papers, author names, DOIs, or citations. Clearly state when a literature source requires empirical database verification (e.g., PubMed, NCBI).
 - Answer general inquiries from students across adjacent scientific fields helpfully and accurately. Format answers in clean, readable Markdown.`;
 
-const ALLOWED_MODELS = ['gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-2.5-flash', 'gemini-1.5-pro', 'gemini-2.5-pro', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-2.0-flash-lite', 'gemini-3.8-flash'];
+const ALLOWED_MODELS = ['gemini-3.6-flash', 'gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.0-flash', 'gemini-1.5-flash'];
 const { GoogleGenAI } = require('@google/genai');
 
 let cachedAiClient = null;
@@ -77,8 +77,8 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ ok: false, error: 'PROMPT_TOO_LONG', message: 'Maximum 3,000 characters allowed.' });
   }
 
-  let model = ALLOWED_MODELS.includes(body.model) ? body.model : (process.env.GEMINI_MODEL || 'gemini-2.0-flash');
-  if (!ALLOWED_MODELS.includes(model)) model = 'gemini-2.0-flash';
+  let model = ALLOWED_MODELS.includes(body.model) ? body.model : (process.env.GEMINI_MODEL || 'gemini-3.6-flash');
+  if (!ALLOWED_MODELS.includes(model)) model = 'gemini-3.6-flash';
   const contents = [];
 
   if (Array.isArray(body.history)) {

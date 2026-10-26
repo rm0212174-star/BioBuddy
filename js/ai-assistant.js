@@ -27,12 +27,12 @@
   } catch (_) {}
 
   const STORAGE_KEY_MODEL = 'biobuddy_gemini_model';
-  const DEFAULT_MODEL = 'gemini-2.0-flash';
+  const DEFAULT_MODEL = 'gemini-3.6-flash';
 
   // Migrate deprecated or unverified model preferences
   try {
     const cachedModel = localStorage.getItem(STORAGE_KEY_MODEL);
-    if (!cachedModel || cachedModel === 'gemini-3.8-flash' || cachedModel === 'gemini-2.5-flash' || cachedModel === 'gemini-3.6-flash') {
+    if (!cachedModel || cachedModel === 'gemini-2.0-flash' || cachedModel === 'gemini-2.5-flash') {
       localStorage.setItem(STORAGE_KEY_MODEL, DEFAULT_MODEL);
     }
   } catch (_) {}
