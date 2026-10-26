@@ -5048,6 +5048,8 @@ const ALLOWED_STATIC_EXTENSIONS = new Set([
 const ALLOWED_ROOT_FILES = new Set([
   '',
   'index.html',
+  'privacy.html',
+  'terms.html',
   'manifest.json',
   'sw.js',
   'favicon.ico',
@@ -5159,6 +5161,10 @@ function serveStatic(req, res, parsedUrl) {
   let normalizedPathname = decodedPath.replace(/\\/g, '/');
   if (normalizedPathname === '/' || normalizedPathname === '') {
     normalizedPathname = '/index.html';
+  } else if (normalizedPathname === '/privacy' || normalizedPathname === '/privacy/') {
+    normalizedPathname = '/privacy.html';
+  } else if (normalizedPathname === '/terms' || normalizedPathname === '/terms/') {
+    normalizedPathname = '/terms.html';
   }
 
   // Strip leading slashes to prevent absolute path resolution issues
