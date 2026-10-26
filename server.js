@@ -87,7 +87,9 @@ if (envModel && !ALLOWED_MODELS.includes(envModel)) {
 }
 
 const DEFAULT_MODEL = envModel && ALLOWED_MODELS.includes(envModel) ? envModel : 'gemini-3.6-flash';
-let activeVerifiedModel = DEFAULT_MODEL;
+const PRIMARY_MODEL = DEFAULT_MODEL;
+const FALLBACK_MODEL = MODEL_CASCADE.find(m => m !== PRIMARY_MODEL) || 'gemini-3.8-flash';
+let activeVerifiedModel = PRIMARY_MODEL;
 let activeModelVerified = true;
 let lastConnectivityError = null;
 
@@ -1013,6 +1015,7 @@ function parseGeminiError(err) {
     status === 401 ||
     status === 403 ||
     msgLower.includes('api key not valid') ||
+    msgLower.includes('invalid api key') ||
     msgLower.includes('unauthenticated') ||
     msgLower.includes('permission denied') ||
     msgLower.includes('access_token_type_unsupported')
@@ -1029,8 +1032,18 @@ function parseGeminiError(err) {
   );
 
   // Detect 503 / temporary high demand / service overloaded
-  if (
+  // Strict rule: NEVER treat 401, 403, invalid API keys, or exhausted quota as 503 errors
+  if (isAuthError) {
+    status = (status === 403) ? 403 : 401;
+    isOverloaded = false;
+    isDailyQuota = false;
+    isPerMinuteQuota = false;
+  } else if (isDailyQuota) {
+    status = 429;
+    isOverloaded = false;
+  } else if (
     status === 503 ||
+    msgLower.includes('unavailable') ||
     msgLower.includes('high demand') ||
     msgLower.includes('spikes in demand') ||
     msgLower.includes('temporarily unavailable') ||
@@ -1058,10 +1071,10 @@ function parseGeminiError(err) {
   return {
     status,
     is429,
-    is503: isOverloaded,
-    isOverloaded,
-    isDailyQuota: is429 && isDailyQuota,
-    isPerMinuteQuota: is429 && !isDailyQuota,
+    is503: isOverloaded && !isAuthError && !isDailyQuota,
+    isOverloaded: isOverloaded && !isAuthError && !isDailyQuota,
+    isDailyQuota: is429 && isDailyQuota && !isAuthError,
+    isPerMinuteQuota: is429 && !isDailyQuota && !isAuthError,
     isAuthError,
     isModelUnavailable,
     retryDelaySeconds,
@@ -1260,9 +1273,18 @@ function normalizeDnaBaseNotation(input) {
 }
 
 /**
- * Helper to execute Gemini generateContent request with bounded retries for transient limits
+ * Helper to execute Gemini generateContent request with bounded retries for transient limits.
+ * Retries at most twice for HTTP 503 UNAVAILABLE with exponential backoff and jitter.
+ * Permanent errors (401, 403, invalid key, 404, daily quota) are NEVER retried.
+ *
+ * @param {string} apiKey - Gemini API key
+ * @param {string} model - Target model identifier
+ * @param {Array} contents - Conversation contents
+ * @param {AbortSignal} signal - Request abort signal
+ * @param {number} retryAttempt - Current retry count (0, 1, 2)
+ * @param {number} maxRetries - Maximum retry attempts permitted for this model (default: 2)
  */
-async function callGeminiApi(apiKey, model, contents, signal, allowRetry = true) {
+async function callGeminiApi(apiKey, model, contents, signal, retryAttempt = 0, maxRetries = 2) {
   // Reuse persistent client with 40s sensible generation timeout to avoid premature truncations
   const ai = getGenAIClient(apiKey);
 
@@ -1306,8 +1328,8 @@ async function callGeminiApi(apiKey, model, contents, signal, allowRetry = true)
       activeModelVerified = false;
     }
 
-    // Do NOT retry permanent errors (400, 401, 403, 404, or model unavailable)
-    if (parsed.isAuthError || parsed.isModelUnavailable || parsed.status === 401 || parsed.status === 403 || parsed.status === 404) {
+    // NEVER retry permanent errors (400, 401, 403, 404, or daily quota)
+    if (parsed.isAuthError || parsed.isDailyQuota || parsed.isModelUnavailable || parsed.status === 401 || parsed.status === 403 || parsed.status === 404) {
       if (parsed.isAuthError) activeModelVerified = false;
       return {
         ok: false,
@@ -1324,16 +1346,30 @@ async function callGeminiApi(apiKey, model, contents, signal, allowRetry = true)
       };
     }
 
-    // Bounded retry: retry for temporary per-minute rate limits OR temporary 503 high-demand spikes
-    if (allowRetry && !signal?.aborted && !parsed.isTimeout && (parsed.isPerMinuteQuota || parsed.isOverloaded || parsed.status === 503)) {
-      const baseWait = Math.min(parsed.retryDelaySeconds || 2, 4);
-      const jitter = Math.random() * 0.75;
-      const waitSeconds = baseWait + jitter;
-      const reason = parsed.isOverloaded ? '503 model demand spike' : '429 rate limit burst';
-      console.warn(`[Gemini Retry] Temporary ${reason}. Executing single bounded retry in ${waitSeconds.toFixed(2)}s...`);
-      await new Promise(r => setTimeout(r, waitSeconds * 1000));
-      if (!signal?.aborted) {
-        return callGeminiApi(apiKey, model, contents, signal, false);
+    // 503 UNAVAILABLE or temporary 429 burst: retry at most twice with exponential backoff & jitter
+    const is503 = parsed.status === 503 || parsed.isOverloaded || parsed.is503;
+    const is429Burst = parsed.isPerMinuteQuota;
+
+    if (!signal?.aborted && !parsed.isTimeout && (is503 || is429Burst)) {
+      if (retryAttempt < maxRetries) {
+        const isTestEnv = process.env.NODE_ENV === 'test';
+        // Exponential backoff: attempt 0 -> ~1.0s, attempt 1 -> ~2.0s (+ random jitter 0 to 0.5s)
+        const baseSeconds = isTestEnv ? 0.02 : Math.min(1.0 * Math.pow(2, retryAttempt), 4.0);
+        const jitter = isTestEnv ? 0 : Math.random() * 0.5;
+        const waitSeconds = isTestEnv ? baseSeconds : Math.min(baseSeconds + jitter, 4.0);
+
+        const reason = is503
+          ? `HTTP 503 UNAVAILABLE / model demand spike (retry ${retryAttempt + 1} of ${maxRetries})`
+          : `HTTP 429 rate limit burst (retry ${retryAttempt + 1} of ${maxRetries})`;
+
+        console.warn(`[Gemini Retry] ${reason} on model ${model}. Waiting ${waitSeconds.toFixed(2)}s before retry...`);
+        await new Promise(r => setTimeout(r, waitSeconds * 1000));
+
+        if (!signal?.aborted) {
+          return callGeminiApi(apiKey, model, contents, signal, retryAttempt + 1, maxRetries);
+        }
+      } else {
+        console.warn(`[Gemini Retry Limit] Model ${model} reached maximum retries (${maxRetries}) for 503/429. Ceasing retries on this model.`);
       }
     }
 
@@ -1540,90 +1576,136 @@ async function handleChat(req, res) {
         'X-Content-Type-Options': 'nosniff'
       };
 
-      try {
-        const ai = getGenAIClient(apiKey);
-        const streamResult = await ai.models.generateContentStream({
-          model: targetModel,
-          contents: safeContents,
-          config: {
-            systemInstruction: SYSTEM_INSTRUCTION,
-            temperature: 0.35,
-            topK: 40,
-            topP: 0.95,
-            maxOutputTokens: 1280
+      const streamCandidates = [targetModel, ...MODEL_CASCADE.filter(m => m !== targetModel)];
+      let streamSucceeded = false;
+      const isTestEnv = process.env.NODE_ENV === 'test';
+
+      for (const currentStreamModel of streamCandidates) {
+        if (streamSucceeded || res.headersSent || res.destroyed) break;
+
+        // Up to 2 retries on 503 for each candidate model
+        for (let streamAttempt = 0; streamAttempt <= 2; streamAttempt++) {
+          if (streamSucceeded || res.headersSent || res.destroyed) break;
+
+          try {
+            const ai = getGenAIClient(apiKey);
+            const streamResult = await ai.models.generateContentStream({
+              model: currentStreamModel,
+              contents: safeContents,
+              config: {
+                systemInstruction: SYSTEM_INSTRUCTION,
+                temperature: 0.35,
+                topK: 40,
+                topP: 0.95,
+                maxOutputTokens: 1280
+              }
+            });
+
+            // Write headers only after streaming generator is acquired successfully
+            res.writeHead(200, {
+              'Content-Type': 'text/event-stream',
+              'Cache-Control': 'no-cache, no-transform',
+              'Connection': 'keep-alive',
+              'X-Accel-Buffering': 'no',
+              ...corsHeaders
+            });
+
+            let accumulated = '';
+            for await (const chunk of streamResult) {
+              if (res.destroyed || res.writableEnded) break;
+              const chunkText = chunk.text || '';
+              if (chunkText) {
+                accumulated += chunkText;
+                res.write(`data: ${JSON.stringify({ text: chunkText })}\n\n`);
+              }
+            }
+
+            activeVerifiedModel = currentStreamModel;
+            activeModelVerified = true;
+            lastConnectivityError = null;
+
+            const updatedUsage = recordUserQuestionSuccess(userKey, rawPrompt);
+            const normalizedFullText = normalizeDnaBaseNotation(accumulated);
+            res.write(`data: ${JSON.stringify({
+              done: true,
+              text: normalizedFullText,
+              model: currentStreamModel,
+              allowance: {
+                used: updatedUsage.count,
+                remaining: updatedUsage.remaining,
+                total: DAILY_AI_QUESTION_LIMIT,
+                message: `${updatedUsage.remaining} of ${DAILY_AI_QUESTION_LIMIT} questions remaining today`
+              }
+            })}\n\n`);
+            res.write('data: [DONE]\n\n');
+            res.end();
+            streamSucceeded = true;
+            break;
+          } catch (streamErr) {
+            const parsed = parseGeminiError(streamErr);
+            if (res.headersSent) {
+              res.write(`data: ${JSON.stringify({ error: parsed.sanitizedMessage, code: parsed.status })}\n\n`);
+              return res.end();
+            }
+
+            // Permanent errors (401, 403, daily quota) -> return immediately without retries
+            if (parsed.isAuthError || parsed.isDailyQuota || parsed.status === 401 || parsed.status === 403) {
+              return sendJson(req, res, parsed.isDailyQuota ? 429 : 502, {
+                ok: false,
+                error: parsed.isDailyQuota ? 'DAILY_QUOTA_EXCEEDED' : 'AI_AUTH_ERROR',
+                message: parsed.sanitizedMessage
+              });
+            }
+
+            // 503 or transient rate limit: retry at most twice with exponential backoff & jitter
+            const is503 = parsed.status === 503 || parsed.isOverloaded || parsed.is503;
+            if (is503 && streamAttempt < 2) {
+              const baseSeconds = isTestEnv ? 0.02 : Math.min(1.0 * Math.pow(2, streamAttempt), 4.0);
+              const jitter = isTestEnv ? 0 : Math.random() * 0.5;
+              const waitSeconds = isTestEnv ? baseSeconds : Math.min(baseSeconds + jitter, 4.0);
+              console.warn(`[Gemini Stream Retry] HTTP 503 on model ${currentStreamModel} (attempt ${streamAttempt + 1} of 2). Retrying in ${waitSeconds.toFixed(2)}s...`);
+              await new Promise(r => setTimeout(r, waitSeconds * 1000));
+              continue;
+            }
+
+            // If 2 retries exhausted on this model, break inner loop to try next fallback candidate
+            console.warn(`[Gemini Stream Fallback] Switching from ${currentStreamModel} to next fallback model...`);
+            break;
           }
-        });
-
-        res.writeHead(200, {
-          'Content-Type': 'text/event-stream',
-          'Cache-Control': 'no-cache, no-transform',
-          'Connection': 'keep-alive',
-          'X-Accel-Buffering': 'no',
-          ...corsHeaders
-        });
-
-        let accumulated = '';
-        for await (const chunk of streamResult) {
-          if (res.destroyed || res.writableEnded) break;
-          const chunkText = chunk.text || '';
-          if (chunkText) {
-            accumulated += chunkText;
-            res.write(`data: ${JSON.stringify({ text: chunkText })}\n\n`);
-          }
-        }
-
-        activeVerifiedModel = targetModel;
-        activeModelVerified = true;
-        lastConnectivityError = null;
-
-        const updatedUsage = recordUserQuestionSuccess(userKey, rawPrompt);
-        const normalizedFullText = normalizeDnaBaseNotation(accumulated);
-        res.write(`data: ${JSON.stringify({
-          done: true,
-          text: normalizedFullText,
-          model: targetModel,
-          allowance: {
-            used: updatedUsage.count,
-            remaining: updatedUsage.remaining,
-            total: DAILY_AI_QUESTION_LIMIT,
-            message: `${updatedUsage.remaining} of ${DAILY_AI_QUESTION_LIMIT} questions remaining today`
-          }
-        })}\n\n`);
-        res.write('data: [DONE]\n\n');
-        return res.end();
-      } catch (streamErr) {
-        const parsed = parseGeminiError(streamErr);
-        if (!res.headersSent) {
-          const status = parsed.isTimeout ? 504 : (parsed.status || 502);
-          return sendJson(req, res, status, {
-            ok: false,
-            error: parsed.isTimeout ? 'AI_TIMEOUT' : (parsed.isDailyQuota ? 'DAILY_QUOTA_EXCEEDED' : 'AI_UPSTREAM_ERROR'),
-            message: parsed.isTimeout
-              ? 'The AI model took too long to generate a response. Please try asking a more focused question or try again shortly.'
-              : parsed.sanitizedMessage
-          });
-        } else {
-          res.write(`data: ${JSON.stringify({ error: parsed.sanitizedMessage, code: parsed.status })}\n\n`);
-          return res.end();
         }
       }
+
+      if (streamSucceeded) return;
+      if (!res.headersSent) {
+        return sendJson(req, res, 503, {
+          ok: false,
+          error: 'MODEL_HIGH_DEMAND',
+          retryable: true,
+          retryAfter: 5,
+          message: 'The AI tutoring model is currently experiencing high demand. Please try again in a few moments.'
+        }, { 'Retry-After': '5' });
+      }
+      return;
     }
 
     try {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 26000); // 26s bounded timeout
 
-      let upstreamResponse = await callGeminiApi(apiKey, targetModel, safeContents, controller.signal);
+      let upstreamResponse = await callGeminiApi(apiKey, targetModel, safeContents, controller.signal, 0, 2);
 
-      // Dynamic model fallback on 404 (retired model), 503 (high demand), 502 (upstream error),
-      // 429 (transient per-minute limit), or 400 when model is no longer available / deprecated / not supported
-      // NOTE: 504 timeouts are NOT cascaded because restarting the slow prompt simply duplicates student delay.
-      const isModelRetiredOrError = !upstreamResponse.ok && (
+      // Dynamic model fallback on 503 (high demand after 2 retries), 404 (retired model), 502 (upstream error),
+      // transient per-minute limit (429), or 400 when model is no longer available / deprecated.
+      // NOTE: 504 timeouts are NOT cascaded because restarting simply multiplies student delay.
+      // NOTE: Permanent errors (401, 403, and 429 Daily Quota Exhaustion) MUST NOT cascade or retry.
+      const isModelRetiredOrError = !upstreamResponse.ok && !upstreamResponse.parsedError?.isDailyQuota && !upstreamResponse.parsedError?.isAuthError && (
         upstreamResponse.status === 404 ||
         upstreamResponse.status === 503 ||
         upstreamResponse.status === 502 ||
-        upstreamResponse.status === 429 ||
+        (upstreamResponse.status === 429 && upstreamResponse.parsedError?.isPerMinuteQuota) ||
         upstreamResponse.parsedError?.isModelUnavailable ||
+        upstreamResponse.parsedError?.is503 ||
+        upstreamResponse.parsedError?.isOverloaded ||
         (upstreamResponse.status === 400 && (
           String(upstreamResponse.parsedError?.sanitizedMessage || '').toLowerCase().includes('no longer available') ||
           String(upstreamResponse.parsedError?.sanitizedMessage || '').toLowerCase().includes('not supported') ||
@@ -1636,13 +1718,15 @@ async function handleChat(req, res) {
         const candidates = MODEL_CASCADE.filter(m => m !== targetModel);
         for (const fallbackModel of candidates) {
           if (controller.signal.aborted) break;
-          console.warn(`[Gemini Fallback] Model ${targetModel} returned ${upstreamResponse.status}. Attempting fallback to ${fallbackModel}...`);
-          const fallbackResponse = await callGeminiApi(apiKey, fallbackModel, safeContents, controller.signal, false);
+          console.warn(`[Gemini Fallback] Switching from unavailable model ${targetModel} (HTTP ${upstreamResponse.status}) to verified fallback model ${fallbackModel}...`);
+          // For fallback model, also allow at most 2 retries with backoff if it returns 503
+          const fallbackResponse = await callGeminiApi(apiKey, fallbackModel, safeContents, controller.signal, 0, 2);
           if (fallbackResponse.ok) {
             upstreamResponse = fallbackResponse;
             targetModel = fallbackModel;
             activeVerifiedModel = fallbackModel;
             activeModelVerified = true;
+            console.log(`[Gemini Fallback Success] Fallback model ${fallbackModel} succeeded.`);
             break;
           }
         }
@@ -1686,9 +1770,9 @@ async function handleChat(req, res) {
           });
         }
 
-        if (upstreamResponse.status === 503 || parsedErr.isOverloaded) {
+        if (upstreamResponse.status === 503 || parsedErr.isOverloaded || parsedErr.is503) {
           const retryAfter = parsedErr.retryDelaySeconds || 5;
-          console.warn(`[Gemini Overload] Model ${targetModel} is currently experiencing high demand upstream (503).`);
+          console.warn(`[Gemini Overload] Model options exhausted upstream after retries and fallback (HTTP 503).`);
           return sendJson(req, res, 503, {
             ok: false,
             error: 'MODEL_HIGH_DEMAND',
@@ -5481,6 +5565,8 @@ module.exports = {
   activeInFlightRequests,
   ALLOWED_MODELS,
   DEFAULT_MODEL,
+  PRIMARY_MODEL,
+  FALLBACK_MODEL,
   MODEL_CASCADE,
   DAILY_AI_QUESTION_LIMIT,
   getUserDailyUsage,
