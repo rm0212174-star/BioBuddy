@@ -90,6 +90,9 @@
   }
 
   function sanitizeScholarDisplayName(name, username, email) {
+    if (name && typeof name === 'string' && name.trim() === 'Profile incomplete') {
+      return 'Profile incomplete';
+    }
     if (name && typeof name === 'string' && !isTokenOrIdentifier(name)) {
       const cleaned = name.trim();
       if (cleaned.length > 0 && cleaned.length <= 60) return cleaned;
@@ -105,7 +108,7 @@
         if (cleaned && !isTokenOrIdentifier(cleaned)) return cleaned;
       }
     }
-    return 'Student';
+    return 'Profile incomplete';
   }
 
   function sanitizeScholarUsername(username, email) {
@@ -127,9 +130,15 @@
     return '';
   }
 
-  function renderScholarAvatar(avatar, extraClass) {
+  function renderScholarAvatar(avatar, extraClass, name) {
     const cls = extraClass ? `admin-avatar ${extraClass}` : 'admin-avatar';
     if (!avatar || typeof avatar !== 'string') {
+      const cleanName = (name && typeof name === 'string') ? name.trim() : '';
+      if (cleanName && cleanName !== 'Student' && cleanName !== 'Scholar' && cleanName !== 'Profile incomplete') {
+        const parts = cleanName.split(/\s+/).filter(Boolean);
+        const initials = parts.length >= 2 ? (parts[0][0] + parts[1][0]).toUpperCase() : parts[0].slice(0, 2).toUpperCase();
+        return `<div class="${cls} admin-avatar-initials" aria-hidden="true">${escapeHtml(initials)}</div>`;
+      }
       return `<div class="${cls}" aria-hidden="true">👩‍🔬</div>`;
     }
     const trimmed = avatar.trim();
@@ -1063,14 +1072,17 @@
         }
 
         const joinedDisplay = s.createdAtDisplay || 'Recent';
+        const nameHtml = (displayName === 'Profile incomplete')
+          ? `<span class="admin-incomplete-name" title="Profile incomplete">Profile incomplete</span>`
+          : escapeHtml(displayName);
 
         return `
           <tr class="admin-student-row">
             <td data-label="Scholar" class="admin-col-scholar">
               <div class="admin-student-cell">
-                ${renderScholarAvatar(s.avatar)}
+                ${renderScholarAvatar(s.avatar, '', displayName)}
                 <div class="admin-student-meta">
-                  <div class="admin-student-name" title="${escapeHtml(displayName)}">${escapeHtml(displayName)}</div>
+                  <div class="admin-student-name" title="${escapeHtml(displayName)}">${nameHtml}</div>
                   <div class="admin-student-username" title="@${escapeHtml(displayUsername)}">@${escapeHtml(displayUsername)}</div>
                   ${studentId ? `
                     <div class="admin-student-id-row" title="Student ID: ${escapeHtml(studentId)}">
@@ -1162,14 +1174,17 @@
         }
 
         const joinedDisplay = s.createdAtDisplay || 'Recent';
+        const nameHtml = (displayName === 'Profile incomplete')
+          ? `<span class="admin-incomplete-name" title="Profile incomplete">Profile incomplete</span>`
+          : escapeHtml(displayName);
 
         return `
           <div class="admin-scholar-card">
             <div class="admin-scard-header">
               <div class="admin-scard-identity">
-                ${renderScholarAvatar(s.avatar, 'admin-scard-avatar')}
+                ${renderScholarAvatar(s.avatar, 'admin-scard-avatar', displayName)}
                 <div class="admin-scard-names">
-                  <div class="admin-scard-name" title="${escapeHtml(displayName)}">${escapeHtml(displayName)}</div>
+                  <div class="admin-scard-name" title="${escapeHtml(displayName)}">${nameHtml}</div>
                   <div class="admin-scard-username" title="@${escapeHtml(displayUsername)}">@${escapeHtml(displayUsername)}</div>
                 </div>
               </div>
@@ -1360,6 +1375,24 @@
 
           const isId = btn.classList.contains('admin-copy-id-btn');
           const notifySuccess = () => {
+            const originalHtml = btn.innerHTML;
+            btn.classList.add('copied');
+            btn.innerHTML = '<i data-lucide="check" class="btn-icon" style="color:var(--color-success, #10b981);"></i>';
+            if (global.BioBuddyIcons && typeof global.BioBuddyIcons.renderLucide === 'function') {
+              global.BioBuddyIcons.renderLucide();
+            } else if (global.lucide && typeof global.lucide.createIcons === 'function') {
+              global.lucide.createIcons();
+            }
+            setTimeout(() => {
+              btn.classList.remove('copied');
+              btn.innerHTML = originalHtml;
+              if (global.BioBuddyIcons && typeof global.BioBuddyIcons.renderLucide === 'function') {
+                global.BioBuddyIcons.renderLucide();
+              } else if (global.lucide && typeof global.lucide.createIcons === 'function') {
+                global.lucide.createIcons();
+              }
+            }, 1500);
+
             if (typeof global.showToast === 'function') {
               const label = isId ? `Student ID (${textToCopy.slice(0, 8)}...)` : textToCopy;
               global.showToast(`Copied ${label} to clipboard!`, 'success');

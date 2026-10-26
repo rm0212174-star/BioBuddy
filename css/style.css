@@ -21413,6 +21413,33 @@ textarea:focus {
   padding: 0.15rem 0.25rem;
 }
 
+.admin-copy-btn.copied,
+.admin-copy-email-btn.copied {
+  color: var(--color-success, #10b981) !important;
+  border-color: var(--color-success, #10b981) !important;
+  background: rgba(16, 185, 129, 0.12) !important;
+}
+
+.admin-incomplete-name {
+  font-style: italic;
+  color: var(--text-muted);
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.admin-avatar-initials {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  background: var(--bg-subtle, rgba(16, 185, 129, 0.1));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full, 9999px);
+  border: 1px solid var(--border-subtle);
+  user-select: none;
+}
+
 .admin-copy-id-btn svg,
 .admin-copy-id-btn .btn-icon {
   width: 11px;

@@ -2963,9 +2963,24 @@ function savePersistentScholarsRegistry(scholars) {
 
 function upsertScholarInRegistry(scholarInfo) {
   if (!scholarInfo || !scholarInfo.id) return;
-  if (process.env.NODE_ENV === 'test' && !process.env.FORCE_PERSIST_TEST) return;
   const uid = resolveCanonicalScholarId(scholarInfo.id);
   if (typeof uid !== 'string' || uid.startsWith('guest_') || uid === 'anonymous') return;
+
+  if (process.env.NODE_ENV === 'test') {
+    if (!Array.isArray(testDatabaseStore.registered_scholars)) {
+      testDatabaseStore.registered_scholars = [];
+    }
+    if (testDatabaseStore.usePersistentRegistry && testDatabaseStore.registered_scholars.length === 0) {
+      testDatabaseStore.registered_scholars = [...loadPersistentScholarsRegistry()];
+    }
+    const idx = testDatabaseStore.registered_scholars.findIndex(s => resolveCanonicalScholarId(s.id) === uid);
+    if (idx >= 0) {
+      testDatabaseStore.registered_scholars[idx] = { ...testDatabaseStore.registered_scholars[idx], ...scholarInfo };
+    } else {
+      testDatabaseStore.registered_scholars.push(scholarInfo);
+    }
+    if (!process.env.FORCE_PERSIST_TEST) return;
+  }
 
   const current = loadPersistentScholarsRegistry();
   const normalizedEmail = (scholarInfo.email || '').trim().toLowerCase();
@@ -3029,6 +3044,96 @@ async function syncProfileRowToCloud(config, token, profileData) {
       body: JSON.stringify(profileData)
     });
   } catch (_) {}
+}
+
+/**
+ * POST /api/profile/sync
+ * Authenticated profile registration and synchronization endpoint.
+ * Ensures newly registered students instantly appear in the authoritative directory
+ * upon signup or profile update without requiring server restart or DB migrations.
+ */
+async function handleProfileSync(req, res) {
+  const authHeader = req.headers.authorization || req.headers.Authorization;
+  if (!authHeader || typeof authHeader !== 'string' || !authHeader.startsWith('Bearer ')) {
+    return sendJson(req, res, 401, {
+      ok: false,
+      error: 'UNAUTHENTICATED',
+      message: 'Authentication required. Please provide a Bearer token.'
+    });
+  }
+
+  const token = authHeader.slice(7).trim();
+  const user = await verifySupabaseToken(token);
+  if (!user || (!user.id && !user.sub)) {
+    return sendJson(req, res, 401, {
+      ok: false,
+      error: 'INVALID_TOKEN',
+      message: 'Session token invalid or expired. Please sign in again.'
+    });
+  }
+
+  let body = {};
+  try {
+    body = await parseJsonBody(req);
+  } catch (_) {}
+
+  const uid = resolveCanonicalScholarId(user.id || user.sub);
+  const email = resolveCleanScholarEmail(user.email || body.email || '');
+  const verified = isUserEmailVerified(user) || Boolean(body.emailVerified);
+
+  const rawName = body.displayName || body.display_name || user.user_metadata?.full_name || user.raw_user_meta_data?.full_name || '';
+  const rawUsername = body.username || user.user_metadata?.username || '';
+  const avatar = body.avatar || user.user_metadata?.avatar || '👩‍🔬';
+
+  let scholarName;
+  if (rawName && rawName !== 'Student') {
+    scholarName = resolveCleanScholarName(rawName, email);
+  } else if (!rawName && !user.user_metadata?.full_name && !user.raw_user_meta_data?.full_name) {
+    scholarName = email ? resolveCleanScholarName('', email) : 'Profile incomplete';
+  } else {
+    scholarName = resolveCleanScholarName(rawName, email);
+  }
+
+  const scholarRecord = {
+    id: uid,
+    email,
+    emailVerified: verified,
+    name: scholarName,
+    username: resolveCleanScholarUsername(rawUsername, email),
+    avatar,
+    createdAt: user.created_at || body.createdAt || new Date().toISOString(),
+    createdAtDisplay: formatIstDateTime(user.created_at || body.createdAt),
+    lastActive: user.last_sign_in_at || new Date().toISOString(),
+    lastActiveDisplay: formatIstDateTime(user.last_sign_in_at || new Date()),
+    lifetimePoints: Math.max(Number(body.lifetimePoints || 0), 0),
+    weeklyPoints: Math.max(Number(body.weeklyPoints || 0), 0),
+    quizzesCompleted: Math.max(Number(body.quizzesCompleted || 0), 0)
+  };
+
+  upsertScholarInRegistry(scholarRecord);
+
+  // Background sync to Supabase table if configured
+  const config = getSupabaseConfig();
+  if (config.configured && config.url && config.anonKey) {
+    syncProfileRowToCloud(config, token, {
+      id: uid,
+      email,
+      display_name: scholarRecord.name,
+      username: scholarRecord.username,
+      avatar,
+      bio: body.bio || '',
+      course: body.course || '',
+      institution: body.institution || '',
+      interests: body.interests || '',
+      updated_at: new Date().toISOString()
+    }).catch(() => {});
+  }
+
+  return sendJson(req, res, 200, {
+    ok: true,
+    synced: true,
+    student: scholarRecord
+  });
 }
 
 // Test-environment mock database store for hermetic analytics unit tests
@@ -3459,23 +3564,48 @@ async function fetchUnifiedStudentData(config, adminToken) {
   // Hermetic test mock database support
   if (process.env.NODE_ENV === 'test') {
     if (Array.isArray(testDatabaseStore.auth_users) && testDatabaseStore.auth_users.length > 0) {
+      const profMap = new Map();
+      for (const p of testDatabaseStore.profiles || []) {
+        if (p && p.id) profMap.set(p.id, p);
+      }
+      const progressMap = new Map();
+      for (const lp of testDatabaseStore.learning_progress || []) {
+        if (lp && lp.user_id) progressMap.set(lp.user_id, lp);
+      }
+
       const students = testDatabaseStore.auth_users.map(u => {
-        const email = u.email || 'scholar@biobuddy.edu';
-        const rawName = u.user_metadata?.full_name || u.raw_user_meta_data?.full_name || (u.email ? u.email.split('@')[0] : 'Student');
-        const rawUsername = u.user_metadata?.username || (u.email ? u.email.split('@')[0] : 'scholar');
+        const prof = profMap.get(u.id) || {};
+        const prog = progressMap.get(u.id) || {};
+        const email = u.email || prof.email || 'scholar@biobuddy.edu';
+        const hasProf = Boolean(prof && prof.id);
+        const meta = u.user_metadata || u.raw_user_meta_data || {};
+        const rawName = prof.display_name || meta.full_name || meta.name || '';
+        const rawUsername = prof.username || meta.username || '';
+
+        let resolvedName;
+        if (rawName && rawName !== 'Student') {
+          resolvedName = resolveCleanScholarName(rawName, email);
+        } else if (!hasProf && !meta.full_name && !meta.name) {
+          resolvedName = 'Profile incomplete';
+        } else {
+          resolvedName = resolveCleanScholarName(rawName, email);
+        }
+
+        const resolvedUsername = rawUsername ? resolveCleanScholarUsername(rawUsername, email) : resolveCleanScholarUsername('', email);
+
         return {
           id: u.id,
           email,
           emailVerified: isUserEmailVerified(u),
-          name: resolveCleanScholarName(rawName, email),
-          username: resolveCleanScholarUsername(rawUsername, email),
-          avatar: u.user_metadata?.avatar || '👩‍🔬',
+          name: resolvedName,
+          username: resolvedUsername,
+          avatar: prof.avatar || meta.avatar || '👩‍🔬',
           createdAt: u.created_at || new Date().toISOString(),
           createdAtDisplay: formatIstDateTime(u.created_at),
-          lastActive: u.last_sign_in_at || u.created_at || new Date().toISOString(),
-          lastActiveDisplay: formatIstDateTime(u.last_sign_in_at || u.created_at),
-          lifetimePoints: u.lifetime_points || 0,
-          quizzesCompleted: u.quizzes_completed || 0
+          lastActive: u.last_sign_in_at || prog.updated_at || prog.last_active_date || u.created_at || new Date().toISOString(),
+          lastActiveDisplay: formatIstDateTime(u.last_sign_in_at || prog.updated_at || prog.last_active_date || u.created_at),
+          lifetimePoints: Number(prog.lifetime_points || u.lifetime_points || 0),
+          quizzesCompleted: Number(prog.quizzes_completed || u.quizzes_completed || 0)
         };
       });
       return {
@@ -3517,6 +3647,14 @@ async function fetchUnifiedStudentData(config, adminToken) {
         source: 'authoritative_registry',
         sourceLabel: 'Authoritative Synchronized Student Registry (Hermetic Test)',
         students: testDatabaseStore.registered_scholars
+      };
+    }
+    if (testDatabaseStore.usePersistentRegistry) {
+      const persistentScholars = loadPersistentScholarsRegistry();
+      return {
+        source: 'authoritative_registry',
+        sourceLabel: 'Authoritative Synchronized Student Registry (Hermetic Test)',
+        students: persistentScholars
       };
     }
     return {
@@ -3724,7 +3862,16 @@ async function fetchUnifiedStudentData(config, adminToken) {
         ? Boolean(reg.emailVerified)
         : (isUserEmailVerified(reg) || Boolean(p?.email));
 
-      const rawName = p?.display_name || reg?.name || (email ? email.split('@')[0] : 'Student');
+      const hasProf = Boolean(p && (p.display_name || p.username));
+      const rawName = p?.display_name || reg?.name || '';
+      let name;
+      if (rawName && rawName !== 'Student') {
+        name = resolveCleanScholarName(rawName, email);
+      } else if (!hasProf && !reg?.name) {
+        name = 'Profile incomplete';
+      } else {
+        name = resolveCleanScholarName(rawName || '', email);
+      }
       const rawUsername = p?.username || reg?.username || (email ? email.split('@')[0] : 'scholar');
 
       const avatar = p?.avatar || reg?.avatar || '👩‍🔬';
@@ -5052,6 +5199,11 @@ const server = http.createServer((req, res) => {
     return handleAdminHealth(req, res);
   }
 
+  // Student Profile Registration & Real-Time Sync Route
+  if ((pathname === '/api/profile/sync' || pathname === '/api/auth/register-profile') && method === 'POST') {
+    return handleProfileSync(req, res);
+  }
+
   // Activity Tracking Route
   if (pathname === '/api/activity/track' && method === 'POST') {
     return handleActivityTrack(req, res);
@@ -5257,5 +5409,6 @@ module.exports = {
   serverAchievementsService,
   handleAchievements,
   handleAchievementEvent,
-  handleAchievementsReconcile
+  handleAchievementsReconcile,
+  handleProfileSync
 };

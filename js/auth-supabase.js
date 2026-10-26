@@ -1089,6 +1089,31 @@
           await this.client.from('user_badges').upsert(badgeRows, { onConflict: 'user_id,badge_id' }).catch(() => {});
         }
 
+        // 4. Synchronize profile with BioBuddy authoritative backend directory
+        const token = this.getToken();
+        if (token) {
+          fetch('/api/profile/sync', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({
+              displayName: profile.displayName || profilePayload.display_name,
+              username: profile.username || profilePayload.username,
+              avatar: profile.avatar || profilePayload.avatar,
+              email: profilePayload.email,
+              lifetimePoints: profile.lifetimePoints || 0,
+              weeklyPoints: profile.weeklyPoints || 0,
+              quizzesCompleted: profile.quizzesCompleted || 0,
+              bio: profile.bio || '',
+              course: profile.course || '',
+              institution: profile.institution || '',
+              interests: profile.interests || ''
+            })
+          }).catch(() => {});
+        }
+
         return { ok: true };
       } catch (err) {
         console.warn('[BioBuddy Auth] Error syncing profile to cloud:', err.message);

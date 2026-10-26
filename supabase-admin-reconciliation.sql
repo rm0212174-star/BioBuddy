@@ -168,8 +168,8 @@ begin
     u.email_confirmed_at,
     u.created_at,
     u.last_sign_in_at,
-    coalesce(p.display_name, u.raw_user_meta_data->>'full_name', u.raw_user_meta_data->>'name', split_part(u.email, '@', 1), 'Scholar')::text as display_name,
-    coalesce(p.username, split_part(u.email, '@', 1), 'scholar')::text as username,
+    coalesce(nullif(p.display_name, ''), nullif(u.raw_user_meta_data->>'full_name', ''), nullif(u.raw_user_meta_data->>'name', ''), nullif(split_part(u.email, '@', 1), ''), 'Profile incomplete')::text as display_name,
+    coalesce(nullif(p.username, ''), nullif(split_part(u.email, '@', 1), ''), 'scholar')::text as username,
     coalesce(p.avatar, '👩‍🔬')::text as avatar,
     coalesce(lp.lifetime_points, 0::bigint) as lifetime_points,
     coalesce(lp.quizzes_completed, 0::integer) as quizzes_completed
@@ -182,5 +182,5 @@ $$;
 
 -- Grant execution permission strictly to authenticated users (function self-checks admin email)
 grant execute on function public.get_admin_student_directory() to authenticated;
-grant select on public.profiles to anon, authenticated;
-grant select on public.learning_progress to anon, authenticated;
+grant select, insert, update on public.profiles to anon, authenticated;
+grant select, insert, update on public.learning_progress to anon, authenticated;
