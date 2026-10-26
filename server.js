@@ -685,7 +685,8 @@ Pedagogical and Academic Standards:
 - For laboratory protocols, highlight necessary biosafety precautions (PPE, autoclaving, chemical fume hood). Never fabricate exact protocol conditions when they inherently depend on specific reagents, organism strains, or equipment models.
 - Never invent fabricated papers, author names, DOIs, or citations. Clearly state when a literature source requires empirical database verification (e.g., PubMed, NCBI).
 - Answer general inquiries from students across adjacent scientific fields helpfully and accurately. Format answers in clean, readable Markdown.
-- Format mathematical, physical, and chemical formulas using standard LaTeX math delimiters ($...$ for inline formulas, $$...$$ for standalone display equations). Always use \text{...} for units and chemical names (e.g. $58.44\text{ g/mol}$, $\text{Na}^+$). Ensure all LaTeX formulas are well-formed with matching braces and delimiters.`;
+- Format mathematical, physical, and chemical formulas using standard LaTeX math delimiters ($...$ for inline formulas, $$...$$ for standalone display equations). Always use \text{...} for units and chemical names (e.g. $58.44\text{ g/mol}$, $\text{Na}^+$). Ensure all LaTeX formulas are well-formed with matching braces and delimiters.
+- For nucleic acid bases and base pairing, write them cleanly as standard biochemical notation without LaTeX text tags (e.g., Adenine (A), Thymine (T), Cytosine (C), Guanine (G), Uracil (U), A–T base pairs, G–C base pairs, A = T, G ≡ C). Never generate raw \text or mangled ext prefixes for base letters (e.g. never write \text{A}, \text A, or extA).`;
 
 // Helper: check if server has a valid configured Gemini key
 function getGeminiApiKey() {
@@ -1187,6 +1188,58 @@ async function handleTest(req, res) {
 }
 
 /**
+ * Normalizes nucleic acid base notations and eliminates raw LaTeX or mangled text artifacts
+ * (e.g. extA, extT, extC, extG, \text{A}, \text{T}, \text{C}, \text{G}).
+ * Guarantees that legitimate scientific vocabulary (extension, extraction, extremophile,
+ * extracellular, external, extinction, textbook, next, context, etc.) is NEVER corrupted.
+ */
+function normalizeDnaBaseNotation(input) {
+  if (!input || typeof input !== 'string') return '';
+  let s = input;
+
+  // 1. Explicit DNA/RNA base names with artifacts in parentheses:
+  // Handles: Adenine (extA), **Adenine** (extA), **Adenine (extA)**, Adenine (\text{A}), Adenine ($\text{A}$), Adenine (\text A)
+  s = s.replace(/(\*{1,2})?\b(Adenine|Thymine|Cytosine|Guanine|Uracil)\b(\*{1,2})?\s*\(\s*(?:\$?\\*(?:text|mathrm|textnormal)?\{?\s*|ext\s*)?([ATCGU])\}?\$?\s*\)(\*{1,2})?/gi, (m, b1, name, b2, letter, b3) => {
+    const capName = name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
+    const l = letter.toUpperCase();
+    if (b1 && b3 && b1 === b3) return `${b1}${capName} (${l})${b1}`;
+    if (b1 && b2 && b1 === b2) return `${b1}${capName}${b1} (${l})`;
+    if (b1) return `${b1}${capName} (${l})${b1}`;
+    return `${capName} (${l})`;
+  });
+
+  // 2. Base names followed by colon or equals: e.g. Adenine: extA -> Adenine: A
+  s = s.replace(/\b(Adenine|Thymine|Cytosine|Guanine|Uracil)\s*[:=]\s*(?:\$?\\*(?:text|mathrm|textnormal)?\{?\s*|ext\s*)?([ATCGU])\}?\$?/gi, (m, name, letter) => {
+    const capName = name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
+    return `${capName}: ${letter.toUpperCase()}`;
+  });
+
+  // 3. Full base names inside math or \text{...}
+  // e.g. $\text{Adenine}$ -> Adenine, \text{Thymine} -> Thymine
+  s = s.replace(/\$(?:\\*(?:text|mathrm|textnormal)\{)?(Adenine|Thymine|Cytosine|Guanine|Uracil)\}?\$/gi, '$1');
+  s = s.replace(/\\(?:text|mathrm|textnormal)\{(Adenine|Thymine|Cytosine|Guanine|Uracil)\}/gi, '$1');
+
+  // 4. Deoxynucleotides: \text{dA}, \text{dT}, \text{dC}, \text{dG} or ext(dA), extdA
+  s = s.replace(/\\(?:text|mathrm|textnormal)\{d([ATCGU])\}/gi, 'd$1');
+  s = s.replace(/\bext\s*d([ATCGU])\b/gi, 'd$1');
+
+  // 5. Base pairing notation with \text or ext:
+  // e.g. \text{A–T}, \text{A-T}, \text{C–G}, \text{C-G}, \text{A}=\text{T}, \text{C}\equiv\text{G}
+  s = s.replace(/\\(?:text|mathrm|textnormal)\{([ATCGU])\s*([–\-=—\:\≡]+)\s*([ATCGU])\}/g, '$1$2$3');
+
+  // 6. Single base letter in \text{...} or \text A
+  s = s.replace(/\\(?:text|mathrm|textnormal)\{([ATCGU])\}/g, '$1');
+  s = s.replace(/\\(?:text|mathrm|textnormal)\s+([ATCGU])\b/g, '$1');
+
+  // 7. Standalone artifact words extA, extT, extC, extG, extU (strictly bounded by word boundaries)
+  // Must NEVER match extension, extraction, extremophile, extracellular, external, etc.
+  s = s.replace(/\bext([ATCGU])\b/g, '$1');
+  s = s.replace(/\bext\(([ATCGU])\)/g, '($1)');
+
+  return s;
+}
+
+/**
  * Helper to execute Gemini generateContent request with bounded retries for transient limits
  */
 async function callGeminiApi(apiKey, model, contents, signal, allowRetry = true) {
@@ -1206,7 +1259,7 @@ async function callGeminiApi(apiKey, model, contents, signal, allowRetry = true)
       }
     });
 
-    const responseText = response?.text || '';
+    const responseText = normalizeDnaBaseNotation(response?.text || '');
     activeVerifiedModel = model;
     activeModelVerified = true;
     lastConnectivityError = null;
@@ -1484,9 +1537,10 @@ async function handleChat(req, res) {
       lastConnectivityError = null;
 
       const updatedUsage = recordUserQuestionSuccess(userKey, rawPrompt);
+      const normalizedFullText = normalizeDnaBaseNotation(accumulated);
       res.write(`data: ${JSON.stringify({
         done: true,
-        text: accumulated,
+        text: normalizedFullText,
         model: targetModel,
         allowance: {
           used: updatedUsage.count,

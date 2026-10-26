@@ -237,6 +237,61 @@
     }
 
     /**
+     * Normalizes nucleic acid base notations and eliminates raw LaTeX or mangled text artifacts
+     * (e.g. extA, extT, extC, extG, \text{A}, \text{T}, \text{C}, \text{G}).
+     * Guarantees that legitimate scientific vocabulary (extension, extraction, extremophile,
+     * extracellular, external, extinction, textbook, next, context, etc.) is NEVER corrupted.
+     *
+     * @param {string} input - Raw scientific or markdown text
+     * @returns {string} Clean scientific text with standardized base notation
+     */
+    normalizeDnaBaseNotation(input) {
+      if (!input || typeof input !== 'string') return '';
+      let s = input;
+
+      // 1. Explicit DNA/RNA base names with artifacts in parentheses:
+      // Handles: Adenine (extA), **Adenine** (extA), **Adenine (extA)**, Adenine (\text{A}), Adenine ($\text{A}$), Adenine (\text A)
+      s = s.replace(/(\*{1,2})?\b(Adenine|Thymine|Cytosine|Guanine|Uracil)\b(\*{1,2})?\s*\(\s*(?:\$?\\*(?:text|mathrm|textnormal)?\{?\s*|ext\s*)?([ATCGU])\}?\$?\s*\)(\*{1,2})?/gi, (m, b1, name, b2, letter, b3) => {
+        const capName = name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
+        const l = letter.toUpperCase();
+        if (b1 && b3 && b1 === b3) return `${b1}${capName} (${l})${b1}`;
+        if (b1 && b2 && b1 === b2) return `${b1}${capName}${b1} (${l})`;
+        if (b1) return `${b1}${capName} (${l})${b1}`;
+        return `${capName} (${l})`;
+      });
+
+      // 2. Base names followed by colon or equals: e.g. Adenine: extA -> Adenine: A
+      s = s.replace(/\b(Adenine|Thymine|Cytosine|Guanine|Uracil)\s*[:=]\s*(?:\$?\\*(?:text|mathrm|textnormal)?\{?\s*|ext\s*)?([ATCGU])\}?\$?/gi, (m, name, letter) => {
+        const capName = name.charAt(0).toUpperCase() + name.slice(1).toLowerCase();
+        return `${capName}: ${letter.toUpperCase()}`;
+      });
+
+      // 3. Full base names inside math or \text{...}
+      // e.g. $\text{Adenine}$ -> Adenine, \text{Thymine} -> Thymine
+      s = s.replace(/\$(?:\\*(?:text|mathrm|textnormal)\{)?(Adenine|Thymine|Cytosine|Guanine|Uracil)\}?\$/gi, '$1');
+      s = s.replace(/\\(?:text|mathrm|textnormal)\{(Adenine|Thymine|Cytosine|Guanine|Uracil)\}/gi, '$1');
+
+      // 4. Deoxynucleotides: \text{dA}, \text{dT}, \text{dC}, \text{dG} or ext(dA), extdA
+      s = s.replace(/\\(?:text|mathrm|textnormal)\{d([ATCGU])\}/gi, 'd$1');
+      s = s.replace(/\bext\s*d([ATCGU])\b/gi, 'd$1');
+
+      // 5. Base pairing notation with \text or ext:
+      // e.g. \text{A–T}, \text{A-T}, \text{C–G}, \text{C-G}, \text{A}=\text{T}, \text{C}\equiv\text{G}
+      s = s.replace(/\\(?:text|mathrm|textnormal)\{([ATCGU])\s*([–\-=—\:\≡]+)\s*([ATCGU])\}/g, '$1$2$3');
+
+      // 6. Single base letter in \text{...} or \text A
+      s = s.replace(/\\(?:text|mathrm|textnormal)\{([ATCGU])\}/g, '$1');
+      s = s.replace(/\\(?:text|mathrm|textnormal)\s+([ATCGU])\b/g, '$1');
+
+      // 7. Standalone artifact words extA, extT, extC, extG, extU (strictly bounded by word boundaries)
+      // Must NEVER match extension, extraction, extremophile, extracellular, external, etc.
+      s = s.replace(/\bext([ATCGU])\b/g, '$1');
+      s = s.replace(/\bext\(([ATCGU])\)/g, '($1)');
+
+      return s;
+    }
+
+    /**
      * Formats scientific text into safe, responsive HTML.
      * Uses KaTeX if available on client, otherwise employs internal high-fidelity scientific parser.
      *
@@ -247,6 +302,7 @@
     formatText(input, options = {}) {
       if (!input || typeof input !== 'string') return '';
 
+      input = this.normalizeDnaBaseNotation(input);
       this.checkKaTeX();
       const { text: shielded, tokens } = this.shieldTokens(input);
       const { text: isolated, mathTokens } = this.extractMathTokens(shielded);
@@ -311,6 +367,9 @@
       text = text.replace(/\bon\w+\s*=\s*[^>\s]+/gi, '');
       text = text.replace(/javascript\s*:/gi, '');
 
+      // Normalize DNA base notation and LaTeX artifacts before shielding
+      text = this.normalizeDnaBaseNotation(text);
+
       // 2. Shield code and currency tokens, then extract math
       const { text: shielded, tokens } = this.shieldTokens(text);
       const { text: isolated, mathTokens } = this.extractMathTokens(shielded);
@@ -321,6 +380,7 @@
 
       // Apply unbracketed scientific notations (T_m, CaCl2, Ca2+, ΔG, etc.)
       md = this.replaceUnbracketedScientific(md);
+      md = this.normalizeDnaBaseNotation(md);
 
       // 3. Markdown Tables (GFM syntax)
       md = md.replace(/(?:^|\n)\|(.+)\|\n\|[-:| ]+\|\n((?:\|.+\|\n?)+)/g, (match, header, rows) => {
@@ -439,12 +499,14 @@
     renderMathInternal(math, isDisplayMode = false, isTopLevel = true) {
       try {
         let m = String(math || '').trim();
+        m = this.normalizeDnaBaseNotation(m);
         if (isTopLevel) {
           m = escapeHtml(m);
         }
 
         // \text{...}, \mathrm{...}, \textnormal{...}, \operatorname{...}
         m = m.replace(/\\(?:text|mathrm|textnormal|operatorname)\{([^{}]+)\}/g, '<span class="sci-text">$1</span>');
+        m = m.replace(/\\(?:text|mathrm|textnormal|operatorname)\s+([a-zA-Z0-9_\-]+)/g, '<span class="sci-text">$1</span>');
         m = m.replace(/\\mathbf\{([^{}]+)\}/g, '<strong>$1</strong>');
         m = m.replace(/\\mathit\{([^{}]+)\}/g, '<em>$1</em>');
 
@@ -498,7 +560,7 @@
      * without surrounding dollar delimiters.
      */
     replaceUnbracketedScientific(text) {
-      let t = text;
+      let t = this.normalizeDnaBaseNotation(text);
 
       // 1. Thermodynamic Free Energy Notation: Delta G, \Delta G, Delta G°', Delta H, Delta S
       t = t.replace(/(?:\\Delta|Delta|Δ)\s*G(?:\^?\{?(?:°\'|°|0\'|\*\'|[a-zA-Z0-9_]+)\}?)?/g, (match) => {
@@ -566,6 +628,7 @@
     cleanPlainText(input) {
       if (!input || typeof input !== 'string') return '';
 
+      input = this.normalizeDnaBaseNotation(input);
       const { text: shielded, tokens } = this.shieldTokens(input);
       let s = shielded;
 
@@ -582,6 +645,7 @@
 
       // \text{...}, \mathrm{...}, \mathbf{...}, etc.
       s = s.replace(/\\(?:text|mathrm|mathbf|mathit)\{([^{}]+)\}/g, '$1');
+      s = s.replace(/\\(?:text|mathrm|mathbf|mathit)\s+([a-zA-Z0-9_\-]+)/g, '$1');
 
       // Square roots \sqrt{x} -> √(x)
       s = s.replace(/\\sqrt\{([^{}]+)\}/g, '√($1)');
