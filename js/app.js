@@ -4293,7 +4293,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       let xpEntries = [];
 
-      // 1. Fetch authoritative global XP standings
+      // 1. Fetch points leaderboard from client auth
       try {
         if (window.BioBuddyAuth && typeof window.BioBuddyAuth.fetchPointsLeaderboard === 'function') {
           const cloudXp = await window.BioBuddyAuth.fetchPointsLeaderboard({ limit: 25, sort: 'weekly' });
@@ -4305,20 +4305,58 @@ document.addEventListener('DOMContentLoaded', () => {
         console.warn('[Leaderboard] Auth points notice:', e.message);
       }
 
-      // 2. Direct API fallback if needed
-      if (xpEntries.length === 0) {
-        try {
-          const res = await fetch('/api/leaderboard?limit=25&sort=weekly');
-          if (res.ok) {
-            const data = await res.json();
-            if (data && Array.isArray(data.leaderboard)) {
-              xpEntries = data.leaderboard;
+      // 2. Authoritative server merge: ensures all eligible qualifying scholars are present globally
+      try {
+        const res = await fetch('/api/leaderboard?limit=25&sort=weekly');
+        if (res.ok) {
+          const data = await res.json();
+          if (data && Array.isArray(data.leaderboard)) {
+            const byId = new Map();
+            for (const e of data.leaderboard) {
+              const uid = e.userId || e.id;
+              if (uid) byId.set(uid, e);
             }
+            for (const xe of xpEntries) {
+              const uid = xe.userId || xe.id;
+              if (!uid) continue;
+              if (!byId.has(uid)) {
+                byId.set(uid, xe);
+              } else {
+                const srv = byId.get(uid);
+                const hasAuthenticName = xe.displayName && xe.displayName !== 'Scholar' && xe.displayName !== 'Student';
+                byId.set(uid, {
+                  ...srv,
+                  displayName: hasAuthenticName ? xe.displayName : (srv.displayName || xe.displayName || 'Scholar'),
+                  username: (xe.username && xe.username !== 'scholar') ? xe.username : (srv.username || xe.username || 'scholar'),
+                  avatar: (xe.avatar && xe.avatar !== '👩‍🔬') ? xe.avatar : (srv.avatar || xe.avatar || '👩‍🔬'),
+                  weeklyPoints: Math.max(Number(srv.weeklyPoints || 0), Number(xe.weeklyPoints || 0)),
+                  lifetimePoints: Math.max(Number(srv.lifetimePoints || 0), Number(xe.lifetimePoints || 0)),
+                  challengesCompleted: Math.max(Number(srv.challengesCompleted || 0), Number(xe.challengesCompleted || 0)),
+                  isCurrentUser: Boolean(srv.isCurrentUser || xe.isCurrentUser)
+                });
+              }
+            }
+            xpEntries = Array.from(byId.values());
           }
-        } catch (e) {
-          console.warn('[Leaderboard] Server points notice:', e.message);
         }
+      } catch (e) {
+        console.warn('[Leaderboard] Server points notice:', e.message);
       }
+
+      // Sort and rank consistently
+      xpEntries.sort((a, b) => {
+        const bW = Number(b.weeklyPoints || 0);
+        const aW = Number(a.weeklyPoints || 0);
+        if (bW !== aW) return bW - aW;
+        const bL = Number(b.lifetimePoints || 0);
+        const aL = Number(a.lifetimePoints || 0);
+        if (bL !== aL) return bL - aL;
+        const bC = Number(b.challengesCompleted || 0);
+        const aC = Number(a.challengesCompleted || 0);
+        if (bC !== aC) return bC - aC;
+        return String(a.userId || '').localeCompare(String(b.userId || ''));
+      });
+      xpEntries.forEach((e, idx) => { e.rank = idx + 1; });
 
       if (tableBody) {
         if (!xpEntries || xpEntries.length === 0) {

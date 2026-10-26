@@ -582,6 +582,46 @@
                 </div>
               </div>
 
+              <!-- Card 3b: Matching Student Profiles (Phase 3) -->
+              <div class="admin-stat-card card-teal">
+                <div class="admin-stat-icon stat-icon-teal"><i data-lucide="user-check"></i></div>
+                <div class="admin-stat-info">
+                  <span class="admin-stat-val">${s.accountsWithProfile !== undefined ? s.accountsWithProfile : s.totalRegistered}</span>
+                  <span class="admin-stat-label">Matching Student Profiles</span>
+                  <span class="admin-stat-sub">Synchronized profile records</span>
+                </div>
+              </div>
+
+              <!-- Card 3c: Completed Quiz Attempts (Phase 3) -->
+              <div class="admin-stat-card card-emerald">
+                <div class="admin-stat-icon stat-icon-emerald"><i data-lucide="award"></i></div>
+                <div class="admin-stat-info">
+                  <span class="admin-stat-val">${s.accountsWithQuizAttempts !== undefined ? s.accountsWithQuizAttempts : 0}</span>
+                  <span class="admin-stat-label">Completed Quiz Attempts (&ge;1)</span>
+                  <span class="admin-stat-sub">Scholars with saved attempts</span>
+                </div>
+              </div>
+
+              <!-- Card 3d: No Quiz Attempts (Phase 3) -->
+              <div class="admin-stat-card card-indigo">
+                <div class="admin-stat-icon stat-icon-sky"><i data-lucide="circle-slash"></i></div>
+                <div class="admin-stat-info">
+                  <span class="admin-stat-val">${s.accountsWithoutQuizAttempts !== undefined ? s.accountsWithoutQuizAttempts : 0}</span>
+                  <span class="admin-stat-label">No Quiz Attempts (0)</span>
+                  <span class="admin-stat-sub">Registered, pending first quiz</span>
+                </div>
+              </div>
+
+              <!-- Card 3e: Profiles Requiring Reconciliation (Phase 3) -->
+              <div class="admin-stat-card card-purple">
+                <div class="admin-stat-icon stat-icon-purple"><i data-lucide="alert-triangle"></i></div>
+                <div class="admin-stat-info">
+                  <span class="admin-stat-val">${s.profilesRequiringReconciliation !== undefined ? s.profilesRequiringReconciliation : 0}</span>
+                  <span class="admin-stat-label">Profiles Needing Reconciliation</span>
+                  <span class="admin-stat-sub">Incomplete profiles or legacy IDs</span>
+                </div>
+              </div>
+
               <!-- Card 4: Registrations Today -->
               <div class="admin-stat-card card-cyan">
                 <div class="admin-stat-icon stat-icon-cyan"><i data-lucide="user-plus"></i></div>
@@ -713,6 +753,19 @@
               </div>
             </div>
 
+            <!-- Directory Summary Bar (Phase 3 Audit Counts) -->
+            <div class="admin-directory-summary-bar" role="region" aria-label="Student Directory Summary Counts">
+              <span class="admin-dir-summary-item"><i data-lucide="users" class="btn-icon"></i> <strong>${s.totalRegistered}</strong> Total Registered</span>
+              <span class="admin-dir-summary-divider">|</span>
+              <span class="admin-dir-summary-item text-success"><i data-lucide="user-check" class="btn-icon"></i> <strong>${s.accountsWithProfile !== undefined ? s.accountsWithProfile : s.totalRegistered}</strong> Matching Profiles</span>
+              <span class="admin-dir-summary-divider">|</span>
+              <span class="admin-dir-summary-item text-primary"><i data-lucide="award" class="btn-icon"></i> <strong>${s.accountsWithQuizAttempts !== undefined ? s.accountsWithQuizAttempts : 0}</strong> Completed &ge;1 Quiz</span>
+              <span class="admin-dir-summary-divider">|</span>
+              <span class="admin-dir-summary-item text-muted"><i data-lucide="circle-slash" class="btn-icon"></i> <strong>${s.accountsWithoutQuizAttempts !== undefined ? s.accountsWithoutQuizAttempts : 0}</strong> No Quiz Attempts</span>
+              <span class="admin-dir-summary-divider">|</span>
+              <span class="admin-dir-summary-item text-warning"><i data-lucide="alert-triangle" class="btn-icon"></i> <strong>${s.profilesRequiringReconciliation !== undefined ? s.profilesRequiringReconciliation : 0}</strong> Reconciliation</span>
+            </div>
+
             <!-- Table Toolbar: Search, Verification Filter, Sort, Limit -->
             <div class="admin-table-toolbar">
               <div class="admin-search-wrap">
@@ -735,6 +788,9 @@
                     <option value="all" ${this.verifiedFilter === 'all' ? 'selected' : ''}>All Accounts</option>
                     <option value="verified" ${this.verifiedFilter === 'verified' ? 'selected' : ''}>Verified Only</option>
                     <option value="unverified" ${this.verifiedFilter === 'unverified' ? 'selected' : ''}>Unverified Only</option>
+                    <option value="has_quiz" ${this.verifiedFilter === 'has_quiz' ? 'selected' : ''}>Completed Quiz (&ge;1)</option>
+                    <option value="no_quiz" ${this.verifiedFilter === 'no_quiz' ? 'selected' : ''}>No Quiz Attempts (0)</option>
+                    <option value="reconciliation" ${this.verifiedFilter === 'reconciliation' ? 'selected' : ''}>Needs Reconciliation</option>
                   </select>
                 </div>
 
@@ -1064,6 +1120,10 @@
           ? `<span class="badge badge-success"><i data-lucide="check" class="badge-icon"></i> Verified</span>`
           : `<span class="badge badge-warning"><i data-lucide="clock" class="badge-icon"></i> Pending</span>`;
 
+        const quizBadge = (Number(s.quizzesCompleted || 0) > 0)
+          ? `<span class="badge badge-info" title="${s.quizzesCompleted} quiz attempt(s) recorded"><i data-lucide="award" class="badge-icon"></i> ${s.quizzesCompleted} Quiz${s.quizzesCompleted === 1 ? '' : 'zes'}</span>`
+          : `<span class="badge badge-secondary" title="No completed quiz attempts recorded"><i data-lucide="circle-slash" class="badge-icon"></i> 0 Quizzes</span>`;
+
         let lastActiveHtml = '';
         if (!s.lastActiveDisplay || s.lastActiveDisplay === 'Never Active' || s.lastActiveDisplay === 'N/A' || s.lastActiveDisplay === 'Unknown') {
           lastActiveHtml = `<span class="admin-not-available">Not available</span>`;
@@ -1119,7 +1179,10 @@
               </div>
             </td>
             <td data-label="Email Verification" class="admin-col-status">
-              ${verifiedBadge}
+              <div class="admin-status-badge-wrap">
+                ${verifiedBadge}
+                ${quizBadge}
+              </div>
             </td>
             <td data-label="Joined On (IST)" class="admin-col-joined admin-date-cell">
               <span class="admin-date-val" title="${escapeHtml(joinedDisplay)}">${escapeHtml(joinedDisplay)}</span>
@@ -1166,6 +1229,10 @@
           ? `<span class="badge badge-success"><i data-lucide="check" class="badge-icon"></i> Verified</span>`
           : `<span class="badge badge-warning"><i data-lucide="clock" class="badge-icon"></i> Pending</span>`;
 
+        const quizBadge = (Number(s.quizzesCompleted || 0) > 0)
+          ? `<span class="badge badge-info" title="${s.quizzesCompleted} quiz attempt(s) recorded"><i data-lucide="award" class="badge-icon"></i> ${s.quizzesCompleted} Quiz${s.quizzesCompleted === 1 ? '' : 'zes'}</span>`
+          : `<span class="badge badge-secondary" title="No completed quiz attempts recorded"><i data-lucide="circle-slash" class="badge-icon"></i> 0 Quizzes</span>`;
+
         let lastActiveHtml = '';
         if (!s.lastActiveDisplay || s.lastActiveDisplay === 'Never Active' || s.lastActiveDisplay === 'N/A' || s.lastActiveDisplay === 'Unknown') {
           lastActiveHtml = `<span class="admin-not-available">Not available</span>`;
@@ -1190,6 +1257,7 @@
               </div>
               <div class="admin-scard-status">
                 ${verifiedBadge}
+                ${quizBadge}
               </div>
             </div>
 

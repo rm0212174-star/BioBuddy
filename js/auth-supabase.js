@@ -1366,54 +1366,47 @@
      */
     async fetchPointsLeaderboard({ limit = 25, sort = 'weekly' } = {}) {
       await this.init();
-      if (!this.isConfigured() || !this.client) {
+
+      const fetchServerLeaderboard = async () => {
         try {
-          const sRes = await fetch(`/api/leaderboard?limit=${limit}&sort=${encodeURIComponent(sort)}`);
-          if (sRes.ok) {
-            const sData = await sRes.json();
-            if (sData && Array.isArray(sData.leaderboard)) {
-              return { ok: true, total: sData.leaderboard.length, leaderboard: sData.leaderboard };
+          const sRes = await fetch(`/api/leaderboard?limit=${limit}&sort=${encodeURIComponent(sort)}`).catch(() => null);
+          if (sRes && sRes.ok) {
+            const sData = await sRes.json().catch(() => null);
+            if (sData && Array.isArray(sData.leaderboard) && sData.leaderboard.length > 0) {
+              return sData.leaderboard;
             }
           }
         } catch (_) {}
+        return [];
+      };
+
+      if (!this.isConfigured() || !this.client) {
+        const serverEntries = await fetchServerLeaderboard();
+        if (serverEntries.length > 0) {
+          return { ok: true, total: serverEntries.length, leaderboard: serverEntries };
+        }
         return { ok: false, error: 'NOT_CONFIGURED', leaderboard: [] };
       }
 
       try {
-        const { data: progressRows, error: progErr } = await this.client
-          .from('learning_progress')
-          .select('user_id, lifetime_points, weekly_points, streak_days, quizzes_completed, quizzes_correct')
-          .order('weekly_points', { ascending: false })
-          .order('lifetime_points', { ascending: false })
-          .order('quizzes_completed', { ascending: false })
-          .order('user_id', { ascending: true })
-          .limit(limit);
+        const [progResult, serverEntries] = await Promise.all([
+          Promise.resolve(
+            this.client
+              .from('learning_progress')
+              .select('user_id, lifetime_points, weekly_points, streak_days, quizzes_completed, quizzes_correct')
+              .order('weekly_points', { ascending: false })
+              .order('lifetime_points', { ascending: false })
+              .order('quizzes_completed', { ascending: false })
+              .order('user_id', { ascending: true })
+              .limit(limit)
+          ).catch(err => ({ data: null, error: err })),
+          fetchServerLeaderboard()
+        ]);
 
-        if (progErr || !progressRows || progressRows.length <= 1) {
-          const sRes = await fetch(`/api/leaderboard?limit=${limit}&sort=${encodeURIComponent(sort)}`).catch(() => null);
-          if (sRes && sRes.ok) {
-            const sData = await sRes.json();
-            if (sData && Array.isArray(sData.leaderboard) && sData.leaderboard.length > 0) {
-              return { ok: true, total: sData.leaderboard.length, leaderboard: sData.leaderboard };
-            }
-          }
-          if (progErr) throw progErr;
-          if (!progressRows || progressRows.length === 0) {
-            return { ok: true, total: 0, leaderboard: [] };
-          }
-        }
+        const progressRows = (progResult && Array.isArray(progResult.data)) ? progResult.data : [];
 
         // Filter out zero-activity accounts
         const activeRows = progressRows.filter(r => (r.lifetime_points || 0) > 0 || (r.weekly_points || 0) > 0 || (r.quizzes_completed || 0) > 0);
-        if (activeRows.length <= 1) {
-          const sRes = await fetch(`/api/leaderboard?limit=${limit}&sort=${encodeURIComponent(sort)}`).catch(() => null);
-          if (sRes && sRes.ok) {
-            const sData = await sRes.json();
-            if (sData && Array.isArray(sData.leaderboard) && sData.leaderboard.length > 0) {
-              return { ok: true, total: sData.leaderboard.length, leaderboard: sData.leaderboard };
-            }
-          }
-        }
 
         const userIds = Array.from(new Set(activeRows.map(r => r.user_id)));
         const profileMap = new Map();
@@ -1422,20 +1415,21 @@
           const { data: profiles, error: profErr } = await this.client
             .from('profiles')
             .select('id, display_name, username, avatar')
-            .in('id', userIds);
+            .in('id', userIds)
+            .catch(() => ({ data: null }));
 
           if (!profErr && Array.isArray(profiles)) {
             profiles.forEach(p => profileMap.set(p.id, p));
           }
         }
 
-        const ranked = activeRows.map((r, idx) => {
+        const cloudRankedMap = new Map();
+        for (const r of activeRows) {
           const prof = profileMap.get(r.user_id) || {};
           const isCurrentUser = Boolean(this.user && this.user.id === r.user_id);
           const totalQ = (r.quizzes_completed || 0) * 5;
           const accuracy = totalQ > 0 ? Math.round(((r.quizzes_correct || 0) / totalQ) * 100) : 100;
-          return {
-            rank: idx + 1,
+          cloudRankedMap.set(r.user_id, {
             userId: r.user_id,
             displayName: prof.display_name || 'Scholar',
             username: prof.username || 'scholar',
@@ -1448,22 +1442,55 @@
             tier: (r.lifetime_points || 0) >= 1000 ? 'Platinum 💎' : ((r.lifetime_points || 0) >= 400 ? 'Gold 🥇' : 'Bronze 🥉'),
             verified: true,
             isCurrentUser
-          };
+          });
+        }
+
+        // Authoritative parallel merge with server leaderboard: ensures all active scholars are visible globally
+        const mergedMap = new Map();
+        for (const se of serverEntries) {
+          const uid = se.userId || se.id;
+          if (uid) mergedMap.set(uid, se);
+        }
+
+        for (const [uid, ce] of cloudRankedMap.entries()) {
+          if (!mergedMap.has(uid)) {
+            mergedMap.set(uid, ce);
+          } else {
+            const srv = mergedMap.get(uid);
+            const hasAuthName = ce.displayName && ce.displayName !== 'Scholar' && ce.displayName !== 'Student';
+            mergedMap.set(uid, {
+              ...srv,
+              displayName: hasAuthName ? ce.displayName : (srv.displayName || ce.displayName || 'Scholar'),
+              username: (ce.username && ce.username !== 'scholar') ? ce.username : (srv.username || ce.username || 'scholar'),
+              avatar: (ce.avatar && ce.avatar !== '👩‍🔬') ? ce.avatar : (srv.avatar || ce.avatar || '👩‍🔬'),
+              weeklyPoints: Math.max(Number(srv.weeklyPoints || 0), Number(ce.weeklyPoints || 0)),
+              lifetimePoints: Math.max(Number(srv.lifetimePoints || 0), Number(ce.lifetimePoints || 0)),
+              challengesCompleted: Math.max(Number(srv.challengesCompleted || 0), Number(ce.challengesCompleted || 0)),
+              isCurrentUser: Boolean(srv.isCurrentUser || ce.isCurrentUser)
+            });
+          }
+        }
+
+        const mergedList = Array.from(mergedMap.values());
+        mergedList.sort((a, b) => {
+          const bW = Number(b.weeklyPoints || 0);
+          const aW = Number(a.weeklyPoints || 0);
+          if (bW !== aW) return bW - aW;
+          const bL = Number(b.lifetimePoints || 0);
+          const aL = Number(a.lifetimePoints || 0);
+          if (bL !== aL) return bL - aL;
+          const bC = Number(b.challengesCompleted || 0);
+          const aC = Number(a.challengesCompleted || 0);
+          if (bC !== aC) return bC - aC;
+          return String(a.userId || '').localeCompare(String(b.userId || ''));
         });
 
-        return { ok: true, total: ranked.length, leaderboard: ranked };
+        mergedList.forEach((e, idx) => { e.rank = idx + 1; });
+        return { ok: true, total: mergedList.length, leaderboard: mergedList };
       } catch (err) {
         console.warn('[BioBuddy Auth] Error fetching cloud points leaderboard:', err.message);
-        try {
-          const sRes = await fetch(`/api/leaderboard?limit=${limit}&sort=${encodeURIComponent(sort)}`);
-          if (sRes.ok) {
-            const sData = await sRes.json();
-            if (sData && Array.isArray(sData.leaderboard) && sData.leaderboard.length > 0) {
-              return { ok: true, total: sData.leaderboard.length, leaderboard: sData.leaderboard };
-            }
-          }
-        } catch (_) {}
-        return { ok: true, total: 0, leaderboard: [] };
+        const serverEntries = await fetchServerLeaderboard();
+        return { ok: true, total: serverEntries.length, leaderboard: serverEntries };
       }
     }
 

@@ -21519,6 +21519,50 @@ textarea:focus {
   border: 1px solid rgba(217, 119, 6, 0.25);
 }
 
+.badge-info {
+  background: rgba(13, 148, 136, 0.12);
+  color: var(--color-primary, #0d9488);
+  border: 1px solid rgba(13, 148, 136, 0.25);
+}
+
+.badge-secondary {
+  background: var(--bg-hover, rgba(148, 163, 184, 0.12));
+  color: var(--text-muted, #64748b);
+  border: 1px solid var(--border-color, rgba(148, 163, 184, 0.25));
+}
+
+.admin-status-badge-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  align-items: flex-start;
+}
+
+.admin-directory-summary-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  background: var(--bg-surface, #ffffff);
+  border: 1px solid var(--border-color, rgba(0, 0, 0, 0.08));
+  border-radius: var(--radius-md, 8px);
+  padding: 0.65rem 1rem;
+  margin-bottom: 0.85rem;
+  font-size: 0.82rem;
+  color: var(--text-secondary, #475569);
+}
+
+.admin-dir-summary-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.admin-dir-summary-divider {
+  color: var(--border-color, #cbd5e1);
+  user-select: none;
+}
+
 .badge-icon {
   width: 12px;
   height: 12px;
@@ -21932,6 +21976,18 @@ textarea:focus {
   .admin-bar-num {
     top: -16px;
     font-size: 0.65rem;
+  }
+
+  .admin-directory-summary-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.45rem;
+    padding: 0.6rem 0.75rem;
+    font-size: 0.76rem;
+  }
+
+  .admin-dir-summary-divider {
+    display: none;
   }
 
   /* Toolbar: Search 100%, Filters in 2-Column Grid */

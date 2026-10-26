@@ -4172,9 +4172,15 @@ async function fetchUnifiedStudentData(config, adminToken) {
         Number(reg?.lifetimePoints || 0),
         Number(serverUserPointsMap.get(uid)?.lifetime_points || 0)
       );
+      let serverQuizCount = 0;
+      if (serverQuizService && typeof serverQuizService.getUserAttempts === 'function') {
+        const atts = serverQuizService.getUserAttempts(uid);
+        if (Array.isArray(atts)) serverQuizCount = atts.length;
+      }
       const quizzesCompleted = Math.max(
         Number(lp?.quizzes_completed || 0),
-        Number(reg?.quizzesCompleted || 0)
+        Number(reg?.quizzesCompleted || 0),
+        serverQuizCount
       );
 
       // Background self-healing: if scholar has email but is missing from Supabase profiles, attempt upsert
@@ -4291,15 +4297,59 @@ async function handleAdminStats(req, res) {
   // Merge in-memory activity buffer
   const combinedActivities = [...activityEvents, ...serverActivityBuffer];
 
-  // 1. Account Registrations
+  // 1. Account Registrations & Directory Health Auditing (Phase 3)
   const totalRegistered = students.length;
   let verifiedAccounts = 0;
   let registrationsToday = 0;
   let registrations7Days = 0;
   let registrations30Days = 0;
 
+  // Build a set of user IDs with completed quiz attempts across Supabase and serverQuizService
+  const usersWithQuizAttemptsSet = new Set();
+  for (const q of quizScores) {
+    if (q.user_id && !q.user_id.startsWith('guest_') && q.user_id !== 'anonymous') {
+      usersWithQuizAttemptsSet.add(resolveCanonicalScholarId(q.user_id));
+    }
+  }
+  if (serverQuizService && typeof serverQuizService.getLeaderboard === 'function') {
+    const lb = serverQuizService.getLeaderboard({ limit: 1000 });
+    if (lb && Array.isArray(lb.leaderboard)) {
+      for (const entry of lb.leaderboard) {
+        const uid = entry.userId || entry.id;
+        if (uid && !uid.startsWith('guest_') && uid !== 'anonymous') {
+          usersWithQuizAttemptsSet.add(resolveCanonicalScholarId(uid));
+        }
+      }
+    }
+  }
+
+  let accountsWithProfile = 0;
+  let accountsWithQuizAttempts = 0;
+  let accountsWithoutQuizAttempts = 0;
+  let profilesRequiringReconciliation = 0;
+
   for (const s of students) {
     if (s.emailVerified) verifiedAccounts++;
+
+    // Profile reconciliation status:
+    // Requires reconciliation if profile incomplete, missing display name, or unverified synthetic legacy ID
+    const isIncomplete = (s.name === 'Profile incomplete') || (!s.name) || isTokenOrIdentifier(s.name);
+    const isLegacyUnverified = (!s.emailVerified && typeof s.id === 'string' && s.id.startsWith('usr_student_long'));
+    if (isIncomplete || isLegacyUnverified) {
+      profilesRequiringReconciliation++;
+    } else {
+      accountsWithProfile++;
+    }
+
+    // Quiz attempt completion status
+    const cId = resolveCanonicalScholarId(s.id);
+    const hasCompletedQuiz = (Number(s.quizzesCompleted || 0) > 0) || usersWithQuizAttemptsSet.has(cId);
+    if (hasCompletedQuiz) {
+      accountsWithQuizAttempts++;
+    } else {
+      accountsWithoutQuizAttempts++;
+    }
+
     const regDate = new Date(s.createdAt);
     if (!isNaN(regDate.getTime())) {
       if (regDate >= todayMidnightUtc) registrationsToday++;
@@ -4397,6 +4447,10 @@ async function handleAdminStats(req, res) {
       totalRegistered,
       verifiedAccounts,
       unverifiedAccounts,
+      accountsWithProfile,
+      accountsWithQuizAttempts,
+      accountsWithoutQuizAttempts,
+      profilesRequiringReconciliation,
       registrationsToday,
       registrations7Days,
       registrations30Days,
@@ -4439,6 +4493,47 @@ async function handleAdminStudents(req, res, parsedUrl) {
   const studentData = await fetchUnifiedStudentData(config, auth.token);
   let students = studentData.students || [];
 
+  // Compute directory audit counts across the entire roster (Phase 3)
+  const usersWithQuizAttemptsSet = new Set();
+  if (serverQuizService && typeof serverQuizService.getLeaderboard === 'function') {
+    const lb = serverQuizService.getLeaderboard({ limit: 1000 });
+    if (lb && Array.isArray(lb.leaderboard)) {
+      for (const entry of lb.leaderboard) {
+        const uid = entry.userId || entry.id;
+        if (uid && !uid.startsWith('guest_') && uid !== 'anonymous') {
+          usersWithQuizAttemptsSet.add(resolveCanonicalScholarId(uid));
+        }
+      }
+    }
+  }
+
+  let accountsWithProfile = 0;
+  let accountsWithQuizAttempts = 0;
+  let accountsWithoutQuizAttempts = 0;
+  let profilesRequiringReconciliation = 0;
+  let verifiedAccounts = 0;
+
+  for (const s of students) {
+    if (s.emailVerified) verifiedAccounts++;
+    const isIncomplete = (s.name === 'Profile incomplete') || (!s.name) || isTokenOrIdentifier(s.name);
+    const isLegacyUnverified = (!s.emailVerified && typeof s.id === 'string' && s.id.startsWith('usr_student_long'));
+    if (isIncomplete || isLegacyUnverified) {
+      profilesRequiringReconciliation++;
+    } else {
+      accountsWithProfile++;
+    }
+
+    const cId = resolveCanonicalScholarId(s.id);
+    const hasCompletedQuiz = (Number(s.quizzesCompleted || 0) > 0) || usersWithQuizAttemptsSet.has(cId);
+    if (hasCompletedQuiz) {
+      accountsWithQuizAttempts++;
+    } else {
+      accountsWithoutQuizAttempts++;
+    }
+  }
+  const totalRegistered = students.length;
+  const unverifiedAccounts = Math.max(0, totalRegistered - verifiedAccounts);
+
   // Apply search filter (matches email, display name, username, or ID)
   if (search) {
     students = students.filter(s =>
@@ -4449,11 +4544,17 @@ async function handleAdminStudents(req, res, parsedUrl) {
     );
   }
 
-  // Apply verification filter
+  // Apply verification and quiz status filters
   if (verifiedFilter === 'verified') {
     students = students.filter(s => s.emailVerified);
   } else if (verifiedFilter === 'unverified') {
     students = students.filter(s => !s.emailVerified);
+  } else if (verifiedFilter === 'has_quiz') {
+    students = students.filter(s => (Number(s.quizzesCompleted || 0) > 0) || usersWithQuizAttemptsSet.has(resolveCanonicalScholarId(s.id)));
+  } else if (verifiedFilter === 'no_quiz') {
+    students = students.filter(s => (Number(s.quizzesCompleted || 0) === 0) && !usersWithQuizAttemptsSet.has(resolveCanonicalScholarId(s.id)));
+  } else if (verifiedFilter === 'reconciliation') {
+    students = students.filter(s => (s.name === 'Profile incomplete') || (!s.name) || (!s.emailVerified && typeof s.id === 'string' && s.id.startsWith('usr_student_long')));
   }
 
   // Apply sorting
@@ -4491,6 +4592,15 @@ async function handleAdminStudents(req, res, parsedUrl) {
       limit,
       total,
       totalPages
+    },
+    counts: {
+      totalRegistered,
+      verifiedAccounts,
+      unverifiedAccounts,
+      accountsWithProfile,
+      accountsWithQuizAttempts,
+      accountsWithoutQuizAttempts,
+      profilesRequiringReconciliation
     },
     dataSource: studentData.sourceLabel || 'Authoritative Synchronized Student Registry',
     dataSourceType: studentData.source
