@@ -4109,17 +4109,37 @@ document.addEventListener('DOMContentLoaded', () => {
           console.warn('[Leaderboard] Auth fetch notice:', err.message);
         }
 
-        // 2. Direct API fallback if needed
-        if (genuineEntries.length === 0) {
-          try {
-            const res = await fetch('/api/quiz/leaderboard?limit=25');
+        // 2. Authoritative server merge: ensures all eligible qualifying scholars are present
+        try {
+          const res = await fetch('/api/quiz/leaderboard?limit=25');
+          if (res.ok) {
             const data = await res.json();
             if (data && Array.isArray(data.leaderboard)) {
-              genuineEntries = data.leaderboard;
+              const byId = new Map();
+              for (const e of data.leaderboard) {
+                const uid = e.userId || (e.username ? e.username.toLowerCase() : null) || e.id;
+                if (uid) byId.set(uid, e);
+              }
+              for (const e of genuineEntries) {
+                const uid = e.userId || (e.username ? e.username.toLowerCase() : null) || e.id;
+                if (uid) {
+                  const existing = byId.get(uid);
+                  if (!existing) {
+                    byId.set(uid, e);
+                  } else {
+                    const newScore = Number(e.score || 0);
+                    const oldScore = Number(existing.score || 0);
+                    if (newScore > oldScore || (newScore === oldScore && Number(e.durationSeconds || 0) < Number(existing.durationSeconds || 0))) {
+                      byId.set(uid, { ...existing, ...e });
+                    }
+                  }
+                }
+              }
+              genuineEntries = Array.from(byId.values());
             }
-          } catch (err) {
-            console.warn('[Leaderboard] API fetch notice:', err.message);
           }
+        } catch (err) {
+          console.warn('[Leaderboard] API fetch notice:', err.message);
         }
 
         // Defensive aggregation by stable student user ID: guarantee unique students per leaderboard

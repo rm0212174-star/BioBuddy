@@ -1185,20 +1185,26 @@
         if (mode) query = query.eq('mode', mode);
         if (subjectId) query = query.eq('subject_id', subjectId);
 
-        const { data: scores, error: scoresErr } = await query;
-        if (scoresErr || !scores || scores.length <= 1) {
-          const sRes = await fetch(`/api/quiz/leaderboard?limit=${limit}${mode ? `&mode=${encodeURIComponent(mode)}` : ''}${subjectId ? `&subjectId=${encodeURIComponent(subjectId)}` : ''}`).catch(() => null);
-          if (sRes && sRes.ok) {
-            const sData = await sRes.json();
-            if (sData && Array.isArray(sData.leaderboard) && sData.leaderboard.length > 0) {
-              return { ok: true, total: sData.leaderboard.length, leaderboard: sData.leaderboard };
+        const fetchServerLeaderboard = async () => {
+          try {
+            const sRes = await fetch(`/api/quiz/leaderboard?limit=${limit}${mode ? `&mode=${encodeURIComponent(mode)}` : ''}${subjectId ? `&subjectId=${encodeURIComponent(subjectId)}` : ''}`).catch(() => null);
+            if (sRes && sRes.ok) {
+              const sData = await sRes.json().catch(() => null);
+              if (sData && Array.isArray(sData.leaderboard) && sData.leaderboard.length > 0) {
+                return sData.leaderboard;
+              }
             }
-          }
-          if (scoresErr) throw scoresErr;
-          if (!scores || scores.length === 0) {
-            return { ok: true, total: 0, leaderboard: [] };
-          }
-        }
+          } catch (_) {}
+          return [];
+        };
+
+        // Fetch client-side cloud scores and server leaderboard in parallel
+        const [scoresResult, serverEntries] = await Promise.all([
+          Promise.resolve(query).catch(err => ({ data: null, error: err })),
+          fetchServerLeaderboard()
+        ]);
+
+        const scores = scoresResult && Array.isArray(scoresResult.data) ? scoresResult.data : [];
 
         // Deduplicate attempts by stable user ID: keep each student's best attempt according to ranking rules
         const bestAttemptByUser = new Map();
@@ -1229,19 +1235,6 @@
         }
 
         const uniqueScores = Array.from(bestAttemptByUser.values());
-        uniqueScores.sort((a, b) => {
-          const bScore = Number(b.score || 0);
-          const aScore = Number(a.score || 0);
-          if (bScore !== aScore) return bScore - aScore;
-
-          const aDur = Number(a.duration_seconds || 0);
-          const bDur = Number(b.duration_seconds || 0);
-          if (aDur > 0 && bDur > 0 && aDur !== bDur) return aDur - bDur;
-          if (aDur > 0 && bDur <= 0) return -1;
-          if (bDur > 0 && aDur <= 0) return 1;
-
-          return new Date(a.completed_at) - new Date(b.completed_at);
-        });
 
         // Fetch corresponding profile display names & avatars (without email)
         const userIds = uniqueScores.map(s => s.user_id);
@@ -1258,8 +1251,8 @@
           }
         }
 
-        // Assemble ranked unique student entries
-        const ranked = uniqueScores.slice(0, limit).map((s, idx) => {
+        // Assemble client entries
+        const clientEntries = uniqueScores.map(s => {
           const prof = profileMap.get(s.user_id) || {};
           const isCurrentUser = Boolean(this.user && this.user.id === s.user_id);
           const totalQ = Number(s.total_questions || 10);
@@ -1269,7 +1262,6 @@
             : (totalQ > 0 ? Math.round((scoreVal / totalQ) * 100) : 0);
 
           return {
-            rank: idx + 1,
             id: s.id,
             userId: s.user_id,
             displayName: prof.display_name || 'Scholar',
@@ -1287,18 +1279,82 @@
           };
         });
 
+        // Merge client entries and authoritative server entries seamlessly into a unified map
+        const combinedMap = new Map();
+        for (const entry of (serverEntries || [])) {
+          const uid = entry.userId || (entry.username ? entry.username.toLowerCase() : null) || entry.id;
+          if (uid) combinedMap.set(uid, { ...entry });
+        }
+
+        for (const entry of clientEntries) {
+          const uid = entry.userId || (entry.username ? entry.username.toLowerCase() : null) || entry.id;
+          if (!uid) continue;
+          if (!combinedMap.has(uid)) {
+            combinedMap.set(uid, entry);
+          } else {
+            const existing = combinedMap.get(uid);
+            const resolvedDisplayName = (existing.displayName && existing.displayName !== 'Scholar' && existing.displayName !== 'Student')
+              ? existing.displayName
+              : ((entry.displayName && entry.displayName !== 'Scholar' && entry.displayName !== 'Student') ? entry.displayName : (existing.displayName || entry.displayName || 'Scholar'));
+            const resolvedUsername = (existing.username && existing.username !== 'scholar')
+              ? existing.username
+              : ((entry.username && entry.username !== 'scholar') ? entry.username : (existing.username || entry.username || 'scholar'));
+            const resolvedAvatar = (existing.avatar && existing.avatar !== '👩‍🔬')
+              ? existing.avatar
+              : (entry.avatar || existing.avatar || '👩‍🔬');
+
+            const newScore = Number(entry.score || 0);
+            const oldScore = Number(existing.score || 0);
+            let isBetter = false;
+            if (newScore > oldScore) {
+              isBetter = true;
+            } else if (newScore === oldScore) {
+              const newDur = Number(entry.durationSeconds || 0);
+              const oldDur = Number(existing.durationSeconds || 0);
+              if (newDur > 0 && (oldDur <= 0 || newDur < oldDur)) {
+                isBetter = true;
+              } else if (newDur === oldDur) {
+                if (new Date(entry.completedAt || 0) < new Date(existing.completedAt || 0)) {
+                  isBetter = true;
+                }
+              }
+            }
+            if (isBetter) {
+              combinedMap.set(uid, { ...existing, ...entry, displayName: resolvedDisplayName, username: resolvedUsername, avatar: resolvedAvatar });
+            } else {
+              combinedMap.set(uid, { ...existing, displayName: resolvedDisplayName, username: resolvedUsername, avatar: resolvedAvatar });
+            }
+          }
+        }
+
+        const mergedList = Array.from(combinedMap.values());
+        mergedList.sort((a, b) => {
+          const bScore = Number(b.score || 0);
+          const aScore = Number(a.score || 0);
+          if (bScore !== aScore) return bScore - aScore;
+
+          const aDur = Number(a.durationSeconds || 0);
+          const bDur = Number(b.durationSeconds || 0);
+          if (aDur > 0 && bDur > 0 && aDur !== bDur) return aDur - bDur;
+          if (aDur > 0 && bDur <= 0) return -1;
+          if (bDur > 0 && aDur <= 0) return 1;
+
+          return new Date(a.completedAt || 0) - new Date(b.completedAt || 0);
+        });
+
+        const ranked = mergedList.slice(0, limit).map((s, idx) => ({
+          ...s,
+          rank: idx + 1,
+          isCurrentUser: Boolean(this.user && (this.user.id === s.userId || (this.user.email && s.email === this.user.email)))
+        }));
+
         return { ok: true, total: ranked.length, leaderboard: ranked };
       } catch (err) {
         console.warn('[BioBuddy Auth] Error fetching cloud leaderboard:', err.message);
-        try {
-          const sRes = await fetch(`/api/quiz/leaderboard?limit=${limit}${mode ? `&mode=${encodeURIComponent(mode)}` : ''}${subjectId ? `&subjectId=${encodeURIComponent(subjectId)}` : ''}`);
-          if (sRes.ok) {
-            const sData = await sRes.json();
-            if (sData && Array.isArray(sData.leaderboard) && sData.leaderboard.length > 0) {
-              return { ok: true, total: sData.leaderboard.length, leaderboard: sData.leaderboard };
-            }
-          }
-        } catch (_) {}
+        const sLeaderboard = await fetchServerLeaderboard();
+        if (sLeaderboard.length > 0) {
+          return { ok: true, total: sLeaderboard.length, leaderboard: sLeaderboard };
+        }
         return { ok: true, total: 0, leaderboard: [] };
       }
     }
