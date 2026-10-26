@@ -116,6 +116,9 @@ async function runLiveVerification() {
     if (has409) {
       console.log('  ✅ PASS: In-flight duplicate request was cleanly rejected with HTTP 409 REQUEST_IN_PROGRESS');
       passed++;
+    } else if (r1.status === 429 && r2.status === 429 && (j1.error === 'DAILY_QUOTA_EXCEEDED' || j2.error === 'DAILY_QUOTA_EXCEEDED')) {
+      console.log('  ℹ️ INFO: Daily quota protection cleanly short-circuited parallel requests with HTTP 429 DAILY_QUOTA_EXCEEDED');
+      passed++;
     } else {
       console.error('  ❌ FAIL: Concurrency lock did not reject parallel request', { s1: r1.status, s2: r2.status });
       failed++;

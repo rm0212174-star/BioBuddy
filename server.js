@@ -1155,6 +1155,10 @@ async function verifyActiveGeminiModel(apiKey) {
       lastErr = err;
       const parsed = parseGeminiError(err);
       console.warn(`[Gemini Verify] Model ${testModel} probe failed (${parsed.status}: ${parsed.sanitizedMessage}). Checking next cascade candidate...`);
+      if (parsed.isAuthError || parsed.isDailyQuota) {
+        // Immediate short-circuit: authentication and daily quota errors are project-wide across all models
+        break;
+      }
     }
   }
   clearTimeout(timeout);
