@@ -1094,6 +1094,71 @@ function getGenAIClient(apiKey) {
 }
 
 /**
+ * Proactively verifies and caches the fastest live upstream Gemini model.
+ */
+async function verifyActiveGeminiModel(apiKey) {
+  if (!apiKey) return { ok: false, message: 'No API key' };
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 14000);
+  const ai = getGenAIClient(apiKey);
+  const testCandidates = [activeVerifiedModel, DEFAULT_MODEL, ...MODEL_CASCADE].filter((m, i, arr) => m && arr.indexOf(m) === i);
+
+  // Attempt dynamic model discovery from Google Generative Language ModelService
+  try {
+    const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`, { signal: controller.signal });
+    if (listRes.ok) {
+      const listData = await listRes.json();
+      if (Array.isArray(listData.models)) {
+        const supported = listData.models
+          .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+          .map(m => m.name.replace(/^models\//, ''));
+        // Prioritize fast/flash models that are officially active
+        const preferred = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-2.0-flash-lite', 'gemini-1.5-pro', 'gemini-3.6-flash', 'gemini-3.8-flash'];
+        for (const p of preferred) {
+          if (supported.includes(p) && !testCandidates.includes(p)) testCandidates.push(p);
+        }
+        for (const s of supported) {
+          if (!testCandidates.includes(s) && (s.includes('flash') || s.includes('pro'))) testCandidates.push(s);
+        }
+      }
+    }
+  } catch (_) {}
+
+  let upstreamRes = null;
+  let liveModel = testCandidates[0] || DEFAULT_MODEL;
+  let lastErr = null;
+
+  for (const testModel of testCandidates) {
+    if (controller.signal.aborted) break;
+    try {
+      upstreamRes = await ai.models.generateContent({
+        model: testModel,
+        contents: [{ role: 'user', parts: [{ text: 'Ping test. Reply with OK.' }] }],
+        config: { maxOutputTokens: 10 }
+      });
+      liveModel = testModel;
+      break;
+    } catch (err) {
+      lastErr = err;
+      const parsed = parseGeminiError(err);
+      console.warn(`[Gemini Verify] Model ${testModel} probe failed (${parsed.status}: ${parsed.sanitizedMessage}). Checking next cascade candidate...`);
+    }
+  }
+  clearTimeout(timeout);
+
+  if (!upstreamRes) {
+    throw lastErr || new Error('All model candidates failed');
+  }
+
+  clearDailyQuotaExhausted();
+  activeVerifiedModel = liveModel;
+  activeModelVerified = true;
+  if (!ALLOWED_MODELS.includes(liveModel)) ALLOWED_MODELS.unshift(liveModel);
+  if (!MODEL_CASCADE.includes(liveModel)) MODEL_CASCADE.unshift(liveModel);
+  return { ok: true, model: liveModel };
+}
+
+/**
  * POST /api/ai/test
  * Diagnostic test probe to verify live upstream connection to Google Gemini API.
  */
@@ -1109,44 +1174,8 @@ async function handleTest(req, res) {
   }
 
   const startTime = Date.now();
-  // Reuse pooled GoogleGenAI client for low-latency diagnostic probe
-  const ai = getGenAIClient(apiKey);
-
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 10000); // 10s test timeout
-
-    const testCandidates = [DEFAULT_MODEL, ...MODEL_CASCADE.filter(m => m !== DEFAULT_MODEL)];
-    let upstreamRes = null;
-    let liveModel = DEFAULT_MODEL;
-    let lastErr = null;
-
-    for (const testModel of testCandidates) {
-      if (controller.signal.aborted) break;
-      try {
-        upstreamRes = await ai.models.generateContent({
-          model: testModel,
-          contents: [{ role: 'user', parts: [{ text: 'Ping test. Reply with OK.' }] }],
-          config: { maxOutputTokens: 10 }
-        });
-        liveModel = testModel;
-        break;
-      } catch (err) {
-        lastErr = err;
-        const parsed = parseGeminiError(err);
-        console.warn(`[Gemini Test] Model ${testModel} probe failed (${parsed.status}: ${parsed.sanitizedMessage}). Checking next cascade candidate...`);
-      }
-    }
-    clearTimeout(timeout);
-
-    if (!upstreamRes) {
-      throw lastErr || new Error('All model candidates failed');
-    }
-
-    // If test succeeded, clear daily quota flag and set verified active model
-    clearDailyQuotaExhausted();
-    activeVerifiedModel = liveModel;
-    activeModelVerified = true;
+    const verified = await verifyActiveGeminiModel(apiKey);
     const latencyMs = Date.now() - startTime;
 
     return sendJson(req, res, 200, {
@@ -1154,8 +1183,8 @@ async function handleTest(req, res) {
       configured: true,
       live: true,
       latencyMs,
-      model: liveModel,
-      message: `Google Gemini API connection test succeeded (${liveModel}).`
+      model: verified.model,
+      message: `Google Gemini API connection test succeeded (${verified.model}).`
     });
   } catch (err) {
     const parsed = parseGeminiError(err);
@@ -5386,6 +5415,14 @@ if (process.env.NODE_ENV !== 'test' && require.main === module) {
     console.log(` 🤖 AI Model:          ${DEFAULT_MODEL}`);
     console.log(` 🛡️ Rate Limit:        ${RATE_LIMIT_PER_MINUTE} requests/min per IP`);
 
+    if (keySet && process.env.NODE_ENV !== 'test') {
+      verifyActiveGeminiModel(getGeminiApiKey()).then(res => {
+        console.log(` 🚀 Verified Model:    ${res.model} (Ready)`);
+      }).catch(err => {
+        console.log(` ⚠️ Initial Model:     ${err.message}`);
+      });
+    }
+
     // Render Free-Tier Keep-Alive Ping (prevents 15-minute inactivity spin-down)
     const renderExternalUrl = (process.env.RENDER_EXTERNAL_URL || 'https://biobuddy-2wq3.onrender.com').replace(/\/+$/, '');
     const KEEP_ALIVE_INTERVAL_MS = 10 * 60 * 1000; // 10 minutes
@@ -5433,6 +5470,7 @@ module.exports = {
   checkRateLimit,
   getGeminiApiKey,
   getGenAIClient,
+  verifyActiveGeminiModel,
   getSupabaseConfig,
   handleAuthConfig,
   callGeminiApi,
