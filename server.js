@@ -77,6 +77,7 @@ const MODEL_CASCADE = [
   'gemini-3.6-flash',
   'gemini-3.8-flash',
   'gemini-2.5-flash',
+  'gemini-2.0-flash',
   'gemini-1.5-flash'
 ];
 
@@ -1133,11 +1134,7 @@ async function handleTest(req, res) {
       } catch (err) {
         lastErr = err;
         const parsed = parseGeminiError(err);
-        const msg = String(parsed.sanitizedMessage || '').toLowerCase();
-        // Only try next candidate if error is specific to model availability
-        if (!msg.includes('no longer available') && !msg.includes('not supported') && !msg.includes('deprecated') && parsed.status !== 404 && parsed.status !== 400) {
-          break;
-        }
+        console.warn(`[Gemini Test] Model ${testModel} probe failed (${parsed.status}: ${parsed.sanitizedMessage}). Checking next cascade candidate...`);
       }
     }
     clearTimeout(timeout);
@@ -1146,8 +1143,10 @@ async function handleTest(req, res) {
       throw lastErr || new Error('All model candidates failed');
     }
 
-    // If test succeeded, clear daily quota flag
+    // If test succeeded, clear daily quota flag and set verified active model
     clearDailyQuotaExhausted();
+    activeVerifiedModel = liveModel;
+    activeModelVerified = true;
     const latencyMs = Date.now() - startTime;
 
     return sendJson(req, res, 200, {
@@ -1273,9 +1272,8 @@ async function callGeminiApi(apiKey, model, contents, signal, allowRetry = true)
     const parsed = parseGeminiError(err);
     lastConnectivityError = parsed;
 
-    // If daily quota exhausted, record state immediately
+    // Record error on parsed object for cascade handling
     if (parsed.isDailyQuota) {
-      markDailyQuotaExhausted();
       activeModelVerified = false;
     }
 
@@ -1595,8 +1593,8 @@ async function handleChat(req, res) {
         upstreamResponse.status === 404 ||
         upstreamResponse.status === 503 ||
         upstreamResponse.status === 502 ||
+        upstreamResponse.status === 429 ||
         upstreamResponse.parsedError?.isModelUnavailable ||
-        (upstreamResponse.status === 429 && upstreamResponse.parsedError?.isPerMinuteQuota) ||
         (upstreamResponse.status === 400 && (
           String(upstreamResponse.parsedError?.sanitizedMessage || '').toLowerCase().includes('no longer available') ||
           String(upstreamResponse.parsedError?.sanitizedMessage || '').toLowerCase().includes('not supported') ||
@@ -1627,6 +1625,8 @@ async function handleChat(req, res) {
         const parsedErr = upstreamResponse.parsedError || parseGeminiError({ status: upstreamResponse.status, message: `HTTP ${upstreamResponse.status}` });
 
         if (parsedErr.isDailyQuota) {
+          markDailyQuotaExhausted();
+          activeModelVerified = false;
           return sendJson(req, res, 429, {
             ok: false,
             error: 'DAILY_QUOTA_EXCEEDED',
