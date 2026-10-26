@@ -160,8 +160,8 @@
       });
 
       // 3. Shield Currency amounts (e.g. $25, $30,000, $2.50, $100k, $50M)
-      // Must not match if preceded by another dollar sign ($$2) or followed by math operators/symbols
-      shielded = shielded.replace(/(?<![\$\\])\$(?:\s*)(\d+(?:,\d{3})*(?:\.\d+)?(?:\s*(?:k|M|billion|million|USD|CAD|AUD|EUR|GBP))?)(?![a-zA-Z0-9_\^\{\}\+\-\*\/\\\$]|\.\d)/gi, (match, num, offset, fullStr) => {
+      // Must not match if preceded by another dollar sign ($$2) or followed by math operators/symbols or primes (' or ′)
+      shielded = shielded.replace(/(?<![\$\\])\$(?:\s*)(\d+(?:,\d{3})*(?:\.\d+)?(?:\s*(?:k|M|billion|million|USD|CAD|AUD|EUR|GBP))?)(?![a-zA-Z0-9_\^\{\}\+\-\*\/\\\$'′]|\.\d)/gi, (match, num, offset, fullStr) => {
         // If followed on the same line by a closing $ that has math commands, this is MATH, not currency!
         const after = fullStr.slice(offset + match.length);
         const lineEnd = after.indexOf('\n');
@@ -288,6 +288,38 @@
       s = s.replace(/\bext([ATCGU])\b/g, '$1');
       s = s.replace(/\bext\(([ATCGU])\)/g, '($1)');
 
+      // --------------------------------------------------------------------------
+      // 8. DNA/RNA Directionality & Prime Notation Standardization
+      // --------------------------------------------------------------------------
+      // Directionality arrows: $5' \rightarrow 3'$, $5' \to 3'$, $5' -> 3'$, $5' → 3'$, $5′ → 3′$
+      s = s.replace(/(^|[\s\(\[\{])\$?\s*5(?:\'|′|\^\\*(?:prime|\{\\*(?:prime|\'\})\}))\s*(?:\\rightarrow|\\to|->|→)\s*3(?:\'|′|\^\\*(?:prime|\{\\*(?:prime|\'\})\}))(?:\s*\$)?/g, '$15′ → 3′');
+      s = s.replace(/(^|[\s\(\[\{])\$?\s*3(?:\'|′|\^\\*(?:prime|\{\\*(?:prime|\'\})\}))\s*(?:\\rightarrow|\\to|->|→)\s*5(?:\'|′|\^\\*(?:prime|\{\\*(?:prime|\'\})\}))(?:\s*\$)?/g, '$13′ → 5′');
+
+      // Directionality with "to": $5'$ to $3'$, $5′$ to $3′$, $5' to $3'$, $5′ to $3′$, 5' to 3'
+      s = s.replace(/(^|[\s\(\[\{])\$?\s*5(?:\'|′|\^\\*(?:prime|\{\\*(?:prime|\'\})\}))\s*\$?\s+to\s+\$?\s*3(?:\'|′|\^\\*(?:prime|\{\\*(?:prime|\'\})\}))(?:\s*\$)?/g, '$15′ to 3′');
+      s = s.replace(/(^|[\s\(\[\{])\$?\s*3(?:\'|′|\^\\*(?:prime|\{\\*(?:prime|\'\})\}))\s*\$?\s+to\s+\$?\s*5(?:\'|′|\^\\*(?:prime|\{\\*(?:prime|\'\})\}))(?:\s*\$)?/g, '$13′ to 5′');
+
+      // Carbon numbering ranges: $1'$ to $5'$, $1′$ to $5′$, $1' to $5'$, 1' to 5', 1′ to 5′
+      s = s.replace(/(^|[\s\(\[\{])\$?\s*1(?:\'|′|\^\\*(?:prime|\{\\*(?:prime|\'\})\}))\s*\$?\s+to\s+\$?\s*5(?:\'|′|\^\\*(?:prime|\{\\*(?:prime|\'\})\}))(?:\s*\$)?/g, '$11′ to 5′');
+
+      // Prime functional groups: $5'$ phosphate, $3'$ hydroxyl (OH) group, 3'-OH, 5'-phosphate
+      s = s.replace(/(^|[\s\(\[\{])\$?\s*([1-5])(?:\'|′|\^\\*(?:prime|\{\\*(?:prime|\'\})\}))\s*\$?\s*-\s*OH\b/gi, '$1$2′-OH');
+      s = s.replace(/(^|[\s\(\[\{])\$?\s*([1-5])(?:\'|′|\^\\*(?:prime|\{\\*(?:prime|\'\})\}))\s*\$?\s*-\s*phosphate\b/gi, '$1$2′-phosphate');
+      s = s.replace(/(^|[\s\(\[\{])\$?\s*([1-5])(?:\'|′|\^\\*(?:prime|\{\\*(?:prime|\'\})\}))\s*\$?\s+(phosphate|hydroxyl|end|carbon|position|terminus|cap|overhang|nucleotide|poly\(A\))\b/gi, '$1$2′ $3');
+
+      // Standalone prime carbons in math delimiters: $5'$, $3'$, $2'$, $1'$, $4'$, $5′$, $3′$, $2′$, $1′$, $4′$, $5^\prime$
+      s = s.replace(/\$([1-5])(?:\'|′|\^\\*(?:prime|\{\\*(?:prime|\'\})\}))\$/g, '$1′');
+      // Stray unclosed dollar before prime carbon: e.g. $5′, $3′, $2′, $5', $3', $2'
+      s = s.replace(/(^|[\s\(\[\{])\$([1-5])[\'′](?!\$)/g, '$1$2′');
+      // Standardize 1'-5' with ASCII apostrophe in plain scientific prose (preserves oligonucleotide sequences like 5'-AGATC...-3')
+      s = s.replace(/(?<![A-Za-z]{2,}\-)\b([1-5])\'(?=\s*(?:end|phosphate|hydroxyl|carbon|position|terminus|cap|overhang|nucleotide|poly|to|→|->|–|\)|,|;|\.|\?|$))(?!\-[A-Za-z]{3,})/gi, '$1′');
+
+      // --------------------------------------------------------------------------
+      // 9. Chemical Groups in Prose (H group instead of OH, etc.)
+      // --------------------------------------------------------------------------
+      s = s.replace(/\$?\\*(?:text|mathrm)?\{?H\}?\$?\s+group\s+instead\s+of\s+(?:an?\s+)?\$?\\*(?:text|mathrm)?\{?OH\}?\$?/gi, 'H group instead of OH');
+      s = s.replace(/\b(?:an?\s+)?\$?\\*(?:text|mathrm)?\{?H\}?\$?\s+instead\s+of\s+(?:an?\s+)?\$?\\*(?:text|mathrm)?\{?OH\}?\$?/gi, 'H instead of OH');
+
       return s;
     }
 
@@ -333,7 +365,7 @@
           ? `<div class="sci-formula-wrap"><div class="sci-math-block">${renderedMath}</div></div>`
           : `<span class="sci-math-inline">${renderedMath}</span>`;
 
-        textPart = textPart.replace(id, wrapped);
+        textPart = textPart.split(id).join(wrapped);
       });
 
       // Restore protected code and currency tokens
@@ -562,7 +594,13 @@
     replaceUnbracketedScientific(text) {
       let t = this.normalizeDnaBaseNotation(text);
 
-      // 1. Thermodynamic Free Energy Notation: Delta G, \Delta G, Delta G°', Delta H, Delta S
+      // 1. Unbracketed \text{...}, \mathrm{...}, \mathbf{...}, \mathit{...} outside math
+      t = t.replace(/\\(?:text|mathrm|textnormal|operatorname)\{([^{}]+)\}/g, '$1');
+      t = t.replace(/\\(?:text|mathrm|textnormal|operatorname)\s+([a-zA-Z0-9_\-]+)/g, '$1');
+      t = t.replace(/\\mathbf\{([^{}]+)\}/g, '<strong>$1</strong>');
+      t = t.replace(/\\mathit\{([^{}]+)\}/g, '<em>$1</em>');
+
+      // 2. Thermodynamic Free Energy Notation: Delta G, \Delta G, Delta G°', Delta H, Delta S
       t = t.replace(/(?:\\Delta|Delta|Δ)\s*G(?:\^?\{?(?:°\'|°|0\'|\*\'|[a-zA-Z0-9_]+)\}?)?/g, (match) => {
         if (match.includes("°'") || match.includes("0'") || match.includes("*'")) return 'ΔG<sup>°\'</sup>';
         if (match.includes("°")) return 'ΔG<sup>°</sup>';
@@ -573,14 +611,14 @@
       t = t.replace(/(?:\\Delta|Delta|Δ)\s*C_?t\b/gi, 'ΔC<sub>t</sub>');
       t = t.replace(/2\^\{?-(?:\\Delta|Delta|Δ)(?:\\Delta|Delta|Δ)C_?t\}?/gi, '2<sup>-ΔΔC<sub>t</sub></sup>');
 
-      // 2. Explicit LaTeX commands: \alpha, \beta, \Delta, \times, etc.
+      // 3. Explicit LaTeX commands: \alpha, \beta, \Delta, \times, etc.
       t = t.replace(/\\([a-zA-Z]+)/g, (match, name) => {
         if (GREEK_MAP[name]) return GREEK_MAP[name];
         if (SYMBOL_MAP[name]) return SYMBOL_MAP[name];
         return match;
       });
 
-      // 3. Common Biochemical & Physical Constants
+      // 4. Common Biochemical & Physical Constants
       t = t.replace(/\bT_m\b/g, 'T<sub>m</sub>');
       t = t.replace(/\bT_a\b/g, 'T<sub>a</sub>');
       t = t.replace(/\bK_m\b/g, 'K<sub>m</sub>');
@@ -593,7 +631,7 @@
       t = t.replace(/\blog2\b/g, 'log<sub>2</sub>');
       t = t.replace(/\blog10\b/g, 'log<sub>10</sub>');
 
-      // 4. Common Chemical Formulas & Ions (Requires charge for ions; does NOT corrupt elemental symbols or compound names)
+      // 5. Common Chemical Formulas & Ions (Requires charge for ions; does NOT corrupt elemental symbols or compound names)
       t = t.replace(/\bCaCl2\b/g, 'CaCl<sub>2</sub>');
       t = t.replace(/\bMgCl2\b/g, 'MgCl<sub>2</sub>');
       t = t.replace(/\bCa(?:\^\{?2\+\}?|\^?2\+)(?![a-zA-Z0-9])/g, 'Ca<sup>2+</sup>');
@@ -610,13 +648,20 @@
       t = t.replace(/\bO2\b/g, 'O<sub>2</sub>');
       t = t.replace(/\bN2\b/g, 'N<sub>2</sub>');
 
-      // 5. Scientific powers of 10: 10^-4 -> 10<sup>-4</sup>
+      // 6. Scientific powers of 10: 10^-4 -> 10<sup>-4</sup>
       t = t.replace(/\b10\^([0-9\+\-]+)\b/g, '10<sup>$1</sup>');
       t = t.replace(/\b10\^\{([0-9\+\-]+)\}/g, '10<sup>$1</sup>');
 
-      // 6. General bracketed sub/superscripts in text: X_{sub} or X^{sup}
+      // 7. General bracketed sub/superscripts in text: X_{sub} or X^{sup}
       t = t.replace(/([a-zA-Z0-9\)])\^{([^{}]+)}/g, '$1<sup>$2</sup>');
       t = t.replace(/([a-zA-Z0-9\)])_{([^{}]+)}/g, '$1<sub>$2</sub>');
+
+      // 8. Clean up stray or unclosed math delimiters in prose
+      t = t.replace(/\\\(|\\\)/g, '');
+      t = t.replace(/\\\[|\\\]/g, '');
+      t = t.replace(/\$\$/g, '');
+      // Clean stray unclosed dollar sign before punctuation or space
+      t = t.replace(/(?<!\w)\$\s*(?=[,\.;:!\?\)\s]|$)/g, '');
 
       return t;
     }
@@ -700,6 +745,9 @@
 
       // Clean unparsed structural braces
       s = s.replace(/[{}]/g, '');
+
+      // Clean stray unclosed dollar sign
+      s = s.replace(/(?<!\w)\$\s*(?=[,\.;:!\?\)\s]|$)/g, '');
 
       // Restore protected code and currency tokens
       s = this.restoreTokens(s, tokens);

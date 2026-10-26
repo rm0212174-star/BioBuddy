@@ -22,7 +22,8 @@
     "test:single-google-signin": "node test/verify-single-google-signin.test.js",
     "test:dna-rendering": "node test/verify-dna-notation-rendering.test.js",
     "test:ai-speed": "node test/verify-ai-speed-concurrency.test.js",
-    "test:503-resilience": "node test/verify-gemini-503-resilience.test.js"
+    "test:503-resilience": "node test/verify-gemini-503-resilience.test.js",
+    "test:latex-markdown": "node test/verify-scientific-latex-markdown.test.js"
   },
   "engines": {
     "node": ">=18.0.0"

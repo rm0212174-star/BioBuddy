@@ -678,7 +678,8 @@ Pedagogical and Academic Standards:
 - For laboratory protocols, highlight biosafety precautions (PPE, biosafety cabinet, fume hood). Never fabricate protocol conditions.
 - Never invent fabricated papers, author names, DOIs, or citations. Clearly state when a literature source requires empirical database verification (e.g., PubMed, NCBI).
 - Format mathematical, physical, and chemical formulas using standard LaTeX math delimiters ($...$ for inline, $$...$$ for display). Always use \\text{...} for units and chemical names (e.g. $58.44\\text{ g/mol}$, $\\text{Na}^+$). Ensure all LaTeX formulas are well-formed with matching braces and delimiters.
-- For nucleic acid bases and base pairing, write them cleanly as standard biochemical notation without LaTeX text tags (e.g., Adenine (A), Thymine (T), Cytosine (C), Guanine (G), Uracil (U), A–T base pairs, G–C base pairs, A = T, G ≡ C). Never generate raw \\text or mangled ext prefixes for base letters (e.g. never write \\text{A}, \\text A, or extA).`;
+- For nucleic acid bases and base pairing, write them cleanly as standard biochemical notation without LaTeX text tags (e.g., Adenine (A), Thymine (T), Cytosine (C), Guanine (G), Uracil (U), A–T base pairs, G–C base pairs, A = T, G ≡ C). Never generate raw \\text or mangled ext prefixes for base letters (e.g. never write \\text{A}, \\text A, or extA).
+- For nucleic acid carbons and directionality, write them cleanly as standard biochemical prime notation (e.g., 5′ to 3′, 5′ → 3′, 5′ phosphate, 3′ hydroxyl (OH) group, 3′-OH, 2′ position, 1′ to 5′) using the prime symbol (′) or apostrophe (') rather than LaTeX math or dollar delimiters (never write $5'$ or $3'$).`;
 
 // Helper: check if server has a valid configured Gemini key
 function getGeminiApiKey() {
@@ -1272,6 +1273,38 @@ function normalizeDnaBaseNotation(input) {
   // Must NEVER match extension, extraction, extremophile, extracellular, external, etc.
   s = s.replace(/\bext([ATCGU])\b/g, '$1');
   s = s.replace(/\bext\(([ATCGU])\)/g, '($1)');
+
+  // --------------------------------------------------------------------------
+  // 8. DNA/RNA Directionality & Prime Notation Standardization
+  // --------------------------------------------------------------------------
+  // Directionality arrows: $5' \rightarrow 3'$, $5' \to 3'$, $5' -> 3'$, $5' → 3'$, $5′ → 3′$
+  s = s.replace(/(^|[\s\(\[\{])\$?\s*5(?:\'|′|\^\\*(?:prime|\{\\*(?:prime|\'\})\}))\s*(?:\\rightarrow|\\to|->|→)\s*3(?:\'|′|\^\\*(?:prime|\{\\*(?:prime|\'\})\}))(?:\s*\$)?/g, '$15′ → 3′');
+  s = s.replace(/(^|[\s\(\[\{])\$?\s*3(?:\'|′|\^\\*(?:prime|\{\\*(?:prime|\'\})\}))\s*(?:\\rightarrow|\\to|->|→)\s*5(?:\'|′|\^\\*(?:prime|\{\\*(?:prime|\'\})\}))(?:\s*\$)?/g, '$13′ → 5′');
+
+  // Directionality with "to": $5'$ to $3'$, $5′$ to $3′$, $5' to $3'$, $5′ to $3′$, 5' to 3'
+  s = s.replace(/(^|[\s\(\[\{])\$?\s*5(?:\'|′|\^\\*(?:prime|\{\\*(?:prime|\'\})\}))\s*\$?\s+to\s+\$?\s*3(?:\'|′|\^\\*(?:prime|\{\\*(?:prime|\'\})\}))(?:\s*\$)?/g, '$15′ to 3′');
+  s = s.replace(/(^|[\s\(\[\{])\$?\s*3(?:\'|′|\^\\*(?:prime|\{\\*(?:prime|\'\})\}))\s*\$?\s+to\s+\$?\s*5(?:\'|′|\^\\*(?:prime|\{\\*(?:prime|\'\})\}))(?:\s*\$)?/g, '$13′ to 5′');
+
+  // Carbon numbering ranges: $1'$ to $5'$, $1′$ to $5′$, $1' to $5'$, 1' to 5', 1′ to 5′
+  s = s.replace(/(^|[\s\(\[\{])\$?\s*1(?:\'|′|\^\\*(?:prime|\{\\*(?:prime|\'\})\}))\s*\$?\s+to\s+\$?\s*5(?:\'|′|\^\\*(?:prime|\{\\*(?:prime|\'\})\}))(?:\s*\$)?/g, '$11′ to 5′');
+
+  // Prime functional groups: $5'$ phosphate, $3'$ hydroxyl (OH) group, 3'-OH, 5'-phosphate
+  s = s.replace(/(^|[\s\(\[\{])\$?\s*([1-5])(?:\'|′|\^\\*(?:prime|\{\\*(?:prime|\'\})\}))\s*\$?\s*-\s*OH\b/gi, '$1$2′-OH');
+  s = s.replace(/(^|[\s\(\[\{])\$?\s*([1-5])(?:\'|′|\^\\*(?:prime|\{\\*(?:prime|\'\})\}))\s*\$?\s*-\s*phosphate\b/gi, '$1$2′-phosphate');
+  s = s.replace(/(^|[\s\(\[\{])\$?\s*([1-5])(?:\'|′|\^\\*(?:prime|\{\\*(?:prime|\'\})\}))\s*\$?\s+(phosphate|hydroxyl|end|carbon|position|terminus|cap|overhang|nucleotide|poly\(A\))\b/gi, '$1$2′ $3');
+
+  // Standalone prime carbons in math delimiters: $5'$, $3'$, $2'$, $1'$, $4'$, $5′$, $3′$, $2′$, $1′$, $4′$, $5^\prime$
+  s = s.replace(/\$([1-5])(?:\'|′|\^\\*(?:prime|\{\\*(?:prime|\'\})\}))\$/g, '$1′');
+  // Stray unclosed dollar before prime carbon: e.g. $5′, $3′, $2′, $5', $3', $2'
+  s = s.replace(/(^|[\s\(\[\{])\$([1-5])[\'′](?!\$)/g, '$1$2′');
+  // Standardize 1'-5' with ASCII apostrophe in plain scientific prose (preserves oligonucleotide sequences like 5'-AGATC...-3')
+  s = s.replace(/(?<![A-Za-z]{2,}\-)\b([1-5])\'(?=\s*(?:end|phosphate|hydroxyl|carbon|position|terminus|cap|overhang|nucleotide|poly|to|→|->|–|\)|,|;|\.|\?|$))(?!\-[A-Za-z]{3,})/gi, '$1′');
+
+  // --------------------------------------------------------------------------
+  // 9. Chemical Groups in Prose (H group instead of OH, etc.)
+  // --------------------------------------------------------------------------
+  s = s.replace(/\$?\\*(?:text|mathrm)?\{?H\}?\$?\s+group\s+instead\s+of\s+(?:an?\s+)?\$?\\*(?:text|mathrm)?\{?OH\}?\$?/gi, 'H group instead of OH');
+  s = s.replace(/\b(?:an?\s+)?\$?\\*(?:text|mathrm)?\{?H\}?\$?\s+instead\s+of\s+(?:an?\s+)?\$?\\*(?:text|mathrm)?\{?OH\}?\$?/gi, 'H instead of OH');
 
   return s;
 }
