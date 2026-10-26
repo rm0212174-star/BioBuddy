@@ -75,6 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
     multiomics: document.getElementById('view-multiomics'),
     eln: document.getElementById('view-eln'),
     examPrep: document.getElementById('view-exam-prep'),
+    bioinformatics: document.getElementById('view-bioinformatics'),
     admin: document.getElementById('view-admin')
   };
   views['login'] = views.login;
@@ -99,6 +100,12 @@ document.addEventListener('DOMContentLoaded', () => {
   views['sequences'] = views.sequenceLab;
   views['fasta'] = views.sequenceLab;
   views['blast'] = views.sequenceLab;
+  views['bioinformatics'] = views.bioinformatics;
+  views['bioinformatics-hub'] = views.bioinformatics;
+  views['bioinformaticsHub'] = views.bioinformatics;
+  views['phylogeny'] = views.bioinformatics;
+  views['phylogenetic-tree'] = views.bioinformatics;
+  views['tree-viewer'] = views.bioinformatics;
   views['graph-studio'] = views.graphStudio;
   views['graphstudio'] = views.graphStudio;
   views['graphs'] = views.graphStudio;
@@ -427,6 +434,15 @@ document.addEventListener('DOMContentLoaded', () => {
       viewName = 'eln';
     } else if (viewName === 'exam-prep' || viewName === 'examprep' || viewName === 'exam-preparation' || viewName === 'gate-xl' || viewName === 'csir-net') {
       viewName = 'examPrep';
+    } else if (
+      viewName === 'bioinformatics' ||
+      viewName === 'bioinformatics-hub' ||
+      viewName === 'bioinformaticsHub' ||
+      viewName === 'phylogeny' ||
+      viewName === 'phylogenetic-tree' ||
+      viewName === 'tree-viewer'
+    ) {
+      viewName = 'bioinformatics';
     } else if (viewName === 'admin-dashboard' || viewName === 'adminDashboard' || viewName === 'analytics') {
       viewName = 'admin';
     }
@@ -555,6 +571,11 @@ document.addEventListener('DOMContentLoaded', () => {
           if (window.location.hash !== targetHash) {
             window.history.pushState(null, '', targetHash);
           }
+        } else if (viewName === 'bioinformatics') {
+          const targetHash = payload ? `#bioinformatics/${payload}` : '#bioinformatics';
+          if (window.location.hash !== targetHash) {
+            window.history.pushState(null, '', targetHash);
+          }
         }
       } catch (e) {}
     } else if (isBackAction && viewName === 'dashboard' && window.location.hash && window.location.hash !== '#dashboard') {
@@ -590,6 +611,7 @@ document.addEventListener('DOMContentLoaded', () => {
         (viewName === 'researchFinder' && navTarget === 'research-finder') ||
         ((viewName === 'arcade' || viewName === 'puzzle-arcade') && (navTarget === 'arcade' || navTarget === 'puzzle-arcade')) ||
         ((viewName === 'career' || viewName === 'career-opportunities') && (navTarget === 'career' || navTarget === 'career-opportunities')) ||
+        ((viewName === 'bioinformatics') && (navTarget === 'bioinformatics' || navTarget === 'bioinformatics-hub')) ||
         ((viewName === 'sequenceLab') && (navTarget === 'sequence-lab' || navTarget === 'sequences' || navTarget === 'fasta' || navTarget === 'blast')) ||
         ((viewName === 'graphStudio') && (navTarget === 'graph-studio' || navTarget === 'graphs' || navTarget === 'charts')) ||
         ((viewName === 'bioExcel') && (navTarget === 'bio-excel' || navTarget === 'excel' || navTarget === 'spreadsheet')) ||
@@ -713,6 +735,19 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         break;
 
+      case 'bioinformatics':
+      case 'bioinformaticsHub':
+      case 'bioinformatics-hub':
+      case 'phylogeny':
+      case 'phylogenetic-tree':
+      case 'tree-viewer':
+        if (views.bioinformatics) views.bioinformatics.style.display = 'block';
+        if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Bioinformatics Hub';
+        if (window.BioBuddyPhylogeny) {
+          window.BioBuddyPhylogeny.initOrResume();
+        }
+        break;
+
       case 'sequenceLab':
       case 'sequences':
       case 'fasta':
@@ -721,6 +756,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (views.sequenceLab) views.sequenceLab.style.display = 'block';
         if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Sequence Lab';
         initSequenceLab();
+        if (payload === 'blast' || viewName === 'blast') {
+          const card = document.getElementById('seqBlastCard');
+          if (card) {
+            card.style.display = 'block';
+            setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+          }
+        }
         break;
 
       case 'graphStudio':
@@ -6910,6 +6952,7 @@ Please provide a rigorous biological interpretation of this experimental dataset
       else if (target === 'question-bank') switchView('questionBank');
       else if (target === 'exam-prep' || target === 'exam-preparation' || target === 'gate-xl' || target === 'csir-net') switchView('examPrep');
       else if (target === 'research-finder') switchView('researchFinder');
+      else if (target === 'bioinformatics' || target === 'bioinformatics-hub') switchView('bioinformatics');
       else if (target === 'sequence-lab' || target === 'sequences' || target === 'fasta' || target === 'blast') switchView('sequenceLab');
       else if (target === 'graph-studio' || target === 'graphs' || target === 'charts' || target === 'plot') switchView('graphStudio');
       else if (target === 'bio-excel' || target === 'excel' || target === 'spreadsheet') switchView('bioExcel');
@@ -6952,6 +6995,9 @@ Please provide a rigorous biological interpretation of this experimental dataset
     } else if (dest === 'career' || dest === 'career-opportunities' || dest === 'career-hub') {
       e.preventDefault();
       switchView('career');
+    } else if (dest === 'bioinformatics' || dest === 'bioinformatics-hub' || dest === 'phylogeny' || dest === 'phylogenetic-tree') {
+      e.preventDefault();
+      switchView('bioinformatics');
     } else if (dest === 'sequence-lab' || dest === 'sequences' || dest === 'fasta' || dest === 'blast') {
       e.preventDefault();
       switchView('sequenceLab');
@@ -6978,6 +7024,34 @@ Please provide a rigorous biological interpretation of this experimental dataset
       switchView('profile');
     }
   });
+
+  // Bioinformatics Hub Action Buttons
+  const btnHubOpenBlast = document.getElementById('btnHubOpenBlast');
+  if (btnHubOpenBlast) {
+    btnHubOpenBlast.addEventListener('click', () => {
+      switchView('sequenceLab', 'blast');
+    });
+  }
+
+  const btnHubOpenNcbi = document.getElementById('btnHubOpenNcbi');
+  if (btnHubOpenNcbi) {
+    btnHubOpenNcbi.addEventListener('click', () => {
+      switchView('researchFinder');
+    });
+  }
+
+  const btnHubOpenPhylo = document.getElementById('btnHubOpenPhylo');
+  if (btnHubOpenPhylo) {
+    btnHubOpenPhylo.addEventListener('click', () => {
+      const phyloSec = document.getElementById('phyloViewerSection');
+      if (phyloSec) {
+        phyloSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      if (window.BioBuddyPhylogeny) {
+        window.BioBuddyPhylogeny.initOrResume();
+      }
+    });
+  }
 
   // Universal topbar back button
   if (universalTopBackBtn) {
@@ -7304,7 +7378,24 @@ Please provide a rigorous biological interpretation of this experimental dataset
       return;
     }
 
-    if (lower === 'sequence-lab' || lower === 'sequencelab' || lower === 'sequences' || lower === 'fasta' || lower === 'blast') {
+    if (
+      lower === 'bioinformatics' ||
+      lower === 'bioinformatics-hub' ||
+      lower === 'bioinformatics-tools' ||
+      lower === 'phylogenetic-tree' ||
+      lower === 'phylogeny' ||
+      lower === 'tree-viewer'
+    ) {
+      switchView('bioinformatics');
+      return;
+    }
+
+    if (lower === 'blast') {
+      switchView('sequenceLab', 'blast');
+      return;
+    }
+
+    if (lower === 'sequence-lab' || lower === 'sequencelab' || lower === 'sequences' || lower === 'fasta') {
       switchView('sequenceLab');
       return;
     }

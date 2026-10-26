@@ -194,6 +194,13 @@
               </a>
             </li>
             <li class="nav-item">
+              <a href="#bioinformatics" class="nav-link" data-nav="bioinformatics" id="sidebarBioinformaticsLink">
+                <span class="nav-icon" data-lucide="git-branch" aria-hidden="true"></span>
+                <span class="nav-label">Bioinformatics Hub</span>
+                <span class="nav-badge" style="background:#e0f2fe; color:#0369a1;">Tools</span>
+              </a>
+            </li>
+            <li class="nav-item">
               <a href="#sequence-lab" class="nav-link" data-nav="sequence-lab" id="sidebarSequenceLabLink">
                 <span class="nav-icon" data-lucide="dna" aria-hidden="true"></span>
                 <span class="nav-label">Sequence Lab</span>
@@ -505,6 +512,9 @@
               </p>
               
               <div class="hero-chips">
+                <span class="hero-chip" style="cursor:pointer;" data-nav="bioinformatics">
+                  <span class="chip-icon" data-lucide="git-branch" aria-hidden="true"></span> Bioinformatics Hub (BLAST &amp; Trees)
+                </span>
                 <span class="hero-chip" style="cursor:pointer;" data-nav="sequence-lab">
                   <span class="chip-icon" data-lucide="dna" aria-hidden="true"></span> Sequence Lab (FASTA &amp; BLAST)
                 </span>
@@ -611,6 +621,11 @@
               <span class="quick-hub-icon" data-lucide="briefcase"></span>
               <span class="quick-hub-name">Career Hub</span>
               <span class="quick-hub-sub">Jobs &amp; PhD</span>
+            </button>
+            <button class="quick-hub-btn" id="dockBioinformaticsBtn" type="button" data-nav="bioinformatics" title="Bioinformatics Hub: BLAST, NCBI &amp; Phylogenetic Tree">
+              <span class="quick-hub-icon" data-lucide="git-branch"></span>
+              <span class="quick-hub-name">Bioinformatics</span>
+              <span class="quick-hub-sub">BLAST &amp; Trees</span>
             </button>
             <button class="quick-hub-btn" id="dockSequenceLabBtn" type="button" data-nav="sequence-lab">
               <span class="quick-hub-icon" data-lucide="dna"></span>
@@ -1836,6 +1851,276 @@
             <div class="opportunities-grid" id="opportunitiesGrid"></div>
           </div>
         </div> <!-- /#view-career -->
+
+        <!-- ===================================================================
+             VIEW: BIOINFORMATICS HUB (BLAST, NCBI & PHYLOGENETIC TREES)
+             =================================================================== -->
+        <div id="view-bioinformatics" class="app-view" style="display: none;">
+          <div class="view-header-back-bar">
+            <button type="button" class="back-btn view-back-btn" data-back-to="dashboard">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              <span>Back to Dashboard</span>
+            </button>
+          </div>
+
+          <!-- Landing Page Header -->
+          <div class="bio-hub-header">
+            <div class="hub-title-row">
+              <span class="hub-pill-badge"><i data-lucide="git-branch" class="btn-icon"></i> Computational Biology Suite</span>
+            </div>
+            <h1 class="view-main-title">Bioinformatics Hub</h1>
+            <p class="view-main-subtitle">Explore biological sequences, biological databases, and evolutionary relationships.</p>
+          </div>
+
+          <!-- Three Core Tool Cards -->
+          <div class="bio-hub-tools-grid">
+            <!-- Card 1: BLAST -->
+            <div class="bio-hub-card" id="hubCardBlast">
+              <div class="bio-hub-card-header">
+                <div class="bio-hub-icon-wrap icon-cyan">
+                  <i data-lucide="globe"></i>
+                </div>
+                <span class="bio-hub-badge badge-cyan">Homology Search</span>
+              </div>
+              <h3 class="bio-hub-card-title">BLAST</h3>
+              <p class="bio-hub-card-desc">Compare DNA, RNA, or protein sequences against sequence databases.</p>
+              <button type="button" class="bio-hub-action-btn" id="btnHubOpenBlast">
+                <span>Open BLAST Tool</span>
+                <i data-lucide="arrow-right"></i>
+              </button>
+            </div>
+
+            <!-- Card 2: NCBI Database -->
+            <div class="bio-hub-card" id="hubCardNcbi">
+              <div class="bio-hub-card-header">
+                <div class="bio-hub-icon-wrap icon-teal">
+                  <i data-lucide="database"></i>
+                </div>
+                <span class="bio-hub-badge badge-teal">Biological Records</span>
+              </div>
+              <h3 class="bio-hub-card-title">NCBI Database</h3>
+              <p class="bio-hub-card-desc">Explore nucleotide sequences, genes, proteins, genomes, and scientific records.</p>
+              <button type="button" class="bio-hub-action-btn" id="btnHubOpenNcbi">
+                <span>Open NCBI Database</span>
+                <i data-lucide="arrow-right"></i>
+              </button>
+            </div>
+
+            <!-- Card 3: Phylogenetic Tree -->
+            <div class="bio-hub-card active-tool-card" id="hubCardPhylo">
+              <div class="bio-hub-card-header">
+                <div class="bio-hub-icon-wrap icon-purple">
+                  <i data-lucide="git-branch"></i>
+                </div>
+                <span class="bio-hub-badge badge-purple">Evolutionary Trees</span>
+              </div>
+              <h3 class="bio-hub-card-title">Phylogenetic Tree</h3>
+              <p class="bio-hub-card-desc">Visualize evolutionary relationships between organisms, genes, and proteins.</p>
+              <button type="button" class="bio-hub-action-btn primary" id="btnHubOpenPhylo">
+                <span>Explore Tree Viewer</span>
+                <i data-lucide="arrow-down"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Interactive Phylogenetic Tree Viewer Section -->
+          <section class="phylo-viewer-section" id="phyloViewerSection" aria-labelledby="phyloViewerHeading">
+            <div class="phylo-section-header">
+              <div>
+                <h2 class="phylo-section-title" id="phyloViewerHeading">
+                  <i data-lucide="git-branch" class="section-icon"></i>
+                  Interactive Phylogenetic Tree Viewer
+                </h2>
+                <p class="phylo-section-desc">
+                  Visualize phylogenetic topologies, inspect evolutionary branch lengths, and examine divergence models.
+                </p>
+              </div>
+              <div class="phylo-header-actions">
+                <button type="button" class="btn btn-sm btn-outline" id="phyloExportSvg">
+                  <i data-lucide="download" class="btn-icon"></i> <span>Export SVG</span>
+                </button>
+                <button type="button" class="btn btn-sm btn-outline" id="phyloResetTree" title="Reset to default globin phylogeny">
+                  <i data-lucide="rotate-ccw" class="btn-icon"></i> <span>Reset Tree</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Error / Validation Alert Banner -->
+            <div id="phyloErrorAlert" class="phylo-alert-banner error" style="display:none;" role="alert">
+              <i data-lucide="alert-triangle" class="alert-icon"></i>
+              <div class="alert-content">
+                <strong>Newick Syntax Error:</strong>
+                <span id="phyloErrorText"></span>
+              </div>
+            </div>
+
+            <!-- Toolbar Controls -->
+            <div class="phylo-toolbar">
+              <!-- Example selector -->
+              <div class="phylo-toolbar-group">
+                <label for="phyloExampleSelect" class="phylo-toolbar-label">Educational Examples:</label>
+                <select id="phyloExampleSelect" class="phylo-select">
+                  <option value="primate_globin">Primate Beta-Globin (Hominoidea)</option>
+                  <option value="three_domains">Three Domains of Life (Woese)</option>
+                  <option value="cytochrome_c">Cytochrome c Molecular Clock</option>
+                  <option value="model_organisms">Biotechnology Model Organisms</option>
+                  <option value="sarbecovirus_rbd">Sarbecovirus Spike S1 RBD</option>
+                </select>
+              </div>
+
+              <!-- Mode Toggle: Phylogram vs Cladogram -->
+              <div class="phylo-toolbar-group">
+                <span class="phylo-toolbar-label">Tree Layout:</span>
+                <div class="phylo-toggle-pill-group">
+                  <button type="button" class="phylo-toggle-pill active" id="phyloModePhylogram" title="Branch lengths reflect evolutionary substitution distances">
+                    <i data-lucide="git-branch"></i> Phylogram
+                  </button>
+                  <button type="button" class="phylo-toggle-pill" id="phyloModeCladogram" title="Uniform branch lengths focusing strictly on cladistic branching order">
+                    <i data-lucide="git-commit"></i> Cladogram
+                  </button>
+                </div>
+              </div>
+
+              <!-- Taxa Search Filter -->
+              <div class="phylo-toolbar-group phylo-search-wrap">
+                <label for="phyloSearchInput" class="phylo-toolbar-label">Highlight Taxon:</label>
+                <div class="phylo-input-icon-wrap">
+                  <i data-lucide="search" class="input-icon"></i>
+                  <input type="search" id="phyloSearchInput" class="phylo-input" placeholder="Search taxon name (e.g. Homo, Gorilla)..." autocomplete="off" />
+                </div>
+              </div>
+
+              <!-- Upload Newick Button -->
+              <div class="phylo-toolbar-group">
+                <span class="phylo-toolbar-label">Custom Tree:</span>
+                <button type="button" class="btn btn-sm btn-outline phylo-upload-btn" id="phyloUploadBtn">
+                  <i data-lucide="upload" class="btn-icon"></i> <span>Upload Newick</span>
+                </button>
+                <input type="file" id="phyloFileInput" accept=".nwk,.tree,.txt" style="display:none;" />
+              </div>
+            </div>
+
+            <!-- Tree Canvas & Sidebar Grid -->
+            <div class="phylo-workspace-grid" id="phyloViewerContainer">
+              <!-- Main SVG Canvas Panel -->
+              <div class="phylo-canvas-card">
+                <div class="phylo-canvas-topbar">
+                  <div class="phylo-canvas-status">
+                    <span class="status-dot"></span>
+                    <span id="phyloMetaBadge" class="phylo-badge">Verified Topology</span>
+                    <span id="phyloMetaTaxaCount" class="phylo-badge-neutral">5 Taxa</span>
+                  </div>
+                  <div class="phylo-zoom-controls">
+                    <button type="button" class="phylo-zoom-btn" id="phyloZoomOut" title="Zoom Out" aria-label="Zoom Out">
+                      <i data-lucide="minus"></i>
+                    </button>
+                    <span id="phyloZoomBadge" class="phylo-zoom-badge">100%</span>
+                    <button type="button" class="phylo-zoom-btn" id="phyloZoomIn" title="Zoom In" aria-label="Zoom In">
+                      <i data-lucide="plus"></i>
+                    </button>
+                    <button type="button" class="phylo-zoom-btn" id="phyloFitView" title="Reset View &amp; Center" aria-label="Fit to View">
+                      <i data-lucide="maximize-2"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- SVG Viewport with Drag/Pan & Touch Support -->
+                <div class="phylo-svg-viewport" id="phyloSvgViewport" role="region" aria-label="Interactive Phylogenetic Tree Viewport" tabindex="0">
+                  <svg id="phyloTreeSvg" class="phylo-svg" xmlns="http://www.w3.org/2000/svg">
+                    <title>BioBuddy Phylogenetic Tree Visualization</title>
+                    <desc>Interactive tree diagram displaying taxa leaves, bifurcating internal nodes, and branch length distances.</desc>
+                    <g id="phyloTreeCanvasGroup"></g>
+                  </svg>
+                </div>
+
+                <!-- Drag & Drop Zone Prompt -->
+                <div class="phylo-drop-zone" id="phyloDropZone">
+                  <i data-lucide="file-text" class="drop-icon"></i>
+                  <span>Drag &amp; drop a valid local Newick file (<code>.nwk</code>, <code>.tree</code>) here, or use the Upload button above.</span>
+                </div>
+              </div>
+
+              <!-- Sidebar: Inspector & Scientific Metadata -->
+              <div class="phylo-sidebar">
+                <!-- Node Inspector -->
+                <div class="phylo-inspector-card">
+                  <h3 class="phylo-sidebar-title">
+                    <i data-lucide="info" class="sidebar-icon"></i>
+                    Selected Node Inspector
+                  </h3>
+                  <div id="phyloSelectedNodePanel">
+                    <!-- Dynamically populated on node click -->
+                  </div>
+                </div>
+
+                <!-- Dataset & Reference Metadata -->
+                <div class="phylo-metadata-card">
+                  <h3 class="phylo-sidebar-title">
+                    <i data-lucide="book-open" class="sidebar-icon"></i>
+                    Topology Context
+                  </h3>
+                  <div class="phylo-meta-field">
+                    <span class="meta-label">Dataset Title:</span>
+                    <strong id="phyloMetaTitle">Primate Beta-Globin Gene Family</strong>
+                  </div>
+                  <div class="phylo-meta-field">
+                    <span class="meta-label">Scope / Focus:</span>
+                    <p id="phyloMetaSubtitle">Molecular divergence in hemoglobin subunit beta (HBB) among anthropoid primates</p>
+                  </div>
+                  <div class="phylo-meta-field">
+                    <span class="meta-label">Literature Reference:</span>
+                    <p id="phyloMetaSource" class="meta-source-text">NCBI GenBank HBB cluster</p>
+                  </div>
+                  <div class="phylo-meta-field">
+                    <span class="meta-label">Evolutionary Notes:</span>
+                    <p id="phyloMetaNotes" class="meta-notes-text"></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Educational Guide & Interpretation Section -->
+            <div class="phylo-edu-guide-card">
+              <div class="phylo-edu-header">
+                <i data-lucide="graduation-cap" class="edu-icon"></i>
+                <div>
+                  <h3 class="phylo-edu-title">Phylogenetic Analysis Guide for MSc Biotechnology Scholars</h3>
+                  <p class="phylo-edu-subtitle">Essential principles for reading, evaluating, and interpreting molecular phylogenies</p>
+                </div>
+              </div>
+
+              <div class="phylo-edu-grid">
+                <div class="phylo-edu-item">
+                  <h4 class="phylo-edu-term"><i data-lucide="check-circle" class="term-icon"></i> Tree Anatomy</h4>
+                  <p><strong>Leaves (Terminal Nodes):</strong> Extant taxa, genes, or operational taxonomic units (OTUs). <strong>Internal Nodes:</strong> Inferred ancestral cladogenetic divergence events (speciation or gene duplication). <strong>Root:</strong> The unique common ancestor of all operational taxa in the tree.</p>
+                </div>
+
+                <div class="phylo-edu-item">
+                  <h4 class="phylo-edu-term"><i data-lucide="git-branch" class="term-icon"></i> Phylogram vs. Cladogram</h4>
+                  <p>In a <strong>Phylogram</strong>, branch lengths are explicitly proportional to the estimated amount of evolutionary divergence (substitutions per site or millions of years). In a <strong>Cladogram</strong>, branch lengths are arbitrary; only the branching order (topology) conveys phylogenetic grouping.</p>
+                </div>
+
+                <div class="phylo-edu-item">
+                  <h4 class="phylo-edu-term"><i data-lucide="alert-circle" class="term-icon"></i> The "Visual Proximity" Fallacy</h4>
+                  <p>Organisms that appear close together vertically on a drawn tree are <em>not</em> necessarily more closely related. Clades can be rotated freely around any internal node without altering phylogenetic meaning. Relatedness is defined <strong>strictly by the recency of common ancestry</strong> (MRCA).</p>
+                </div>
+
+                <div class="phylo-edu-item">
+                  <h4 class="phylo-edu-term"><i data-lucide="shield-check" class="term-icon"></i> Bootstrap Statistical Confidence</h4>
+                  <p>Bootstrap support values (0–100%) quantify clade repeatability across pseudo-replicate sequence alignments. Nodes with &ge;70% support are typically considered well-supported in molecular taxonomy, while nodes below 50% should be treated with caution.</p>
+                </div>
+              </div>
+
+              <div class="phylo-edu-disclaimer">
+                <i data-lucide="info" class="btn-icon"></i>
+                <span><strong>Educational Scope:</strong> This viewer visualizes verified Newick topologies and locally provided tree files for curriculum study. BioBuddy does not perform heuristic multiple-sequence alignment or generate de novo tree inferences from raw DNA sequences in this viewer.</span>
+              </div>
+            </div>
+          </section>
+        </div> <!-- /#view-bioinformatics -->
 
         <!-- ===================================================================
              VIEW: SEQUENCE LAB (BIOINFORMATICS & BLAST)
@@ -3548,6 +3833,7 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
   <script src="js/career-data.js?v=2.3.0"></script>
   <script src="js/career-engine.js?v=2.3.0"></script>
   <script src="js/sequence-lab.js?v=2.5.0"></script>
+  <script src="js/phylogeny-viewer.js?v=1.0.0"></script>
   <script src="js/graph-studio.js?v=2.5.0"></script>
   <script src="js/bio-excel.js?v=2.5.0"></script>
   <script src="js/ai-history.js?v=2.6.0"></script>

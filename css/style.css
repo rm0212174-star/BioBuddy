@@ -22070,3 +22070,901 @@ textarea:focus {
   }
 }
 
+/* ==========================================================================
+   BIOINFORMATICS HUB & INTERACTIVE PHYLOGENETIC TREE VIEWER
+   ========================================================================== */
+
+.bio-hub-header {
+  margin-bottom: 2rem;
+}
+
+.hub-title-row {
+  margin-bottom: 0.5rem;
+}
+
+.hub-pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  background: var(--color-primary-subtle, rgba(13, 148, 136, 0.12));
+  color: var(--color-primary, #0d9488);
+  border-radius: var(--radius-full, 9999px);
+  font-size: var(--font-size-xs, 0.78rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Tools Grid: 3 Cards */
+.bio-hub-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+  margin-bottom: 2.5rem;
+}
+
+.bio-hub-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg, 16px);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+  position: relative;
+}
+
+.bio-hub-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-primary, #0d9488);
+}
+
+.bio-hub-card.active-tool-card {
+  border-color: var(--color-primary, #0d9488);
+  background: linear-gradient(180deg, var(--bg-surface) 0%, var(--bg-subtle) 100%);
+}
+
+.bio-hub-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.1rem;
+}
+
+.bio-hub-icon-wrap {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md, 10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+}
+
+.bio-hub-icon-wrap.icon-cyan {
+  background: var(--color-accent-subtle, #e0f2fe);
+  color: var(--color-accent, #0284c7);
+}
+
+.bio-hub-icon-wrap.icon-teal {
+  background: var(--color-primary-subtle, #ccfbf1);
+  color: var(--color-primary, #0d9488);
+}
+
+.bio-hub-icon-wrap.icon-purple {
+  background: var(--color-purple-light, #f5f3ff);
+  color: var(--color-purple, #7c3aed);
+}
+
+.bio-hub-badge {
+  font-size: var(--font-size-2xs, 0.72rem);
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-full, 9999px);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.bio-hub-badge.badge-cyan {
+  background: var(--color-accent-subtle, #e0f2fe);
+  color: var(--color-accent, #0284c7);
+}
+
+.bio-hub-badge.badge-teal {
+  background: var(--color-primary-subtle, #ccfbf1);
+  color: var(--color-primary, #0d9488);
+}
+
+.bio-hub-badge.badge-purple {
+  background: var(--color-purple-light, #f5f3ff);
+  color: var(--color-purple, #7c3aed);
+}
+
+.bio-hub-card-title {
+  font-size: var(--font-size-md, 1.05rem);
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 0.5rem;
+}
+
+.bio-hub-card-desc {
+  font-size: var(--font-size-sm, 0.85rem);
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 1.5rem;
+  flex-grow: 1;
+}
+
+.bio-hub-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.65rem 1rem;
+  border-radius: var(--radius-md, 10px);
+  font-size: var(--font-size-sm, 0.85rem);
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+  color: var(--text-main);
+  transition: all var(--transition-fast);
+}
+
+.bio-hub-action-btn:hover {
+  background: var(--color-primary, #0d9488);
+  color: #ffffff;
+  border-color: var(--color-primary, #0d9488);
+}
+
+.bio-hub-action-btn.primary {
+  background: var(--color-primary, #0d9488);
+  color: #ffffff;
+  border-color: var(--color-primary, #0d9488);
+}
+
+.bio-hub-action-btn.primary:hover {
+  background: var(--color-primary-hover, #0f766e);
+}
+
+/* Phylogenetic Tree Viewer Section */
+.phylo-viewer-section {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg, 16px);
+  padding: 1.75rem;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 2rem;
+}
+
+.phylo-section-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.phylo-section-title {
+  font-size: var(--font-size-lg, 1.2rem);
+  font-weight: 700;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.phylo-section-desc {
+  font-size: var(--font-size-sm, 0.85rem);
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.phylo-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Alert Banner */
+.phylo-alert-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-md, 10px);
+  margin-bottom: 1.25rem;
+  font-size: var(--font-size-sm, 0.85rem);
+  line-height: 1.5;
+}
+
+.phylo-alert-banner.error {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  color: #b91c1c;
+}
+
+.phylo-alert-banner.error .alert-icon {
+  color: #ef4444;
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+}
+
+/* Toolbar Controls */
+.phylo-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md, 10px);
+  margin-bottom: 1.5rem;
+}
+
+.phylo-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.phylo-toolbar-label {
+  font-size: var(--font-size-xs, 0.78rem);
+  font-weight: 700;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.phylo-select {
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--radius-sm, 6px);
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-main);
+  font-size: var(--font-size-sm, 0.85rem);
+  font-family: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.phylo-toggle-pill-group {
+  display: inline-flex;
+  border-radius: var(--radius-sm, 6px);
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+
+.phylo-toggle-pill {
+  padding: 0.4rem 0.75rem;
+  font-size: var(--font-size-xs, 0.78rem);
+  font-weight: 600;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: all var(--transition-fast);
+}
+
+.phylo-toggle-pill.active {
+  background: var(--color-primary, #0d9488);
+  color: #ffffff;
+}
+
+.phylo-input-icon-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.phylo-input-icon-wrap .input-icon {
+  position: absolute;
+  left: 0.6rem;
+  width: 14px;
+  height: 14px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.phylo-input {
+  padding: 0.45rem 0.75rem 0.45rem 2rem;
+  border-radius: var(--radius-sm, 6px);
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-main);
+  font-size: var(--font-size-sm, 0.85rem);
+  font-family: inherit;
+  min-width: 220px;
+}
+
+.phylo-input:focus {
+  outline: none;
+  border-color: var(--color-primary, #0d9488);
+}
+
+/* Workspace Grid: Canvas + Sidebar */
+.phylo-workspace-grid {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+/* Canvas Card */
+.phylo-canvas-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md, 10px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: var(--shadow-xs);
+}
+
+.phylo-canvas-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.phylo-canvas-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.phylo-badge {
+  font-size: var(--font-size-2xs, 0.72rem);
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--radius-full, 9999px);
+  background: var(--color-primary-subtle, #ccfbf1);
+  color: var(--color-primary, #0d9488);
+}
+
+.phylo-badge-neutral {
+  font-size: var(--font-size-2xs, 0.72rem);
+  font-weight: 600;
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--radius-full, 9999px);
+  background: var(--bg-hover);
+  color: var(--text-muted);
+}
+
+.phylo-zoom-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm, 6px);
+  padding: 0.15rem;
+}
+
+.phylo-zoom-btn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.phylo-zoom-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-main);
+}
+
+.phylo-zoom-badge {
+  font-size: var(--font-size-2xs, 0.72rem);
+  font-weight: 600;
+  color: var(--text-muted);
+  padding: 0 0.35rem;
+  min-width: 42px;
+  text-align: center;
+  font-family: var(--font-family-mono);
+}
+
+/* SVG Viewport */
+.phylo-svg-viewport {
+  width: 100%;
+  height: 480px;
+  overflow: hidden;
+  cursor: grab;
+  position: relative;
+  background: var(--bg-surface);
+  user-select: none;
+  outline: none;
+}
+
+.phylo-svg-viewport:focus-visible {
+  outline: 2px solid var(--color-primary, #0d9488);
+  outline-offset: -2px;
+}
+
+.phylo-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* SVG Tree styling */
+.phylo-branch {
+  stroke: var(--text-secondary);
+  stroke-width: 2px;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke var(--transition-fast);
+}
+
+.phylo-branch-label {
+  fill: var(--text-muted);
+  font-size: 10px;
+  font-family: var(--font-family-mono);
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.phylo-scale-line {
+  stroke: var(--text-muted);
+  stroke-width: 1.5px;
+}
+
+.phylo-scale-text {
+  fill: var(--text-muted);
+  font-size: 11px;
+  font-family: var(--font-family-mono);
+  text-anchor: middle;
+}
+
+.phylo-node-interactive {
+  cursor: pointer;
+  outline: none;
+}
+
+.phylo-node-dot {
+  fill: var(--bg-surface);
+  stroke: var(--color-primary, #0d9488);
+  stroke-width: 2px;
+  transition: r var(--transition-fast), fill var(--transition-fast), stroke var(--transition-fast);
+}
+
+.phylo-node-interactive:hover .phylo-node-dot {
+  r: 7px;
+  fill: var(--color-primary, #0d9488);
+  stroke: #ffffff;
+}
+
+.phylo-node-dot.selected {
+  fill: var(--color-purple, #7c3aed);
+  stroke: #ffffff;
+  stroke-width: 2.5px;
+  r: 8px;
+}
+
+.phylo-node-dot.match {
+  fill: #f59e0b;
+  stroke: #ffffff;
+  stroke-width: 2.5px;
+  r: 8px;
+}
+
+.phylo-taxa-label {
+  fill: var(--text-main);
+  font-size: 13px;
+  font-family: var(--font-family-sans);
+  font-weight: 600;
+  dominant-baseline: middle;
+  transition: fill var(--transition-fast);
+}
+
+.phylo-common-label {
+  fill: var(--text-muted);
+  font-style: normal;
+  font-weight: 400;
+  font-size: 12px;
+}
+
+.phylo-taxa-label.match {
+  fill: #d97706;
+  font-weight: 800;
+}
+
+.phylo-taxa-label.selected {
+  fill: var(--color-purple, #7c3aed);
+  font-weight: 800;
+}
+
+.phylo-bootstrap-label {
+  fill: var(--color-emerald, #059669);
+  font-size: 10px;
+  font-weight: 700;
+  font-family: var(--font-family-mono);
+}
+
+/* Drop Zone */
+.phylo-drop-zone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1rem;
+  background: var(--bg-subtle);
+  border-top: 1px dashed var(--border-color);
+  font-size: var(--font-size-xs, 0.78rem);
+  color: var(--text-muted);
+}
+
+.phylo-drop-zone.drag-active {
+  background: var(--color-primary-subtle, #ccfbf1);
+  color: var(--color-primary, #0d9488);
+  border-color: var(--color-primary, #0d9488);
+}
+
+/* Sidebar: Inspector + Metadata */
+.phylo-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.phylo-inspector-card,
+.phylo-metadata-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md, 10px);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-xs);
+}
+
+.phylo-sidebar-title {
+  font-size: var(--font-size-base, 0.95rem);
+  font-weight: 700;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.phylo-node-empty-prompt {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: var(--font-size-xs, 0.78rem);
+  color: var(--text-muted);
+  line-height: 1.5;
+  padding: 0.75rem;
+  background: var(--bg-subtle);
+  border-radius: var(--radius-sm, 6px);
+}
+
+.phylo-node-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.phylo-node-title {
+  font-size: var(--font-size-sm, 0.85rem);
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 0.15rem;
+}
+
+.phylo-node-subtitle {
+  font-size: var(--font-size-xs, 0.78rem);
+  color: var(--text-muted);
+}
+
+.phylo-node-badge {
+  font-size: var(--font-size-2xs, 0.72rem);
+  font-weight: 700;
+  padding: 0.15rem 0.45rem;
+  border-radius: var(--radius-full, 9999px);
+  text-transform: uppercase;
+}
+
+.phylo-node-badge.leaf {
+  background: var(--color-emerald-light, #ecfdf5);
+  color: var(--color-emerald, #059669);
+}
+
+.phylo-node-badge.internal {
+  background: var(--color-purple-light, #f5f3ff);
+  color: var(--color-purple, #7c3aed);
+}
+
+.phylo-node-props-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+  background: var(--bg-subtle);
+  padding: 0.65rem;
+  border-radius: var(--radius-sm, 6px);
+}
+
+.phylo-prop-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.phylo-prop-label {
+  font-size: var(--font-size-2xs, 0.72rem);
+  color: var(--text-muted);
+  margin-bottom: 0.1rem;
+}
+
+.phylo-prop-val {
+  font-size: var(--font-size-xs, 0.78rem);
+  color: var(--text-main);
+  font-family: var(--font-family-mono);
+}
+
+.phylo-node-lineage,
+.phylo-node-notes {
+  font-size: var(--font-size-xs, 0.78rem);
+  margin-bottom: 0.65rem;
+  line-height: 1.45;
+}
+
+.phylo-node-lineage strong,
+.phylo-node-notes strong {
+  color: var(--text-secondary);
+  display: block;
+  margin-bottom: 0.15rem;
+}
+
+.phylo-node-lineage p,
+.phylo-node-notes p {
+  color: var(--text-muted);
+  margin: 0;
+}
+
+/* Metadata fields */
+.phylo-meta-field {
+  margin-bottom: 0.75rem;
+  font-size: var(--font-size-xs, 0.78rem);
+  line-height: 1.45;
+}
+
+.phylo-meta-field .meta-label {
+  display: block;
+  font-size: var(--font-size-2xs, 0.72rem);
+  color: var(--text-muted);
+  margin-bottom: 0.15rem;
+}
+
+.phylo-meta-field strong {
+  color: var(--text-main);
+}
+
+.phylo-meta-field p {
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* Educational Guide Card */
+.phylo-edu-guide-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md, 10px);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-xs);
+}
+
+.phylo-edu-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.phylo-edu-header .edu-icon {
+  width: 28px;
+  height: 28px;
+  color: var(--color-primary, #0d9488);
+  flex-shrink: 0;
+}
+
+.phylo-edu-title {
+  font-size: var(--font-size-base, 0.95rem);
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 0.15rem;
+}
+
+.phylo-edu-subtitle {
+  font-size: var(--font-size-xs, 0.78rem);
+  color: var(--text-muted);
+}
+
+.phylo-edu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.phylo-edu-item {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm, 6px);
+  padding: 1rem;
+}
+
+.phylo-edu-term {
+  font-size: var(--font-size-sm, 0.85rem);
+  font-weight: 700;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.4rem;
+}
+
+.phylo-edu-term .term-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--color-primary, #0d9488);
+}
+
+.phylo-edu-item p {
+  font-size: var(--font-size-xs, 0.78rem);
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.phylo-edu-disclaimer {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: var(--font-size-xs, 0.78rem);
+  color: var(--text-muted);
+  line-height: 1.5;
+  padding: 0.75rem 1rem;
+  background: var(--bg-subtle);
+  border-radius: var(--radius-sm, 6px);
+  border-left: 3px solid var(--color-primary, #0d9488);
+}
+
+/* Theme overrides for Dark / Night / Study modes */
+[data-theme="night"] .bio-hub-card.active-tool-card,
+[data-theme="dark"] .bio-hub-card.active-tool-card {
+  background: linear-gradient(180deg, var(--bg-surface) 0%, rgba(30, 41, 59, 0.5) 100%);
+}
+
+[data-theme="night"] .phylo-branch,
+[data-theme="dark"] .phylo-branch {
+  stroke: #94a3b8;
+}
+
+[data-theme="night"] .phylo-branch-label,
+[data-theme="dark"] .phylo-branch-label {
+  fill: #94a3b8;
+}
+
+[data-theme="night"] .phylo-node-dot,
+[data-theme="dark"] .phylo-node-dot {
+  fill: var(--bg-surface);
+  stroke: #2dd4bf;
+}
+
+[data-theme="night"] .phylo-scale-line,
+[data-theme="dark"] .phylo-scale-line {
+  stroke: #64748b;
+}
+
+[data-theme="night"] .phylo-scale-text,
+[data-theme="dark"] .phylo-scale-text {
+  fill: #94a3b8;
+}
+
+[data-theme="night"] .phylo-taxa-label,
+[data-theme="dark"] .phylo-taxa-label {
+  fill: #f1f5f9;
+}
+
+[data-theme="night"] .phylo-common-label,
+[data-theme="dark"] .phylo-common-label {
+  fill: #94a3b8;
+}
+
+[data-theme="study"] .phylo-branch {
+  stroke: #57534e;
+}
+
+[data-theme="study"] .phylo-node-dot {
+  stroke: #0d9488;
+}
+
+/* Responsive adjustments across breakpoints */
+@media (max-width: 1024px) {
+  .bio-hub-tools-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .bio-hub-card.active-tool-card {
+    grid-column: span 2;
+  }
+  .phylo-workspace-grid {
+    grid-template-columns: 1fr;
+  }
+  .phylo-svg-viewport {
+    height: 420px;
+  }
+}
+
+@media (max-width: 768px) {
+  .bio-hub-tools-grid {
+    grid-template-columns: 1fr;
+  }
+  .bio-hub-card.active-tool-card {
+    grid-column: span 1;
+  }
+  .phylo-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .phylo-toolbar-group {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .phylo-input {
+    min-width: 100%;
+  }
+  .phylo-edu-grid {
+    grid-template-columns: 1fr;
+  }
+  .phylo-svg-viewport {
+    height: 360px;
+  }
+}
+
+@media (max-width: 480px) {
+  .phylo-viewer-section {
+    padding: 1rem;
+  }
+  .phylo-section-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .phylo-header-actions {
+    justify-content: flex-start;
+  }
+  .phylo-svg-viewport {
+    height: 320px;
+  }
+  .phylo-canvas-topbar {
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+}
+
+
