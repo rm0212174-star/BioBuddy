@@ -27,12 +27,12 @@
   } catch (_) {}
 
   const STORAGE_KEY_MODEL = 'biobuddy_gemini_model';
-  const DEFAULT_MODEL = 'gemini-3.6-flash';
+  const DEFAULT_MODEL = 'gemini-2.0-flash';
 
   // Migrate deprecated or unverified model preferences
   try {
     const cachedModel = localStorage.getItem(STORAGE_KEY_MODEL);
-    if (!cachedModel || cachedModel === 'gemini-3.8-flash' || cachedModel === 'gemini-2.5-flash') {
+    if (!cachedModel || cachedModel === 'gemini-3.8-flash' || cachedModel === 'gemini-2.5-flash' || cachedModel === 'gemini-3.6-flash') {
       localStorage.setItem(STORAGE_KEY_MODEL, DEFAULT_MODEL);
     }
   } catch (_) {}
@@ -492,11 +492,13 @@ Final answer: **0.50 M NaCl**
      * @param {string} prompt - User question.
      * @returns {Promise<{text: string, isLive: boolean, isDailyQuota?: boolean, retryable?: boolean, offlineGuide?: boolean, requiresSetup?: boolean}>}
      */
-    async ask(prompt) {
+    async ask(prompt, options = {}) {
       const trimmed = prompt.trim();
       if (!trimmed) {
         throw new Error('Please enter a scientific question.');
       }
+
+      const onChunk = typeof options?.onChunk === 'function' ? options.onChunk : null;
 
       // In-flight locking: prevent duplicate parallel submissions
       if (this.isRequestInProgress) {
@@ -551,7 +553,8 @@ Final answer: **0.50 M NaCl**
 
           try {
             const headers = {
-              'Content-Type': 'application/json'
+              'Content-Type': 'application/json',
+              'Accept': onChunk ? 'text/event-stream, application/json' : 'application/json'
             };
             let userId = null;
             if (typeof window !== 'undefined' && window.BioBuddyAuth) {
@@ -573,10 +576,84 @@ Final answer: **0.50 M NaCl**
                 prompt: trimmed,
                 model: this.model,
                 userId: userId,
+                stream: Boolean(onChunk),
                 history: this.history.slice(-10)
               }),
               signal: controller.signal
             });
+
+            // Handle real-time Server-Sent Events (SSE) streaming if returned by server
+            if (response.ok && response.headers.get('content-type')?.includes('text/event-stream') && response.body) {
+              const reader = response.body.getReader();
+              const decoder = new TextDecoder('utf-8');
+              let buffer = '';
+              let fullText = '';
+              let modelUsed = this.model;
+              let finalAllowance = null;
+
+              while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                buffer += decoder.decode(value, { stream: true });
+                const lines = buffer.split('\n');
+                buffer = lines.pop();
+
+                for (const line of lines) {
+                  const trimmedLine = line.trim();
+                  if (!trimmedLine || !trimmedLine.startsWith('data:')) continue;
+                  const dataStr = trimmedLine.slice(5).trim();
+                  if (dataStr === '[DONE]') continue;
+                  try {
+                    const parsedData = JSON.parse(dataStr);
+                    if (parsedData.text && !parsedData.done) {
+                      fullText += parsedData.text;
+                      if (onChunk) onChunk(parsedData.text, fullText);
+                    }
+                    if (parsedData.done) {
+                      if (parsedData.model) modelUsed = parsedData.model;
+                      if (parsedData.allowance) finalAllowance = parsedData.allowance;
+                      if (parsedData.text && !fullText) fullText = parsedData.text;
+                    }
+                    if (parsedData.error) {
+                      throw new Error(parsedData.error);
+                    }
+                  } catch (e) {
+                    if (e.message && !e.message.includes('JSON')) throw e;
+                  }
+                }
+              }
+
+              clearTimeout(timeoutId);
+
+              if (finalAllowance) {
+                this.allowance = {
+                  checked: true,
+                  remaining: typeof finalAllowance.remaining === 'number' ? finalAllowance.remaining : 10,
+                  total: typeof finalAllowance.total === 'number' ? finalAllowance.total : 10,
+                  used: typeof finalAllowance.used === 'number' ? finalAllowance.used : 0,
+                  allowed: finalAllowance.remaining > 0,
+                  message: finalAllowance.message || `${finalAllowance.remaining} of ${finalAllowance.total} questions remaining today`
+                };
+                if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+                  window.dispatchEvent(new CustomEvent('biobuddy:aiAllowanceChanged', {
+                    detail: { ...this.allowance }
+                  }));
+                }
+              }
+
+              this.history.push({
+                role: 'model',
+                parts: [{ text: fullText }]
+              });
+
+              return {
+                text: fullText,
+                isLive: true,
+                model: modelUsed,
+                allowance: this.allowance
+              };
+            }
+
             clearTimeout(timeoutId);
 
             const data = await response.json().catch(() => ({}));
@@ -634,17 +711,25 @@ Final answer: **0.50 M NaCl**
                 rateErr.retryAfter = retryAfter;
                 rateErr.retryable = true;
                 throw rateErr;
+              } else if (response.status === 504 || data.error === 'AI_TIMEOUT') {
+                const timeoutErr = new Error(data.message || 'The AI model took too long to generate a response. Please try asking a more focused question or try again shortly.');
+                timeoutErr.isTimeout = true;
+                timeoutErr.retryable = true;
+                throw timeoutErr;
               } else if (response.status === 503) {
                 if (data.error === 'GEMINI_NOT_CONFIGURED') {
                   this.serverStatus.configured = false;
                   this.serverStatus.connectivityStatus = 'unconfigured';
                   window.dispatchEvent(new CustomEvent('biobuddy:aiStatusChanged', { detail: { ...this.serverStatus } }));
+                  const cfgErr = new Error(data.message || 'Server-side GEMINI_API_KEY is not configured.');
+                  cfgErr.isConfigError = true;
+                  throw cfgErr;
                 } else {
                   this.serverStatus.connectivityStatus = 'temporary_high_demand';
                   window.dispatchEvent(new CustomEvent('biobuddy:aiStatusChanged', { detail: { ...this.serverStatus } }));
                   const retryAfter = data.retryAfter || (response.headers?.get ? parseInt(response.headers.get('Retry-After'), 10) : 5) || 5;
                   const demandErr = new Error(data.message || 'The AI model is currently experiencing high demand (503). Please wait a moment and try again.');
-                  demandErr.isRateLimit = true;
+                  demandErr.isHighDemand = true;
                   demandErr.retryAfter = retryAfter;
                   demandErr.retryable = true;
                   throw demandErr;

@@ -1878,7 +1878,10 @@ document.addEventListener('DOMContentLoaded', () => {
     showToast('Daily Gemini quota reached for today. BioBuddy offline curriculum and Equipment Library remain active!', '⏳', 6000);
   });
 
-  async function submitAiQuestion(prompt) {
+  async function submitAiQuestion(prompt, options = {}) {
+    const isRetry = Boolean(options.isRetry);
+    const errorBubbleEl = options.errorBubbleEl || null;
+
     if (!window.BioBuddyAuth || !window.BioBuddyAuth.isAuthenticated()) {
       promptProtectedFeatureVerification('askAi');
       return;
@@ -1893,7 +1896,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     
     isAiGenerating = true;
-    if (aiInputText) {
+    if (aiInputText && !isRetry) {
       aiInputText.value = '';
       aiInputText.style.height = 'auto';
     }
@@ -1902,30 +1905,62 @@ document.addEventListener('DOMContentLoaded', () => {
     if (aiSendBtn) aiSendBtn.disabled = true;
     document.querySelectorAll('.ai-prompt-chip').forEach(c => c.style.pointerEvents = 'none');
 
-    appendAiMessage('user', prompt);
-
-    let convId = window.BioBuddyAiHistory ? window.BioBuddyAiHistory.getActiveConversationId() : null;
-    if (!convId && window.BioBuddyAiHistory) {
-      try {
-        const newConv = await window.BioBuddyAiHistory.createConversation(prompt);
-        if (newConv) convId = newConv.id;
-      } catch (_) {}
+    // Remove previous error bubble on retry to avoid duplicating messages in the thread
+    if (isRetry && errorBubbleEl && errorBubbleEl.parentElement) {
+      errorBubbleEl.parentElement.remove();
     }
 
-    if (window.BioBuddyAiHistory && convId) {
-      window.BioBuddyAiHistory.saveMessage(convId, 'user', prompt).catch(() => {});
+    // Only append user bubble and save to history on new inquiries, never on retries
+    let convId = null;
+    if (!isRetry) {
+      appendAiMessage('user', prompt);
+
+      convId = window.BioBuddyAiHistory ? window.BioBuddyAiHistory.getActiveConversationId() : null;
+      if (!convId && window.BioBuddyAiHistory) {
+        try {
+          const newConv = await window.BioBuddyAiHistory.createConversation(prompt);
+          if (newConv) convId = newConv.id;
+        } catch (_) {}
+      }
+
+      if (window.BioBuddyAiHistory && convId) {
+        window.BioBuddyAiHistory.saveMessage(convId, 'user', prompt).catch(() => {});
+      }
+    } else {
+      convId = window.BioBuddyAiHistory ? window.BioBuddyAiHistory.getActiveConversationId() : null;
     }
 
     if (aiTypingIndicator) aiTypingIndicator.style.display = 'flex';
     if (aiStopBtn) aiStopBtn.style.display = 'inline-flex';
     if (aiChatThread) aiChatThread.scrollTop = aiChatThread.scrollHeight;
 
+    let assistantBubble = null;
+    let rawStreamedText = '';
+
     try {
-      const res = await aiAssistant.ask(prompt);
+      const res = await aiAssistant.ask(prompt, {
+        onChunk: (chunk, accumulated) => {
+          if (aiTypingIndicator) aiTypingIndicator.style.display = 'none';
+          if (!assistantBubble) {
+            assistantBubble = appendAiMessage('assistant', '', false);
+          }
+          if (assistantBubble) {
+            rawStreamedText = accumulated;
+            assistantBubble.textContent = accumulated;
+            if (aiChatThread) aiChatThread.scrollTop = aiChatThread.scrollHeight;
+          }
+        }
+      });
+
       if (aiTypingIndicator) aiTypingIndicator.style.display = 'none';
 
       const formattedHtml = aiAssistant.formatMarkdown(res.text);
-      const bubbleEl = appendAiMessage('assistant', formattedHtml, true);
+      let bubbleEl = assistantBubble;
+      if (!bubbleEl) {
+        bubbleEl = appendAiMessage('assistant', formattedHtml, true);
+      } else {
+        bubbleEl.innerHTML = formattedHtml;
+      }
 
       if (window.BioBuddyAiHistory && convId && res && res.text) {
         window.BioBuddyAiHistory.saveMessage(convId, 'model', res.text).catch(() => {});
@@ -1972,16 +2007,37 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (err) {
       if (aiTypingIndicator) aiTypingIndicator.style.display = 'none';
 
+      if (assistantBubble && !rawStreamedText && assistantBubble.parentElement) {
+        assistantBubble.parentElement.remove();
+      }
+
       if (!err.isAborted) {
+        let iconName = 'alert-triangle';
+        let noticeColor = '#ef4444';
+        let title = 'Notice';
+
+        if (err.isTimeout) {
+          iconName = 'clock';
+          noticeColor = '#f59e0b';
+          title = 'Response Timeout';
+        } else if (err.isHighDemand) {
+          iconName = 'activity';
+          noticeColor = '#f59e0b';
+          title = 'High Upstream Demand';
+        } else if (err.isConfigError) {
+          iconName = 'settings';
+          noticeColor = '#ef4444';
+          title = 'Setup Notice';
+        }
+
         const bubbleEl = appendAiMessage(
           'assistant',
-          `<p style="color:#ef4444;"><i data-lucide="alert-triangle" class="btn-icon"></i> <strong>Notice:</strong> ${escapeHtml(err.message || 'Failed to generate response')}</p>`,
+          `<p style="color:${noticeColor};"><i data-lucide="${iconName}" class="btn-icon"></i> <strong>${title}:</strong> ${escapeHtml(err.message || 'Failed to generate response')}</p>`,
           true
         );
 
         if (bubbleEl) {
           if (err.isRateLimit && err.retryAfter) {
-            // Temporary rate limit with bounded countdown
             let remaining = err.retryAfter;
             const retryBtn = document.createElement('button');
             retryBtn.type = 'button';
@@ -2003,16 +2059,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
             retryBtn.addEventListener('click', () => {
               retryBtn.disabled = true;
-              submitAiQuestion(prompt);
+              submitAiQuestion(prompt, { isRetry: true, errorBubbleEl: bubbleEl });
             });
-          } else if (!err.isDailyQuota && !err.isDuplicate) {
+          } else if (!err.isDailyQuota && !err.isDuplicate && !err.isDailyAllowanceLocked) {
             const retryBtn = document.createElement('button');
             retryBtn.type = 'button';
             retryBtn.className = 'ai-retry-btn';
             retryBtn.innerHTML = '<i data-lucide="refresh-cw" class="btn-icon"></i> Retry Question';
             retryBtn.addEventListener('click', () => {
               retryBtn.disabled = true;
-              submitAiQuestion(prompt);
+              submitAiQuestion(prompt, { isRetry: true, errorBubbleEl: bubbleEl });
             });
             bubbleEl.appendChild(retryBtn);
           }

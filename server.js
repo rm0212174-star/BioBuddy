@@ -64,22 +64,22 @@ const MAX_PROMPT_LENGTH = parseInt(process.env.MAX_PROMPT_LENGTH, 10) || 3000;
 const MAX_PAYLOAD_BYTES = 100 * 1024; // 100 KB max request body
 
 const ALLOWED_MODELS = [
-  'gemini-3.6-flash',
-  'gemini-3.5-flash',
   'gemini-2.0-flash',
   'gemini-1.5-flash',
   'gemini-2.5-flash',
-  'gemini-2.5-pro',
   'gemini-1.5-pro',
+  'gemini-2.5-pro',
+  'gemini-3.6-flash',
+  'gemini-3.5-flash',
+  'gemini-2.0-flash-lite',
   'gemini-3.8-flash',
   'gemini-3.5-flash-lite'
 ];
 
 const MODEL_CASCADE = [
-  'gemini-3.6-flash',
-  'gemini-3.5-flash',
   'gemini-2.0-flash',
-  'gemini-1.5-flash'
+  'gemini-1.5-flash',
+  'gemini-1.5-pro'
 ];
 
 const envModel = (process.env.GEMINI_MODEL || '').trim();
@@ -87,7 +87,7 @@ if (envModel && !ALLOWED_MODELS.includes(envModel)) {
   ALLOWED_MODELS.unshift(envModel);
 }
 
-const DEFAULT_MODEL = envModel && ALLOWED_MODELS.includes(envModel) ? envModel : 'gemini-3.6-flash';
+const DEFAULT_MODEL = envModel && ALLOWED_MODELS.includes(envModel) ? envModel : 'gemini-2.0-flash';
 let activeVerifiedModel = DEFAULT_MODEL;
 let activeModelVerified = true;
 let lastConnectivityError = null;
@@ -677,6 +677,8 @@ You specialize across broad disciplines of science, engineering, and laboratory 
 8. Experimental Design, Literature & Research: Hypothesis formulation, control groups, unit conversions, scientific protocol design, comparative methodology.
 
 Pedagogical and Academic Standards:
+- Keep answers concise by default when the question is simple, introductory, or definitional (e.g. "What is PCR?", "What is DNA?"): provide a clear, direct, and accessible 2-4 sentence summary or core mechanism before providing further details.
+- When complex scientific explanations, mechanisms, or multi-step derivations are requested, provide full rigorous academic depth with headings, bullet points, mechanisms, formulas, and step-by-step calculations.
 - Default to simple, student-friendly, and accessible language: explain concepts clearly first with intuitive, relatable analogies or everyday examples before introducing technical terminology.
 - Keep explanations beginner-friendly and encouraging by default, avoiding unnecessary dense jargon unless specifically requested by advanced students.
 - Structure responses clearly with headings, bullet points, mechanisms, formulas, and step-by-step calculations.
@@ -1080,6 +1082,27 @@ function parseGeminiError(err) {
   };
 }
 
+let cachedAiClient = null;
+let cachedAiKey = null;
+
+/**
+ * Reuses a singleton GoogleGenAI client per API key to maintain persistent HTTP keep-alive connections
+ */
+function getGenAIClient(apiKey) {
+  if (process.env.NODE_ENV !== 'test' && cachedAiClient && cachedAiKey === apiKey) {
+    return cachedAiClient;
+  }
+  cachedAiKey = apiKey;
+  cachedAiClient = new GoogleGenAI({
+    apiKey,
+    httpOptions: {
+      timeout: 40000,
+      retryOptions: { attempts: 1 }
+    }
+  });
+  return cachedAiClient;
+}
+
 /**
  * POST /api/ai/test
  * Diagnostic test probe to verify live upstream connection to Google Gemini API.
@@ -1096,13 +1119,8 @@ async function handleTest(req, res) {
   }
 
   const startTime = Date.now();
-  // Disable automatic SDK retry loops so diagnostic test stays lightweight
-  const ai = new GoogleGenAI({
-    apiKey,
-    httpOptions: {
-      retryOptions: { attempts: 1 }
-    }
-  });
+  // Reuse pooled GoogleGenAI client for low-latency diagnostic probe
+  const ai = getGenAIClient(apiKey);
 
   try {
     const controller = new AbortController();
@@ -1176,16 +1194,8 @@ async function handleTest(req, res) {
  * Helper to execute Gemini generateContent request with bounded retries for transient limits
  */
 async function callGeminiApi(apiKey, model, contents, signal, allowRetry = true) {
-  // Use httpOptions with 18s timeout per attempt so transient issues don't hang the socket
-  const ai = new GoogleGenAI({
-    apiKey,
-    httpOptions: {
-      timeout: 18000,
-      retryOptions: {
-        attempts: 1 // BioBuddy manages bounded retries explicitly to prevent quota exhaustion
-      }
-    }
-  });
+  // Reuse persistent client with 40s sensible generation timeout to avoid premature truncations
+  const ai = getGenAIClient(apiKey);
 
   try {
     const response = await ai.models.generateContent({
@@ -1430,6 +1440,85 @@ async function handleChat(req, res) {
     });
   }
 
+  // Check for client-requested server-sent event (SSE) streaming for real-time token delivery
+  const wantsStream = body.stream === true || (req.headers.accept && req.headers.accept.includes('text/event-stream'));
+  if (wantsStream) {
+    const clientOrigin = req.headers.origin;
+    const corsHeaders = {
+      'Access-Control-Allow-Origin': clientOrigin || '*',
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization, Accept, x-biobuddy-user-id, x-goog-api-key',
+      'X-Content-Type-Options': 'nosniff'
+    };
+
+    try {
+      const ai = getGenAIClient(apiKey);
+      const streamResult = await ai.models.generateContentStream({
+        model: targetModel,
+        contents: safeContents,
+        config: {
+          systemInstruction: SYSTEM_INSTRUCTION,
+          temperature: 0.35,
+          topK: 40,
+          topP: 0.95,
+          maxOutputTokens: 2048
+        }
+      });
+
+      res.writeHead(200, {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache, no-transform',
+        'Connection': 'keep-alive',
+        'X-Accel-Buffering': 'no',
+        ...corsHeaders
+      });
+
+      let accumulated = '';
+      for await (const chunk of streamResult) {
+        if (res.destroyed || res.writableEnded) break;
+        const chunkText = chunk.text || '';
+        if (chunkText) {
+          accumulated += chunkText;
+          res.write(`data: ${JSON.stringify({ text: chunkText })}\n\n`);
+        }
+      }
+
+      activeVerifiedModel = targetModel;
+      activeModelVerified = true;
+      lastConnectivityError = null;
+
+      const updatedUsage = recordUserQuestionSuccess(userKey, rawPrompt);
+      res.write(`data: ${JSON.stringify({
+        done: true,
+        text: accumulated,
+        model: targetModel,
+        allowance: {
+          used: updatedUsage.count,
+          remaining: updatedUsage.remaining,
+          total: DAILY_AI_QUESTION_LIMIT,
+          message: `${updatedUsage.remaining} of ${DAILY_AI_QUESTION_LIMIT} questions remaining today`
+        }
+      })}\n\n`);
+      res.write('data: [DONE]\n\n');
+      return res.end();
+    } catch (streamErr) {
+      const parsed = parseGeminiError(streamErr);
+      if (!res.headersSent) {
+        const status = parsed.isTimeout ? 504 : (parsed.status || 502);
+        return sendJson(req, res, status, {
+          ok: false,
+          error: parsed.isTimeout ? 'AI_TIMEOUT' : (parsed.isDailyQuota ? 'DAILY_QUOTA_EXCEEDED' : 'AI_UPSTREAM_ERROR'),
+          message: parsed.isTimeout
+            ? 'The AI model took too long to generate a response. Please try asking a more focused question or try again shortly.'
+            : parsed.sanitizedMessage
+        });
+      } else {
+        res.write(`data: ${JSON.stringify({ error: parsed.sanitizedMessage, code: parsed.status })}\n\n`);
+        return res.end();
+      }
+    }
+  }
+
   try {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 45000); // 45s timeout
@@ -1438,11 +1527,11 @@ async function handleChat(req, res) {
 
     // Dynamic model fallback on 404 (retired model), 503 (high demand), 502 (upstream error),
     // 429 (transient per-minute limit), or 400 when model is no longer available / deprecated / not supported
+    // NOTE: 504 timeouts are NOT cascaded because restarting the slow prompt simply duplicates student delay.
     const isModelRetiredOrError = !upstreamResponse.ok && (
       upstreamResponse.status === 404 ||
       upstreamResponse.status === 503 ||
       upstreamResponse.status === 502 ||
-      upstreamResponse.status === 504 ||
       upstreamResponse.parsedError?.isModelUnavailable ||
       (upstreamResponse.status === 429 && upstreamResponse.parsedError?.isPerMinuteQuota) ||
       (upstreamResponse.status === 400 && (
@@ -1496,6 +1585,15 @@ async function handleChat(req, res) {
         }, { 'Retry-After': String(retryAfter) });
       }
 
+      if (upstreamResponse.status === 504 || parsedErr.isTimeout) {
+        return sendJson(req, res, 504, {
+          ok: false,
+          error: 'AI_TIMEOUT',
+          retryable: true,
+          message: 'The AI model took too long to generate a response. Please try asking a more focused question or try again shortly.'
+        });
+      }
+
       if (upstreamResponse.status === 503 || parsedErr.isOverloaded) {
         const retryAfter = parsedErr.retryDelaySeconds || 5;
         console.warn(`[Gemini Overload] Model ${targetModel} is currently experiencing high demand upstream (503).`);
@@ -1509,7 +1607,7 @@ async function handleChat(req, res) {
       }
 
       // Shield client from raw internal credentials and never leak key
-      if (upstreamResponse.status === 400 || upstreamResponse.status === 401 || upstreamResponse.status === 403) {
+      if (upstreamResponse.status === 400 || upstreamResponse.status === 401 || upstreamResponse.status === 403 || parsedErr.isAuthError) {
         console.error('[Gemini Error] Authentication failure:', parsedErr.sanitizedMessage);
         return sendJson(req, res, 502, {
           ok: false,
@@ -1517,11 +1615,12 @@ async function handleChat(req, res) {
           message: 'Server AI key authentication failed. The server administrator needs to check GEMINI_API_KEY in .env.'
         });
       } else {
+        const detail = parsedErr.sanitizedMessage ? ` (${parsedErr.sanitizedMessage})` : '';
         console.error('[Gemini Error] Upstream failure:', upstreamResponse.status, parsedErr.sanitizedMessage);
         return sendJson(req, res, 502, {
           ok: false,
           error: 'AI_UPSTREAM_ERROR',
-          message: 'Upstream AI service encountered an error. Please try again shortly.'
+          message: `Upstream AI service encountered an error${detail}. Please try again shortly.`
         });
       }
     }
@@ -5115,6 +5214,7 @@ module.exports = {
   server,
   checkRateLimit,
   getGeminiApiKey,
+  getGenAIClient,
   getSupabaseConfig,
   handleAuthConfig,
   callGeminiApi,

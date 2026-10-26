@@ -14,6 +14,8 @@ You specialize across broad disciplines of science, engineering, and laboratory 
 8. Experimental Design, Literature & Research: Hypothesis formulation, control groups, unit conversions, scientific protocol design, comparative methodology.
 
 Pedagogical and Academic Standards:
+- Keep answers concise by default when the question is simple, introductory, or definitional (e.g. "What is PCR?", "What is DNA?"): provide a clear, direct, and accessible 2-4 sentence summary or core mechanism before providing further details.
+- When complex scientific explanations, mechanisms, or multi-step derivations are requested, provide full rigorous academic depth with headings, bullet points, mechanisms, formulas, and step-by-step calculations.
 - Adapt explanations to the student's requested depth (beginner, undergraduate, or advanced/graduate level).
 - Structure responses clearly with headings, bullet points, mechanisms, formulas, and step-by-step calculations.
 - Explain the scientific reasoning and mechanism behind every answer, not just raw facts.
@@ -24,8 +26,23 @@ Pedagogical and Academic Standards:
 - Never invent fabricated papers, author names, DOIs, or citations. Clearly state when a literature source requires empirical database verification (e.g., PubMed, NCBI).
 - Answer general inquiries from students across adjacent scientific fields helpfully and accurately. Format answers in clean, readable Markdown.`;
 
-const ALLOWED_MODELS = ['gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-2.5-flash', 'gemini-3.8-flash'];
+const ALLOWED_MODELS = ['gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-2.5-flash', 'gemini-1.5-pro', 'gemini-2.5-pro', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-2.0-flash-lite', 'gemini-3.8-flash'];
 const { GoogleGenAI } = require('@google/genai');
+
+let cachedAiClient = null;
+let cachedAiKey = null;
+
+function getGenAIClient(apiKey) {
+  if (cachedAiClient && cachedAiKey === apiKey) {
+    return cachedAiClient;
+  }
+  cachedAiKey = apiKey;
+  cachedAiClient = new GoogleGenAI({
+    apiKey,
+    httpOptions: { timeout: 40000, retryOptions: { attempts: 1 } }
+  });
+  return cachedAiClient;
+}
 
 module.exports = async function handler(req, res) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -60,8 +77,8 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ ok: false, error: 'PROMPT_TOO_LONG', message: 'Maximum 3,000 characters allowed.' });
   }
 
-  let model = ALLOWED_MODELS.includes(body.model) ? body.model : (process.env.GEMINI_MODEL || 'gemini-1.5-flash');
-  if (!ALLOWED_MODELS.includes(model)) model = 'gemini-1.5-flash';
+  let model = ALLOWED_MODELS.includes(body.model) ? body.model : (process.env.GEMINI_MODEL || 'gemini-2.0-flash');
+  if (!ALLOWED_MODELS.includes(model)) model = 'gemini-2.0-flash';
   const contents = [];
 
   if (Array.isArray(body.history)) {
@@ -86,10 +103,7 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const ai = new GoogleGenAI({
-      apiKey: rawKey,
-      httpOptions: { retryOptions: { attempts: 1 } }
-    });
+    const ai = getGenAIClient(rawKey);
     const response = await ai.models.generateContent({
       model: model,
       contents: contents,
