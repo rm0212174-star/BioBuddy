@@ -81,7 +81,16 @@
     'degree': '°',
     'circ': '°',
     'quad': '   ',
-    'qquad': '      '
+    'qquad': '      ',
+    'max': 'max',
+    'min': 'min',
+    'lim': 'lim',
+    'ln': 'ln',
+    'log': 'log',
+    'sin': 'sin',
+    'cos': 'cos',
+    'tan': 'tan',
+    'exp': 'exp'
   };
 
   // Unicode superscripts & subscripts for clean plain text fallback
@@ -122,6 +131,53 @@
       return clean;
     }
     return '#';
+  }
+
+  function extractBalancedBraces(str, startIndex) {
+    if (!str || startIndex < 0 || startIndex >= str.length || str[startIndex] !== '{') return null;
+    let depth = 0;
+    for (let i = startIndex; i < str.length; i++) {
+      if (str[i] === '{') depth++;
+      else if (str[i] === '}') {
+        depth--;
+        if (depth === 0) return { content: str.slice(startIndex + 1, i), endIndex: i };
+      }
+    }
+    return null;
+  }
+
+  function replaceFractions(str, renderFn) {
+    if (!str || typeof str !== 'string' || !str.includes('\\frac')) return str;
+    let idx = 0;
+    let guard = 0;
+    while ((idx = str.indexOf('\\frac', idx)) !== -1 && guard++ < 50) {
+      let brace1 = idx + 5;
+      while (brace1 < str.length && /\s/.test(str[brace1])) brace1++;
+      if (str[brace1] !== '{') {
+        idx += 5;
+        continue;
+      }
+      const num = extractBalancedBraces(str, brace1);
+      if (!num) {
+        idx += 5;
+        continue;
+      }
+      let brace2 = num.endIndex + 1;
+      while (brace2 < str.length && /\s/.test(str[brace2])) brace2++;
+      if (str[brace2] === '{') {
+        const den = extractBalancedBraces(str, brace2);
+        if (den) {
+          const replacement = renderFn(num.content, den.content);
+          str = str.slice(0, idx) + replacement + str.slice(den.endIndex + 1);
+          idx += replacement.length;
+          continue;
+        }
+      }
+      const replacement = renderFn(num.content, null);
+      str = str.slice(0, idx) + replacement + str.slice(num.endIndex + 1);
+      idx += replacement.length;
+    }
+    return str;
   }
 
   class ScientificRenderer {
@@ -542,12 +598,13 @@
         m = m.replace(/\\mathbf\{([^{}]+)\}/g, '<strong>$1</strong>');
         m = m.replace(/\\mathit\{([^{}]+)\}/g, '<em>$1</em>');
 
-        // Fractions \frac{num}{den} recursively
-        m = m.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, (_, num, den) => {
-          return `<span class="sci-fraction"><span class="sci-num">${this.renderMathInternal(num, false, false)}</span><span class="sci-den">${this.renderMathInternal(den, false, false)}</span></span>`;
+        // Fractions \frac{num}{den} with balanced brace support
+        m = replaceFractions(m, (num, den) => {
+          if (den !== null) {
+            return `<span class="sci-fraction"><span class="sci-num">${this.renderMathInternal(num, false, false)}</span><span class="sci-den">${this.renderMathInternal(den, false, false)}</span></span>`;
+          }
+          return `(${this.renderMathInternal(num, false, false)})`;
         });
-        // Fallback for single-arg malformed frac \frac{a} -> (a)
-        m = m.replace(/\\frac\{([^{}]+)\}/g, '($1)');
 
         // Thermodynamic Free Energy & Constants
         m = m.replace(/(?:\\Delta|Delta|Δ)\s*G(?:\^?\{?(?:°\'|°|0\'|\*\'|[a-zA-Z0-9_]+)\}?)?/g, (match) => {
@@ -685,8 +742,10 @@
       s = s.replace(/\$\$([\s\S]+?)\$\$/g, '$1');
       s = s.replace(/\$([^\$\n\r]+?)\$/g, '$1');
 
-      // Fractions \frac{a}{b} -> (a)/(b)
-      s = s.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '($1)/($2)');
+      // Fractions \frac{a}{b} -> (a)/(b) with balanced brace support
+      s = replaceFractions(s, (num, den) => {
+        return den !== null ? `(${num})/(${den})` : `(${num})`;
+      });
 
       // \text{...}, \mathrm{...}, \mathbf{...}, etc.
       s = s.replace(/\\(?:text|mathrm|mathbf|mathit)\{([^{}]+)\}/g, '$1');
