@@ -994,13 +994,12 @@ async function runTests() {
       assert.strictEqual(auth.isAuthenticated(), false);
     });
 
-    // Test 46: index.html contains GIS SDK script, gisButtonMount, and preserved authGoogleBtn fallback
-    test('index.html contains GIS SDK script, gisButtonMount, and preserved authGoogleBtn fallback', () => {
+    // Test 46: index.html contains single authoritative authGoogleBtn and no duplicate buttons
+    test('index.html contains single authoritative authGoogleBtn and no duplicate buttons', () => {
       const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-      assert.ok(html.includes('https://accounts.google.com/gsi/client'), 'Must include GIS client SDK in index.html');
-      assert.ok(html.includes('id="gisButtonMount"'), 'Must have gisButtonMount container in view-login');
-      assert.ok(html.includes('id="authGoogleBtn"'), 'Must preserve authGoogleBtn redirect fallback');
-      assert.ok(html.includes('id="authGoogleFallbackLink"'), 'Must have authGoogleFallbackLink');
+      assert.ok(html.includes('id="authGoogleBtn"'), 'Must have authGoogleBtn');
+      assert.ok(!html.includes('id="gisButtonMount"'), 'Must not have duplicate gisButtonMount');
+      assert.ok(!html.includes('id="authGoogleFallbackLink"'), 'Must not have duplicate authGoogleFallbackLink');
     });
 
     // Test 47: initGoogleIdentityServices is idempotent: repeated calls invoke initialize and prompt only once
@@ -1096,13 +1095,11 @@ async function runTests() {
       assert.strictEqual(auth.gisPrompted, false, 'signOut must reset gisPrompted to false');
     });
 
-    // Test 50: js/app.js updateAuthScreenState integrates GIS with verification fallback timer
-    test('js/app.js updateAuthScreenState hides authGoogleBtn when GIS resolves ok with fallback verification timer', () => {
+    // Test 50: js/app.js updateAuthScreenState directly activates working authGoogleBtn
+    test('js/app.js updateAuthScreenState directly activates working authGoogleBtn', () => {
       const appJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'app.js'), 'utf8');
-      assert.ok(appJs.includes("window.BioBuddyAuth.initGoogleIdentityServices('gisButtonMount')"), 'Must mount GIS button');
-      assert.ok(appJs.includes("if (authGoogleBtn) authGoogleBtn.style.display = 'none';"), 'Must hide standard button on GIS success');
-      assert.ok(appJs.includes("if (authGoogleFallbackLink) authGoogleFallbackLink.style.display = 'inline-block';"), 'Must show fallback link');
-      assert.ok(appJs.includes("setTimeout(() => {"), 'Must include verification timer');
+      assert.ok(appJs.includes("if (authGoogleBtn) {"), 'Must verify authGoogleBtn existence');
+      assert.ok(appJs.includes("authGoogleBtn.style.display = 'inline-flex';"), 'Must display authGoogleBtn directly');
     });
 
     // Test 51: decodeJwtPayload correctly parses base64url JWT payload and handles malformed strings safely
@@ -1290,11 +1287,11 @@ async function runTests() {
       assert.strictEqual(initOptions.use_fedcm_for_prompt, false, 'Must disable FedCM on WebKit/iOS');
     });
 
-    // Test 58: js/app.js biobuddy:gis-error maps nonce mismatch and reveals fallback link
-    test('js/app.js biobuddy:gis-error maps nonce error and exposes authGoogleFallbackLink', () => {
+    // Test 58: js/app.js handles Google OAuth errors cleanly on authGoogleError
+    test('js/app.js handles Google OAuth errors cleanly on authGoogleError', () => {
       const appJs = fs.readFileSync(path.join(__dirname, '..', 'js', 'app.js'), 'utf8');
-      assert.ok(appJs.includes("if (rawMsg.toLowerCase().includes('nonces mismatch') || rawMsg.toLowerCase().includes('nonce'))"), 'Must detect nonce error');
-      assert.ok(appJs.includes("if (authGoogleFallbackLink) authGoogleFallbackLink.style.display = 'inline-block';"), 'Must display fallback link on error');
+      assert.ok(appJs.includes('authGoogleError.textContent = res.message'), 'Must display OAuth error text');
+      assert.ok(appJs.includes("authGoogleError.style.display = 'block';"), 'Must reveal authGoogleError on error');
     });
 
     // Test 59: BioBuddyAuthManager isMobileOrWebKit accurately detects iOS and Safari
@@ -1406,12 +1403,11 @@ async function runTests() {
       assert.ok(swCode.includes("event.request.url.includes('auth-supabase.js')"), 'Must exclude auth-supabase.js');
     });
 
-    // Test 65: js/app.js updateAuthScreenState shows authGoogleBtn directly on iOS/mobile
-    test('js/app.js updateAuthScreenState shows authGoogleBtn directly on iOS/mobile', () => {
+    // Test 65: js/app.js updateAuthScreenState shows working authGoogleBtn directly across all viewports
+    test('js/app.js updateAuthScreenState shows working authGoogleBtn directly across all viewports', () => {
       const appCode = fs.readFileSync(path.join(__dirname, '..', 'js', 'app.js'), 'utf8');
-      assert.ok(appCode.includes('if (isMobileOrApple) {'), 'Must check isMobileOrApple');
-      assert.ok(appCode.includes("if (authGoogleBtn) authGoogleBtn.style.display = 'inline-flex';"), 'Must show authGoogleBtn on mobile');
-      assert.ok(appCode.includes("if (gisMount) gisMount.style.display = 'none';"), 'Must hide gisMount on mobile');
+      assert.ok(appCode.includes("authGoogleBtn.style.display = 'inline-flex';"), 'Must show authGoogleBtn directly');
+      assert.ok(appCode.includes('authGoogleBtn.disabled = false;'), 'Must enable authGoogleBtn');
     });
 
   } finally {

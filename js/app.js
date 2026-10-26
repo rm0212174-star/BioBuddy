@@ -4585,7 +4585,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const authGoogleLoading = document.getElementById('authGoogleLoading');
   const authGoogleLoadingText = document.getElementById('authGoogleLoadingText');
   const authGoogleError = document.getElementById('authGoogleError');
-  const authGoogleFallbackLink = document.getElementById('authGoogleFallbackLink');
   const authSyncNowBtn = document.getElementById('authSyncNowBtn');
   const authSignOutBtn = document.getElementById('authSignOutBtn');
 
@@ -4625,55 +4624,11 @@ document.addEventListener('DOMContentLoaded', () => {
       authGoogleError.style.display = 'none';
     }
 
-    if (authGoogleBtn) authGoogleBtn.disabled = false;
+    if (authGoogleBtn) {
+      authGoogleBtn.disabled = false;
+      authGoogleBtn.style.display = 'inline-flex';
+    }
     if (authGoogleLoading) authGoogleLoading.style.display = 'none';
-
-    const gisMount = document.getElementById('gisButtonMount');
-    const isMobileOrApple = Boolean(
-      window.BioBuddyAuth && typeof window.BioBuddyAuth.isMobileOrWebKit === 'function'
-        ? window.BioBuddyAuth.isMobileOrWebKit()
-        : (typeof navigator !== 'undefined' && (
-            /iPad|iPhone|iPod/i.test(navigator.userAgent) ||
-            (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ||
-            (/Safari/i.test(navigator.userAgent) && !/Chrome|Chromium|Edg/i.test(navigator.userAgent)) ||
-            /Mobi|Android/i.test(navigator.userAgent)
-          ))
-    );
-
-    // On iOS Safari and mobile viewports where GIS iframe popups hang with white screens,
-    // present the native full-screen redirect button directly as the primary action.
-    if (isMobileOrApple) {
-      if (gisMount) gisMount.style.display = 'none';
-      if (authGoogleBtn) authGoogleBtn.style.display = 'inline-flex';
-      if (authGoogleFallbackLink) authGoogleFallbackLink.style.display = 'none';
-      return;
-    }
-
-    // On supported desktop browsers, mount Google Identity Services with seamless fallback
-    if (window.BioBuddyAuth && typeof window.BioBuddyAuth.initGoogleIdentityServices === 'function') {
-      window.BioBuddyAuth.initGoogleIdentityServices('gisButtonMount').then(res => {
-        if (res && res.ok) {
-          if (authGoogleBtn) authGoogleBtn.style.display = 'none';
-          if (authGoogleFallbackLink) authGoogleFallbackLink.style.display = 'inline-block';
-          // Verify that GIS content actually mounted after asynchronous render
-          setTimeout(() => {
-            if (gisMount && (!gisMount.firstElementChild || gisMount.children.length === 0)) {
-              if (authGoogleBtn) authGoogleBtn.style.display = 'inline-flex';
-              if (authGoogleFallbackLink) authGoogleFallbackLink.style.display = 'none';
-            }
-          }, 5000);
-        } else {
-          if (authGoogleBtn) authGoogleBtn.style.display = 'inline-flex';
-          if (authGoogleFallbackLink) authGoogleFallbackLink.style.display = 'none';
-        }
-      }).catch(() => {
-        if (authGoogleBtn) authGoogleBtn.style.display = 'inline-flex';
-        if (authGoogleFallbackLink) authGoogleFallbackLink.style.display = 'none';
-      });
-    } else {
-      if (authGoogleBtn) authGoogleBtn.style.display = 'inline-flex';
-      if (authGoogleFallbackLink) authGoogleFallbackLink.style.display = 'none';
-    }
   }
 
   function updateAuthButtonsAndBadges() {
@@ -4831,58 +4786,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
-
-  // Google Sign-In Fallback Link Handler (for users preferring standard redirect)
-  if (authGoogleFallbackLink) {
-    authGoogleFallbackLink.addEventListener('click', async () => {
-      if (authGoogleError) authGoogleError.style.display = 'none';
-      if (authGoogleLoading) {
-        authGoogleLoading.style.display = 'flex';
-        if (authGoogleLoadingText) authGoogleLoadingText.textContent = 'Redirecting to Google Sign-In...';
-      }
-
-      if (pendingProtectedNavigation) {
-        try {
-          sessionStorage.setItem('biobuddy_pending_protected_nav', JSON.stringify(pendingProtectedNavigation));
-        } catch (_) {}
-      }
-
-      const res = await window.BioBuddyAuth.signInWithGoogle();
-      if (!res.ok) {
-        if (authGoogleLoading) authGoogleLoading.style.display = 'none';
-        if (authGoogleError) {
-          authGoogleError.textContent = res.message || 'Unable to connect to Google sign-in. Please try again.';
-          authGoogleError.style.display = 'block';
-        }
-        showToast(res.message || 'Google sign-in could not be initiated.', '⚠️', 4000);
-      }
-    });
-  }
-
-  // GIS Event Listeners for seamless feedback
-  window.addEventListener('biobuddy:gis-submitting', () => {
-    if (authGoogleError) authGoogleError.style.display = 'none';
-    if (authGoogleLoading) {
-      authGoogleLoading.style.display = 'flex';
-      if (authGoogleLoadingText) authGoogleLoadingText.textContent = 'Verifying Google scholar credentials...';
-    }
-  });
-
-  window.addEventListener('biobuddy:gis-error', (e) => {
-    if (authGoogleLoading) authGoogleLoading.style.display = 'none';
-    let rawMsg = e.detail?.message || '';
-    if (rawMsg.toLowerCase().includes('nonces mismatch') || rawMsg.toLowerCase().includes('nonce')) {
-      rawMsg = 'Authentication security challenge expired. Please sign in via the button below.';
-    } else if (!rawMsg) {
-      rawMsg = 'Google sign-in could not be completed.';
-    }
-    if (authGoogleError) {
-      authGoogleError.textContent = rawMsg;
-      authGoogleError.style.display = 'block';
-    }
-    if (authGoogleBtn) authGoogleBtn.style.display = 'inline-flex';
-    if (authGoogleFallbackLink) authGoogleFallbackLink.style.display = 'inline-block';
-  });
 
   // Manual Sync Now
   if (authSyncNowBtn) {
