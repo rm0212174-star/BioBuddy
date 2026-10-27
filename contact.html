@@ -325,20 +325,15 @@
       margin-bottom: 0.4rem;
     }
 
-    .official-email-link {
+    .official-email-text {
       font-family: var(--font-family-mono);
       font-size: 1.25rem;
       font-weight: 700;
       color: var(--text-main);
       word-break: break-all;
       display: inline-block;
-      text-decoration: none;
-      transition: color var(--transition-fast);
-    }
-
-    .official-email-link:hover {
-      color: var(--color-primary);
-      text-decoration: underline;
+      user-select: all;
+      cursor: default;
     }
 
     .official-actions {
@@ -427,6 +422,7 @@
     }
 
     @media (max-width: 480px) {
+      .official-email-text,
       .official-email-link { font-size: 1.05rem; }
       .contact-topbar { flex-direction: column; align-items: stretch; }
       .theme-toggle-group { justify-content: center; width: 100%; }
@@ -517,11 +513,11 @@
             </svg>
             Official Contact Email
           </span>
-          <a href="mailto:biobuddy.contact@gmail.com?subject=BioBuddy%20Enquiry" class="official-email-link" id="biobuddyEmailAddress" title="Click to compose with your default email application">biobuddy.contact@gmail.com</a>
+          <span class="official-email-text" id="biobuddyEmailAddress">biobuddy.contact@gmail.com</span>
         </div>
 
         <div class="official-actions">
-          <a href="https://mail.google.com/mail/?view=cm&fs=1&to=biobuddy.contact%40gmail.com&su=BioBuddy%20Enquiry" target="_blank" rel="noopener noreferrer" class="btn btn-primary" id="emailBioBuddyBtn" aria-label="Compose email to biobuddy.contact@gmail.com in Gmail">
+          <a href="https://mail.google.com/mail/?view=cm&fs=1&to=biobuddy.contact%40gmail.com&su=BioBuddy%20Enquiry" target="_blank" rel="noopener noreferrer" class="btn btn-primary" id="emailBioBuddyBtn" title="Open Gmail to contact BioBuddy" aria-label="Open Gmail to contact BioBuddy">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
               <polyline points="22,6 12,13 2,6"></polyline>

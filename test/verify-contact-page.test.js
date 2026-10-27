@@ -80,10 +80,10 @@ async function runTestSuite() {
   assert.ok(fs.existsSync(contactHtmlPath), 'contact.html must exist in project root');
   const contactHtml = fs.readFileSync(contactHtmlPath, 'utf8');
 
-  // Verify official email
-  assert.ok(contactHtml.includes('biobuddy.contact@gmail.com'), 'contact.html must display biobuddy.contact@gmail.com');
-  assert.ok(contactHtml.includes(MAILTO_URL), 'contact.html must have mailto link with BioBuddy Enquiry subject');
-  reportPass('1. Official email biobuddy.contact@gmail.com is present with exact mailto link');
+  // Verify official email is plain text, not an anchor
+  assert.ok(contactHtml.includes('<span class="official-email-text" id="biobuddyEmailAddress">biobuddy.contact@gmail.com</span>'), 'contact.html must display biobuddy.contact@gmail.com in a plain span');
+  assert.ok(!contactHtml.includes('href="mailto:'), 'contact.html must not have any mailto: links');
+  reportPass('1. Official email biobuddy.contact@gmail.com is present as plain non-clickable text');
 
   // Verify exact heading and description
   assert.ok(contactHtml.includes('<h1 class="page-title">Contact BioBuddy</h1>'), 'Must have exact heading Contact BioBuddy');
@@ -95,7 +95,8 @@ async function runTestSuite() {
   assert.ok(contactHtml.includes(GMAIL_COMPOSE_URL), 'Must use exact Gmail compose URL');
   assert.ok(contactHtml.includes('target="_blank"'), 'Must open in new tab');
   assert.ok(contactHtml.includes('rel="noopener noreferrer"'), 'Must have safe rel attributes');
-  reportPass('3. "Email BioBuddy" button verified with exact Gmail compose URL in new tab');
+  assert.ok(contactHtml.includes('title="Open Gmail to contact BioBuddy"'), 'Must have updated tooltip');
+  reportPass('3. "Email BioBuddy" button verified with exact Gmail compose URL, target="_blank", and updated tooltip');
 
   // Verify removal of category cards, guidance, and extra content
   assert.ok(!contactHtml.includes('How Can We Assist You?'), 'Must NOT include How Can We Assist You section');
@@ -222,13 +223,17 @@ async function runTestSuite() {
           title: document.title,
           heading: document.querySelector('.page-title')?.textContent?.trim(),
           subheading: document.querySelector('.page-subtitle')?.textContent?.trim(),
+          emailTag: emailEl?.tagName,
           emailText: emailEl?.textContent?.trim(),
           emailHref: emailEl?.getAttribute('href'),
+          emailCursor: window.getComputedStyle(emailEl).cursor,
           btnText: emailBtn?.textContent?.trim(),
           btnHref: emailBtn?.getAttribute('href'),
           btnTarget: emailBtn?.getAttribute('target'),
+          btnTitle: emailBtn?.getAttribute('title'),
           categoriesCount: document.querySelectorAll('.category-card').length,
-          hasBackLink: Boolean(document.querySelector('.nav-back'))
+          hasBackLink: Boolean(document.querySelector('.nav-back')),
+          mailtoCount: document.querySelectorAll('a[href^="mailto:"]').length
         };
       })()
     `);
@@ -236,14 +241,18 @@ async function runTestSuite() {
     assert.strictEqual(pageMeta.title, 'Contact Us — BioBuddy Academic Platform', 'Page title must match');
     assert.strictEqual(pageMeta.heading, 'Contact BioBuddy', 'Heading must be Contact BioBuddy');
     assert.strictEqual(pageMeta.subheading, 'Have a question or feedback? Contact us by email.', 'Subheading must match');
+    assert.strictEqual(pageMeta.emailTag, 'SPAN', 'Email element must be a plain SPAN tag');
     assert.strictEqual(pageMeta.emailText, 'biobuddy.contact@gmail.com', 'Spotlight email must match');
-    assert.strictEqual(pageMeta.emailHref, MAILTO_URL, 'Email link must have exact mailto URL');
+    assert.strictEqual(pageMeta.emailHref, null, 'Email text must NOT have an href attribute');
+    assert.notStrictEqual(pageMeta.emailCursor, 'pointer', 'Email text must not have pointer cursor');
+    assert.strictEqual(pageMeta.mailtoCount, 0, 'There must be NO mailto: links on the page');
     assert.ok(pageMeta.btnText.includes('Email BioBuddy'), 'Button text must include Email BioBuddy');
     assert.strictEqual(pageMeta.btnHref, GMAIL_COMPOSE_URL, 'Button href must match exact Gmail compose URL');
     assert.strictEqual(pageMeta.btnTarget, '_blank', 'Button must open in new tab');
+    assert.strictEqual(pageMeta.btnTitle, 'Open Gmail to contact BioBuddy', 'Button tooltip must say Open Gmail to contact BioBuddy');
     assert.strictEqual(pageMeta.categoriesCount, 0, 'Category cards must be 0');
     assert.strictEqual(pageMeta.hasBackLink, true, 'Back to BioBuddy link must be present');
-    reportPass('8. Page DOM elements: heading, description, clickable email, and Gmail compose button verified in browser');
+    reportPass('8. Page DOM elements: heading, description, non-clickable email text, and Gmail compose button verified in browser');
 
     // Multi-viewport test matrix across all 9 required breakpoints
     const viewports = [

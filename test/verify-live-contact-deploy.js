@@ -183,13 +183,17 @@ async function runLiveVerification() {
           title: document.title,
           heading: document.querySelector('.page-title')?.textContent?.trim(),
           subheading: document.querySelector('.page-subtitle')?.textContent?.trim(),
+          emailTag: emailEl?.tagName,
           emailText: emailEl?.textContent?.trim(),
           emailHref: emailEl?.getAttribute('href'),
+          emailCursor: window.getComputedStyle(emailEl).cursor,
           btnText: emailBtn?.textContent?.trim(),
           btnHref: emailBtn?.getAttribute('href'),
           btnTarget: emailBtn?.getAttribute('target'),
+          btnTitle: emailBtn?.getAttribute('title'),
           categoryCardsCount: document.querySelectorAll('.category-card').length,
-          footerLinksCount: document.querySelectorAll('.footer-links-row a').length
+          footerLinksCount: document.querySelectorAll('.footer-links-row a').length,
+          mailtoCount: document.querySelectorAll('a[href^="mailto:"]').length
         };
       })()
     `);
@@ -197,14 +201,18 @@ async function runLiveVerification() {
     assert.strictEqual(liveContactMeta.title, 'Contact Us — BioBuddy Academic Platform');
     assert.strictEqual(liveContactMeta.heading, 'Contact BioBuddy');
     assert.strictEqual(liveContactMeta.subheading, 'Have a question or feedback? Contact us by email.');
+    assert.strictEqual(liveContactMeta.emailTag, 'SPAN', 'Email element must be a plain SPAN tag');
     assert.strictEqual(liveContactMeta.emailText, 'biobuddy.contact@gmail.com');
-    assert.strictEqual(liveContactMeta.emailHref, MAILTO_URL);
+    assert.strictEqual(liveContactMeta.emailHref, null, 'Email text must NOT have an href');
+    assert.notStrictEqual(liveContactMeta.emailCursor, 'pointer', 'Email text must NOT have pointer cursor');
+    assert.strictEqual(liveContactMeta.mailtoCount, 0, 'Must NOT have any mailto links on the page');
     assert.ok(liveContactMeta.btnText.includes('Email BioBuddy'));
     assert.strictEqual(liveContactMeta.btnHref, GMAIL_COMPOSE_URL);
     assert.strictEqual(liveContactMeta.btnTarget, '_blank');
+    assert.strictEqual(liveContactMeta.btnTitle, 'Open Gmail to contact BioBuddy');
     assert.strictEqual(liveContactMeta.categoryCardsCount, 0);
     assert.strictEqual(liveContactMeta.footerLinksCount, 4);
-    reportPass('6. Live Contact page DOM loaded with simplified card, Gmail compose button, and official email');
+    reportPass('6. Live Contact page DOM loaded with plain non-clickable email text and Gmail compose button');
 
     // Capture live desktop screenshot
     await sendCDP('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });

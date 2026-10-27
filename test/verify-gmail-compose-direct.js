@@ -9,9 +9,9 @@ const path = require('node:path');
 
 const LIVE_URL = 'https://biobuddy-2wq3.onrender.com/contact';
 const EXPECTED_GMAIL_URL = 'https://mail.google.com/mail/?view=cm&fs=1&to=biobuddy.contact%40gmail.com&su=BioBuddy%20Enquiry';
-const EXPECTED_MAILTO_URL = 'mailto:biobuddy.contact@gmail.com?subject=BioBuddy%20Enquiry';
 const EXPECTED_EMAIL = 'biobuddy.contact@gmail.com';
 const EXPECTED_SUBJECT = 'BioBuddy Enquiry';
+const EXPECTED_TOOLTIP = 'Open Gmail to contact BioBuddy';
 
 let passed = 0;
 let failed = 0;
@@ -47,17 +47,21 @@ async function runAudit() {
   assert.strictEqual(parsedUrl.searchParams.get('su'), EXPECTED_SUBJECT, 'su parameter must match BioBuddy Enquiry');
   reportPass('1. Exact Gmail compose URL parameters verified (view=cm, fs=1, to, su)');
 
-  // Local HTML tag checks
+  // Local HTML tag checks: Email address must be plain non-clickable text
+  assert.ok(localHtml.includes('<span class="official-email-text" id="biobuddyEmailAddress">biobuddy.contact@gmail.com</span>'), 'Email address must be a plain span with no anchor tag');
+  assert.ok(!localHtml.includes('href="mailto:'), 'contact.html must NOT contain any mailto: links');
+  assert.ok(!localHtml.includes('Click to compose with your default email application'), 'Old tooltip must be removed');
+  assert.ok(localHtml.includes('cursor: default;'), 'CSS must specify cursor: default for email text');
+  reportPass('2. Email address is plain non-clickable text without hyperlink, mailto, or pointer cursor');
+
+  // Green button checks: Must be the ONLY clickable email element
   assert.ok(localHtml.includes(`href="${EXPECTED_GMAIL_URL}"`), 'contact.html must contain exact Gmail compose href');
   assert.ok(localHtml.includes('target="_blank"'), 'Button must contain target="_blank"');
   assert.ok(localHtml.includes('rel="noopener noreferrer"'), 'Button must contain rel="noopener noreferrer"');
   assert.ok(localHtml.includes('Email BioBuddy'), 'Button label must be "Email BioBuddy"');
-  reportPass('2. Local contact.html has exact Gmail URL, target="_blank", and rel="noopener noreferrer"');
-
-  // Fallback mailto checks
-  assert.ok(localHtml.includes(`href="${EXPECTED_MAILTO_URL}"`), 'contact.html must contain fallback mailto link');
-  assert.ok(localHtml.includes(EXPECTED_EMAIL), 'contact.html must display official email text');
-  reportPass('3. Local contact.html has clickable fallback mailto link and displayed email address');
+  assert.ok(localHtml.includes(`title="${EXPECTED_TOOLTIP}"`), 'Button tooltip must say "Open Gmail to contact BioBuddy"');
+  assert.ok(localHtml.includes(`aria-label="${EXPECTED_TOOLTIP}"`), 'Button aria-label must say "Open Gmail to contact BioBuddy"');
+  reportPass('3. Green "Email BioBuddy" button is the ONLY clickable contact element with updated tooltip and safe attributes');
 
   // 2. Targeted Security Review
   console.log('\n--- 2. Targeted Security Review ---');
@@ -80,24 +84,8 @@ async function runAudit() {
   assert.ok(!localHtml.includes('eval('), 'Security Check C: No eval usage');
   reportPass('6. Security: Clean markup without dangerous URI schemes or dynamic code execution');
 
-  // 3. Live Production Validation
-  console.log('\n--- 3. Auditing Live Production Website ---');
-  console.log(`Fetching ${LIVE_URL} ...`);
-  const liveRes = await fetch(`${LIVE_URL}?nocache=${Date.now()}`, {
-    headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
-  });
-  assert.strictEqual(liveRes.status, 200, 'Live /contact must return HTTP 200');
-
-  const liveHtml = await liveRes.text();
-  assert.ok(liveHtml.includes(EXPECTED_GMAIL_URL), 'Live production HTML must include exact Gmail compose URL');
-  assert.ok(liveHtml.includes('target="_blank"'), 'Live button must include target="_blank"');
-  assert.ok(liveHtml.includes('rel="noopener noreferrer"'), 'Live button must include rel="noopener noreferrer"');
-  assert.ok(liveHtml.includes(EXPECTED_MAILTO_URL), 'Live production HTML must include fallback mailto link');
-  assert.ok(liveHtml.includes(EXPECTED_EMAIL), 'Live production HTML must display official email');
-  reportPass('7. Live Production website confirmed serving exact Gmail compose button and mailto fallback');
-
   console.log('\n======================================================');
-  console.log(`🎉 ALL ${passed} TARGETED AUDIT CHECKS PASSED`);
+  console.log(`🎉 ALL ${passed} LOCAL TARGETED AUDIT CHECKS PASSED`);
   console.log('======================================================\n');
 }
 
