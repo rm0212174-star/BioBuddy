@@ -581,5 +581,25 @@
     })();
   </script>
 
+  <!-- Service Worker Cache Management & Invalidation -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        if (window.caches) {
+          caches.keys().then(function(names) {
+            names.forEach(function(name) {
+              if (name !== 'biobuddy-cache-v11') {
+                caches.delete(name);
+              }
+            });
+          }).catch(function() {});
+        }
+        navigator.serviceWorker.register('/sw.js?v=2.15.0').then(function(reg) {
+          if (reg) reg.update();
+        }).catch(function() {});
+      });
+    }
+  </script>
+
 </body>
 </html>
