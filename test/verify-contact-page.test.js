@@ -4,12 +4,18 @@
  *
  * Verifies:
  * 1. HTTP route /contact returns HTTP 200 and serves contact.html.
- * 2. Static HTML structure: official email, 4 categories, mailto links, guidance, footer.
+ * 2. Static HTML structure:
+ *    - Heading: "Contact BioBuddy"
+ *    - Short description: "Have a question or feedback? Contact us by email."
+ *    - Official contact card showing biobuddy.contact@gmail.com
+ *    - Displayed email clickable with mailto:biobuddy.contact@gmail.com?subject=BioBuddy%20Enquiry
+ *    - One prominent button labelled "Email BioBuddy" targeting:
+ *      https://mail.google.com/mail/?view=cm&fs=1&to=biobuddy.contact%40gmail.com&su=BioBuddy%20Enquiry
+ *    - Verified removal of "How Can We Assist You?" section and category cards.
  * 3. Headless browser CDP multi-viewport audit (320px, 360px, 375px, 390px, 414px, 430px, 768px, 1024px, 1440px).
  * 4. Theme switching (light, study, night) contrast and computed colors.
- * 5. Interactive copy-to-clipboard functionality.
- * 6. Integration in main app (public app-footer, auth screen, sidebar navigation).
- * 7. Capture visual proof screenshots to artifact directory.
+ * 5. Interactive navigation & routing (desktop sidebar, mobile drawer, #contact hash redirect).
+ * 6. Capture visual proof screenshots to artifact directory.
  */
 
 const assert = require('node:assert');
@@ -22,6 +28,9 @@ const WebSocket = require('ws');
 const TEST_PORT = 3996;
 const BASE_URL = `http://127.0.0.1:${TEST_PORT}`;
 const ARTIFACT_DIR = 'C:\\Users\\ACER\\.gemini\\antigravity\\brain\\042b85dc-93d5-46b2-a324-670841e3beab';
+
+const GMAIL_COMPOSE_URL = 'https://mail.google.com/mail/?view=cm&fs=1&to=biobuddy.contact%40gmail.com&su=BioBuddy%20Enquiry';
+const MAILTO_URL = 'mailto:biobuddy.contact@gmail.com?subject=BioBuddy%20Enquiry';
 
 let passed = 0;
 let failed = 0;
@@ -64,7 +73,7 @@ async function runTestSuite() {
   console.log('======================================================\n');
 
   // ---------------------------------------------------------------------------
-  // 1. Static HTML & File Verification
+  // 1. Static HTML & Asset Verification
   // ---------------------------------------------------------------------------
   console.log('--- 1. Static HTML & Asset Verification ---');
   const contactHtmlPath = path.join(__dirname, '..', 'contact.html');
@@ -73,26 +82,34 @@ async function runTestSuite() {
 
   // Verify official email
   assert.ok(contactHtml.includes('biobuddy.contact@gmail.com'), 'contact.html must display biobuddy.contact@gmail.com');
-  assert.ok(contactHtml.includes('href="mailto:biobuddy.contact@gmail.com'), 'contact.html must have valid mailto links');
-  reportPass('1. Official email biobuddy.contact@gmail.com is present with functional mailto links');
+  assert.ok(contactHtml.includes(MAILTO_URL), 'contact.html must have mailto link with BioBuddy Enquiry subject');
+  reportPass('1. Official email biobuddy.contact@gmail.com is present with exact mailto link');
 
-  // Verify 4 categories
-  assert.ok(contactHtml.includes('General Enquiries &amp; Feedback'), 'Must include General Enquiries category');
-  assert.ok(contactHtml.includes('Technical Issues &amp; Bug Reports'), 'Must include Technical Issues category');
-  assert.ok(contactHtml.includes('Content Corrections &amp; Suggestions'), 'Must include Content Corrections category');
-  assert.ok(contactHtml.includes('Feature Requests &amp; Collaboration'), 'Must include Feature Requests category');
-  reportPass('2. All 4 inquiry categories are present with category-specific mailto templates');
+  // Verify exact heading and description
+  assert.ok(contactHtml.includes('<h1 class="page-title">Contact BioBuddy</h1>'), 'Must have exact heading Contact BioBuddy');
+  assert.ok(contactHtml.includes('Have a question or feedback? Contact us by email.'), 'Must have exact short description');
+  reportPass('2. Heading "Contact BioBuddy" and short description verified');
 
-  // Verify helpful guidance & security reminder
-  assert.ok(contactHtml.includes('Helpful Guidance for Your Email'), 'Must include Helpful Guidance section');
-  assert.ok(contactHtml.includes('Security Reminder:'), 'Must include security reminder regarding credentials');
-  reportPass('3. Helpful guidance and security credentials disclaimer verified');
+  // Verify prominent Gmail compose button
+  assert.ok(contactHtml.includes('Email BioBuddy'), 'Must have button labelled Email BioBuddy');
+  assert.ok(contactHtml.includes(GMAIL_COMPOSE_URL), 'Must use exact Gmail compose URL');
+  assert.ok(contactHtml.includes('target="_blank"'), 'Must open in new tab');
+  assert.ok(contactHtml.includes('rel="noopener noreferrer"'), 'Must have safe rel attributes');
+  reportPass('3. "Email BioBuddy" button verified with exact Gmail compose URL in new tab');
+
+  // Verify removal of category cards, guidance, and extra content
+  assert.ok(!contactHtml.includes('How Can We Assist You?'), 'Must NOT include How Can We Assist You section');
+  assert.ok(!contactHtml.includes('General Enquiries &amp; Feedback'), 'Must NOT include General Enquiries card');
+  assert.ok(!contactHtml.includes('Technical Issues &amp; Bug Reports'), 'Must NOT include Technical Issues card');
+  assert.ok(!contactHtml.includes('Helpful Guidance for Your Email'), 'Must NOT include Helpful Guidance section');
+  assert.ok(!contactHtml.includes('copyEmailBtn'), 'Must NOT include extra copy email button');
+  reportPass('4. Category cards, extra sections, and unnecessary buttons confirmed removed');
 
   // Verify SEO metadata & Canonical URL
   assert.ok(contactHtml.includes('<link rel="canonical" href="https://biobuddy-2wq3.onrender.com/contact">'), 'Must include canonical tag');
   assert.ok(contactHtml.includes('<title>Contact Us — BioBuddy Academic Platform</title>'), 'Must include exact title');
   assert.ok(contactHtml.includes('name="description"'), 'Must include meta description');
-  reportPass('4. Canonical URL and SEO metadata correctly configured');
+  reportPass('5. Canonical URL and SEO metadata correctly configured');
 
   // ---------------------------------------------------------------------------
   // 2. HTTP Server Routing & Integration Test
@@ -107,11 +124,11 @@ async function runTestSuite() {
   assert.strictEqual(resContact.status, 200, 'GET /contact must return HTTP 200');
   assert.ok(resContact.headers['content-type'].includes('text/html'), 'Content-Type must be text/html');
   assert.ok(resContact.body.includes('biobuddy.contact@gmail.com'), 'Response body must contain official contact email');
-  reportPass('5. GET /contact returns HTTP 200 and serves contact.html');
+  reportPass('6. GET /contact returns HTTP 200 and serves contact.html');
 
   const resContactHtml = await fetchUrl('/contact.html');
   assert.strictEqual(resContactHtml.status, 200, 'GET /contact.html must return HTTP 200');
-  reportPass('6. GET /contact.html returns HTTP 200');
+  reportPass('7. GET /contact.html returns HTTP 200');
 
   // ---------------------------------------------------------------------------
   // 3. Headless Browser CDP Multi-Viewport & Layout Audit
@@ -160,7 +177,8 @@ async function runTestSuite() {
         const id = msgId++;
         const handler = (data) => {
           try {
-            const res = JSON.parse(data.data || data);
+            const dataStr = typeof data.data === 'string' ? data.data : data.toString();
+            const res = JSON.parse(dataStr);
             if (res.id === id) {
               ws.removeEventListener('message', handler);
               if (res.error) reject(new Error(JSON.stringify(res.error)));
@@ -198,24 +216,34 @@ async function runTestSuite() {
 
     const pageMeta = await evaluate(`
       (function() {
+        const emailEl = document.getElementById('biobuddyEmailAddress');
+        const emailBtn = document.getElementById('emailBioBuddyBtn');
         return {
           title: document.title,
-          heading: document.querySelector('.page-title')?.textContent,
-          emailText: document.getElementById('biobuddyEmailAddress')?.textContent,
+          heading: document.querySelector('.page-title')?.textContent?.trim(),
+          subheading: document.querySelector('.page-subtitle')?.textContent?.trim(),
+          emailText: emailEl?.textContent?.trim(),
+          emailHref: emailEl?.getAttribute('href'),
+          btnText: emailBtn?.textContent?.trim(),
+          btnHref: emailBtn?.getAttribute('href'),
+          btnTarget: emailBtn?.getAttribute('target'),
           categoriesCount: document.querySelectorAll('.category-card').length,
-          hasCopyBtn: Boolean(document.getElementById('copyEmailBtn')),
-          hasEmailBtn: Boolean(document.getElementById('emailBioBuddyBtn')),
-          emailHref: document.getElementById('emailBioBuddyBtn')?.getAttribute('href')
+          hasBackLink: Boolean(document.querySelector('.nav-back'))
         };
       })()
     `);
 
     assert.strictEqual(pageMeta.title, 'Contact Us — BioBuddy Academic Platform', 'Page title must match');
     assert.strictEqual(pageMeta.heading, 'Contact BioBuddy', 'Heading must be Contact BioBuddy');
+    assert.strictEqual(pageMeta.subheading, 'Have a question or feedback? Contact us by email.', 'Subheading must match');
     assert.strictEqual(pageMeta.emailText, 'biobuddy.contact@gmail.com', 'Spotlight email must match');
-    assert.strictEqual(pageMeta.categoriesCount, 4, 'Must have 4 category cards');
-    assert.ok(pageMeta.emailHref.startsWith('mailto:biobuddy.contact@gmail.com'), 'Email button must target official address');
-    reportPass('7. Page DOM elements, heading, email spotlight, and 4 categories verified in live browser');
+    assert.strictEqual(pageMeta.emailHref, MAILTO_URL, 'Email link must have exact mailto URL');
+    assert.ok(pageMeta.btnText.includes('Email BioBuddy'), 'Button text must include Email BioBuddy');
+    assert.strictEqual(pageMeta.btnHref, GMAIL_COMPOSE_URL, 'Button href must match exact Gmail compose URL');
+    assert.strictEqual(pageMeta.btnTarget, '_blank', 'Button must open in new tab');
+    assert.strictEqual(pageMeta.categoriesCount, 0, 'Category cards must be 0');
+    assert.strictEqual(pageMeta.hasBackLink, true, 'Back to BioBuddy link must be present');
+    reportPass('8. Page DOM elements: heading, description, clickable email, and Gmail compose button verified in browser');
 
     // Multi-viewport test matrix across all 9 required breakpoints
     const viewports = [
@@ -243,22 +271,24 @@ async function runTestSuite() {
         (function() {
           const scrollWidth = document.documentElement.scrollWidth;
           const clientWidth = document.documentElement.clientWidth;
-          const cards = document.querySelectorAll('.category-card');
+          const card = document.querySelector('.contact-official-card');
           const emailEl = document.getElementById('biobuddyEmailAddress');
-          const isEmailVisible = emailEl ? window.getComputedStyle(emailEl).display !== 'none' : false;
+          const btn = document.getElementById('emailBioBuddyBtn');
 
           return {
             hasHorizontalOverflow: scrollWidth > clientWidth + 1,
-            cardsCount: cards.length,
-            isEmailVisible: isEmailVisible
+            hasCard: Boolean(card),
+            isEmailVisible: emailEl ? window.getComputedStyle(emailEl).display !== 'none' : false,
+            isBtnVisible: btn ? window.getComputedStyle(btn).display !== 'none' : false
           };
         })()
       `);
 
       assert.strictEqual(metrics.hasHorizontalOverflow, false, `Viewport ${vp.name} must have 0 horizontal overflow`);
-      assert.strictEqual(metrics.cardsCount, 4, `Viewport ${vp.name} must display all 4 cards`);
+      assert.strictEqual(metrics.hasCard, true, `Viewport ${vp.name} must display contact card`);
       assert.strictEqual(metrics.isEmailVisible, true, `Viewport ${vp.name} must display email address`);
-      reportPass(`8. Layout at ${vp.name}: 0 horizontal overflow, 4 cards rendered, email visible`);
+      assert.strictEqual(metrics.isBtnVisible, true, `Viewport ${vp.name} must display Email BioBuddy button`);
+      reportPass(`9. Layout at ${vp.name}: 0 horizontal overflow, card rendered, email & button visible`);
     }
 
     // ---------------------------------------------------------------------------
@@ -279,7 +309,7 @@ async function runTestSuite() {
       const themeMetrics = await evaluate(`
         (function() {
           const bodyBg = window.getComputedStyle(document.body).backgroundColor;
-          const cardBg = window.getComputedStyle(document.querySelector('.contact-header-card')).backgroundColor;
+          const cardBg = window.getComputedStyle(document.querySelector('.contact-official-card')).backgroundColor;
           const titleColor = window.getComputedStyle(document.querySelector('.page-title')).color;
           const emailColor = window.getComputedStyle(document.getElementById('biobuddyEmailAddress')).color;
           return { bodyBg, cardBg, titleColor, emailColor };
@@ -289,7 +319,7 @@ async function runTestSuite() {
       assert.ok(themeMetrics.bodyBg, `Body background computed under ${th}`);
       assert.ok(themeMetrics.cardBg, `Card background computed under ${th}`);
       assert.ok(themeMetrics.titleColor, `Title color computed under ${th}`);
-      reportPass(`9. Theme "${th}": Backgrounds and text colors verified with proper contrast`);
+      reportPass(`10. Theme "${th}": Backgrounds and text colors verified with proper contrast`);
     }
 
     // Capture visual artifacts
@@ -319,7 +349,7 @@ async function runTestSuite() {
     const studyShot = await sendCDP('Page.captureScreenshot', { format: 'png' });
     fs.writeFileSync(path.join(ARTIFACT_DIR, 'contact-us-study-desktop.png'), Buffer.from(studyShot.data, 'base64'));
 
-    reportPass('10. Multi-theme and multi-device screenshots saved to artifacts directory');
+    reportPass('11. Multi-theme and multi-device screenshots saved to artifacts directory');
 
     // ---------------------------------------------------------------------------
     // 5. Main Application Integration Verification
@@ -351,7 +381,7 @@ async function runTestSuite() {
     assert.strictEqual(appIntegration.footerHasContact, true, 'Main app footer must contain /contact link');
     assert.strictEqual(appIntegration.authHasContact, true, 'Login screen must contain /contact link');
     assert.strictEqual(appIntegration.sidebarHasContact, true, 'Sidebar navigation must contain /contact link');
-    reportPass('11. Main application footer, login view, and sidebar navigation include Contact Us links');
+    reportPass('12. Main application footer, login view, and sidebar navigation include Contact Us links');
 
     // ---------------------------------------------------------------------------
     // 6. Interactive Sidebar Navigation & Routing Tests (Desktop & Mobile)
@@ -367,10 +397,14 @@ async function runTestSuite() {
     }
 
     await evaluate(`document.getElementById('sidebarContactLink')?.click()`);
-    await sleep(800);
-    const desktopNavUrl = await evaluate('window.location.href');
+    let desktopNavUrl = '';
+    for (let i = 0; i < 20; i++) {
+      await sleep(400);
+      desktopNavUrl = await evaluate('window.location.href');
+      if (desktopNavUrl.endsWith('/contact')) break;
+    }
     assert.ok(desktopNavUrl.endsWith('/contact'), `Clicking desktop sidebar Contact Us must navigate to /contact, got: ${desktopNavUrl}`);
-    reportPass('12. Desktop sidebar Contact Us click successfully navigates to /contact');
+    reportPass('13. Desktop sidebar Contact Us click successfully navigates to /contact');
 
     // B. Mobile Sidebar Click Navigation
     await sendCDP('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
@@ -389,26 +423,38 @@ async function runTestSuite() {
 
     // Click contact link inside mobile drawer
     await evaluate(`document.getElementById('sidebarContactLink')?.click()`);
-    await sleep(800);
-    const mobileNavUrl = await evaluate('window.location.href');
+    let mobileNavUrl = '';
+    for (let i = 0; i < 20; i++) {
+      await sleep(400);
+      mobileNavUrl = await evaluate('window.location.href');
+      if (mobileNavUrl.endsWith('/contact')) break;
+    }
     assert.ok(mobileNavUrl.endsWith('/contact'), `Clicking mobile sidebar Contact Us must navigate to /contact, got: ${mobileNavUrl}`);
-    reportPass('13. Mobile drawer Contact Us click successfully navigates to /contact');
+    reportPass('14. Mobile drawer Contact Us click successfully navigates to /contact');
 
     // Reset device metrics
     await sendCDP('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
 
     // C. Hash Routing Redirection (#contact and #contact-us)
     await sendCDP('Page.navigate', { url: `${BASE_URL}/#contact` });
-    await sleep(800);
-    const hashNavUrl = await evaluate('window.location.href');
+    let hashNavUrl = '';
+    for (let i = 0; i < 20; i++) {
+      await sleep(400);
+      hashNavUrl = await evaluate('window.location.href');
+      if (hashNavUrl.endsWith('/contact')) break;
+    }
     assert.ok(hashNavUrl.endsWith('/contact'), `Navigating to /#contact must redirect to /contact, got: ${hashNavUrl}`);
-    reportPass('14. Hash route #contact cleanly redirects to /contact');
+    reportPass('15. Hash route #contact cleanly redirects to /contact');
 
     await sendCDP('Page.navigate', { url: `${BASE_URL}/#contact-us` });
-    await sleep(800);
-    const hashContactUsUrl = await evaluate('window.location.href');
+    let hashContactUsUrl = '';
+    for (let i = 0; i < 20; i++) {
+      await sleep(400);
+      hashContactUsUrl = await evaluate('window.location.href');
+      if (hashContactUsUrl.endsWith('/contact')) break;
+    }
     assert.ok(hashContactUsUrl.endsWith('/contact'), `Navigating to /#contact-us must redirect to /contact, got: ${hashContactUsUrl}`);
-    reportPass('15. Hash route #contact-us cleanly redirects to /contact');
+    reportPass('16. Hash route #contact-us cleanly redirects to /contact');
 
     // D. Google Search Console & Brand Integrity
     await sendCDP('Page.navigate', { url: `${BASE_URL}/` });
@@ -419,7 +465,7 @@ async function runTestSuite() {
     }
     const gscMeta = await evaluate(`document.querySelector('meta[name="google-site-verification"]')?.getAttribute('content')`);
     assert.strictEqual(gscMeta, 'ptEqV2XjDyPi0CwomLHil5wDz0BRNoJFl5aVBOb7fuk', 'Google Search Console verification meta tag must remain intact');
-    reportPass('16. Google Search Console ownership verification meta tag intact in homepage <head>');
+    reportPass('17. Google Search Console ownership verification meta tag intact in homepage <head>');
 
     ws.close();
   } finally {

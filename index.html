@@ -3891,13 +3891,13 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
         if (window.caches) {
           caches.keys().then(names => {
             names.forEach(name => {
-              if (name !== 'biobuddy-cache-v8') {
+              if (name !== 'biobuddy-cache-v9') {
                 caches.delete(name);
               }
             });
           }).catch(() => {});
         }
-        navigator.serviceWorker.register('/sw.js?v=2.12.0').then(reg => {
+        navigator.serviceWorker.register('/sw.js?v=2.13.0').then(reg => {
           if (reg) reg.update();
         }).catch(err => {
           console.warn('Service worker registration failed:', err);

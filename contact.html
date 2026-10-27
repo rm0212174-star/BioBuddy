@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Contact Us — BioBuddy Academic Platform</title>
-  <meta name="description" content="Get in touch with the BioBuddy team. Reach out for general enquiries, feedback, technical bug reports, educational content corrections, or collaboration questions at biobuddy.contact@gmail.com.">
+  <meta name="description" content="Have a question or feedback? Contact the BioBuddy team by email at biobuddy.contact@gmail.com.">
   <link rel="canonical" href="https://biobuddy-2wq3.onrender.com/contact">
   
   <!-- Open Graph / Meta -->
   <meta property="og:title" content="Contact Us — BioBuddy Academic Platform">
-  <meta property="og:description" content="Questions, feedback, or ideas? Contact the BioBuddy biotechnology academic platform team.">
+  <meta property="og:description" content="Have a question or feedback? Contact us by email at biobuddy.contact@gmail.com.">
   <meta property="og:url" content="https://biobuddy-2wq3.onrender.com/contact">
   <meta property="og:type" content="website">
 
@@ -21,7 +21,7 @@
   <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
 
   <!-- Early Theme Initialization (Prevents FOUC and restores saved user theme) -->
   <script>
@@ -51,12 +51,6 @@
       --color-accent: #0284c7;
       --color-accent-light: #f0f9ff;
       --color-accent-subtle: #e0f2fe;
-      --color-emerald: #059669;
-      --color-emerald-light: #ecfdf5;
-      --color-purple: #7c3aed;
-      --color-purple-light: #f5f3ff;
-      --color-amber: #d97706;
-      --color-amber-light: #fffbeb;
       --bg-app: #f8fafc;
       --bg-surface: #ffffff;
       --bg-subtle: #f1f5f9;
@@ -142,7 +136,7 @@
       background-color: var(--bg-app);
       color: var(--text-main);
       line-height: 1.65;
-      padding: 2rem 1rem 3rem 1rem;
+      padding: 2.5rem 1rem 3.5rem 1rem;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -152,8 +146,11 @@
 
     .contact-container {
       width: 100%;
-      max-width: 860px;
+      max-width: 680px;
       margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
     }
 
     /* Top Utility Bar: Navigation & Theme Toggle */
@@ -162,7 +159,6 @@
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
-      margin-bottom: 1.75rem;
       flex-wrap: wrap;
     }
 
@@ -238,7 +234,6 @@
       border-radius: var(--radius-lg);
       padding: 2.25rem 2.25rem 2rem 2.25rem;
       box-shadow: var(--shadow-md);
-      margin-bottom: 2rem;
       position: relative;
       overflow: hidden;
     }
@@ -289,7 +284,7 @@
       font-weight: 800;
       color: var(--text-main);
       letter-spacing: -0.025em;
-      margin-bottom: 0.5rem;
+      margin-bottom: 0.4rem;
       line-height: 1.2;
     }
 
@@ -297,25 +292,15 @@
       font-size: 1.05rem;
       color: var(--text-secondary);
       line-height: 1.55;
-      margin-bottom: 1rem;
     }
 
-    .platform-scope-note {
-      font-size: 0.88rem;
-      color: var(--text-muted);
-      line-height: 1.55;
-      padding-top: 0.85rem;
-      border-top: 1px solid var(--border-subtle);
-    }
-
-    /* Primary Direct Email Spotlight Card */
-    .email-spotlight-card {
+    /* Simple, Attractive Official Contact Card */
+    .contact-official-card {
       background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-subtle) 100%);
       border: 1.5px solid var(--color-primary);
       border-radius: var(--radius-lg);
-      padding: 2rem 2.25rem;
+      padding: 2.25rem;
       box-shadow: var(--shadow-lg);
-      margin-bottom: 2rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -323,13 +308,13 @@
       flex-wrap: wrap;
     }
 
-    .spotlight-info {
+    .official-info {
       flex: 1;
-      min-width: 260px;
+      min-width: 250px;
     }
 
-    .spotlight-label {
-      font-size: 0.78rem;
+    .official-label {
+      font-size: 0.75rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -337,40 +322,40 @@
       display: flex;
       align-items: center;
       gap: 0.4rem;
-      margin-bottom: 0.35rem;
+      margin-bottom: 0.4rem;
     }
 
-    .spotlight-email {
+    .official-email-link {
       font-family: var(--font-family-mono);
       font-size: 1.25rem;
       font-weight: 700;
       color: var(--text-main);
       word-break: break-all;
-      display: block;
-      margin-bottom: 0.35rem;
+      display: inline-block;
+      text-decoration: none;
+      transition: color var(--transition-fast);
     }
 
-    .spotlight-sub {
-      font-size: 0.85rem;
-      color: var(--text-secondary);
+    .official-email-link:hover {
+      color: var(--color-primary);
+      text-decoration: underline;
     }
 
-    .spotlight-actions {
+    .official-actions {
       display: flex;
       align-items: center;
       gap: 0.75rem;
-      flex-wrap: wrap;
     }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.5rem;
+      gap: 0.55rem;
       font-family: inherit;
-      font-size: 0.92rem;
+      font-size: 0.96rem;
       font-weight: 700;
-      padding: 0.7rem 1.25rem;
+      padding: 0.85rem 1.6rem;
       border-radius: var(--radius-md);
       text-decoration: none;
       cursor: pointer;
@@ -382,227 +367,13 @@
     .btn-primary {
       background-color: var(--color-primary);
       color: #ffffff;
-      box-shadow: 0 2px 4px rgba(13, 148, 136, 0.25);
+      box-shadow: 0 4px 10px rgba(13, 148, 136, 0.28);
     }
 
     .btn-primary:hover {
       background-color: var(--color-primary-hover);
-      box-shadow: 0 4px 10px rgba(13, 148, 136, 0.35);
+      box-shadow: 0 6px 14px rgba(13, 148, 136, 0.4);
       transform: translateY(-1px);
-    }
-
-    .btn-outline {
-      background-color: var(--bg-surface);
-      color: var(--text-main);
-      border-color: var(--border-color);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .btn-outline:hover {
-      background-color: var(--bg-subtle);
-      border-color: var(--color-primary);
-      color: var(--color-primary);
-      transform: translateY(-1px);
-    }
-
-    /* Section Title */
-    .section-heading-row {
-      margin-bottom: 1.15rem;
-    }
-
-    .section-title {
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: var(--text-main);
-      letter-spacing: -0.015em;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .section-sub {
-      font-size: 0.88rem;
-      color: var(--text-muted);
-      margin-top: 0.25rem;
-    }
-
-    /* Four Category Cards Grid */
-    .categories-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 1.25rem;
-      margin-bottom: 2rem;
-    }
-
-    .category-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg);
-      padding: 1.5rem;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      transition: all var(--transition-normal);
-      position: relative;
-    }
-
-    .category-card:hover {
-      border-color: var(--color-primary-border);
-      box-shadow: var(--shadow-md);
-      transform: translateY(-2px);
-    }
-
-    .category-card-header {
-      display: flex;
-      align-items: center;
-      gap: 0.85rem;
-      margin-bottom: 0.75rem;
-    }
-
-    .category-icon-box {
-      width: 42px;
-      height: 42px;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .category-icon-box svg {
-      width: 20px;
-      height: 20px;
-    }
-
-    .icon-teal {
-      background: var(--color-primary-light);
-      color: var(--color-primary);
-      border: 1px solid var(--color-primary-border);
-    }
-
-    .icon-cyan {
-      background: var(--color-accent-light);
-      color: var(--color-accent);
-      border: 1px solid var(--color-accent-subtle);
-    }
-
-    .icon-purple {
-      background: var(--color-purple-light);
-      color: var(--color-purple);
-      border: 1px solid rgba(168, 85, 247, 0.25);
-    }
-
-    .icon-amber {
-      background: var(--color-amber-light);
-      color: var(--color-amber);
-      border: 1px solid rgba(245, 158, 11, 0.25);
-    }
-
-    .category-card-title {
-      font-size: 1.02rem;
-      font-weight: 700;
-      color: var(--text-main);
-      line-height: 1.3;
-    }
-
-    .category-card-desc {
-      font-size: 0.86rem;
-      color: var(--text-secondary);
-      line-height: 1.55;
-      margin-bottom: 1.15rem;
-      flex-grow: 1;
-    }
-
-    .category-action-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--color-primary);
-      text-decoration: none;
-      padding: 0.4rem 0.75rem;
-      background: var(--color-primary-light);
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--color-primary-border);
-      align-self: flex-start;
-      transition: all var(--transition-fast);
-    }
-
-    .category-action-link:hover {
-      background: var(--color-primary);
-      color: #ffffff;
-    }
-
-    .category-action-link svg {
-      width: 14px;
-      height: 14px;
-    }
-
-    /* Helpful Guidance Box */
-    .guidance-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg);
-      padding: 1.75rem 2rem;
-      box-shadow: var(--shadow-sm);
-      margin-bottom: 2rem;
-    }
-
-    .guidance-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--text-main);
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin-bottom: 0.85rem;
-    }
-
-    .guidance-intro {
-      font-size: 0.88rem;
-      color: var(--text-secondary);
-      margin-bottom: 0.85rem;
-    }
-
-    .guidance-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 0.65rem;
-      margin-bottom: 1.15rem;
-    }
-
-    .guidance-list li {
-      font-size: 0.86rem;
-      color: var(--text-secondary);
-      display: flex;
-      align-items: flex-start;
-      gap: 0.55rem;
-      line-height: 1.5;
-    }
-
-    .guidance-check-icon {
-      color: var(--color-primary);
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
-
-    .guidance-security-alert {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.65rem;
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      background: var(--bg-subtle);
-      padding: 0.85rem 1rem;
-      border-radius: var(--radius-sm);
-      border-left: 3px solid var(--color-primary);
-      line-height: 1.5;
-    }
-
-    .guidance-security-alert strong {
-      color: var(--text-main);
     }
 
     /* Page Footer */
@@ -638,38 +409,27 @@
       color: var(--text-light);
     }
 
-    /* Toast Notification for Clipboard Copy */
-    .clipboard-toast {
-      position: fixed;
-      bottom: 2rem;
-      left: 50%;
-      transform: translateX(-50%) translateY(100px);
-      background: var(--text-main);
-      color: var(--bg-surface);
-      padding: 0.65rem 1.25rem;
-      border-radius: var(--radius-full);
-      font-size: 0.86rem;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      box-shadow: 0 10px 25px -4px rgba(0, 0, 0, 0.25);
-      z-index: 9999;
-      opacity: 0;
-      pointer-events: none;
-      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
-    }
-
-    .clipboard-toast.show {
-      transform: translateX(-50%) translateY(0);
-      opacity: 1;
-    }
-
     /* Accessibility: Visible Focus Indicators */
     a:focus-visible,
     button:focus-visible {
       outline: 2px solid var(--color-primary);
       outline-offset: 2px;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 768px) {
+      body { padding: 1.5rem 0.85rem 2.5rem 0.85rem; }
+      .contact-header-card { padding: 1.75rem 1.25rem; }
+      .page-title { font-size: 1.65rem; }
+      .contact-official-card { padding: 1.5rem 1.25rem; flex-direction: column; align-items: stretch; gap: 1.25rem; }
+      .official-actions { width: 100%; }
+      .official-actions .btn { width: 100%; }
+    }
+
+    @media (max-width: 480px) {
+      .official-email-link { font-size: 1.05rem; }
+      .contact-topbar { flex-direction: column; align-items: stretch; }
+      .theme-toggle-group { justify-content: center; width: 100%; }
     }
 
     /* Reduced Motion */
@@ -679,26 +439,6 @@
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
       }
-    }
-
-    /* Responsive Breakpoints */
-    @media (max-width: 768px) {
-      body { padding: 1.25rem 0.85rem 2.5rem 0.85rem; }
-      .contact-header-card { padding: 1.75rem 1.25rem; }
-      .page-title { font-size: 1.65rem; }
-      .email-spotlight-card { padding: 1.5rem 1.25rem; flex-direction: column; align-items: stretch; }
-      .spotlight-actions { width: 100%; }
-      .spotlight-actions .btn { flex: 1; text-align: center; }
-      .categories-grid { grid-template-columns: 1fr; gap: 1rem; }
-      .guidance-card { padding: 1.5rem 1.25rem; }
-    }
-
-    @media (max-width: 480px) {
-      .spotlight-email { font-size: 1.05rem; }
-      .spotlight-actions { flex-direction: column; }
-      .spotlight-actions .btn { width: 100%; }
-      .contact-topbar { flex-direction: column; align-items: stretch; }
-      .theme-toggle-group { justify-content: center; width: 100%; }
     }
   </style>
 </head>
@@ -748,7 +488,7 @@
       </div>
     </header>
 
-    <!-- Section A: Page Introduction & Purpose -->
+    <!-- Main Content -->
     <main id="mainContent">
       <div class="contact-header-card">
         <div class="brand-row">
@@ -759,213 +499,35 @@
                 <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
                 <polyline points="22,6 12,13 2,6"></polyline>
               </svg>
-              Direct Student Support
+              Official Support
             </span>
           </div>
         </div>
         <h1 class="page-title">Contact BioBuddy</h1>
-        <p class="page-subtitle">Questions, feedback, or ideas? We'd love to hear from you.</p>
-        <p class="platform-scope-note">
-          BioBuddy supports biotechnology students and researchers with interactive laboratory equipment simulations, molecular genetics diagrams, bioinformatics tools, and curriculum examination preparation. We welcome inquiries from students, educators, and laboratory scholars.
-        </p>
+        <p class="page-subtitle">Have a question or feedback? Contact us by email.</p>
       </div>
 
-      <!-- Section C: Direct Email Spotlight Box -->
-      <section class="email-spotlight-card" aria-labelledby="directEmailHeading">
-        <div class="spotlight-info">
-          <span class="spotlight-label" id="directEmailHeading">
+      <!-- Simple, Attractive Official Contact Card -->
+      <section class="contact-official-card" aria-label="Official Contact Information">
+        <div class="official-info">
+          <span class="official-label">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
               <polyline points="22,6 12,13 2,6"></polyline>
             </svg>
-            Official Contact Channel
+            Official Contact Email
           </span>
-          <span class="spotlight-email" id="biobuddyEmailAddress">biobuddy.contact@gmail.com</span>
-          <p class="spotlight-sub">Direct email link opens in your default email client. No third-party data collection.</p>
+          <a href="mailto:biobuddy.contact@gmail.com?subject=BioBuddy%20Enquiry" class="official-email-link" id="biobuddyEmailAddress" title="Click to compose with your default email application">biobuddy.contact@gmail.com</a>
         </div>
 
-        <div class="spotlight-actions">
-          <a href="mailto:biobuddy.contact@gmail.com?subject=BioBuddy%20Enquiry" class="btn btn-primary" id="emailBioBuddyBtn" aria-label="Send email to biobuddy.contact@gmail.com">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <div class="official-actions">
+          <a href="https://mail.google.com/mail/?view=cm&fs=1&to=biobuddy.contact%40gmail.com&su=BioBuddy%20Enquiry" target="_blank" rel="noopener noreferrer" class="btn btn-primary" id="emailBioBuddyBtn" aria-label="Compose email to biobuddy.contact@gmail.com in Gmail">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
               <polyline points="22,6 12,13 2,6"></polyline>
             </svg>
             <span>Email BioBuddy</span>
           </a>
-          <button type="button" class="btn btn-outline" id="copyEmailBtn" aria-label="Copy email address to clipboard">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-            </svg>
-            <span id="copyBtnText">Copy Email</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- Section B: Contact Options (4 Category Cards) -->
-      <section aria-labelledby="categoriesHeading">
-        <div class="section-heading-row">
-          <h2 class="section-title" id="categoriesHeading">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--color-primary);" aria-hidden="true">
-              <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-              <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
-            </svg>
-            How Can We Assist You?
-          </h2>
-          <p class="section-sub">Choose a category below to draft an email with an organized subject template.</p>
-        </div>
-
-        <div class="categories-grid">
-          <!-- Card 1: General Enquiries and Feedback -->
-          <article class="category-card">
-            <div class="category-card-header">
-              <div class="category-icon-box icon-teal">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                </svg>
-              </div>
-              <h3 class="category-card-title">General Enquiries &amp; Feedback</h3>
-            </div>
-            <p class="category-card-desc">
-              Questions about BioBuddy study tools, curriculum navigation, student accounts, or general feedback on your learning experience.
-            </p>
-            <a href="mailto:biobuddy.contact@gmail.com?subject=BioBuddy%20General%20Feedback%20%26%20Enquiry" class="category-action-link">
-              <span>Send Feedback</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-                <polyline points="12 5 19 12 12 19"></polyline>
-              </svg>
-            </a>
-          </article>
-
-          <!-- Card 2: Technical Issues & Bug Reports -->
-          <article class="category-card">
-            <div class="category-card-header">
-              <div class="category-icon-box icon-cyan">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="m8 2 1.88 1.88"></path>
-                  <path d="M14.12 3.88 16 2"></path>
-                  <path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"></path>
-                  <path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"></path>
-                  <path d="M12 20v-9"></path>
-                  <path d="M6.53 9C4.6 8.8 3 7.1 3 5"></path>
-                  <path d="M6 13H2"></path>
-                  <path d="M3 21c0-2.1 1.7-3.9 3.8-4"></path>
-                  <path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"></path>
-                  <path d="M22 13h-4"></path>
-                  <path d="M17.2 17c2.1.1 3.8 1.9 3.8 4"></path>
-                </svg>
-              </div>
-              <h3 class="category-card-title">Technical Issues &amp; Bug Reports</h3>
-            </div>
-            <p class="category-card-desc">
-              Report unexpected application behavior, display glitches, calculator discrepancies, or layout issues across specific browsers or devices.
-            </p>
-            <a href="mailto:biobuddy.contact@gmail.com?subject=BioBuddy%20Bug%20Report%20%26%20Technical%20Issue" class="category-action-link">
-              <span>Report a Bug</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-                <polyline points="12 5 19 12 12 19"></polyline>
-              </svg>
-            </a>
-          </article>
-
-          <!-- Card 3: Educational Content Corrections -->
-          <article class="category-card">
-            <div class="category-card-header">
-              <div class="category-icon-box icon-purple">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
-                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
-                </svg>
-              </div>
-              <h3 class="category-card-title">Content Corrections &amp; Suggestions</h3>
-            </div>
-            <p class="category-card-desc">
-              Suggest scientific updates, question bank corrections, instrument diagram clarifications, or improved explanations for competitive exams.
-            </p>
-            <a href="mailto:biobuddy.contact@gmail.com?subject=BioBuddy%20Educational%20Content%20Correction" class="category-action-link">
-              <span>Suggest Correction</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-                <polyline points="12 5 19 12 12 19"></polyline>
-              </svg>
-            </a>
-          </article>
-
-          <!-- Card 4: Feature Requests & Collaboration -->
-          <article class="category-card">
-            <div class="category-card-header">
-              <div class="category-icon-box icon-amber">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M12 2v2"></path>
-                  <path d="M12 20v2"></path>
-                  <path d="m4.93 4.93 1.41 1.41"></path>
-                  <path d="m17.66 17.66 1.41 1.41"></path>
-                  <path d="M2 12h2"></path>
-                  <path d="M20 12h2"></path>
-                  <path d="m6.34 17.66-1.41 1.41"></path>
-                  <path d="m19.07 4.93-1.41 1.41"></path>
-                  <circle cx="12" cy="12" r="5"></circle>
-                </svg>
-              </div>
-              <h3 class="category-card-title">Feature Requests &amp; Collaboration</h3>
-            </div>
-            <p class="category-card-desc">
-              Share ideas for new laboratory simulations, university biotech partnerships, or open-source educational enhancements to BioBuddy.
-            </p>
-            <a href="mailto:biobuddy.contact@gmail.com?subject=BioBuddy%20Feature%20Request%20%2F%20Collaboration" class="category-action-link">
-              <span>Share Idea</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-                <polyline points="12 5 19 12 12 19"></polyline>
-              </svg>
-            </a>
-          </article>
-        </div>
-      </section>
-
-      <!-- Section D: Helpful Guidance Box -->
-      <section class="guidance-card" aria-labelledby="guidanceHeading">
-        <h2 class="guidance-title" id="guidanceHeading">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--color-primary);" aria-hidden="true">
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="12" y1="16" x2="12" y2="12"></line>
-            <line x1="12" y1="8" x2="12.01" y2="8"></line>
-          </svg>
-          Helpful Guidance for Your Email
-        </h2>
-        <p class="guidance-intro">
-          To help us review and address your inquiry effectively, please consider including:
-        </p>
-        <ul class="guidance-list">
-          <li>
-            <svg class="guidance-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="20 6 9 17 4 12"></polyline>
-            </svg>
-            <span><strong>A clear, descriptive subject line</strong> indicating the topic of your message.</span>
-          </li>
-          <li>
-            <svg class="guidance-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="20 6 9 17 4 12"></polyline>
-            </svg>
-            <span><strong>A concise summary</strong> of your question, educational feedback, or observation.</span>
-          </li>
-          <li>
-            <svg class="guidance-check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="20 6 9 17 4 12"></polyline>
-            </svg>
-            <span><strong>Relevant feature or page details</strong> (e.g. Sequence Lab, BLAST, CSIR Exam Prep, or Question Bank) if reporting a technical question.</span>
-          </li>
-        </ul>
-
-        <div class="guidance-security-alert">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--color-primary); flex-shrink:0;" aria-hidden="true">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-          </svg>
-          <div>
-            <strong>Security Reminder:</strong> Never share passwords, tokens, API keys, or sensitive credentials. BioBuddy uses Google OAuth for sign-in and will never ask you for passwords or secrets.
-          </div>
         </div>
       </section>
     </main>
@@ -986,76 +548,10 @@
 
   </div>
 
-  <!-- Clipboard Toast Feedback Element -->
-  <div id="clipboardToast" class="clipboard-toast" role="status" aria-live="polite">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <polyline points="20 6 9 17 4 12"></polyline>
-    </svg>
-    <span>Email copied to clipboard!</span>
-  </div>
-
-  <!-- Accessible Scripts: Copy Email & Theme Switcher -->
+  <!-- Interactive Theme Switcher Script -->
   <script>
     (function() {
       'use strict';
-
-      // 1. Copy Email Address to Clipboard with Fallback
-      var copyBtn = document.getElementById('copyEmailBtn');
-      var copyText = document.getElementById('copyBtnText');
-      var toast = document.getElementById('clipboardToast');
-      var email = 'biobuddy.contact@gmail.com';
-      var toastTimer = null;
-
-      function showToast() {
-        if (!toast) return;
-        toast.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(function() {
-          toast.classList.remove('show');
-        }, 3000);
-      }
-
-      if (copyBtn) {
-        copyBtn.addEventListener('click', function() {
-          if (navigator.clipboard && window.isSecureContext) {
-            navigator.clipboard.writeText(email).then(function() {
-              if (copyText) copyText.textContent = 'Copied!';
-              showToast();
-              setTimeout(function() {
-                if (copyText) copyText.textContent = 'Copy Email';
-              }, 2500);
-            }).catch(function() {
-              fallbackCopy();
-            });
-          } else {
-            fallbackCopy();
-          }
-        });
-      }
-
-      function fallbackCopy() {
-        var textArea = document.createElement('textarea');
-        textArea.value = email;
-        textArea.style.position = 'fixed';
-        textArea.style.top = '-9999px';
-        textArea.style.left = '-9999px';
-        document.body.appendChild(textArea);
-        textArea.focus();
-        textArea.select();
-        try {
-          document.execCommand('copy');
-          if (copyText) copyText.textContent = 'Copied!';
-          showToast();
-          setTimeout(function() {
-            if (copyText) copyText.textContent = 'Copy Email';
-          }, 2500);
-        } catch (err) {
-          window.prompt('Copy email address:', email);
-        }
-        document.body.removeChild(textArea);
-      }
-
-      // 2. Interactive Theme Switcher
       var themeButtons = document.querySelectorAll('[data-set-theme]');
       function syncThemeButtons(current) {
         themeButtons.forEach(function(btn) {
