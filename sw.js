@@ -1,4 +1,4 @@
-const CACHE_NAME = 'biobuddy-cache-v7';
+const CACHE_NAME = 'biobuddy-cache-v8';
 const urlsToCache = [
   '/',
   '/index.html',
@@ -142,7 +142,12 @@ self.addEventListener('fetch', event => {
             if (isAuthenticBioBuddyHtml(text)) {
               const cache = await caches.open(CACHE_NAME);
               await cache.put(event.request, networkResponse.clone());
-              await cache.put('/index.html', networkResponse.clone());
+              try {
+                const reqUrl = new URL(event.request.url);
+                if (reqUrl.pathname === '/' || reqUrl.pathname === '/index.html') {
+                  await cache.put('/index.html', networkResponse.clone());
+                }
+              } catch (_) {}
             }
 
             return networkResponse;

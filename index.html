@@ -257,7 +257,7 @@
               </a>
             </li>
             <li class="nav-item">
-              <a href="/contact" class="nav-link" id="sidebarContactLink" title="Questions, feedback, or support? Contact the BioBuddy team">
+              <a href="/contact" class="nav-link" id="sidebarContactLink" data-nav="contact" title="Questions, feedback, or support? Contact the BioBuddy team">
                 <span class="nav-icon" data-lucide="mail" aria-hidden="true"></span>
                 <span class="nav-label">Contact Us</span>
                 <span class="nav-badge" style="background:var(--color-primary-subtle); color:var(--color-primary);">Support</span>
@@ -3883,7 +3883,7 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
   <script src="js/pdf.min.js?v=3.11.174"></script>
   <script src="js/exam-prep.js?v=3.0.0"></script>
   <script src="js/admin-dashboard.js?v=3.4.0"></script>
-  <script src="js/app.js?v=3.2.0"></script>
+  <script src="js/app.js?v=3.3.0"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
@@ -3891,13 +3891,13 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
         if (window.caches) {
           caches.keys().then(names => {
             names.forEach(name => {
-              if (name !== 'biobuddy-cache-v7') {
+              if (name !== 'biobuddy-cache-v8') {
                 caches.delete(name);
               }
             });
           }).catch(() => {});
         }
-        navigator.serviceWorker.register('/sw.js?v=2.11.0').then(reg => {
+        navigator.serviceWorker.register('/sw.js?v=2.12.0').then(reg => {
           if (reg) reg.update();
         }).catch(err => {
           console.warn('Service worker registration failed:', err);

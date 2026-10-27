@@ -353,6 +353,74 @@ async function runTestSuite() {
     assert.strictEqual(appIntegration.sidebarHasContact, true, 'Sidebar navigation must contain /contact link');
     reportPass('11. Main application footer, login view, and sidebar navigation include Contact Us links');
 
+    // ---------------------------------------------------------------------------
+    // 6. Interactive Sidebar Navigation & Routing Tests (Desktop & Mobile)
+    // ---------------------------------------------------------------------------
+    console.log('\n--- 6. Interactive Sidebar Navigation & Routing Verification ---');
+
+    // A. Desktop Sidebar Click Navigation
+    await sendCDP('Page.navigate', { url: `${BASE_URL}/` });
+    for (let i = 0; i < 40; i++) {
+      await sleep(250);
+      const isComplete = await evaluate('Boolean(document.readyState === "complete")');
+      if (isComplete) break;
+    }
+
+    await evaluate(`document.getElementById('sidebarContactLink')?.click()`);
+    await sleep(800);
+    const desktopNavUrl = await evaluate('window.location.href');
+    assert.ok(desktopNavUrl.endsWith('/contact'), `Clicking desktop sidebar Contact Us must navigate to /contact, got: ${desktopNavUrl}`);
+    reportPass('12. Desktop sidebar Contact Us click successfully navigates to /contact');
+
+    // B. Mobile Sidebar Click Navigation
+    await sendCDP('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+    await sendCDP('Page.navigate', { url: `${BASE_URL}/` });
+    for (let i = 0; i < 40; i++) {
+      await sleep(250);
+      const isComplete = await evaluate('Boolean(document.readyState === "complete")');
+      if (isComplete) break;
+    }
+
+    // Open mobile sidebar
+    await evaluate(`document.getElementById('mobileMenuBtn')?.click()`);
+    await sleep(300);
+    const isMobileSidebarOpen = await evaluate(`document.getElementById('sidebar')?.classList.contains('mobile-open')`);
+    assert.strictEqual(isMobileSidebarOpen, true, 'Mobile drawer must open when mobileMenuBtn is clicked');
+
+    // Click contact link inside mobile drawer
+    await evaluate(`document.getElementById('sidebarContactLink')?.click()`);
+    await sleep(800);
+    const mobileNavUrl = await evaluate('window.location.href');
+    assert.ok(mobileNavUrl.endsWith('/contact'), `Clicking mobile sidebar Contact Us must navigate to /contact, got: ${mobileNavUrl}`);
+    reportPass('13. Mobile drawer Contact Us click successfully navigates to /contact');
+
+    // Reset device metrics
+    await sendCDP('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+
+    // C. Hash Routing Redirection (#contact and #contact-us)
+    await sendCDP('Page.navigate', { url: `${BASE_URL}/#contact` });
+    await sleep(800);
+    const hashNavUrl = await evaluate('window.location.href');
+    assert.ok(hashNavUrl.endsWith('/contact'), `Navigating to /#contact must redirect to /contact, got: ${hashNavUrl}`);
+    reportPass('14. Hash route #contact cleanly redirects to /contact');
+
+    await sendCDP('Page.navigate', { url: `${BASE_URL}/#contact-us` });
+    await sleep(800);
+    const hashContactUsUrl = await evaluate('window.location.href');
+    assert.ok(hashContactUsUrl.endsWith('/contact'), `Navigating to /#contact-us must redirect to /contact, got: ${hashContactUsUrl}`);
+    reportPass('15. Hash route #contact-us cleanly redirects to /contact');
+
+    // D. Google Search Console & Brand Integrity
+    await sendCDP('Page.navigate', { url: `${BASE_URL}/` });
+    for (let i = 0; i < 40; i++) {
+      await sleep(250);
+      const isComplete = await evaluate('Boolean(document.readyState === "complete")');
+      if (isComplete) break;
+    }
+    const gscMeta = await evaluate(`document.querySelector('meta[name="google-site-verification"]')?.getAttribute('content')`);
+    assert.strictEqual(gscMeta, 'ptEqV2XjDyPi0CwomLHil5wDz0BRNoJFl5aVBOb7fuk', 'Google Search Console verification meta tag must remain intact');
+    reportPass('16. Google Search Console ownership verification meta tag intact in homepage <head>');
+
     ws.close();
   } finally {
     try { browserProcess.kill(); } catch (_) {}

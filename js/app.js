@@ -645,6 +645,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // Close mobile drawer on navigation
     closeMobileSidebar();
 
+    if (viewName === 'contact' || viewName === 'contact-us') {
+      window.location.href = '/contact';
+      return;
+    }
+
     // Render targeted view
     switch (viewName) {
       case 'login':
@@ -6944,8 +6949,22 @@ Please provide a rigorous biological interpretation of this experimental dataset
   // ----------------------------------------------------------------------------
   navLinks.forEach((link) => {
     link.addEventListener('click', (e) => {
-      e.preventDefault();
       const target = link.getAttribute('data-nav');
+      const href = link.getAttribute('href') || '';
+
+      if (target === 'contact' || target === 'contact-us' || href === '/contact' || href.endsWith('/contact')) {
+        e.preventDefault();
+        closeMobileSidebar();
+        window.location.href = '/contact';
+        return;
+      }
+
+      if (!href.startsWith('#') && !target) {
+        closeMobileSidebar();
+        return;
+      }
+
+      e.preventDefault();
       if (target === 'dashboard') switchView('dashboard');
       else if (target === 'equipment' || target === 'lab-equipment') switchView('equipment');
       else if (target === 'diagrams' || target === 'diagram-library' || target === 'scientific-diagrams') switchView('diagrams');
@@ -6961,6 +6980,10 @@ Please provide a rigorous biological interpretation of this experimental dataset
       else if (target === 'ask-ai') switchView('askAi');
       else if (target === 'leaderboard') switchView('leaderboard');
       else if (target === 'profile') switchView('profile');
+      else if (target === 'contact' || target === 'contact-us') {
+        closeMobileSidebar();
+        window.location.href = '/contact';
+      }
     });
   });
 
@@ -6970,6 +6993,13 @@ Please provide a rigorous biological interpretation of this experimental dataset
     if (!trigger) return;
     const dest = trigger.getAttribute('data-nav') || trigger.getAttribute('data-view') || trigger.getAttribute('data-go-to');
     if (!dest) return;
+
+    if (dest === 'contact' || dest === 'contact-us' || dest === 'contactus') {
+      e.preventDefault();
+      closeMobileSidebar();
+      window.location.href = '/contact';
+      return;
+    }
 
     if (dest === 'diagrams' || dest === 'diagram-library' || dest === 'scientific-diagrams') {
       e.preventDefault();
@@ -7235,6 +7265,11 @@ Please provide a rigorous biological interpretation of this experimental dataset
     }
 
     const lower = raw.toLowerCase();
+
+    if (lower === 'contact' || lower === 'contact-us' || lower === 'contactus') {
+      window.location.href = '/contact';
+      return;
+    }
 
     if (lower === 'login' || lower === 'signin' || lower === 'sign-in' || lower === 'auth') {
       if (isAuth) {
