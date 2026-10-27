@@ -5813,6 +5813,79 @@ Please provide a rigorous biological interpretation of this experimental dataset
       });
     });
 
+    function getCellInput(r, c) {
+      if (!excelGridBody) return null;
+      return excelGridBody.querySelector(`input[data-row="${r}"][data-col="${c}"]`);
+    }
+
+    function focusCell(r, c, startEditing = false) {
+      if (!currentExcelEngine || !currentExcelEngine.rows) return false;
+      const numRows = currentExcelEngine.rows.length;
+      const numCols = currentExcelEngine.columns.length;
+      if (r < 0 || r >= numRows || c < 0 || c >= numCols) return false;
+
+      const targetInp = getCellInput(r, c);
+      if (!targetInp) return false;
+
+      targetInp.focus();
+      if (startEditing) {
+        targetInp._isEditing = true;
+      } else {
+        targetInp._isEditing = false;
+        try {
+          targetInp.select();
+        } catch (_) {}
+      }
+
+      try {
+        targetInp.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      } catch (_) {}
+
+      return true;
+    }
+
+    function commitCell(r, c, inp) {
+      if (!currentExcelEngine || !currentExcelEngine.rows[r]) return;
+      const val = inp.value;
+      currentExcelEngine.setCellValue(r, c, val);
+      inp._originalValue = val;
+      inp._isEditing = false;
+
+      if (val.startsWith('=')) {
+        const evalResult = currentExcelEngine.evaluateFormula(val);
+        inp.value = evalResult;
+        inp.title = `Formula: ${val}`;
+        inp.style.fontWeight = '600';
+        inp.style.color = 'var(--color-primary)';
+      } else {
+        inp.title = '';
+        inp.style.fontWeight = '';
+        inp.style.color = '';
+      }
+
+      refreshGridFormulas(r, c);
+    }
+
+    function refreshGridFormulas(sourceR, sourceC) {
+      if (!currentExcelEngine || !currentExcelEngine.rows) return;
+      currentExcelEngine.rows.forEach((row, r) => {
+        row.forEach((cellVal, c) => {
+          if (r === sourceR && c === sourceC) return;
+          const raw = String(cellVal || '');
+          if (raw.startsWith('=')) {
+            const cellInp = getCellInput(r, c);
+            if (cellInp && document.activeElement !== cellInp) {
+              const evalResult = currentExcelEngine.evaluateFormula(raw);
+              cellInp.value = evalResult;
+              cellInp.title = `Formula: ${raw}`;
+              cellInp.style.fontWeight = '600';
+              cellInp.style.color = 'var(--color-primary)';
+            }
+          }
+        });
+      });
+    }
+
     function renderExcelGrid() {
       if (!excelGridHead || !excelGridBody) return;
       excelGridHead.innerHTML = `<tr>${currentExcelEngine.columns.map((c, idx) => `<th>${String.fromCharCode(65 + idx)} (${c})</th>`).join('')}</tr>`;
@@ -5824,6 +5897,9 @@ Please provide a rigorous biological interpretation of this experimental dataset
           const td = document.createElement('td');
           const inp = document.createElement('input');
           inp.type = 'text';
+          inp.dataset.row = String(rIdx);
+          inp.dataset.col = String(cIdx);
+          inp.setAttribute('aria-label', `Cell ${String.fromCharCode(65 + cIdx)}${rIdx + 1}`);
 
           const raw = cellVal || '';
           if (raw.startsWith('=')) {
@@ -5837,16 +5913,127 @@ Please provide a rigorous biological interpretation of this experimental dataset
           }
 
           inp.addEventListener('focus', () => {
-            inp.value = currentExcelEngine.getCellValue(rIdx, cIdx);
+            const currentVal = currentExcelEngine.getCellValue(rIdx, cIdx);
+            inp.value = currentVal;
+            inp._originalValue = currentVal;
+            inp._isEditing = false;
+            try {
+              inp.select();
+            } catch (_) {}
+          });
+
+          inp.addEventListener('click', () => {
+            if (inp._wasFocused) {
+              inp._isEditing = true;
+            }
+            inp._wasFocused = true;
+          });
+
+          inp.addEventListener('dblclick', () => {
+            inp._isEditing = true;
+          });
+
+          inp.addEventListener('input', () => {
+            inp._isEditing = true;
           });
 
           inp.addEventListener('blur', () => {
-            currentExcelEngine.setCellValue(rIdx, cIdx, inp.value);
-            renderExcelGrid();
+            inp._wasFocused = false;
+            commitCell(rIdx, cIdx, inp);
           });
 
           inp.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') inp.blur();
+            const numRows = currentExcelEngine.rows.length;
+            const numCols = currentExcelEngine.columns.length;
+
+            // 1. Enter / Shift+Enter
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              commitCell(rIdx, cIdx, inp);
+
+              if (e.shiftKey) {
+                if (rIdx > 0) {
+                  focusCell(rIdx - 1, cIdx);
+                }
+              } else {
+                if (rIdx < numRows - 1) {
+                  focusCell(rIdx + 1, cIdx);
+                } else {
+                  const hasContent = currentExcelEngine.rows[rIdx].some(v => v && String(v).trim() !== '');
+                  if (hasContent) {
+                    const emptyRow = new Array(numCols).fill('');
+                    currentExcelEngine.rows.push(emptyRow);
+                    renderExcelGrid();
+                    focusCell(rIdx + 1, cIdx);
+                  }
+                }
+              }
+              return;
+            }
+
+            // 2. Tab / Shift+Tab
+            if (e.key === 'Tab') {
+              e.preventDefault();
+              commitCell(rIdx, cIdx, inp);
+
+              if (e.shiftKey) {
+                if (cIdx > 0) {
+                  focusCell(rIdx, cIdx - 1);
+                } else if (rIdx > 0) {
+                  focusCell(rIdx - 1, numCols - 1);
+                }
+              } else {
+                if (cIdx < numCols - 1) {
+                  focusCell(rIdx, cIdx + 1);
+                } else if (rIdx < numRows - 1) {
+                  focusCell(rIdx + 1, 0);
+                }
+              }
+              return;
+            }
+
+            // 3. Escape
+            if (e.key === 'Escape') {
+              e.preventDefault();
+              inp.value = inp._originalValue !== undefined ? inp._originalValue : currentExcelEngine.getCellValue(rIdx, cIdx);
+              inp._isEditing = false;
+              try {
+                inp.select();
+              } catch (_) {}
+              return;
+            }
+
+            // 4. F2
+            if (e.key === 'F2') {
+              e.preventDefault();
+              inp._isEditing = true;
+              const len = inp.value.length;
+              try {
+                inp.setSelectionRange(len, len);
+              } catch (_) {}
+              return;
+            }
+
+            // 5. Arrow Keys
+            if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+              if (inp._isEditing) {
+                return;
+              }
+
+              e.preventDefault();
+              commitCell(rIdx, cIdx, inp);
+
+              if (e.key === 'ArrowUp') {
+                if (rIdx > 0) focusCell(rIdx - 1, cIdx);
+              } else if (e.key === 'ArrowDown') {
+                if (rIdx < numRows - 1) focusCell(rIdx + 1, cIdx);
+              } else if (e.key === 'ArrowLeft') {
+                if (cIdx > 0) focusCell(rIdx, cIdx - 1);
+              } else if (e.key === 'ArrowRight') {
+                if (cIdx < numCols - 1) focusCell(rIdx, cIdx + 1);
+              }
+              return;
+            }
           });
 
           td.appendChild(inp);
