@@ -57,7 +57,8 @@ async function runLiveVerification() {
   assert.ok(contactText.includes('Contact BioBuddy'), 'Live /contact must contain heading');
   assert.ok(contactText.includes('Have a question or feedback? Contact us by email.'), 'Live /contact must contain description');
   assert.ok(contactText.includes(GMAIL_COMPOSE_URL), 'Live /contact must contain exact Gmail compose URL');
-  assert.ok(contactText.includes(MAILTO_URL), 'Live /contact must contain exact mailto URL');
+  assert.ok(contactText.includes('<span class="official-email-text" id="biobuddyEmailAddress">biobuddy.contact@gmail.com</span>'), 'Live /contact must contain plain email text in span');
+  assert.ok(!contactText.includes('href="mailto:'), 'Live /contact must NOT contain any mailto: URL');
   reportPass('1. Live GET /contact returns HTTP 200 with authentic simplified Contact Us HTML');
 
   // B. /sitemap.xml
