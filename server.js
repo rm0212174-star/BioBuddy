@@ -5230,6 +5230,7 @@ const ALLOWED_ROOT_FILES = new Set([
   'index.html',
   'privacy.html',
   'terms.html',
+  'contact.html',
   'manifest.json',
   'sw.js',
   'favicon.ico',
@@ -5346,6 +5347,8 @@ function serveStatic(req, res, parsedUrl) {
     normalizedPathname = '/privacy.html';
   } else if (normalizedPathname === '/terms' || normalizedPathname === '/terms/') {
     normalizedPathname = '/terms.html';
+  } else if (normalizedPathname === '/contact' || normalizedPathname === '/contact/') {
+    normalizedPathname = '/contact.html';
   }
 
   // Strip leading slashes to prevent absolute path resolution issues

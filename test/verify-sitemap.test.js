@@ -20,13 +20,14 @@ assert(sitemapContent.endsWith('</urlset>'), 'Must terminate with </urlset>');
 const expectedUrls = [
   'https://biobuddy-2wq3.onrender.com/',
   'https://biobuddy-2wq3.onrender.com/privacy',
-  'https://biobuddy-2wq3.onrender.com/terms'
+  'https://biobuddy-2wq3.onrender.com/terms',
+  'https://biobuddy-2wq3.onrender.com/contact'
 ];
 
 const locMatches = [...sitemapContent.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);
 console.log('Extracted URLs from sitemap.xml:', locMatches);
 
-assert.strictEqual(locMatches.length, 3, 'Must contain exactly 3 URLs');
+assert.strictEqual(locMatches.length, 4, 'Must contain exactly 4 URLs');
 expectedUrls.forEach(url => {
   assert(locMatches.includes(url), `Sitemap must contain ${url}`);
 });
@@ -47,7 +48,8 @@ const serverCode = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf
 assert(serverCode.includes("'.xml': 'application/xml; charset=utf-8'"), 'MIME_TYPES must map .xml');
 assert(serverCode.includes("'.xml'") && serverCode.includes('ALLOWED_STATIC_EXTENSIONS'), 'ALLOWED_STATIC_EXTENSIONS must include .xml');
 assert(serverCode.includes("'sitemap.xml'") && serverCode.includes('ALLOWED_ROOT_FILES'), 'ALLOWED_ROOT_FILES must include sitemap.xml');
-console.log('  ✅ PASS: server.js configuration correctly includes .xml and sitemap.xml.');
+assert(serverCode.includes("'contact.html'") && serverCode.includes('ALLOWED_ROOT_FILES'), 'ALLOWED_ROOT_FILES must include contact.html');
+console.log('  ✅ PASS: server.js configuration correctly includes .xml, sitemap.xml, and contact.html.');
 
 // --- 3. Validate sw.js Bypass Guard ---
 console.log('\n--- 3. Service Worker Bypass Guard Validation ---');
@@ -79,8 +81,19 @@ function fetchUrl(pathname) {
 
 (async () => {
   try {
-    // Wait for server to start
-    await new Promise(resolve => setTimeout(resolve, 2500));
+    // Wait for server to start with retries
+    let serverReady = false;
+    for (let i = 0; i < 30; i++) {
+      try {
+        await new Promise(r => setTimeout(r, 200));
+        await fetchUrl('/api/health');
+        serverReady = true;
+        break;
+      } catch (_) {}
+    }
+    if (!serverReady) {
+      await new Promise(resolve => setTimeout(resolve, 2000));
+    }
 
     // Request /sitemap.xml
     const resSitemap = await fetchUrl('/sitemap.xml');
@@ -89,6 +102,14 @@ function fetchUrl(pathname) {
     assert(resSitemap.headers['content-type'].includes('application/xml'), 'Content-Type must be application/xml');
     assert.strictEqual(resSitemap.body.trim(), sitemapContent, 'Body must match sitemap.xml verbatim');
     console.log('  ✅ PASS: /sitemap.xml served with HTTP 200 and application/xml.');
+
+    // Request /contact -> must return 200 with contact.html
+    const resContact = await fetchUrl('/contact');
+    console.log(`GET /contact -> HTTP ${resContact.status}, Content-Type: ${resContact.headers['content-type']}`);
+    assert.strictEqual(resContact.status, 200, 'GET /contact must return HTTP 200');
+    assert(resContact.body.includes('biobuddy.contact@gmail.com'), 'Contact page must contain official email');
+    assert(resContact.body.includes('Contact BioBuddy'), 'Contact page must contain main heading');
+    console.log('  ✅ PASS: /contact served with HTTP 200 and authentic Contact Us HTML.');
 
     // Request /nonexistent.xml -> must return 404, NOT fallback to index.html
     const res404 = await fetchUrl('/nonexistent.xml');

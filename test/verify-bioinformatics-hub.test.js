@@ -140,6 +140,7 @@ async function runTestSuite() {
     `--remote-debugging-port=${cdpPort}`,
     '--no-sandbox',
     '--disable-gpu',
+    '--disable-extensions',
     `--user-data-dir=${tmpProfile}`,
     '--window-size=1440,900'
   ], { stdio: 'ignore' });
@@ -152,7 +153,7 @@ async function runTestSuite() {
         const resList = await fetch(`http://127.0.0.1:${cdpPort}/json/list`);
         if (resList.ok) {
           const list = await resList.json();
-          const target = list.find(t => t.type === 'page');
+          const target = list.find(t => t.type === 'page' && (!t.url || !t.url.startsWith('chrome-extension://')));
           if (target && target.webSocketDebuggerUrl) {
             wsUrl = target.webSocketDebuggerUrl;
             break;
@@ -200,14 +201,20 @@ async function runTestSuite() {
 
     // Navigate to Bioinformatics Hub
     await sendCDP('Page.navigate', { url: `${BASE_URL}/#bioinformatics` });
-    await sleep(2500);
+    
+    // Wait for scripts and DOM to finish loading
+    for (let i = 0; i < 40; i++) {
+      await sleep(250);
+      const isReady = await evaluate(`Boolean(typeof window.switchView === 'function' && document.readyState === 'complete')`);
+      if (isReady) break;
+    }
 
     // Verify view is displayed
     const viewVisible = await evaluate(`
       (function() {
         const hubView = document.getElementById('view-bioinformatics');
         if (!hubView) return false;
-        if (typeof switchView === 'function') switchView('bioinformatics');
+        if (typeof window.switchView === 'function') window.switchView('bioinformatics');
         return window.getComputedStyle(hubView).display !== 'none';
       })()
     `);
@@ -264,11 +271,13 @@ async function runTestSuite() {
     await sleep(400);
     const desktopShot = await sendCDP('Page.captureScreenshot', { format: 'png' });
     fs.writeFileSync(path.join(ARTIFACT_DIR, 'bioinformatics-hub-desktop-1440.png'), Buffer.from(desktopShot.data, 'base64'));
+    fs.writeFileSync(path.join(ARTIFACT_DIR, 'fixed-bioinformatics-desktop-1440.png'), Buffer.from(desktopShot.data, 'base64'));
 
     await sendCDP('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
     await sleep(400);
     const mobileShot = await sendCDP('Page.captureScreenshot', { format: 'png' });
     fs.writeFileSync(path.join(ARTIFACT_DIR, 'bioinformatics-hub-mobile-390.png'), Buffer.from(mobileShot.data, 'base64'));
+    fs.writeFileSync(path.join(ARTIFACT_DIR, 'fixed-bioinformatics-mobile-390.png'), Buffer.from(mobileShot.data, 'base64'));
     reportPass('9. Multi-device screenshots saved directly to artifacts directory');
 
     // ---------------------------------------------------------------------------

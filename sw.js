@@ -1,7 +1,8 @@
-const CACHE_NAME = 'biobuddy-cache-v6';
+const CACHE_NAME = 'biobuddy-cache-v7';
 const urlsToCache = [
   '/',
   '/index.html',
+  '/contact.html',
   '/css/style.css',
   '/js/app.js',
   '/js/admin-dashboard.js',

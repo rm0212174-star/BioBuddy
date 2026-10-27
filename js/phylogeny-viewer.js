@@ -307,6 +307,7 @@
       this.dragStartY = 0;
       this.container = null;
       this.svgElement = null;
+      this._resizeObserver = null;
       this._initialized = false;
     }
 
@@ -321,6 +322,23 @@
       if (!this._initialized) {
         this.bindEvents();
         this._initialized = true;
+      }
+
+      // Attach ResizeObserver to automatically re-layout when viewport size changes
+      if (!this._resizeObserver && typeof ResizeObserver !== 'undefined') {
+        const viewport = document.getElementById('phyloSvgViewport');
+        if (viewport) {
+          let resizeDebounce = null;
+          this._resizeObserver = new ResizeObserver(() => {
+            clearTimeout(resizeDebounce);
+            resizeDebounce = setTimeout(() => {
+              if (document.getElementById('phyloTreeSvg') && this.parsedTree) {
+                this.render();
+              }
+            }, 100);
+          });
+          this._resizeObserver.observe(viewport);
+        }
       }
 
       if (!this.parsedTree) {
@@ -452,6 +470,30 @@
           const factor = e.deltaY < 0 ? 1.1 : 0.9;
           this.zoom(factor);
         }, { passive: false });
+
+        // Touch gesture pan support for mobile and tablet devices
+        let touchStartX = 0;
+        let touchStartY = 0;
+        viewport.addEventListener('touchstart', (e) => {
+          if (e.touches && e.touches.length === 1) {
+            if (e.target.closest('.phylo-node-interactive')) return;
+            this.isDragging = true;
+            touchStartX = e.touches[0].clientX - this.panX;
+            touchStartY = e.touches[0].clientY - this.panY;
+          }
+        }, { passive: true });
+
+        viewport.addEventListener('touchmove', (e) => {
+          if (this.isDragging && e.touches && e.touches.length === 1) {
+            this.panX = e.touches[0].clientX - touchStartX;
+            this.panY = e.touches[0].clientY - touchStartY;
+            this.updateTransform();
+          }
+        }, { passive: true });
+
+        viewport.addEventListener('touchend', () => {
+          this.isDragging = false;
+        }, { passive: true });
       }
     }
 
@@ -577,8 +619,8 @@
 
     resetView() {
       this.zoomLevel = 1.0;
-      this.panX = 30;
-      this.panY = 30;
+      this.panX = 0;
+      this.panY = 0;
       this.updateTransform();
     }
 
@@ -622,7 +664,7 @@
         panel.innerHTML = `
           <div class="phylo-node-empty-prompt">
             <i data-lucide="info" class="btn-icon"></i>
-            <span>Click any terminal leaf or ancestral node in the tree to inspect evolutionary distance and taxonomic lineage.</span>
+            <span>Click any terminal leaf or ancestral node in the tree canvas above to inspect evolutionary distance and taxonomic lineage.</span>
           </div>
         `;
         if (global.BioBuddyIcons && typeof global.BioBuddyIcons.renderLucide === 'function') {
@@ -734,17 +776,27 @@
 
       // Layout dimensions
       const totalLeaves = leafIndex;
-      const rowHeight = 48; // comfortable spacing between taxa
-      const canvasHeight = Math.max(320, totalLeaves * rowHeight + 80);
-      const canvasWidth = 780;
-      const leftMargin = 40;
-      const rightMargin = 260; // room for taxa labels
-      const treeWidth = canvasWidth - leftMargin - rightMargin;
+      const rowHeight = totalLeaves <= 6 ? 56 : 48; // comfortable spacing between taxa
+
+      const viewport = document.getElementById('phyloSvgViewport');
+      const containerWidth = viewport ? viewport.clientWidth : 800;
+      const canvasWidth = Math.max(880, containerWidth);
+
+      const minCanvasH = viewport ? Math.max(340, viewport.clientHeight) : 460;
+      const canvasHeight = Math.max(minCanvasH, totalLeaves * rowHeight + 90);
+
+      const leftMargin = 50;
+      const rightMargin = 340; // ample room for long scientific + common names
+      const treeWidth = Math.max(220, canvasWidth - leftMargin - rightMargin);
+
+      // Vertically center leaves within available canvas height
+      const contentHeight = (totalLeaves - 1) * rowHeight;
+      const topMargin = Math.max(45, Math.floor((canvasHeight - 50 - contentHeight) / 2));
 
       // Map depths to X, leafY to Y
       function assignCoordinates(n) {
         n.x = leftMargin + (n.rootDistance / maxDepth) * treeWidth;
-        n.y = 40 + n.leafY * rowHeight;
+        n.y = topMargin + n.leafY * rowHeight;
         n.children.forEach(assignCoordinates);
       }
       assignCoordinates(root);
@@ -765,10 +817,11 @@
       }
 
       svg.setAttribute('viewBox', `0 0 ${canvasWidth} ${canvasHeight}`);
+      svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
 
       // Root branch line
       const rootLine = document.createElementNS(NS, 'line');
-      rootLine.setAttribute('x1', `${leftMargin - 20}`);
+      rootLine.setAttribute('x1', `${Math.max(10, leftMargin - 25)}`);
       rootLine.setAttribute('y1', `${root.y}`);
       rootLine.setAttribute('x2', `${root.x}`);
       rootLine.setAttribute('y2', `${root.y}`);
@@ -902,8 +955,8 @@
         const scaleVal = parseFloat((maxDepth / 5).toPrecision(1)) || 0.05;
         const scalePixelLen = (scaleVal / maxDepth) * treeWidth;
 
-        if (scalePixelLen >= 20 && scalePixelLen <= 300) {
-          const scaleY = canvasHeight - 20;
+        if (scalePixelLen >= 20 && scalePixelLen <= 350) {
+          const scaleY = canvasHeight - 24;
           const scaleX = leftMargin;
 
           const scaleLine = document.createElementNS(NS, 'line');
