@@ -5236,7 +5236,8 @@ const ALLOWED_ROOT_FILES = new Set([
   'sw.js',
   'favicon.ico',
   'robots.txt',
-  'sitemap.xml'
+  'sitemap.xml',
+  'ads.txt'
 ]);
 
 const ALLOWED_PUBLIC_DIRS = new Set([
