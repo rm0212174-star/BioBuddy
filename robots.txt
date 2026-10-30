@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://biobuddy-2wq3.onrender.com/sitemap.xml

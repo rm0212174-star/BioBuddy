@@ -5215,14 +5215,15 @@ const MIME_TYPES = {
   '.woff2': 'font/woff2',
   '.ttf': 'font/ttf',
   '.pdf': 'application/pdf',
-  '.xml': 'application/xml; charset=utf-8'
+  '.xml': 'application/xml; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8'
 };
 
 const ALLOWED_STATIC_EXTENSIONS = new Set([
   '.html', '.css', '.js', '.json',
   '.png', '.jpg', '.jpeg', '.svg', '.ico', '.webp',
   '.mp4', '.mp3', '.wav', '.woff', '.woff2', '.ttf',
-  '.pdf', '.xml'
+  '.pdf', '.xml', '.txt'
 ]);
 
 const ALLOWED_ROOT_FILES = new Set([
@@ -5465,7 +5466,7 @@ function serveStatic(req, res, parsedUrl) {
       'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
     'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
       ...getCorsHeaders(req),
-      'Cache-Control': ext === '.html' || ext === '.js' || ext === '.css' || ext === '.xml'
+      'Cache-Control': ext === '.html' || ext === '.js' || ext === '.css' || ext === '.xml' || ext === '.txt'
         ? 'no-cache, no-store, must-revalidate'
         : 'public, max-age=3600'
     });
