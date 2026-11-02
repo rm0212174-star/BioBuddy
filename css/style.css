@@ -4390,7 +4390,53 @@ ul, ol {
   margin-bottom: 0.75rem;
 }
 
-/* Full Leaderboard Table */
+/* Current Student Rank Banner */
+.my-rank-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.25rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.25rem;
+  box-shadow: var(--shadow-sm);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+}
+
+.my-rank-profile {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.my-rank-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.my-rank-stats {
+  display: flex;
+  gap: 1.5rem;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* Full Leaderboard Table Container & Responsive Scroll Wrapper */
 .leaderboard-table-card {
   background: var(--bg-surface);
   border: 1px solid var(--border-color);
@@ -4398,6 +4444,17 @@ ul, ol {
   overflow: hidden;
   box-shadow: var(--shadow-sm);
   margin-bottom: 3rem;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.leaderboard-table-responsive {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
 }
 
 .leaderboard-table {
@@ -4407,7 +4464,7 @@ ul, ol {
 }
 
 .leaderboard-table th {
-  padding: 0.85rem 1.25rem;
+  padding: 0.85rem 1rem;
   background: var(--bg-subtle);
   font-size: 0.75rem;
   font-weight: 700;
@@ -4415,13 +4472,15 @@ ul, ol {
   color: var(--text-muted);
   letter-spacing: 0.05em;
   border-bottom: 1px solid var(--border-color);
+  white-space: nowrap;
 }
 
 .leaderboard-table td {
-  padding: 0.95rem 1.25rem;
+  padding: 0.85rem 1rem;
   font-size: 0.88rem;
   border-bottom: 1px solid var(--border-subtle);
   color: var(--text-main);
+  vertical-align: middle;
 }
 
 .leaderboard-table tr:hover td {
@@ -4431,6 +4490,168 @@ ul, ol {
 .leaderboard-table tr.current-student-row td {
   background: var(--color-primary-light);
   font-weight: 600;
+}
+
+/* Scholar Cell, Handle, and Pills */
+.scholar-info-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.scholar-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.scholar-meta-name {
+  font-weight: 600;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.scholar-meta-handle {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.podium-tier-pill {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: var(--radius-full);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  overflow-wrap: break-word;
+  word-break: break-word;
+  white-space: normal;
+  max-width: 180px;
+}
+
+/* Leaderboard Empty State Styling */
+.leaderboard-empty-cell {
+  text-align: center !important;
+  padding: 3rem 1.25rem !important;
+  color: var(--text-muted);
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  border-bottom: none !important;
+}
+
+.leaderboard-empty-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: 0 0.5rem;
+}
+
+.leaderboard-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+  color: var(--color-amber);
+}
+
+.leaderboard-empty-icon svg,
+.leaderboard-empty-icon i {
+  width: 44px;
+  height: 44px;
+}
+
+.leaderboard-empty-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0 0 0.45rem 0;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.leaderboard-empty-desc {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin: 0 0 1.25rem 0;
+  max-width: 380px;
+  text-align: center;
+}
+
+#emptyLbStartQuizBtn,
+#emptyLbStartQuizBtn2 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1.4rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  border-radius: var(--radius-full);
+  margin: 0 auto;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Mobile Breakpoint Adjustments (< 640px) */
+@media (max-width: 640px) {
+  .my-rank-banner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.85rem;
+    padding: 1rem;
+  }
+  .my-rank-profile {
+    gap: 0.75rem;
+  }
+  .my-rank-stats {
+    justify-content: space-around;
+    text-align: center;
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 0.75rem;
+    gap: 1rem;
+  }
+  .leaderboard-table th {
+    padding: 0.6rem 0.5rem;
+    font-size: 0.72rem;
+  }
+  .leaderboard-table td {
+    padding: 0.6rem 0.5rem;
+    font-size: 0.82rem;
+  }
+  .leaderboard-empty-cell {
+    padding: 2.25rem 0.75rem !important;
+  }
+  .leaderboard-empty-title {
+    font-size: 1.05rem;
+  }
+  .leaderboard-empty-desc {
+    font-size: 0.82rem;
+    margin-bottom: 1rem;
+  }
+  .podium-tier-pill {
+    max-width: 120px;
+    font-size: 0.72rem;
+    padding: 0.15rem 0.4rem;
+  }
 }
 
 /* ==========================================================================

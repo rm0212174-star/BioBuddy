@@ -2918,7 +2918,7 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
 
           <!-- Current Student Status Card -->
           <div class="my-rank-banner" id="myRankBanner">
-            <div style="display:flex; align-items:center; gap:1rem;">
+            <div class="my-rank-profile" style="display:flex; align-items:center; gap:1rem;">
               <div class="my-rank-avatar" id="myRankAvatar"><i data-lucide="user"></i></div>
               <div>
                 <span style="font-size:0.75rem; font-weight:700; color:var(--color-primary); text-transform:uppercase;">Your Current Academic Standing</span>
@@ -2926,7 +2926,7 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
                 <span style="font-size:0.8rem; color:var(--text-muted);" id="myRankTier">Tier: Novice Scholar</span>
               </div>
             </div>
-            <div style="display:flex; gap:1.5rem; text-align:right;">
+            <div class="my-rank-stats" style="display:flex; gap:1.5rem; text-align:right;">
               <div>
                 <span style="font-size:0.72rem; color:var(--text-muted); display:block;">Global Rank</span>
                 <strong style="font-size:1.35rem; color:var(--color-amber);" id="myRankPos">#--</strong>
@@ -2963,21 +2963,23 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
 
           <!-- Full Leaderboard Table Container -->
           <div class="leaderboard-table-card">
-            <table class="leaderboard-table">
-              <thead id="leaderboardTableHead">
-                <tr>
-                  <th style="width:60px;">Rank</th>
-                  <th>Scholar</th>
-                  <th>Mode / Subject</th>
-                  <th style="text-align:right;">Score</th>
-                  <th style="text-align:right;">Duration <i data-lucide="clock" class="bio-inline-icon"></i></th>
-                  <th style="text-align:center;">Integrity</th>
-                </tr>
-              </thead>
-              <tbody id="leaderboardTableBody">
-                <!-- Populated dynamically via server API or gamification -->
-              </tbody>
-            </table>
+            <div class="leaderboard-table-responsive">
+              <table class="leaderboard-table">
+                <thead id="leaderboardTableHead">
+                  <tr>
+                    <th style="text-align:center;">Rank</th>
+                    <th>Scholar</th>
+                    <th>Mode / Subject</th>
+                    <th style="text-align:right;">Score</th>
+                    <th style="text-align:right;">Duration <i data-lucide="clock" class="bio-inline-icon"></i></th>
+                    <th style="text-align:center;">Integrity</th>
+                  </tr>
+                </thead>
+                <tbody id="leaderboardTableBody">
+                  <!-- Populated dynamically via server API or gamification -->
+                </tbody>
+              </table>
+            </div>
           </div>
         </div> <!-- /#view-leaderboard -->
 

@@ -2692,11 +2692,11 @@ async function handleLeaderboard(req, res, parsedUrl) {
 
   const sortParam = (parsedUrl ? (parsedUrl.searchParams?.get('sort') || parsedUrl.query?.sort) : null) || 'lifetime';
 
-  // Filter to active scholars (strictly excluding administrator accounts from student rankings)
+  // Filter to active scholars (strictly excluding administrator accounts and zero-point users from student rankings)
   const adminEmails = getAdminEmails();
   const activeEntries = Array.from(combinedMap.values()).filter(r => {
-    const hasActivity = r.lifetimePoints > 0 || r.quizzesCompleted > 0;
-    if (!hasActivity) return false;
+    const points = sortParam === 'weekly' ? Number(r.weeklyPoints || 0) : Number(r.lifetimePoints || 0);
+    if (points <= 0) return false;
     const reg = regScholarMap.get(r.userId) || {};
     const email = (reg.email || '').toLowerCase();
     if (adminEmails.has(email)) return false;

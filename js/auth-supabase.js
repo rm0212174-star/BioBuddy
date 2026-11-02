@@ -1464,8 +1464,8 @@
 
         const progressRows = (progResult && Array.isArray(progResult.data)) ? progResult.data : [];
 
-        // Filter out zero-activity accounts
-        const activeRows = progressRows.filter(r => (r.lifetime_points || 0) > 0 || (r.weekly_points || 0) > 0 || (r.quizzes_completed || 0) > 0);
+        // Filter to accounts with genuine positive points
+        const activeRows = progressRows.filter(r => (sort === 'weekly' ? Number(r.weekly_points || 0) > 0 : Number(r.lifetime_points || 0) > 0));
 
         const userIds = Array.from(new Set(activeRows.map(r => r.user_id)));
         const profileMap = new Map();
@@ -1531,6 +1531,8 @@
         }
 
         const mergedList = Array.from(mergedMap.values()).filter(e => {
+          const pts = sort === 'weekly' ? Number(e.weeklyPoints || 0) : Number(e.lifetimePoints || 0);
+          if (pts <= 0) return false;
           const uid = String(e.userId || e.id || '');
           const un = String(e.username || '').toLowerCase();
           const em = String(e.email || '').toLowerCase();

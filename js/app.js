@@ -1038,7 +1038,15 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // Helper to render genuine scholars list into podium
     const renderPodiumRows = (list) => {
-      if (!list || list.length === 0) {
+      // Filter out any zero-point entries from the podium preview
+      const positiveList = (list || []).filter(s => {
+        const pts = (s.weeklyPoints !== undefined && s.weeklyPoints !== null)
+          ? Number(s.weeklyPoints)
+          : (s.lifetimePoints !== undefined ? Number(s.lifetimePoints) : Number(s.score || 0));
+        return pts > 0;
+      });
+
+      if (!positiveList || positiveList.length === 0) {
         container.innerHTML = `
           <div style="text-align:center; padding:1.25rem 0.5rem; color:var(--text-muted); font-size:0.82rem;">
             <span style="display:flex; justify-content:center; margin-bottom:0.25rem;"><i data-lucide="trophy" style="width:24px; height:24px; color:var(--color-amber);"></i></span>
@@ -1049,7 +1057,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      container.innerHTML = list.slice(0, 3)
+      container.innerHTML = positiveList.slice(0, 3)
         .map((s, idx) => `
           <div class="podium-mini-row">
             <div class="podium-rank-badge rank-${s.rank || (idx + 1)}">#${s.rank || (idx + 1)}</div>
@@ -4139,11 +4147,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (tableHead) {
           tableHead.innerHTML = `
             <tr>
-              <th style="width:60px;">Rank</th>
+              <th style="text-align:center;">Rank</th>
               <th>Scholar</th>
               <th>Mode / Subject</th>
               <th style="text-align:right;">Score</th>
-              <th style="text-align:right;">Duration ⏱️</th>
+              <th style="text-align:right;">Duration <i data-lucide="clock" class="bio-inline-icon"></i></th>
               <th style="text-align:center;">Integrity</th>
             </tr>
           `;
@@ -4240,7 +4248,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
           }
         }
-        genuineEntries = Array.from(uniqueEntriesMap.values());
+        genuineEntries = Array.from(uniqueEntriesMap.values()).filter(e => Number(e.score || 0) > 0);
         genuineEntries.sort((a, b) => {
           const bScore = Number(b.score || 0);
           const aScore = Number(a.score || 0);
@@ -4258,20 +4266,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (tableBody) {
           if (!genuineEntries || genuineEntries.length === 0) {
+            if (tableHead) tableHead.style.display = 'none';
             tableBody.innerHTML = `
               <tr>
-                <td colspan="6" style="text-align:center; padding:3.5rem 1rem; color:var(--text-muted);">
-                  <div style="display:flex; justify-content:center; margin-bottom:0.6rem;"><i data-lucide="trophy" style="width:48px; height:48px; color:var(--color-amber);"></i></div>
-                  <strong style="font-size:1.1rem; color:var(--text-main); display:block; margin-bottom:0.35rem;">No leaderboard entries yet</strong>
-                  <p style="margin:0 0 1rem 0; font-size:0.88rem; color:var(--text-secondary);">Be the first scholar to complete a quiz while signed in and claim the #1 spot on the leaderboard!</p>
-                  <button type="button" class="continue-resume-btn" id="emptyLbStartQuizBtn" style="display:inline-flex; align-items:center; gap:0.4rem; padding:0.5rem 1.25rem; font-size:0.85rem; margin:0 auto;">Start a Quiz <i data-lucide="rocket" class="btn-icon-right"></i></button>
+                <td colspan="6" class="leaderboard-empty-cell">
+                  <div class="leaderboard-empty-box">
+                    <div class="leaderboard-empty-icon"><i data-lucide="trophy"></i></div>
+                    <h3 class="leaderboard-empty-title">No leaderboard entries yet</h3>
+                    <p class="leaderboard-empty-desc">Be the first scholar to complete a quiz while signed in and claim the #1 spot on the leaderboard!</p>
+                    <button type="button" class="continue-resume-btn" id="emptyLbStartQuizBtn">Start a Quiz <i data-lucide="rocket" class="btn-icon-right"></i></button>
+                  </div>
                 </td>
               </tr>
             `;
             const emptyBtn = document.getElementById('emptyLbStartQuizBtn');
             if (emptyBtn) emptyBtn.onclick = () => switchView('questionBank');
+            if (window.BioBuddyIcons) {
+              window.BioBuddyIcons.render(tableBody);
+            } else if (typeof lucide !== 'undefined' && lucide.createIcons) {
+              lucide.createIcons();
+            }
             return;
           }
+
+          if (tableHead) tableHead.style.display = '';
 
           const currentUserId = (window.BioBuddyAuth && window.BioBuddyAuth.user && window.BioBuddyAuth.user.id) || (student && (student.userId || student.id));
           const currentUsername = (student && student.username ? student.username.toLowerCase() : '');
@@ -4309,27 +4327,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
               return `
                 <tr class="${isUser ? 'current-student-row' : ''}">
-                  <td style="font-weight:800; color:var(--text-main);">#${s.rank}</td>
+                  <td style="font-weight:800; color:var(--text-main); text-align:center;">#${s.rank}</td>
                   <td>
-                    <div style="display:flex; align-items:center; gap:0.6rem;">
+                    <div class="scholar-info-cell">
                       <span class="table-avatar">${renderAppAvatar(s.avatar, 20)}</span>
-                      <div>
-                        <div style="font-weight:600; color:var(--text-main); display:flex; align-items:center; gap:0.35rem;">
+                      <div class="scholar-meta">
+                        <div class="scholar-meta-name">
                           <span>${escapeHtml(s.displayName || s.name || 'Scholar')}</span>
-                          ${isUser ? '<span class="you-badge" style="background:var(--color-primary-light); color:var(--color-primary); font-size:0.7rem; font-weight:800; padding:0.1rem 0.4rem; border-radius:4px;">YOU</span>' : ''}
+                          ${isUser ? '<span class="you-badge" style="background:var(--color-primary-light); color:var(--color-primary); font-size:0.7rem; font-weight:800; padding:0.1rem 0.4rem; border-radius:4px; flex-shrink:0;">YOU</span>' : ''}
                         </div>
-                        <span style="font-size:0.75rem; color:var(--text-muted);">@${escapeHtml(s.username || 'scholar')}</span>
+                        <span class="scholar-meta-handle">@${escapeHtml(s.username || 'scholar')}</span>
                       </div>
                     </div>
                   </td>
                   <td><span class="podium-tier-pill">${escapeHtml(s.subjectName || s.subjectId || 'Biotechnology')}</span></td>
-                  <td style="text-align:right; font-weight:700; color:var(--color-primary);">${scoreNum}/${totalQNum} (${accuracyPct}%)</td>
-                  <td style="text-align:right; font-family:monospace; font-size:0.85rem;">${durationStr}</td>
-                  <td style="text-align:center;">${integrityBadge}</td>
+                  <td style="text-align:right; font-weight:700; color:var(--color-primary); white-space:nowrap;">${scoreNum}/${totalQNum} (${accuracyPct}%)</td>
+                  <td style="text-align:right; font-family:monospace; font-size:0.85rem; white-space:nowrap;">${durationStr}</td>
+                  <td style="text-align:center; white-space:nowrap;">${integrityBadge}</td>
                 </tr>
               `;
             })
             .join('');
+          if (window.BioBuddyIcons) {
+            window.BioBuddyIcons.render(tableBody);
+          } else if (typeof lucide !== 'undefined' && lucide.createIcons) {
+            lucide.createIcons();
+          }
         }
         return;
       }
@@ -4338,7 +4361,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (tableHead) {
         tableHead.innerHTML = `
           <tr>
-            <th style="width:60px;">Rank</th>
+            <th style="text-align:center;">Rank</th>
             <th>Scholar</th>
             <th>Tier &amp; Badge</th>
             <th style="text-align:right;">Accuracy</th>
@@ -4411,6 +4434,9 @@ document.addEventListener('DOMContentLoaded', () => {
         console.warn('[Leaderboard] Server points notice:', e.message);
       }
 
+      // Filter to genuine positive points strictly
+      xpEntries = xpEntries.filter(e => Number(e.weeklyPoints || 0) > 0 || Number(e.lifetimePoints || 0) > 0);
+
       // Sort and rank consistently
       xpEntries.sort((a, b) => {
         const bW = Number(b.weeklyPoints || 0);
@@ -4428,17 +4454,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (tableBody) {
         if (!xpEntries || xpEntries.length === 0) {
+          if (tableHead) tableHead.style.display = 'none';
           tableBody.innerHTML = `
             <tr>
-              <td colspan="6" style="text-align:center; padding:3.5rem 1rem; color:var(--text-muted);">
-                <div style="display:flex; justify-content:center; margin-bottom:0.6rem;"><i data-lucide="star" style="width:48px; height:48px; color:var(--color-amber);"></i></div>
-                <strong style="font-size:1.1rem; color:var(--text-main); display:block; margin-bottom:0.35rem;">No leaderboard entries yet</strong>
-                <p style="margin:0 0 1rem 0; font-size:0.88rem; color:var(--text-secondary);">Complete daily scientific challenges and quizzes to earn XP and rank up!</p>
+              <td colspan="6" class="leaderboard-empty-cell">
+                <div class="leaderboard-empty-box">
+                  <div class="leaderboard-empty-icon"><i data-lucide="star"></i></div>
+                  <h3 class="leaderboard-empty-title">No leaderboard entries yet</h3>
+                  <p class="leaderboard-empty-desc">Complete daily scientific challenges and quizzes to earn XP and rank up!</p>
+                  <button type="button" class="continue-resume-btn" id="emptyLbStartQuizBtn2">Start a Quiz <i data-lucide="rocket" class="btn-icon-right"></i></button>
+                </div>
               </td>
             </tr>
           `;
+          const emptyBtn = document.getElementById('emptyLbStartQuizBtn2');
+          if (emptyBtn) emptyBtn.onclick = () => switchView('questionBank');
+          if (window.BioBuddyIcons) {
+            window.BioBuddyIcons.render(tableBody);
+          } else if (typeof lucide !== 'undefined' && lucide.createIcons) {
+            lucide.createIcons();
+          }
           return;
         }
+
+        if (tableHead) tableHead.style.display = '';
 
         const currentUserId = (window.BioBuddyAuth && window.BioBuddyAuth.user && window.BioBuddyAuth.user.id) || (student && (student.userId || student.id));
         const currentUsername = (student && student.username ? student.username.toLowerCase() : '');
@@ -4456,29 +4495,33 @@ document.addEventListener('DOMContentLoaded', () => {
               }
               return `
             <tr class="${isUser ? 'current-student-row' : ''}">
-              <td style="font-weight:800; color:var(--text-main);">#${s.rank}</td>
+              <td style="font-weight:800; color:var(--text-main); text-align:center;">#${s.rank}</td>
               <td>
-                <div style="display:flex; align-items:center; gap:0.6rem;">
+                <div class="scholar-info-cell">
                   <span class="table-avatar">${renderAppAvatar(s.avatar, 20)}</span>
-                  <div>
-                    <div style="display:flex; align-items:center; gap:0.35rem;">
-                      <span style="font-weight:600; color:var(--text-main);">${escapeHtml(s.displayName || s.name || 'Scholar')}</span>
-                      ${isUser ? '<span class="you-badge" style="background:var(--color-primary-light); color:var(--color-primary); font-size:0.7rem; font-weight:800; padding:0.1rem 0.4rem; border-radius:4px;">YOU</span>' : ''}
+                  <div class="scholar-meta">
+                    <div class="scholar-meta-name">
+                      <span>${escapeHtml(s.displayName || s.name || 'Scholar')}</span>
+                      ${isUser ? '<span class="you-badge" style="background:var(--color-primary-light); color:var(--color-primary); font-size:0.7rem; font-weight:800; padding:0.1rem 0.4rem; border-radius:4px; flex-shrink:0;">YOU</span>' : ''}
                     </div>
-                    <span style="font-size:0.75rem; color:var(--text-muted);">@${escapeHtml(s.username || 'scholar')}</span>
+                    <span class="scholar-meta-handle">@${escapeHtml(s.username || 'scholar')}</span>
                   </div>
                 </div>
               </td>
               <td><span class="podium-tier-pill">${s.tier || 'Scholar'}</span></td>
-              <td style="text-align:right;">${s.accuracy || '100%'}</td>
-              <td style="text-align:right; font-weight:700; color:var(--color-primary);">${s.weeklyPoints || 0}</td>
-              <td style="text-align:right;">${s.lifetimePoints || 0}</td>
+              <td style="text-align:right; font-weight:600; white-space:nowrap;">${s.accuracy || '100%'}</td>
+              <td style="text-align:right; font-weight:700; color:var(--color-primary); white-space:nowrap;">${s.weeklyPoints || 0}</td>
+              <td style="text-align:right; font-weight:700; color:var(--text-main); white-space:nowrap;">${s.lifetimePoints || 0}</td>
             </tr>
           `;
             }
           )
           .join('');
-        if (window.BioBuddyIcons) window.BioBuddyIcons.render(tableBody);
+        if (window.BioBuddyIcons) {
+          window.BioBuddyIcons.render(tableBody);
+        } else if (typeof lucide !== 'undefined' && lucide.createIcons) {
+          lucide.createIcons();
+        }
       }
     }
   }
