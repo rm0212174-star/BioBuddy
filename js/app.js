@@ -915,8 +915,8 @@ document.addEventListener('DOMContentLoaded', () => {
       topbarStreak.innerHTML = `${flameSvg} ${student.streakDays || 1}d`;
     }
     if (topbarAvatar) {
-      if (student.avatar && (student.avatar.startsWith('data:image/') || student.avatar.startsWith('http'))) {
-        topbarAvatar.innerHTML = `<img src="${student.avatar}" alt="Avatar" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" />`;
+      if (student.avatar && (student.avatar.startsWith('data:image/') || student.avatar.startsWith('http') || student.avatar.startsWith('/assets/') || student.avatar.startsWith('assets/'))) {
+        topbarAvatar.innerHTML = `<img src="${student.avatar}" alt="Avatar" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" onerror="this.onerror=null; this.parentElement.textContent='👩‍🔬';" />`;
       } else if (window.BioBuddyIcons && typeof window.BioBuddyIcons.get === 'function') {
         topbarAvatar.innerHTML = window.BioBuddyIcons.get(student.avatar || 'user', { size: 16 });
       } else {
@@ -4545,10 +4545,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const questionsAns = document.getElementById('profQuestionsAnswered');
     const btnRemovePhoto = document.getElementById('btnRemovePhoto');
 
-    const hasCustomPhoto = prof.avatar && (prof.avatar.startsWith('data:image/') || prof.avatar.startsWith('http'));
+    const hasCustomPhoto = prof.avatar && (
+      prof.avatar.startsWith('data:image/') ||
+      prof.avatar.startsWith('http') ||
+      prof.avatar.startsWith('/assets/') ||
+      prof.avatar.startsWith('assets/')
+    );
     if (avBig) {
       if (hasCustomPhoto) {
-        avBig.innerHTML = `<img src="${prof.avatar}" alt="Profile Photo" id="profileAvatarImg" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" />`;
+        avBig.innerHTML = `<img src="${prof.avatar}" alt="Profile Photo" id="profileAvatarImg" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" onerror="this.onerror=null; this.parentElement.innerHTML = (window.BioBuddyIcons ? window.BioBuddyIcons.get('user', { size: 48 }) : '👩‍🔬');" />`;
       } else if (window.BioBuddyIcons && typeof window.BioBuddyIcons.get === 'function') {
         avBig.innerHTML = window.BioBuddyIcons.get(prof.avatar || 'user', { size: 48 });
       } else {
@@ -4698,7 +4703,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const reader = new FileReader();
       reader.onload = (loadEvt) => {
         const img = new Image();
-        img.onload = () => {
+        img.onload = async () => {
           try {
             const canvas = document.createElement('canvas');
             canvas.width = 200;
@@ -4710,11 +4715,26 @@ document.addEventListener('DOMContentLoaded', () => {
             ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, 200, 200);
             const compressed = canvas.toDataURL('image/jpeg', 0.85);
 
+            let persistedAvatar = compressed;
+            if (window.BioBuddyAuth && typeof window.BioBuddyAuth.uploadAvatar === 'function' && window.BioBuddyAuth.isAuthenticated()) {
+              try {
+                showToast('Uploading profile photo...', '⏳', 1500);
+                const uploadRes = await window.BioBuddyAuth.uploadAvatar(compressed);
+                if (uploadRes && uploadRes.avatarUrl) {
+                  persistedAvatar = uploadRes.avatarUrl;
+                }
+              } catch (upErr) {
+                console.error('[Profile] Upload error:', upErr);
+                showToast(upErr.message || 'Failed to upload photo to storage.', '⚠️', 3500);
+                return;
+              }
+            }
+
             if (gamification) {
-              gamification.profile.avatar = compressed;
+              gamification.profile.avatar = persistedAvatar;
               gamification.saveProfile();
               if (window.BioBuddyAuth && window.BioBuddyAuth.isAuthenticated()) {
-                window.BioBuddyAuth.syncProfileToCloud(gamification.profile);
+                window.BioBuddyAuth.syncProfileToCloud(gamification.profile).catch(() => {});
               }
               renderProfile();
               refreshTopbarProfile();
@@ -4735,12 +4755,19 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (btnRemovePhoto) {
-    btnRemovePhoto.addEventListener('click', () => {
+    btnRemovePhoto.addEventListener('click', async () => {
       if (!gamification) return;
+      if (window.BioBuddyAuth && typeof window.BioBuddyAuth.removeAvatar === 'function' && window.BioBuddyAuth.isAuthenticated()) {
+        try {
+          await window.BioBuddyAuth.removeAvatar();
+        } catch (rmErr) {
+          console.warn('[Profile] Remove avatar error:', rmErr);
+        }
+      }
       gamification.profile.avatar = 'user';
       gamification.saveProfile();
       if (window.BioBuddyAuth && window.BioBuddyAuth.isAuthenticated()) {
-        window.BioBuddyAuth.syncProfileToCloud(gamification.profile);
+        window.BioBuddyAuth.syncProfileToCloud(gamification.profile).catch(() => {});
       }
       renderProfile();
       refreshTopbarProfile();

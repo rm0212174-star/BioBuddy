@@ -143,9 +143,9 @@
     }
     const trimmed = avatar.trim();
     if (trimmed.startsWith('data:image/') || /^https?:\/\//i.test(trimmed) || /^\/?assets\//i.test(trimmed) || /\.(png|jpe?g|svg|webp|gif)$/i.test(trimmed)) {
-      return `<div class="${cls}" aria-hidden="true"><img src="${escapeHtml(trimmed)}" alt="" class="admin-avatar-img" loading="lazy" onerror="this.parentElement.textContent='👩‍🔬'" /></div>`;
+      return `<div class="${cls}" aria-hidden="true"><img src="${escapeHtml(trimmed)}" alt="" class="admin-avatar-img" loading="lazy" onerror="this.onerror=null; this.parentElement.textContent='👩‍🔬'" /></div>`;
     }
-    if (trimmed.length <= 8) {
+    if (trimmed.length <= 8 && trimmed !== 'user') {
       return `<div class="${cls}" aria-hidden="true">${escapeHtml(trimmed)}</div>`;
     }
     return `<div class="${cls}" aria-hidden="true">👩‍🔬</div>`;
@@ -244,10 +244,16 @@
      * Gets active Supabase session token.
      */
     getAuthToken() {
-      if (global.BioBuddyAuth && typeof global.BioBuddyAuth.getSession === 'function') {
-        const sess = global.BioBuddyAuth.getSession();
-        if (sess && sess.access_token) {
-          return sess.access_token;
+      if (global.BioBuddyAuth) {
+        if (typeof global.BioBuddyAuth.getToken === 'function') {
+          const t = global.BioBuddyAuth.getToken();
+          if (t) return t;
+        }
+        if (typeof global.BioBuddyAuth.getSession === 'function') {
+          const sess = global.BioBuddyAuth.getSession();
+          if (sess && sess.access_token) {
+            return sess.access_token;
+          }
         }
       }
       return null;
@@ -788,6 +794,7 @@
                     <option value="all" ${this.verifiedFilter === 'all' ? 'selected' : ''}>All Accounts</option>
                     <option value="verified" ${this.verifiedFilter === 'verified' ? 'selected' : ''}>Verified Only</option>
                     <option value="unverified" ${this.verifiedFilter === 'unverified' ? 'selected' : ''}>Unverified Only</option>
+                    <option value="test_accounts" ${this.verifiedFilter === 'test_accounts' ? 'selected' : ''}>Test Accounts Only</option>
                     <option value="has_quiz" ${this.verifiedFilter === 'has_quiz' ? 'selected' : ''}>Completed Quiz (&ge;1)</option>
                     <option value="no_quiz" ${this.verifiedFilter === 'no_quiz' ? 'selected' : ''}>No Quiz Attempts (0)</option>
                     <option value="reconciliation" ${this.verifiedFilter === 'reconciliation' ? 'selected' : ''}>Needs Reconciliation</option>
@@ -1116,6 +1123,9 @@
         const cleanEmail = sanitizeScholarEmail(rawEmail);
         const displayEmail = cleanEmail || 'Registered Scholar';
         const studentId = (s.id && typeof s.id === 'string') ? s.id.trim() : '';
+        const testAccountBadge = s.isTestAccount
+          ? `<span class="badge badge-secondary" title="Internal probe or test account"><i data-lucide="flask-conical" class="badge-icon"></i> Test Account</span>`
+          : '';
         const verifiedBadge = s.emailVerified
           ? `<span class="badge badge-success"><i data-lucide="check" class="badge-icon"></i> Verified</span>`
           : `<span class="badge badge-warning"><i data-lucide="clock" class="badge-icon"></i> Pending</span>`;
@@ -1180,7 +1190,7 @@
             </td>
             <td data-label="Email Verification" class="admin-col-status">
               <div class="admin-status-badge-wrap">
-                ${verifiedBadge}
+                ${testAccountBadge ? `${testAccountBadge} ` : ''}${verifiedBadge}
                 ${quizBadge}
               </div>
             </td>
@@ -1225,6 +1235,9 @@
         const cleanEmail = sanitizeScholarEmail(rawEmail);
         const displayEmail = cleanEmail || 'Registered Scholar';
         const studentId = (s.id && typeof s.id === 'string') ? s.id.trim() : '';
+        const testAccountBadge = s.isTestAccount
+          ? `<span class="badge badge-secondary" title="Internal probe or test account"><i data-lucide="flask-conical" class="badge-icon"></i> Test Account</span>`
+          : '';
         const verifiedBadge = s.emailVerified
           ? `<span class="badge badge-success"><i data-lucide="check" class="badge-icon"></i> Verified</span>`
           : `<span class="badge badge-warning"><i data-lucide="clock" class="badge-icon"></i> Pending</span>`;
@@ -1256,7 +1269,7 @@
                 </div>
               </div>
               <div class="admin-scard-status">
-                ${verifiedBadge}
+                ${testAccountBadge ? `${testAccountBadge} ` : ''}${verifiedBadge}
                 ${quizBadge}
               </div>
             </div>

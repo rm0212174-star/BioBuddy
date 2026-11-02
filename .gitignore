@@ -24,3 +24,7 @@ backup_*
 Thumbs.db
 .tmp_*
 .tmp_browser_profile/
+
+# Uploaded avatars
+assets/avatars/*
+!assets/avatars/.gitkeep

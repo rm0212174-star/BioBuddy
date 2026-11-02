@@ -900,30 +900,41 @@
         const cloudData = await this.loadProfileFromCloud();
         const gamificationInstance = root.BioBuddyGamification || root.gamification;
         if (gamificationInstance) {
+          const isCustomAvatar = (a) => a && typeof a === 'string' && (
+            a.startsWith('data:image/') ||
+            a.startsWith('http://') ||
+            a.startsWith('https://') ||
+            a.startsWith('/assets/') ||
+            a.startsWith('assets/') ||
+            (a.length <= 8 && a !== 'user' && a !== '👩‍🔬')
+          );
           const localAvatar = gamificationInstance.profile?.avatar;
-          const hasLocalCustom = localAvatar && (localAvatar.startsWith('data:image/') || localAvatar.startsWith('http://') || localAvatar.startsWith('https://'));
+          const hasLocalCustom = isCustomAvatar(localAvatar);
 
           if (cloudData && cloudData.profile) {
             const cloudProf = cloudData.profile;
             const cloudProg = cloudData.progress || {};
             const userMeta = this.user?.user_metadata || {};
             const googleName = (userMeta.full_name || userMeta.name || '').trim();
+            const googlePic = userMeta.picture || userMeta.avatar_url;
 
             const candidateDisplayName = (cloudProf.display_name && cloudProf.display_name !== 'Scholar')
               ? cloudProf.display_name
               : (googleName || cloudProf.display_name || 'Scholar');
 
             const cloudAvatar = cloudProf.avatar;
-            const hasCloudCustom = cloudAvatar && (cloudAvatar.startsWith('data:image/') || cloudAvatar.startsWith('http://') || cloudAvatar.startsWith('https://'));
+            const hasCloudCustom = isCustomAvatar(cloudAvatar);
 
             let chosenAvatar = '👩‍🔬';
             if (hasCloudCustom) {
               chosenAvatar = cloudAvatar;
             } else if (hasLocalCustom) {
               chosenAvatar = localAvatar;
-            } else if (cloudAvatar && cloudAvatar !== '👩‍🔬') {
+            } else if (isCustomAvatar(googlePic)) {
+              chosenAvatar = googlePic;
+            } else if (cloudAvatar && cloudAvatar !== '👩‍🔬' && cloudAvatar !== 'user') {
               chosenAvatar = cloudAvatar;
-            } else if (localAvatar && localAvatar !== '👩‍🔬') {
+            } else if (localAvatar && localAvatar !== '👩‍🔬' && localAvatar !== 'user') {
               chosenAvatar = localAvatar;
             }
 
@@ -1067,7 +1078,12 @@
               interests: srvProfile.interests || ''
             };
           } else {
-            const srvIsCustom = srvProfile.avatar && (srvProfile.avatar.startsWith('data:image/') || srvProfile.avatar.startsWith('http'));
+            const srvIsCustom = srvProfile.avatar && (
+              srvProfile.avatar.startsWith('data:image/') ||
+              srvProfile.avatar.startsWith('http') ||
+              srvProfile.avatar.startsWith('/assets/') ||
+              srvProfile.avatar.startsWith('assets/')
+            );
             if (srvIsCustom) {
               mergedProfile.avatar = srvProfile.avatar;
             }
@@ -1178,6 +1194,82 @@
         console.warn('[BioBuddy Auth] Error syncing profile to cloud:', err.message);
         return { ok: false, error: err.message };
       }
+    }
+
+    /**
+     * Uploads student profile picture to Supabase Storage and updates matching profile record.
+     * Strictly requires authenticated scholar.
+     */
+    async uploadAvatar(dataUrl) {
+      if (!this.isAuthenticated()) {
+        return { ok: false, error: 'NOT_AUTHENTICATED', message: 'You must be signed in to upload a profile picture.' };
+      }
+      const token = this.getToken();
+      const res = await fetch('/api/profile/avatar', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify({ avatar: dataUrl })
+      });
+      if (!res.ok) {
+        let errMessage = 'Failed to upload photo';
+        try {
+          const errData = await res.json();
+          if (errData && errData.message) errMessage = errData.message;
+        } catch (_) {}
+        throw new Error(errMessage);
+      }
+      const data = await res.json();
+      if (!data || !data.ok || !data.avatarUrl) {
+        throw new Error(data?.message || 'Failed to upload photo to storage');
+      }
+
+      // Also update in client Supabase profiles table if client is authenticated
+      if (this.client && this.user && this.user.id) {
+        this.client.from('profiles').update({
+          avatar: data.avatarUrl,
+          updated_at: new Date().toISOString()
+        }).eq('id', this.user.id).catch(() => {});
+      }
+
+      return data;
+    }
+
+    /**
+     * Removes student profile picture, reverting to default avatar.
+     * Strictly requires authenticated scholar.
+     */
+    async removeAvatar() {
+      if (!this.isAuthenticated()) {
+        return { ok: true, avatar: '👩‍🔬', avatarUrl: '👩‍🔬' };
+      }
+      const token = this.getToken();
+      const res = await fetch('/api/profile/avatar', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+        },
+        body: JSON.stringify({ action: 'remove' })
+      });
+      if (!res.ok) {
+        let errMessage = 'Failed to remove photo';
+        try {
+          const errData = await res.json();
+          if (errData && errData.message) errMessage = errData.message;
+        } catch (_) {}
+        throw new Error(errMessage);
+      }
+      const data = await res.json();
+      if (this.client && this.user && this.user.id) {
+        this.client.from('profiles').update({
+          avatar: '👩‍🔬',
+          updated_at: new Date().toISOString()
+        }).eq('id', this.user.id).catch(() => {});
+      }
+      return data;
     }
 
     /**

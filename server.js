@@ -3331,13 +3331,16 @@ function upsertScholarInRegistry(scholarInfo) {
 }
 
 async function syncProfileRowToCloud(config, token, profileData) {
-  if (!config.url || !config.anonKey || !profileData || !profileData.id) return;
+  if (!config.url || !profileData || !profileData.id) return;
+  const keyToUse = config.serviceRoleKey || config.anonKey;
+  if (!keyToUse) return;
+  const tokenToUse = config.serviceRoleKey || token || config.anonKey;
   try {
     await fetch(`${config.url}/rest/v1/profiles`, {
       method: 'POST',
       headers: {
-        'apikey': config.anonKey,
-        'Authorization': `Bearer ${token}`,
+        'apikey': keyToUse,
+        'Authorization': `Bearer ${tokenToUse}`,
         'Content-Type': 'application/json',
         'Prefer': 'resolution=merge-duplicates'
       },
@@ -3462,39 +3465,332 @@ async function handleProfileGet(req, res) {
 
   const uid = resolveCanonicalScholarId(user.id || user.sub);
   const scholar = getScholarFromRegistry(uid);
+  const config = getSupabaseConfig();
 
-  if (scholar) {
-    return sendJson(req, res, 200, {
-      ok: true,
-      profile: {
-        id: uid,
-        email: scholar.email || user.email || '',
-        displayName: scholar.name || 'Scholar',
-        username: scholar.username || 'scholar',
-        avatar: scholar.avatar || '👩‍🔬',
-        lifetimePoints: Number(scholar.lifetimePoints || 0),
-        weeklyPoints: Number(scholar.weeklyPoints || 0),
-        quizzesCompleted: Number(scholar.quizzesCompleted || 0),
-        createdAt: scholar.createdAt
+  let cloudProf = null;
+  if (config.configured && config.url) {
+    try {
+      const rows = await fetchSupabaseTable(`profiles?id=eq.${uid}&select=*`, config, config.serviceRoleKey || token);
+      if (Array.isArray(rows) && rows.length > 0) {
+        cloudProf = rows[0];
       }
-    });
+    } catch (_) {}
+  } else if (process.env.NODE_ENV === 'test' && Array.isArray(testDatabaseStore.profiles)) {
+    cloudProf = testDatabaseStore.profiles.find(p => p.id === uid);
   }
 
   const meta = user.user_metadata || user.raw_user_meta_data || {};
-  const email = user.email || '';
+  const email = user.email || cloudProf?.email || scholar?.email || '';
+  const avatar = resolveScholarAvatar(cloudProf?.avatar, scholar?.avatar, meta);
+  const displayName = resolveCleanScholarName(cloudProf?.display_name || scholar?.name || meta.full_name || meta.name || '', email);
+  const username = resolveCleanScholarUsername(cloudProf?.username || scholar?.username || meta.username || '', email);
+
   return sendJson(req, res, 200, {
     ok: true,
     profile: {
       id: uid,
       email,
-      displayName: resolveCleanScholarName(meta.full_name || meta.name || '', email),
-      username: resolveCleanScholarUsername(meta.username || '', email),
-      avatar: meta.avatar || '👩‍🔬',
-      lifetimePoints: 0,
-      weeklyPoints: 0,
-      quizzesCompleted: 0,
-      createdAt: user.created_at || new Date().toISOString()
+      displayName,
+      username,
+      avatar,
+      bio: cloudProf?.bio || scholar?.bio || '',
+      course: cloudProf?.course || scholar?.course || '',
+      institution: cloudProf?.institution || scholar?.institution || '',
+      interests: cloudProf?.interests || scholar?.interests || '',
+      lifetimePoints: Number(cloudProf?.lifetime_points || scholar?.lifetimePoints || 0),
+      weeklyPoints: Number(cloudProf?.weekly_points || scholar?.weeklyPoints || 0),
+      quizzesCompleted: Number(cloudProf?.quizzes_completed || scholar?.quizzesCompleted || 0),
+      createdAt: cloudProf?.created_at || scholar?.createdAt || user.created_at || new Date().toISOString()
     }
+  });
+}
+
+/**
+ * Resolves the genuine scholar avatar with prioritized fallbacks.
+ * Priority:
+ * 1. Persistent custom picture in profiles table (Supabase Storage URL, local asset URL, or data URL)
+ * 2. Persistent custom picture in registry
+ * 3. OAuth provider picture from user metadata (Google avatar URL)
+ * 4. Fallback to default avatar '👩‍🔬'
+ */
+function resolveScholarAvatar(profAvatar, regAvatar, meta) {
+  const isCustom = (a) => a && typeof a === 'string' && a.trim() && a.trim() !== 'user' && a.trim() !== '👩‍🔬';
+  if (isCustom(profAvatar)) return profAvatar.trim();
+  if (isCustom(regAvatar)) return regAvatar.trim();
+  const metaPic = meta?.picture || meta?.avatar_url || meta?.avatar;
+  if (isCustom(metaPic)) return metaPic.trim();
+  if (profAvatar && typeof profAvatar === 'string' && profAvatar.trim() && profAvatar.trim() !== 'user') return profAvatar.trim();
+  return '👩‍🔬';
+}
+
+/**
+ * Ensures the public 'avatars' storage bucket exists in Supabase Storage.
+ */
+async function ensureSupabaseStorageBucket(config) {
+  const keyToUse = config.serviceRoleKey || config.anonKey;
+  if (!config.url || !keyToUse) return false;
+  try {
+    const checkRes = await fetch(`${config.url}/storage/v1/bucket/avatars`, {
+      method: 'GET',
+      headers: {
+        'apikey': keyToUse,
+        'Authorization': `Bearer ${keyToUse}`
+      }
+    });
+    if (checkRes.ok) return true;
+
+    // Bucket not found (404), attempt to create it
+    const createRes = await fetch(`${config.url}/storage/v1/bucket`, {
+      method: 'POST',
+      headers: {
+        'apikey': keyToUse,
+        'Authorization': `Bearer ${keyToUse}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        id: 'avatars',
+        name: 'avatars',
+        public: true,
+        file_size_limit: 5242880,
+        allowed_mime_types: ['image/png', 'image/jpeg', 'image/webp']
+      })
+    });
+    return createRes.ok;
+  } catch (err) {
+    console.warn('[Storage] Error ensuring avatars bucket:', err.message);
+    return false;
+  }
+}
+
+/**
+ * POST /api/profile/avatar
+ * Authenticated endpoint for profile picture upload, replacement, and removal.
+ * Persists images in Supabase Storage with local static asset dual-backup.
+ * Updates matching student profile row and persistent registry.
+ * Strictly enforces user ownership and isolation.
+ */
+async function handleProfileAvatar(req, res) {
+  const authHeader = req.headers.authorization || req.headers.Authorization;
+  if (!authHeader || typeof authHeader !== 'string' || !authHeader.startsWith('Bearer ')) {
+    return sendJson(req, res, 401, {
+      ok: false,
+      error: 'UNAUTHENTICATED',
+      message: 'Authentication required. Please provide a Bearer token.'
+    });
+  }
+
+  const token = authHeader.slice(7).trim();
+  const user = await verifySupabaseToken(token);
+  if (!user || (!user.id && !user.sub)) {
+    return sendJson(req, res, 401, {
+      ok: false,
+      error: 'INVALID_TOKEN',
+      message: 'Session token invalid or expired. Please sign in again.'
+    });
+  }
+
+  const authUserId = resolveCanonicalScholarId(user.id || user.sub);
+  let body = {};
+  try {
+    body = await parseJsonBody(req);
+  } catch (_) {}
+
+  // Enforce user isolation: student can only upload/modify their own picture unless admin
+  let targetUserId = authUserId;
+  const requestedUserId = body.userId || body.studentId;
+  if (requestedUserId && resolveCanonicalScholarId(requestedUserId) !== authUserId) {
+    const adminEmails = getAdminEmails();
+    const userEmail = (user.email || '').toLowerCase();
+    if (!adminEmails.has(userEmail)) {
+      return sendJson(req, res, 403, {
+        ok: false,
+        error: 'FORBIDDEN',
+        message: 'Permission denied. Students can only upload or modify their own profile picture.'
+      });
+    }
+    targetUserId = resolveCanonicalScholarId(requestedUserId);
+  }
+
+  const config = getSupabaseConfig();
+  const isRemoval = body.action === 'remove' || req.method === 'DELETE';
+
+  if (isRemoval) {
+    // 1. Revert avatar in Supabase profiles
+    if (config.configured && config.url) {
+      await syncProfileRowToCloud(config, token, {
+        id: targetUserId,
+        avatar: '👩‍🔬',
+        updated_at: new Date().toISOString()
+      });
+    }
+
+    // 2. Revert in persistent registry
+    const scholar = getScholarFromRegistry(targetUserId);
+    if (scholar) {
+      scholar.avatar = '👩‍🔬';
+      upsertScholarInRegistry(scholar);
+    }
+
+    // 3. Revert in test store if in test environment
+    if (process.env.NODE_ENV === 'test' && Array.isArray(testDatabaseStore.profiles)) {
+      const p = testDatabaseStore.profiles.find(x => x.id === targetUserId);
+      if (p) p.avatar = '👩‍🔬';
+    }
+
+    return sendJson(req, res, 200, {
+      ok: true,
+      action: 'removed',
+      avatar: '👩‍🔬',
+      avatarUrl: '👩‍🔬'
+    });
+  }
+
+  // Upload or update action
+  const rawAvatar = body.avatar || body.image || body.photo;
+  if (!rawAvatar || typeof rawAvatar !== 'string') {
+    return sendJson(req, res, 400, {
+      ok: false,
+      error: 'INVALID_PAYLOAD',
+      message: 'Image data is required.'
+    });
+  }
+
+  // Validate format and parse image buffer
+  let mimeType = 'image/jpeg';
+  let buffer = null;
+  const dataUrlMatch = rawAvatar.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
+  if (dataUrlMatch) {
+    mimeType = dataUrlMatch[1].toLowerCase();
+    buffer = Buffer.from(dataUrlMatch[2], 'base64');
+  } else if (/^[A-Za-z0-9+/=]+$/.test(rawAvatar.trim())) {
+    buffer = Buffer.from(rawAvatar.trim(), 'base64');
+  } else {
+    return sendJson(req, res, 400, {
+      ok: false,
+      error: 'INVALID_IMAGE',
+      message: 'Invalid image format. Expected base64 data URL or encoded buffer.'
+    });
+  }
+
+  const allowedMimes = ['image/jpeg', 'image/png', 'image/webp'];
+  if (!allowedMimes.includes(mimeType)) {
+    return sendJson(req, res, 400, {
+      ok: false,
+      error: 'UNSUPPORTED_TYPE',
+      message: 'Unsupported image type. Please upload a JPG, PNG, or WebP image.'
+    });
+  }
+
+  // Enforce max 5MB size limit
+  if (buffer.length > 5 * 1024 * 1024) {
+    return sendJson(req, res, 400, {
+      ok: false,
+      error: 'PAYLOAD_TOO_LARGE',
+      message: 'Image exceeds 5MB size limit. Please upload a smaller file.'
+    });
+  }
+
+  const ext = mimeType === 'image/png' ? 'png' : (mimeType === 'image/webp' ? 'webp' : 'jpg');
+  const filename = `avatar.${ext}`;
+  const timestamp = Date.now();
+  let persistentAvatarUrl = null;
+
+  // Step 1: Save local backup copy in assets/avatars
+  try {
+    const avatarsDir = path.join(__dirname, 'assets', 'avatars');
+    if (!fs.existsSync(avatarsDir)) {
+      fs.mkdirSync(avatarsDir, { recursive: true });
+    }
+    const localPath = path.join(avatarsDir, `${targetUserId}.${ext}`);
+    fs.writeFileSync(localPath, buffer);
+    persistentAvatarUrl = `/assets/avatars/${targetUserId}.${ext}?v=${timestamp}`;
+  } catch (err) {
+    console.warn('[Avatar] Local filesystem save error:', err.message);
+  }
+
+  // Step 2: Upload to Supabase Storage if configured
+  if (config.configured && config.url && (config.serviceRoleKey || config.anonKey)) {
+    const storageKey = config.serviceRoleKey || config.anonKey;
+    const storageToken = config.serviceRoleKey || token || config.anonKey;
+    try {
+      await ensureSupabaseStorageBucket(config);
+      const objectPath = `${targetUserId}/${filename}`;
+      const uploadRes = await fetch(`${config.url}/storage/v1/object/avatars/${objectPath}`, {
+        method: 'POST',
+        headers: {
+          'apikey': storageKey,
+          'Authorization': `Bearer ${storageToken}`,
+          'Content-Type': mimeType,
+          'x-upsert': 'true'
+        },
+        body: buffer
+      });
+
+      if (uploadRes.ok) {
+        persistentAvatarUrl = `${config.url}/storage/v1/object/public/avatars/${objectPath}?v=${timestamp}`;
+      } else {
+        const errText = await uploadRes.text().catch(() => '');
+        console.warn(`[Storage] Upload returned HTTP ${uploadRes.status}:`, errText);
+      }
+    } catch (sErr) {
+      console.warn('[Storage] Supabase upload failed:', sErr.message);
+    }
+  }
+
+  if (!persistentAvatarUrl) {
+    return sendJson(req, res, 500, {
+      ok: false,
+      error: 'STORAGE_FAILED',
+      message: 'Failed to persist image to storage. Please try again.'
+    });
+  }
+
+  // Step 3: Update database profile (public.profiles) using serviceRoleKey or user token
+  if (config.configured && config.url) {
+    await syncProfileRowToCloud(config, token, {
+      id: targetUserId,
+      avatar: persistentAvatarUrl,
+      updated_at: new Date().toISOString()
+    });
+  }
+
+  // Step 4: Update persistent scholars registry
+  const existingScholar = getScholarFromRegistry(targetUserId);
+  if (existingScholar) {
+    existingScholar.avatar = persistentAvatarUrl;
+    existingScholar.lastActive = new Date().toISOString();
+    upsertScholarInRegistry(existingScholar);
+  } else {
+    upsertScholarInRegistry({
+      id: targetUserId,
+      email: user.email || '',
+      name: resolveCleanScholarName(user.user_metadata?.full_name || '', user.email || ''),
+      username: resolveCleanScholarUsername(user.user_metadata?.username || '', user.email || ''),
+      avatar: persistentAvatarUrl,
+      createdAt: user.created_at || new Date().toISOString(),
+      lastActive: new Date().toISOString()
+    });
+  }
+
+  // Step 5: Update testDatabaseStore if in test environment
+  if (process.env.NODE_ENV === 'test' && Array.isArray(testDatabaseStore.profiles)) {
+    const p = testDatabaseStore.profiles.find(x => x.id === targetUserId);
+    if (p) {
+      p.avatar = persistentAvatarUrl;
+    } else {
+      testDatabaseStore.profiles.push({
+        id: targetUserId,
+        email: user.email || '',
+        avatar: persistentAvatarUrl
+      });
+    }
+  }
+
+  return sendJson(req, res, 200, {
+    ok: true,
+    action: 'uploaded',
+    avatar: persistentAvatarUrl,
+    avatarUrl: persistentAvatarUrl
   });
 }
 
@@ -3815,15 +4111,19 @@ async function handleAdminVerify(req, res) {
 
 /**
  * Helper to fetch table data from Supabase REST API safely.
+ * When serviceRoleKey is present, queries with service role privileges to ensure RLS bypass.
  */
 async function fetchSupabaseTable(endpoint, config, token) {
-  if (!config.url || !config.anonKey) return [];
+  if (!config.url) return [];
+  const keyToUse = config.serviceRoleKey || config.anonKey;
+  if (!keyToUse) return [];
+  const tokenToUse = config.serviceRoleKey || token || config.anonKey;
   try {
     const res = await fetch(`${config.url}/rest/v1/${endpoint}`, {
       method: 'GET',
       headers: {
-        'apikey': config.anonKey,
-        'Authorization': `Bearer ${token}`
+        'apikey': keyToUse,
+        'Authorization': `Bearer ${tokenToUse}`
       }
     });
     if (!res.ok) return [];
@@ -3957,13 +4257,23 @@ async function fetchUnifiedStudentData(config, adminToken) {
 
         const resolvedUsername = rawUsername ? resolveCleanScholarUsername(rawUsername, email) : resolveCleanScholarUsername('', email);
 
+        const isTestAccount = Boolean(
+          email && (
+            email.toLowerCase().includes('probe.test') ||
+            email.toLowerCase().startsWith('test.') ||
+            email.toLowerCase().includes('.test@') ||
+            email.toLowerCase().endsWith('@example.com')
+          )
+        );
+
         return {
           id: u.id,
           email,
           emailVerified: isUserEmailVerified(u),
+          isTestAccount,
           name: resolvedName,
           username: resolvedUsername,
-          avatar: prof.avatar || meta.avatar || '👩‍🔬',
+          avatar: resolveScholarAvatar(prof.avatar, null, meta),
           createdAt: u.created_at || new Date().toISOString(),
           createdAtDisplay: formatIstDateTime(u.created_at),
           lastActive: u.last_sign_in_at || prog.updated_at || prog.last_active_date || u.created_at || new Date().toISOString(),
@@ -3991,7 +4301,7 @@ async function fetchUnifiedStudentData(config, adminToken) {
           emailVerified: true,
           name: p.display_name || 'Scholar',
           username: p.username || 'scholar',
-          avatar: p.avatar || '👩‍🔬',
+          avatar: resolveScholarAvatar(p.avatar, null, null),
           createdAt: p.created_at || new Date().toISOString(),
           createdAtDisplay: formatIstDateTime(p.created_at),
           lastActive: lp.updated_at || lp.last_active_date || p.updated_at || p.created_at,
@@ -4066,29 +4376,46 @@ async function fetchUnifiedStudentData(config, adminToken) {
 
     if (fetchSuccess) {
       const [profRes, progRes] = await Promise.all([
-        fetchSupabaseTable('profiles?select=*', config, adminToken),
-        fetchSupabaseTable('learning_progress?select=*', config, adminToken)
+        fetchSupabaseTable('profiles?select=*', config, config.serviceRoleKey || adminToken),
+        fetchSupabaseTable('learning_progress?select=*', config, config.serviceRoleKey || adminToken)
       ]);
       const profMap = new Map();
       if (Array.isArray(profRes)) profRes.forEach(p => profMap.set(p.id, p));
       const progMap = new Map();
       if (Array.isArray(progRes)) progRes.forEach(lp => progMap.set(lp.user_id, lp));
 
+      const persistentScholars = loadPersistentScholarsRegistry();
+      const registryMap = new Map();
+      for (const reg of persistentScholars) {
+        if (reg.id) registryMap.set(reg.id, reg);
+      }
+
       const students = allUsers.map(u => {
         const prof = profMap.get(u.id) || {};
         const prog = progMap.get(u.id) || {};
+        const reg = registryMap.get(u.id) || {};
         const meta = u.user_metadata || u.raw_user_meta_data || {};
-        const email = u.email || prof.email || 'scholar@biobuddy.edu';
-        const rawName = prof.display_name || meta.full_name || meta.name || (email ? email.split('@')[0] : 'Student');
-        const rawUsername = prof.username || (email ? email.split('@')[0] : 'scholar');
-        const avatar = prof.avatar || '👩‍🔬';
+        const email = u.email || prof.email || reg.email || 'scholar@biobuddy.edu';
+        const rawName = prof.display_name || meta.full_name || meta.name || reg.name || (email ? email.split('@')[0] : 'Student');
+        const rawUsername = prof.username || reg.username || (email ? email.split('@')[0] : 'scholar');
+        const avatar = resolveScholarAvatar(prof.avatar, reg.avatar, meta);
         const verified = isUserEmailVerified(u);
         const lastActive = u.last_sign_in_at || prog.updated_at || prog.last_active_date || prof.updated_at || u.created_at;
+
+        const isTestAccount = Boolean(
+          email && (
+            email.toLowerCase().includes('probe.test') ||
+            email.toLowerCase().startsWith('test.') ||
+            email.toLowerCase().includes('.test@') ||
+            email.toLowerCase().endsWith('@example.com')
+          )
+        );
 
         const studentObj = {
           id: u.id,
           email,
           emailVerified: verified,
+          isTestAccount,
           name: resolveCleanScholarName(rawName, email),
           username: resolveCleanScholarUsername(rawUsername, email),
           avatar,
@@ -4127,15 +4454,22 @@ async function fetchUnifiedStudentData(config, adminToken) {
       if (res.ok) {
         const data = await res.json();
         if (Array.isArray(data)) {
+          const persistentScholars = loadPersistentScholarsRegistry();
+          const registryMap = new Map();
+          for (const reg of persistentScholars) {
+            if (reg.id) registryMap.set(reg.id, reg);
+          }
           const students = data.map(row => {
             const email = row.email || 'scholar@biobuddy.edu';
+            const reg = registryMap.get(row.id) || {};
+            const avatar = resolveScholarAvatar(row.avatar, reg.avatar, null);
             const studentObj = {
               id: row.id,
               email,
               emailVerified: Boolean(row.email_confirmed_at),
               name: resolveCleanScholarName(row.display_name, email),
               username: resolveCleanScholarUsername(row.username, email),
-              avatar: row.avatar || '👩‍🔬',
+              avatar,
               createdAt: row.created_at || new Date().toISOString(),
               createdAtDisplay: formatIstDateTime(row.created_at),
               lastActive: row.last_sign_in_at || row.created_at,
@@ -4238,7 +4572,7 @@ async function fetchUnifiedStudentData(config, adminToken) {
       }
       const rawUsername = p?.username || reg?.username || (email ? email.split('@')[0] : 'scholar');
 
-      const avatar = p?.avatar || reg?.avatar || '👩‍🔬';
+      const avatar = resolveScholarAvatar(p?.avatar, reg?.avatar, null);
       const createdAt = reg?.createdAt || p?.created_at || lp?.created_at || new Date().toISOString();
       const lastActive = reg?.lastActive || lp?.updated_at || lp?.last_active_date || p?.updated_at || p?.created_at;
 
@@ -4269,10 +4603,20 @@ async function fetchUnifiedStudentData(config, adminToken) {
         }).catch(() => {});
       }
 
+      const isTestAccount = Boolean(
+        email && (
+          email.toLowerCase().includes('probe.test') ||
+          email.toLowerCase().startsWith('test.') ||
+          email.toLowerCase().includes('.test@') ||
+          email.toLowerCase().endsWith('@example.com')
+        )
+      );
+
       return {
         id: uid,
         email,
         emailVerified,
+        isTestAccount,
         name: resolveCleanScholarName(rawName, email),
         username: resolveCleanScholarUsername(rawUsername, email),
         avatar,
@@ -4402,9 +4746,11 @@ async function handleAdminStats(req, res) {
   let accountsWithQuizAttempts = 0;
   let accountsWithoutQuizAttempts = 0;
   let profilesRequiringReconciliation = 0;
+  let testAccounts = 0;
 
   for (const s of students) {
     if (s.emailVerified) verifiedAccounts++;
+    if (s.isTestAccount) testAccounts++;
 
     // Profile reconciliation status:
     // Requires reconciliation if profile incomplete, missing display name, or unverified synthetic legacy ID
@@ -4522,6 +4868,7 @@ async function handleAdminStats(req, res) {
       totalRegistered,
       verifiedAccounts,
       unverifiedAccounts,
+      testAccounts,
       accountsWithProfile,
       accountsWithQuizAttempts,
       accountsWithoutQuizAttempts,
@@ -4587,9 +4934,11 @@ async function handleAdminStudents(req, res, parsedUrl) {
   let accountsWithoutQuizAttempts = 0;
   let profilesRequiringReconciliation = 0;
   let verifiedAccounts = 0;
+  let testAccounts = 0;
 
   for (const s of students) {
     if (s.emailVerified) verifiedAccounts++;
+    if (s.isTestAccount) testAccounts++;
     const isIncomplete = (s.name === 'Profile incomplete') || (!s.name) || isTokenOrIdentifier(s.name);
     const isLegacyUnverified = (!s.emailVerified && typeof s.id === 'string' && s.id.startsWith('usr_student_long'));
     if (isIncomplete || isLegacyUnverified) {
@@ -4624,6 +4973,8 @@ async function handleAdminStudents(req, res, parsedUrl) {
     students = students.filter(s => s.emailVerified);
   } else if (verifiedFilter === 'unverified') {
     students = students.filter(s => !s.emailVerified);
+  } else if (verifiedFilter === 'test_accounts') {
+    students = students.filter(s => s.isTestAccount);
   } else if (verifiedFilter === 'has_quiz') {
     students = students.filter(s => (Number(s.quizzesCompleted || 0) > 0) || usersWithQuizAttemptsSet.has(resolveCanonicalScholarId(s.id)));
   } else if (verifiedFilter === 'no_quiz') {
@@ -4672,6 +5023,7 @@ async function handleAdminStudents(req, res, parsedUrl) {
       totalRegistered,
       verifiedAccounts,
       unverifiedAccounts,
+      testAccounts,
       accountsWithProfile,
       accountsWithQuizAttempts,
       accountsWithoutQuizAttempts,
@@ -5691,6 +6043,11 @@ const server = http.createServer((req, res) => {
     return handleProfileSync(req, res);
   }
 
+  // Student Profile Avatar Upload & Removal Route
+  if (pathname === '/api/profile/avatar' && (method === 'POST' || method === 'DELETE')) {
+    return handleProfileAvatar(req, res);
+  }
+
   // Student Profile Retrieval Route
   if (pathname === '/api/profile' && method === 'GET') {
     return handleProfileGet(req, res);
@@ -5917,5 +6274,7 @@ module.exports = {
   handleAchievementsReconcile,
   handleProfileSync,
   handleProfileGet,
+  handleProfileAvatar,
+  resolveScholarAvatar,
   isUserEmailVerified
 };
