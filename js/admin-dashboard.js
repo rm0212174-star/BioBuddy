@@ -184,7 +184,7 @@
       this.students = [];
       this.pagination = { page: 1, limit: 10, total: 0, totalPages: 1 };
       this.searchQuery = '';
-      this.verifiedFilter = 'all'; // 'all' | 'verified' | 'unverified'
+      this.verifiedFilter = 'verified'; // Default to verified scholars only
       this.sortField = 'date';
       this.sortOrder = 'desc';
       this.trendTimeframe = '30d'; // '7d' | '30d' | '90d'
@@ -558,13 +558,13 @@
             </div>
 
             <div class="admin-stats-grid">
-              <!-- Card 1: Total Registered -->
+              <!-- Card 1: Verified Registered Accounts -->
               <div class="admin-stat-card card-teal">
                 <div class="admin-stat-icon stat-icon-teal"><i data-lucide="users"></i></div>
                 <div class="admin-stat-info">
-                  <span class="admin-stat-val">${s.totalRegistered}</span>
-                  <span class="admin-stat-label">Total Registered Accounts</span>
-                  <span class="admin-stat-sub">Authoritative Auth records</span>
+                  <span class="admin-stat-val">${s.verifiedAccounts !== undefined ? s.verifiedAccounts : s.totalRegistered}</span>
+                  <span class="admin-stat-label">Verified Student Accounts</span>
+                  <span class="admin-stat-sub">Authoritative confirmed scholars</span>
                 </div>
               </div>
 
@@ -572,19 +572,19 @@
               <div class="admin-stat-card card-emerald">
                 <div class="admin-stat-icon stat-icon-emerald"><i data-lucide="check-circle-2"></i></div>
                 <div class="admin-stat-info">
-                  <span class="admin-stat-val">${s.verifiedAccounts}</span>
+                  <span class="admin-stat-val">${s.verifiedAccounts !== undefined ? s.verifiedAccounts : s.totalRegistered}</span>
                   <span class="admin-stat-label">Verified Email Accounts</span>
-                  <span class="admin-stat-sub">${s.totalRegistered > 0 ? Math.round((s.verifiedAccounts / s.totalRegistered) * 100) : 100}% verification rate</span>
+                  <span class="admin-stat-sub">100% verified directory</span>
                 </div>
               </div>
 
-              <!-- Card 3: Unverified Accounts -->
-              <div class="admin-stat-card card-amber">
-                <div class="admin-stat-icon stat-icon-gold"><i data-lucide="alert-circle"></i></div>
+              <!-- Card 3: Directory Verification Status -->
+              <div class="admin-stat-card card-indigo">
+                <div class="admin-stat-icon stat-icon-sky"><i data-lucide="shield-check"></i></div>
                 <div class="admin-stat-info">
-                  <span class="admin-stat-val">${s.unverifiedAccounts}</span>
-                  <span class="admin-stat-label">Unverified Accounts</span>
-                  <span class="admin-stat-sub">Pending email confirmation</span>
+                  <span class="admin-stat-val">100%</span>
+                  <span class="admin-stat-label">Directory Verification</span>
+                  <span class="admin-stat-sub">Pending accounts strictly hidden</span>
                 </div>
               </div>
 
@@ -592,7 +592,7 @@
               <div class="admin-stat-card card-teal">
                 <div class="admin-stat-icon stat-icon-teal"><i data-lucide="user-check"></i></div>
                 <div class="admin-stat-info">
-                  <span class="admin-stat-val">${s.accountsWithProfile !== undefined ? s.accountsWithProfile : s.totalRegistered}</span>
+                  <span class="admin-stat-val">${s.accountsWithProfile !== undefined ? s.accountsWithProfile : (s.verifiedAccounts || s.totalRegistered)}</span>
                   <span class="admin-stat-label">Matching Student Profiles</span>
                   <span class="admin-stat-sub">Synchronized profile records</span>
                 </div>
@@ -761,15 +761,13 @@
 
             <!-- Directory Summary Bar (Phase 3 Audit Counts) -->
             <div class="admin-directory-summary-bar" role="region" aria-label="Student Directory Summary Counts">
-              <span class="admin-dir-summary-item"><i data-lucide="users" class="btn-icon"></i> <strong>${s.totalRegistered}</strong> Total Registered</span>
+              <span class="admin-dir-summary-item"><i data-lucide="users" class="btn-icon"></i> <strong>${s.verifiedAccounts !== undefined ? s.verifiedAccounts : s.totalRegistered}</strong> Verified Scholars</span>
               <span class="admin-dir-summary-divider">|</span>
-              <span class="admin-dir-summary-item text-success"><i data-lucide="user-check" class="btn-icon"></i> <strong>${s.accountsWithProfile !== undefined ? s.accountsWithProfile : s.totalRegistered}</strong> Matching Profiles</span>
+              <span class="admin-dir-summary-item text-success"><i data-lucide="user-check" class="btn-icon"></i> <strong>${s.accountsWithProfile !== undefined ? s.accountsWithProfile : (s.verifiedAccounts || s.totalRegistered)}</strong> Matching Profiles</span>
               <span class="admin-dir-summary-divider">|</span>
               <span class="admin-dir-summary-item text-primary"><i data-lucide="award" class="btn-icon"></i> <strong>${s.accountsWithQuizAttempts !== undefined ? s.accountsWithQuizAttempts : 0}</strong> Completed &ge;1 Quiz</span>
               <span class="admin-dir-summary-divider">|</span>
               <span class="admin-dir-summary-item text-muted"><i data-lucide="circle-slash" class="btn-icon"></i> <strong>${s.accountsWithoutQuizAttempts !== undefined ? s.accountsWithoutQuizAttempts : 0}</strong> No Quiz Attempts</span>
-              <span class="admin-dir-summary-divider">|</span>
-              <span class="admin-dir-summary-item text-warning"><i data-lucide="alert-triangle" class="btn-icon"></i> <strong>${s.profilesRequiringReconciliation !== undefined ? s.profilesRequiringReconciliation : 0}</strong> Reconciliation</span>
             </div>
 
             <!-- Table Toolbar: Search, Verification Filter, Sort, Limit -->
@@ -791,13 +789,9 @@
                 <div class="admin-filter-group">
                   <label for="adminVerifiedFilter" class="admin-filter-label">Status:</label>
                   <select id="adminVerifiedFilter" class="admin-select">
-                    <option value="all" ${this.verifiedFilter === 'all' ? 'selected' : ''}>All Accounts</option>
-                    <option value="verified" ${this.verifiedFilter === 'verified' ? 'selected' : ''}>Verified Only</option>
-                    <option value="unverified" ${this.verifiedFilter === 'unverified' ? 'selected' : ''}>Unverified Only</option>
-                    <option value="test_accounts" ${this.verifiedFilter === 'test_accounts' ? 'selected' : ''}>Test Accounts Only</option>
+                    <option value="verified" ${this.verifiedFilter === 'verified' ? 'selected' : ''}>All Verified Scholars</option>
                     <option value="has_quiz" ${this.verifiedFilter === 'has_quiz' ? 'selected' : ''}>Completed Quiz (&ge;1)</option>
                     <option value="no_quiz" ${this.verifiedFilter === 'no_quiz' ? 'selected' : ''}>No Quiz Attempts (0)</option>
-                    <option value="reconciliation" ${this.verifiedFilter === 'reconciliation' ? 'selected' : ''}>Needs Reconciliation</option>
                   </select>
                 </div>
 
@@ -1100,7 +1094,7 @@
      * Renders student table rows with authentic emails, clear verification badges, and robust responsive layout.
      */
     renderStudentRows() {
-      const distinctStudents = deduplicateScholarRoster(this.students || []);
+      const distinctStudents = deduplicateScholarRoster(this.students || []).filter(s => Boolean(s.emailVerified) && !s.isTestAccount);
       if (!distinctStudents || distinctStudents.length === 0) {
         return `
           <tr class="admin-table-empty-row">
@@ -1216,7 +1210,7 @@
      * Eliminates table squishing, provides touch-friendly layout, safe email wrapping, and copy button.
      */
     renderStudentCards() {
-      const distinctStudents = deduplicateScholarRoster(this.students || []);
+      const distinctStudents = deduplicateScholarRoster(this.students || []).filter(s => Boolean(s.emailVerified) && !s.isTestAccount);
       if (!distinctStudents || distinctStudents.length === 0) {
         return `
           <div class="admin-empty-state" style="padding: 2.5rem 1rem;">

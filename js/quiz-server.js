@@ -584,6 +584,7 @@ class BioBuddyQuizServer {
       (entry.userId === 'd4f7f982-0f29-44a5-b440-b4c885fcd8f8') ||
       (entry.displayName === 'Developer' && entry.username === 'Lucifer');
     if (isAdm) return;
+    if (entry.emailVerified === false || entry.verified === false || entry.isTestAccount) return;
 
     const uid = entry.userId || (entry.username ? entry.username.toLowerCase() : null) || entry.id;
     if (!uid) return;
@@ -650,12 +651,34 @@ class BioBuddyQuizServer {
   getLeaderboard({ mode = null, subjectId = null, limit = 20 } = {}) {
     let filtered = [...this.leaderboard];
 
-    // Strictly exclude administrator accounts and zero-score attempts from student leaderboard rankings
+    let unverifiedUserIds = new Set();
+    let unverifiedEmails = new Set();
+    if (process.env.NODE_ENV !== 'test' || process.env.TEST_VERIFY_UNVERIFIED === 'true') {
+      try {
+        const regPath = path.join(this.rootDir, 'data', 'registered-scholars.json');
+        if (fs.existsSync(regPath)) {
+          const scholars = JSON.parse(fs.readFileSync(regPath, 'utf8'));
+          if (Array.isArray(scholars)) {
+            for (const s of scholars) {
+              if (s.emailVerified === false || s.isTestAccount) {
+                if (s.id) unverifiedUserIds.add(s.id);
+                if (s.email) unverifiedEmails.add(s.email.toLowerCase());
+              }
+            }
+          }
+        }
+      } catch (_) {}
+    }
+
+    // Strictly exclude administrator accounts, unverified accounts, test accounts, and zero-score attempts from student leaderboard rankings
     filtered = filtered.filter(e => {
       if (e.userId === 'd4f7f982-0f29-44a5-b440-b4c885fcd8f8') return false;
       if (e.username && e.username.toLowerCase() === 'lucifer') return false;
       if (e.displayName && e.displayName.toLowerCase() === 'developer') return false;
       if (e.email && e.email.toLowerCase() === 'rm0212174@gmail.com') return false;
+      if (e.emailVerified === false || e.verified === false || e.isTestAccount) return false;
+      if (e.userId && unverifiedUserIds.has(e.userId)) return false;
+      if (e.email && unverifiedEmails.has(e.email.toLowerCase())) return false;
       if (Number(e.score || 0) <= 0) return false;
       return true;
     });

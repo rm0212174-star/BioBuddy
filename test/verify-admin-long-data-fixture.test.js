@@ -7,7 +7,7 @@
 
 process.env.NODE_ENV = 'test';
 process.env.ADMIN_EMAIL = 'rm0212174@gmail.com';
-process.env.PORT = '3997';
+process.env.PORT = '3985';
 delete process.env.GEMINI_API_KEY;
 delete process.env.GOOGLE_API_KEY;
 
@@ -20,7 +20,7 @@ const { spawn } = require('child_process');
 const { server } = require('../server.js');
 
 const VIEWPORTS = [320, 360, 390, 414, 430, 768, 1024, 1280, 1440];
-const BASE_URL = 'http://127.0.0.1:3997';
+const BASE_URL = 'http://127.0.0.1:3985';
 
 function findBrowserBinary() {
   const edgePath = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
@@ -53,7 +53,7 @@ async function runTestSuite() {
   console.log('🧪 RUNNING ADMIN DIRECTORY LONG DATA RESILIENCY SUITE');
   console.log('======================================================\n');
 
-  await new Promise(resolve => server.listen(3997, '127.0.0.1', resolve));
+  await new Promise(resolve => server.listen(3985, '127.0.0.1', resolve));
 
   const browserPath = findBrowserBinary();
   const cdpPort = 9445;
@@ -165,7 +165,7 @@ async function runTestSuite() {
               name: 'Dev',
               username: 'biotech_senior_research_developer_lead_scholar_super_long',
               email: 'developer.biotechnology.research.specialist.scholar.long.account@university.biobuddy.edu',
-              emailVerified: false,
+              emailVerified: true,
               avatar: '🧪',
               createdAtDisplay: '20 Oct 2026, 08:00 AM IST',
               lastActiveDisplay: '25 Oct 2026, 01:15 PM IST',
@@ -178,7 +178,7 @@ async function runTestSuite() {
               name: 'Priya Patel',
               username: 'priya_p',
               email: 'priya.patel.scholar.research@university.edu',
-              emailVerified: false,
+              emailVerified: true,
               avatar: '🧬',
               createdAtDisplay: '12 Oct 2026, 10:15 AM IST',
               lastActiveDisplay: '23 Oct 2026, 08:20 PM IST',

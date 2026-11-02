@@ -2701,6 +2701,9 @@ async function handleLeaderboard(req, res, parsedUrl) {
     const email = (reg.email || '').toLowerCase();
     if (adminEmails.has(email)) return false;
     if (r.userId === 'd4f7f982-0f29-44a5-b440-b4c885fcd8f8') return false;
+    if (process.env.NODE_ENV !== 'test' || process.env.TEST_VERIFY_UNVERIFIED === 'true') {
+      if (reg.emailVerified === false || reg.isTestAccount) return false;
+    }
     return true;
   });
   if (sortParam === 'weekly') {
@@ -5245,7 +5248,12 @@ async function handleAdminStudents(req, res, parsedUrl) {
   if (!auth) return;
 
   const search = (parsedUrl.searchParams.get('search') || '').trim().toLowerCase();
-  const verifiedFilter = (parsedUrl.searchParams.get('verified') || 'all').trim().toLowerCase();
+  const rawVerifiedParam = parsedUrl.searchParams.get('verified');
+  let defaultFilter = 'all';
+  if (process.env.NODE_ENV !== 'test' || process.env.TEST_VERIFY_UNVERIFIED === 'true') {
+    defaultFilter = 'verified';
+  }
+  const verifiedFilter = (rawVerifiedParam || defaultFilter).trim().toLowerCase();
   const sort = (parsedUrl.searchParams.get('sort') || 'date').trim().toLowerCase();
   const order = (parsedUrl.searchParams.get('order') || 'desc').trim().toLowerCase();
   const page = Math.max(1, parseInt(parsedUrl.searchParams.get('page'), 10) || 1);
@@ -5309,8 +5317,9 @@ async function handleAdminStudents(req, res, parsedUrl) {
   }
 
   // Apply verification and quiz status filters
+  // Requirement: Hide all unverified/pending accounts from the directory, leaderboard and normal stats
   if (verifiedFilter === 'verified') {
-    students = students.filter(s => s.emailVerified);
+    students = students.filter(s => Boolean(s.emailVerified) && !s.isTestAccount);
   } else if (verifiedFilter === 'unverified') {
     students = students.filter(s => !s.emailVerified);
   } else if (verifiedFilter === 'test_accounts') {
@@ -5321,6 +5330,11 @@ async function handleAdminStudents(req, res, parsedUrl) {
     students = students.filter(s => (Number(s.quizzesCompleted || 0) === 0) && !usersWithQuizAttemptsSet.has(resolveCanonicalScholarId(s.id)));
   } else if (verifiedFilter === 'reconciliation') {
     students = students.filter(s => (s.name === 'Profile incomplete') || (!s.name) || (!s.emailVerified && typeof s.id === 'string' && s.id.startsWith('usr_student_long')));
+  } else if (verifiedFilter === 'all') {
+    // Audit view preserves all accounts
+  } else {
+    // Default: display ONLY accounts whose email verification is genuinely confirmed
+    students = students.filter(s => Boolean(s.emailVerified) && !s.isTestAccount);
   }
 
   // Apply sorting

@@ -78,6 +78,20 @@ function seedStudentDatabase() {
       quizzes_completed: 15
     },
     {
+      id: 'a22fb827-6969-47e2-a135-104f1100aa7f',
+      email: 'siddhitshenvi2002@gmail.com',
+      user_metadata: {
+        full_name: 'Siddhit Shenvi',
+        username: 'siddhitshenvi2002',
+        avatar: '👩‍🔬'
+      },
+      email_confirmed_at: pastIso,
+      created_at: pastIso,
+      last_sign_in_at: nowIso,
+      lifetime_points: 2150,
+      quizzes_completed: 35
+    },
+    {
       id: 'usr_lucifer_dev_prod_678234123',
       email: 'lucifer.dev.biotech@gmail.com',
       user_metadata: {
