@@ -900,6 +900,9 @@
         const cloudData = await this.loadProfileFromCloud();
         const gamificationInstance = root.BioBuddyGamification || root.gamification;
         if (gamificationInstance) {
+          const localAvatar = gamificationInstance.profile?.avatar;
+          const hasLocalCustom = localAvatar && (localAvatar.startsWith('data:image/') || localAvatar.startsWith('http://') || localAvatar.startsWith('https://'));
+
           if (cloudData && cloudData.profile) {
             const cloudProf = cloudData.profile;
             const cloudProg = cloudData.progress || {};
@@ -910,10 +913,24 @@
               ? cloudProf.display_name
               : (googleName || cloudProf.display_name || 'Scholar');
 
+            const cloudAvatar = cloudProf.avatar;
+            const hasCloudCustom = cloudAvatar && (cloudAvatar.startsWith('data:image/') || cloudAvatar.startsWith('http://') || cloudAvatar.startsWith('https://'));
+
+            let chosenAvatar = '👩‍🔬';
+            if (hasCloudCustom) {
+              chosenAvatar = cloudAvatar;
+            } else if (hasLocalCustom) {
+              chosenAvatar = localAvatar;
+            } else if (cloudAvatar && cloudAvatar !== '👩‍🔬') {
+              chosenAvatar = cloudAvatar;
+            } else if (localAvatar && localAvatar !== '👩‍🔬') {
+              chosenAvatar = localAvatar;
+            }
+
             const authenticProfile = {
               displayName: candidateDisplayName,
               username: cloudProf.username || 'scholar',
-              avatar: cloudProf.avatar || '👩‍🔬',
+              avatar: chosenAvatar,
               bio: cloudProf.bio || '',
               course: cloudProf.course || '',
               institution: cloudProf.institution || '',
@@ -946,6 +963,9 @@
 
             gamificationInstance.profile = authenticProfile;
             gamificationInstance.saveProfile();
+            if (hasLocalCustom && !hasCloudCustom) {
+              this.syncProfileToCloud(authenticProfile).catch(() => {});
+            }
             if (typeof gamificationInstance.renderProfileView === 'function') {
               gamificationInstance.renderProfileView();
             }
@@ -972,10 +992,12 @@
             const candidateName = googleName || emailPrefix;
             const cleanUsername = candidateName.toLowerCase().replace(/[^a-z0-9_]/g, '_').slice(0, 24) || 'scholar';
 
+            const chosenAvatar = hasLocalCustom ? localAvatar : (localAvatar && localAvatar !== '👩‍🔬' ? localAvatar : '👩‍🔬');
+
             const newProfile = {
               displayName: candidateName,
               username: cleanUsername,
-              avatar: '👩‍🔬',
+              avatar: chosenAvatar,
               bio: 'Biotechnology & Life Sciences scholar.',
               course: 'B.Sc. Biotechnology',
               institution: '',
@@ -1004,21 +1026,58 @@
      * Loads student profile, learning progress, and badges from Supabase.
      */
     async loadProfileFromCloud() {
-      if (!this.isAuthenticated() || !this.client) return null;
-      const userId = this.user.id;
+      if (!this.isAuthenticated()) return null;
+      const userId = this.user ? this.user.id : null;
+      if (!userId) return null;
 
       try {
-        const [profRes, progRes, badgeRes, scoresRes] = await Promise.all([
-          this.client.from('profiles').select('*').eq('id', userId).maybeSingle(),
-          this.client.from('learning_progress').select('*').eq('user_id', userId).maybeSingle(),
-          this.client.from('user_badges').select('badge_id').eq('user_id', userId),
-          this.client.from('quiz_scores').select('id, subject_id, score, total_questions, completed_at').eq('user_id', userId).order('completed_at', { ascending: false }).limit(6)
+        const token = this.getToken();
+        const serverProfilePromise = token
+          ? fetch('/api/profile', {
+              headers: { 'Authorization': `Bearer ${token}` }
+            }).then(r => r.ok ? r.json() : null).catch(() => null)
+          : Promise.resolve(null);
+
+        const supabasePromises = (this.client && typeof this.client.from === 'function')
+          ? [
+              this.client.from('profiles').select('*').eq('id', userId).maybeSingle().catch(() => ({ data: null })),
+              this.client.from('learning_progress').select('*').eq('user_id', userId).maybeSingle().catch(() => ({ data: null })),
+              this.client.from('user_badges').select('badge_id').eq('user_id', userId).catch(() => ({ data: null })),
+              this.client.from('quiz_scores').select('id, subject_id, score, total_questions, completed_at').eq('user_id', userId).order('completed_at', { ascending: false }).limit(6).catch(() => ({ data: null }))
+            ]
+          : [Promise.resolve({ data: null }), Promise.resolve({ data: null }), Promise.resolve({ data: null }), Promise.resolve({ data: null })];
+
+        const [profRes, progRes, badgeRes, scoresRes, srvRes] = await Promise.all([
+          ...supabasePromises,
+          serverProfilePromise
         ]);
 
+        let mergedProfile = profRes && profRes.data ? profRes.data : null;
+        const srvProfile = srvRes && srvRes.ok ? srvRes.profile : null;
+
+        if (srvProfile) {
+          if (!mergedProfile) {
+            mergedProfile = {
+              display_name: srvProfile.displayName,
+              username: srvProfile.username,
+              avatar: srvProfile.avatar,
+              bio: srvProfile.bio || '',
+              course: srvProfile.course || '',
+              institution: srvProfile.institution || '',
+              interests: srvProfile.interests || ''
+            };
+          } else {
+            const srvIsCustom = srvProfile.avatar && (srvProfile.avatar.startsWith('data:image/') || srvProfile.avatar.startsWith('http'));
+            if (srvIsCustom) {
+              mergedProfile.avatar = srvProfile.avatar;
+            }
+          }
+        }
+
         return {
-          profile: profRes.data || null,
-          progress: progRes.data || null,
-          badges: badgeRes.data ? badgeRes.data.map(b => b.badge_id) : [],
+          profile: mergedProfile,
+          progress: progRes && progRes.data ? progRes.data : null,
+          badges: badgeRes && badgeRes.data ? badgeRes.data.map(b => b.badge_id) : [],
           scores: (scoresRes && scoresRes.data) ? scoresRes.data : []
         };
       } catch (err) {
@@ -1471,7 +1530,15 @@
           }
         }
 
-        const mergedList = Array.from(mergedMap.values());
+        const mergedList = Array.from(mergedMap.values()).filter(e => {
+          const uid = String(e.userId || e.id || '');
+          const un = String(e.username || '').toLowerCase();
+          const em = String(e.email || '').toLowerCase();
+          if (uid === 'd4f7f982-0f29-44a5-b440-b4c885fcd8f8') return false;
+          if (un === 'lucifer') return false;
+          if (em === 'rm0212174@gmail.com') return false;
+          return true;
+        });
         mergedList.sort((a, b) => {
           const bW = Number(b.weeklyPoints || 0);
           const aW = Number(a.weeklyPoints || 0);

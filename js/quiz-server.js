@@ -577,6 +577,14 @@ class BioBuddyQuizServer {
   // ----------------------------------------------------------------------------
   addLeaderboardEntry(entry) {
     if (!entry) return;
+
+    // Strictly exclude administrator accounts from student leaderboard rankings
+    const adminEmails = new Set(['rm0212174@gmail.com']);
+    const isAdm = (entry.email && adminEmails.has(String(entry.email).toLowerCase())) ||
+      (entry.userId === 'd4f7f982-0f29-44a5-b440-b4c885fcd8f8') ||
+      (entry.displayName === 'Developer' && entry.username === 'Lucifer');
+    if (isAdm) return;
+
     const uid = entry.userId || (entry.username ? entry.username.toLowerCase() : null) || entry.id;
     if (!uid) return;
 
@@ -641,6 +649,15 @@ class BioBuddyQuizServer {
 
   getLeaderboard({ mode = null, subjectId = null, limit = 20 } = {}) {
     let filtered = [...this.leaderboard];
+
+    // Strictly exclude administrator accounts from student leaderboard rankings
+    filtered = filtered.filter(e => {
+      if (e.userId === 'd4f7f982-0f29-44a5-b440-b4c885fcd8f8') return false;
+      if (e.username && e.username.toLowerCase() === 'lucifer') return false;
+      if (e.displayName && e.displayName.toLowerCase() === 'developer') return false;
+      if (e.email && e.email.toLowerCase() === 'rm0212174@gmail.com') return false;
+      return true;
+    });
 
     if (mode) {
       filtered = filtered.filter(e => e.mode === mode);

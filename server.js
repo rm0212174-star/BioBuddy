@@ -2692,8 +2692,17 @@ async function handleLeaderboard(req, res, parsedUrl) {
 
   const sortParam = (parsedUrl ? (parsedUrl.searchParams?.get('sort') || parsedUrl.query?.sort) : null) || 'lifetime';
 
-  // Filter to active scholars
-  const activeEntries = Array.from(combinedMap.values()).filter(r => r.lifetimePoints > 0 || r.quizzesCompleted > 0);
+  // Filter to active scholars (strictly excluding administrator accounts from student rankings)
+  const adminEmails = getAdminEmails();
+  const activeEntries = Array.from(combinedMap.values()).filter(r => {
+    const hasActivity = r.lifetimePoints > 0 || r.quizzesCompleted > 0;
+    if (!hasActivity) return false;
+    const reg = regScholarMap.get(r.userId) || {};
+    const email = (reg.email || '').toLowerCase();
+    if (adminEmails.has(email)) return false;
+    if (r.userId === 'd4f7f982-0f29-44a5-b440-b4c885fcd8f8') return false;
+    return true;
+  });
   if (sortParam === 'weekly') {
     activeEntries.sort((a, b) => {
       const bW = Number(b.weeklyPoints || 0);
@@ -3148,14 +3157,16 @@ function reconcileScholarsRegistry(scholars) {
         latestActive = raw.lastActive;
       }
 
-      // Best avatar: prefer image URI/URL over default emoji
+      // Best avatar: if raw has a valid updated avatar, apply it
       let bestAvatar = existing.avatar || '👩‍🔬';
-      const isRawImg = raw.avatar && (raw.avatar.startsWith('data:image/') || raw.avatar.startsWith('http://') || raw.avatar.startsWith('https://') || raw.avatar.startsWith('/assets/'));
-      const isExistImg = bestAvatar && (bestAvatar.startsWith('data:image/') || bestAvatar.startsWith('http://') || bestAvatar.startsWith('https://') || bestAvatar.startsWith('/assets/'));
-      if (isRawImg && !isExistImg) {
-        bestAvatar = raw.avatar;
-      } else if (!isExistImg && raw.avatar && raw.avatar !== '👩‍🔬') {
-        bestAvatar = raw.avatar;
+      if (raw.avatar && typeof raw.avatar === 'string' && raw.avatar.trim()) {
+        const rawTrimmed = raw.avatar.trim();
+        const isRawCustom = rawTrimmed.startsWith('data:image/') || /^https?:\/\//i.test(rawTrimmed) || /^\/?assets\//i.test(rawTrimmed);
+        if (isRawCustom) {
+          bestAvatar = rawTrimmed;
+        } else if (rawTrimmed !== '👩‍🔬' || !bestAvatar) {
+          bestAvatar = rawTrimmed;
+        }
       }
 
       const merged = {
@@ -3425,6 +3436,68 @@ async function handleProfileSync(req, res) {
   });
 }
 
+/**
+ * GET /api/profile
+ * Authenticated endpoint: returns persistent student profile including custom avatar.
+ */
+async function handleProfileGet(req, res) {
+  const authHeader = req.headers.authorization || req.headers.Authorization;
+  if (!authHeader || typeof authHeader !== 'string' || !authHeader.startsWith('Bearer ')) {
+    return sendJson(req, res, 401, {
+      ok: false,
+      error: 'UNAUTHENTICATED',
+      message: 'Authentication required. Please provide a Bearer token.'
+    });
+  }
+
+  const token = authHeader.slice(7).trim();
+  const user = await verifySupabaseToken(token);
+  if (!user || (!user.id && !user.sub)) {
+    return sendJson(req, res, 401, {
+      ok: false,
+      error: 'INVALID_TOKEN',
+      message: 'Session token invalid or expired. Please sign in again.'
+    });
+  }
+
+  const uid = resolveCanonicalScholarId(user.id || user.sub);
+  const scholar = getScholarFromRegistry(uid);
+
+  if (scholar) {
+    return sendJson(req, res, 200, {
+      ok: true,
+      profile: {
+        id: uid,
+        email: scholar.email || user.email || '',
+        displayName: scholar.name || 'Scholar',
+        username: scholar.username || 'scholar',
+        avatar: scholar.avatar || '👩‍🔬',
+        lifetimePoints: Number(scholar.lifetimePoints || 0),
+        weeklyPoints: Number(scholar.weeklyPoints || 0),
+        quizzesCompleted: Number(scholar.quizzesCompleted || 0),
+        createdAt: scholar.createdAt
+      }
+    });
+  }
+
+  const meta = user.user_metadata || user.raw_user_meta_data || {};
+  const email = user.email || '';
+  return sendJson(req, res, 200, {
+    ok: true,
+    profile: {
+      id: uid,
+      email,
+      displayName: resolveCleanScholarName(meta.full_name || meta.name || '', email),
+      username: resolveCleanScholarUsername(meta.username || '', email),
+      avatar: meta.avatar || '👩‍🔬',
+      lifetimePoints: 0,
+      weeklyPoints: 0,
+      quizzesCompleted: 0,
+      createdAt: user.created_at || new Date().toISOString()
+    }
+  });
+}
+
 // Test-environment mock database store for hermetic analytics unit tests
 const testDatabaseStore = {
   auth_users: [],
@@ -3522,6 +3595,8 @@ function isUserEmailVerified(user) {
   if (user.email_confirmed_at || user.confirmed_at) return true;
   if (user.app_metadata && user.app_metadata.provider === 'google') return true;
   if (Array.isArray(user.identities) && user.identities.some(i => i.provider === 'google' && i.identity_data && i.identity_data.email_verified)) return true;
+  if (user.user_metadata && (user.user_metadata.email_verified === true || user.user_metadata.email_verified === 'true')) return true;
+  if (user.raw_user_meta_data && (user.raw_user_meta_data.email_verified === true || user.raw_user_meta_data.email_verified === 'true')) return true;
   return false;
 }
 
@@ -4149,7 +4224,7 @@ async function fetchUnifiedStudentData(config, adminToken) {
 
       const emailVerified = reg?.emailVerified !== undefined
         ? Boolean(reg.emailVerified)
-        : (isUserEmailVerified(reg) || Boolean(p?.email));
+        : Boolean(isUserEmailVerified(p) || isUserEmailVerified(reg) || p?.email_confirmed_at);
 
       const hasProf = Boolean(p && (p.display_name || p.username));
       const rawName = p?.display_name || reg?.name || '';
@@ -5616,6 +5691,11 @@ const server = http.createServer((req, res) => {
     return handleProfileSync(req, res);
   }
 
+  // Student Profile Retrieval Route
+  if (pathname === '/api/profile' && method === 'GET') {
+    return handleProfileGet(req, res);
+  }
+
   // Activity Tracking Route
   if (pathname === '/api/activity/track' && method === 'POST') {
     return handleActivityTrack(req, res);
@@ -5835,5 +5915,7 @@ module.exports = {
   handleAchievements,
   handleAchievementEvent,
   handleAchievementsReconcile,
-  handleProfileSync
+  handleProfileSync,
+  handleProfileGet,
+  isUserEmailVerified
 };

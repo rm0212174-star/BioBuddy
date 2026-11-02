@@ -1053,7 +1053,7 @@ document.addEventListener('DOMContentLoaded', () => {
         .map((s, idx) => `
           <div class="podium-mini-row">
             <div class="podium-rank-badge rank-${s.rank || (idx + 1)}">#${s.rank || (idx + 1)}</div>
-            <div class="podium-mini-avatar">${(window.BioBuddyIcons) ? window.BioBuddyIcons.get(s.avatar || 'user', { size: 16 }) : (s.avatar || '👤')}</div>
+            <div class="podium-mini-avatar">${(s.avatar && (s.avatar.startsWith('data:image/') || s.avatar.startsWith('http'))) ? `<img src="${escapeHtml(s.avatar)}" alt="" style="width:16px; height:16px; border-radius:50%; object-fit:cover;" onerror="this.outerHTML='👤'" />` : ((window.BioBuddyIcons) ? window.BioBuddyIcons.get(s.avatar || 'user', { size: 16 }) : (s.avatar || '👤'))}</div>
             <div class="podium-mini-meta">
               <span class="podium-mini-name">${escapeHtml(s.displayName || s.name || s.username || 'Scholar')}</span>
               <span class="podium-mini-pts">${(s.weeklyPoints !== undefined && s.weeklyPoints !== null) ? s.weeklyPoints : (s.lifetimePoints !== undefined ? s.lifetimePoints : (s.score || 0))} pts</span>
@@ -4051,6 +4051,18 @@ document.addEventListener('DOMContentLoaded', () => {
   // ----------------------------------------------------------------------------
   // 11. LEADERBOARD & SCHOLAR RANKINGS (DUAL TABS: VERIFIED & PREVIEW)
   // ----------------------------------------------------------------------------
+  function renderAppAvatar(avatar, size = 18) {
+    if (!avatar) return '👤';
+    const str = String(avatar).trim();
+    if (str.startsWith('data:image/') || /^https?:\/\//i.test(str) || /^\/?assets\//i.test(str)) {
+      return `<img src="${escapeHtml(str)}" alt="" style="width:${size}px; height:${size}px; border-radius:50%; object-fit:cover; display:inline-block; vertical-align:middle;" onerror="this.outerHTML='👤'" />`;
+    }
+    if (window.BioBuddyIcons && typeof window.BioBuddyIcons.get === 'function') {
+      return window.BioBuddyIcons.get(str || 'user', { size });
+    }
+    return escapeHtml(str);
+  }
+
   async function renderLeaderboard() {
     if (!gamification) return;
     const student = gamification.getStudent();
@@ -4065,7 +4077,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const totalPoints = student.lifetimePoints || 0;
     const hasActivity = totalPoints > 0 || (student.quizzesCompleted || 0) > 0;
 
-    if (myRankAvatar) { if (window.BioBuddyIcons) myRankAvatar.innerHTML = window.BioBuddyIcons.get(student.avatar || 'user', { size: 24 }); else myRankAvatar.textContent = student.avatar || '👤'; }
+    if (myRankAvatar) {
+      const isImg = student.avatar && (student.avatar.startsWith('data:image/') || student.avatar.startsWith('http'));
+      if (isImg) {
+        myRankAvatar.innerHTML = `<img src="${escapeHtml(student.avatar)}" alt="" style="width:100%; height:100%; border-radius:50%; object-fit:cover;" onerror="this.outerHTML='👤'" />`;
+      } else if (window.BioBuddyIcons) {
+        myRankAvatar.innerHTML = window.BioBuddyIcons.get(student.avatar || 'user', { size: 24 });
+      } else {
+        myRankAvatar.textContent = student.avatar || '👤';
+      }
+    }
     if (myRankName) myRankName.textContent = myDisplayName;
     if (myRankTier) {
       myRankTier.textContent = totalPoints >= 1000
@@ -4291,7 +4312,7 @@ document.addEventListener('DOMContentLoaded', () => {
                   <td style="font-weight:800; color:var(--text-main);">#${s.rank}</td>
                   <td>
                     <div style="display:flex; align-items:center; gap:0.6rem;">
-                      <span class="table-avatar">${(window.BioBuddyIcons && typeof window.BioBuddyIcons.get === 'function') ? window.BioBuddyIcons.get(s.avatar || 'user', { size: 18 }) : (s.avatar || '👤')}</span>
+                      <span class="table-avatar">${renderAppAvatar(s.avatar, 20)}</span>
                       <div>
                         <div style="font-weight:600; color:var(--text-main); display:flex; align-items:center; gap:0.35rem;">
                           <span>${escapeHtml(s.displayName || s.name || 'Scholar')}</span>
@@ -4438,7 +4459,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <td style="font-weight:800; color:var(--text-main);">#${s.rank}</td>
               <td>
                 <div style="display:flex; align-items:center; gap:0.6rem;">
-                  <span class="table-avatar">${(window.BioBuddyIcons && typeof window.BioBuddyIcons.get === 'function') ? window.BioBuddyIcons.get(s.avatar || 'user', { size: 18 }) : (s.avatar || '👤')}</span>
+                  <span class="table-avatar">${renderAppAvatar(s.avatar, 20)}</span>
                   <div>
                     <div style="display:flex; align-items:center; gap:0.35rem;">
                       <span style="font-weight:600; color:var(--text-main);">${escapeHtml(s.displayName || s.name || 'Scholar')}</span>
