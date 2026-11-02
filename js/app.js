@@ -4680,8 +4680,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnCancelProfile = document.getElementById('btnCancelProfile');
 
   if (btnUploadPhoto && profilePhotoInput) {
-    btnUploadPhoto.addEventListener('click', () => {
-      profilePhotoInput.click();
+    btnUploadPhoto.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        profilePhotoInput.click();
+      }
     });
 
     profilePhotoInput.addEventListener('change', (e) => {

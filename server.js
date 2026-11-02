@@ -3104,6 +3104,12 @@ function isUuidString(str) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str.trim());
 }
 
+function isJwtString(str) {
+  if (!str || typeof str !== 'string') return false;
+  const parts = str.trim().split('.');
+  return parts.length === 3 && parts[0].startsWith('eyJ');
+}
+
 function resolveCanonicalScholarId(id) {
   if (!id || typeof id !== 'string') return id;
   const trimmed = id.trim();
@@ -3350,46 +3356,90 @@ function upsertScholarInRegistry(scholarInfo) {
 
 async function syncProfileRowToCloud(config, token, profileData) {
   if (!config.url || !profileData || !profileData.id) return false;
-  const keyToUse = config.serviceRoleKey || config.anonKey;
-  if (!keyToUse) return false;
-  const tokenToUse = config.serviceRoleKey || token || config.anonKey;
-  try {
-    // Attempt 1: PATCH existing profile row by id
-    const patchRes = await fetch(`${config.url}/rest/v1/profiles?id=eq.${encodeURIComponent(profileData.id)}`, {
-      method: 'PATCH',
-      headers: {
-        'apikey': keyToUse,
-        'Authorization': `Bearer ${tokenToUse}`,
-        'Content-Type': 'application/json',
-        'Prefer': 'return=representation'
-      },
-      body: JSON.stringify(profileData)
-    });
 
-    if (patchRes.ok) {
-      const rows = await patchRes.json().catch(() => []);
-      if (Array.isArray(rows) && rows.length > 0) {
-        return true;
-      }
-    }
+  const apikey = config.anonKey || config.serviceRoleKey || '';
+  if (!apikey) return false;
 
-    // Attempt 2: If patch returned empty (row does not exist yet) or failed, try POST with merge-duplicates
-    const postRes = await fetch(`${config.url}/rest/v1/profiles`, {
-      method: 'POST',
-      headers: {
-        'apikey': keyToUse,
-        'Authorization': `Bearer ${tokenToUse}`,
-        'Content-Type': 'application/json',
-        'Prefer': 'resolution=merge-duplicates,return=representation'
-      },
-      body: JSON.stringify(profileData)
-    });
+  // Determine candidate tokens and prioritize valid JWTs
+  const userTokenIsJwt = isJwtString(token);
+  const serviceKeyIsJwt = isJwtString(config.serviceRoleKey);
 
-    return postRes.ok;
-  } catch (err) {
-    console.warn('[SyncProfile] Error updating profile row in cloud:', err.message);
-    return false;
+  const candidateTokens = [];
+  // 1. service_role JWT if valid (bypasses RLS)
+  if (serviceKeyIsJwt) candidateTokens.push(config.serviceRoleKey.trim());
+  // 2. student/user Bearer JWT if valid (carries student's auth.uid() identity for RLS)
+  if (userTokenIsJwt && !candidateTokens.includes(token.trim())) candidateTokens.push(token.trim());
+  // 3. Fallback candidates if no confirmed JWT
+  if (candidateTokens.length === 0) {
+    if (config.serviceRoleKey && config.serviceRoleKey.trim()) candidateTokens.push(config.serviceRoleKey.trim());
+    if (token && token.trim() && !candidateTokens.includes(token.trim())) candidateTokens.push(token.trim());
+    if (config.anonKey && config.anonKey.trim() && !candidateTokens.includes(config.anonKey.trim())) candidateTokens.push(config.anonKey.trim());
   }
+
+  // Ensure full payload with defaults for non-null columns
+  const fullPayload = {
+    id: profileData.id,
+    avatar: profileData.avatar,
+    updated_at: profileData.updated_at || new Date().toISOString()
+  };
+  if (profileData.email) fullPayload.email = profileData.email;
+  if (profileData.display_name || profileData.name) {
+    fullPayload.display_name = profileData.display_name || profileData.name;
+  }
+  if (profileData.username) fullPayload.username = profileData.username;
+  if (profileData.bio !== undefined) fullPayload.bio = profileData.bio;
+  if (profileData.course !== undefined) fullPayload.course = profileData.course;
+  if (profileData.institution !== undefined) fullPayload.institution = profileData.institution;
+  if (profileData.interests !== undefined) fullPayload.interests = profileData.interests;
+
+  for (const currentToken of candidateTokens) {
+    try {
+      // Attempt 1: PATCH existing profile row by id
+      const patchRes = await fetch(`${config.url}/rest/v1/profiles?id=eq.${encodeURIComponent(profileData.id)}`, {
+        method: 'PATCH',
+        headers: {
+          'apikey': apikey,
+          'Authorization': `Bearer ${currentToken}`,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=representation'
+        },
+        body: JSON.stringify(profileData)
+      });
+
+      if (patchRes.ok) {
+        const rows = await patchRes.json().catch(() => []);
+        if (Array.isArray(rows) && rows.length > 0) {
+          return true;
+        }
+      } else {
+        const patchErr = await patchRes.text().catch(() => '');
+        console.warn(`[SyncProfile] PATCH returned HTTP ${patchRes.status}:`, patchErr);
+      }
+
+      // Attempt 2: If patch returned empty (row does not exist yet) or failed, try POST with ?on_conflict=id
+      const postRes = await fetch(`${config.url}/rest/v1/profiles?on_conflict=id`, {
+        method: 'POST',
+        headers: {
+          'apikey': apikey,
+          'Authorization': `Bearer ${currentToken}`,
+          'Content-Type': 'application/json',
+          'Prefer': 'resolution=merge-duplicates,return=representation'
+        },
+        body: JSON.stringify(fullPayload)
+      });
+
+      if (postRes.ok) {
+        return true;
+      } else {
+        const postErr = await postRes.text().catch(() => '');
+        console.warn(`[SyncProfile] POST upsert returned HTTP ${postRes.status}:`, postErr);
+      }
+    } catch (err) {
+      console.warn('[SyncProfile] Network error updating profile row in cloud:', err.message);
+    }
+  }
+
+  return false;
 }
 
 /**
@@ -3942,17 +3992,24 @@ async function handleProfileAvatar(req, res) {
   const isRemoval = body.action === 'remove' || req.method === 'DELETE';
 
   if (isRemoval) {
+    const scholar = getScholarFromRegistry(targetUserId, user.email);
+    const studentEmail = user.email || scholar?.email || '';
+    const studentName = scholar?.name || user.user_metadata?.full_name || 'Scholar';
+    const studentUsername = scholar?.username || user.user_metadata?.username || (studentEmail ? studentEmail.split('@')[0] : 'scholar');
+
     // 1. Revert avatar in Supabase profiles
     if (config.configured && config.url) {
       await syncProfileRowToCloud(config, token, {
         id: targetUserId,
+        email: studentEmail,
+        display_name: studentName,
+        username: studentUsername,
         avatar: '👩‍🔬',
         updated_at: new Date().toISOString()
       });
     }
 
     // 2. Revert in persistent registry
-    const scholar = getScholarFromRegistry(targetUserId, user.email);
     if (scholar) {
       scholar.avatar = '👩‍🔬';
       upsertScholarInRegistry(scholar);
@@ -3986,16 +4043,24 @@ async function handleProfileAvatar(req, res) {
 
   const persistentAvatarUrl = persistResult.avatarUrl;
 
-  // Step 3: Update database profile (public.profiles) using serviceRoleKey or user token
+  const scholar = getScholarFromRegistry(targetUserId, user.email);
+  const studentEmail = user.email || scholar?.email || '';
+  const studentName = scholar?.name || user.user_metadata?.full_name || user.raw_user_meta_data?.full_name || 'Scholar';
+  const studentUsername = scholar?.username || user.user_metadata?.username || (studentEmail ? studentEmail.split('@')[0] : 'scholar');
+
+  // Step 3: Update database profile (public.profiles) using user token or serviceRoleKey
   let dbUpdateSuccess = true;
   if (config.configured && config.url) {
     const dbOk = await syncProfileRowToCloud(config, token, {
       id: targetUserId,
+      email: studentEmail,
+      display_name: studentName,
+      username: studentUsername,
       avatar: persistentAvatarUrl,
       updated_at: new Date().toISOString()
     });
     if (!dbOk && config.serviceRoleKey && process.env.NODE_ENV !== 'test') {
-      console.error(`[Avatar] Failed to persist profile avatar in database for ${targetUserId}`);
+      console.error(`[Avatar] Failed to persist profile avatar in database for ${targetUserId}. Check table permissions or service role key.`);
       dbUpdateSuccess = false;
     }
   }

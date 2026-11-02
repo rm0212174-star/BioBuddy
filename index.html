@@ -3011,10 +3011,10 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
             <div class="profile-sidebar-card">
               <div class="profile-avatar-giant" id="profileAvatarBig"><i data-lucide="user" style="width:48px; height:48px;"></i></div>
               <div class="profile-photo-actions" style="display:flex; gap:0.4rem; justify-content:center; margin-top:0.4rem; margin-bottom:0.75rem; flex-wrap:wrap;">
-                <input type="file" id="profilePhotoInput" accept="image/png, image/jpeg, image/webp" style="display:none;" aria-label="Upload profile photo">
-                <button type="button" class="ai-btn-sm" id="btnUploadPhoto" title="Upload avatar photo from device (JPG, PNG, WebP)">
+                <input type="file" id="profilePhotoInput" accept="image/*,image/jpeg,image/png,image/webp" class="visually-hidden-file-input" aria-label="Upload profile photo">
+                <label for="profilePhotoInput" class="ai-btn-sm" id="btnUploadPhoto" role="button" tabindex="0" title="Upload avatar photo from device (JPG, PNG, WebP)" style="cursor:pointer; display:inline-flex; align-items:center;">
                   <i data-lucide="camera" class="btn-icon"></i> Upload Photo
-                </button>
+                </label>
                 <button type="button" class="ai-btn-sm" id="btnRemovePhoto" title="Remove custom photo and use icon avatar" style="display:none;">
                   <i data-lucide="trash-2" class="btn-icon"></i> Remove
                 </button>
