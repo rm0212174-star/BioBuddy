@@ -406,7 +406,7 @@
     }
 
     getAccuracy() {
-      if (!this.profile.quizzesTotalQuestions || this.profile.quizzesTotalQuestions === 0) return 85;
+      if (!this.profile.quizzesTotalQuestions || this.profile.quizzesTotalQuestions === 0) return 0;
       return Math.round((this.profile.quizzesCorrect / this.profile.quizzesTotalQuestions) * 100);
     }
 

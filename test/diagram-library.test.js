@@ -314,7 +314,7 @@ runTest('BioBuddyGamification provides required compatibility methods for dashbo
   const student = inst.getStudent();
   assert.ok(student && typeof student === 'object', 'getStudent must return student object');
   assert.ok(student.rank, 'Student must have rank');
-  assert.ok(student.accuracy, 'Student must have accuracy');
+  assert.ok(student.accuracy !== undefined && student.accuracy !== null, 'Student must have accuracy');
 });
 runTest('Diagram search filter correctly resolves keyword and category queries', () => {
   // Test search for "CRISPR"

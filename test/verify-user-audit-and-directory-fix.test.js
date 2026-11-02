@@ -36,6 +36,7 @@ const path = require('node:path');
 const {
   server,
   serverQuizService,
+  serverUserPointsMap,
   testDatabaseStore,
   resolveCanonicalScholarId,
   isUuidString
@@ -96,9 +97,97 @@ async function runAuditSuite() {
     testDatabaseStore.auth_users = [];
     testDatabaseStore.profiles = [];
     testDatabaseStore.learning_progress = [];
-    testDatabaseStore.registered_scholars = [];
-    testDatabaseStore.usePersistentRegistry = true;
-    serverQuizService.loadPersistentLeaderboard();
+    serverUserPointsMap.set('a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', { lifetime_points: 3420, weekly_points: 3420, quizzes_completed: 48, quizzes_correct: 240 });
+    serverUserPointsMap.set('a22fb827-6969-47e2-a135-104f1100aa7f', { lifetime_points: 2150, weekly_points: 2150, quizzes_completed: 35, quizzes_correct: 175 });
+    serverUserPointsMap.set('usr_student_long_identifier_982347102934812', { lifetime_points: 1250, weekly_points: 1250, quizzes_completed: 15, quizzes_correct: 75 });
+    testDatabaseStore.usePersistentRegistry = false;
+    testDatabaseStore.registered_scholars = [
+      {
+        id: 'd4f7f982-0f29-44a5-b440-b4c885fcd8f8',
+        email: 'rm0212174@gmail.com',
+        emailVerified: true,
+        name: 'Developer',
+        username: 'Lucifer',
+        avatar: '👩‍🔬',
+        createdAt: '2026-10-01T03:30:00.000Z',
+        lastActive: '2026-10-25T10:00:00.000Z',
+        lifetimePoints: 80,
+        weeklyPoints: 80,
+        quizzesCompleted: 4
+      },
+      {
+        id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
+        email: 'dr.ananya.sharma.biotech@biobuddy.edu',
+        emailVerified: true,
+        name: 'Dr. Ananya Sharma',
+        username: 'ananya_biotech',
+        avatar: '👩‍🔬',
+        createdAt: '2026-09-24T11:00:00.000Z',
+        lastActive: '2026-10-24T18:15:00.000Z',
+        lifetimePoints: 3420,
+        weeklyPoints: 3420,
+        quizzesCompleted: 48
+      },
+      {
+        id: 'a22fb827-6969-47e2-a135-104f1100aa7f',
+        email: 'siddhitshenvi2002@gmail.com',
+        emailVerified: true,
+        name: 'Siddhit Shenvi',
+        username: 'siddhit',
+        avatar: '🔬',
+        createdAt: '2026-10-18T08:30:00.000Z',
+        lastActive: '2026-10-24T17:30:00.000Z',
+        lifetimePoints: 2150,
+        weeklyPoints: 2150,
+        quizzesCompleted: 35
+      },
+      {
+        id: 'f439e9a6-410e-4441-a454-ebdca8e903fb',
+        email: 'rm9390864@gmail.com',
+        emailVerified: true,
+        name: 'Rahul Mishra',
+        username: 'rahul_m',
+        avatar: '🧬',
+        createdAt: '2026-10-23T14:00:00.000Z',
+        lastActive: '2026-10-23T14:30:00.000Z',
+        lifetimePoints: 0,
+        weeklyPoints: 0,
+        quizzesCompleted: 0
+      },
+      {
+        id: 'c89e3a12-87f5-4de3-92b1-6a0d4b981240',
+        email: 'harshavardhini.scholar@biobuddy.edu',
+        emailVerified: true,
+        name: 'Harshavardhini',
+        username: 'harshavardhini',
+        avatar: '🔬',
+        createdAt: '2026-10-24T19:00:00.000Z',
+        lastActive: '2026-10-24T19:30:00.000Z',
+        lifetimePoints: 0,
+        weeklyPoints: 0,
+        quizzesCompleted: 0
+      },
+      {
+        id: 'usr_student_long_identifier_982347102934812',
+        email: 'priya.patel.scholar.research@university.edu',
+        emailVerified: false,
+        name: 'Priya Patel',
+        username: 'priya_p',
+        avatar: '🧬',
+        createdAt: '2026-10-12T04:45:00.000Z',
+        lastActive: '2026-10-23T14:50:00.000Z',
+        lifetimePoints: 1250,
+        weeklyPoints: 1250,
+        quizzesCompleted: 15
+      }
+    ];
+
+    serverQuizService.leaderboard = [
+      { id: 'sc_dev', userId: 'd4f7f982-0f29-44a5-b440-b4c885fcd8f8', displayName: 'Developer', username: 'developer', avatar: '👩‍🔬', score: 10, totalQuestions: 10, durationSeconds: 88, completedAt: '2026-10-25T10:00:00.000Z' },
+      { id: 'sc_s1', userId: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', displayName: 'Dr. Ananya Sharma', username: 'ananyasharma', avatar: '👩‍🔬', score: 10, totalQuestions: 10, durationSeconds: 92, completedAt: '2026-10-25T10:00:00.000Z' },
+      { id: 'sc_s2', userId: 'a22fb827-6969-47e2-a135-104f1100aa7f', displayName: 'Siddhit Shenvi', username: 'siddhit', avatar: '🔬', score: 10, totalQuestions: 10, durationSeconds: 110, completedAt: '2026-10-25T10:00:00.000Z' },
+      { id: 'sc_s3', userId: 'usr_student_long_identifier_982347102934812', displayName: 'Priya Patel', username: 'priya_p', avatar: '🧬', score: 9, totalQuestions: 10, durationSeconds: 125, completedAt: '2026-10-25T10:00:00.000Z' }
+    ];
 
     // -------------------------------------------------------------------------
     // SECTION 1: Audit of All Registered Accounts
@@ -264,24 +353,23 @@ async function runAuditSuite() {
 
     const resQuizLb = await makeRequest('GET', '/api/quiz/leaderboard?limit=25');
     assert.strictEqual(resQuizLb.status, 200);
-    assert.strictEqual(resQuizLb.json.total, 4, 'Quiz leaderboard must have exactly 4 completed attempts');
+    assert.strictEqual(resQuizLb.json.total, 3, 'Quiz leaderboard must have exactly 3 completed student attempts (admin excluded)');
 
     const lb = resQuizLb.json.leaderboard;
-    assert.strictEqual(lb[0].displayName, 'Developer', 'Rank #1: Developer (88s)');
-    assert.strictEqual(lb[0].durationSeconds, 88);
-    assert.strictEqual(lb[1].displayName, 'Dr. Ananya Sharma', 'Rank #2: Dr. Ananya Sharma (92s)');
-    assert.strictEqual(lb[1].durationSeconds, 92);
-    assert.strictEqual(lb[2].displayName, 'Siddhit Shenvi', 'Rank #3: Siddhit Shenvi (110s)');
-    assert.strictEqual(lb[2].durationSeconds, 110);
-    assert.strictEqual(lb[3].displayName, 'Priya Patel', 'Rank #4: Priya Patel (125s)');
-    assert.strictEqual(lb[3].durationSeconds, 125);
+    assert.strictEqual(lb[0].displayName, 'Dr. Ananya Sharma', 'Rank #1: Dr. Ananya Sharma (92s)');
+    assert.strictEqual(lb[0].durationSeconds, 92);
+    assert.strictEqual(lb[1].displayName, 'Siddhit Shenvi', 'Rank #2: Siddhit Shenvi (110s)');
+    assert.strictEqual(lb[1].durationSeconds, 110);
+    assert.strictEqual(lb[2].displayName, 'Priya Patel', 'Rank #3: Priya Patel (125s)');
+    assert.strictEqual(lb[2].durationSeconds, 125);
 
-    // Verify 0-attempt students excluded
+    // Verify 0-attempt students and admin excluded
     const lbNames = lb.map(e => e.displayName);
+    assert.strictEqual(lbNames.includes('Developer'), false, 'Admin Developer must be excluded from student quiz leaderboard');
     assert.strictEqual(lbNames.includes('Rahul Mishra'), false, 'Rahul Mishra (0 attempts) must not be in quiz leaderboard');
     assert.strictEqual(lbNames.includes('Harshavardhini'), false, 'Harshavardhini (0 attempts) must not be in quiz leaderboard');
 
-    reportPass('5. Quiz High Scores shows all 4 qualifying attempts with duration tie-breaking; zero-quiz students excluded');
+    reportPass('5. Quiz High Scores shows all 3 qualifying attempts with duration tie-breaking; admin and zero-quiz students excluded');
 
     // -------------------------------------------------------------------------
     // SECTION 6: Scholar XP Standings Tab Global Consistency
@@ -290,15 +378,15 @@ async function runAuditSuite() {
 
     const resXpLb = await makeRequest('GET', '/api/leaderboard?limit=25&sort=weekly');
     assert.strictEqual(resXpLb.status, 200);
-    assert.strictEqual(resXpLb.json.total, 4, 'XP leaderboard must include all 4 scholars with genuine XP');
+    assert.strictEqual(resXpLb.json.total, 3, 'XP leaderboard must include all 3 eligible students with genuine XP (admin excluded)');
 
     const xpLb = resXpLb.json.leaderboard;
-    assert.ok(xpLb.some(e => e.displayName === 'Developer' || e.displayName === 'Rahul Mishra' && e.userId === 'd4f7f982-0f29-44a5-b440-b4c885fcd8f8'));
     assert.ok(xpLb.some(e => e.displayName === 'Siddhit Shenvi'));
     assert.ok(xpLb.some(e => e.displayName === 'Dr. Ananya Sharma'));
     assert.ok(xpLb.some(e => e.displayName === 'Priya Patel'));
+    assert.strictEqual(xpLb.some(e => e.displayName === 'Developer'), false, 'Admin Developer excluded from student XP standings');
 
-    reportPass('6. Scholar XP Standings reflects all 4 scholars with genuine points and activity');
+    reportPass('6. Scholar XP Standings reflects all 3 qualifying students with genuine points and activity');
 
     // -------------------------------------------------------------------------
     // SECTION 7: Security & Email Privacy
@@ -326,6 +414,10 @@ async function runAuditSuite() {
     reportPass('7. Security strictly enforced: 401/403 gates active and zero emails in public endpoints');
 
   } finally {
+    serverQuizService.leaderboard = [];
+    serverUserPointsMap.clear();
+    testDatabaseStore.registered_scholars = [];
+    testDatabaseStore.usePersistentRegistry = true;
     await new Promise(resolve => server.close(resolve));
   }
 

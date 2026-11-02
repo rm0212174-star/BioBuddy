@@ -24,7 +24,8 @@ const {
   handleQuizStart,
   handleQuizFinish,
   loadPersistentScholarsRegistry,
-  upsertScholarInRegistry
+  upsertScholarInRegistry,
+  serverUserPointsMap
 } = require('../server.js');
 
 let passedTests = 0;
@@ -94,6 +95,32 @@ async function runTests() {
   // --- 1. Shared Global Source of Truth across Accounts ---
   console.log('--- 1. Shared Global Source of Truth across Student Accounts ---');
   try {
+    // Populate isolated test scholar points for hermetic verification
+    serverUserPointsMap.set('test_scholar_alpha', {
+      user_id: 'test_scholar_alpha',
+      lifetime_points: 350,
+      weekly_points: 250,
+      quizzes_completed: 5,
+      quizzes_correct: 25,
+      streak_days: 3
+    });
+    serverUserPointsMap.set('test_scholar_beta', {
+      user_id: 'test_scholar_beta',
+      lifetime_points: 200,
+      weekly_points: 180,
+      quizzes_completed: 3,
+      quizzes_correct: 15,
+      streak_days: 2
+    });
+    serverUserPointsMap.set('test_scholar_gamma', {
+      user_id: 'test_scholar_gamma',
+      lifetime_points: 150,
+      weekly_points: 100,
+      quizzes_completed: 2,
+      quizzes_correct: 10,
+      streak_days: 1
+    });
+
     const { req: req1, res: res1 } = createMockReqRes({
       method: 'GET',
       url: '/api/leaderboard?limit=25&sort=weekly'
@@ -262,6 +289,16 @@ async function runTests() {
   try {
     const storageFile = path.join(__dirname, '..', 'data', 'quiz-leaderboard.json');
     assert(fs.existsSync(storageFile), 'data/quiz-leaderboard.json must exist');
+
+    // Populate and persist test entries through QuizServer to test disk round-trip
+    const testPersistServer = new BioBuddyQuizServer({ disableAutoCleanup: true, ephemeral: false });
+    testPersistServer.leaderboard = [
+      { id: 'persist_1', userId: 'user_p1', displayName: 'Scholar P1', username: 'scholar_p1', avatar: '👩‍🔬', score: 10, totalQuestions: 10, durationSeconds: 40, completedAt: new Date().toISOString() },
+      { id: 'persist_2', userId: 'user_p2', displayName: 'Scholar P2', username: 'scholar_p2', avatar: '🧬', score: 8, totalQuestions: 10, durationSeconds: 50, completedAt: new Date().toISOString() },
+      { id: 'persist_3', userId: 'user_p3', displayName: 'Scholar P3', username: 'scholar_p3', avatar: '🔬', score: 6, totalQuestions: 10, durationSeconds: 60, completedAt: new Date().toISOString() }
+    ];
+    testPersistServer.savePersistentLeaderboard();
+
     const raw = fs.readFileSync(storageFile, 'utf8');
     const parsed = JSON.parse(raw);
     assert(Array.isArray(parsed), 'quiz-leaderboard.json must contain an array');
@@ -275,6 +312,11 @@ async function runTests() {
     logPass('5. Standings persist to data/quiz-leaderboard.json and survive server restarts');
   } catch (err) {
     logFail('5. Persistence test failed', err);
+  } finally {
+    // Clear test entries and restore pristine empty state
+    const storageFile = path.join(__dirname, '..', 'data', 'quiz-leaderboard.json');
+    try { fs.writeFileSync(storageFile, '[]\n', 'utf8'); } catch (_) {}
+    serverUserPointsMap.clear();
   }
 
   // --- 6. Client YOU Badge Logic Simulation ---

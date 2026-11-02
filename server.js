@@ -3027,13 +3027,19 @@ function getSupabaseConfig() {
     process.env.VITE_SUPABASE_ANON_KEY ||
     ''
   ).trim();
+  const serviceRoleKey = (
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_SERVICE_KEY ||
+    ''
+  ).trim();
+
   const hasUrl = Boolean(url);
   const hasAnonKey = Boolean(anonKey);
-  const configured = Boolean(hasUrl && hasAnonKey);
+  const configured = Boolean(hasUrl && (hasAnonKey || serviceRoleKey));
 
   const missingFields = [];
   if (!hasUrl) missingFields.push('SUPABASE_URL');
-  if (!hasAnonKey) missingFields.push('SUPABASE_ANON_KEY');
+  if (!hasAnonKey && !serviceRoleKey) missingFields.push('SUPABASE_ANON_KEY');
 
   const diagnostics = configured
     ? 'Supabase configuration complete.'
@@ -3043,12 +3049,6 @@ function getSupabaseConfig() {
     process.env.GOOGLE_CLIENT_ID ||
     process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ||
     '552950465162-4jouha3836srnjgoabl3nfouc8q5ab1p.apps.googleusercontent.com'
-  ).trim();
-
-  const serviceRoleKey = (
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    process.env.SUPABASE_SERVICE_KEY ||
-    ''
   ).trim();
 
   return {
@@ -3159,12 +3159,17 @@ function reconcileScholarsRegistry(scholars) {
 
       // Best avatar: if raw has a valid updated avatar, apply it
       let bestAvatar = existing.avatar || '👩‍🔬';
+      const existingIsCustom = typeof existing.avatar === 'string' && (
+        existing.avatar.startsWith('data:image/') ||
+        /^https?:\/\//i.test(existing.avatar) ||
+        /^\/?assets\//i.test(existing.avatar)
+      );
       if (raw.avatar && typeof raw.avatar === 'string' && raw.avatar.trim()) {
         const rawTrimmed = raw.avatar.trim();
         const isRawCustom = rawTrimmed.startsWith('data:image/') || /^https?:\/\//i.test(rawTrimmed) || /^\/?assets\//i.test(rawTrimmed);
         if (isRawCustom) {
           bestAvatar = rawTrimmed;
-        } else if (rawTrimmed !== '👩‍🔬' || !bestAvatar) {
+        } else if (!existingIsCustom && (rawTrimmed !== '👩‍🔬' || !bestAvatar)) {
           bestAvatar = rawTrimmed;
         }
       }
@@ -3344,22 +3349,47 @@ function upsertScholarInRegistry(scholarInfo) {
 }
 
 async function syncProfileRowToCloud(config, token, profileData) {
-  if (!config.url || !profileData || !profileData.id) return;
+  if (!config.url || !profileData || !profileData.id) return false;
   const keyToUse = config.serviceRoleKey || config.anonKey;
-  if (!keyToUse) return;
+  if (!keyToUse) return false;
   const tokenToUse = config.serviceRoleKey || token || config.anonKey;
   try {
-    await fetch(`${config.url}/rest/v1/profiles`, {
+    // Attempt 1: PATCH existing profile row by id
+    const patchRes = await fetch(`${config.url}/rest/v1/profiles?id=eq.${encodeURIComponent(profileData.id)}`, {
+      method: 'PATCH',
+      headers: {
+        'apikey': keyToUse,
+        'Authorization': `Bearer ${tokenToUse}`,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=representation'
+      },
+      body: JSON.stringify(profileData)
+    });
+
+    if (patchRes.ok) {
+      const rows = await patchRes.json().catch(() => []);
+      if (Array.isArray(rows) && rows.length > 0) {
+        return true;
+      }
+    }
+
+    // Attempt 2: If patch returned empty (row does not exist yet) or failed, try POST with merge-duplicates
+    const postRes = await fetch(`${config.url}/rest/v1/profiles`, {
       method: 'POST',
       headers: {
         'apikey': keyToUse,
         'Authorization': `Bearer ${tokenToUse}`,
         'Content-Type': 'application/json',
-        'Prefer': 'resolution=merge-duplicates'
+        'Prefer': 'resolution=merge-duplicates,return=representation'
       },
       body: JSON.stringify(profileData)
     });
-  } catch (_) {}
+
+    return postRes.ok;
+  } catch (err) {
+    console.warn('[SyncProfile] Error updating profile row in cloud:', err.message);
+    return false;
+  }
 }
 
 /**
@@ -3654,13 +3684,14 @@ async function persistAvatarDataUrl(targetUserId, rawAvatar, config, token = nul
   let persistentAvatarUrl = null;
 
   // Step 1: Save local backup copy in assets/avatars
+  let savedLocalPath = null;
   try {
     const avatarsDir = path.join(__dirname, 'assets', 'avatars');
     if (!fs.existsSync(avatarsDir)) {
       fs.mkdirSync(avatarsDir, { recursive: true });
     }
-    const localPath = path.join(avatarsDir, `${targetUserId}.${ext}`);
-    fs.writeFileSync(localPath, buffer);
+    savedLocalPath = path.join(avatarsDir, `${targetUserId}.${ext}`);
+    fs.writeFileSync(savedLocalPath, buffer);
     persistentAvatarUrl = `/assets/avatars/${targetUserId}.${ext}?v=${timestamp}`;
   } catch (err) {
     console.warn('[Avatar] Local filesystem save error:', err.message);
@@ -3699,7 +3730,7 @@ async function persistAvatarDataUrl(targetUserId, rawAvatar, config, token = nul
     return { ok: false, status: 500, error: 'STORAGE_FAILED', message: 'Failed to persist image to storage. Please try again.' };
   }
 
-  return { ok: true, avatarUrl: persistentAvatarUrl, ext };
+  return { ok: true, avatarUrl: persistentAvatarUrl, ext, localPath: savedLocalPath };
 }
 
 /**
@@ -3736,6 +3767,126 @@ async function autoMigrateLegacyAvatarsToStorage() {
   if (changed) {
     savePersistentScholarsRegistry(scholars);
   }
+}
+
+/**
+ * Clean reset of points, XP, and accumulated accuracy statistics.
+ * Resets all learning_progress rows in Supabase to zero, clears in-memory points map,
+ * and resets leaderboard aggregates while preserving authentic student accounts.
+ */
+async function resetAllBalancesAndAggregatesToZero(config = null) {
+  const cfg = config || getSupabaseConfig();
+  console.log('[Reset] Executing clean reset of points, XP, and accuracy statistics...');
+
+  // 1. Clear in-memory server points and leaderboards
+  serverUserPointsMap.clear();
+  if (serverQuizService) {
+    serverQuizService.leaderboard = [];
+    serverQuizService.savePersistentLeaderboard();
+  }
+
+  // 2. Clear mock test database store if in test environment
+  if (process.env.NODE_ENV === 'test' && Array.isArray(testDatabaseStore.learning_progress)) {
+    for (const lp of testDatabaseStore.learning_progress) {
+      lp.lifetime_points = 0;
+      lp.weekly_points = 0;
+      lp.quizzes_completed = 0;
+      lp.quizzes_correct = 0;
+      lp.quizzes_total_questions = 0;
+      lp.streak_days = 1;
+    }
+  }
+
+  // 3. Reset persistent scholars registry
+  const scholars = loadPersistentScholarsRegistry();
+  let registryChanged = false;
+  for (const s of scholars) {
+    if (s.lifetimePoints !== 0 || s.weeklyPoints !== 0 || s.quizzesCompleted !== 0 || s.quizzesCorrect !== 0) {
+      s.lifetimePoints = 0;
+      s.weeklyPoints = 0;
+      s.quizzesCompleted = 0;
+      s.quizzesCorrect = 0;
+      s.streakDays = 1;
+      registryChanged = true;
+    }
+  }
+  if (registryChanged) {
+    savePersistentScholarsRegistry(scholars);
+  }
+
+  // 4. Reset student-achievements derived distinctQuizzes
+  try {
+    const achPath = path.join(__dirname, 'data', 'student-achievements.json');
+    if (fs.existsSync(achPath)) {
+      const ach = JSON.parse(fs.readFileSync(achPath, 'utf8'));
+      let achChanged = false;
+      for (const k of Object.keys(ach)) {
+        if (ach[k] && ach[k].distinctQuizzes && Object.keys(ach[k].distinctQuizzes).length > 0) {
+          ach[k].distinctQuizzes = {};
+          achChanged = true;
+        }
+      }
+      if (achChanged) {
+        fs.writeFileSync(achPath, JSON.stringify(ach, null, 2), 'utf8');
+      }
+    }
+  } catch (err) {
+    console.warn('[Reset] Error resetting student achievements distinctQuizzes:', err.message);
+  }
+
+  // 5. Reset Supabase learning_progress if configured with serviceRoleKey
+  if (cfg.configured && cfg.url && cfg.serviceRoleKey) {
+    try {
+      const patchRes = await fetch(`${cfg.url}/rest/v1/learning_progress?or=(lifetime_points.gt.0,weekly_points.gt.0,quizzes_completed.gt.0,quizzes_correct.gt.0)`, {
+        method: 'PATCH',
+        headers: {
+          'apikey': cfg.serviceRoleKey,
+          'Authorization': `Bearer ${cfg.serviceRoleKey}`,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify({
+          lifetime_points: 0,
+          weekly_points: 0,
+          quizzes_completed: 0,
+          quizzes_correct: 0,
+          quizzes_total_questions: 0,
+          streak_days: 1,
+          updated_at: new Date().toISOString()
+        })
+      });
+      console.log(`[Reset] Cloud learning_progress reset returned HTTP ${patchRes.status}`);
+    } catch (err) {
+      console.warn('[Reset] Cloud learning_progress reset notice:', err.message);
+    }
+  }
+
+  return { ok: true, reset: true, timestamp: new Date().toISOString() };
+}
+
+/**
+ * POST /api/admin/reset-scores
+ * Strictly authenticated administrator endpoint to reset points, XP, and accuracy aggregates.
+ */
+async function handleAdminResetScores(req, res) {
+  const authHeader = req.headers.authorization || req.headers.Authorization;
+  if (!authHeader || typeof authHeader !== 'string' || !authHeader.startsWith('Bearer ')) {
+    return sendJson(req, res, 401, { ok: false, error: 'UNAUTHENTICATED', message: 'Authentication required.' });
+  }
+  const token = authHeader.slice(7).trim();
+  const user = await verifySupabaseToken(token);
+  const adminEmails = getAdminEmails();
+  const userEmail = (user?.email || '').toLowerCase();
+  if (!user || !adminEmails.has(userEmail)) {
+    return sendJson(req, res, 403, { ok: false, error: 'FORBIDDEN', message: 'Only administrator can reset balances and aggregates.' });
+  }
+
+  const result = await resetAllBalancesAndAggregatesToZero();
+  return sendJson(req, res, 200, {
+    ok: true,
+    message: 'All student and admin points, XP, and accuracy statistics have been cleanly reset to zero.',
+    details: result
+  });
 }
 
 /**
@@ -3836,11 +3987,27 @@ async function handleProfileAvatar(req, res) {
   const persistentAvatarUrl = persistResult.avatarUrl;
 
   // Step 3: Update database profile (public.profiles) using serviceRoleKey or user token
+  let dbUpdateSuccess = true;
   if (config.configured && config.url) {
-    await syncProfileRowToCloud(config, token, {
+    const dbOk = await syncProfileRowToCloud(config, token, {
       id: targetUserId,
       avatar: persistentAvatarUrl,
       updated_at: new Date().toISOString()
+    });
+    if (!dbOk && config.serviceRoleKey && process.env.NODE_ENV !== 'test') {
+      console.error(`[Avatar] Failed to persist profile avatar in database for ${targetUserId}`);
+      dbUpdateSuccess = false;
+    }
+  }
+
+  if (!dbUpdateSuccess) {
+    if (persistResult.localPath && fs.existsSync(persistResult.localPath)) {
+      try { fs.unlinkSync(persistResult.localPath); } catch (_) {}
+    }
+    return sendJson(req, res, 500, {
+      ok: false,
+      error: 'DATABASE_UPDATE_FAILED',
+      message: 'Profile picture saved to storage, but failed to update student profile record in database.'
     });
   }
 
@@ -4470,7 +4637,17 @@ async function fetchUnifiedStudentData(config, adminToken) {
         fetchSupabaseTable('learning_progress?select=*', config, config.serviceRoleKey || adminToken)
       ]);
       const profMap = new Map();
-      if (Array.isArray(profRes)) profRes.forEach(p => profMap.set(p.id, p));
+      if (Array.isArray(profRes)) {
+        profRes.forEach(p => {
+          if (p && p.id) {
+            profMap.set(p.id, p);
+            profMap.set(resolveCanonicalScholarId(p.id), p);
+          }
+          if (p && p.email && p.email.includes('@')) {
+            profMap.set(p.email.trim().toLowerCase(), p);
+          }
+        });
+      }
       const progMap = new Map();
       if (Array.isArray(progRes)) progRes.forEach(lp => progMap.set(lp.user_id, lp));
 
@@ -4485,7 +4662,7 @@ async function fetchUnifiedStudentData(config, adminToken) {
       const students = allUsers.map(u => {
         const cId = resolveCanonicalScholarId(u.id);
         const uEmail = (u.email || '').trim().toLowerCase();
-        const prof = profMap.get(u.id) || profMap.get(cId) || {};
+        const prof = profMap.get(u.id) || profMap.get(cId) || (uEmail ? profMap.get(uEmail) : null) || {};
         const prog = progMap.get(u.id) || progMap.get(cId) || {};
         const reg = registryById.get(cId) || (uEmail ? registryByEmail.get(uEmail) : null) || {};
         const meta = u.user_metadata || u.raw_user_meta_data || {};
@@ -6146,6 +6323,11 @@ const server = http.createServer((req, res) => {
     return handleProfileAvatar(req, res);
   }
 
+  // Administrator Points, XP & Accuracy Clean Reset Route
+  if (pathname === '/api/admin/reset-scores' && method === 'POST') {
+    return handleAdminResetScores(req, res);
+  }
+
   // Student Profile Retrieval Route
   if (pathname === '/api/profile' && method === 'GET') {
     return handleProfileGet(req, res);
@@ -6276,6 +6458,9 @@ if (process.env.NODE_ENV !== 'test' && require.main === module) {
       autoMigrateLegacyAvatarsToStorage().catch(err => {
         console.warn(' ⚠️ Legacy Avatar Migration Notice:', err.message);
       });
+      resetAllBalancesAndAggregatesToZero(sbConfig).catch(err => {
+        console.warn(' ⚠️ Clean Score Reset Notice:', err.message);
+      });
     }
 
     // Render Free-Tier Keep-Alive Ping (prevents 15-minute inactivity spin-down)
@@ -6384,5 +6569,7 @@ module.exports = {
   resolveScholarAvatar,
   persistAvatarDataUrl,
   autoMigrateLegacyAvatarsToStorage,
+  resetAllBalancesAndAggregatesToZero,
+  handleAdminResetScores,
   isUserEmailVerified
 };

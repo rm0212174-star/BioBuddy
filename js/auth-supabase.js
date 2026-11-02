@@ -1074,10 +1074,10 @@
 
         const supabasePromises = (this.client && typeof this.client.from === 'function')
           ? [
-              this.client.from('profiles').select('*').eq('id', userId).maybeSingle().catch(() => ({ data: null })),
-              this.client.from('learning_progress').select('*').eq('user_id', userId).maybeSingle().catch(() => ({ data: null })),
-              this.client.from('user_badges').select('badge_id').eq('user_id', userId).catch(() => ({ data: null })),
-              this.client.from('quiz_scores').select('id, subject_id, score, total_questions, completed_at').eq('user_id', userId).order('completed_at', { ascending: false }).limit(6).catch(() => ({ data: null }))
+              Promise.resolve(this.client.from('profiles').select('*').eq('id', userId).maybeSingle()).catch(() => ({ data: null })),
+              Promise.resolve(this.client.from('learning_progress').select('*').eq('user_id', userId).maybeSingle()).catch(() => ({ data: null })),
+              Promise.resolve(this.client.from('user_badges').select('badge_id').eq('user_id', userId)).catch(() => ({ data: null })),
+              Promise.resolve(this.client.from('quiz_scores').select('id, subject_id, score, total_questions, completed_at').eq('user_id', userId).order('completed_at', { ascending: false }).limit(6)).catch(() => ({ data: null }))
             ]
           : [Promise.resolve({ data: null }), Promise.resolve({ data: null }), Promise.resolve({ data: null }), Promise.resolve({ data: null })];
 
@@ -1175,7 +1175,9 @@
           console.warn('[BioBuddy Auth] Profile upsert error, retrying with minimal fields:', profRes.error.message);
           const minimalProfile = Object.assign({}, profilePayload);
           delete minimalProfile.email;
-          await this.client.from('profiles').upsert(minimalProfile).catch(() => {});
+          try {
+            await Promise.resolve(this.client.from('profiles').upsert(minimalProfile));
+          } catch (_) {}
         }
 
         // 3. Sync earned badges
@@ -1184,7 +1186,9 @@
             user_id: userId,
             badge_id: badgeId
           }));
-          await this.client.from('user_badges').upsert(badgeRows, { onConflict: 'user_id,badge_id' }).catch(() => {});
+          try {
+            await Promise.resolve(this.client.from('user_badges').upsert(badgeRows, { onConflict: 'user_id,badge_id' }));
+          } catch (_) {}
         }
 
         // 4. Synchronize profile with BioBuddy authoritative backend directory
@@ -1251,10 +1255,17 @@
 
       // Also update in client Supabase profiles table if client is authenticated
       if (this.client && this.user && this.user.id) {
-        this.client.from('profiles').update({
-          avatar: data.avatarUrl,
-          updated_at: new Date().toISOString()
-        }).eq('id', this.user.id).catch(() => {});
+        try {
+          const updateQuery = this.client.from('profiles').update({
+            avatar: data.avatarUrl,
+            updated_at: new Date().toISOString()
+          }).eq('id', this.user.id);
+          if (updateQuery) {
+            await Promise.resolve(updateQuery);
+          }
+        } catch (dbErr) {
+          console.warn('[BioBuddy Auth] Client DB profile avatar update notice:', dbErr ? dbErr.message : dbErr);
+        }
       }
 
       return data;
@@ -1287,10 +1298,17 @@
       }
       const data = await res.json();
       if (this.client && this.user && this.user.id) {
-        this.client.from('profiles').update({
-          avatar: '👩‍🔬',
-          updated_at: new Date().toISOString()
-        }).eq('id', this.user.id).catch(() => {});
+        try {
+          const removeQuery = this.client.from('profiles').update({
+            avatar: '👩‍🔬',
+            updated_at: new Date().toISOString()
+          }).eq('id', this.user.id);
+          if (removeQuery) {
+            await Promise.resolve(removeQuery);
+          }
+        } catch (dbErr) {
+          console.warn('[BioBuddy Auth] Client DB profile avatar removal notice:', dbErr ? dbErr.message : dbErr);
+        }
       }
       return data;
     }
@@ -1586,15 +1604,16 @@
         const profileMap = new Map();
 
         if (userIds.length > 0) {
-          const { data: profiles, error: profErr } = await this.client
-            .from('profiles')
-            .select('id, display_name, username, avatar')
-            .in('id', userIds)
-            .catch(() => ({ data: null }));
-
-          if (!profErr && Array.isArray(profiles)) {
-            profiles.forEach(p => profileMap.set(p.id, p));
-          }
+          try {
+            const query = this.client
+              .from('profiles')
+              .select('id, display_name, username, avatar')
+              .in('id', userIds);
+            const { data: profiles, error: profErr } = await Promise.resolve(query);
+            if (!profErr && Array.isArray(profiles)) {
+              profiles.forEach(p => profileMap.set(p.id, p));
+            }
+          } catch (_) {}
         }
 
         const cloudRankedMap = new Map();

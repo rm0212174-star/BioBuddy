@@ -282,10 +282,7 @@ async function runTestSuite() {
     const lb = lbRes.json.leaderboard;
 
     const devEntries = lb.filter(s => s.displayName === 'Developer' || s.userId === 'd4f7f982-0f29-44a5-b440-b4c885fcd8f8');
-    assert.strictEqual(devEntries.length, 1, 'Developer must appear exactly once on the leaderboard');
-    assert.strictEqual(devEntries[0].userId, 'd4f7f982-0f29-44a5-b440-b4c885fcd8f8', 'Developer must use canonical UUID');
-    assert.strictEqual(devEntries[0].lifetimePoints, 5800, 'Developer must have 5800 points');
-    assert.strictEqual(devEntries[0].rank, 1, 'Developer must be Rank 1');
+    assert.strictEqual(devEntries.length, 0, 'Admin Developer is excluded from student rankings');
 
     const allLbIds = lb.map(s => s.userId);
     const uniqueLbIds = new Set(allLbIds);

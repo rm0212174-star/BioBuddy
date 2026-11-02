@@ -894,15 +894,16 @@ document.addEventListener('DOMContentLoaded', () => {
   // ----------------------------------------------------------------------------
   function getSafeStudent() {
     if (!gamification) {
-      return { lifetimePoints: 0, weeklyPoints: 0, streakDays: 1, avatar: '👩‍🔬', rank: '--', accuracy: 100 };
+      return { lifetimePoints: 0, weeklyPoints: 0, streakDays: 1, avatar: '👩‍🔬', rank: '--', accuracy: 0 };
     }
     if (typeof gamification.getStudent === 'function') {
       try { return gamification.getStudent(); } catch (e) {}
     }
     if (gamification.profile) {
-      return Object.assign({ rank: '--', accuracy: 100 }, gamification.profile);
+      const acc = typeof gamification.getAccuracy === 'function' ? gamification.getAccuracy() : 0;
+      return Object.assign({ rank: '--', accuracy: acc }, gamification.profile);
     }
-    return { lifetimePoints: 0, weeklyPoints: 0, streakDays: 1, avatar: '👩‍🔬', rank: '--', accuracy: 100 };
+    return { lifetimePoints: 0, weeklyPoints: 0, streakDays: 1, avatar: '👩‍🔬', rank: '--', accuracy: 0 };
   }
 
   function refreshTopbarProfile() {
@@ -938,7 +939,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (rankEl) rankEl.textContent = (student.rank && student.rank !== '--') ? `#${student.rank}` : '#--';
     if (ptsEl) ptsEl.textContent = student.lifetimePoints || 0;
     if (weeklyEl) weeklyEl.textContent = student.weeklyPoints || 0;
-    if (accEl) accEl.textContent = `${student.accuracy || 100}%`;
+    if (accEl) accEl.textContent = `${student.accuracy !== undefined ? student.accuracy : 0}%`;
     if (streakEl) streakEl.textContent = `${student.streakDays || 1} Day${(student.streakDays || 1) === 1 ? '' : 's'}`;
 
     // Render Daily Scientific Challenge immediately
