@@ -497,6 +497,18 @@
     getRecentActivity() {
       return (this.profile && Array.isArray(this.profile.recentActivity)) ? this.profile.recentActivity : [];
     }
+
+    renderTopbarChip() {
+      if (typeof window !== 'undefined' && window.BioBuddyApp && typeof window.BioBuddyApp.refreshTopbarProfile === 'function') {
+        window.BioBuddyApp.refreshTopbarProfile();
+      }
+    }
+
+    renderProfileView() {
+      if (typeof window !== 'undefined' && window.BioBuddyApp && typeof window.BioBuddyApp.renderProfile === 'function') {
+        window.BioBuddyApp.renderProfile();
+      }
+    }
   }
 
   // Export singleton to global scope

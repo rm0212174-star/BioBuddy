@@ -7956,6 +7956,15 @@ Please provide a rigorous biological interpretation of this experimental dataset
 
   initPwaManager();
 
+  // Export core UI methods for real-time auth/gamification sync across desktop and mobile
+  window.BioBuddyApp = {
+    switchView,
+    refreshTopbarProfile,
+    renderProfile,
+    refreshDashboardWidgets,
+    getSafeStudent
+  };
+
   initTheme();
   handleRoute();
 

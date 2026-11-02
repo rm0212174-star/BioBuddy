@@ -908,8 +908,23 @@
             a.startsWith('assets/') ||
             (a.length <= 8 && a !== 'user' && a !== '👩‍🔬')
           );
-          const localAvatar = gamificationInstance.profile?.avatar;
-          const hasLocalCustom = isCustomAvatar(localAvatar);
+          let localAvatar = gamificationInstance.profile?.avatar;
+          let hasLocalCustom = isCustomAvatar(localAvatar);
+
+          // Auto-migrate legacy base64 avatar from local device storage to persistent cloud Supabase Storage
+          if (localAvatar && typeof localAvatar === 'string' && localAvatar.startsWith('data:image/')) {
+            try {
+              const uploadRes = await this.uploadAvatar(localAvatar);
+              if (uploadRes && uploadRes.avatarUrl) {
+                localAvatar = uploadRes.avatarUrl;
+                gamificationInstance.profile.avatar = uploadRes.avatarUrl;
+                gamificationInstance.saveProfile();
+                hasLocalCustom = true;
+              }
+            } catch (migErr) {
+              console.warn('[BioBuddy Auth] Auto-migration of local avatar failed:', migErr.message);
+            }
+          }
 
           if (cloudData && cloudData.profile) {
             const cloudProf = cloudData.profile;
@@ -976,6 +991,14 @@
             gamificationInstance.saveProfile();
             if (hasLocalCustom && !hasCloudCustom) {
               this.syncProfileToCloud(authenticProfile).catch(() => {});
+            }
+            if (typeof root.BioBuddyApp !== 'undefined') {
+              if (typeof root.BioBuddyApp.refreshTopbarProfile === 'function') {
+                root.BioBuddyApp.refreshTopbarProfile();
+              }
+              if (typeof root.BioBuddyApp.renderProfile === 'function') {
+                root.BioBuddyApp.renderProfile();
+              }
             }
             if (typeof gamificationInstance.renderProfileView === 'function') {
               gamificationInstance.renderProfileView();

@@ -3240,11 +3240,24 @@ function loadPersistentScholarsRegistry() {
   return [];
 }
 
-function getScholarFromRegistry(studentId) {
-  if (!studentId) return null;
+function getScholarFromRegistry(studentId, email = null) {
+  if (!studentId && !email) return null;
+  const canonicalId = studentId ? resolveCanonicalScholarId(studentId) : null;
+  const normEmail = (email && typeof email === 'string' && email.includes('@')) ? email.trim().toLowerCase() : null;
+
+  if (process.env.NODE_ENV === 'test' && Array.isArray(testDatabaseStore.registered_scholars) && testDatabaseStore.registered_scholars.length > 0) {
+    const found = testDatabaseStore.registered_scholars.find(s =>
+      (canonicalId && resolveCanonicalScholarId(s.id) === canonicalId) ||
+      (normEmail && s.email && s.email.trim().toLowerCase() === normEmail)
+    );
+    if (found) return found;
+  }
+
   const scholars = loadPersistentScholarsRegistry();
-  const canonicalId = resolveCanonicalScholarId(studentId);
-  return scholars.find(s => resolveCanonicalScholarId(s.id) === canonicalId) || null;
+  return scholars.find(s =>
+    (canonicalId && resolveCanonicalScholarId(s.id) === canonicalId) ||
+    (normEmail && s.email && s.email.trim().toLowerCase() === normEmail)
+  ) || null;
 }
 
 function savePersistentScholarsRegistry(scholars) {
@@ -3464,7 +3477,8 @@ async function handleProfileGet(req, res) {
   }
 
   const uid = resolveCanonicalScholarId(user.id || user.sub);
-  const scholar = getScholarFromRegistry(uid);
+  const userEmail = (user.email || '').trim().toLowerCase();
+  const scholar = getScholarFromRegistry(uid, userEmail);
   const config = getSupabaseConfig();
 
   let cloudProf = null;
@@ -3481,7 +3495,28 @@ async function handleProfileGet(req, res) {
 
   const meta = user.user_metadata || user.raw_user_meta_data || {};
   const email = user.email || cloudProf?.email || scholar?.email || '';
-  const avatar = resolveScholarAvatar(cloudProf?.avatar, scholar?.avatar, meta);
+  let avatar = resolveScholarAvatar(cloudProf?.avatar, scholar?.avatar, meta);
+
+  // Auto-migrate if avatar in cloud or registry is base64 data URL
+  if (avatar && typeof avatar === 'string' && avatar.startsWith('data:image/')) {
+    try {
+      const persistRes = await persistAvatarDataUrl(uid, avatar, config, config.serviceRoleKey || token);
+      if (persistRes && persistRes.ok && persistRes.avatarUrl) {
+        avatar = persistRes.avatarUrl;
+        if (scholar) {
+          scholar.avatar = persistRes.avatarUrl;
+          upsertScholarInRegistry(scholar);
+        }
+        if (config.configured && config.url) {
+          syncProfileRowToCloud(config, token, {
+            id: uid,
+            avatar: persistRes.avatarUrl,
+            updated_at: new Date().toISOString()
+          }).catch(() => {});
+        }
+      }
+    } catch (_) {}
+  }
   const displayName = resolveCleanScholarName(cloudProf?.display_name || scholar?.name || meta.full_name || meta.name || '', email);
   const username = resolveCleanScholarUsername(cloudProf?.username || scholar?.username || meta.username || '', email);
 
@@ -3524,7 +3559,7 @@ function resolveScholarAvatar(profAvatar, regAvatar, meta) {
 }
 
 /**
- * Ensures the public 'avatars' storage bucket exists in Supabase Storage.
+ * Ensures the public 'avatars' storage bucket exists in Supabase Storage with public access.
  */
 async function ensureSupabaseStorageBucket(config) {
   const keyToUse = config.serviceRoleKey || config.anonKey;
@@ -3537,7 +3572,26 @@ async function ensureSupabaseStorageBucket(config) {
         'Authorization': `Bearer ${keyToUse}`
       }
     });
-    if (checkRes.ok) return true;
+
+    if (checkRes.ok) {
+      // Ensure existing bucket is publicly accessible
+      try {
+        await fetch(`${config.url}/storage/v1/bucket/avatars`, {
+          method: 'PUT',
+          headers: {
+            'apikey': keyToUse,
+            'Authorization': `Bearer ${keyToUse}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            public: true,
+            file_size_limit: 5242880,
+            allowed_mime_types: ['image/png', 'image/jpeg', 'image/webp']
+          })
+        });
+      } catch (_) {}
+      return true;
+    }
 
     // Bucket not found (404), attempt to create it
     const createRes = await fetch(`${config.url}/storage/v1/bucket`, {
@@ -3559,6 +3613,128 @@ async function ensureSupabaseStorageBucket(config) {
   } catch (err) {
     console.warn('[Storage] Error ensuring avatars bucket:', err.message);
     return false;
+  }
+}
+
+/**
+ * Persists an avatar image to local filesystem backup and Supabase Storage.
+ * Returns { ok: true, avatarUrl } or { ok: false, status, error, message }.
+ */
+async function persistAvatarDataUrl(targetUserId, rawAvatar, config, token = null) {
+  if (!rawAvatar || typeof rawAvatar !== 'string') {
+    return { ok: false, status: 400, error: 'INVALID_PAYLOAD', message: 'Image data is required.' };
+  }
+
+  // Validate format and parse image buffer
+  let mimeType = 'image/jpeg';
+  let buffer = null;
+  const dataUrlMatch = rawAvatar.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
+  if (dataUrlMatch) {
+    mimeType = dataUrlMatch[1].toLowerCase();
+    buffer = Buffer.from(dataUrlMatch[2], 'base64');
+  } else if (/^[A-Za-z0-9+/=]+$/.test(rawAvatar.trim())) {
+    buffer = Buffer.from(rawAvatar.trim(), 'base64');
+  } else {
+    return { ok: false, status: 400, error: 'INVALID_IMAGE', message: 'Invalid image format. Expected base64 data URL or encoded buffer.' };
+  }
+
+  const allowedMimes = ['image/jpeg', 'image/png', 'image/webp'];
+  if (!allowedMimes.includes(mimeType)) {
+    return { ok: false, status: 400, error: 'UNSUPPORTED_TYPE', message: 'Unsupported image type. Please upload a JPG, PNG, or WebP image.' };
+  }
+
+  // Enforce max 5MB size limit
+  if (buffer.length > 5 * 1024 * 1024) {
+    return { ok: false, status: 400, error: 'PAYLOAD_TOO_LARGE', message: 'Image exceeds 5MB size limit. Please upload a smaller file.' };
+  }
+
+  const ext = mimeType === 'image/png' ? 'png' : (mimeType === 'image/webp' ? 'webp' : 'jpg');
+  const filename = `avatar.${ext}`;
+  const timestamp = Date.now();
+  let persistentAvatarUrl = null;
+
+  // Step 1: Save local backup copy in assets/avatars
+  try {
+    const avatarsDir = path.join(__dirname, 'assets', 'avatars');
+    if (!fs.existsSync(avatarsDir)) {
+      fs.mkdirSync(avatarsDir, { recursive: true });
+    }
+    const localPath = path.join(avatarsDir, `${targetUserId}.${ext}`);
+    fs.writeFileSync(localPath, buffer);
+    persistentAvatarUrl = `/assets/avatars/${targetUserId}.${ext}?v=${timestamp}`;
+  } catch (err) {
+    console.warn('[Avatar] Local filesystem save error:', err.message);
+  }
+
+  // Step 2: Upload to Supabase Storage if configured
+  if (config && config.configured && config.url && (config.serviceRoleKey || config.anonKey)) {
+    const storageKey = config.serviceRoleKey || config.anonKey;
+    const storageToken = config.serviceRoleKey || token || config.anonKey;
+    try {
+      await ensureSupabaseStorageBucket(config);
+      const objectPath = `${targetUserId}/${filename}`;
+      const uploadRes = await fetch(`${config.url}/storage/v1/object/avatars/${objectPath}`, {
+        method: 'POST',
+        headers: {
+          'apikey': storageKey,
+          'Authorization': `Bearer ${storageToken}`,
+          'Content-Type': mimeType,
+          'x-upsert': 'true'
+        },
+        body: buffer
+      });
+
+      if (uploadRes.ok) {
+        persistentAvatarUrl = `${config.url}/storage/v1/object/public/avatars/${objectPath}?v=${timestamp}`;
+      } else {
+        const errText = await uploadRes.text().catch(() => '');
+        console.warn(`[Storage] Upload returned HTTP ${uploadRes.status}:`, errText);
+      }
+    } catch (sErr) {
+      console.warn('[Storage] Supabase upload failed:', sErr.message);
+    }
+  }
+
+  if (!persistentAvatarUrl) {
+    return { ok: false, status: 500, error: 'STORAGE_FAILED', message: 'Failed to persist image to storage. Please try again.' };
+  }
+
+  return { ok: true, avatarUrl: persistentAvatarUrl, ext };
+}
+
+/**
+ * Automatically converts legacy base64 data URL avatars in registered-scholars.json
+ * to persistent Supabase Storage URLs upon server initialization or on demand.
+ */
+async function autoMigrateLegacyAvatarsToStorage() {
+  const config = getSupabaseConfig();
+  const scholars = loadPersistentScholarsRegistry();
+  let changed = false;
+
+  for (const s of scholars) {
+    if (s.avatar && typeof s.avatar === 'string' && s.avatar.startsWith('data:image/')) {
+      try {
+        const res = await persistAvatarDataUrl(s.id, s.avatar, config, config.serviceRoleKey);
+        if (res && res.ok && res.avatarUrl) {
+          console.log(`[Storage Migration] Migrated avatar for scholar ${s.id} (${s.email}) -> ${res.avatarUrl}`);
+          s.avatar = res.avatarUrl;
+          changed = true;
+          if (config.configured && config.url) {
+            await syncProfileRowToCloud(config, config.serviceRoleKey, {
+              id: s.id,
+              avatar: res.avatarUrl,
+              updated_at: new Date().toISOString()
+            }).catch(() => {});
+          }
+        }
+      } catch (err) {
+        console.warn(`[Storage Migration] Failed to migrate avatar for ${s.id}:`, err.message);
+      }
+    }
+  }
+
+  if (changed) {
+    savePersistentScholarsRegistry(scholars);
   }
 }
 
@@ -3625,7 +3801,7 @@ async function handleProfileAvatar(req, res) {
     }
 
     // 2. Revert in persistent registry
-    const scholar = getScholarFromRegistry(targetUserId);
+    const scholar = getScholarFromRegistry(targetUserId, user.email);
     if (scholar) {
       scholar.avatar = '👩‍🔬';
       upsertScholarInRegistry(scholar);
@@ -3647,103 +3823,17 @@ async function handleProfileAvatar(req, res) {
 
   // Upload or update action
   const rawAvatar = body.avatar || body.image || body.photo;
-  if (!rawAvatar || typeof rawAvatar !== 'string') {
-    return sendJson(req, res, 400, {
+  const persistResult = await persistAvatarDataUrl(targetUserId, rawAvatar, config, token);
+
+  if (!persistResult || !persistResult.ok) {
+    return sendJson(req, res, persistResult?.status || 400, {
       ok: false,
-      error: 'INVALID_PAYLOAD',
-      message: 'Image data is required.'
+      error: persistResult?.error || 'STORAGE_FAILED',
+      message: persistResult?.message || 'Failed to persist image to storage. Please try again.'
     });
   }
 
-  // Validate format and parse image buffer
-  let mimeType = 'image/jpeg';
-  let buffer = null;
-  const dataUrlMatch = rawAvatar.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
-  if (dataUrlMatch) {
-    mimeType = dataUrlMatch[1].toLowerCase();
-    buffer = Buffer.from(dataUrlMatch[2], 'base64');
-  } else if (/^[A-Za-z0-9+/=]+$/.test(rawAvatar.trim())) {
-    buffer = Buffer.from(rawAvatar.trim(), 'base64');
-  } else {
-    return sendJson(req, res, 400, {
-      ok: false,
-      error: 'INVALID_IMAGE',
-      message: 'Invalid image format. Expected base64 data URL or encoded buffer.'
-    });
-  }
-
-  const allowedMimes = ['image/jpeg', 'image/png', 'image/webp'];
-  if (!allowedMimes.includes(mimeType)) {
-    return sendJson(req, res, 400, {
-      ok: false,
-      error: 'UNSUPPORTED_TYPE',
-      message: 'Unsupported image type. Please upload a JPG, PNG, or WebP image.'
-    });
-  }
-
-  // Enforce max 5MB size limit
-  if (buffer.length > 5 * 1024 * 1024) {
-    return sendJson(req, res, 400, {
-      ok: false,
-      error: 'PAYLOAD_TOO_LARGE',
-      message: 'Image exceeds 5MB size limit. Please upload a smaller file.'
-    });
-  }
-
-  const ext = mimeType === 'image/png' ? 'png' : (mimeType === 'image/webp' ? 'webp' : 'jpg');
-  const filename = `avatar.${ext}`;
-  const timestamp = Date.now();
-  let persistentAvatarUrl = null;
-
-  // Step 1: Save local backup copy in assets/avatars
-  try {
-    const avatarsDir = path.join(__dirname, 'assets', 'avatars');
-    if (!fs.existsSync(avatarsDir)) {
-      fs.mkdirSync(avatarsDir, { recursive: true });
-    }
-    const localPath = path.join(avatarsDir, `${targetUserId}.${ext}`);
-    fs.writeFileSync(localPath, buffer);
-    persistentAvatarUrl = `/assets/avatars/${targetUserId}.${ext}?v=${timestamp}`;
-  } catch (err) {
-    console.warn('[Avatar] Local filesystem save error:', err.message);
-  }
-
-  // Step 2: Upload to Supabase Storage if configured
-  if (config.configured && config.url && (config.serviceRoleKey || config.anonKey)) {
-    const storageKey = config.serviceRoleKey || config.anonKey;
-    const storageToken = config.serviceRoleKey || token || config.anonKey;
-    try {
-      await ensureSupabaseStorageBucket(config);
-      const objectPath = `${targetUserId}/${filename}`;
-      const uploadRes = await fetch(`${config.url}/storage/v1/object/avatars/${objectPath}`, {
-        method: 'POST',
-        headers: {
-          'apikey': storageKey,
-          'Authorization': `Bearer ${storageToken}`,
-          'Content-Type': mimeType,
-          'x-upsert': 'true'
-        },
-        body: buffer
-      });
-
-      if (uploadRes.ok) {
-        persistentAvatarUrl = `${config.url}/storage/v1/object/public/avatars/${objectPath}?v=${timestamp}`;
-      } else {
-        const errText = await uploadRes.text().catch(() => '');
-        console.warn(`[Storage] Upload returned HTTP ${uploadRes.status}:`, errText);
-      }
-    } catch (sErr) {
-      console.warn('[Storage] Supabase upload failed:', sErr.message);
-    }
-  }
-
-  if (!persistentAvatarUrl) {
-    return sendJson(req, res, 500, {
-      ok: false,
-      error: 'STORAGE_FAILED',
-      message: 'Failed to persist image to storage. Please try again.'
-    });
-  }
+  const persistentAvatarUrl = persistResult.avatarUrl;
 
   // Step 3: Update database profile (public.profiles) using serviceRoleKey or user token
   if (config.configured && config.url) {
@@ -3755,7 +3845,7 @@ async function handleProfileAvatar(req, res) {
   }
 
   // Step 4: Update persistent scholars registry
-  const existingScholar = getScholarFromRegistry(targetUserId);
+  const existingScholar = getScholarFromRegistry(targetUserId, user.email);
   if (existingScholar) {
     existingScholar.avatar = persistentAvatarUrl;
     existingScholar.lastActive = new Date().toISOString();
@@ -4385,15 +4475,19 @@ async function fetchUnifiedStudentData(config, adminToken) {
       if (Array.isArray(progRes)) progRes.forEach(lp => progMap.set(lp.user_id, lp));
 
       const persistentScholars = loadPersistentScholarsRegistry();
-      const registryMap = new Map();
+      const registryById = new Map();
+      const registryByEmail = new Map();
       for (const reg of persistentScholars) {
-        if (reg.id) registryMap.set(reg.id, reg);
+        if (reg.id) registryById.set(resolveCanonicalScholarId(reg.id), reg);
+        if (reg.email && reg.email.includes('@')) registryByEmail.set(reg.email.trim().toLowerCase(), reg);
       }
 
       const students = allUsers.map(u => {
-        const prof = profMap.get(u.id) || {};
-        const prog = progMap.get(u.id) || {};
-        const reg = registryMap.get(u.id) || {};
+        const cId = resolveCanonicalScholarId(u.id);
+        const uEmail = (u.email || '').trim().toLowerCase();
+        const prof = profMap.get(u.id) || profMap.get(cId) || {};
+        const prog = progMap.get(u.id) || progMap.get(cId) || {};
+        const reg = registryById.get(cId) || (uEmail ? registryByEmail.get(uEmail) : null) || {};
         const meta = u.user_metadata || u.raw_user_meta_data || {};
         const email = u.email || prof.email || reg.email || 'scholar@biobuddy.edu';
         const rawName = prof.display_name || meta.full_name || meta.name || reg.name || (email ? email.split('@')[0] : 'Student');
@@ -4455,13 +4549,17 @@ async function fetchUnifiedStudentData(config, adminToken) {
         const data = await res.json();
         if (Array.isArray(data)) {
           const persistentScholars = loadPersistentScholarsRegistry();
-          const registryMap = new Map();
+          const registryById = new Map();
+          const registryByEmail = new Map();
           for (const reg of persistentScholars) {
-            if (reg.id) registryMap.set(reg.id, reg);
+            if (reg.id) registryById.set(resolveCanonicalScholarId(reg.id), reg);
+            if (reg.email && reg.email.includes('@')) registryByEmail.set(reg.email.trim().toLowerCase(), reg);
           }
           const students = data.map(row => {
             const email = row.email || 'scholar@biobuddy.edu';
-            const reg = registryMap.get(row.id) || {};
+            const cId = resolveCanonicalScholarId(row.id);
+            const rEmail = email.trim().toLowerCase();
+            const reg = registryById.get(cId) || (rEmail ? registryByEmail.get(rEmail) : null) || {};
             const avatar = resolveScholarAvatar(row.avatar, reg.avatar, null);
             const studentObj = {
               id: row.id,
@@ -6173,6 +6271,13 @@ if (process.env.NODE_ENV !== 'test' && require.main === module) {
       });
     }
 
+    // Auto-migrate legacy base64 profile pictures to persistent Supabase Storage
+    if (sbConfig.configured && process.env.NODE_ENV !== 'test') {
+      autoMigrateLegacyAvatarsToStorage().catch(err => {
+        console.warn(' ⚠️ Legacy Avatar Migration Notice:', err.message);
+      });
+    }
+
     // Render Free-Tier Keep-Alive Ping (prevents 15-minute inactivity spin-down)
     const renderExternalUrl = (process.env.RENDER_EXTERNAL_URL || 'https://biobuddy-2wq3.onrender.com').replace(/\/+$/, '');
     const KEEP_ALIVE_INTERVAL_MS = 10 * 60 * 1000; // 10 minutes
@@ -6264,6 +6369,7 @@ module.exports = {
   serverUserPointsMap,
   loadPersistentScholarsRegistry,
   savePersistentScholarsRegistry,
+  getScholarFromRegistry,
   upsertScholarInRegistry,
   reconcileScholarsRegistry,
   resolveCanonicalScholarId,
@@ -6276,5 +6382,7 @@ module.exports = {
   handleProfileGet,
   handleProfileAvatar,
   resolveScholarAvatar,
+  persistAvatarDataUrl,
+  autoMigrateLegacyAvatarsToStorage,
   isUserEmailVerified
 };

@@ -24,6 +24,7 @@
     "test:ai-reliability": "node test/verify-ai-reliability-latency.test.js",
     "test:admin-completeness": "node test/verify-admin-directory-completeness.test.js",
     "test:profile-avatar": "node test/verify-profile-photo-e2e.test.js",
+    "test:cross-device-avatar": "node test/verify-cross-device-avatar.test.js",
     "test:single-google-signin": "node test/verify-single-google-signin.test.js",
     "test:dna-rendering": "node test/verify-dna-notation-rendering.test.js",
     "test:ai-speed": "node test/verify-ai-speed-concurrency.test.js",

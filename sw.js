@@ -110,8 +110,8 @@ self.addEventListener('fetch', event => {
   if (event.request.url.includes('accounts.google.com') || event.request.url.includes('supabase.co')) return;
   // Never intercept or cache authentication scripts, core app logic, AI assistant, scientific renderer, or admin dashboard to guarantee real-time updates and prevent stale auth logic
   if (event.request.url.includes('auth-supabase.js') || event.request.url.includes('admin-dashboard.js') || event.request.url.includes('app.js') || event.request.url.includes('ai-assistant.js') || event.request.url.includes('scientific-renderer.js')) return;
-  // Never intercept sitemaps, robots.txt, ads.txt, XML documents, or Contact Us page
-  if (event.request.url.includes('/sitemap.xml') || event.request.url.includes('/robots.txt') || event.request.url.includes('/ads.txt') || event.request.url.endsWith('.xml') || event.request.url.includes('/contact')) return;
+  // Never intercept sitemaps, robots.txt, ads.txt, XML documents, Contact Us page, or uploaded avatars
+  if (event.request.url.includes('/sitemap.xml') || event.request.url.includes('/robots.txt') || event.request.url.includes('/ads.txt') || event.request.url.endsWith('.xml') || event.request.url.includes('/contact') || event.request.url.includes('/assets/avatars/')) return;
 
   // Network-First for HTML page navigations to guarantee fresh UI updates
   if (event.request.mode === 'navigate') {

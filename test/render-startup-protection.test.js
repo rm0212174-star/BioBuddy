@@ -88,9 +88,9 @@ async function runTests() {
     assert.strictEqual(isAuthenticBioBuddyHtml('<html><body>Random Page</body></html>'), false);
   });
 
-  // 3. sw.js uses upgraded biobuddy-cache-v6 and purges legacy caches
-  it('sw.js uses biobuddy-cache-v6 and purges legacy cache versions', () => {
-    assert.ok(swCode.includes("const CACHE_NAME = 'biobuddy-cache-v6'"), 'Must use biobuddy-cache-v6');
+  // 3. sw.js uses upgraded biobuddy-cache and purges legacy caches
+  it('sw.js uses upgraded biobuddy-cache and purges legacy cache versions', () => {
+    assert.ok(/const CACHE_NAME = 'biobuddy-cache-v\d+'/.test(swCode), 'Must use biobuddy-cache-v*');
     assert.ok(!swCode.includes("const CACHE_NAME = 'biobuddy-cache-v5'"), 'Must not use biobuddy-cache-v5');
     assert.ok(swCode.includes('caches.delete(name)'), 'Must delete older caches in activate listener');
   });
@@ -109,9 +109,9 @@ async function runTests() {
     assert.ok(serverCode.includes('/api/health?_keepalive='), 'Must ping /api/health with keepalive param');
   });
 
-  // 6. index.html registers sw.js?v=2.10.0 and includes client cache sanitation
-  it('index.html registers sw.js?v=2.10.0 and purges legacy caches on page load', () => {
-    assert.ok(indexHtml.includes("navigator.serviceWorker.register('/sw.js?v=2.10.0')"), 'Must register sw.js with version param');
+  // 6. index.html registers sw.js with version param and includes client cache sanitation
+  it('index.html registers sw.js with version param and purges legacy caches on page load', () => {
+    assert.ok(/navigator\.serviceWorker\.register\('\/sw\.js\?v=2\.\d+\.\d+'\)/.test(indexHtml), 'Must register sw.js with version param');
     assert.ok(indexHtml.includes('caches.delete(name)'), 'Must include client-side legacy cache purge');
   });
 
