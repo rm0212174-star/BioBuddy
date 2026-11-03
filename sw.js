@@ -1,4 +1,4 @@
-const CACHE_NAME = 'biobuddy-cache-v11';
+const CACHE_NAME = 'biobuddy-cache-v12';
 const urlsToCache = [
   '/',
   '/index.html',
@@ -108,8 +108,8 @@ self.addEventListener('fetch', event => {
   if (event.request.url.includes('/api/')) return;
   // Never intercept or cache third-party auth, Google Identity Services, or Supabase traffic
   if (event.request.url.includes('accounts.google.com') || event.request.url.includes('supabase.co')) return;
-  // Never intercept or cache authentication scripts, core app logic, AI assistant, scientific renderer, or admin dashboard to guarantee real-time updates and prevent stale auth logic
-  if (event.request.url.includes('auth-supabase.js') || event.request.url.includes('admin-dashboard.js') || event.request.url.includes('app.js') || event.request.url.includes('ai-assistant.js') || event.request.url.includes('scientific-renderer.js')) return;
+  // Never intercept or cache authentication scripts, core app logic, scientific workspace tools, AI assistant, scientific renderer, or admin dashboard to guarantee real-time updates and prevent stale logic
+  if (event.request.url.includes('auth-supabase.js') || event.request.url.includes('admin-dashboard.js') || event.request.url.includes('app.js') || event.request.url.includes('sequence-lab.js') || event.request.url.includes('graph-studio.js') || event.request.url.includes('bio-excel.js') || event.request.url.includes('ai-assistant.js') || event.request.url.includes('scientific-renderer.js')) return;
   // Never intercept sitemaps, robots.txt, ads.txt, XML documents, Contact Us page, or uploaded avatars
   if (event.request.url.includes('/sitemap.xml') || event.request.url.includes('/robots.txt') || event.request.url.includes('/ads.txt') || event.request.url.endsWith('.xml') || event.request.url.includes('/contact') || event.request.url.includes('/assets/avatars/')) return;
 

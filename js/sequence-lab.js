@@ -17,7 +17,9 @@
   if (typeof module === 'object' && module.exports) {
     module.exports = factory();
   } else {
-    root.BioBuddySequenceLab = factory();
+    const EngineClass = factory();
+    root.BioBuddySequenceLab = EngineClass;
+    root.SequenceLabEngine = EngineClass;
   }
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
@@ -870,6 +872,12 @@
       return hits;
     }
   }
+
+  // Explicit prototype mappings to guarantee backwards & forwards compatibility
+  SequenceLabEngine.prototype.submitBlast = SequenceLabEngine.prototype.submitBlastQuery;
+  SequenceLabEngine.prototype.pollBlastStatus = SequenceLabEngine.prototype.checkBlastStatus;
+  SequenceLabEngine.prototype.fetchBlastResults = SequenceLabEngine.prototype.fetchBlastResults;
+  SequenceLabEngine.prototype.getBlastResults = SequenceLabEngine.prototype.fetchBlastResults;
 
   return SequenceLabEngine;
 });

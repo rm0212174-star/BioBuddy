@@ -5136,9 +5136,25 @@ document.addEventListener('DOMContentLoaded', () => {
   let sequenceLabInitialized = false;
   let currentSeqEngine = null;
 
+  function getSequenceLabEngine() {
+    if (currentSeqEngine) return currentSeqEngine;
+    const EngineClass = (typeof window !== 'undefined' && (window.BioBuddySequenceLab || window.SequenceLabEngine)) || null;
+    if (typeof EngineClass === 'function') {
+      currentSeqEngine = new EngineClass();
+      if (typeof window !== 'undefined') {
+        window.sequenceLabEngine = currentSeqEngine;
+      }
+      return currentSeqEngine;
+    }
+    return null;
+  }
+
   function initSequenceLab() {
     if (sequenceLabInitialized) return;
     sequenceLabInitialized = true;
+
+    // Eagerly instantiate engine if already loaded
+    getSequenceLabEngine();
 
     const seqInputText = document.getElementById('seqInputText');
     const seqTypeBadge = document.getElementById('seqTypeBadge');
@@ -5173,23 +5189,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const blastHitsContainer = document.getElementById('blastHitsContainer');
     const blastHitsTableBody = document.getElementById('blastHitsTableBody');
 
-    if (!window.BioBuddySequenceLab) return;
-    currentSeqEngine = new window.BioBuddySequenceLab();
-    window.sequenceLabEngine = currentSeqEngine;
-
     function analyzeSequence() {
+      const engine = getSequenceLabEngine();
+      if (!engine) {
+        showToast('Sequence Lab engine is loading, please try again in a moment.', 'info');
+        return;
+      }
       const raw = (seqInputText ? seqInputText.value : '').trim();
       if (!raw) {
         showToast('Please enter or paste a FASTA sequence first.', 'info');
         return;
       }
-      const parsed = currentSeqEngine.parseFasta(raw);
+      const parsed = engine.parseFasta(raw);
       if (!parsed.isValid) {
         showToast(parsed.error || 'Invalid sequence format.', 'warning');
         return;
       }
 
-      const stats = currentSeqEngine.calculateStats(parsed.sequence, parsed.type);
+      const stats = engine.calculateStats(parsed.sequence, parsed.type);
 
       if (seqTypeBadge) {
         seqTypeBadge.textContent = parsed.type;
@@ -5262,13 +5279,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const seqRevCompBtn = document.getElementById('seqRevCompBtn');
     if (seqRevCompBtn) {
       seqRevCompBtn.addEventListener('click', () => {
+        const engine = getSequenceLabEngine();
+        if (!engine) return showToast('Sequence Lab engine is loading. Please try again.', 'info');
         const raw = (seqInputText ? seqInputText.value : '').trim();
         if (!raw) return showToast('Please enter a sequence first.', 'info');
-        const parsed = currentSeqEngine.parseFasta(raw);
+        const parsed = engine.parseFasta(raw);
         if (parsed.type === 'PROTEIN') {
           return showToast('Reverse complement applies to nucleotide sequences (DNA/RNA).', 'warning');
         }
-        const revComp = currentSeqEngine.reverseComplement(parsed.sequence);
+        const revComp = engine.reverseComplement(parsed.sequence);
         if (seqOutputTitle) seqOutputTitle.textContent = "Reverse Complement (5' → 3')";
         if (seqOutputDisplay) seqOutputDisplay.textContent = revComp;
         if (seqOutputCard) seqOutputCard.style.display = 'block';
@@ -5278,13 +5297,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const seqTranscribeBtn = document.getElementById('seqTranscribeBtn');
     if (seqTranscribeBtn) {
       seqTranscribeBtn.addEventListener('click', () => {
+        const engine = getSequenceLabEngine();
+        if (!engine) return showToast('Sequence Lab engine is loading. Please try again.', 'info');
         const raw = (seqInputText ? seqInputText.value : '').trim();
         if (!raw) return showToast('Please enter a sequence first.', 'info');
-        const parsed = currentSeqEngine.parseFasta(raw);
+        const parsed = engine.parseFasta(raw);
         if (parsed.type === 'PROTEIN') {
           return showToast('Transcription applies to DNA sequences.', 'warning');
         }
-        const rna = currentSeqEngine.transcribe(parsed.sequence);
+        const rna = engine.transcribe(parsed.sequence);
         if (seqOutputTitle) seqOutputTitle.textContent = "Transcribed RNA Sequence (5' → 3')";
         if (seqOutputDisplay) seqOutputDisplay.textContent = rna;
         if (seqOutputCard) seqOutputCard.style.display = 'block';
@@ -5294,13 +5315,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const seqTranslateBtn = document.getElementById('seqTranslateBtn');
     if (seqTranslateBtn) {
       seqTranslateBtn.addEventListener('click', () => {
+        const engine = getSequenceLabEngine();
+        if (!engine) return showToast('Sequence Lab engine is loading. Please try again.', 'info');
         const raw = (seqInputText ? seqInputText.value : '').trim();
         if (!raw) return showToast('Please enter a sequence first.', 'info');
-        const parsed = currentSeqEngine.parseFasta(raw);
+        const parsed = engine.parseFasta(raw);
         if (parsed.type === 'PROTEIN') {
           return showToast('Translation applies to nucleotide sequences.', 'warning');
         }
-        const frames = currentSeqEngine.translate6Frames(parsed.sequence);
+        const frames = engine.translate6Frames(parsed.sequence);
         let out = `--- 6-FRAME PEPTIDE TRANSLATION ---\n`;
         out += `Frame +1: ${frames.framePlus1}\n\n`;
         out += `Frame +2: ${frames.framePlus2}\n\n`;
@@ -5317,13 +5340,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const seqOrfBtn = document.getElementById('seqOrfBtn');
     if (seqOrfBtn) {
       seqOrfBtn.addEventListener('click', () => {
+        const engine = getSequenceLabEngine();
+        if (!engine) return showToast('Sequence Lab engine is loading. Please try again.', 'info');
         const raw = (seqInputText ? seqInputText.value : '').trim();
         if (!raw) return showToast('Please enter a sequence first.', 'info');
-        const parsed = currentSeqEngine.parseFasta(raw);
+        const parsed = engine.parseFasta(raw);
         if (parsed.type === 'PROTEIN') {
           return showToast('ORF search applies to nucleotide sequences.', 'warning');
         }
-        const orfs = currentSeqEngine.findORFs(parsed.sequence, 10);
+        const orfs = engine.findORFs(parsed.sequence, 10);
         if (seqOrfTableBody) {
           if (orfs.length === 0) {
             seqOrfTableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">No open reading frames found with length >= 10 aa.</td></tr>`;
@@ -5355,14 +5380,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const seqRunAlignBtn = document.getElementById('seqRunAlignBtn');
     if (seqRunAlignBtn) {
       seqRunAlignBtn.addEventListener('click', () => {
+        const engine = getSequenceLabEngine();
+        if (!engine) return showToast('Sequence Lab engine is loading. Please try again.', 'info');
         const rawQuery = (seqInputText ? seqInputText.value : '').trim();
         const rawSubj = (seqAlignSubjectText ? seqAlignSubjectText.value : '').trim();
         if (!rawQuery || !rawSubj) {
           return showToast('Please enter both Query and Subject sequences to align.', 'info');
         }
-        const queryParsed = currentSeqEngine.parseFasta(rawQuery);
-        const subjParsed = currentSeqEngine.parseFasta(rawSubj);
-        const alignResult = currentSeqEngine.alignSmithWaterman(queryParsed.sequence, subjParsed.sequence);
+        const queryParsed = engine.parseFasta(rawQuery);
+        const subjParsed = engine.parseFasta(rawSubj);
+        const alignResult = engine.alignSmithWaterman(queryParsed.sequence, subjParsed.sequence);
 
         if (seqAlignStats) {
           seqAlignStats.innerHTML = `
@@ -5390,9 +5417,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (blastSubmitBtn) {
       blastSubmitBtn.addEventListener('click', async () => {
+        const engine = getSequenceLabEngine();
+        if (!engine) {
+          return showToast('NCBI BLAST engine is loading. Please try again in a moment.', 'warning');
+        }
+
         const raw = (seqInputText ? seqInputText.value : '').trim();
         if (!raw) return showToast('Please enter a query sequence for BLAST search.', 'info');
-        const parsed = currentSeqEngine.parseFasta(raw);
+        const parsed = engine.parseFasta(raw);
         if (!parsed.isValid) {
           return showToast(parsed.error || 'Invalid sequence format.', 'warning');
         }
@@ -5422,7 +5454,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (blastHitsContainer) blastHitsContainer.style.display = 'none';
 
         try {
-          const submitRes = await currentSeqEngine.submitBlast(parsed.sequence, program);
+          const submitFn = typeof engine.submitBlast === 'function' ? engine.submitBlast : engine.submitBlastQuery;
+          if (typeof submitFn !== 'function') {
+            throw new Error('NCBI BLAST submit method is not available on SequenceLabEngine.');
+          }
+
+          const submitRes = await submitFn.call(engine, parsed.sequence, program);
           if (!submitRes || !submitRes.ok) {
             throw new Error((submitRes && submitRes.error) || 'Failed to submit BLAST job to NCBI.');
           }
@@ -5437,11 +5474,16 @@ document.addEventListener('DOMContentLoaded', () => {
           let isReady = false;
           let attempts = 0;
           const maxAttempts = 25;
+          const pollFn = typeof engine.pollBlastStatus === 'function' ? engine.pollBlastStatus : engine.checkBlastStatus;
+          if (typeof pollFn !== 'function') {
+            throw new Error('NCBI BLAST status polling method is not available on SequenceLabEngine.');
+          }
+
           while (!isReady && attempts < maxAttempts) {
             attempts++;
             await new Promise(r => setTimeout(r, 3500));
             if (blastStatusText) blastStatusText.textContent = `Checking NCBI RID ${rid} status (attempt ${attempts}/${maxAttempts})...`;
-            const pollRes = await currentSeqEngine.pollBlastStatus(rid);
+            const pollRes = await pollFn.call(engine, rid);
             if (pollRes.status === 'READY') {
               isReady = true;
             } else if (pollRes.status === 'FAILED') {
@@ -5451,7 +5493,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
           if (isReady) {
             if (blastStatusText) blastStatusText.textContent = 'Results ready! Downloading alignments...';
-            const hits = await currentSeqEngine.fetchBlastResults(rid, program);
+            const fetchFn = typeof engine.fetchBlastResults === 'function' ? engine.fetchBlastResults : engine.getBlastResults;
+            if (typeof fetchFn !== 'function') {
+              throw new Error('NCBI BLAST results fetching method is not available on SequenceLabEngine.');
+            }
+            const hits = await fetchFn.call(engine, rid, program);
 
             if (blastHitsTableBody) {
               if (!hits || hits.length === 0) {

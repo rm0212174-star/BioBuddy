@@ -584,13 +584,13 @@
         if (window.caches) {
           caches.keys().then(function(names) {
             names.forEach(function(name) {
-              if (name !== 'biobuddy-cache-v11') {
+              if (name !== 'biobuddy-cache-v12') {
                 caches.delete(name);
               }
             });
           }).catch(function() {});
         }
-        navigator.serviceWorker.register('/sw.js?v=2.15.0').then(function(reg) {
+        navigator.serviceWorker.register('/sw.js?v=2.16.0').then(function(reg) {
           if (reg) reg.update();
         }).catch(function() {});
       });
