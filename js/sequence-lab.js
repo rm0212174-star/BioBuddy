@@ -714,15 +714,25 @@
             let accession = '';
             let evalue = '0.0';
             let bitScore = '100';
+            let identityPct = 'N/A';
 
             const lastPart = parts[parts.length - 1].trim();
 
-            if (isEvalueFormat(lastPart)) {
-              // Format A: [Accession] [Description] [Bit Score] [E-Value]
+            if (lastPart.endsWith('%')) {
+              // Official NCBI 4-column format: [Accession Description] [Bit Score] [E-Value] [Identity %]
+              identityPct = lastPart;
+              evalue = parts[parts.length - 2].trim();
+              bitScore = parts[parts.length - 3].trim();
+              const firstPart = parts[0].trim();
+              accession = firstPart.split(/\s+/)[0];
+              desc = firstPart.substring(accession.length).trim() || accession;
+            } else if (isEvalueFormat(lastPart)) {
+              // Format A: [Accession Description] [Bit Score] [E-Value]
               evalue = lastPart;
               bitScore = parts[parts.length - 2].trim();
-              accession = parts[0].trim();
-              desc = parts.slice(1, parts.length - 2).join(' ').trim() || parts[0].trim();
+              const firstPart = parts[0].trim();
+              accession = firstPart.split(/\s+/)[0];
+              desc = firstPart.substring(accession.length).trim() || accession;
             } else {
               // Format B: [Description] [Bit Score] [E-Value] [Accession]
               accession = lastPart;
@@ -746,7 +756,7 @@
               title: desc,
               evalue,
               bitScore,
-              identityPct: 'N/A',
+              identityPct,
               genBankUrl: `https://www.ncbi.nlm.nih.gov/${dbRoute}/${encodeURIComponent(cleanAcc)}`
             });
           }
@@ -754,7 +764,7 @@
       }
 
       // 2. Parse detailed ALIGNMENTS blocks
-      const alignmentBlocks = text.split(/\n(?=>[^\n]+)/);
+      const alignmentBlocks = text.split(/\r?\n(?=>[^\r\n]+)/);
 
       for (let b = 1; b < alignmentBlocks.length; b++) {
         const block = alignmentBlocks[b];
