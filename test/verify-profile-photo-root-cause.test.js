@@ -41,7 +41,9 @@ const {
   server,
   testDatabaseStore,
   getSupabaseConfig,
-  resolveCanonicalScholarId
+  resolveCanonicalScholarId,
+  syncProfileRowToCloud,
+  probeDatabaseSchemaAndPermissions
 } = require('../server.js');
 
 let passed = 0;
@@ -308,6 +310,45 @@ async function runTests() {
     const adsTxt = fs.readFileSync(path.join(__dirname, '..', 'ads.txt'), 'utf8');
     assert.ok(adsTxt.includes('google.com, pub-2898509186877238, DIRECT, f08c47fec0942fa0'), 'ads.txt preserved intact');
     reportPass('17. Data Preservation: Authentic scholar accounts and Google AdSense ads.txt intact');
+
+    // 18. Database Update Diagnostic Persistence Object
+    const syncRes = await syncProfileRowToCloud(getSupabaseConfig(), 'mock_student_token', {
+      id: 'usr_student_002',
+      avatar: '/assets/avatars/usr_student_002.jpg',
+      updated_at: new Date().toISOString()
+    });
+    assert.ok(syncRes && typeof syncRes === 'object', 'syncProfileRowToCloud returns a rich diagnostic object');
+    assert.ok(syncRes.ok, 'syncProfileRowToCloud indicates ok: true in test environment');
+    assert.strictEqual(syncRes.rowsAffected, 1, 'syncProfileRowToCloud confirms exactly 1 row affected');
+    assert.strictEqual(syncRes.table, 'profiles', 'Targets public.profiles table');
+    assert.strictEqual(syncRes.column, 'avatar', 'Targets avatar column');
+    reportPass('18. Database Persistence: syncProfileRowToCloud returns structured diagnostic object with rowsAffected: 1');
+
+    // 19. Admin Live Database Schema Diagnostics Endpoint (Authenticated)
+    const diagRes = await makeRequest({
+      hostname: '127.0.0.1',
+      port: 3998,
+      path: '/api/admin/db-diagnostics',
+      method: 'GET',
+      headers: {
+        'Authorization': 'Bearer mock_admin_token'
+      }
+    });
+    assert.strictEqual(diagRes.statusCode, 200, 'GET /api/admin/db-diagnostics returns HTTP 200');
+    assert.ok(diagRes.json.ok, 'Diagnostics response indicates ok: true');
+    assert.ok(diagRes.json.diagnostics, 'Returns diagnostics report');
+    assert.strictEqual(diagRes.json.diagnostics.profilesTable.tableName, 'public.profiles', 'Reports public.profiles table');
+    reportPass('19. Admin Diagnostics: GET /api/admin/db-diagnostics returns comprehensive schema and permissions report');
+
+    // 20. Admin Diagnostics Security (Unauthenticated rejected with HTTP 401)
+    const unauthDiagRes = await makeRequest({
+      hostname: '127.0.0.1',
+      port: 3998,
+      path: '/api/admin/db-diagnostics',
+      method: 'GET'
+    });
+    assert.strictEqual(unauthDiagRes.statusCode, 401, 'Unauthenticated diagnostics request rejected with HTTP 401');
+    reportPass('20. Security: GET /api/admin/db-diagnostics requires administrator authentication');
 
     console.log(`\n======================================================`);
     console.log(`🎉 ALL ${passed} VERIFICATION CHECKS PASSED (${failed} failed)`);

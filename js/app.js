@@ -5199,31 +5199,58 @@ document.addEventListener('DOMContentLoaded', () => {
         seqLenBadge.textContent = `${stats.length} ${parsed.type === 'PROTEIN' ? 'aa' : 'bp'}`;
       }
 
-      if (seqMetricLength) seqMetricLength.textContent = stats.length;
-      if (seqMetricGc) seqMetricGc.textContent = stats.gcPercent !== undefined ? `${stats.gcPercent}%` : '--';
-      if (seqMetricAt) seqMetricAt.textContent = stats.atPercent !== undefined ? `${stats.atPercent}%` : '--';
-      if (seqMetricMw) {
-        seqMetricMw.textContent = stats.molecularWeightDa ? `${stats.molecularWeightKDa} kDa` : `${stats.molecularWeight} Da`;
+      if (seqMetricLength) {
+        seqMetricLength.textContent = `${stats.length} ${parsed.type === 'PROTEIN' ? 'aa' : 'bp'}`;
       }
 
-      if (stats.counts && seqCompBar) {
-        const total = stats.length || 1;
-        const pA = ((stats.counts.A / total) * 100).toFixed(1);
-        const pT = ((stats.counts.T / total) * 100).toFixed(1);
-        const pC = ((stats.counts.C / total) * 100).toFixed(1);
-        const pG = ((stats.counts.G / total) * 100).toFixed(1);
+      if (parsed.type === 'PROTEIN') {
+        if (seqMetricGc) seqMetricGc.textContent = 'N/A (Protein)';
+        if (seqMetricAt) seqMetricAt.textContent = 'N/A (Protein)';
+        if (seqMetricMw) {
+          seqMetricMw.textContent = `${stats.molecularWeightKDa} kDa (${stats.molecularWeightDa} Da)`;
+        }
 
-        if (compA) compA.textContent = `A: ${stats.counts.A} (${pA}%)`;
-        if (compT) compT.textContent = `T/U: ${stats.counts.T} (${pT}%)`;
-        if (compC) compC.textContent = `C: ${stats.counts.C} (${pC}%)`;
-        if (compG) compG.textContent = `G: ${stats.counts.G} (${pG}%)`;
+        // Display Biochemical Amino Acid Grouping for Protein
+        if (seqCompBar && stats.proteinComposition) {
+          const p = stats.proteinComposition;
+          if (compA) compA.textContent = `Hydrophobic: ${p.hydrophobic.count} (${p.hydrophobic.percent}%)`;
+          if (compT) compT.textContent = `Polar: ${p.polar.count} (${p.polar.percent}%)`;
+          if (compC) compC.textContent = `Basic (+): ${p.basic.count} (${p.basic.percent}%)`;
+          if (compG) compG.textContent = `Acidic (-): ${p.acidic.count} (${p.acidic.percent}%)`;
 
-        seqCompBar.innerHTML = `
-          <div class="comp-seg" style="width: ${pA}%; background: #10b981;" title="Adenine ${pA}%"></div>
-          <div class="comp-seg" style="width: ${pT}%; background: #ef4444;" title="Thymine/Uracil ${pT}%"></div>
-          <div class="comp-seg" style="width: ${pC}%; background: #3b82f6;" title="Cytosine ${pC}%"></div>
-          <div class="comp-seg" style="width: ${pG}%; background: #f59e0b;" title="Guanine ${pG}%"></div>
-        `;
+          seqCompBar.innerHTML = `
+            <div class="comp-seg" style="width: ${p.hydrophobic.percent}%; background: #10b981;" title="Hydrophobic ${p.hydrophobic.percent}% (A, V, I, L, M, F, Y, W, P)"></div>
+            <div class="comp-seg" style="width: ${p.polar.percent}%; background: #3b82f6;" title="Polar Uncharged ${p.polar.percent}% (S, T, N, Q, C, G)"></div>
+            <div class="comp-seg" style="width: ${p.basic.percent}%; background: #8b5cf6;" title="Basic Positively Charged ${p.basic.percent}% (K, R, H)"></div>
+            <div class="comp-seg" style="width: ${p.acidic.percent}%; background: #ef4444;" title="Acidic Negatively Charged ${p.acidic.percent}% (D, E)"></div>
+          `;
+        }
+      } else {
+        // DNA or RNA Sequence
+        if (seqMetricGc) seqMetricGc.textContent = stats.gcPercent !== undefined ? `${stats.gcPercent}%` : '0.0%';
+        if (seqMetricAt) seqMetricAt.textContent = stats.atPercent !== undefined ? `${stats.atPercent}%` : '0.0%';
+        if (seqMetricMw) seqMetricMw.textContent = `${stats.molecularWeight} Da`;
+
+        if (stats.counts && seqCompBar) {
+          const total = stats.length || 1;
+          const pA = ((stats.counts.A / total) * 100).toFixed(1);
+          const pT = ((stats.counts.T / total) * 100).toFixed(1);
+          const pC = ((stats.counts.C / total) * 100).toFixed(1);
+          const pG = ((stats.counts.G / total) * 100).toFixed(1);
+          const tLabel = parsed.type === 'RNA' ? 'U' : 'T';
+
+          if (compA) compA.textContent = `A: ${stats.counts.A} (${pA}%)`;
+          if (compT) compT.textContent = `${tLabel}: ${stats.counts.T} (${pT}%)`;
+          if (compC) compC.textContent = `C: ${stats.counts.C} (${pC}%)`;
+          if (compG) compG.textContent = `G: ${stats.counts.G} (${pG}%)`;
+
+          seqCompBar.innerHTML = `
+            <div class="comp-seg" style="width: ${pA}%; background: #10b981;" title="Adenine ${pA}%"></div>
+            <div class="comp-seg" style="width: ${pT}%; background: #ef4444;" title="${tLabel === 'U' ? 'Uracil' : 'Thymine'} ${pT}%"></div>
+            <div class="comp-seg" style="width: ${pC}%; background: #3b82f6;" title="Cytosine ${pC}%"></div>
+            <div class="comp-seg" style="width: ${pG}%; background: #f59e0b;" title="Guanine ${pG}%"></div>
+          `;
+        }
       }
 
       if (seqMetricsCard) seqMetricsCard.style.display = 'block';
@@ -5366,16 +5393,38 @@ document.addEventListener('DOMContentLoaded', () => {
         const raw = (seqInputText ? seqInputText.value : '').trim();
         if (!raw) return showToast('Please enter a query sequence for BLAST search.', 'info');
         const parsed = currentSeqEngine.parseFasta(raw);
-        const program = blastProgramSelect ? blastProgramSelect.value : (parsed.type === 'PROTEIN' ? 'blastp' : 'blastn');
+        if (!parsed.isValid) {
+          return showToast(parsed.error || 'Invalid sequence format.', 'warning');
+        }
+
+        if (parsed.sequence.length < 15) {
+          return showToast('NCBI BLAST requires a query sequence of at least 15 characters.', 'warning');
+        }
+
+        let program = blastProgramSelect ? blastProgramSelect.value : (parsed.type === 'PROTEIN' ? 'blastp' : 'blastn');
+        if (parsed.type === 'PROTEIN' && program === 'blastn') {
+          program = 'blastp';
+          if (blastProgramSelect) blastProgramSelect.value = 'blastp';
+          showToast('Protein sequence detected. Automatically switched BLAST program to blastp.', 'info');
+        } else if ((parsed.type === 'DNA' || parsed.type === 'RNA') && program === 'blastp') {
+          program = 'blastn';
+          if (blastProgramSelect) blastProgramSelect.value = 'blastn';
+          showToast('Nucleotide sequence detected. Automatically switched BLAST program to blastn.', 'info');
+        }
+
+        // Lock button to prevent duplicate submissions
+        blastSubmitBtn.disabled = true;
+        const originalBtnHtml = blastSubmitBtn.innerHTML;
+        blastSubmitBtn.innerHTML = '<span class="auth-spinner" aria-hidden="true">⏳</span> Submitting...';
 
         if (blastStatusIndicator) blastStatusIndicator.style.display = 'flex';
-        if (blastStatusText) blastStatusText.textContent = `Submitting ${program} job to NCBI BLAST...`;
+        if (blastStatusText) blastStatusText.textContent = `Submitting ${program} query to NCBI BLAST...`;
         if (blastHitsContainer) blastHitsContainer.style.display = 'none';
 
         try {
           const submitRes = await currentSeqEngine.submitBlast(parsed.sequence, program);
-          if (!submitRes.ok) {
-            throw new Error(submitRes.error || 'Failed to submit BLAST job.');
+          if (!submitRes || !submitRes.ok) {
+            throw new Error((submitRes && submitRes.error) || 'Failed to submit BLAST job to NCBI.');
           }
 
           const rid = submitRes.rid;
@@ -5387,46 +5436,81 @@ document.addEventListener('DOMContentLoaded', () => {
 
           let isReady = false;
           let attempts = 0;
-          while (!isReady && attempts < 15) {
+          const maxAttempts = 25;
+          while (!isReady && attempts < maxAttempts) {
             attempts++;
-            await new Promise(r => setTimeout(r, 4000));
-            if (blastStatusText) blastStatusText.textContent = `Checking NCBI RID ${rid} status (attempt ${attempts})...`;
+            await new Promise(r => setTimeout(r, 3500));
+            if (blastStatusText) blastStatusText.textContent = `Checking NCBI RID ${rid} status (attempt ${attempts}/${maxAttempts})...`;
             const pollRes = await currentSeqEngine.pollBlastStatus(rid);
             if (pollRes.status === 'READY') {
               isReady = true;
             } else if (pollRes.status === 'FAILED') {
-              throw new Error('NCBI BLAST search returned status FAILED.');
+              throw new Error('NCBI BLAST search returned status FAILED or expired.');
             }
           }
 
           if (isReady) {
             if (blastStatusText) blastStatusText.textContent = 'Results ready! Downloading alignments...';
-            const resData = await currentSeqEngine.fetchBlastResults(rid);
-            const hits = Array.isArray(resData) ? resData : currentSeqEngine.parseNcbiTextResults(resData && resData.text ? resData.text : String(resData || ''));
+            const hits = await currentSeqEngine.fetchBlastResults(rid, program);
 
             if (blastHitsTableBody) {
-              if (hits.length === 0) {
-                blastHitsTableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted);">No significant alignments found.</td></tr>`;
+              if (!hits || hits.length === 0) {
+                blastHitsTableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:1.5rem; color:var(--text-muted);">No significant sequence similarities found in NCBI database for this query.</td></tr>`;
               } else {
-                blastHitsTableBody.innerHTML = hits.map(h => `
+                blastHitsTableBody.innerHTML = hits.map((h, idx) => `
                   <tr>
                     <td><strong>${h.accession}</strong></td>
                     <td style="max-width:320px; word-break:break-word;">${h.title}</td>
                     <td><span class="seq-badge" style="background:#e0f2fe; color:#0369a1;">${h.evalue}</span></td>
                     <td>${h.bitScore}</td>
-                    <td><a href="${h.genBankUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--color-primary); font-weight:600;">View in GenBank ↗</a></td>
+                    <td><span class="seq-badge" style="background:#f0fdf4; color:#15803d;">${h.identityPct || 'N/A'}</span></td>
+                    <td>
+                      <div style="display:flex; gap:0.5rem; align-items:center;">
+                        <a href="${h.genBankUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--color-primary); font-weight:600; font-size:0.85rem;">GenBank ↗</a>
+                        ${h.querySeq ? `<button type="button" class="btn-sm btn-view-align" data-hit-index="${idx}" style="padding:2px 8px; font-size:0.75rem; border:1px solid #cbd5e1; border-radius:4px; cursor:pointer;">View</button>` : ''}
+                      </div>
+                    </td>
                   </tr>
+                  ${h.querySeq ? `
+                  <tr id="align-row-${idx}" style="display:none; background:rgba(241,245,249,0.5);">
+                    <td colspan="6" style="padding:0.75rem 1rem;">
+                      <div style="font-size:0.8rem; margin-bottom:0.4rem; color:var(--text-muted);">
+                        <strong>Alignment:</strong> Identities: ${h.identities || h.identityPct} | Gaps: ${h.gaps || '0%'} ${h.strand ? `| Strand: ${h.strand}` : ''}
+                      </div>
+                      <pre style="font-family:monospace; font-size:0.75rem; background:#0f172a; color:#38bdf8; padding:0.6rem; border-radius:4px; overflow-x:auto; margin:0;">
+Query  ${String(h.queryStart || 1).padEnd(4)}  ${h.querySeq}  ${h.queryEnd || ''}
+Sbjct  ${String(h.sbjctStart || 1).padEnd(4)}  ${h.sbjctSeq}  ${h.sbjctEnd || ''}</pre>
+                    </td>
+                  </tr>` : ''}
                 `).join('');
+
+                // Attach alignment toggle button listeners
+                const alignBtns = blastHitsTableBody.querySelectorAll('.btn-view-align');
+                alignBtns.forEach(btn => {
+                  btn.addEventListener('click', (e) => {
+                    const idx = e.currentTarget.getAttribute('data-hit-index');
+                    const row = document.getElementById(`align-row-${idx}`);
+                    if (row) {
+                      const isHidden = row.style.display === 'none';
+                      row.style.display = isHidden ? 'table-row' : 'none';
+                      btn.textContent = isHidden ? 'Hide' : 'View';
+                    }
+                  });
+                });
               }
             }
             if (blastHitsContainer) blastHitsContainer.style.display = 'block';
-            if (blastStatusText) blastStatusText.textContent = `BLAST completed successfully. Top ${hits.length} GenBank matches shown.`;
+            if (blastStatusText) blastStatusText.textContent = `BLAST completed successfully. Top ${hits ? hits.length : 0} NCBI GenBank matches shown.`;
           } else {
-            if (blastStatusText) blastStatusText.textContent = `Search is taking longer on NCBI servers. Your RID is ${rid}. You can check directly at blast.ncbi.nlm.nih.gov.`;
+            if (blastStatusText) blastStatusText.textContent = `Search is taking longer on NCBI servers. Your RID is ${rid}. You can check status directly at blast.ncbi.nlm.nih.gov.`;
           }
         } catch (err) {
           if (blastStatusText) blastStatusText.textContent = `NCBI Error: ${err.message}`;
           showToast(`BLAST error: ${err.message}`, 'error');
+        } finally {
+          // Re-enable submit button
+          blastSubmitBtn.disabled = false;
+          blastSubmitBtn.innerHTML = originalBtnHtml;
         }
       });
     }

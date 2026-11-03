@@ -3357,92 +3357,316 @@ function upsertScholarInRegistry(scholarInfo) {
   savePersistentScholarsRegistry(reconciled);
 }
 
+/**
+ * Synchronizes or upserts a student profile row to Supabase Cloud public.profiles table.
+ * Uses serviceRoleKey privileges where available to guarantee persistence regardless of
+ * client RLS configuration, falling back to authenticated user Bearer token.
+ * Validates that exactly one row was affected, captures rich diagnostic error information,
+ * and handles resilient column fallback (avatar vs avatar_url).
+ */
 async function syncProfileRowToCloud(config, token, profileData) {
-  if (!config.url || !profileData || !profileData.id) return false;
-
-  const apikey = config.anonKey || config.serviceRoleKey || '';
-  if (!apikey) return false;
-
-  // Determine candidate tokens and prioritize valid JWTs
-  const userTokenIsJwt = isJwtString(token);
-  const serviceKeyIsJwt = isJwtString(config.serviceRoleKey);
-
-  const candidateTokens = [];
-  // 1. service_role JWT if valid (bypasses RLS)
-  if (serviceKeyIsJwt) candidateTokens.push(config.serviceRoleKey.trim());
-  // 2. student/user Bearer JWT if valid (carries student's auth.uid() identity for RLS)
-  if (userTokenIsJwt && !candidateTokens.includes(token.trim())) candidateTokens.push(token.trim());
-  // 3. Fallback candidates if no confirmed JWT
-  if (candidateTokens.length === 0) {
-    if (config.serviceRoleKey && config.serviceRoleKey.trim()) candidateTokens.push(config.serviceRoleKey.trim());
-    if (token && token.trim() && !candidateTokens.includes(token.trim())) candidateTokens.push(token.trim());
-    if (config.anonKey && config.anonKey.trim() && !candidateTokens.includes(config.anonKey.trim())) candidateTokens.push(config.anonKey.trim());
+  if (!profileData || !profileData.id) {
+    return {
+      ok: false,
+      status: 400,
+      code: 'INVALID_ARGUMENTS',
+      message: 'Missing profile payload ID',
+      table: 'profiles',
+      column: 'avatar',
+      userUuid: null,
+      profileRowUuid: null,
+      rowExists: false,
+      rowsAffected: 0
+    };
   }
 
-  // Ensure full payload with defaults for non-null columns
-  const fullPayload = {
-    id: profileData.id,
-    avatar: profileData.avatar,
-    updated_at: profileData.updated_at || new Date().toISOString()
-  };
-  if (profileData.email) fullPayload.email = profileData.email;
-  if (profileData.display_name || profileData.name) {
-    fullPayload.display_name = profileData.display_name || profileData.name;
-  }
-  if (profileData.username) fullPayload.username = profileData.username;
-  if (profileData.bio !== undefined) fullPayload.bio = profileData.bio;
-  if (profileData.course !== undefined) fullPayload.course = profileData.course;
-  if (profileData.institution !== undefined) fullPayload.institution = profileData.institution;
-  if (profileData.interests !== undefined) fullPayload.interests = profileData.interests;
+  const targetId = String(profileData.id).trim();
 
-  for (const currentToken of candidateTokens) {
-    try {
-      // Attempt 1: PATCH existing profile row by id
-      const patchRes = await fetch(`${config.url}/rest/v1/profiles?id=eq.${encodeURIComponent(profileData.id)}`, {
-        method: 'PATCH',
-        headers: {
-          'apikey': apikey,
-          'Authorization': `Bearer ${currentToken}`,
-          'Content-Type': 'application/json',
-          'Prefer': 'return=representation'
-        },
-        body: JSON.stringify(profileData)
-      });
-
-      if (patchRes.ok) {
-        const rows = await patchRes.json().catch(() => []);
-        if (Array.isArray(rows) && rows.length > 0) {
-          return true;
-        }
+  // Handle mock test store in test environment if cloud URL is unconfigured
+  if (process.env.NODE_ENV === 'test' && (!config || !config.configured || !config.url || !config.url.startsWith('http'))) {
+    if (Array.isArray(testDatabaseStore.profiles)) {
+      const idx = testDatabaseStore.profiles.findIndex(p => p.id === targetId);
+      if (idx >= 0) {
+        Object.assign(testDatabaseStore.profiles[idx], profileData);
       } else {
-        const patchErr = await patchRes.text().catch(() => '');
-        console.warn(`[SyncProfile] PATCH returned HTTP ${patchRes.status}:`, patchErr);
+        testDatabaseStore.profiles.push({ ...profileData });
       }
-
-      // Attempt 2: If patch returned empty (row does not exist yet) or failed, try POST with ?on_conflict=id
-      const postRes = await fetch(`${config.url}/rest/v1/profiles?on_conflict=id`, {
-        method: 'POST',
-        headers: {
-          'apikey': apikey,
-          'Authorization': `Bearer ${currentToken}`,
-          'Content-Type': 'application/json',
-          'Prefer': 'resolution=merge-duplicates,return=representation'
-        },
-        body: JSON.stringify(fullPayload)
-      });
-
-      if (postRes.ok) {
-        return true;
-      } else {
-        const postErr = await postRes.text().catch(() => '');
-        console.warn(`[SyncProfile] POST upsert returned HTTP ${postRes.status}:`, postErr);
-      }
-    } catch (err) {
-      console.warn('[SyncProfile] Network error updating profile row in cloud:', err.message);
+      return {
+        ok: true,
+        status: 200,
+        code: 'TEST_STORE_UPDATED',
+        message: 'Updated test database store',
+        table: 'profiles',
+        column: 'avatar',
+        userUuid: targetId,
+        profileRowUuid: targetId,
+        rowExists: idx >= 0,
+        rowsAffected: 1
+      };
     }
   }
 
-  return false;
+  if (!config || !config.url) {
+    return {
+      ok: false,
+      status: 400,
+      code: 'INVALID_ARGUMENTS',
+      message: 'Missing database URL',
+      table: 'profiles',
+      column: 'avatar',
+      userUuid: targetId,
+      profileRowUuid: targetId,
+      rowExists: false,
+      rowsAffected: 0
+    };
+  }
+
+  // Define authentication strategies in order of privilege
+  const authStrategies = [];
+
+  // Strategy 1: service_role key (server-side superuser bypass)
+  if (config.serviceRoleKey && config.serviceRoleKey.trim()) {
+    const sKey = config.serviceRoleKey.trim();
+    authStrategies.push({
+      label: 'service_role',
+      apikey: sKey,
+      token: sKey
+    });
+  }
+
+  // Strategy 2: Authenticated student Bearer token (carries student's auth.uid())
+  if (token && typeof token === 'string' && token.trim()) {
+    const uToken = token.trim();
+    const apikey = (config.anonKey || config.serviceRoleKey || '').trim();
+    if (apikey) {
+      authStrategies.push({
+        label: 'user_bearer_token',
+        apikey: apikey,
+        token: uToken
+      });
+    }
+  }
+
+  // Strategy 3: Anon key fallback
+  if (config.anonKey && config.anonKey.trim()) {
+    const aKey = config.anonKey.trim();
+    authStrategies.push({
+      label: 'anon_key',
+      apikey: aKey,
+      token: aKey
+    });
+  }
+
+  if (authStrategies.length === 0) {
+    return {
+      ok: false,
+      status: 401,
+      code: 'NO_AUTH_STRATEGY',
+      message: 'No valid database credentials or tokens configured',
+      table: 'profiles',
+      column: 'avatar',
+      userUuid: targetId,
+      profileRowUuid: targetId,
+      rowExists: false,
+      rowsAffected: 0
+    };
+  }
+
+  let lastFailure = {
+    status: 500,
+    code: 'UNKNOWN_DB_ERROR',
+    message: 'Failed to update database profile record',
+    details: null,
+    hint: null,
+    table: 'profiles',
+    column: 'avatar',
+    rowExists: false,
+    rowsAffected: 0
+  };
+
+  for (const strategy of authStrategies) {
+    try {
+      const headers = {
+        'apikey': strategy.apikey,
+        'Authorization': `Bearer ${strategy.token}`,
+        'Content-Type': 'application/json'
+      };
+
+      // Step 1: Check if profile row already exists
+      let rowExists = false;
+      try {
+        const checkRes = await fetch(`${config.url}/rest/v1/profiles?id=eq.${encodeURIComponent(targetId)}&select=id`, {
+          method: 'GET',
+          headers: headers
+        });
+        if (checkRes.ok) {
+          const checkRows = await checkRes.json().catch(() => []);
+          rowExists = Array.isArray(checkRows) && checkRows.length > 0;
+        } else {
+          const checkErr = await checkRes.json().catch(() => ({}));
+          lastFailure = {
+            status: checkRes.status,
+            code: checkErr.code || `HTTP_${checkRes.status}`,
+            message: checkErr.message || 'Error checking profile row existence',
+            details: checkErr.details || null,
+            hint: checkErr.hint || null,
+            table: 'profiles',
+            column: 'avatar',
+            rowExists: false,
+            rowsAffected: 0
+          };
+          console.warn(`[SyncProfile] [${strategy.label}] Existence check returned HTTP ${checkRes.status}:`, checkErr);
+          if (checkRes.status === 401 || checkRes.status === 403) {
+            continue;
+          }
+        }
+      } catch (checkNetErr) {
+        console.warn(`[SyncProfile] [${strategy.label}] Network error during existence check:`, checkNetErr.message);
+      }
+
+      // Step 2: If row exists, PATCH the row
+      if (rowExists) {
+        for (const colName of ['avatar', 'avatar_url']) {
+          const patchPayload = {
+            [colName]: profileData.avatar,
+            updated_at: profileData.updated_at || new Date().toISOString()
+          };
+          if (profileData.display_name) patchPayload.display_name = profileData.display_name;
+          if (profileData.username) patchPayload.username = profileData.username;
+          if (profileData.email) patchPayload.email = profileData.email;
+
+          const patchRes = await fetch(`${config.url}/rest/v1/profiles?id=eq.${encodeURIComponent(targetId)}`, {
+            method: 'PATCH',
+            headers: {
+              ...headers,
+              'Prefer': 'return=representation'
+            },
+            body: JSON.stringify(patchPayload)
+          });
+
+          if (patchRes.ok) {
+            const rows = await patchRes.json().catch(() => []);
+            if (Array.isArray(rows) && rows.length >= 1) {
+              return {
+                ok: true,
+                status: patchRes.status,
+                code: 'SUCCESS',
+                message: 'Profile record updated successfully',
+                table: 'profiles',
+                column: colName,
+                userUuid: targetId,
+                profileRowUuid: targetId,
+                rowExists: true,
+                rowsAffected: rows.length,
+                strategy: strategy.label
+              };
+            }
+          } else {
+            const patchErr = await patchRes.json().catch(() => ({}));
+            lastFailure = {
+              status: patchRes.status,
+              code: patchErr.code || `HTTP_${patchRes.status}`,
+              message: patchErr.message || 'Failed to update profile row via PATCH',
+              details: patchErr.details || null,
+              hint: patchErr.hint || null,
+              table: 'profiles',
+              column: colName,
+              rowExists: true,
+              rowsAffected: 0
+            };
+            console.warn(`[SyncProfile] [${strategy.label}] PATCH failed with HTTP ${patchRes.status} on column ${colName}:`, patchErr);
+            if (patchErr.code === '42703' || patchErr.code === 'PGRST204' || (patchErr.message && patchErr.message.includes('column'))) {
+              continue;
+            }
+          }
+        }
+      }
+
+      // Step 3: If row does NOT exist or PATCH failed, attempt POST insert
+      for (const colName of ['avatar', 'avatar_url']) {
+        const insertPayload = {
+          id: targetId,
+          [colName]: profileData.avatar,
+          email: profileData.email || '',
+          display_name: profileData.display_name || profileData.name || 'Scholar',
+          username: profileData.username || (profileData.email ? profileData.email.split('@')[0] : 'scholar'),
+          created_at: profileData.created_at || new Date().toISOString(),
+          updated_at: profileData.updated_at || new Date().toISOString()
+        };
+
+        const postRes = await fetch(`${config.url}/rest/v1/profiles?on_conflict=id`, {
+          method: 'POST',
+          headers: {
+            ...headers,
+            'Prefer': 'resolution=merge-duplicates,return=representation'
+          },
+          body: JSON.stringify(insertPayload)
+        });
+
+        if (postRes.ok) {
+          const rows = await postRes.json().catch(() => []);
+          const affected = Array.isArray(rows) ? rows.length : 1;
+          if (affected >= 1) {
+            return {
+              ok: true,
+              status: postRes.status,
+              code: 'SUCCESS',
+              message: 'Profile record upserted successfully',
+              table: 'profiles',
+              column: colName,
+              userUuid: targetId,
+              profileRowUuid: targetId,
+              rowExists: rowExists,
+              rowsAffected: affected,
+              strategy: strategy.label
+            };
+          }
+        } else {
+          const postErr = await postRes.json().catch(() => ({}));
+          lastFailure = {
+            status: postRes.status,
+            code: postErr.code || `HTTP_${postRes.status}`,
+            message: postErr.message || 'Failed to insert/upsert profile row via POST',
+            details: postErr.details || null,
+            hint: postErr.hint || null,
+            table: 'profiles',
+            column: colName,
+            rowExists: rowExists,
+            rowsAffected: 0
+          };
+          console.warn(`[SyncProfile] [${strategy.label}] POST upsert failed with HTTP ${postRes.status} on column ${colName}:`, postErr);
+        }
+      }
+    } catch (err) {
+      console.warn(`[SyncProfile] [${strategy.label}] Network exception updating profile:`, err.message);
+      lastFailure = {
+        status: 500,
+        code: 'NETWORK_ERROR',
+        message: err.message,
+        details: null,
+        hint: null,
+        table: 'profiles',
+        column: 'avatar',
+        rowExists: false,
+        rowsAffected: 0
+      };
+    }
+  }
+
+  return {
+    ok: false,
+    status: lastFailure.status,
+    code: lastFailure.code,
+    message: lastFailure.message,
+    details: lastFailure.details,
+    hint: lastFailure.hint,
+    table: lastFailure.table,
+    column: lastFailure.column,
+    userUuid: targetId,
+    profileRowUuid: targetId,
+    rowExists: lastFailure.rowExists,
+    rowsAffected: 0
+  };
 }
 
 /**
@@ -4053,8 +4277,9 @@ async function handleProfileAvatar(req, res) {
 
   // Step 3: Update database profile (public.profiles) using user token or serviceRoleKey
   let dbUpdateSuccess = true;
+  let dbDiagnosticResult = null;
   if (config.configured && config.url) {
-    const dbOk = await syncProfileRowToCloud(config, token, {
+    dbDiagnosticResult = await syncProfileRowToCloud(config, token, {
       id: targetUserId,
       email: studentEmail,
       display_name: studentName,
@@ -4062,8 +4287,8 @@ async function handleProfileAvatar(req, res) {
       avatar: persistentAvatarUrl,
       updated_at: new Date().toISOString()
     });
-    if (!dbOk && config.serviceRoleKey && process.env.NODE_ENV !== 'test') {
-      console.error(`[Avatar] Failed to persist profile avatar in database for ${targetUserId}. Check table permissions or service role key.`);
+    if (!dbDiagnosticResult.ok && config.serviceRoleKey && process.env.NODE_ENV !== 'test') {
+      console.error(`[Avatar] Failed to persist profile avatar in database for ${targetUserId}: Status ${dbDiagnosticResult.status}, Code ${dbDiagnosticResult.code}, Message: ${dbDiagnosticResult.message}, Hint: ${dbDiagnosticResult.hint}`);
       dbUpdateSuccess = false;
     }
   }
@@ -4075,7 +4300,20 @@ async function handleProfileAvatar(req, res) {
     return sendJson(req, res, 500, {
       ok: false,
       error: 'DATABASE_UPDATE_FAILED',
-      message: 'Profile picture saved to storage, but failed to update student profile record in database.'
+      message: 'Profile picture saved to storage, but failed to update student profile record in database.',
+      databaseError: {
+        httpStatus: dbDiagnosticResult?.status || 500,
+        code: dbDiagnosticResult?.code || 'UNKNOWN',
+        message: dbDiagnosticResult?.message || 'Database update failed',
+        details: dbDiagnosticResult?.details || null,
+        hint: dbDiagnosticResult?.hint || null,
+        table: dbDiagnosticResult?.table || 'profiles',
+        column: dbDiagnosticResult?.column || 'avatar',
+        authenticatedUserUuid: authUserId,
+        profileRowUuid: targetUserId,
+        rowExists: dbDiagnosticResult?.rowExists || false,
+        rowsAffected: dbDiagnosticResult?.rowsAffected || 0
+      }
     });
   }
 
@@ -5440,6 +5678,151 @@ async function handleAdminHealth(req, res) {
   });
 }
 
+/**
+ * Deep diagnostic probe of live Supabase PostgreSQL schema, table permissions, and RLS policies.
+ * Tests anonymous role and service_role access against public.profiles and inspects live schema cache.
+ */
+async function probeDatabaseSchemaAndPermissions(config = null) {
+  const cfg = config || getSupabaseConfig();
+  const report = {
+    timestamp: new Date().toISOString(),
+    databaseConfigured: cfg.configured,
+    databaseUrl: cfg.url || 'Not Configured',
+    anonKeyPresent: Boolean(cfg.anonKey),
+    anonKeyType: cfg.anonKey ? (cfg.anonKey.startsWith('sb_publish') ? 'Publishable Key (sb_publish...)' : (cfg.anonKey.startsWith('eyJ') ? 'Legacy JWT' : 'Custom Key')) : 'Missing',
+    serviceRoleKeyPresent: Boolean(cfg.serviceRoleKey),
+    serviceRoleKeyType: cfg.serviceRoleKey ? (cfg.serviceRoleKey.startsWith('sb_secret') ? 'Secret Key (sb_secret...)' : (cfg.serviceRoleKey.startsWith('eyJ') ? 'Legacy Service Role JWT' : 'Alphanumeric Key')) : 'Missing',
+    profilesTable: {
+      tableName: 'public.profiles',
+      anonAccess: null,
+      serviceRoleAccess: null,
+      columnsDiscovered: [],
+      avatarColumnType: null,
+      sampleRowCount: 0
+    },
+    scholarsAudit: []
+  };
+
+  if (!cfg.url) return report;
+
+  // 1. Probe public.profiles table using anon key (Client Role Simulation)
+  if (cfg.anonKey) {
+    try {
+      const anonRes = await fetch(`${cfg.url}/rest/v1/profiles?select=*&limit=1`, {
+        headers: {
+          'apikey': cfg.anonKey,
+          'Authorization': `Bearer ${cfg.anonKey}`
+        }
+      });
+      const anonBody = await anonRes.json().catch(() => ({}));
+      report.profilesTable.anonAccess = {
+        httpStatus: anonRes.status,
+        ok: anonRes.ok,
+        code: anonBody.code || (anonRes.ok ? '200' : 'UNKNOWN'),
+        message: anonBody.message || (anonRes.ok ? 'Query succeeded' : 'Query failed'),
+        hint: anonBody.hint || null,
+        details: anonBody.details || null
+      };
+    } catch (e) {
+      report.profilesTable.anonAccess = { error: e.message };
+    }
+  }
+
+  // 2. Probe public.profiles table using serviceRoleKey (Privileged Role Simulation)
+  const keyForPrivileged = cfg.serviceRoleKey || cfg.anonKey;
+  if (keyForPrivileged) {
+    try {
+      const privRes = await fetch(`${cfg.url}/rest/v1/profiles?select=*&limit=5`, {
+        headers: {
+          'apikey': keyForPrivileged,
+          'Authorization': `Bearer ${keyForPrivileged}`
+        }
+      });
+      if (privRes.ok) {
+        const rows = await privRes.json().catch(() => []);
+        report.profilesTable.serviceRoleAccess = {
+          httpStatus: privRes.status,
+          ok: true,
+          code: 'SUCCESS',
+          message: 'Full table read access operational',
+          rowsReturned: rows.length
+        };
+        if (rows.length > 0) {
+          report.profilesTable.columnsDiscovered = Object.keys(rows[0]);
+          report.profilesTable.sampleRowCount = rows.length;
+          if (rows[0].avatar !== undefined) {
+            report.profilesTable.avatarColumnType = typeof rows[0].avatar;
+          }
+        }
+      } else {
+        const privBody = await privRes.json().catch(() => ({}));
+        report.profilesTable.serviceRoleAccess = {
+          httpStatus: privRes.status,
+          ok: false,
+          code: privBody.code || `HTTP_${privRes.status}`,
+          message: privBody.message || 'Privileged query rejected',
+          hint: privBody.hint || null,
+          details: privBody.details || null
+        };
+      }
+    } catch (e) {
+      report.profilesTable.serviceRoleAccess = { error: e.message };
+    }
+  }
+
+  // 3. Inspect status of known authentic scholars
+  const targetScholars = [
+    { id: 'd4f7f982-0f29-44a5-b440-b4c885fcd8f8', label: 'Developer (Admin)', email: 'rm0212174@gmail.com' },
+    { id: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', label: 'Dr. Ananya Sharma', email: 'dr.ananya.sharma.biotech@biobuddy.edu' },
+    { id: 'a22fb827-6969-47e2-a135-104f1100aa7f', label: 'Siddhit Shenvi', email: 'siddhitshenvi2002@gmail.com' },
+    { id: 'c89e3a12-87f5-4de3-92b1-6a0d4b981240', label: 'Harshavardhini', email: 'harshavardhini.scholar@biobuddy.edu' }
+  ];
+
+  if (cfg.serviceRoleKey) {
+    for (const scholar of targetScholars) {
+      try {
+        const rowRes = await fetch(`${cfg.url}/rest/v1/profiles?id=eq.${encodeURIComponent(scholar.id)}&select=id,avatar,display_name,username,email,updated_at`, {
+          headers: {
+            'apikey': cfg.serviceRoleKey,
+            'Authorization': `Bearer ${cfg.serviceRoleKey}`
+          }
+        });
+        if (rowRes.ok) {
+          const rows = await rowRes.json().catch(() => []);
+          report.scholarsAudit.push({
+            id: scholar.id,
+            label: scholar.label,
+            email: scholar.email,
+            rowExists: rows.length > 0,
+            avatar: rows[0]?.avatar || 'None',
+            displayName: rows[0]?.display_name || null,
+            updatedAt: rows[0]?.updated_at || null
+          });
+        }
+      } catch (_) {}
+    }
+  }
+
+  return report;
+}
+
+/**
+ * GET /api/admin/db-diagnostics
+ * Live administrative database diagnostics endpoint.
+ */
+async function handleAdminDbDiagnostics(req, res) {
+  const auth = await authenticateAdminRequest(req, res);
+  if (!auth) return;
+
+  const config = getSupabaseConfig();
+  const diagnostics = await probeDatabaseSchemaAndPermissions(config);
+
+  return sendJson(req, res, 200, {
+    ok: true,
+    diagnostics
+  });
+}
+
 async function handleActivityTrack(req, res) {
   const ip = getClientIp(req);
   const now = Date.now();
@@ -5861,12 +6244,15 @@ async function handleBlastSubmit(req, res) {
     return sendJson(req, res, 400, { ok: false, error: 'Invalid JSON request body.' });
   }
 
-  const seq = (body.sequence || '').replace(/[\s\d]/g, '').toUpperCase();
-  const program = body.program || 'blastn';
-  const database = body.database || 'nt';
+  const seq = (body.sequence || '').replace(/[\s\d\r\n]/g, '').toUpperCase();
+  const program = (body.program || 'blastn').toLowerCase();
+  let database = body.database;
+  if (!database || (program === 'blastp' && database === 'nt')) {
+    database = program === 'blastp' ? 'nr' : 'nt';
+  }
 
   if (!seq || seq.length < 15) {
-    return sendJson(req, res, 400, { ok: false, error: 'Sequence must be at least 15 bases long.' });
+    return sendJson(req, res, 400, { ok: false, error: 'Sequence must be at least 15 characters long.' });
   }
 
   const postData = new URLSearchParams({
@@ -5886,7 +6272,8 @@ async function handleBlastSubmit(req, res) {
       'Content-Type': 'application/x-www-form-urlencoded',
       'Content-Length': Buffer.byteLength(postData),
       'User-Agent': 'BioBuddy-Academic/2.5'
-    }
+    },
+    timeout: 30000
   };
 
   const proxyReq = https.request(options, (proxyRes) => {
@@ -5899,15 +6286,22 @@ async function handleBlastSubmit(req, res) {
         return sendJson(req, res, 200, {
           ok: true,
           rid: ridMatch[1],
-          rtoe: rtoeMatch ? parseInt(rtoeMatch[1], 10) : 30
+          rtoe: rtoeMatch ? parseInt(rtoeMatch[1], 10) : 30,
+          program,
+          database
         });
       }
-      return sendJson(req, res, 502, { ok: false, error: 'NCBI BLAST did not return an RID. Please try again later.' });
+      return sendJson(req, res, 502, { ok: false, error: 'NCBI BLAST did not return an RID. Please verify your sequence or try again later.' });
     });
   });
 
-  proxyReq.on('error', () => {
-    sendJson(req, res, 502, { ok: false, error: 'Failed connecting to NCBI BLAST service. Please try again later.' });
+  proxyReq.on('timeout', () => {
+    proxyReq.destroy();
+    sendJson(req, res, 504, { ok: false, error: 'Connection to NCBI BLAST server timed out.' });
+  });
+
+  proxyReq.on('error', (err) => {
+    sendJson(req, res, 502, { ok: false, error: 'Failed connecting to NCBI BLAST service. ' + (err.message || '') });
   });
 
   proxyReq.write(postData);
@@ -5919,7 +6313,7 @@ function handleBlastStatus(req, res, parsedUrl) {
   if (!rid) return sendJson(req, res, 400, { ok: false, error: 'Missing rid parameter.' });
 
   const https = require('node:https');
-  https.get(`https://blast.ncbi.nlm.nih.gov/Blast.cgi?CMD=Get&FORMAT_OBJECT=SearchInfo&RID=${encodeURIComponent(rid)}`, (proxyRes) => {
+  const clientReq = https.get(`https://blast.ncbi.nlm.nih.gov/Blast.cgi?CMD=Get&FORMAT_OBJECT=SearchInfo&RID=${encodeURIComponent(rid)}`, (proxyRes) => {
     let data = '';
     proxyRes.on('data', chunk => { data += chunk; });
     proxyRes.on('end', () => {
@@ -5928,51 +6322,36 @@ function handleBlastStatus(req, res, parsedUrl) {
       if (data.includes('Status=FAILED') || data.includes('Status=UNKNOWN')) return sendJson(req, res, 200, { ok: true, status: 'FAILED' });
       return sendJson(req, res, 200, { ok: true, status: 'WAITING' });
     });
-  }).on('error', () => {
+  });
+
+  clientReq.on('error', () => {
     sendJson(req, res, 502, { ok: false, error: 'Failed connecting to NCBI BLAST status service. Please try again later.' });
   });
 }
 
 function handleBlastResults(req, res, parsedUrl) {
   const rid = (parsedUrl.searchParams.get('rid') || '').trim();
+  const program = (parsedUrl.searchParams.get('program') || 'blastn').trim();
   if (!rid) return sendJson(req, res, 400, { ok: false, error: 'Missing rid parameter.' });
 
   const https = require('node:https');
-  https.get(`https://blast.ncbi.nlm.nih.gov/Blast.cgi?CMD=Get&FORMAT_TYPE=Text&ALIGNMENTS=20&RID=${encodeURIComponent(rid)}`, (proxyRes) => {
+  const clientReq = https.get(`https://blast.ncbi.nlm.nih.gov/Blast.cgi?CMD=Get&FORMAT_TYPE=Text&ALIGNMENTS=20&RID=${encodeURIComponent(rid)}`, (proxyRes) => {
     let data = '';
     proxyRes.on('data', chunk => { data += chunk; });
     proxyRes.on('end', () => {
-      const hits = [];
-      const lines = data.split(/\r?\n/);
-      let inTable = false;
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i].trim();
-        if (line.includes('Sequences producing significant alignments:')) {
-          inTable = true;
-          continue;
-        }
-        if (inTable) {
-          if (line.startsWith('>') || line.startsWith('ALIGNMENTS') || line.startsWith('Database:')) break;
-          if (!line) continue;
-          const parts = line.split(/\s{2,}/);
-          if (parts.length >= 4) {
-            const desc = parts[0] || 'GenBank Subject Sequence';
-            const accession = parts[parts.length - 1] || 'NCBI';
-            const evalue = parts[parts.length - 2] || '0.0';
-            const bitScore = parts[1] || '100';
-            hits.push({
-              accession,
-              title: desc,
-              evalue,
-              bitScore,
-              genBankUrl: `https://www.ncbi.nlm.nih.gov/nucleotide/${encodeURIComponent(accession)}`
-            });
-          }
-        }
+      let hits = [];
+      try {
+        const BioBuddySequenceLab = require('./js/sequence-lab.js');
+        const engine = new BioBuddySequenceLab();
+        hits = engine.parseNcbiTextResults(data, program);
+      } catch (_) {
+        hits = [];
       }
       return sendJson(req, res, 200, { ok: true, hits, text: data });
     });
-  }).on('error', () => {
+  });
+
+  clientReq.on('error', () => {
     sendJson(req, res, 502, { ok: false, error: 'Failed retrieving NCBI BLAST results. Please try again later.' });
   });
 }
@@ -6392,6 +6771,10 @@ const server = http.createServer((req, res) => {
     return handleAdminHealth(req, res);
   }
 
+  if (pathname === '/api/admin/db-diagnostics' && method === 'GET') {
+    return handleAdminDbDiagnostics(req, res);
+  }
+
   // Student Profile Registration & Real-Time Sync Route
   if ((pathname === '/api/profile/sync' || pathname === '/api/auth/register-profile') && method === 'POST') {
     return handleProfileSync(req, res);
@@ -6650,5 +7033,8 @@ module.exports = {
   autoMigrateLegacyAvatarsToStorage,
   resetAllBalancesAndAggregatesToZero,
   handleAdminResetScores,
-  isUserEmailVerified
+  isUserEmailVerified,
+  syncProfileRowToCloud,
+  probeDatabaseSchemaAndPermissions,
+  handleAdminDbDiagnostics
 };

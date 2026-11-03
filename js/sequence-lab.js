@@ -111,10 +111,12 @@
     /**
      * Parses FASTA or plain text input.
      * Extracts header (if present with '>') and sanitizes body.
+     * Removes FASTA headers, line breaks, whitespace, and line numbers.
+     * Validates input characters against IUPAC nucleotide or standard amino acid codes.
      */
     parseFasta(text) {
       if (!text || typeof text !== 'string') {
-        return { header: 'Empty', sequence: '', type: 'DNA', isValid: false, error: 'Empty sequence input.' };
+        return { header: 'Empty', sequence: '', type: 'DNA', isValid: false, error: 'Empty sequence input. Please enter or paste a sequence.' };
       }
 
       const lines = text.trim().split(/\r?\n/);
@@ -133,9 +135,23 @@
         }
       }
 
-      const rawSeq = seqParts.join('').replace(/[\s\d]/g, '').toUpperCase();
+      // Remove whitespace, line breaks, carriage returns, and line numbers
+      const rawSeq = seqParts.join('').replace(/[\s\d\r\n]/g, '').toUpperCase();
       if (!rawSeq) {
-        return { header, sequence: '', type: 'DNA', isValid: false, error: 'No valid sequence data found.' };
+        return { header, sequence: '', type: 'DNA', isValid: false, error: 'No valid sequence data found after removing headers and whitespace.' };
+      }
+
+      // Check for illegal non-alphabetic characters (e.g. symbols @, #, $, punctuation)
+      const invalidChars = rawSeq.match(/[^A-Z*]/g);
+      if (invalidChars && invalidChars.length > 0) {
+        const uniqueInvalids = [...new Set(invalidChars)].slice(0, 5).join(' ');
+        return {
+          header,
+          sequence: '',
+          type: 'DNA',
+          isValid: false,
+          error: `Sequence contains invalid non-alphabetic character(s): ${uniqueInvalids}. Only standard IUPAC nucleotide or amino acid codes are supported.`
+        };
       }
 
       const seqType = this.detectType(rawSeq);
@@ -143,40 +159,75 @@
         header,
         sequence: rawSeq,
         type: seqType,
-        isValid: true
+        isValid: true,
+        length: rawSeq.length
       };
     }
 
     /**
      * Detects whether sequence is DNA, RNA, or Protein.
+     * Recognizes canonical nucleotides, IUPAC ambiguous nucleotide codes,
+     * and protein-specific amino acids.
      */
     detectType(seq) {
-      if (!seq) return 'DNA';
-      const upper = seq.toUpperCase();
-      if (upper.includes('U') && !upper.includes('T')) {
-        return 'RNA';
+      if (!seq || typeof seq !== 'string') return 'DNA';
+      const upper = seq.toUpperCase().replace(/[\s\d\r\n*]/g, '');
+      if (!upper) return 'DNA';
+
+      // Distinctive amino acids that do NOT exist in IUPAC nucleotide ambiguity code:
+      // IUPAC nucleotide codes are: A, C, G, T, U, R, Y, S, W, K, M, B, D, H, V, N.
+      // Amino acids that are NEVER in nucleotide IUPAC code: E, F, I, L, P, Q, Z, J
+      const proteinOnlyRegex = /[EFILPQZJ]/;
+      if (proteinOnlyRegex.test(upper)) {
+        return 'PROTEIN';
       }
-      const dnaChars = new Set(['A', 'T', 'C', 'G', 'N']);
+
+      // If contains Uracil and no Thymine, and matches nucleotide characters:
+      if (upper.includes('U') && !upper.includes('T')) {
+        const rnaChars = new Set(['A', 'U', 'C', 'G', 'N', 'R', 'Y', 'S', 'W', 'K', 'M', 'B', 'D', 'H', 'V']);
+        let ntCount = 0;
+        for (let i = 0; i < upper.length; i++) {
+          if (rnaChars.has(upper[i])) ntCount++;
+        }
+        if (ntCount / upper.length >= 0.85) return 'RNA';
+      }
+
+      // Canonical and IUPAC DNA characters
+      const dnaChars = new Set(['A', 'T', 'C', 'G', 'N', 'R', 'Y', 'S', 'W', 'K', 'M', 'B', 'D', 'H', 'V']);
       let dnaCount = 0;
       for (let i = 0; i < upper.length; i++) {
         if (dnaChars.has(upper[i])) dnaCount++;
       }
       const dnaRatio = dnaCount / upper.length;
-      return dnaRatio >= 0.85 ? 'DNA' : 'PROTEIN';
+
+      if (dnaRatio >= 0.85) {
+        return 'DNA';
+      }
+
+      return 'PROTEIN';
     }
 
     /**
      * Computes comprehensive sequence statistics.
+     * Accurately supports DNA, RNA, and Protein sequences with IUPAC ambiguity handling.
      */
     calculateStats(sequence, type = 'DNA') {
-      const seq = sequence.toUpperCase();
+      const seq = (sequence || '').toUpperCase().replace(/[\s\d\r\n]/g, '');
       const length = seq.length;
       if (length === 0) {
-        return { length: 0, gcPercent: 0, composition: {}, molecularWeight: 0 };
+        return {
+          length: 0,
+          type,
+          gcPercent: 0,
+          atPercent: 0,
+          composition: {},
+          molecularWeight: 0,
+          counts: { A: 0, T: 0, C: 0, G: 0, ambiguous: 0 }
+        };
       }
 
       const comp = {};
-      for (let i = 0; i < seq.length; i++) {
+      for (let i = 0; i < length; i++) {
         const char = seq[i];
         comp[char] = (comp[char] || 0) + 1;
       }
@@ -185,13 +236,22 @@
         const g = comp['G'] || 0;
         const c = comp['C'] || 0;
         const a = comp['A'] || 0;
-        const t = comp['T'] || comp['U'] || 0;
-        const gcPercent = length > 0 ? (((g + c) / length) * 100).toFixed(2) : '0.00';
-        const atPercent = length > 0 ? (((a + t) / length) * 100).toFixed(2) : '0.00';
-        
-        // Approximate single-stranded DNA/RNA Molecular Weight (Da)
-        // Average MW of dNMP = ~330 Da, minus water for phosphodiester bonds
-        const mw = (a * 313.21) + (t * 304.20) + (c * 289.18) + (g * 329.21) - 61.96;
+        const t = type === 'RNA' ? (comp['U'] || 0) : (comp['T'] || 0);
+        const u = comp['U'] || 0;
+        const canonicalTotal = a + (type === 'RNA' ? u : t) + c + g;
+        const divisor = canonicalTotal > 0 ? canonicalTotal : length;
+
+        const gcPercent = (((g + c) / divisor) * 100).toFixed(2);
+        const atPercent = (((a + (type === 'RNA' ? u : t)) / divisor) * 100).toFixed(2);
+
+        let mw = 0;
+        if (type === 'DNA') {
+          mw = (a * 313.21) + (t * 304.20) + (c * 289.18) + (g * 329.21) - 61.96;
+        } else {
+          mw = (a * 329.21) + (u * 306.17) + (c * 305.18) + (g * 345.21) - 61.96;
+        }
+
+        const ambigCount = Math.max(0, length - canonicalTotal);
 
         return {
           length,
@@ -200,10 +260,17 @@
           atPercent: parseFloat(atPercent),
           composition: comp,
           molecularWeight: Math.max(0, Math.round(mw * 10) / 10),
-          counts: { A: a, T: t, C: c, G: g }
+          counts: {
+            A: a,
+            T: t,
+            C: c,
+            G: g,
+            U: u,
+            ambiguous: ambigCount
+          }
         };
       } else {
-        // Protein molecular weight
+        // Protein molecular weight calculation
         let totalMw = 0;
         for (const [aa, count] of Object.entries(comp)) {
           if (AA_WEIGHTS[aa]) {
@@ -217,10 +284,37 @@
           totalMw -= (length - 1) * 18.015;
         }
 
+        // Biochemical amino acid classifications
+        const hydrophobicSet = new Set(['A', 'V', 'I', 'L', 'M', 'F', 'Y', 'W', 'P']);
+        const polarSet = new Set(['S', 'T', 'N', 'Q', 'C', 'G']);
+        const basicSet = new Set(['K', 'R', 'H']);
+        const acidicSet = new Set(['D', 'E']);
+
+        let hydrophobic = 0;
+        let polar = 0;
+        let basic = 0;
+        let acidic = 0;
+
+        for (const [aa, count] of Object.entries(comp)) {
+          if (hydrophobicSet.has(aa)) hydrophobic += count;
+          else if (polarSet.has(aa)) polar += count;
+          else if (basicSet.has(aa)) basic += count;
+          else if (acidicSet.has(aa)) acidic += count;
+        }
+
         return {
           length,
           type: 'PROTEIN',
+          gcPercent: null,
+          atPercent: null,
+          counts: null,
           composition: comp,
+          proteinComposition: {
+            hydrophobic: { count: hydrophobic, percent: ((hydrophobic / length) * 100).toFixed(1) },
+            polar: { count: polar, percent: ((polar / length) * 100).toFixed(1) },
+            basic: { count: basic, percent: ((basic / length) * 100).toFixed(1) },
+            acidic: { count: acidic, percent: ((acidic / length) * 100).toFixed(1) }
+          },
           molecularWeightDa: Math.round(totalMw * 10) / 10,
           molecularWeightKDa: (totalMw / 1000).toFixed(2)
         };
@@ -439,11 +533,32 @@
 
     /**
      * Submits a sequence to NCBI BLAST API or server-side proxy.
+     * Backwards- and forwards-compatible with both submitBlast and submitBlastQuery signatures.
+     * Automatically defaults protein queries (blastp) to 'nr' and nucleotide (blastn) to 'nt'.
      */
-    async submitBlastQuery(sequence, program = 'blastn', database = 'nt') {
-      const cleanSeq = sequence.replace(/[\s\d]/g, '').toUpperCase();
+    async submitBlastQuery(sequence, program = 'blastn', database = null) {
+      const cleanSeq = (sequence || '').replace(/[\s\d\r\n]/g, '').toUpperCase();
       if (!cleanSeq || cleanSeq.length < 15) {
         throw new Error('Sequence too short for NCBI BLAST (minimum 15 nucleotides/amino acids required).');
+      }
+
+      const effectiveProgram = (program || 'blastn').toLowerCase();
+      let effectiveDb = database;
+      if (!effectiveDb || (effectiveProgram === 'blastp' && effectiveDb === 'nt')) {
+        effectiveDb = effectiveProgram === 'blastp' ? 'nr' : 'nt';
+      }
+
+      // Input type validation for the selected BLAST program
+      if (effectiveProgram === 'blastn') {
+        const invalidDna = cleanSeq.match(/[^ACGTRYWSKMBVDHN]/g);
+        if (invalidDna && invalidDna.length > cleanSeq.length * 0.2) {
+          throw new Error('blastn requires nucleotide query sequences (DNA/RNA). Detected potential amino acids. Please switch to blastp.');
+        }
+      } else if (effectiveProgram === 'blastp') {
+        const invalidProtein = cleanSeq.match(/[^ARNDCEQGHKMFPSTWYVXBZJUO]/g);
+        if (invalidProtein && invalidProtein.length > 0) {
+          throw new Error(`blastp sequence contains invalid amino acid character(s): ${[...new Set(invalidProtein)].slice(0, 5).join(' ')}`);
+        }
       }
 
       // First attempt backend proxy route if server is running
@@ -451,13 +566,13 @@
         const res = await fetch('/api/blast/submit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ sequence: cleanSeq, program, database })
+          body: JSON.stringify({ sequence: cleanSeq, program: effectiveProgram, database: effectiveDb })
         });
         if (res.ok) {
           const data = await res.json();
           if (data && data.rid) {
             this.blastActiveRID = data.rid;
-            return { ok: true, rid: data.rid, rtoe: data.rtoe || 30 };
+            return { ok: true, rid: data.rid, rtoe: data.rtoe || 30, program: effectiveProgram, database: effectiveDb };
           }
         }
       } catch (_) {
@@ -467,8 +582,8 @@
       // Direct NCBI QBlast Submission
       const params = new URLSearchParams();
       params.append('CMD', 'Put');
-      params.append('PROGRAM', program);
-      params.append('DATABASE', database);
+      params.append('PROGRAM', effectiveProgram);
+      params.append('DATABASE', effectiveDb);
       params.append('QUERY', cleanSeq);
 
       const ncbiRes = await fetch('https://blast.ncbi.nlm.nih.gov/Blast.cgi', {
@@ -486,7 +601,9 @@
         return {
           ok: true,
           rid: ridMatch[1],
-          rtoe: rtoeMatch ? parseInt(rtoeMatch[1], 10) : 30
+          rtoe: rtoeMatch ? parseInt(rtoeMatch[1], 10) : 30,
+          program: effectiveProgram,
+          database: effectiveDb
         };
       }
 
@@ -494,7 +611,15 @@
     }
 
     /**
+     * Alias for submitBlastQuery to guarantee seamless UI and test compatibility.
+     */
+    async submitBlast(sequence, program = 'blastn', database = null) {
+      return this.submitBlastQuery(sequence, program, database);
+    }
+
+    /**
      * Polls status of submitted BLAST query.
+     * Backwards- and forwards-compatible with both pollBlastStatus and checkBlastStatus.
      */
     async checkBlastStatus(rid) {
       const activeRid = rid || this.blastActiveRID;
@@ -505,7 +630,7 @@
         const pRes = await fetch(`/api/blast/status?rid=${encodeURIComponent(activeRid)}`);
         if (pRes.ok) {
           const pData = await pRes.json();
-          return pData; // { status: 'WAITING' | 'READY' | 'FAILED' }
+          return pData; // { status: 'WAITING' | 'READY' | 'FAILED', hasHits: boolean }
         }
       } catch (_) {}
 
@@ -525,37 +650,53 @@
     }
 
     /**
-     * Fetches formatted results for a READY BLAST search.
+     * Alias for checkBlastStatus.
      */
-    async fetchBlastResults(rid) {
+    async pollBlastStatus(rid) {
+      return this.checkBlastStatus(rid);
+    }
+
+    /**
+     * Fetches formatted results for a READY BLAST search.
+     * Retrieves hits with both summary metrics and detailed alignment segments.
+     */
+    async fetchBlastResults(rid, program = 'blastn') {
       const activeRid = rid || this.blastActiveRID;
       if (!activeRid) throw new Error('No active BLAST RID.');
 
       // Check server proxy first
       try {
-        const pRes = await fetch(`/api/blast/results?rid=${encodeURIComponent(activeRid)}`);
+        const pRes = await fetch(`/api/blast/results?rid=${encodeURIComponent(activeRid)}&program=${encodeURIComponent(program)}`);
         if (pRes.ok) {
           const pData = await pRes.json();
-          if (pData && Array.isArray(pData.hits)) return pData.hits;
+          if (pData && Array.isArray(pData.hits) && pData.hits.length > 0) return pData.hits;
+          if (pData && pData.text) return this.parseNcbiTextResults(pData.text, program);
         }
       } catch (_) {}
 
-      // Direct NCBI Tabular results request
+      // Direct NCBI Tabular / Alignment Text results request
       const url = `https://blast.ncbi.nlm.nih.gov/Blast.cgi?CMD=Get&FORMAT_TYPE=Text&ALIGNMENTS=20&RID=${encodeURIComponent(activeRid)}`;
       const res = await fetch(url);
       const text = await res.text();
 
-      return this.parseNcbiTextResults(text);
+      return this.parseNcbiTextResults(text, program);
     }
 
     /**
      * Parses NCBI text report into structured hit objects.
+     * Extracts accession, subject title, bit score, e-value, percentage identity,
+     * query/subject alignments, and direct GenBank URL links.
      */
-    parseNcbiTextResults(text) {
+    parseNcbiTextResults(text, program = 'blastn') {
       const hits = [];
       if (!text || typeof text !== 'string') return hits;
+
+      const isProteinDefault = (program || 'blastn').toLowerCase() === 'blastp';
+
+      // 1. First parse summary table if present
       const lines = text.split(/\r?\n/);
       let inTable = false;
+      const isEvalueFormat = (str) => /^(?:[0-9]+(?:\.[0-9]+)?(?:[eE][-+]?[0-9]+)?|0\.0|0)$/i.test((str || '').trim());
 
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i].trim();
@@ -563,29 +704,156 @@
           inTable = true;
           continue;
         }
-
         if (inTable) {
-          if (line.startsWith('>') || line.startsWith('ALIGNMENTS') || line.startsWith('Database:')) {
-            break;
-          }
+          if (line.startsWith('>') || line.startsWith('ALIGNMENTS') || line.startsWith('Database:')) break;
           if (!line) continue;
 
-          // Tabular hit: Description | Max Score | Total Score | Query Cover | E value | Per. Ident | Accession
           const parts = line.split(/\s{2,}/);
-          if (parts.length >= 4) {
-            const desc = parts[0] || 'GenBank Subject Sequence';
-            const accession = parts[parts.length - 1] || 'NCBI';
-            const evalue = parts[parts.length - 2] || '0.0';
-            const bitScore = parts[1] || '100';
+          if (parts.length >= 3) {
+            let desc = '';
+            let accession = '';
+            let evalue = '0.0';
+            let bitScore = '100';
+
+            const lastPart = parts[parts.length - 1].trim();
+
+            if (isEvalueFormat(lastPart)) {
+              // Format A: [Accession] [Description] [Bit Score] [E-Value]
+              evalue = lastPart;
+              bitScore = parts[parts.length - 2].trim();
+              accession = parts[0].trim();
+              desc = parts.slice(1, parts.length - 2).join(' ').trim() || parts[0].trim();
+            } else {
+              // Format B: [Description] [Bit Score] [E-Value] [Accession]
+              accession = lastPart;
+              evalue = parts[parts.length - 2].trim();
+              bitScore = parts[1].trim();
+              desc = parts[0].trim();
+            }
+
+            let cleanAcc = accession;
+            if (cleanAcc.includes('|')) {
+              const tokens = cleanAcc.split('|').filter(Boolean);
+              cleanAcc = tokens[tokens.length - 1] || cleanAcc;
+            }
+
+            const isProtein = isProteinDefault || cleanAcc.startsWith('NP_') || cleanAcc.startsWith('XP_') || cleanAcc.startsWith('WP_') || cleanAcc.startsWith('AP_') || cleanAcc.startsWith('YP_');
+            const dbRoute = isProtein ? 'protein' : 'nucleotide';
 
             hits.push({
-              accession,
+              accession: cleanAcc,
+              rawAccession: accession,
               title: desc,
               evalue,
               bitScore,
-              genBankUrl: `https://www.ncbi.nlm.nih.gov/nucleotide/${encodeURIComponent(accession)}`
+              identityPct: 'N/A',
+              genBankUrl: `https://www.ncbi.nlm.nih.gov/${dbRoute}/${encodeURIComponent(cleanAcc)}`
             });
           }
+        }
+      }
+
+      // 2. Parse detailed ALIGNMENTS blocks
+      const alignmentBlocks = text.split(/\n(?=>[^\n]+)/);
+
+      for (let b = 1; b < alignmentBlocks.length; b++) {
+        const block = alignmentBlocks[b];
+        const blockLines = block.split(/\r?\n/);
+        const headerLine = blockLines[0].replace(/^>/, '').trim();
+
+        let cleanAccession = headerLine.split(/\s+/)[0];
+        let title = headerLine.substring(cleanAccession.length).trim();
+        if (cleanAccession.includes('|')) {
+          const parts = cleanAccession.split('|');
+          cleanAccession = parts[parts.length - 1] || parts[parts.length - 2] || cleanAccession;
+        }
+
+        let evalue = '0.0';
+        let bitScore = '0';
+        let identityPct = '100%';
+        let identities = '';
+        let gaps = '0%';
+        let strand = '';
+
+        const scoreMatch = block.match(/Score\s*=\s*([0-9.]+)\s*bits\s*(?:\([^)]+\))?,\s*Expect(?:\s*\([0-9]+\))?\s*=\s*([^\r\n,]+)/i);
+        if (scoreMatch) {
+          bitScore = scoreMatch[1];
+          evalue = scoreMatch[2].trim();
+        }
+
+        const identMatch = block.match(/Identities\s*=\s*([0-9]+\/[0-9]+)\s*\(([0-9.]+%)\)(?:,\s*Gaps\s*=\s*([0-9]+\/[0-9]+\s*\([0-9.]+%\)))?/i);
+        if (identMatch) {
+          identities = identMatch[1];
+          identityPct = identMatch[2];
+          if (identMatch[3]) gaps = identMatch[3];
+        }
+
+        const strandMatch = block.match(/Strand=([^\r\n]+)/i);
+        if (strandMatch) strand = strandMatch[1].trim();
+
+        // Extract Query and Sbjct sequence segments
+        const queryLines = [];
+        const sbjctLines = [];
+        let qStart = null, qEnd = null, sStart = null, sEnd = null;
+
+        const qRegex = /^Query\s+(\d+)\s+([A-Za-z\-]+)\s+(\d+)/gm;
+        const sRegex = /^Sbjct\s+(\d+)\s+([A-Za-z\-]+)\s+(\d+)/gm;
+
+        let qm;
+        while ((qm = qRegex.exec(block)) !== null) {
+          if (qStart === null) qStart = parseInt(qm[1], 10);
+          qEnd = parseInt(qm[3], 10);
+          queryLines.push(qm[2]);
+        }
+
+        let sm;
+        while ((sm = sRegex.exec(block)) !== null) {
+          if (sStart === null) sStart = parseInt(sm[1], 10);
+          sEnd = parseInt(sm[3], 10);
+          sbjctLines.push(sm[2]);
+        }
+
+        const isProtein = isProteinDefault || cleanAccession.startsWith('NP_') || cleanAccession.startsWith('XP_') || cleanAccession.startsWith('WP_') || cleanAccession.startsWith('AP_') || cleanAccession.startsWith('YP_');
+        const dbRoute = isProtein ? 'protein' : 'nucleotide';
+        const genBankUrl = `https://www.ncbi.nlm.nih.gov/${dbRoute}/${encodeURIComponent(cleanAccession)}`;
+
+        // Check if hit already exists from summary table
+        const existingHit = hits.find(h => h.accession === cleanAccession || cleanAccession.includes(h.accession) || h.accession.includes(cleanAccession));
+        if (existingHit) {
+          if (evalue && evalue !== '0.0') existingHit.evalue = evalue;
+          if (bitScore && bitScore !== '0') existingHit.bitScore = bitScore;
+          existingHit.identityPct = identityPct;
+          existingHit.identities = identities;
+          existingHit.gaps = gaps;
+          existingHit.strand = strand;
+          existingHit.genBankUrl = genBankUrl;
+          if (title && (!existingHit.title || existingHit.title.length < title.length)) {
+            existingHit.title = title;
+          }
+          existingHit.querySeq = queryLines.join('');
+          existingHit.sbjctSeq = sbjctLines.join('');
+          existingHit.queryStart = qStart;
+          existingHit.queryEnd = qEnd;
+          existingHit.sbjctStart = sStart;
+          existingHit.sbjctEnd = sEnd;
+        } else {
+          hits.push({
+            accession: cleanAccession,
+            title: title || 'GenBank Subject Alignment',
+            evalue,
+            bitScore,
+            identityPct,
+            identities,
+            gaps,
+            strand,
+            genBankUrl,
+            querySeq: queryLines.join(''),
+            sbjctSeq: sbjctLines.join(''),
+            queryStart: qStart,
+            queryEnd: qEnd,
+            sbjctStart: sStart,
+            sbjctEnd: sEnd
+          });
         }
       }
 
