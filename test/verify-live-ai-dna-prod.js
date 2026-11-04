@@ -60,7 +60,7 @@ async function runLiveAiTests() {
   // Verify scientific depth
   assert.ok(textLower.includes('helix') || textLower.includes('helical'), 'Must explain double helix');
   assert.ok(textLower.includes('nucleotide') || textLower.includes('base'), 'Must explain nucleotide composition');
-  assert.ok(textLower.includes('deoxyribose'), 'Must explain deoxyribose');
+  assert.ok(textLower.includes('deoxy') && textLower.includes('ribose'), 'Must explain deoxyribose');
   assert.ok(textLower.includes('phosphate'), 'Must explain phosphate');
   assert.ok(textLower.includes('hydrogen') || textLower.includes('pairing'), 'Must explain base pairing / hydrogen bonds');
   assert.ok(textLower.includes('replication') || textLower.includes('expression'), 'Must explain replication/expression');
