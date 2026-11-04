@@ -9,6 +9,12 @@
    -------------------------------------------------------------------------- */
 :root {
   color-scheme: light;
+  --keyboard-inset-bottom: 0px;
+  --visual-viewport-height: 100dvh;
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-left: env(safe-area-inset-left, 0px);
+  --safe-area-right: env(safe-area-inset-right, 0px);
 
   /* Primary Biotech Palette (Teal / Emerald / Deep Slate) */
   --color-primary: #0d9488;          /* Biotech Teal */
@@ -134,6 +140,8 @@ html {
 
 body {
   font-family: var(--font-family-sans);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
   background-color: var(--bg-app);
   color: var(--text-main);
   font-size: var(--font-size-base);
@@ -1768,7 +1776,12 @@ ul, ol {
   }
 
   .topbar {
-    padding: 0 1.25rem;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: 0;
+    padding-left: max(0.85rem, env(safe-area-inset-left, 0px));
+    padding-right: max(0.85rem, env(safe-area-inset-right, 0px));
+    height: calc(var(--topbar-height) + env(safe-area-inset-top, 0px));
+    box-sizing: border-box;
   }
 
   .dashboard-content {
@@ -7425,7 +7438,7 @@ ul, ol {
   padding: 0.75rem 1rem;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
-  font-size: 0.92rem;
+  font-size: 16px; /* 16px prevents iOS Safari forced viewport auto-zoom */
   background: var(--bg-app);
   color: var(--text-main);
   resize: none;
@@ -13332,6 +13345,17 @@ table, .comparison-matrix-table, .opportunity-table {
     overflow: hidden !important;
   }
 
+  /* Dynamic iOS Virtual Keyboard state */
+  body.keyboard-open .mobile-bottom-nav {
+    display: none !important;
+  }
+
+  body.keyboard-open #view-ask-ai:not([style*="display: none"]) {
+    bottom: var(--keyboard-inset-bottom, 0px) !important;
+    height: calc(var(--visual-viewport-height, 100dvh)) !important;
+    max-height: calc(var(--visual-viewport-height, 100dvh)) !important;
+  }
+
   #view-ask-ai:not([style*="display: none"]) {
     display: flex !important;
     flex-direction: column !important;
@@ -13339,11 +13363,11 @@ table, .comparison-matrix-table, .opportunity-table {
     top: 0 !important;
     left: 0 !important;
     right: 0 !important;
-    bottom: calc(58px + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: calc(58px + env(safe-area-inset-bottom, 0px) + var(--keyboard-inset-bottom, 0px)) !important;
     width: 100% !important;
     max-width: 100% !important;
-    height: calc(100dvh - 58px - env(safe-area-inset-bottom, 0px)) !important;
-    max-height: calc(100dvh - 58px - env(safe-area-inset-bottom, 0px)) !important;
+    height: calc(var(--visual-viewport-height, 100dvh) - 58px - env(safe-area-inset-bottom, 0px)) !important;
+    max-height: calc(var(--visual-viewport-height, 100dvh) - 58px - env(safe-area-inset-bottom, 0px)) !important;
     z-index: 1000 !important;
     padding: 0 !important;
     margin: 0 !important;
@@ -13389,7 +13413,7 @@ table, .comparison-matrix-table, .opportunity-table {
   }
 
   #view-ask-ai .ai-chat-header {
-    padding: 0.5rem 0.65rem !important;
+    padding: calc(0.5rem + env(safe-area-inset-top, 0px)) max(0.65rem, env(safe-area-inset-right, 0px)) 0.5rem max(0.65rem, env(safe-area-inset-left, 0px)) !important;
     gap: 0.35rem !important;
     flex-shrink: 0 !important;
     flex-wrap: nowrap !important;
@@ -13691,7 +13715,7 @@ table, .comparison-matrix-table, .opportunity-table {
     min-height: 44px !important;
     max-height: 100px !important;
     padding: 0.6rem 0.75rem !important;
-    font-size: 0.88rem !important;
+    font-size: 16px !important; /* Prevents iOS WebKit forced viewport zoom */
     line-height: 1.4 !important;
     box-sizing: border-box !important;
     resize: none !important;
@@ -13728,6 +13752,33 @@ table, .comparison-matrix-table, .opportunity-table {
   #view-ask-ai .ai-stop-btn[style*="display: none"],
   #view-ask-ai .ai-stop-btn[style*="display:none"] {
     display: none !important;
+  }
+
+  /* Universal iOS input zoom prevention (WebKit font-size >= 16px) */
+  input[type="text"],
+  input[type="search"],
+  input[type="email"],
+  input[type="number"],
+  input[type="password"],
+  textarea,
+  select,
+  .rf-search-input,
+  .search-bar-input,
+  .eln-input,
+  .eln-textarea,
+  .calc-input,
+  .profile-form-input {
+    font-size: 16px !important;
+  }
+
+  /* iOS smooth momentum scrolling */
+  .ai-chat-thread,
+  .dashboard-content,
+  .content-canvas,
+  .equipment-grid-wrap,
+  .diagrams-grid-wrap,
+  .modal-dialog-scroll {
+    -webkit-overflow-scrolling: touch;
   }
 
   /* History Panel on Mobile */
@@ -23445,3 +23496,18 @@ textarea:focus {
 
 
 
+
+/* iOS WebKit auto-zoom prevention on all mobile/handheld devices */
+@media (max-width: 1024px) {
+  input[type="text"],
+  input[type="search"],
+  input[type="email"],
+  input[type="password"],
+  input[type="tel"],
+  input[type="number"],
+  select,
+  textarea,
+  .ai-textarea {
+    font-size: 16px !important;
+  }
+}

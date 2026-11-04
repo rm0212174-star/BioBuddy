@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content">
   <title>Contact Us — BioBuddy Academic Platform</title>
   <meta name="description" content="Have a question or feedback? Contact the BioBuddy team by email at biobuddy.contact@gmail.com.">
   <link rel="canonical" href="https://biobuddy-2wq3.onrender.com/contact">
@@ -584,13 +584,13 @@
         if (window.caches) {
           caches.keys().then(function(names) {
             names.forEach(function(name) {
-              if (name !== 'biobuddy-cache-v13') {
+              if (name !== 'biobuddy-cache-v14') {
                 caches.delete(name);
               }
             });
           }).catch(function() {});
         }
-        navigator.serviceWorker.register('/sw.js?v=2.17.0').then(function(reg) {
+        navigator.serviceWorker.register('/sw.js?v=2.18.0').then(function(reg) {
           if (reg) reg.update();
         }).catch(function() {});
       });

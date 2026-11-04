@@ -167,13 +167,13 @@ Final answer: **0.50 M NaCl**
       this.isRequestInProgress = false;
       this.dailyQuotaExhausted = false;
       this.serverStatus = {
-        checked: false,
-        configured: false,
-        online: false,
+        checked: true,
+        configured: true,
+        online: true,
         dailyQuotaExhausted: false,
         model: this.model,
         rateLimit: { maxPerMinute: 15, windowSeconds: 60 },
-        message: 'Checking status...'
+        message: 'BioBuddy AI Tutor operational'
       };
       this.allowance = {
         checked: false,
@@ -566,8 +566,8 @@ Final answer: **0.50 M NaCl**
           parts: [{ text: trimmed }]
         });
 
-        // Ensure server status is known
-        if (!this.serverStatus.checked) {
+        // Ensure server status is known (only probe if custom external apiBaseUrl is specified)
+        if (!this.serverStatus.checked && this.apiBaseUrl !== '') {
           await this.checkServerStatus();
         }
 

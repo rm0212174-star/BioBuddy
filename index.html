@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content">
   <title>BioBuddy - AI Biotechnology Learning &amp; Examination Platform</title>
   <meta name="description" content="AI-powered biotechnology learning, research, and examination platform. Master laboratory equipment with verified diagrams, search peer-reviewed research papers, consult an AI science tutor, and practice subject-wise questions.">
   <meta name="google-site-verification" content="ptEqV2XjDyPi0CwomLHil5wDz0BRNoJFl5aVBOb7fuk" />
@@ -27,7 +27,7 @@
   </script>
 
   <!-- BioBuddy Stylesheet -->
-  <link rel="stylesheet" href="css/style.css?v=3.5.0">
+  <link rel="stylesheet" href="css/style.css?v=3.6.0">
 
   <!-- KaTeX for Scientific Formula and Equation Rendering (non-render-blocking) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" media="print" onload="this.media='all'">
@@ -48,7 +48,7 @@
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#10b981">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="BioBuddy">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="application-name" content="BioBuddy">
@@ -3886,7 +3886,7 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
   <script src="js/graph-studio.js?v=2.5.0"></script>
   <script src="js/bio-excel.js?v=2.5.0"></script>
   <script src="js/ai-history.js?v=2.6.0"></script>
-  <script src="js/ai-assistant.js?v=2.3.0"></script>
+  <script src="js/ai-assistant.js?v=3.0.0"></script>
   <script src="js/multiomics-studio.js?v=2.7.0"></script>
   <script src="js/lab-notebook.js?v=2.7.0"></script>
   <script src="js/exam-data.js?v=3.0.0"></script>
@@ -3894,7 +3894,7 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
   <script src="js/pdf.min.js?v=3.11.174"></script>
   <script src="js/exam-prep.js?v=3.0.0"></script>
   <script src="js/admin-dashboard.js?v=3.4.0"></script>
-  <script src="js/app.js?v=3.6.0"></script>
+  <script src="js/app.js?v=3.7.0"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
@@ -3902,13 +3902,13 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
         if (window.caches) {
           caches.keys().then(names => {
             names.forEach(name => {
-              if (name !== 'biobuddy-cache-v13') {
+              if (name !== 'biobuddy-cache-v14') {
                 caches.delete(name);
               }
             });
           }).catch(() => {});
         }
-        navigator.serviceWorker.register('/sw.js?v=2.17.0').then(reg => {
+        navigator.serviceWorker.register('/sw.js?v=2.18.0').then(reg => {
           if (reg) reg.update();
         }).catch(err => {
           console.warn('Service worker registration failed:', err);

@@ -1326,17 +1326,36 @@ async function callGeminiApi(apiKey, model, contents, signal, retryAttempt = 0, 
   const ai = getGenAIClient(apiKey);
 
   try {
-    const response = await ai.models.generateContent({
-      model: model,
-      contents: contents,
-      config: {
-        systemInstruction: SYSTEM_INSTRUCTION,
-        temperature: 0.35,
-        topK: 40,
-        topP: 0.95,
-        maxOutputTokens: 1280
+    const genConfig = {
+      systemInstruction: SYSTEM_INSTRUCTION,
+      temperature: 0.35,
+      topK: 40,
+      topP: 0.95,
+      maxOutputTokens: 1280
+    };
+    if (model.includes('flash') || model.includes('2.') || model.includes('3.')) {
+      genConfig.thinkingConfig = { thinkingBudget: 0 };
+    }
+
+    let response;
+    try {
+      response = await ai.models.generateContent({
+        model: model,
+        contents: contents,
+        config: genConfig
+      });
+    } catch (cfgErr) {
+      if (genConfig.thinkingConfig && (cfgErr.message?.includes('thinkingConfig') || cfgErr.status === 400)) {
+        delete genConfig.thinkingConfig;
+        response = await ai.models.generateContent({
+          model: model,
+          contents: contents,
+          config: genConfig
+        });
+      } else {
+        throw cfgErr;
       }
-    });
+    }
 
     const responseText = normalizeDnaBaseNotation(response?.text || '');
     activeVerifiedModel = model;
@@ -1626,26 +1645,49 @@ async function handleChat(req, res) {
 
           try {
             const ai = getGenAIClient(apiKey);
-            const streamResult = await ai.models.generateContentStream({
-              model: currentStreamModel,
-              contents: safeContents,
-              config: {
-                systemInstruction: SYSTEM_INSTRUCTION,
-                temperature: 0.35,
-                topK: 40,
-                topP: 0.95,
-                maxOutputTokens: 1280
-              }
-            });
+            const streamGenConfig = {
+              systemInstruction: SYSTEM_INSTRUCTION,
+              temperature: 0.35,
+              topK: 40,
+              topP: 0.95,
+              maxOutputTokens: 1280
+            };
+            if (currentStreamModel.includes('flash') || currentStreamModel.includes('2.') || currentStreamModel.includes('3.')) {
+              streamGenConfig.thinkingConfig = { thinkingBudget: 0 };
+            }
 
-            // Write headers only after streaming generator is acquired successfully
+            let streamResult;
+            try {
+              streamResult = await ai.models.generateContentStream({
+                model: currentStreamModel,
+                contents: safeContents,
+                config: streamGenConfig
+              });
+            } catch (cfgErr) {
+              if (streamGenConfig.thinkingConfig && (cfgErr.message?.includes('thinkingConfig') || cfgErr.status === 400)) {
+                delete streamGenConfig.thinkingConfig;
+                streamResult = await ai.models.generateContentStream({
+                  model: currentStreamModel,
+                  contents: safeContents,
+                  config: streamGenConfig
+                });
+              } else {
+                throw cfgErr;
+              }
+            }
+
+            // Write headers immediately with keep-alive, no-buffering, and flush
             res.writeHead(200, {
-              'Content-Type': 'text/event-stream',
+              'Content-Type': 'text/event-stream; charset=utf-8',
               'Cache-Control': 'no-cache, no-transform',
               'Connection': 'keep-alive',
               'X-Accel-Buffering': 'no',
               ...corsHeaders
             });
+            if (typeof res.flushHeaders === 'function') {
+              res.flushHeaders();
+            }
+            res.write(': connected\n\n');
 
             let accumulated = '';
             for await (const chunk of streamResult) {

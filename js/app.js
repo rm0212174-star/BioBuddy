@@ -8142,6 +8142,66 @@ Please provide a rigorous biological interpretation of this experimental dataset
     getSafeStudent
   };
 
+  // ----------------------------------------------------------------------------
+  // 14B. iOS SAFARI & MOBILE VIRTUAL KEYBOARD VIEWPORT SYNCHRONIZATION
+  // ----------------------------------------------------------------------------
+  function initVisualViewportManager() {
+    if (typeof window === 'undefined' || !window.visualViewport) return;
+
+    let resizeRaf = null;
+    const updateViewportGeometry = () => {
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(() => {
+        const vv = window.visualViewport;
+        if (!vv) return;
+
+        const viewportHeight = vv.height;
+        const offsetTop = vv.offsetTop;
+        const windowHeight = window.innerHeight;
+        const keyboardHeight = Math.max(0, windowHeight - viewportHeight - offsetTop);
+        const isKeyboardOpen = keyboardHeight > 60;
+
+        document.documentElement.style.setProperty('--keyboard-inset-bottom', `${Math.round(keyboardHeight)}px`);
+        document.documentElement.style.setProperty('--visual-viewport-height', `${Math.round(viewportHeight)}px`);
+        document.body.classList.toggle('keyboard-open', isKeyboardOpen);
+
+        // Keep latest AI chat messages scrolled into view when keyboard opens
+        if (isKeyboardOpen && currentViewName === 'askAi') {
+          const thread = document.getElementById('aiChatThread');
+          if (thread) {
+            thread.scrollTop = thread.scrollHeight;
+          }
+        }
+      });
+    };
+
+    window.visualViewport.addEventListener('resize', updateViewportGeometry, { passive: true });
+    window.visualViewport.addEventListener('scroll', updateViewportGeometry, { passive: true });
+    window.addEventListener('orientationchange', () => {
+      setTimeout(updateViewportGeometry, 150);
+      setTimeout(updateViewportGeometry, 450);
+    });
+
+    document.addEventListener('focusin', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) {
+        setTimeout(updateViewportGeometry, 300);
+      }
+    });
+    document.addEventListener('focusout', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) {
+        setTimeout(() => {
+          document.documentElement.style.setProperty('--keyboard-inset-bottom', '0px');
+          document.body.classList.remove('keyboard-open');
+          updateViewportGeometry();
+        }, 150);
+      }
+    });
+
+    updateViewportGeometry();
+  }
+
+  initVisualViewportManager();
+
   initTheme();
   handleRoute();
 
