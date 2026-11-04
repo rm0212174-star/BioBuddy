@@ -408,7 +408,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   window.navigateToDashboard = navigateToDashboard;
 
-  function switchView(viewName, payload = null, isBackAction = false) {
+  async function switchView(viewName, payload = null, isBackAction = false) {
     // Normalize view aliases
     if (viewName === 'diagram-library' || viewName === 'scientific-diagrams' || viewName === 'diagramLibrary') {
       viewName = 'diagrams';
@@ -455,6 +455,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // --------------------------------------------------------------------------
     // GLOBAL SCHOLAR GOOGLE AUTHENTICATION GATE (8 Existing Protected Features)
     // --------------------------------------------------------------------------
+    if (PROTECTED_VIEWS.has(viewName)) {
+      if (window.BioBuddyAuth && typeof window.BioBuddyAuth.ensureInitialized === 'function' && !window.BioBuddyAuth.isInitialized) {
+        try {
+          await window.BioBuddyAuth.ensureInitialized();
+        } catch (_) {}
+      }
+    }
+
     const isAuth = Boolean(window.BioBuddyAuth && window.BioBuddyAuth.isAuthenticated());
     if (PROTECTED_VIEWS.has(viewName) && !isAuth) {
       promptProtectedFeatureVerification(viewName, payload);
@@ -4880,6 +4888,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const authSignOutBtn = document.getElementById('authSignOutBtn');
 
   function promptProtectedFeatureVerification(targetView, payload = null) {
+    if (window.BioBuddyAuth && window.BioBuddyAuth.isAuthenticated()) {
+      switchView(targetView, payload);
+      return;
+    }
     const featureName = PROTECTED_FEATURE_NAMES[targetView] || 'Protected Feature';
     pendingProtectedNavigation = { viewName: targetView, payload: payload };
     try {
@@ -5149,7 +5161,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!resumed && currentViewName === 'login') {
         switchView('dashboard');
       }
-    } else {
+    } else if (e && e.detail && e.detail.event === 'SIGNED_OUT') {
       const isStillAuth = Boolean(window.BioBuddyAuth && window.BioBuddyAuth.isAuthenticated());
       if (!isStillAuth && PROTECTED_VIEWS.has(currentViewName)) {
         switchView('login');

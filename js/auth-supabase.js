@@ -33,6 +33,33 @@
       this.gisInitialized = false;
       this.gisPrompted = false;
       this.gisInitPromise = null;
+
+      // Synchronously restore existing session from localStorage to eliminate async startup race conditions
+      this._restoreSessionSynchronously();
+    }
+
+    _restoreSessionSynchronously() {
+      if (typeof root === 'undefined' || !root.localStorage) return;
+      try {
+        for (let i = 0; i < root.localStorage.length; i++) {
+          const key = root.localStorage.key(i);
+          if (key && ((key.startsWith('sb-') && key.endsWith('-auth-token')) || key === 'supabase.auth.token')) {
+            const raw = root.localStorage.getItem(key);
+            if (!raw) continue;
+            let parsed = null;
+            try { parsed = JSON.parse(raw); } catch (_) {}
+            if (parsed) {
+              const sessionCandidate = parsed.currentSession || parsed;
+              const candidateUser = sessionCandidate?.user || parsed?.user;
+              if (candidateUser && this.isEmailVerified(candidateUser)) {
+                this.session = sessionCandidate;
+                this.user = candidateUser;
+                return;
+              }
+            }
+          }
+        }
+      } catch (_) {}
     }
 
     /**
@@ -213,6 +240,12 @@
       if (!user || typeof user !== 'object') return false;
       if (!user.email || typeof user.email !== 'string' || !user.email.trim()) return false;
 
+      // Explicit unverified flag takes precedence
+      const meta = user.user_metadata || user.raw_user_meta_data;
+      if (meta && (meta.email_verified === false || meta.email_verified === 'false')) {
+        return false;
+      }
+
       // 1. Supabase confirmed timestamp
       if (user.email_confirmed_at && typeof user.email_confirmed_at === 'string' && user.email_confirmed_at.trim().length > 0) {
         return true;
@@ -221,18 +254,27 @@
         return true;
       }
 
-      // 2. Google OAuth provider metadata
-      const meta = user.user_metadata;
-      if (meta && (meta.email_verified === true || meta.email_verified === 'true')) {
+      // 2. Google OAuth provider verification (Google accounts authenticated through Google OAuth or GIS are email-verified)
+      if (user.app_metadata && (user.app_metadata.provider === 'google' || (Array.isArray(user.app_metadata.providers) && user.app_metadata.providers.includes('google')))) {
         return true;
       }
 
-      // 3. User identities data
+      // 3. Google OAuth provider metadata
+      if (meta && (meta.email_verified === true || meta.email_verified === 'true')) {
+        return true;
+      }
+      if (meta && typeof meta.iss === 'string' && meta.iss.includes('accounts.google.com')) {
+        return true;
+      }
+
+      // 4. User identities data
       if (Array.isArray(user.identities)) {
         const googleIdentity = user.identities.find(id => id && (id.provider === 'google' || id.provider === 'oauth'));
-        if (googleIdentity && googleIdentity.identity_data) {
-          const idData = googleIdentity.identity_data;
-          if (idData.email_verified === true || idData.email_verified === 'true') {
+        if (googleIdentity) {
+          if (googleIdentity.identity_data && (googleIdentity.identity_data.email_verified === true || googleIdentity.identity_data.email_verified === 'true')) {
+            return true;
+          }
+          if (googleIdentity.provider === 'google') {
             return true;
           }
         }
