@@ -6590,9 +6590,9 @@ function serveStatic(req, res, parsedUrl) {
           'X-Frame-Options': 'SAMEORIGIN',
           'Referrer-Policy': 'strict-origin-when-cross-origin',
           'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
-    'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
+          'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
           ...getCorsHeaders(req),
-          'Cache-Control': 'no-cache, no-store, must-revalidate'
+          'Cache-Control': 'no-cache, must-revalidate'
         });
         if (req.method === 'HEAD') {
           return res.end();
@@ -6610,26 +6610,60 @@ function serveStatic(req, res, parsedUrl) {
     return sendStaticError(req, res, 404, 'Not Found');
   }
 
-  // 8. Stat and stream requested static file
+  // 8. Stat and stream requested static file with HTTP ETag & 304 Not Modified support
   fs.stat(normalizedSafePath, (err, stats) => {
     if (err || !stats.isFile()) {
       return sendStaticError(req, res, 404, 'Not Found');
     }
 
     const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+    const etag = `W/"${stats.size.toString(16)}-${Math.floor(stats.mtimeMs).toString(16)}"`;
+    const lastModified = stats.mtime.toUTCString();
+
+    const ifNoneMatch = req.headers['if-none-match'];
+    const ifModifiedSince = req.headers['if-modified-since'];
+
+    // Check If-None-Match conditional header
+    if (ifNoneMatch && (ifNoneMatch === etag || ifNoneMatch.includes(etag))) {
+      res.writeHead(304, {
+        'ETag': etag,
+        'Last-Modified': lastModified,
+        'Cache-Control': ext === '.html' ? 'no-cache, must-revalidate' : 'public, max-age=86400, stale-while-revalidate=604800',
+        ...getCorsHeaders(req)
+      });
+      return res.end();
+    }
+
+    // Check If-Modified-Since conditional header
+    if (ifModifiedSince) {
+      const sinceDate = new Date(ifModifiedSince);
+      if (!isNaN(sinceDate.getTime()) && stats.mtime <= sinceDate) {
+        res.writeHead(304, {
+          'ETag': etag,
+          'Last-Modified': lastModified,
+          'Cache-Control': ext === '.html' ? 'no-cache, must-revalidate' : 'public, max-age=86400, stale-while-revalidate=604800',
+          ...getCorsHeaders(req)
+        });
+        return res.end();
+      }
+    }
+
+    const cacheControl = (ext === '.html' || ext === '.xml' || ext === '.txt')
+      ? 'no-cache, must-revalidate'
+      : 'public, max-age=86400, stale-while-revalidate=604800';
 
     res.writeHead(200, {
       'Content-Type': contentType,
       'Content-Length': stats.size,
+      'ETag': etag,
+      'Last-Modified': lastModified,
       'X-Content-Type-Options': 'nosniff',
       'X-Frame-Options': 'SAMEORIGIN',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
       'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
-    'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
+      'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
       ...getCorsHeaders(req),
-      'Cache-Control': ext === '.html' || ext === '.js' || ext === '.css' || ext === '.xml' || ext === '.txt'
-        ? 'no-cache, no-store, must-revalidate'
-        : 'public, max-age=3600'
+      'Cache-Control': cacheControl
     });
 
     if (req.method === 'HEAD') {

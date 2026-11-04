@@ -184,56 +184,81 @@ Final answer: **0.50 M NaCl**
         message: '10 of 10 questions remaining today'
       };
 
-      // Perform non-blocking server discovery on startup
-      this.checkServerStatus();
-      this.checkAllowance();
+      // Defer background server discovery until idle to prioritize instant homepage rendering
+      if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(() => {
+          this.checkServerStatus().catch(() => {});
+          this.checkAllowance().catch(() => {});
+        });
+      } else {
+        setTimeout(() => {
+          this.checkServerStatus().catch(() => {});
+          this.checkAllowance().catch(() => {});
+        }, 3000);
+      }
     }
 
     /**
      * Checks the user's daily 10-question AI allowance from /api/ai/allowance.
+     * Features in-flight promise sharing and 30-second TTL memoization.
      */
     async checkAllowance() {
-      try {
-        await this.resolveApiBaseUrl();
-        const headers = { 'Accept': 'application/json' };
-        if (typeof window !== 'undefined' && window.BioBuddyAuth) {
-          const session = typeof window.BioBuddyAuth.getSession === 'function' ? window.BioBuddyAuth.getSession() : null;
-          if (session && session.access_token) {
-            headers['Authorization'] = `Bearer ${session.access_token}`;
-          }
-          const user = typeof window.BioBuddyAuth.getUser === 'function' ? window.BioBuddyAuth.getUser() : null;
-          if (user && user.id) {
-            headers['x-biobuddy-user-id'] = user.id;
-          }
-        }
+      const now = Date.now();
+      if (this._lastAllowanceCheck && (now - this._lastAllowanceCheck < 30000) && this.allowance && this.allowance.checked) {
+        return this.allowance;
+      }
+      if (this._inFlightAllowance) {
+        return this._inFlightAllowance;
+      }
 
-        const res = await fetch(`${this.apiBaseUrl}/api/ai/allowance`, {
-          method: 'GET',
-          headers
-        });
-
-        if (res.ok) {
-          const data = await res.json();
-          this.allowance = {
-            checked: true,
-            remaining: typeof data.remaining === 'number' ? data.remaining : 10,
-            total: typeof data.total === 'number' ? data.total : 10,
-            used: typeof data.used === 'number' ? data.used : 0,
-            allowed: data.allowed !== false,
-            message: data.message || `${data.remaining || 10} of 10 questions remaining today`,
-            date: data.date,
-            timeZone: data.timeZone
-          };
-
-          if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
-            window.dispatchEvent(new CustomEvent('biobuddy:aiAllowanceChanged', {
-              detail: { ...this.allowance }
-            }));
+      this._inFlightAllowance = (async () => {
+        try {
+          await this.resolveApiBaseUrl();
+          const headers = { 'Accept': 'application/json' };
+          if (typeof window !== 'undefined' && window.BioBuddyAuth) {
+            const session = typeof window.BioBuddyAuth.getSession === 'function' ? window.BioBuddyAuth.getSession() : null;
+            if (session && session.access_token) {
+              headers['Authorization'] = `Bearer ${session.access_token}`;
+            }
+            const user = typeof window.BioBuddyAuth.getUser === 'function' ? window.BioBuddyAuth.getUser() : null;
+            if (user && user.id) {
+              headers['x-biobuddy-user-id'] = user.id;
+            }
           }
-          return this.allowance;
-        }
-      } catch (_) {}
-      return this.allowance;
+
+          const res = await fetch(`${this.apiBaseUrl}/api/ai/allowance`, {
+            method: 'GET',
+            headers
+          });
+
+          if (res.ok) {
+            const data = await res.json();
+            this.allowance = {
+              checked: true,
+              remaining: typeof data.remaining === 'number' ? data.remaining : 10,
+              total: typeof data.total === 'number' ? data.total : 10,
+              used: typeof data.used === 'number' ? data.used : 0,
+              allowed: data.allowed !== false,
+              message: data.message || `${data.remaining || 10} of 10 questions remaining today`,
+              date: data.date,
+              timeZone: data.timeZone
+            };
+            this._lastAllowanceCheck = Date.now();
+
+            if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+              window.dispatchEvent(new CustomEvent('biobuddy:aiAllowanceChanged', {
+                detail: { ...this.allowance }
+              }));
+            }
+            return this.allowance;
+          }
+        } catch (_) {}
+        return this.allowance;
+      })().finally(() => {
+        this._inFlightAllowance = null;
+      });
+
+      return this._inFlightAllowance;
     }
 
     getAllowance() {
@@ -242,16 +267,21 @@ Final answer: **0.50 M NaCl**
 
     /**
      * Resolves the working backend API URL.
-     * Probes current origin first, then falls back to http://localhost:3000
+     * In browser HTTP/HTTPS environments, immediately returns empty string (same-origin)
+     * without making redundant /api/health probes.
      */
     async resolveApiBaseUrl() {
-      const candidates = [];
+      if (typeof this.apiBaseUrl === 'string' && this.apiBaseUrl !== '') {
+        return this.apiBaseUrl;
+      }
       if (typeof window !== 'undefined' && window.location) {
         if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
-          candidates.push(''); // Same-origin relative path
+          this.apiBaseUrl = '';
+          return '';
         }
       }
-      candidates.push('http://localhost:3000', 'http://127.0.0.1:3000');
+
+      const candidates = ['http://localhost:3000', 'http://127.0.0.1:3000'];
 
       for (const base of candidates) {
         try {
@@ -272,92 +302,110 @@ Final answer: **0.50 M NaCl**
         } catch (_) {}
       }
 
-      return this.apiBaseUrl;
+      return this.apiBaseUrl || '';
     }
 
     /**
      * Checks server status endpoint /api/health and /api/ai/status.
-     * Never exposes API key; reports real server status and configured state.
+     * Features in-flight promise sharing and 60-second TTL memoization.
      */
     async checkServerStatus() {
-      try {
-        await this.resolveApiBaseUrl();
-
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 4000);
-
-        const res = await fetch(`${this.apiBaseUrl}/api/health`, {
-          method: 'GET',
-          headers: { 'Accept': 'application/json' },
-          signal: controller.signal
-        });
-        clearTimeout(timeoutId);
-
-        if (res.ok) {
-          const healthData = await res.json();
-          const dailyExhausted = Boolean(healthData.dailyQuotaExhausted);
-          this.dailyQuotaExhausted = dailyExhausted;
-          this.serverStatus = {
-            checked: true,
-            configured: Boolean(healthData.geminiConfigured),
-            modelVerified: Boolean(healthData.modelVerified),
-            connectivityStatus: healthData.connectivityStatus || (healthData.geminiConfigured ? 'connected' : 'unconfigured'),
-            online: true,
-            dailyQuotaExhausted: dailyExhausted,
-            model: healthData.model || this.model,
-            rateLimit: healthData.rateLimit || { maxPerMinute: 15, windowSeconds: 60 },
-            message: dailyExhausted
-              ? 'Upstream daily Gemini quota reached (offline curriculum and equipment active)'
-              : (healthData.connectivityStatus === 'auth_error'
-                  ? 'Server AI key authentication failed'
-                  : (healthData.geminiConfigured
-                      ? `BioBuddy AI Tutor operational (${healthData.model || this.model})`
-                      : 'GEMINI_API_KEY is not configured on server'))
-          };
-          if (healthData.model) {
-            this.model = healthData.model;
-          }
-        } else {
-          // If health failed, try /api/ai/status
-          const statusRes = await fetch(`${this.apiBaseUrl}/api/ai/status`, {
-            method: 'GET',
-            headers: { 'Accept': 'application/json' }
-          });
-          if (statusRes.ok) {
-            const data = await statusRes.json();
-            this.serverStatus = {
-              checked: true,
-              configured: Boolean(data.configured),
-              online: true,
-              model: data.model || this.model,
-              rateLimit: data.rateLimit || { maxPerMinute: 15, windowSeconds: 60 },
-              message: data.message || ''
-            };
-          } else {
-            this.serverStatus = {
-              checked: true,
-              configured: false,
-              online: false,
-              model: this.model,
-              message: `Server returned HTTP ${res.status}`
-            };
-          }
-        }
-      } catch (err) {
-        this.serverStatus = {
-          checked: true,
-          configured: false,
-          online: false,
-          model: this.model,
-          message: 'Backend server is not running on port 3000'
-        };
+      const now = Date.now();
+      if (this._lastServerStatusCheck && (now - this._lastServerStatusCheck < 60000) && this.serverStatus && this.serverStatus.checked) {
+        return this.serverStatus;
+      }
+      if (this._inFlightServerStatus) {
+        return this._inFlightServerStatus;
       }
 
-      window.dispatchEvent(new CustomEvent('biobuddy:aiStatusChanged', {
-        detail: { ...this.serverStatus }
-      }));
+      this._inFlightServerStatus = (async () => {
+        try {
+          await this.resolveApiBaseUrl();
 
-      return this.serverStatus;
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 4000);
+
+          const res = await fetch(`${this.apiBaseUrl}/api/health`, {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' },
+            signal: controller.signal
+          });
+          clearTimeout(timeoutId);
+
+          if (res.ok) {
+            const healthData = await res.json();
+            const dailyExhausted = Boolean(healthData.dailyQuotaExhausted);
+            this.dailyQuotaExhausted = dailyExhausted;
+            this.serverStatus = {
+              checked: true,
+              configured: Boolean(healthData.geminiConfigured),
+              modelVerified: Boolean(healthData.modelVerified),
+              connectivityStatus: healthData.connectivityStatus || (healthData.geminiConfigured ? 'connected' : 'unconfigured'),
+              online: true,
+              dailyQuotaExhausted: dailyExhausted,
+              model: healthData.model || this.model,
+              rateLimit: healthData.rateLimit || { maxPerMinute: 15, windowSeconds: 60 },
+              message: dailyExhausted
+                ? 'Upstream daily Gemini quota reached (offline curriculum and equipment active)'
+                : (healthData.connectivityStatus === 'auth_error'
+                    ? 'Server AI key authentication failed'
+                    : (healthData.geminiConfigured
+                        ? `BioBuddy AI Tutor operational (${healthData.model || this.model})`
+                        : 'GEMINI_API_KEY is not configured on server'))
+            };
+            if (healthData.model) {
+              this.model = healthData.model;
+            }
+            this._lastServerStatusCheck = Date.now();
+          } else {
+            // If health failed, try /api/ai/status
+            const statusRes = await fetch(`${this.apiBaseUrl}/api/ai/status`, {
+              method: 'GET',
+              headers: { 'Accept': 'application/json' }
+            });
+            if (statusRes.ok) {
+              const data = await statusRes.json();
+              this.serverStatus = {
+                checked: true,
+                configured: Boolean(data.configured),
+                online: true,
+                model: data.model || this.model,
+                rateLimit: data.rateLimit || { maxPerMinute: 15, windowSeconds: 60 },
+                message: data.message || ''
+              };
+              this._lastServerStatusCheck = Date.now();
+            } else {
+              this.serverStatus = {
+                checked: true,
+                configured: false,
+                online: false,
+                model: this.model,
+                message: `Server returned HTTP ${res.status}`
+              };
+            }
+          }
+        } catch (err) {
+          this.serverStatus = {
+            checked: true,
+            configured: false,
+            online: false,
+            model: this.model,
+            message: 'Backend server is not running on port 3000'
+          };
+        }
+
+        if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+          window.dispatchEvent(new CustomEvent('biobuddy:aiStatusChanged', {
+            detail: { ...this.serverStatus }
+          }));
+        }
+
+        return this.serverStatus;
+      })().finally(() => {
+        this._inFlightServerStatus = null;
+      });
+
+      return this._inFlightServerStatus;
     }
 
     isConfigured() {

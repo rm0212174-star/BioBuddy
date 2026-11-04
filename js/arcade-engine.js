@@ -1189,7 +1189,16 @@
       this.state = this.loadState();
       this.activeGame = null;
       this.gameState = {};
-      this.fetchServerTime();
+      // Defer background server time fetch until idle to keep initial startup fast
+      if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(() => {
+          this.fetchServerTime();
+        });
+      } else {
+        setTimeout(() => {
+          this.fetchServerTime();
+        }, 3500);
+      }
     }
 
     getStorage() {

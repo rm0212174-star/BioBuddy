@@ -1,4 +1,4 @@
-const CACHE_NAME = 'biobuddy-cache-v12';
+const CACHE_NAME = 'biobuddy-cache-v13';
 const urlsToCache = [
   '/',
   '/index.html',
@@ -113,12 +113,48 @@ self.addEventListener('fetch', event => {
   // Never intercept sitemaps, robots.txt, ads.txt, XML documents, Contact Us page, or uploaded avatars
   if (event.request.url.includes('/sitemap.xml') || event.request.url.includes('/robots.txt') || event.request.url.includes('/ads.txt') || event.request.url.endsWith('.xml') || event.request.url.includes('/contact') || event.request.url.includes('/assets/avatars/')) return;
 
-  // Network-First for HTML page navigations to guarantee fresh UI updates
+  // Fast Navigation with Cold-Start Timeout Fallback
   if (event.request.mode === 'navigate') {
     event.respondWith(
       (async () => {
+        const getCleanCachedHtml = async () => {
+          const cached = (await caches.match('/index.html')) || (await caches.match(event.request));
+          if (cached) {
+            const cachedText = await cached.clone().text();
+            if (isAuthenticBioBuddyHtml(cachedText)) {
+              return cached;
+            }
+          }
+          return null;
+        };
+
         try {
-          const networkResponse = await fetch(event.request);
+          // If network doesn't respond within 1500ms (Render cold start / cellular latency),
+          // check for authentic cached index.html and serve it immediately!
+          const networkPromise = fetch(event.request);
+          const timeoutPromise = new Promise(resolve => setTimeout(resolve, 1500));
+
+          const raceResult = await Promise.race([
+            networkPromise.then(res => ({ type: 'network', res })),
+            timeoutPromise.then(async () => ({ type: 'timeout', cached: await getCleanCachedHtml() }))
+          ]);
+
+          if (raceResult.type === 'timeout' && raceResult.cached) {
+            console.warn('[SW] Render cold start / slow network detected (>1500ms). Serving instant authentic cached UI...');
+            // Background update once network awakens
+            networkPromise.then(async (netRes) => {
+              if (netRes && netRes.status === 200) {
+                const text = await netRes.clone().text();
+                if (isAuthenticBioBuddyHtml(text) && !isRenderStartupContent(text)) {
+                  const cache = await caches.open(CACHE_NAME);
+                  await cache.put('/index.html', netRes);
+                }
+              }
+            }).catch(() => {});
+            return raceResult.cached;
+          }
+
+          const networkResponse = raceResult.type === 'network' ? raceResult.res : await networkPromise;
           if (networkResponse && networkResponse.status === 200) {
             const copy = networkResponse.clone();
             const text = await copy.text();
@@ -126,14 +162,8 @@ self.addEventListener('fetch', event => {
             // Intercept Render's spin-up screen if served while sleeping
             if (isRenderStartupContent(text)) {
               console.warn('[SW] Render spin-up page intercepted from network. Serving clean BioBuddy fallback...');
-              const cached = await caches.match('/index.html');
-              if (cached) {
-                const cachedText = await cached.clone().text();
-                if (isAuthenticBioBuddyHtml(cachedText)) {
-                  return cached;
-                }
-              }
-              // If no clean cache, let the response through without caching it
+              const cleanCached = await getCleanCachedHtml();
+              if (cleanCached) return cleanCached;
               return networkResponse;
             }
 
@@ -152,13 +182,12 @@ self.addEventListener('fetch', event => {
             return networkResponse;
           }
 
-          // Non-200 network response: fallback to cached index.html
-          const cached = await caches.match('/index.html');
-          if (cached) return cached;
+          const fallbackCached = await getCleanCachedHtml();
+          if (fallbackCached) return fallbackCached;
           return networkResponse;
         } catch (err) {
           // Network failure / offline: serve cached index.html
-          const cached = await caches.match('/index.html');
+          const cached = await getCleanCachedHtml();
           if (cached) return cached;
           throw err;
         }

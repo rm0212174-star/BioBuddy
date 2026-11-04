@@ -7,10 +7,11 @@
   <meta name="description" content="AI-powered biotechnology learning, research, and examination platform. Master laboratory equipment with verified diagrams, search peer-reviewed research papers, consult an AI science tutor, and practice subject-wise questions.">
   <meta name="google-site-verification" content="ptEqV2XjDyPi0CwomLHil5wDz0BRNoJFl5aVBOb7fuk" />
   
-  <!-- Google Fonts: Plus Jakarta Sans for a clean, academic & modern SaaS feel -->
+  <!-- Google Fonts: Plus Jakarta Sans for a clean, academic & modern SaaS feel (non-render-blocking) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
   
   <!-- Early Theme Initialization (Prevents FOUC and ensures immediate dark/night/study theme tokens) -->
   <script>
@@ -28,13 +29,14 @@
   <!-- BioBuddy Stylesheet -->
   <link rel="stylesheet" href="css/style.css?v=3.5.0">
 
-  <!-- KaTeX for Scientific Formula and Equation Rendering -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <!-- KaTeX for Scientific Formula and Equation Rendering (non-render-blocking) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous"></noscript>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 
-  <!-- Lucide Modern Icon System -->
-  <script src="js/lucide.min.js"></script>
-  <script src="js/icons.js"></script>
+  <!-- Lucide Modern Icon System (Deferred for fast main-thread parser throughput) -->
+  <script defer src="js/lucide.min.js"></script>
+  <script defer src="js/icons.js"></script>
 
   <!-- Favicon and App Icons -->
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png">
@@ -88,13 +90,19 @@
     </div>
   </div>
   <script>
-    setTimeout(function() {
+    function dismissAppSplash() {
       var s = document.getElementById("appOpeningScreen");
-      if (s && s.parentNode) {
+      if (s && s.parentNode && !s.classList.contains("fade-out")) {
         s.classList.add("fade-out");
-        setTimeout(function() { if (s && s.parentNode) s.parentNode.removeChild(s); }, 350);
+        setTimeout(function() { if (s && s.parentNode) s.parentNode.removeChild(s); }, 150);
       }
-    }, 1000);
+    }
+    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+      dismissAppSplash();
+    } else {
+      document.addEventListener("DOMContentLoaded", dismissAppSplash);
+      setTimeout(dismissAppSplash, 800);
+    }
   </script>
 
   <!-- App Container -->
@@ -3886,7 +3894,7 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
   <script src="js/pdf.min.js?v=3.11.174"></script>
   <script src="js/exam-prep.js?v=3.0.0"></script>
   <script src="js/admin-dashboard.js?v=3.4.0"></script>
-  <script src="js/app.js?v=3.5.0"></script>
+  <script src="js/app.js?v=3.6.0"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
@@ -3894,13 +3902,13 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
         if (window.caches) {
           caches.keys().then(names => {
             names.forEach(name => {
-              if (name !== 'biobuddy-cache-v12') {
+              if (name !== 'biobuddy-cache-v13') {
                 caches.delete(name);
               }
             });
           }).catch(() => {});
         }
-        navigator.serviceWorker.register('/sw.js?v=2.16.0').then(reg => {
+        navigator.serviceWorker.register('/sw.js?v=2.17.0').then(reg => {
           if (reg) reg.update();
         }).catch(err => {
           console.warn('Service worker registration failed:', err);

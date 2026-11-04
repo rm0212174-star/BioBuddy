@@ -178,6 +178,9 @@
     }
 
     async ensureInitialized() {
+      if (this.isInitialized) {
+        return { configured: this.configured, user: this.user };
+      }
       if (this.initPromise) {
         return this.initPromise;
       }
@@ -1554,147 +1557,175 @@
     /**
      * Fetches genuine XP standings from Supabase learning_progress table or authoritative server.
      * Uses real registered users' lifetime and weekly points.
+     * Features in-flight promise sharing and 30-second TTL memoization.
      * Never exposes student email addresses.
      */
     async fetchPointsLeaderboard({ limit = 25, sort = 'weekly' } = {}) {
-      await this.init();
+      const cacheKey = `${limit}_${sort}`;
+      const now = Date.now();
+      if (!this._leaderboardCache) this._leaderboardCache = new Map();
+      if (!this._leaderboardInFlight) this._leaderboardInFlight = new Map();
 
-      const fetchServerLeaderboard = async () => {
-        try {
-          const sRes = await fetch(`/api/leaderboard?limit=${limit}&sort=${encodeURIComponent(sort)}`).catch(() => null);
-          if (sRes && sRes.ok) {
-            const sData = await sRes.json().catch(() => null);
-            if (sData && Array.isArray(sData.leaderboard) && sData.leaderboard.length > 0) {
-              return sData.leaderboard;
-            }
-          }
-        } catch (_) {}
-        return [];
-      };
-
-      if (!this.isConfigured() || !this.client) {
-        const serverEntries = await fetchServerLeaderboard();
-        if (serverEntries.length > 0) {
-          return { ok: true, total: serverEntries.length, leaderboard: serverEntries };
-        }
-        return { ok: false, error: 'NOT_CONFIGURED', leaderboard: [] };
+      const cached = this._leaderboardCache.get(cacheKey);
+      if (cached && (now - cached.time < 30000)) {
+        return cached.data;
       }
 
-      try {
-        const [progResult, serverEntries] = await Promise.all([
-          Promise.resolve(
-            this.client
-              .from('learning_progress')
-              .select('user_id, lifetime_points, weekly_points, streak_days, quizzes_completed, quizzes_correct')
-              .order('weekly_points', { ascending: false })
-              .order('lifetime_points', { ascending: false })
-              .order('quizzes_completed', { ascending: false })
-              .order('user_id', { ascending: true })
-              .limit(limit)
-          ).catch(err => ({ data: null, error: err })),
-          fetchServerLeaderboard()
-        ]);
+      if (this._leaderboardInFlight.has(cacheKey)) {
+        return this._leaderboardInFlight.get(cacheKey);
+      }
 
-        const progressRows = (progResult && Array.isArray(progResult.data)) ? progResult.data : [];
+      const p = (async () => {
+        await this.init();
 
-        // Filter to accounts with genuine positive points
-        const activeRows = progressRows.filter(r => (sort === 'weekly' ? Number(r.weekly_points || 0) > 0 : Number(r.lifetime_points || 0) > 0));
-
-        const userIds = Array.from(new Set(activeRows.map(r => r.user_id)));
-        const profileMap = new Map();
-
-        if (userIds.length > 0) {
+        const fetchServerLeaderboard = async () => {
           try {
-            const query = this.client
-              .from('profiles')
-              .select('id, display_name, username, avatar')
-              .in('id', userIds);
-            const { data: profiles, error: profErr } = await Promise.resolve(query);
-            if (!profErr && Array.isArray(profiles)) {
-              profiles.forEach(p => profileMap.set(p.id, p));
+            const sRes = await fetch(`/api/leaderboard?limit=${limit}&sort=${encodeURIComponent(sort)}`).catch(() => null);
+            if (sRes && sRes.ok) {
+              const sData = await sRes.json().catch(() => null);
+              if (sData && Array.isArray(sData.leaderboard) && sData.leaderboard.length > 0) {
+                return sData.leaderboard;
+              }
             }
           } catch (_) {}
+          return [];
+        };
+
+        if (!this.isConfigured() || !this.client) {
+          const serverEntries = await fetchServerLeaderboard();
+          if (serverEntries.length > 0) {
+            const resData = { ok: true, total: serverEntries.length, leaderboard: serverEntries };
+            this._leaderboardCache.set(cacheKey, { time: Date.now(), data: resData });
+            return resData;
+          }
+          return { ok: false, error: 'NOT_CONFIGURED', leaderboard: [] };
         }
 
-        const cloudRankedMap = new Map();
-        for (const r of activeRows) {
-          const prof = profileMap.get(r.user_id) || {};
-          const isCurrentUser = Boolean(this.user && this.user.id === r.user_id);
-          const totalQ = (r.quizzes_completed || 0) * 5;
-          const accuracy = totalQ > 0 ? Math.round(((r.quizzes_correct || 0) / totalQ) * 100) : 100;
-          cloudRankedMap.set(r.user_id, {
-            userId: r.user_id,
-            displayName: prof.display_name || 'Scholar',
-            username: prof.username || 'scholar',
-            avatar: prof.avatar || '👩‍🔬',
-            weeklyPoints: r.weekly_points || 0,
-            lifetimePoints: r.lifetime_points || 0,
-            streakDays: r.streak_days || 1,
-            challengesCompleted: r.quizzes_completed || 0,
-            accuracy: `${accuracy}%`,
-            tier: (r.lifetime_points || 0) >= 1000 ? 'Platinum 💎' : ((r.lifetime_points || 0) >= 400 ? 'Gold 🥇' : 'Bronze 🥉'),
-            verified: true,
-            isCurrentUser
-          });
-        }
+        try {
+          const [progResult, serverEntries] = await Promise.all([
+            Promise.resolve(
+              this.client
+                .from('learning_progress')
+                .select('user_id, lifetime_points, weekly_points, streak_days, quizzes_completed, quizzes_correct')
+                .order('weekly_points', { ascending: false })
+                .order('lifetime_points', { ascending: false })
+                .order('quizzes_completed', { ascending: false })
+                .order('user_id', { ascending: true })
+                .limit(limit)
+            ).catch(err => ({ data: null, error: err })),
+            fetchServerLeaderboard()
+          ]);
 
-        // Authoritative parallel merge with server leaderboard: ensures all active scholars are visible globally
-        const mergedMap = new Map();
-        for (const se of serverEntries) {
-          const uid = se.userId || se.id;
-          if (uid) mergedMap.set(uid, se);
-        }
+          const progressRows = (progResult && Array.isArray(progResult.data)) ? progResult.data : [];
 
-        for (const [uid, ce] of cloudRankedMap.entries()) {
-          if (!mergedMap.has(uid)) {
-            mergedMap.set(uid, ce);
-          } else {
-            const srv = mergedMap.get(uid);
-            const hasAuthName = ce.displayName && ce.displayName !== 'Scholar' && ce.displayName !== 'Student';
-            mergedMap.set(uid, {
-              ...srv,
-              displayName: hasAuthName ? ce.displayName : (srv.displayName || ce.displayName || 'Scholar'),
-              username: (ce.username && ce.username !== 'scholar') ? ce.username : (srv.username || ce.username || 'scholar'),
-              avatar: (ce.avatar && ce.avatar !== '👩‍🔬') ? ce.avatar : (srv.avatar || ce.avatar || '👩‍🔬'),
-              weeklyPoints: Math.max(Number(srv.weeklyPoints || 0), Number(ce.weeklyPoints || 0)),
-              lifetimePoints: Math.max(Number(srv.lifetimePoints || 0), Number(ce.lifetimePoints || 0)),
-              challengesCompleted: Math.max(Number(srv.challengesCompleted || 0), Number(ce.challengesCompleted || 0)),
-              isCurrentUser: Boolean(srv.isCurrentUser || ce.isCurrentUser)
+          // Filter to accounts with genuine positive points
+          const activeRows = progressRows.filter(r => (sort === 'weekly' ? Number(r.weekly_points || 0) > 0 : Number(r.lifetime_points || 0) > 0));
+
+          const userIds = Array.from(new Set(activeRows.map(r => r.user_id)));
+          const profileMap = new Map();
+
+          if (userIds.length > 0) {
+            try {
+              const query = this.client
+                .from('profiles')
+                .select('id, display_name, username, avatar')
+                .in('id', userIds);
+              const { data: profiles, error: profErr } = await Promise.resolve(query);
+              if (!profErr && Array.isArray(profiles)) {
+                profiles.forEach(p => profileMap.set(p.id, p));
+              }
+            } catch (_) {}
+          }
+
+          const cloudRankedMap = new Map();
+          for (const r of activeRows) {
+            const prof = profileMap.get(r.user_id) || {};
+            const isCurrentUser = Boolean(this.user && this.user.id === r.user_id);
+            const totalQ = (r.quizzes_completed || 0) * 5;
+            const accuracy = totalQ > 0 ? Math.round(((r.quizzes_correct || 0) / totalQ) * 100) : 100;
+            cloudRankedMap.set(r.user_id, {
+              userId: r.user_id,
+              displayName: prof.display_name || 'Scholar',
+              username: prof.username || 'scholar',
+              avatar: prof.avatar || '👩‍🔬',
+              weeklyPoints: r.weekly_points || 0,
+              lifetimePoints: r.lifetime_points || 0,
+              streakDays: r.streak_days || 1,
+              challengesCompleted: r.quizzes_completed || 0,
+              accuracy: `${accuracy}%`,
+              tier: (r.lifetime_points || 0) >= 1000 ? 'Platinum 💎' : ((r.lifetime_points || 0) >= 400 ? 'Gold 🥇' : 'Bronze 🥉'),
+              verified: true,
+              isCurrentUser
             });
           }
+
+          // Authoritative parallel merge with server leaderboard: ensures all active scholars are visible globally
+          const mergedMap = new Map();
+          for (const se of serverEntries) {
+            const uid = se.userId || se.id;
+            if (uid) mergedMap.set(uid, se);
+          }
+
+          for (const [uid, ce] of cloudRankedMap.entries()) {
+            if (!mergedMap.has(uid)) {
+              mergedMap.set(uid, ce);
+            } else {
+              const srv = mergedMap.get(uid);
+              const hasAuthName = ce.displayName && ce.displayName !== 'Scholar' && ce.displayName !== 'Student';
+              mergedMap.set(uid, {
+                ...srv,
+                displayName: hasAuthName ? ce.displayName : (srv.displayName || ce.displayName || 'Scholar'),
+                username: (ce.username && ce.username !== 'scholar') ? ce.username : (srv.username || ce.username || 'scholar'),
+                avatar: (ce.avatar && ce.avatar !== '👩‍🔬') ? ce.avatar : (srv.avatar || ce.avatar || '👩‍🔬'),
+                weeklyPoints: Math.max(Number(srv.weeklyPoints || 0), Number(ce.weeklyPoints || 0)),
+                lifetimePoints: Math.max(Number(srv.lifetimePoints || 0), Number(ce.lifetimePoints || 0)),
+                challengesCompleted: Math.max(Number(srv.challengesCompleted || 0), Number(ce.challengesCompleted || 0)),
+                isCurrentUser: Boolean(srv.isCurrentUser || ce.isCurrentUser)
+              });
+            }
+          }
+
+          const mergedList = Array.from(mergedMap.values()).filter(e => {
+            const pts = sort === 'weekly' ? Number(e.weeklyPoints || 0) : Number(e.lifetimePoints || 0);
+            if (pts <= 0) return false;
+            const uid = String(e.userId || e.id || '');
+            const un = String(e.username || '').toLowerCase();
+            const em = String(e.email || '').toLowerCase();
+            if (uid === 'd4f7f982-0f29-44a5-b440-b4c885fcd8f8') return false;
+            if (un === 'lucifer') return false;
+            if (em === 'rm0212174@gmail.com') return false;
+            return true;
+          });
+          mergedList.sort((a, b) => {
+            const bW = Number(b.weeklyPoints || 0);
+            const aW = Number(a.weeklyPoints || 0);
+            if (bW !== aW) return bW - aW;
+            const bL = Number(b.lifetimePoints || 0);
+            const aL = Number(a.lifetimePoints || 0);
+            if (bL !== aL) return bL - aL;
+            const bC = Number(b.challengesCompleted || 0);
+            const aC = Number(a.challengesCompleted || 0);
+            if (bC !== aC) return bC - aC;
+            return String(a.userId || '').localeCompare(String(b.userId || ''));
+          });
+
+          mergedList.forEach((e, idx) => { e.rank = idx + 1; });
+          const resData = { ok: true, total: mergedList.length, leaderboard: mergedList };
+          this._leaderboardCache.set(cacheKey, { time: Date.now(), data: resData });
+          return resData;
+        } catch (err) {
+          console.warn('[BioBuddy Auth] Error fetching cloud points leaderboard:', err.message);
+          const serverEntries = await fetchServerLeaderboard();
+          const resData = { ok: true, total: serverEntries.length, leaderboard: serverEntries };
+          this._leaderboardCache.set(cacheKey, { time: Date.now(), data: resData });
+          return resData;
         }
+      })().finally(() => {
+        this._leaderboardInFlight.delete(cacheKey);
+      });
 
-        const mergedList = Array.from(mergedMap.values()).filter(e => {
-          const pts = sort === 'weekly' ? Number(e.weeklyPoints || 0) : Number(e.lifetimePoints || 0);
-          if (pts <= 0) return false;
-          const uid = String(e.userId || e.id || '');
-          const un = String(e.username || '').toLowerCase();
-          const em = String(e.email || '').toLowerCase();
-          if (uid === 'd4f7f982-0f29-44a5-b440-b4c885fcd8f8') return false;
-          if (un === 'lucifer') return false;
-          if (em === 'rm0212174@gmail.com') return false;
-          return true;
-        });
-        mergedList.sort((a, b) => {
-          const bW = Number(b.weeklyPoints || 0);
-          const aW = Number(a.weeklyPoints || 0);
-          if (bW !== aW) return bW - aW;
-          const bL = Number(b.lifetimePoints || 0);
-          const aL = Number(a.lifetimePoints || 0);
-          if (bL !== aL) return bL - aL;
-          const bC = Number(b.challengesCompleted || 0);
-          const aC = Number(a.challengesCompleted || 0);
-          if (bC !== aC) return bC - aC;
-          return String(a.userId || '').localeCompare(String(b.userId || ''));
-        });
-
-        mergedList.forEach((e, idx) => { e.rank = idx + 1; });
-        return { ok: true, total: mergedList.length, leaderboard: mergedList };
-      } catch (err) {
-        console.warn('[BioBuddy Auth] Error fetching cloud points leaderboard:', err.message);
-        const serverEntries = await fetchServerLeaderboard();
-        return { ok: true, total: serverEntries.length, leaderboard: serverEntries };
-      }
+      this._leaderboardInFlight.set(cacheKey, p);
+      return p;
     }
 
     /**

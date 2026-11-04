@@ -1033,6 +1033,47 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  let _cachedPodiumData = null;
+  let _cachedPodiumTime = 0;
+  let _inFlightPodiumPromise = null;
+
+  async function getMemoizedPodiumList() {
+    const now = Date.now();
+    if (_cachedPodiumData && (now - _cachedPodiumTime < 45000)) {
+      return _cachedPodiumData;
+    }
+    if (_inFlightPodiumPromise) {
+      return _inFlightPodiumPromise;
+    }
+
+    _inFlightPodiumPromise = (async () => {
+      try {
+        if (window.BioBuddyAuth && window.BioBuddyAuth.isConfigured()) {
+          const res = await window.BioBuddyAuth.fetchPointsLeaderboard({ limit: 3, sort: 'weekly' });
+          if (res && res.ok && Array.isArray(res.leaderboard)) {
+            _cachedPodiumData = res.leaderboard;
+            _cachedPodiumTime = Date.now();
+            return _cachedPodiumData;
+          }
+        }
+        const sRes = await fetch('/api/leaderboard?limit=3&sort=weekly');
+        if (sRes.ok) {
+          const sData = await sRes.json();
+          if (sData && Array.isArray(sData.leaderboard)) {
+            _cachedPodiumData = sData.leaderboard;
+            _cachedPodiumTime = Date.now();
+            return _cachedPodiumData;
+          }
+        }
+      } catch (_) {}
+      return _cachedPodiumData || [];
+    })().finally(() => {
+      _inFlightPodiumPromise = null;
+    });
+
+    return _inFlightPodiumPromise;
+  }
+
   function renderDashboardPodium() {
     const container = document.getElementById('dashboardPodiumList');
     if (!container) return;
@@ -1073,30 +1114,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (window.BioBuddyIcons) window.BioBuddyIcons.render(container);
     };
 
-    // Shared global source of truth: fetch top scholars from cloud or server API
-    if (window.BioBuddyAuth && window.BioBuddyAuth.isConfigured()) {
-      window.BioBuddyAuth.fetchPointsLeaderboard({ limit: 3 })
-        .then(res => {
-          if (res && res.ok && Array.isArray(res.leaderboard) && res.leaderboard.length > 0) {
-            renderPodiumRows(res.leaderboard);
-          } else {
-            return fetch('/api/leaderboard?limit=3&sort=weekly')
-              .then(r => r.json())
-              .then(d => renderPodiumRows(d && d.leaderboard ? d.leaderboard : []));
-          }
-        })
-        .catch(() => {
-          fetch('/api/leaderboard?limit=3&sort=weekly')
-            .then(r => r.json())
-            .then(d => renderPodiumRows(d && d.leaderboard ? d.leaderboard : []))
-            .catch(() => renderPodiumRows([]));
-        });
-    } else {
-      fetch('/api/leaderboard?limit=3&sort=weekly')
-        .then(r => r.json())
-        .then(d => renderPodiumRows(d && d.leaderboard ? d.leaderboard : []))
-        .catch(() => renderPodiumRows([]));
-    }
+    // Shared global source of truth: fetch top scholars from cloud or server API with memoization
+    getMemoizedPodiumList()
+      .then(list => renderPodiumRows(list))
+      .catch(() => renderPodiumRows([]));
   }
 
   function renderDashboardActivity() {
@@ -1608,7 +1629,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.addEventListener('biobuddy:aiAllowanceChanged', (e) => updateAiAllowanceUI(e.detail));
   if (aiAssistant && typeof aiAssistant.checkAllowance === 'function') {
-    aiAssistant.checkAllowance().then(updateAiAllowanceUI).catch(() => {});
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(() => {
+        aiAssistant.checkAllowance().then(updateAiAllowanceUI).catch(() => {});
+      });
+    } else {
+      setTimeout(() => {
+        aiAssistant.checkAllowance().then(updateAiAllowanceUI).catch(() => {});
+      }, 2500);
+    }
   }
 
   if (btnOpenAiConfig && aiConfigModal) {
@@ -5086,14 +5115,17 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('biobuddy:auth-changed', (e) => {
     updateAuthButtonsAndBadges();
     refreshDashboardWidgets();
-    renderProfile();
+    if (currentViewName === 'profile') {
+      renderProfile();
+    }
     if (e && e.detail && e.detail.authenticated) {
       const resumed = checkAndResumePendingNavigation();
       if (!resumed && currentViewName === 'login') {
         switchView('dashboard');
       }
     } else {
-      if (PROTECTED_VIEWS.has(currentViewName)) {
+      const isStillAuth = Boolean(window.BioBuddyAuth && window.BioBuddyAuth.isAuthenticated());
+      if (!isStillAuth && PROTECTED_VIEWS.has(currentViewName)) {
         switchView('login');
       }
     }
@@ -7646,12 +7678,6 @@ Please provide a rigorous biological interpretation of this experimental dataset
   // 15. URL & HASH ROUTING & INITIALIZATION
   // ----------------------------------------------------------------------------
   async function handleRoute() {
-    if (window.BioBuddyAuth && typeof window.BioBuddyAuth.ensureInitialized === 'function') {
-      try {
-        await window.BioBuddyAuth.ensureInitialized();
-      } catch (_) {}
-    }
-
     let raw = (window.location.hash || '').replace(/^#\/?/, '').trim();
     // Ignore OAuth callback hash tokens / query params so they don't break routing
     if (raw.startsWith('access_token=') || raw.startsWith('error=') || raw.includes('access_token=')) {
@@ -7667,6 +7693,23 @@ Please provide a rigorous biological interpretation of this experimental dataset
       }
     }
 
+    const lower = raw.toLowerCase();
+
+    // Only await auth initialization when navigating directly to a protected route (admin, profile, or protected feature)
+    const isProtected = PROTECTED_VIEWS.has(raw) || PROTECTED_VIEWS.has(lower) || lower === 'admin' || lower === 'profile';
+    if (isProtected) {
+      if (window.BioBuddyAuth && typeof window.BioBuddyAuth.ensureInitialized === 'function') {
+        try {
+          await window.BioBuddyAuth.ensureInitialized();
+        } catch (_) {}
+      }
+    } else {
+      // Public views (dashboard, equipment, diagrams, etc.) render instantly; auth initializes in background
+      if (window.BioBuddyAuth && typeof window.BioBuddyAuth.ensureInitialized === 'function') {
+        window.BioBuddyAuth.ensureInitialized().catch(() => {});
+      }
+    }
+
     const isAuth = Boolean(window.BioBuddyAuth && window.BioBuddyAuth.isAuthenticated());
 
     if (!raw) {
@@ -7675,8 +7718,6 @@ Please provide a rigorous biological interpretation of this experimental dataset
       switchView('dashboard');
       return;
     }
-
-    const lower = raw.toLowerCase();
 
     if (lower === 'contact' || lower === 'contact-us' || lower === 'contactus') {
       window.location.href = '/contact';
@@ -7886,6 +7927,8 @@ Please provide a rigorous biological interpretation of this experimental dataset
   window.addEventListener('hashchange', handleRoute);
   window.addEventListener('popstate', handleRoute);
 
+  window.handleRoute = handleRoute;
+  window.handleNavigation = handleRoute;
   window.switchView = switchView;
   window.getCurrentViewName = () => currentViewName;
   // ----------------------------------------------------------------------------
