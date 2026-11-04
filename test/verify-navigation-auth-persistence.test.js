@@ -272,7 +272,7 @@ console.log('\n--- 5. Script & Cache Versioning ---');
 
 runTest('index.html references bumped auth-supabase.js and app.js versions', () => {
   assert.ok(indexHtml.includes('js/auth-supabase.js?v=2.7.1'), 'auth-supabase.js version 2.7.1');
-  assert.ok(indexHtml.includes('js/app.js?v=3.9.1'), 'app.js version 3.9.1');
+  assert.ok(indexHtml.includes('js/app.js?v=3.9.2'), 'app.js version 3.9.1');
   assert.ok(indexHtml.includes("'biobuddy-cache-v17'"), 'PWA cache v17');
 });
 

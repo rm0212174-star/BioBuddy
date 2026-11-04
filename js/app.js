@@ -7742,6 +7742,14 @@ Please provide a rigorous biological interpretation of this experimental dataset
     const isOAuthCallback = (window.location.hash && (window.location.hash.includes('access_token=') || window.location.hash.includes('refresh_token='))) ||
                             (window.location.search && (window.location.search.includes('code=') || window.location.search.includes('error=')));
 
+    if (isOAuthCallback) {
+      if (window.BioBuddyAuth && typeof window.BioBuddyAuth._restoreSessionSynchronously === 'function') {
+        try { window.BioBuddyAuth._restoreSessionSynchronously(); } catch (_) {}
+      }
+      if (typeof updateAuthButtonsAndBadges === 'function') updateAuthButtonsAndBadges();
+      if (typeof refreshTopbarProfile === 'function') refreshTopbarProfile();
+    }
+
     // Await auth initialization when returning from OAuth callback or when navigating directly to a protected route
     const isProtected = PROTECTED_VIEWS.has(raw) || PROTECTED_VIEWS.has(lower) || lower === 'admin' || lower === 'profile';
     if (isOAuthCallback || isProtected) {
