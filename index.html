@@ -3886,7 +3886,7 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
   <script src="js/graph-studio.js?v=2.5.0"></script>
   <script src="js/bio-excel.js?v=2.5.0"></script>
   <script src="js/ai-history.js?v=2.6.0"></script>
-  <script src="js/ai-assistant.js?v=3.0.0"></script>
+  <script src="js/ai-assistant.js?v=3.1.0"></script>
   <script src="js/multiomics-studio.js?v=2.7.0"></script>
   <script src="js/lab-notebook.js?v=2.7.0"></script>
   <script src="js/exam-data.js?v=3.0.0"></script>
@@ -3894,7 +3894,7 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
   <script src="js/pdf.min.js?v=3.11.174"></script>
   <script src="js/exam-prep.js?v=3.0.0"></script>
   <script src="js/admin-dashboard.js?v=3.4.0"></script>
-  <script src="js/app.js?v=3.7.0"></script>
+  <script src="js/app.js?v=3.8.0"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
@@ -3902,13 +3902,13 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
         if (window.caches) {
           caches.keys().then(names => {
             names.forEach(name => {
-              if (name !== 'biobuddy-cache-v14') {
+              if (name !== 'biobuddy-cache-v15') {
                 caches.delete(name);
               }
             });
           }).catch(() => {});
         }
-        navigator.serviceWorker.register('/sw.js?v=2.18.0').then(reg => {
+        navigator.serviceWorker.register('/sw.js?v=2.19.0').then(reg => {
           if (reg) reg.update();
         }).catch(err => {
           console.warn('Service worker registration failed:', err);

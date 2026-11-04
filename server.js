@@ -630,8 +630,14 @@ function getUserIdFromRequest(req, body = {}) {
     if (typeof body.userEmail === 'string' && body.userEmail.trim()) return body.userEmail.trim().toLowerCase().slice(0, 128);
   }
 
-  // 4. Fallback to client IP address
+  // 4. Session identifier for unauthenticated/guest isolation (prevents cross-student Wi-Fi blocking)
+  const headerSessionId = headers['x-biobuddy-session-id'] || headers['x-session-id'] || (body && typeof body === 'object' && body.sessionId);
   const clientIp = getClientIp(req);
+  if (headerSessionId && typeof headerSessionId === 'string' && headerSessionId.trim()) {
+    return `guest_${clientIp}_${headerSessionId.trim().slice(0, 64)}`;
+  }
+
+  // 5. Fallback to client IP address
   return `guest_${clientIp}`;
 }
 
@@ -1086,8 +1092,29 @@ function parseGeminiError(err) {
 let cachedAiClient = null;
 let cachedAiKey = null;
 
-// In-flight concurrency lock per user session / IP to prevent duplicate submissions from repeated clicks
-const activeInFlightRequests = new Set();
+// Maximum time a session-level in-flight lock can remain held before being automatically recovered (28s)
+const MAX_LOCK_DURATION_MS = 28000;
+
+/**
+ * Resilient In-Flight Request Lock Manager:
+ * - Prevents legitimate duplicate concurrent submissions for the same user session.
+ * - Tracks unique request IDs for strict ownership validation (one request cannot release another's lock).
+ * - Automatic stale-lock recovery: locks older than MAX_LOCK_DURATION_MS are automatically reclaimed and cancelled.
+ * - Backwards-compatible with Set API (.has, .add, .delete, .size) for existing tests.
+ */
+class InFlightLockManager extends Map {
+  add(userKey) {
+    this.set(userKey, {
+      requestId: `req_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+      userKey,
+      startTime: Date.now(),
+      abortController: new AbortController()
+    });
+    return this;
+  }
+}
+
+const activeInFlightRequests = new InFlightLockManager();
 
 /**
  * Reuses a singleton GoogleGenAI client per API key to maintain persistent HTTP keep-alive connections
@@ -1533,19 +1560,62 @@ async function handleChat(req, res) {
     });
   }
 
-  // Concurrency lock: prevent duplicate parallel submissions from repeated clicks
-  if (activeInFlightRequests.has(userKey)) {
-    return sendJson(req, res, 409, {
-      ok: false,
-      error: 'REQUEST_IN_PROGRESS',
-      message: 'A scientific inquiry is already being processed for your session. Please wait for the current response to complete.'
-    });
+  // Concurrency lock: validate and prevent duplicate parallel submissions with stale-lock auto-recovery
+  const now = Date.now();
+  const existingLock = activeInFlightRequests.get(userKey);
+  if (existingLock) {
+    const elapsedMs = now - (existingLock.startTime || 0);
+    if (elapsedMs > MAX_LOCK_DURATION_MS) {
+      console.warn(`[Lock Recovery] Stale in-flight lock detected for user ${userKey} (${elapsedMs}ms old > ${MAX_LOCK_DURATION_MS}ms). Auto-releasing stale lock.`);
+      try {
+        if (existingLock.abortController && !existingLock.abortController.signal.aborted) {
+          existingLock.abortController.abort();
+        }
+      } catch (_) {}
+      activeInFlightRequests.delete(userKey);
+    } else {
+      const waitSeconds = Math.max(1, Math.ceil((MAX_LOCK_DURATION_MS - elapsedMs) / 1000));
+      return sendJson(req, res, 409, {
+        ok: false,
+        error: 'REQUEST_IN_PROGRESS',
+        retryAfter: waitSeconds,
+        message: 'A scientific inquiry is already being processed for your session. Please wait for the current response to complete.'
+      }, { 'Retry-After': String(waitSeconds) });
+    }
   }
-  activeInFlightRequests.add(userKey);
+
+  const requestId = `req_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const lockAbortController = new AbortController();
+
+  activeInFlightRequests.set(userKey, {
+    requestId,
+    userKey,
+    startTime: now,
+    abortController: lockAbortController
+  });
+
   const releaseLock = () => {
-    activeInFlightRequests.delete(userKey);
+    const current = activeInFlightRequests.get(userKey);
+    // Strict ownership validation: ensure this request only releases its own lock
+    if (current && current.requestId === requestId) {
+      activeInFlightRequests.delete(userKey);
+    }
   };
-  req.on('close', releaseLock);
+
+  const handleAbortOrClose = () => {
+    try {
+      if (!lockAbortController.signal.aborted) {
+        lockAbortController.abort();
+      }
+    } catch (_) {}
+    releaseLock();
+  };
+
+  req.on('close', handleAbortOrClose);
+  res.on('finish', releaseLock);
+  res.on('close', handleAbortOrClose);
+  req.on('error', releaseLock);
+  res.on('error', releaseLock);
 
   try {
     // Validate prompt
@@ -1691,7 +1761,7 @@ async function handleChat(req, res) {
 
             let accumulated = '';
             for await (const chunk of streamResult) {
-              if (res.destroyed || res.writableEnded) break;
+              if (res.destroyed || res.writableEnded || lockAbortController.signal.aborted) break;
               const chunkText = chunk.text || '';
               if (chunkText) {
                 accumulated += chunkText;

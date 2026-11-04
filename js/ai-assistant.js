@@ -21,6 +21,24 @@
 (function () {
   'use strict';
 
+  /**
+   * Generates or retrieves an isolated client session ID.
+   * Ensures guest students on shared networks / campus Wi-Fi are never blocked by each other.
+   */
+  function getClientSessionId() {
+    try {
+      if (typeof sessionStorage !== 'undefined') {
+        let sid = sessionStorage.getItem('biobuddy_client_session_id');
+        if (!sid) {
+          sid = 'sid_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 9);
+          sessionStorage.setItem('biobuddy_client_session_id', sid);
+        }
+        return sid;
+      }
+    } catch (_) {}
+    return 'sid_ephemeral_' + Math.random().toString(36).slice(2, 9);
+  }
+
   // Secure Migration: Clean up any old client-side API key if left from previous builds
   try {
     localStorage.removeItem('biobuddy_gemini_api_key');
@@ -549,14 +567,22 @@ Final answer: **0.50 M NaCl**
 
       const onChunk = typeof options?.onChunk === 'function' ? options.onChunk : null;
 
-      // In-flight locking: prevent duplicate parallel submissions
+      // In-flight locking: prevent duplicate parallel submissions with stale-lock auto-recovery
       if (this.isRequestInProgress) {
-        const busyErr = new Error('A question is already being processed. Please wait for the current response to finish.');
-        busyErr.isDuplicate = true;
-        throw busyErr;
+        const hasTimestamp = typeof this.requestInProgressSince === 'number' && this.requestInProgressSince > 0;
+        const elapsed = hasTimestamp ? (Date.now() - this.requestInProgressSince) : 0;
+        if (hasTimestamp && elapsed > 30000) {
+          console.warn(`[AIAssistant] Stale frontend lock detected (${elapsed}ms). Auto-recovering lock.`);
+          this.isRequestInProgress = false;
+        } else {
+          const busyErr = new Error('A question is already being processed. Please wait for the current response to finish.');
+          busyErr.isDuplicate = true;
+          throw busyErr;
+        }
       }
 
       this.isRequestInProgress = true;
+      this.requestInProgressSince = Date.now();
       this.lastPrompt = trimmed;
 
       try {
@@ -603,7 +629,8 @@ Final answer: **0.50 M NaCl**
           try {
             const headers = {
               'Content-Type': 'application/json',
-              'Accept': onChunk ? 'text/event-stream, application/json' : 'application/json'
+              'Accept': onChunk ? 'text/event-stream, application/json' : 'application/json',
+              'x-biobuddy-session-id': getClientSessionId()
             };
             let userId = null;
             if (typeof window !== 'undefined' && window.BioBuddyAuth) {
@@ -637,6 +664,7 @@ Final answer: **0.50 M NaCl**
                 prompt: trimmed,
                 model: this.model,
                 userId: userId,
+                sessionId: getClientSessionId(),
                 stream: Boolean(onChunk),
                 history: safeHistory
               }),
@@ -915,6 +943,7 @@ You can preview BioBuddy right now with verified benchmark topics using the quic
         };
       } finally {
         this.isRequestInProgress = false;
+        this.requestInProgressSince = 0;
       }
     }
 

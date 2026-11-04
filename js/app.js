@@ -1975,7 +1975,15 @@ document.addEventListener('DOMContentLoaded', () => {
       promptProtectedFeatureVerification('askAi');
       return;
     }
+    if (isAiGenerating) {
+      const elapsed = Date.now() - (window._isAiGeneratingSince || 0);
+      if (elapsed > 30000) {
+        console.warn('[App] Stale isAiGenerating state detected. Auto-recovering.');
+        isAiGenerating = false;
+      }
+    }
     if (!aiAssistant || !prompt || isAiGenerating || aiAssistant.isRequestInProgress) return;
+    window._isAiGeneratingSince = Date.now();
 
     const curAllowance = (typeof aiAssistant.getAllowance === 'function') ? aiAssistant.getAllowance() : null;
     if (curAllowance && curAllowance.checked && (curAllowance.remaining <= 0 || curAllowance.allowed === false)) {
@@ -2139,6 +2147,10 @@ document.addEventListener('DOMContentLoaded', () => {
           iconName = 'settings';
           noticeColor = '#ef4444';
           title = 'Setup Notice';
+        } else if (err.isDuplicate) {
+          iconName = 'clock';
+          noticeColor = '#f59e0b';
+          title = 'Inquiry In Progress';
         }
 
         const bubbleEl = appendAiMessage(
@@ -2172,7 +2184,17 @@ document.addEventListener('DOMContentLoaded', () => {
               retryBtn.disabled = true;
               submitAiQuestion(prompt, { isRetry: true, errorBubbleEl: bubbleEl });
             });
-          } else if (!err.isDailyQuota && !err.isDuplicate && !err.isDailyAllowanceLocked) {
+          } else if (err.isDuplicate) {
+            const retryBtn = document.createElement('button');
+            retryBtn.type = 'button';
+            retryBtn.className = 'ai-retry-btn';
+            retryBtn.innerHTML = '<i data-lucide="refresh-cw" class="btn-icon"></i> Retry Question';
+            retryBtn.addEventListener('click', () => {
+              retryBtn.disabled = true;
+              submitAiQuestion(prompt, { isRetry: true, errorBubbleEl: bubbleEl });
+            });
+            bubbleEl.appendChild(retryBtn);
+          } else if (!err.isDailyQuota && !err.isDailyAllowanceLocked) {
             const retryBtn = document.createElement('button');
             retryBtn.type = 'button';
             retryBtn.className = 'ai-retry-btn';
@@ -2189,9 +2211,13 @@ document.addEventListener('DOMContentLoaded', () => {
       clearInterval(timerInterval);
       if (timerSpan) timerSpan.textContent = '';
       isAiGenerating = false;
+      window._isAiGeneratingSince = 0;
       if (aiTypingIndicator) aiTypingIndicator.style.display = 'none';
       if (aiStopBtn) aiStopBtn.style.display = 'none';
-      if (aiSendBtn) aiSendBtn.classList.remove('loading');
+      if (aiSendBtn) {
+        aiSendBtn.classList.remove('loading');
+        aiSendBtn.disabled = false;
+      }
       if (aiInputText) {
         const curAllowance = aiAssistant && typeof aiAssistant.getAllowance === 'function' ? aiAssistant.getAllowance() : null;
         if (!curAllowance || curAllowance.remaining > 0 || curAllowance.allowed !== false) {
