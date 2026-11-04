@@ -39,27 +39,97 @@
     }
 
     _restoreSessionSynchronously() {
-      if (typeof root === 'undefined' || !root.localStorage) return;
-      try {
-        for (let i = 0; i < root.localStorage.length; i++) {
-          const key = root.localStorage.key(i);
-          if (key && ((key.startsWith('sb-') && key.endsWith('-auth-token')) || key === 'supabase.auth.token')) {
-            const raw = root.localStorage.getItem(key);
-            if (!raw) continue;
-            let parsed = null;
-            try { parsed = JSON.parse(raw); } catch (_) {}
-            if (parsed) {
-              const sessionCandidate = parsed.currentSession || parsed;
-              const candidateUser = sessionCandidate?.user || parsed?.user;
-              if (candidateUser && this.isEmailVerified(candidateUser)) {
-                this.session = sessionCandidate;
-                this.user = candidateUser;
-                return;
+      // 1. Check localStorage for existing valid Supabase session
+      if (typeof root !== 'undefined' && root.localStorage) {
+        try {
+          for (let i = 0; i < root.localStorage.length; i++) {
+            const key = root.localStorage.key(i);
+            if (key && ((key.startsWith('sb-') && key.endsWith('-auth-token')) || key === 'supabase.auth.token')) {
+              const raw = root.localStorage.getItem(key);
+              if (!raw) continue;
+              let parsed = null;
+              try { parsed = JSON.parse(raw); } catch (_) {}
+              if (parsed) {
+                const sessionCandidate = parsed.currentSession || parsed;
+                const candidateUser = sessionCandidate?.user || parsed?.user;
+                if (candidateUser && this.isEmailVerified(candidateUser)) {
+                  this.session = sessionCandidate;
+                  this.user = candidateUser;
+                  return;
+                }
               }
             }
           }
-        }
-      } catch (_) {}
+        } catch (_) {}
+      }
+
+      // 2. Check window.location.hash for incoming OAuth callback tokens
+      if (typeof window !== 'undefined' && window.location && window.location.hash) {
+        try {
+          const rawHash = window.location.hash.startsWith('#') ? window.location.hash.slice(1) : window.location.hash;
+          if (rawHash.includes('access_token=')) {
+            let accessToken = null;
+            let refreshToken = null;
+            let expiresIn = 3600;
+            let tokenType = 'bearer';
+
+            if (typeof root.URLSearchParams !== 'undefined') {
+              const p = new root.URLSearchParams(rawHash);
+              accessToken = p.get('access_token');
+              refreshToken = p.get('refresh_token');
+              expiresIn = parseInt(p.get('expires_in') || '3600', 10);
+              tokenType = p.get('token_type') || 'bearer';
+            } else {
+              const mAcc = rawHash.match(/access_token=([^&]+)/);
+              const mRef = rawHash.match(/refresh_token=([^&]+)/);
+              const mExp = rawHash.match(/expires_in=([^&]+)/);
+              const mType = rawHash.match(/token_type=([^&]+)/);
+              if (mAcc) accessToken = decodeURIComponent(mAcc[1]);
+              if (mRef) refreshToken = decodeURIComponent(mRef[1]);
+              if (mExp) expiresIn = parseInt(decodeURIComponent(mExp[1]), 10) || 3600;
+              if (mType) tokenType = decodeURIComponent(mType[1]);
+            }
+
+            if (accessToken && accessToken.includes('.')) {
+              const payload = this.decodeJwtPayload(accessToken);
+              if (payload && (payload.sub || payload.email)) {
+                const nowSec = Math.floor(Date.now() / 1000);
+                const userObj = {
+                  id: payload.sub || ('user-' + Date.now()),
+                  aud: payload.aud || 'authenticated',
+                  role: payload.role || 'authenticated',
+                  email: payload.email || '',
+                  email_confirmed_at: payload.email_confirmed_at || new Date().toISOString(),
+                  app_metadata: payload.app_metadata || { provider: 'google', providers: ['google'] },
+                  user_metadata: payload.user_metadata || {},
+                  identities: payload.identities || []
+                };
+
+                const sessionObj = {
+                  access_token: accessToken,
+                  refresh_token: refreshToken || '',
+                  expires_in: expiresIn,
+                  expires_at: nowSec + expiresIn,
+                  token_type: tokenType,
+                  user: userObj
+                };
+
+                if (this.isEmailVerified(userObj)) {
+                  this.session = sessionObj;
+                  this.user = userObj;
+                  try {
+                    const serialized = JSON.stringify(sessionObj);
+                    if (root.localStorage) {
+                      root.localStorage.setItem('sb-ydcksomyjcgpkytgafzn-auth-token', serialized);
+                      root.localStorage.setItem('supabase.auth.token', serialized);
+                    }
+                  } catch (_) {}
+                }
+              }
+            }
+          }
+        } catch (_) {}
+      }
     }
 
     /**
@@ -176,9 +246,11 @@
                     } catch (_) {}
                     this._dispatchAuthChange('SIGNED_OUT');
                   }
-                } else {
+                } else if (event === 'SIGNED_OUT') {
                   this.session = null;
                   this.user = null;
+                  this._dispatchAuthChange('SIGNED_OUT');
+                } else {
                   this._dispatchAuthChange(event);
                 }
               });

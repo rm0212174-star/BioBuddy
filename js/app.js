@@ -503,7 +503,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!isBackAction && window.history && typeof window.history.pushState === 'function') {
       try {
         if (viewName === 'dashboard') {
-          if (window.location.hash && window.location.hash !== '#dashboard') {
+          const isOAuthHash = window.location.hash && (window.location.hash.includes('access_token=') || window.location.hash.includes('error='));
+          if (window.location.hash && window.location.hash !== '#dashboard' && !isOAuthHash) {
             window.history.replaceState(null, '', '#dashboard');
           }
         } else if (viewName === 'askAi') {
@@ -4887,7 +4888,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const authSyncNowBtn = document.getElementById('authSyncNowBtn');
   const authSignOutBtn = document.getElementById('authSignOutBtn');
 
-  function promptProtectedFeatureVerification(targetView, payload = null) {
+  async function promptProtectedFeatureVerification(targetView, payload = null) {
+    if (window.BioBuddyAuth && typeof window.BioBuddyAuth.ensureInitialized === 'function' && !window.BioBuddyAuth.isInitialized) {
+      try {
+        await window.BioBuddyAuth.ensureInitialized();
+      } catch (_) {}
+    }
     if (window.BioBuddyAuth && window.BioBuddyAuth.isAuthenticated()) {
       switchView(targetView, payload);
       return;
@@ -7733,9 +7739,12 @@ Please provide a rigorous biological interpretation of this experimental dataset
 
     const lower = raw.toLowerCase();
 
-    // Only await auth initialization when navigating directly to a protected route (admin, profile, or protected feature)
+    const isOAuthCallback = (window.location.hash && (window.location.hash.includes('access_token=') || window.location.hash.includes('refresh_token='))) ||
+                            (window.location.search && (window.location.search.includes('code=') || window.location.search.includes('error=')));
+
+    // Await auth initialization when returning from OAuth callback or when navigating directly to a protected route
     const isProtected = PROTECTED_VIEWS.has(raw) || PROTECTED_VIEWS.has(lower) || lower === 'admin' || lower === 'profile';
-    if (isProtected) {
+    if (isOAuthCallback || isProtected) {
       if (window.BioBuddyAuth && typeof window.BioBuddyAuth.ensureInitialized === 'function') {
         try {
           await window.BioBuddyAuth.ensureInitialized();

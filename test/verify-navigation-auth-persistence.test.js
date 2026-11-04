@@ -116,6 +116,30 @@ runTest('Auth manager supports alternative token key format supabase.auth.token'
   assert.strictEqual(auth.getUser().id, 'usr_alt_002');
 });
 
+runTest('Auth manager immediately extracts and restores session from window.location.hash on tick 0', () => {
+  const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
+  const payload = Buffer.from(JSON.stringify({
+    sub: 'usr_oauth_tick0',
+    email: 'scholar.oauth@biobuddy.edu',
+    app_metadata: { provider: 'google' },
+    user_metadata: { full_name: 'OAuth Scholar', email_verified: true }
+  })).toString('base64url');
+  const mockJwt = `${header}.${payload}.sig`;
+  const oauthHash = `#access_token=${mockJwt}&refresh_token=refresh_123&expires_in=3600&token_type=bearer`;
+
+  const { sandbox } = createMockSandbox({});
+  sandbox.window.location = { hash: oauthHash, pathname: '/' };
+
+  vm.createContext(sandbox);
+  vm.runInContext(authCode, sandbox);
+
+  const authInst = sandbox.window.BioBuddyAuth;
+  assert.ok(authInst, 'BioBuddyAuth initialized');
+  assert.strictEqual(authInst.isAuthenticated(), true, 'Must extract from hash and authenticate immediately on tick 0');
+  assert.strictEqual(authInst.getUser().email, 'scholar.oauth@biobuddy.edu');
+  assert.strictEqual(authInst.getSession().access_token, mockJwt);
+});
+
 // --------------------------------------------------------------------------
 // TEST GROUP 2: COMPREHENSIVE GOOGLE IDENTITY & EMAIL VERIFICATION
 // --------------------------------------------------------------------------
@@ -231,20 +255,30 @@ runTest('biobuddy:auth-changed only redirects to login on explicit SIGNED_OUT ev
   assert.ok(!appCode.includes("!resumed && currentViewName === 'login') {\r\n        switchView('dashboard');\r\n      }\r\n    } else {\r\n      const isStillAuth = Boolean(window.BioBuddyAuth && window.BioBuddyAuth.isAuthenticated());"), 'Must not redirect on non-signed-out auth-changed events');
 });
 
+runTest('switchView does not overwrite OAuth callback hash with #dashboard', () => {
+  assert.ok(appCode.includes("const isOAuthHash = window.location.hash && (window.location.hash.includes('access_token=') || window.location.hash.includes('error='));"), 'Must check isOAuthHash');
+  assert.ok(appCode.includes('!isOAuthHash'), 'Must not replace hash if isOAuthHash is true');
+});
+
+runTest('handleRoute detects OAuth callback and awaits BioBuddyAuth.ensureInitialized()', () => {
+  assert.ok(appCode.includes("const isOAuthCallback = (window.location.hash && (window.location.hash.includes('access_token=') || window.location.hash.includes('refresh_token=')))"), 'Must detect OAuth callback in hash');
+  assert.ok(appCode.includes('if (isOAuthCallback || isProtected) {'), 'Must await auth on isOAuthCallback');
+});
+
 // --------------------------------------------------------------------------
 // TEST GROUP 5: ASSET & SERVICE WORKER CACHE VERSIONING
 // --------------------------------------------------------------------------
 console.log('\n--- 5. Script & Cache Versioning ---');
 
 runTest('index.html references bumped auth-supabase.js and app.js versions', () => {
-  assert.ok(indexHtml.includes('js/auth-supabase.js?v=2.7.0'), 'auth-supabase.js version 2.7.0');
-  assert.ok(indexHtml.includes('js/app.js?v=3.9.0'), 'app.js version 3.9.0');
-  assert.ok(indexHtml.includes("'biobuddy-cache-v16'"), 'PWA cache v16');
+  assert.ok(indexHtml.includes('js/auth-supabase.js?v=2.7.1'), 'auth-supabase.js version 2.7.1');
+  assert.ok(indexHtml.includes('js/app.js?v=3.9.1'), 'app.js version 3.9.1');
+  assert.ok(indexHtml.includes("'biobuddy-cache-v17'"), 'PWA cache v17');
 });
 
 const swCode = fs.readFileSync(path.join(__dirname, '../sw.js'), 'utf8');
-runTest('sw.js declares cache biobuddy-cache-v16 with core assets', () => {
-  assert.ok(swCode.includes("const CACHE_NAME = 'biobuddy-cache-v16';"), 'CACHE_NAME biobuddy-cache-v16');
+runTest('sw.js declares cache biobuddy-cache-v17 with core assets', () => {
+  assert.ok(swCode.includes("const CACHE_NAME = 'biobuddy-cache-v17';"), 'CACHE_NAME biobuddy-cache-v17');
   assert.ok(swCode.includes("'/js/app.js'"), 'sw.js caches core app.js');
 });
 
