@@ -86,7 +86,10 @@ if (envModel && !ALLOWED_MODELS.includes(envModel)) {
   ALLOWED_MODELS.unshift(envModel);
 }
 
-const DEFAULT_MODEL = envModel && ALLOWED_MODELS.includes(envModel) ? envModel : 'gemini-2.5-flash-lite';
+// Ensure gemini-2.5-flash-lite is the authoritative primary model over legacy defaults
+const DEFAULT_MODEL = (envModel && envModel !== 'gemini-3.6-flash' && envModel !== 'gemini-3.8-flash' && ALLOWED_MODELS.includes(envModel))
+  ? envModel
+  : 'gemini-2.5-flash-lite';
 const PRIMARY_MODEL = DEFAULT_MODEL;
 const FALLBACK_MODEL = MODEL_CASCADE.find(m => m !== PRIMARY_MODEL) || 'gemini-2.0-flash-lite';
 let activeVerifiedModel = PRIMARY_MODEL;
