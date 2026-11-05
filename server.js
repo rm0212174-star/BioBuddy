@@ -1228,6 +1228,7 @@ async function verifyActiveGeminiModel(apiKey) {
   let upstreamRes = null;
   let liveModel = testCandidates[0] || DEFAULT_MODEL;
   let lastErr = null;
+  const probeLog = [];
 
   for (const testModel of testCandidates) {
     if (controller.signal.aborted) break;
@@ -1238,10 +1239,12 @@ async function verifyActiveGeminiModel(apiKey) {
         config: { maxOutputTokens: 10 }
       });
       liveModel = testModel;
+      probeLog.push({ model: testModel, ok: true });
       break;
     } catch (err) {
       lastErr = err;
       const parsed = parseGeminiError(err);
+      probeLog.push({ model: testModel, ok: false, status: parsed.status, message: parsed.sanitizedMessage });
       console.warn(`[Gemini Verify] Model ${testModel} probe failed (${parsed.status}: ${parsed.sanitizedMessage}). Checking next cascade candidate...`);
       if (parsed.isAuthError || parsed.isDailyQuota) {
         // Immediate short-circuit: authentication and daily quota errors are project-wide across all models
@@ -1260,7 +1263,7 @@ async function verifyActiveGeminiModel(apiKey) {
   activeModelVerified = true;
   if (!ALLOWED_MODELS.includes(liveModel)) ALLOWED_MODELS.unshift(liveModel);
   if (!MODEL_CASCADE.includes(liveModel)) MODEL_CASCADE.unshift(liveModel);
-  return { ok: true, model: liveModel };
+  return { ok: true, model: liveModel, candidateResults: probeLog, testedCandidates: testCandidates };
 }
 
 /**
@@ -1289,6 +1292,8 @@ async function handleTest(req, res) {
       live: true,
       latencyMs,
       model: verified.model,
+      candidateResults: verified.candidateResults,
+      testedCandidates: verified.testedCandidates,
       message: `Google Gemini API connection test succeeded (${verified.model}).`
     });
   } catch (err) {
