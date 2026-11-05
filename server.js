@@ -1202,7 +1202,7 @@ async function verifyActiveGeminiModel(apiKey) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 14000);
   const ai = getGenAIClient(apiKey);
-  const testCandidates = [activeVerifiedModel, DEFAULT_MODEL, ...MODEL_CASCADE].filter((m, i, arr) => m && arr.indexOf(m) === i);
+  const testCandidates = [PRIMARY_MODEL, DEFAULT_MODEL, ...MODEL_CASCADE].filter((m, i, arr) => m && arr.indexOf(m) === i);
 
   // Attempt dynamic model discovery from Google Generative Language ModelService
   try {
