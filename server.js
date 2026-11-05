@@ -65,16 +65,21 @@ const MAX_PAYLOAD_BYTES = 100 * 1024; // 100 KB max request body
 
 const ALLOWED_MODELS = [
   'gemini-2.5-flash-lite',
+  'gemini-3.5-flash-lite',
+  'gemini-flash-lite-latest',
   'gemini-2.0-flash-lite',
+  'gemini-3.6-flash',
+  'gemini-3.8-flash',
   'gemini-2.5-flash',
   'gemini-2.0-flash',
-  'gemini-1.5-flash',
-  'gemini-3.6-flash',
-  'gemini-3.8-flash'
+  'gemini-1.5-flash'
 ];
 
 const MODEL_CASCADE = [
   'gemini-2.5-flash-lite',
+  'gemini-3.5-flash-lite',
+  'gemini-flash-lite-latest',
+  'gemini-3.6-flash',
   'gemini-2.0-flash-lite',
   'gemini-2.5-flash',
   'gemini-2.0-flash',
@@ -1214,7 +1219,7 @@ async function verifyActiveGeminiModel(apiKey) {
           .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
           .map(m => m.name.replace(/^models\//, ''));
         // Prioritize fast/flash models that are officially active
-        const preferred = ['gemini-2.5-flash-lite', 'gemini-2.0-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-1.5-pro', 'gemini-3.6-flash', 'gemini-3.8-flash'];
+        const preferred = ['gemini-2.5-flash-lite', 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-2.0-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-1.5-pro'];
         for (const p of preferred) {
           if (supported.includes(p) && !testCandidates.includes(p)) testCandidates.push(p);
         }

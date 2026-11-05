@@ -92,7 +92,7 @@ async function runTestSuite() {
       assert.ok(ALLOWED_MODELS.includes('gemini-2.5-flash-lite'));
       assert.ok(ALLOWED_MODELS.includes('gemini-2.0-flash-lite'));
       assert.strictEqual(MODEL_CASCADE[0], 'gemini-2.5-flash-lite');
-      assert.strictEqual(MODEL_CASCADE[1], 'gemini-2.0-flash-lite');
+      assert.strictEqual(MODEL_CASCADE[1], 'gemini-3.5-flash-lite');
       assert.ok(MODEL_CASCADE.includes('gemini-2.5-flash'));
     });
 

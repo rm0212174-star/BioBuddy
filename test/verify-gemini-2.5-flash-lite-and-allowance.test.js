@@ -78,11 +78,11 @@ async function runTests() {
 
     assert.strictEqual(DEFAULT_MODEL, 'gemini-2.5-flash-lite', 'DEFAULT_MODEL must be gemini-2.5-flash-lite');
     assert.strictEqual(PRIMARY_MODEL, 'gemini-2.5-flash-lite', 'PRIMARY_MODEL must be gemini-2.5-flash-lite');
-    assert.strictEqual(FALLBACK_MODEL, 'gemini-2.0-flash-lite', 'FALLBACK_MODEL should be gemini-2.0-flash-lite');
+    assert.strictEqual(FALLBACK_MODEL, 'gemini-3.5-flash-lite', 'FALLBACK_MODEL should be gemini-3.5-flash-lite');
     assert.strictEqual(MODEL_CASCADE[0], 'gemini-2.5-flash-lite', 'Cascade must start with gemini-2.5-flash-lite');
-    assert.strictEqual(MODEL_CASCADE[1], 'gemini-2.0-flash-lite', 'Second in cascade should be gemini-2.0-flash-lite');
+    assert.strictEqual(MODEL_CASCADE[1], 'gemini-3.5-flash-lite', 'Second in cascade should be gemini-3.5-flash-lite');
     assert.ok(ALLOWED_MODELS.includes('gemini-2.5-flash-lite'), 'ALLOWED_MODELS must include gemini-2.5-flash-lite');
-    assert.ok(ALLOWED_MODELS.includes('gemini-2.0-flash-lite'), 'ALLOWED_MODELS must include gemini-2.0-flash-lite');
+    assert.ok(ALLOWED_MODELS.includes('gemini-3.5-flash-lite'), 'ALLOWED_MODELS must include gemini-3.5-flash-lite');
     assert.ok(ALLOWED_MODELS.includes('gemini-2.5-flash'), 'ALLOWED_MODELS must include gemini-2.5-flash');
     assert.ok(ALLOWED_MODELS.includes('gemini-1.5-flash'), 'ALLOWED_MODELS must include gemini-1.5-flash');
     console.log('  ✅ PASS: 1. Gemini 2.5 Flash-Lite correctly established as PRIMARY_MODEL and top of MODEL_CASCADE');
