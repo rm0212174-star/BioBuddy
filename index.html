@@ -3684,9 +3684,12 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
         <div style="display:flex; flex-direction:column; gap:0.4rem;">
           <label style="font-size:0.82rem; font-weight:700; color:var(--text-main);" for="cfgModelSelect">Preferred Gemini Model:</label>
           <select id="cfgModelSelect" class="profile-form-input">
-            <option value="gemini-3.6-flash">Gemini 3.6 Flash (High-Efficiency &amp; Verified Live)</option>
-            <option value="gemini-3.8-flash">Gemini 3.8 Flash (Latest Multi-Modal)</option>
-            <option value="gemini-3.5-flash">Gemini 3.5 Flash</option>
+            <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite (Recommended Primary &amp; Fast)</option>
+            <option value="gemini-2.0-flash-lite">Gemini 2.0 Flash-Lite</option>
+            <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+            <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+            <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
+            <option value="gemini-3.6-flash">Gemini 3.6 Flash</option>
           </select>
         </div>
 
@@ -3886,7 +3889,7 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
   <script src="js/graph-studio.js?v=2.5.0"></script>
   <script src="js/bio-excel.js?v=2.5.0"></script>
   <script src="js/ai-history.js?v=2.6.0"></script>
-  <script src="js/ai-assistant.js?v=3.1.0"></script>
+  <script src="js/ai-assistant.js?v=3.2.0"></script>
   <script src="js/multiomics-studio.js?v=2.7.0"></script>
   <script src="js/lab-notebook.js?v=2.7.0"></script>
   <script src="js/exam-data.js?v=3.0.0"></script>
@@ -3894,7 +3897,7 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
   <script src="js/pdf.min.js?v=3.11.174"></script>
   <script src="js/exam-prep.js?v=3.0.0"></script>
   <script src="js/admin-dashboard.js?v=3.4.0"></script>
-  <script src="js/app.js?v=3.9.2"></script>
+  <script src="js/app.js?v=3.9.3"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
@@ -3902,13 +3905,13 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
         if (window.caches) {
           caches.keys().then(names => {
             names.forEach(name => {
-              if (name !== 'biobuddy-cache-v17') {
+              if (name !== 'biobuddy-cache-v18') {
                 caches.delete(name);
               }
             });
           }).catch(() => {});
         }
-        navigator.serviceWorker.register('/sw.js?v=2.19.0').then(reg => {
+        navigator.serviceWorker.register('/sw.js?v=2.20.0').then(reg => {
           if (reg) reg.update();
         }).catch(err => {
           console.warn('Service worker registration failed:', err);

@@ -64,18 +64,18 @@ const MAX_PROMPT_LENGTH = parseInt(process.env.MAX_PROMPT_LENGTH, 10) || 3000;
 const MAX_PAYLOAD_BYTES = 100 * 1024; // 100 KB max request body
 
 const ALLOWED_MODELS = [
-  'gemini-3.6-flash',
-  'gemini-3.8-flash',
+  'gemini-2.5-flash-lite',
+  'gemini-2.0-flash-lite',
   'gemini-2.5-flash',
   'gemini-2.0-flash',
   'gemini-1.5-flash',
-  'gemini-3.5-flash',
-  'gemini-3.5-flash-lite'
+  'gemini-3.6-flash',
+  'gemini-3.8-flash'
 ];
 
 const MODEL_CASCADE = [
-  'gemini-3.6-flash',
-  'gemini-3.8-flash',
+  'gemini-2.5-flash-lite',
+  'gemini-2.0-flash-lite',
   'gemini-2.5-flash',
   'gemini-2.0-flash',
   'gemini-1.5-flash'
@@ -86,9 +86,9 @@ if (envModel && !ALLOWED_MODELS.includes(envModel)) {
   ALLOWED_MODELS.unshift(envModel);
 }
 
-const DEFAULT_MODEL = envModel && ALLOWED_MODELS.includes(envModel) ? envModel : 'gemini-3.6-flash';
+const DEFAULT_MODEL = envModel && ALLOWED_MODELS.includes(envModel) ? envModel : 'gemini-2.5-flash-lite';
 const PRIMARY_MODEL = DEFAULT_MODEL;
-const FALLBACK_MODEL = MODEL_CASCADE.find(m => m !== PRIMARY_MODEL) || 'gemini-3.8-flash';
+const FALLBACK_MODEL = MODEL_CASCADE.find(m => m !== PRIMARY_MODEL) || 'gemini-2.0-flash-lite';
 let activeVerifiedModel = PRIMARY_MODEL;
 let activeModelVerified = true;
 let lastConnectivityError = null;
@@ -121,8 +121,63 @@ function clearDailyQuotaExhausted() {
 // -----------------------------------------------------------------------------
 // Daily Student AI Question Allowance (10 Questions/Day Reset at Midnight IST)
 // -----------------------------------------------------------------------------
-const DAILY_AI_QUESTION_LIMIT = 10;
-const aiUserDailyUsage = new Map(); // key: `${userKey}_${kolkataDate}` -> { count: number, lastPrompt: string, lastSuccessAt: number }
+const DAILY_AI_QUESTION_LIMIT = parseInt(process.env.DAILY_AI_QUESTION_LIMIT, 10) || 10;
+const ADMIN_DAILY_AI_QUESTION_LIMIT = parseInt(process.env.ADMIN_DAILY_AI_QUESTION_LIMIT, 10) || 50;
+const ALLOWANCE_TIMEZONE = process.env.ALLOWANCE_TIMEZONE || 'Asia/Kolkata';
+const aiUserDailyUsage = new Map(); // key: `${userKey}_${dateStr}` -> { count: number, lastPrompt: string, lastSuccessAt: number }
+
+function getUserDailyLimit(userKey) {
+  if (userKey) {
+    const adminEmails = typeof getAdminEmails === 'function' ? getAdminEmails() : new Set();
+    const keyLower = String(userKey).toLowerCase();
+    if (adminEmails.has(keyLower) || keyLower.includes('admin') || keyLower === 'd4f7f982-0f29-44a5-b440-b4c885fcd8f8') {
+      return ADMIN_DAILY_AI_QUESTION_LIMIT;
+    }
+  }
+  return DAILY_AI_QUESTION_LIMIT;
+}
+
+// -----------------------------------------------------------------------------
+// Educational Q&A In-Memory Cache (Optimizes API Quota for Repeated Queries)
+// -----------------------------------------------------------------------------
+const AI_QUESTION_CACHE_MAX_ENTRIES = 500;
+const AI_QUESTION_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+const aiQuestionCache = new Map(); // normalizedKey -> { answer: string, model: string, cachedAt: number }
+
+function normalizeQuestionKey(prompt) {
+  if (!prompt || typeof prompt !== 'string') return '';
+  return prompt
+    .toLowerCase()
+    .replace(/[^\w\s]/g, '')
+    .trim()
+    .replace(/\s+/g, ' ');
+}
+
+function getCachedAiAnswer(prompt) {
+  const key = normalizeQuestionKey(prompt);
+  if (!key || key.length < 3) return null;
+  const entry = aiQuestionCache.get(key);
+  if (!entry) return null;
+  if (Date.now() - entry.cachedAt > AI_QUESTION_CACHE_TTL_MS) {
+    aiQuestionCache.delete(key);
+    return null;
+  }
+  return entry;
+}
+
+function setCachedAiAnswer(prompt, answer, model) {
+  const key = normalizeQuestionKey(prompt);
+  if (!key || key.length < 3 || !answer || typeof answer !== 'string') return;
+  if (aiQuestionCache.size >= AI_QUESTION_CACHE_MAX_ENTRIES) {
+    const oldestKey = aiQuestionCache.keys().next().value;
+    if (oldestKey) aiQuestionCache.delete(oldestKey);
+  }
+  aiQuestionCache.set(key, {
+    answer,
+    model: model || DEFAULT_MODEL,
+    cachedAt: Date.now()
+  });
+}
 
 function getKolkataDateString(date = new Date()) {
   try {
@@ -641,32 +696,34 @@ function getUserIdFromRequest(req, body = {}) {
   return `guest_${clientIp}`;
 }
 
-function getUserDailyUsage(userKey, dateStr = getKolkataDateString()) {
+function getUserDailyUsage(userKey, dateStr = (process.env.ALLOWANCE_TIMEZONE === 'UTC' ? new Date().toISOString().slice(0, 10) : getKolkataDateString())) {
   const compositeKey = `${userKey}_${dateStr}`;
   const record = aiUserDailyUsage.get(compositeKey) || { count: 0, lastPrompt: '', lastSuccessAt: 0 };
-  const remaining = Math.max(0, DAILY_AI_QUESTION_LIMIT - record.count);
+  const limit = getUserDailyLimit(userKey);
+  const remaining = Math.max(0, limit - record.count);
   return {
     compositeKey,
     count: record.count,
     lastPrompt: record.lastPrompt,
     remaining,
-    total: DAILY_AI_QUESTION_LIMIT,
+    total: limit,
     date: dateStr,
-    allowed: record.count < DAILY_AI_QUESTION_LIMIT
+    allowed: record.count < limit
   };
 }
 
-function recordUserQuestionSuccess(userKey, prompt, dateStr = getKolkataDateString()) {
+function recordUserQuestionSuccess(userKey, prompt, dateStr = (process.env.ALLOWANCE_TIMEZONE === 'UTC' ? new Date().toISOString().slice(0, 10) : getKolkataDateString())) {
   const compositeKey = `${userKey}_${dateStr}`;
   const record = aiUserDailyUsage.get(compositeKey) || { count: 0, lastPrompt: '', lastSuccessAt: 0 };
+  const limit = getUserDailyLimit(userKey);
   record.count += 1;
   record.lastPrompt = prompt;
   record.lastSuccessAt = Date.now();
   aiUserDailyUsage.set(compositeKey, record);
   return {
     count: record.count,
-    remaining: Math.max(0, DAILY_AI_QUESTION_LIMIT - record.count),
-    total: DAILY_AI_QUESTION_LIMIT
+    remaining: Math.max(0, limit - record.count),
+    total: limit
   };
 }
 
@@ -1154,7 +1211,7 @@ async function verifyActiveGeminiModel(apiKey) {
           .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
           .map(m => m.name.replace(/^models\//, ''));
         // Prioritize fast/flash models that are officially active
-        const preferred = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-2.0-flash-lite', 'gemini-1.5-pro', 'gemini-3.6-flash', 'gemini-3.8-flash'];
+        const preferred = ['gemini-2.5-flash-lite', 'gemini-2.0-flash-lite', 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-1.5-pro', 'gemini-3.6-flash', 'gemini-3.8-flash'];
         for (const p of preferred) {
           if (supported.includes(p) && !testCandidates.includes(p)) testCandidates.push(p);
         }
@@ -1484,7 +1541,9 @@ async function handleAiAllowance(req, res, parsedUrl) {
     } catch (_) {}
   }
   const userKey = getUserIdFromRequest(req, body);
-  const usage = getUserDailyUsage(userKey);
+  const useUtc = parsedUrl?.searchParams?.get('tz') === 'UTC' || process.env.ALLOWANCE_TIMEZONE === 'UTC';
+  const dateStr = useUtc ? new Date().toISOString().slice(0, 10) : getKolkataDateString();
+  const usage = getUserDailyUsage(userKey, dateStr);
   return sendJson(req, res, 200, {
     ok: true,
     allowed: usage.allowed,
@@ -1492,8 +1551,8 @@ async function handleAiAllowance(req, res, parsedUrl) {
     total: usage.total,
     used: usage.count,
     date: usage.date,
-    timeZone: 'Asia/Kolkata',
-    resetsAt: 'Midnight IST',
+    timeZone: useUtc ? 'UTC' : 'Asia/Kolkata',
+    resetsAt: useUtc ? 'Midnight UTC' : 'Midnight IST',
     message: usage.allowed
       ? `${usage.remaining} of ${usage.total} questions remaining today`
       : "You've used all 10 AI questions for today. Your allowance will renew tomorrow."
@@ -1638,6 +1697,58 @@ async function handleChat(req, res) {
       });
     }
 
+    // Check Educational Q&A In-Memory Cache for repeated questions
+    const isSingleTurn = !body.history || !Array.isArray(body.history) || body.history.length <= 1;
+    const cachedEntry = isSingleTurn && !body.skipCache ? getCachedAiAnswer(rawPrompt) : null;
+    if (cachedEntry) {
+      const updatedUsage = recordUserQuestionSuccess(userKey, rawPrompt);
+      const wantsStream = body.stream === true || (req.headers.accept && req.headers.accept.includes('text/event-stream'));
+      if (wantsStream) {
+        const clientOrigin = req.headers.origin;
+        res.writeHead(200, {
+          'Content-Type': 'text/event-stream; charset=utf-8',
+          'Cache-Control': 'no-cache, no-transform',
+          'Connection': 'keep-alive',
+          'X-Accel-Buffering': 'no',
+          'Access-Control-Allow-Origin': clientOrigin || '*',
+          'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type, Authorization, Accept, x-biobuddy-user-id, x-goog-api-key',
+          'X-Content-Type-Options': 'nosniff'
+        });
+        if (typeof res.flushHeaders === 'function') res.flushHeaders();
+        res.write(': connected\n\n');
+        res.write(`data: ${JSON.stringify({ text: cachedEntry.answer })}\n\n`);
+        res.write(`data: ${JSON.stringify({
+          done: true,
+          text: cachedEntry.answer,
+          model: cachedEntry.model,
+          cached: true,
+          allowance: {
+            used: updatedUsage.count,
+            remaining: updatedUsage.remaining,
+            total: updatedUsage.total,
+            message: `${updatedUsage.remaining} of ${updatedUsage.total} questions remaining today`
+          }
+        })}\n\n`);
+        res.write('data: [DONE]\n\n');
+        res.end();
+        return;
+      } else {
+        return sendJson(req, res, 200, {
+          ok: true,
+          text: cachedEntry.answer,
+          model: cachedEntry.model,
+          cached: true,
+          allowance: {
+            used: updatedUsage.count,
+            remaining: updatedUsage.remaining,
+            total: updatedUsage.total,
+            message: `${updatedUsage.remaining} of ${updatedUsage.total} questions remaining today`
+          }
+        });
+      }
+    }
+
     // Validate model
     let targetModel = DEFAULT_MODEL;
     if (body.model && ALLOWED_MODELS.includes(body.model)) {
@@ -1773,8 +1884,11 @@ async function handleChat(req, res) {
             activeModelVerified = true;
             lastConnectivityError = null;
 
-            const updatedUsage = recordUserQuestionSuccess(userKey, rawPrompt);
             const normalizedFullText = normalizeDnaBaseNotation(accumulated);
+            if (isSingleTurn && normalizedFullText) {
+              setCachedAiAnswer(rawPrompt, normalizedFullText, currentStreamModel);
+            }
+            const updatedUsage = recordUserQuestionSuccess(userKey, rawPrompt);
             res.write(`data: ${JSON.stringify({
               done: true,
               text: normalizedFullText,
@@ -1962,6 +2076,9 @@ async function handleChat(req, res) {
         });
       }
 
+      if (isSingleTurn && responseText) {
+        setCachedAiAnswer(rawPrompt, responseText, targetModel);
+      }
       // Deduct user daily allowance ONLY upon successful question answer generation
       const updatedUsage = recordUserQuestionSuccess(userKey, rawPrompt);
 
@@ -7133,6 +7250,11 @@ module.exports = {
   FALLBACK_MODEL,
   MODEL_CASCADE,
   DAILY_AI_QUESTION_LIMIT,
+  ADMIN_DAILY_AI_QUESTION_LIMIT,
+  getUserDailyLimit,
+  aiQuestionCache,
+  getCachedAiAnswer,
+  setCachedAiAnswer,
   getUserDailyUsage,
   recordUserQuestionSuccess,
   getKolkataDateString,

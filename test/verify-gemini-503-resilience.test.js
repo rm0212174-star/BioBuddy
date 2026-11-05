@@ -88,7 +88,7 @@ async function runTests() {
     // 1. Model Configuration Audit
     await test('1. Primary model is configured as fast Flash model with verified alternative fallback', async () => {
       assert.ok(PRIMARY_MODEL, 'Primary model must be defined');
-      assert.strictEqual(PRIMARY_MODEL, 'gemini-3.6-flash', 'Primary model should default to gemini-3.6-flash');
+      assert.strictEqual(PRIMARY_MODEL, 'gemini-2.5-flash-lite', 'Primary model should default to gemini-2.5-flash-lite');
       assert.ok(FALLBACK_MODEL, 'Fallback model must be defined');
       assert.notStrictEqual(PRIMARY_MODEL, FALLBACK_MODEL, 'Fallback model must differ from primary model');
       assert.ok(MODEL_CASCADE.includes(PRIMARY_MODEL), 'Primary model must be in cascade');

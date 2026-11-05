@@ -45,12 +45,12 @@
   } catch (_) {}
 
   const STORAGE_KEY_MODEL = 'biobuddy_gemini_model';
-  const DEFAULT_MODEL = 'gemini-3.6-flash';
+  const DEFAULT_MODEL = 'gemini-2.5-flash-lite';
 
   // Migrate deprecated or unverified model preferences
   try {
     const cachedModel = localStorage.getItem(STORAGE_KEY_MODEL);
-    if (!cachedModel || cachedModel === 'gemini-2.0-flash' || cachedModel === 'gemini-2.5-flash') {
+    if (!cachedModel || cachedModel === 'gemini-2.0-flash' || cachedModel === 'gemini-2.5-flash' || cachedModel === 'gemini-3.6-flash' || cachedModel === 'gemini-3.8-flash') {
       localStorage.setItem(STORAGE_KEY_MODEL, DEFAULT_MODEL);
     }
   } catch (_) {}
@@ -610,7 +610,7 @@ Final answer: **0.50 M NaCl**
             };
           }
 
-          const quotaText = `### ⏳ Daily Gemini API Quota Reached\n\nThe daily free-tier query quota for Google Gemini has been exhausted for today (20/20 requests per day limit).\n\n**What you can do now:**\n- 📚 **Explore Curated Topics:** Try benchmark questions (CRISPR-Cas9, qPCR Delta-Delta Ct, Sanger vs NGS, Lac Operon, 1M Tris Buffer).\n- 🔬 **Browse Equipment Library:** Access all 22 laboratory instruments with diagrams, SOPs, safety guidelines, and viva questions.\n- 🔄 **Quota Reset:** Free-tier limits refresh automatically each day (typically midnight UTC). Automated retries are paused to avoid further API errors.`;
+          const quotaText = `### ⏳ Daily Gemini API Quota Reached\n\nThe daily free-tier query quota for Google Gemini has been exhausted for today (Google AI Studio 500 requests/day project limit).\n\n**What you can do now:**\n- 📚 **Explore Curated Topics:** Try benchmark questions (CRISPR-Cas9, qPCR Delta-Delta Ct, Sanger vs NGS, Lac Operon, 1M Tris Buffer).\n- 🔬 **Browse Equipment Library:** Access all 22 laboratory instruments with diagrams, SOPs, safety guidelines, and viva questions.\n- 🔄 **Quota Reset:** Free-tier limits refresh automatically each day (typically midnight UTC). Automated retries are paused to avoid further API errors.`;
           this.history.push({ role: 'model', parts: [{ text: quotaText }] });
           return {
             text: quotaText,

@@ -272,13 +272,13 @@ console.log('\n--- 5. Script & Cache Versioning ---');
 
 runTest('index.html references bumped auth-supabase.js and app.js versions', () => {
   assert.ok(indexHtml.includes('js/auth-supabase.js?v=2.7.1'), 'auth-supabase.js version 2.7.1');
-  assert.ok(indexHtml.includes('js/app.js?v=3.9.2'), 'app.js version 3.9.1');
-  assert.ok(indexHtml.includes("'biobuddy-cache-v17'"), 'PWA cache v17');
+  assert.ok(indexHtml.includes('js/app.js?v=3.9.3'), 'app.js version 3.9.1');
+  assert.ok(indexHtml.includes("'biobuddy-cache-v18'"), 'PWA cache v17');
 });
 
 const swCode = fs.readFileSync(path.join(__dirname, '../sw.js'), 'utf8');
-runTest('sw.js declares cache biobuddy-cache-v17 with core assets', () => {
-  assert.ok(swCode.includes("const CACHE_NAME = 'biobuddy-cache-v17';"), 'CACHE_NAME biobuddy-cache-v17');
+runTest('sw.js declares cache biobuddy-cache-v18 with core assets', () => {
+  assert.ok(swCode.includes("const CACHE_NAME = 'biobuddy-cache-v18';"), 'CACHE_NAME biobuddy-cache-v18');
   assert.ok(swCode.includes("'/js/app.js'"), 'sw.js caches core app.js');
 });
 

@@ -88,12 +88,11 @@ async function runTestSuite() {
   try {
     // 1. Model Configuration & Defaults
     await test('1. Default model is set to high-efficiency gemini-3.6-flash with verified cascades', async () => {
-      assert.strictEqual(DEFAULT_MODEL, 'gemini-3.6-flash');
-      assert.ok(ALLOWED_MODELS.includes('gemini-3.6-flash'));
-      assert.ok(ALLOWED_MODELS.includes('gemini-2.5-flash'));
-      assert.ok(ALLOWED_MODELS.includes('gemini-1.5-flash'));
-      assert.strictEqual(MODEL_CASCADE[0], 'gemini-3.6-flash');
-      assert.strictEqual(MODEL_CASCADE[1], 'gemini-3.8-flash');
+      assert.strictEqual(DEFAULT_MODEL, 'gemini-2.5-flash-lite');
+      assert.ok(ALLOWED_MODELS.includes('gemini-2.5-flash-lite'));
+      assert.ok(ALLOWED_MODELS.includes('gemini-2.0-flash-lite'));
+      assert.strictEqual(MODEL_CASCADE[0], 'gemini-2.5-flash-lite');
+      assert.strictEqual(MODEL_CASCADE[1], 'gemini-2.0-flash-lite');
       assert.ok(MODEL_CASCADE.includes('gemini-2.5-flash'));
     });
 
