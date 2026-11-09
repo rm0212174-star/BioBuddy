@@ -142,13 +142,45 @@ self.addEventListener('fetch', event => {
     event.respondWith(
       (async () => {
         const getCleanCachedHtml = async () => {
-          const cached = (await caches.match('/index.html')) || (await caches.match(event.request));
+          // 1. Try matching the exact requested URL first (e.g. /about, /library, /resources)
+          let cached = await caches.match(event.request);
+          if (!cached) {
+            try {
+              const reqUrl = new URL(event.request.url);
+              const path = reqUrl.pathname.replace(/\/$/, '') || '/';
+              if (path === '/' || path === '/index.html') {
+                cached = (await caches.match('/index.html')) || (await caches.match('/'));
+              } else if (path === '/about') {
+                cached = (await caches.match('/about')) || (await caches.match('/about.html'));
+              } else if (path === '/library') {
+                cached = (await caches.match('/library')) || (await caches.match('/library/index.html'));
+              } else if (path === '/resources') {
+                cached = (await caches.match('/resources')) || (await caches.match('/resources.html'));
+              } else if (path === '/contact') {
+                cached = (await caches.match('/contact')) || (await caches.match('/contact.html'));
+              } else if (path.startsWith('/library/')) {
+                cached = (await caches.match(path)) || (await caches.match(`${path}.html`));
+              }
+            } catch (_) {}
+          }
           if (cached) {
             const cachedText = await cached.clone().text();
             if (isAuthenticBioBuddyHtml(cachedText)) {
               return cached;
             }
           }
+          // Only fallback to /index.html if the requested route is the root SPA!
+          try {
+            const reqUrl = new URL(event.request.url);
+            const path = reqUrl.pathname.replace(/\/$/, '') || '/';
+            if (path === '/' || path === '/index.html') {
+              const fallbackIndex = await caches.match('/index.html');
+              if (fallbackIndex) {
+                const text = await fallbackIndex.clone().text();
+                if (isAuthenticBioBuddyHtml(text)) return fallbackIndex;
+              }
+            }
+          } catch (_) {}
           return null;
         };
 
@@ -171,7 +203,13 @@ self.addEventListener('fetch', event => {
                 const text = await netRes.clone().text();
                 if (isAuthenticBioBuddyHtml(text) && !isRenderStartupContent(text)) {
                   const cache = await caches.open(CACHE_NAME);
-                  await cache.put('/index.html', netRes);
+                  await cache.put(event.request, netRes.clone());
+                  try {
+                    const reqUrl = new URL(event.request.url);
+                    if (reqUrl.pathname === '/' || reqUrl.pathname === '/index.html') {
+                      await cache.put('/index.html', netRes.clone());
+                    }
+                  } catch (_) {}
                 }
               }
             }).catch(() => {});

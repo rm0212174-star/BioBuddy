@@ -655,7 +655,19 @@ document.addEventListener('DOMContentLoaded', () => {
     closeMobileSidebar();
 
     if (viewName === 'contact' || viewName === 'contact-us') {
-      window.location.href = '/contact';
+      window.location.assign('/contact');
+      return;
+    }
+    if (viewName === 'about' || viewName === 'about-us') {
+      window.location.assign('/about');
+      return;
+    }
+    if (viewName === 'library' || viewName === 'learning-library') {
+      window.location.assign('/library');
+      return;
+    }
+    if (viewName === 'resources' || viewName === 'learning-resources') {
+      window.location.assign('/resources');
       return;
     }
 
@@ -7440,24 +7452,22 @@ Please provide a rigorous biological interpretation of this experimental dataset
       const target = link.getAttribute('data-nav');
       const href = link.getAttribute('href') || '';
 
-      if (target === 'contact' || target === 'contact-us' || href === '/contact' || href.endsWith('/contact')) {
+      // Standalone Multi-Page HTML Routes
+      if (
+        target === 'about' || target === 'about-us' || href === '/about' || href.endsWith('/about') ||
+        target === 'library' || target === 'learning-library' || href === '/library' || href.endsWith('/library') || href.startsWith('/library/') ||
+        target === 'resources' || target === 'learning-resources' || href === '/resources' || href.endsWith('/resources') ||
+        target === 'contact' || target === 'contact-us' || href === '/contact' || href.endsWith('/contact')
+      ) {
         e.preventDefault();
         closeMobileSidebar();
-        window.location.href = '/contact';
-        return;
-      }
-
-      if (target === 'about' || target === 'about-us' || href === '/about' || href.endsWith('/about')) {
-        e.preventDefault();
-        closeMobileSidebar();
-        window.location.href = '/about';
-        return;
-      }
-
-      if (target === 'resources' || target === 'learning-resources' || href === '/resources' || href.endsWith('/resources')) {
-        e.preventDefault();
-        closeMobileSidebar();
-        window.location.href = '/resources';
+        const dest = href || (
+          target === 'about' ? '/about' :
+          target === 'library' ? '/library' :
+          target === 'resources' ? '/resources' :
+          target === 'contact' ? '/contact' : '/'
+        );
+        window.location.assign(dest);
         return;
       }
 
@@ -7482,10 +7492,6 @@ Please provide a rigorous biological interpretation of this experimental dataset
       else if (target === 'ask-ai') switchView('askAi');
       else if (target === 'leaderboard') switchView('leaderboard');
       else if (target === 'profile') switchView('profile');
-      else if (target === 'contact' || target === 'contact-us') {
-        closeMobileSidebar();
-        window.location.href = '/contact';
-      }
     });
   });
 
@@ -7499,21 +7505,28 @@ Please provide a rigorous biological interpretation of this experimental dataset
     if (dest === 'contact' || dest === 'contact-us' || dest === 'contactus') {
       e.preventDefault();
       closeMobileSidebar();
-      window.location.href = '/contact';
+      window.location.assign('/contact');
       return;
     }
 
     if (dest === 'about' || dest === 'about-us') {
       e.preventDefault();
       closeMobileSidebar();
-      window.location.href = '/about';
+      window.location.assign('/about');
+      return;
+    }
+
+    if (dest === 'library' || dest === 'learning-library') {
+      e.preventDefault();
+      closeMobileSidebar();
+      window.location.assign('/library');
       return;
     }
 
     if (dest === 'resources' || dest === 'learning-resources') {
       e.preventDefault();
       closeMobileSidebar();
-      window.location.href = '/resources';
+      window.location.assign('/resources');
       return;
     }
 
@@ -7803,7 +7816,22 @@ Please provide a rigorous biological interpretation of this experimental dataset
     }
 
     if (lower === 'contact' || lower === 'contact-us' || lower === 'contactus') {
-      window.location.href = '/contact';
+      window.location.assign('/contact');
+      return;
+    }
+
+    if (lower === 'about' || lower === 'about-us') {
+      window.location.assign('/about');
+      return;
+    }
+
+    if (lower === 'library' || lower === 'learning-library') {
+      window.location.assign('/library');
+      return;
+    }
+
+    if (lower === 'resources' || lower === 'learning-resources') {
+      window.location.assign('/resources');
       return;
     }
 
