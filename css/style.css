@@ -23520,3 +23520,46 @@ textarea:focus {
     font-size: 16px !important;
   }
 }
+
+
+/* Topbar Desktop Quick Nav Pills */
+.topbar-quick-links {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: 1.25rem;
+}
+
+@media (max-width: 860px) {
+  .topbar-quick-links {
+    display: none !important;
+  }
+}
+
+.topbar-quick-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-full);
+  text-decoration: none;
+  transition: all var(--transition-fast);
+}
+
+.topbar-quick-link:hover {
+  color: var(--color-primary);
+  border-color: var(--color-primary-border);
+  background: var(--color-primary-light);
+  transform: translateY(-1px);
+}
+
+.topbar-quick-link svg,
+.topbar-quick-link i {
+  width: 14px;
+  height: 14px;
+}

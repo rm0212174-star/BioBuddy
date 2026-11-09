@@ -7459,15 +7459,18 @@ Please provide a rigorous biological interpretation of this experimental dataset
         target === 'resources' || target === 'learning-resources' || href === '/resources' || href.endsWith('/resources') ||
         target === 'contact' || target === 'contact-us' || href === '/contact' || href.endsWith('/contact')
       ) {
-        e.preventDefault();
         closeMobileSidebar();
-        const dest = href || (
-          target === 'about' ? '/about' :
-          target === 'library' ? '/library' :
-          target === 'resources' ? '/resources' :
-          target === 'contact' ? '/contact' : '/'
+        e.stopPropagation();
+        const dest = (
+          (target === 'about' || href.includes('/about')) ? '/about' :
+          (target === 'library' || href.includes('/library')) ? '/library' :
+          (target === 'resources' || href.includes('/resources')) ? '/resources' :
+          (target === 'contact' || href.includes('/contact')) ? '/contact' : href || '/'
         );
-        window.location.assign(dest);
+        if (!href || href.startsWith('#')) {
+          e.preventDefault();
+          window.location.assign(dest);
+        }
         return;
       }
 
@@ -7502,31 +7505,24 @@ Please provide a rigorous biological interpretation of this experimental dataset
     const dest = trigger.getAttribute('data-nav') || trigger.getAttribute('data-view') || trigger.getAttribute('data-go-to');
     if (!dest) return;
 
-    if (dest === 'contact' || dest === 'contact-us' || dest === 'contactus') {
-      e.preventDefault();
+    if (
+      dest === 'about' || dest === 'about-us' ||
+      dest === 'library' || dest === 'learning-library' ||
+      dest === 'resources' || dest === 'learning-resources' ||
+      dest === 'contact' || dest === 'contact-us' || dest === 'contactus'
+    ) {
       closeMobileSidebar();
-      window.location.assign('/contact');
-      return;
-    }
-
-    if (dest === 'about' || dest === 'about-us') {
+      const href = trigger.getAttribute('href');
+      if (trigger.tagName === 'A' && href && !href.startsWith('#')) {
+        return;
+      }
       e.preventDefault();
-      closeMobileSidebar();
-      window.location.assign('/about');
-      return;
-    }
-
-    if (dest === 'library' || dest === 'learning-library') {
-      e.preventDefault();
-      closeMobileSidebar();
-      window.location.assign('/library');
-      return;
-    }
-
-    if (dest === 'resources' || dest === 'learning-resources') {
-      e.preventDefault();
-      closeMobileSidebar();
-      window.location.assign('/resources');
+      const url = (
+        (dest === 'about' || dest === 'about-us') ? '/about' :
+        (dest === 'library' || dest === 'learning-library') ? '/library' :
+        (dest === 'resources' || dest === 'learning-resources') ? '/resources' : '/contact'
+      );
+      window.location.assign(url);
       return;
     }
 

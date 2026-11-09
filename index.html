@@ -322,6 +322,13 @@
                 <span class="nav-label">Student Profile</span>
               </a>
             </li>
+          </ul>
+        </div>
+
+        <!-- Academic Knowledge & Platform Information Section -->
+        <div class="nav-section">
+          <div class="nav-section-label">Academic Library &amp; Info</div>
+          <ul class="nav-list">
             <li class="nav-item">
               <a href="/about" class="nav-link" id="sidebarAboutLink" data-nav="about" title="BioBuddy Mission, Pedagogical Philosophy & Leadership">
                 <span class="nav-icon" data-lucide="info" aria-hidden="true"></span>
@@ -435,6 +442,22 @@
             <span class="breadcrumb-separator" aria-hidden="true">/</span>
             <span class="breadcrumb-item active" id="breadcrumbCurrent">Dashboard</span>
           </div>
+
+          <!-- Topbar Desktop Quick Nav Pills -->
+          <nav class="topbar-quick-links" aria-label="Academic Hub Quick Links">
+            <a href="/library" class="topbar-quick-link" id="topbarLibraryLink" title="Biotechnology Learning Library & Technical Guides">
+              <i data-lucide="book-open-check"></i>
+              <span>Library</span>
+            </a>
+            <a href="/resources" class="topbar-quick-link" id="topbarResourcesLink" title="Biotechnology Study Notes, Protocols & Glossaries">
+              <i data-lucide="book-marked"></i>
+              <span>Resources</span>
+            </a>
+            <a href="/about" class="topbar-quick-link" id="topbarAboutLink" title="About BioBuddy Mission & Pedagogy">
+              <i data-lucide="info"></i>
+              <span>About</span>
+            </a>
+          </nav>
         </div>
 
         <!-- Topbar Right Control Area: Restored Modern Theme Pills & Student Chip -->
@@ -4340,7 +4363,7 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
             });
           }).catch(() => {});
         }
-        navigator.serviceWorker.register('/sw.js?v=2.20.0').then(reg => {
+        navigator.serviceWorker.register('/sw.js?v=2.21.0').then(reg => {
           if (reg) reg.update();
         }).catch(err => {
           console.warn('Service worker registration failed:', err);

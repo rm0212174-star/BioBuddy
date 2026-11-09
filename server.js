@@ -6751,11 +6751,11 @@ function serveStatic(req, res, parsedUrl) {
   let normalizedPathname = decodedPath.replace(/\\/g, '/');
   if (normalizedPathname === '/' || normalizedPathname === '') {
     normalizedPathname = '/index.html';
-  } else if (normalizedPathname === '/about' || normalizedPathname === '/about/') {
+  } else if (normalizedPathname === '/about' || normalizedPathname === '/about/' || normalizedPathname === '/about.html') {
     normalizedPathname = '/about.html';
-  } else if (normalizedPathname === '/resources' || normalizedPathname === '/resources/') {
+  } else if (normalizedPathname === '/resources' || normalizedPathname === '/resources/' || normalizedPathname === '/resources.html') {
     normalizedPathname = '/resources.html';
-  } else if (normalizedPathname === '/library' || normalizedPathname === '/library/') {
+  } else if (normalizedPathname === '/library' || normalizedPathname === '/library/' || normalizedPathname === '/library.html') {
     normalizedPathname = '/library/index.html';
   } else if (normalizedPathname === '/library/pcr' || normalizedPathname === '/library/pcr/') {
     normalizedPathname = '/library/pcr.html';

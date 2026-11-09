@@ -6,6 +6,7 @@ const urlsToCache = [
   '/about.html',
   '/library',
   '/library/index.html',
+  '/library.html',
   '/library/pcr',
   '/library/pcr.html',
   '/library/dna-replication',
@@ -135,7 +136,19 @@ self.addEventListener('fetch', event => {
   // Never intercept or cache authentication scripts, core app logic, scientific workspace tools, AI assistant, scientific renderer, or admin dashboard to guarantee real-time updates and prevent stale logic
   if (event.request.url.includes('auth-supabase.js') || event.request.url.includes('admin-dashboard.js') || event.request.url.includes('app.js') || event.request.url.includes('sequence-lab.js') || event.request.url.includes('graph-studio.js') || event.request.url.includes('bio-excel.js') || event.request.url.includes('ai-assistant.js') || event.request.url.includes('scientific-renderer.js')) return;
   // Never intercept sitemaps, robots.txt, ads.txt, XML documents, Contact Us page, or uploaded avatars
-  if (event.request.url.includes('/sitemap.xml') || event.request.url.includes('/robots.txt') || event.request.url.includes('/ads.txt') || event.request.url.endsWith('.xml') || event.request.url.includes('/contact') || event.request.url.includes('/assets/avatars/')) return;
+  if (
+    event.request.url.includes('/sitemap.xml') ||
+    event.request.url.includes('/robots.txt') ||
+    event.request.url.includes('/ads.txt') ||
+    event.request.url.endsWith('.xml') ||
+    event.request.url.includes('/contact') ||
+    event.request.url.includes('/about') ||
+    event.request.url.includes('/library') ||
+    event.request.url.includes('/resources') ||
+    event.request.url.includes('/privacy') ||
+    event.request.url.includes('/terms') ||
+    event.request.url.includes('/assets/avatars/')
+  ) return;
 
   // Fast Navigation with Cold-Start Timeout Fallback
   if (event.request.mode === 'navigate') {
