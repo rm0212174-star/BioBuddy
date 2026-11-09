@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <title>Biotechnology Learning Library & Academic Study Center — BioBuddy</title>
+  <meta name="description" content="Explore BioBuddy's public peer-reviewed biotechnology learning library: in-depth guides, responsive scientific diagrams, protocol tutorials, and exam revision for life sciences scholars.">
+  <link rel="canonical" href="https://biobuddy-2wq3.onrender.com/library">
+  <meta name="google-site-verification" content="ptEqV2XjDyPi0CwomLHil5wDz0BRNoJFl5aVBOb7fuk">
+  
+  <!-- Open Graph -->
+  <meta property="og:title" content="Biotechnology Learning Library & Academic Study Center — BioBuddy">
+  <meta property="og:description" content="Original, curriculum-aligned academic study guides, high-resolution scientific diagrams, and laboratory protocols for biotechnology students.">
+  <meta property="og:url" content="https://biobuddy-2wq3.onrender.com/library">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://biobuddy-2wq3.onrender.com/assets/icons/biobuddy-logo.png">
+
+  <!-- Icons -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32x32.png">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Google AdSense Verification & Script -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2898509186877238" crossorigin="anonymous"></script>
+
+  
+  <script>
+    (function() {
+      try {
+        var t = localStorage.getItem('biobuddy_theme') || localStorage.getItem('biobuddy_academic_theme');
+        if (t === 'dark') t = 'night';
+        if (t && ['light', 'study', 'night'].indexOf(t) !== -1) {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+
+  <!-- JSON-LD Structured Data: CollectionPage & ItemList -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": "BioBuddy Biotechnology Learning Library & Academic Study Center",
+    "description": "Comprehensive peer-reviewed learning library featuring in-depth molecular biology, biochemistry, lab technique, and bioinformatics guides.",
+    "url": "https://biobuddy-2wq3.onrender.com/library",
+    "publisher": {
+      "@type": "EducationalOrganization",
+      "name": "BioBuddy",
+      "url": "https://biobuddy-2wq3.onrender.com",
+      "logo": "https://biobuddy-2wq3.onrender.com/assets/icons/biobuddy-logo.png"
+    },
+    "mainEntity": {
+      "@type": "ItemList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Polymerase Chain Reaction (PCR)",
+          "url": "https://biobuddy-2wq3.onrender.com/library/pcr"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "DNA Replication: Semiconservative Mechanism & Replisome Fidelity",
+          "url": "https://biobuddy-2wq3.onrender.com/library/dna-replication"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Glycolysis: 10 Enzymatic Steps & Allosteric Regulation",
+          "url": "https://biobuddy-2wq3.onrender.com/library/glycolysis"
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "name": "SDS-PAGE: Principles, Discontinuous Chemistry & MW Estimation",
+          "url": "https://biobuddy-2wq3.onrender.com/library/sds-page"
+        },
+        {
+          "@type": "ListItem",
+          "position": 5,
+          "name": "CRISPR-Cas9 Gene Editing: Architecture & Repair Pathways",
+          "url": "https://biobuddy-2wq3.onrender.com/library/crispr-cas9"
+        },
+        {
+          "@type": "ListItem",
+          "position": 6,
+          "name": "NCBI BLAST Practical Tutorial: Heuristic Alignment & E-Values",
+          "url": "https://biobuddy-2wq3.onrender.com/library/ncbi-blast"
+        }
+      ]
+    }
+  }
+  </script>
+
+  <style>
+    
+  :root {
+    color-scheme: light;
+    --color-primary: #0d9488;
+    --color-primary-hover: #0f766e;
+    --color-primary-light: #f0fdfa;
+    --color-primary-subtle: #ccfbf1;
+    --color-primary-border: #99f6e4;
+    --color-accent: #0284c7;
+    --color-accent-light: #f0f9ff;
+    --color-accent-subtle: #e0f2fe;
+    --bg-app: #f8fafc;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f1f5f9;
+    --bg-card: #ffffff;
+    --text-main: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #64748b;
+    --text-light: #94a3b8;
+    --border-color: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
+    --shadow-lg: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-full: 9999px;
+    --font-family-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-family-mono: 'JetBrains Mono', monospace;
+    --transition-fast: 0.18s ease;
+  }
+
+  [data-theme="study"] {
+    --bg-app: #fcf9f2;
+    --bg-surface: #fffdf9;
+    --bg-subtle: #f4ecdf;
+    --bg-card: #fffdf9;
+    --text-main: #382e29;
+    --text-secondary: #5c4f46;
+    --text-muted: #857468;
+    --border-color: #e5dac7;
+    --border-strong: #d4c5af;
+    --color-primary: #8a5836;
+    --color-primary-hover: #734526;
+    --color-primary-light: #f6ecdf;
+    --color-primary-subtle: #eddcc8;
+    --color-primary-border: #dec7ab;
+  }
+
+  [data-theme="night"] {
+    color-scheme: dark;
+    --bg-app: #0b1120;
+    --bg-surface: #111827;
+    --bg-subtle: #1e293b;
+    --bg-card: #151f32;
+    --text-main: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --border-color: #334155;
+    --border-strong: #475569;
+    --color-primary: #14b8a6;
+    --color-primary-hover: #2dd4bf;
+    --color-primary-light: rgba(20, 184, 166, 0.12);
+    --color-primary-subtle: rgba(20, 184, 166, 0.2);
+    --color-primary-border: #0f766e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-family-sans);
+    background-color: var(--bg-app);
+    color: var(--text-main);
+    line-height: 1.75;
+    padding: 2rem 1rem 4rem 1rem;
+    min-height: 100vh;
+  }
+
+  .site-wrap {
+    max-width: 980px;
+    margin: 0 auto;
+  }
+
+  /* Header Topbar */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .brand-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+    color: var(--text-main);
+    font-weight: 800;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+  }
+  .brand-group img {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    object-fit: cover;
+  }
+  .brand-group span.badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    background: var(--color-primary-subtle);
+    color: var(--color-primary);
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--radius-full);
+    margin-left: 0.35rem;
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.88rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    transition: all var(--transition-fast);
+  }
+  .nav-btn:hover {
+    color: var(--color-primary);
+    border-color: var(--color-primary-border);
+    background: var(--color-primary-light);
+  }
+
+  .theme-toggle-group {
+    display: inline-flex;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-full);
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .theme-pill-btn {
+    background: none;
+    border: none;
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    padding: 0.3rem 0.7rem;
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    transition: all var(--transition-fast);
+  }
+  .theme-pill-btn.active, .theme-pill-btn:hover {
+    background: var(--color-primary);
+    color: #ffffff;
+  }
+
+  /* Breadcrumbs */
+  .breadcrumbs {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .breadcrumbs a {
+    color: var(--color-primary);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .breadcrumbs a:hover {
+    text-decoration: underline;
+  }
+  .breadcrumbs span.separator {
+    color: var(--text-light);
+  }
+
+  /* Hero Banner */
+  .article-hero {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 2.5rem 2rem;
+    margin-bottom: 2.5rem;
+    box-shadow: var(--shadow-sm);
+  }
+  .hero-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  .category-tag {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+    border: 1px solid var(--color-primary-border);
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-full);
+  }
+  .difficulty-tag {
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: var(--color-accent-light);
+    color: var(--color-accent);
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-full);
+  }
+  .read-time {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .article-title {
+    font-size: 2.25rem;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.03em;
+    color: var(--text-main);
+    margin-bottom: 1rem;
+  }
+  .article-subtitle {
+    font-size: 1.15rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+  }
+  .author-row {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border-color);
+    padding-top: 1.25rem;
+    flex-wrap: wrap;
+  }
+  .author-name {
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  /* Table of Contents */
+  .toc-box {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--color-primary);
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+  .toc-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-main);
+    margin-bottom: 0.85rem;
+  }
+  .toc-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 0.5rem 1.5rem;
+  }
+  .toc-list li a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .toc-list li a:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
+  .toc-list li a::before {
+    content: "§";
+    color: var(--color-primary);
+    font-weight: 700;
+  }
+
+  /* Article Content */
+  .article-content {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: var(--text-secondary);
+  }
+
+  .content-section {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 2.25rem 2rem;
+    margin-bottom: 2.5rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .section-heading {
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text-main);
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    border-bottom: 2px solid var(--border-color);
+    padding-bottom: 0.75rem;
+  }
+  .section-heading .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    color: #ffffff;
+    font-size: 0.88rem;
+    font-weight: 800;
+  }
+
+  .subsection-heading {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin: 1.5rem 0 0.85rem 0;
+  }
+
+  p { margin-bottom: 1.25rem; }
+  p:last-child { margin-bottom: 0; }
+
+  ul, ol {
+    margin-left: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  li { margin-bottom: 0.5rem; }
+
+  /* Diagram Container */
+  .diagram-container {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+    margin: 2rem 0;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+  }
+  .diagram-svg-wrapper {
+    max-width: 100%;
+    overflow-x: auto;
+    margin-bottom: 1rem;
+    border-radius: var(--radius-sm);
+  }
+  .diagram-svg-wrapper svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+  }
+  .figure-caption {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    text-align: left;
+    border-top: 1px solid var(--border-color);
+    padding-top: 0.85rem;
+  }
+  .figure-caption strong {
+    color: var(--text-main);
+  }
+
+  /* Scientific Tables */
+  .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    margin: 1.75rem 0;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+  }
+  table.scientific-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+  }
+  table.scientific-table th {
+    background: var(--bg-subtle);
+    color: var(--text-main);
+    font-weight: 700;
+    padding: 0.85rem 1rem;
+    border-bottom: 2px solid var(--border-strong);
+    white-space: nowrap;
+  }
+  table.scientific-table td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+  }
+  table.scientific-table tr:last-child td {
+    border-bottom: none;
+  }
+  table.scientific-table tr:nth-child(even) td {
+    background: rgba(15, 23, 42, 0.015);
+  }
+  [data-theme="night"] table.scientific-table tr:nth-child(even) td {
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  /* Callout Boxes */
+  .callout {
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0;
+    border-left: 4px solid;
+    font-size: 0.95rem;
+    line-height: 1.65;
+  }
+  .callout-title {
+    font-weight: 800;
+    margin-bottom: 0.4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.98rem;
+  }
+  .callout-concept {
+    background: var(--color-primary-light);
+    border-color: var(--color-primary);
+    color: var(--text-main);
+  }
+  .callout-concept .callout-title { color: var(--color-primary); }
+
+  .callout-tip {
+    background: var(--color-accent-light);
+    border-color: var(--color-accent);
+    color: var(--text-main);
+  }
+  .callout-tip .callout-title { color: var(--color-accent); }
+
+  .callout-alert {
+    background: #fff1f2;
+    border-color: #f43f5e;
+    color: #881337;
+  }
+  [data-theme="night"] .callout-alert {
+    background: rgba(244, 63, 94, 0.12);
+    color: #fecdd3;
+  }
+  .callout-alert .callout-title { color: #e11d48; }
+
+  /* Math & Formula Blocks */
+  .formula-box {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0;
+    font-family: var(--font-family-mono);
+    text-align: center;
+    font-size: 1.05rem;
+    color: var(--text-main);
+    overflow-x: auto;
+  }
+  .formula-box .formula-caption {
+    font-family: var(--font-family-sans);
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+  }
+
+  /* Related Articles Grid */
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.25rem;
+    margin: 1.5rem 0;
+  }
+  .related-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: all var(--transition-fast);
+  }
+  .related-card:hover {
+    border-color: var(--color-primary);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+  .related-card h4 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 0.5rem;
+  }
+  .related-card p {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+    line-height: 1.5;
+  }
+  .related-card span.action-link {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  /* Interactive Tools Banner */
+  .tools-banner {
+    background: linear-gradient(135deg, var(--color-primary-light) 0%, var(--color-accent-light) 100%);
+    border: 1px solid var(--color-primary-border);
+    border-radius: var(--radius-lg);
+    padding: 2.25rem 2rem;
+    margin-bottom: 2.5rem;
+    text-align: center;
+  }
+  .tools-banner h3 {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--text-main);
+    margin-bottom: 0.75rem;
+  }
+  .tools-banner p {
+    font-size: 0.98rem;
+    color: var(--text-secondary);
+    max-width: 680px;
+    margin: 0 auto 1.5rem auto;
+  }
+  .tools-chips {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .tool-chip {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    padding: 0.55rem 1rem;
+    border-radius: var(--radius-full);
+    text-decoration: none;
+    color: var(--text-main);
+    font-weight: 700;
+    font-size: 0.88rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: all var(--transition-fast);
+  }
+  .tool-chip:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    transform: translateY(-2px);
+  }
+
+  /* Footer */
+  .footer {
+    border-top: 1px solid var(--border-color);
+    padding-top: 2.5rem;
+    margin-top: 3rem;
+  }
+  .footer-links {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .footer-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .footer-links a:hover {
+    color: var(--color-primary);
+  }
+  .footer-copy {
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  @media (max-width: 768px) {
+    body { padding: 1rem 0.75rem 3rem 0.75rem; }
+    .article-title { font-size: 1.75rem; }
+    .article-hero { padding: 1.75rem 1.25rem; }
+    .content-section { padding: 1.5rem 1.15rem; }
+    .tools-banner { padding: 1.75rem 1.25rem; }
+  }
+
+
+    /* Library Hub Specific Styles */
+    .library-hero-header {
+      text-align: center;
+      padding: 3rem 1.5rem 2.5rem 1.5rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      margin-bottom: 2rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .library-hero-title {
+      font-size: 2.5rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-main);
+      margin-bottom: 0.85rem;
+      line-height: 1.2;
+    }
+    .library-hero-desc {
+      font-size: 1.15rem;
+      color: var(--text-secondary);
+      max-width: 720px;
+      margin: 0 auto 1.75rem auto;
+      line-height: 1.6;
+    }
+
+    /* Search & Filter Toolbar */
+    .search-filter-box {
+      max-width: 680px;
+      margin: 0 auto 1.5rem auto;
+      position: relative;
+    }
+    .search-input-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--bg-app);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-full);
+      padding: 0.65rem 1.25rem;
+      transition: all var(--transition-fast);
+    }
+    .search-input-wrap:focus-within {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+      background: var(--bg-surface);
+    }
+    .search-input-wrap svg {
+      color: var(--text-muted);
+      margin-right: 0.75rem;
+      flex-shrink: 0;
+    }
+    .search-input {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 1rem;
+      color: var(--text-main);
+    }
+    .search-input::placeholder {
+      color: var(--text-light);
+    }
+
+    /* Category Filter Pills */
+    .filter-pills {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1.25rem;
+    }
+    .filter-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-full);
+      padding: 0.4rem 0.95rem;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: #ffffff;
+    }
+
+    /* Article Master Grid */
+    .articles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+      gap: 1.75rem;
+      margin-bottom: 3rem;
+    }
+    @media (max-width: 500px) {
+      .articles-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .article-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all var(--transition-fast);
+      box-shadow: var(--shadow-sm);
+    }
+    .article-card:hover {
+      border-color: var(--color-primary);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      line-height: 1.35;
+      color: var(--text-main);
+      margin-bottom: 0.75rem;
+    }
+
+    .card-desc {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 1.25rem;
+      flex-grow: 1;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1.5rem;
+    }
+    .tag-chip {
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+    }
+
+    .card-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--color-primary);
+      border-top: 1px solid var(--border-color);
+      padding-top: 1rem;
+    }
+    .card-cta svg {
+      transition: transform var(--transition-fast);
+    }
+    .article-card:hover .card-cta svg {
+      transform: translateX(4px);
+    }
+
+    .no-results-msg {
+      display: none;
+      text-align: center;
+      padding: 3rem 1.5rem;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-color);
+      border-radius: var(--radius-lg);
+      margin-bottom: 2rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="site-wrap">
+    <!-- Header Topbar -->
+    <header class="topbar">
+      <a href="/" class="brand-group">
+        <img src="/assets/icons/biobuddy-logo.png" alt="BioBuddy Logo" width="36" height="36">
+        <span>BioBuddy</span>
+        <span class="badge">Library</span>
+      </a>
+
+      <div class="topbar-actions">
+        <a href="/resources" class="nav-btn">Study Guides</a>
+        <a href="/about" class="nav-btn">About</a>
+        <a href="/index.html#view-dashboard" class="nav-btn">Dashboard</a>
+
+        <!-- Theme Toggle -->
+        <div class="theme-toggle-group" role="group" aria-label="Theme Selector">
+          <button type="button" class="theme-pill-btn" data-theme="light">Light</button>
+          <button type="button" class="theme-pill-btn" data-theme="study">Study</button>
+          <button type="button" class="theme-pill-btn" data-theme="night">Night</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Breadcrumbs -->
+    <nav class="breadcrumbs" aria-label="Breadcrumbs">
+      <a href="/">Home</a>
+      <span class="separator">/</span>
+      <span aria-current="page">Learning Library Hub</span>
+    </nav>
+
+    <!-- Library Hero Header -->
+    <header class="library-hero-header">
+      <h1 class="library-hero-title">BioBuddy Biotechnology Learning Library</h1>
+      <p class="library-hero-desc">
+        A dedicated, peer-reviewed educational repository offering in-depth molecular biology guides, vector schematics, biochemical pathways, and practical laboratory protocols. Freely accessible to all scholars, university students, and competitive examinees.
+      </p>
+
+      <!-- Instant Filter & Search Box -->
+      <div class="search-filter-box">
+        <div class="search-input-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="library-search-input" class="search-input" placeholder="Search guides by topic, enzyme, protocol, or keyword..." aria-label="Search Library Articles">
+        </div>
+
+        <div class="filter-pills" role="tablist">
+          <button type="button" class="filter-btn active" data-category="all">All Disciplines</button>
+          <button type="button" class="filter-btn" data-category="molecular-biology">Molecular Biology</button>
+          <button type="button" class="filter-btn" data-category="biochemistry">Biochemistry</button>
+          <button type="button" class="filter-btn" data-category="techniques">Lab Techniques</button>
+          <button type="button" class="filter-btn" data-category="genomics">Genomics &amp; Editing</button>
+          <button type="button" class="filter-btn" data-category="bioinformatics">Bioinformatics</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- No Results Banner -->
+    <div id="no-results" class="no-results-msg">
+      <h3 style="font-size: 1.25rem; font-weight: 700; color: var(--text-main); margin-bottom: 0.5rem;">No matching articles found</h3>
+      <p style="color: var(--text-muted); font-size: 0.95rem;">Try adjusting your search terms or select "All Disciplines" to view all educational articles.</p>
+    </div>
+
+    <!-- Master Articles Grid -->
+    <main class="articles-grid" id="articles-container">
+      <!-- Article 1: PCR -->
+      <a href="/library/pcr" class="article-card" data-category="molecular-biology techniques" data-title="polymerase chain reaction pcr thermal cycling taq pfu primers" data-keywords="pcr, polymerase, taq, pfu, dntps, magnesium, thermal cycling, annealing, extension, qpcr, rtpcr, sybr green, taqman, livak">
+        <div>
+          <div class="card-meta">
+            <span class="category-tag">Molecular Biology</span>
+            <span class="difficulty-tag">Core Foundation</span>
+            <span class="read-time">14 min read</span>
+          </div>
+          <h2 class="card-title">Polymerase Chain Reaction (PCR): Molecular Mechanism, Reaction Kinetics, and Diagnostic Applications</h2>
+          <p class="card-desc">
+            An in-depth technical analysis of in vitro DNA amplification: thermodynamic primer design principles, fidelity comparisons between Taq and proofreading Pfu polymerases, 3-step thermal kinetics, mathematical exponential yields ((2^n)), and comprehensive protocol troubleshooting.
+          </p>
+          <div class="card-tags">
+            <span class="tag-chip">Taq vs Pfu Kinetics</span>
+            <span class="tag-chip">Primer Thermodynamics</span>
+            <span class="tag-chip">Exponential Math</span>
+            <span class="tag-chip">qPCR &amp; SYBR Green</span>
+            <span class="tag-chip">Troubleshooting Matrix</span>
+          </div>
+        </div>
+        <div class="card-cta">
+          <span>Read Complete Technical Guide</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </div>
+      </a>
+
+      <!-- Article 2: DNA Replication -->
+      <a href="/library/dna-replication" class="article-card" data-category="molecular-biology" data-title="dna replication replisome semiconservative leading lagging okazaki" data-keywords="dna replication, replisome, meselson stahl, oric, helicase, dnab, primase, pol iii, beta clamp, pcna, okazaki fragments, trombone model, proofreading, telomerase">
+        <div>
+          <div class="card-meta">
+            <span class="category-tag">Molecular Biology &amp; Genetics</span>
+            <span class="difficulty-tag">Advanced Foundation</span>
+            <span class="read-time">16 min read</span>
+          </div>
+          <h2 class="card-title">DNA Replication: Semiconservative Mechanism, Replisome Architecture, and Replication Fidelity</h2>
+          <p class="card-desc">
+            Explore the molecular choreography of cellular duplication: Meselson-Stahl density gradient proof, <em>oriC</em> origin activation, the enzymatic replisome machinery (helicase, primase, sliding clamp), asymmetric trombone model dynamics, exonucleolytic proofreading, and end-replication management.
+          </p>
+          <div class="card-tags">
+            <span class="tag-chip">Meselson-Stahl Proof</span>
+            <span class="tag-chip">Replisome Machinery</span>
+            <span class="tag-chip">Okazaki Maturation</span>
+            <span class="tag-chip">Trombone Model</span>
+            <span class="tag-chip">Mismatch Repair</span>
+            <span class="tag-chip">Telomerase</span>
+          </div>
+        </div>
+        <div class="card-cta">
+          <span>Read Complete Technical Guide</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </div>
+      </a>
+
+      <!-- Article 3: Glycolysis -->
+      <a href="/library/glycolysis" class="article-card" data-category="biochemistry" data-title="glycolysis emp pathway 10 steps pfk1 hexokinase pyruvate warburg" data-keywords="glycolysis, emp pathway, glucose, pfk-1, hexokinase, aldolase, gapdh, pyruvate kinase, substrate-level phosphorylation, atp, nadh, warburg effect, pet imaging">
+        <div>
+          <div class="card-meta">
+            <span class="category-tag">Biochemistry &amp; Metabolism</span>
+            <span class="difficulty-tag">Core Foundation</span>
+            <span class="read-time">15 min read</span>
+          </div>
+          <h2 class="card-title">Glycolysis (Embden-Meyerhof-Parnas Pathway): 10 Enzymatic Steps, Bioenergetics, and Allosteric Regulation</h2>
+          <p class="card-desc">
+            A master study of cytosolic glucose catabolism: stoichiometric equations, standard free energy changes ((Delta G^{circprime})), preparatory vs payoff phases, coupled substrate-level phosphorylation, multi-point allosteric control of PFK-1, and the Warburg effect in oncogenesis.
+          </p>
+          <div class="card-tags">
+            <span class="tag-chip">10 Enzymatic Reactions</span>
+            <span class="tag-chip">Substrate-Level Phosphorylation</span>
+            <span class="tag-chip">PFK-1 Pacemaker</span>
+            <span class="tag-chip">Pyruvate Fates</span>
+            <span class="tag-chip">Warburg Effect</span>
+          </div>
+        </div>
+        <div class="card-cta">
+          <span>Read Complete Technical Guide</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </div>
+      </a>
+
+      <!-- Article 4: SDS-PAGE -->
+      <a href="/library/sds-page" class="article-card" data-category="techniques biochemistry" data-title="sds-page protein electrophoresis laemmli stacking resolving molecular weight" data-keywords="sds-page, electrophoresis, laemmli buffer, isotachophoresis, stacking gel, resolving gel, acrylamide, bisacrylamide, aps, temed, rf standard curve, coomassie, western blot">
+        <div>
+          <div class="card-meta">
+            <span class="category-tag">Analytical Techniques</span>
+            <span class="difficulty-tag">Laboratory Protocol</span>
+            <span class="read-time">15 min read</span>
+          </div>
+          <h2 class="card-title">SDS-PAGE: Principles, Discontinuous Gel Chemistry, Molecular Weight Estimation, and Troubleshooting</h2>
+          <p class="card-desc">
+            A comprehensive experimental guide to protein electrophoresis: detergent-polypeptide binding ratios (1.4 g SDS / g protein), the Laemmli discontinuous buffer mechanics (isotachophoresis at pH 6.8 vs sieving at pH 8.8), free-radical cross-linking, standard curve regression ((R_f) vs (log M_r)), and artifact troubleshooting.
+          </p>
+          <div class="card-tags">
+            <span class="tag-chip">Laemmli Buffer Mechanics</span>
+            <span class="tag-chip">Stacking vs Resolving Gels</span>
+            <span class="tag-chip">Isotachophoresis</span>
+            <span class="tag-chip">Rf vs Log Mr Curves</span>
+            <span class="tag-chip">Gel Troubleshooting</span>
+          </div>
+        </div>
+        <div class="card-cta">
+          <span>Read Complete Technical Guide</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </div>
+      </a>
+
+      <!-- Article 5: CRISPR-Cas9 -->
+      <a href="/library/crispr-cas9" class="article-card" data-category="genomics molecular-biology" data-title="crispr cas9 gene editing sgrna pam hnh ruvc nhej hdr" data-keywords="crispr, cas9, gene editing, sgrna, pam motif, hnh, ruvc, double strand break, nhej, hdr, base editing, prime editing, casgevy, off-target analysis">
+        <div>
+          <div class="card-meta">
+            <span class="category-tag">Genomics &amp; Molecular Genetics</span>
+            <span class="difficulty-tag">Advanced Technology</span>
+            <span class="read-time">16 min read</span>
+          </div>
+          <h2 class="card-title">CRISPR-Cas9 Gene Editing: Architecture, Cleavage Mechanism, Repair Pathways, and Therapeutics</h2>
+          <p class="card-desc">
+            Master programmable genome engineering: bacterial adaptive immunity origins, SpCas9 multi-domain architecture, sgRNA chimeric design, PAM motif kinetics (5'-NGG), dual endonuclease catalytic cleavage (HNH &amp; RuvC), cellular DNA repair outcomes (NHEJ vs HDR), base editing, and clinical therapeutics (Casgevy).
+          </p>
+          <div class="card-tags">
+            <span class="tag-chip">SpCas9 Domain Architecture</span>
+            <span class="tag-chip">PAM &amp; R-Loop Kinetics</span>
+            <span class="tag-chip">NHEJ vs HDR Repair</span>
+            <span class="tag-chip">Base &amp; Prime Editing</span>
+            <span class="tag-chip">Casgevy Therapeutics</span>
+          </div>
+        </div>
+        <div class="card-cta">
+          <span>Read Complete Technical Guide</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </div>
+      </a>
+
+      <!-- Article 6: NCBI BLAST -->
+      <a href="/library/ncbi-blast" class="article-card" data-category="bioinformatics" data-title="ncbi blast tutorial heuristic alignment e-value bit score blastn blastp" data-keywords="blast, ncbi, blastn, blastp, blastx, tblastn, tblastx, heuristic algorithm, seed and extend, k-mers, blosum62, pam250, bit score, e-value, karlin altschul">
+        <div>
+          <div class="card-meta">
+            <span class="category-tag">Bioinformatics</span>
+            <span class="difficulty-tag">Practical Tutorial</span>
+            <span class="read-time">16 min read</span>
+          </div>
+          <h2 class="card-title">NCBI BLAST Practical Tutorial: Heuristic Alignment, Statistical E-Values, and Sequence Analysis Workflows</h2>
+          <p class="card-desc">
+            Master the Basic Local Alignment Search Tool: heuristic seed-and-extend mechanics vs Smith-Waterman dynamic programming, comparisons across the five primary program flavors, mathematical Karlin-Altschul E-value derivations, BLOSUM62 log-odds matrices, and step-by-step alignment interpretation.
+          </p>
+          <div class="card-tags">
+            <span class="tag-chip">Heuristic Seed &amp; Extend</span>
+            <span class="tag-chip">5 Program Architectures</span>
+            <span class="tag-chip">Karlin-Altschul E-Value</span>
+            <span class="tag-chip">BLOSUM62 Scoring</span>
+            <span class="tag-chip">Pairwise Interpretation</span>
+          </div>
+        </div>
+        <div class="card-cta">
+          <span>Read Complete Technical Guide</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </div>
+      </a>
+    </main>
+
+    <!-- BioBuddy Interactive Tools Banner -->
+    <section class="tools-banner">
+      <h3>Interactive Biotechnology Laboratory &amp; Examination Tools</h3>
+      <p>Bridge the gap between theoretical knowledge and practical experimentation with BioBuddy's integrated computational suite.</p>
+      <div class="tools-chips">
+        <a href="/index.html#view-sequence-lab" class="tool-chip">🧬 Virtual Sequence Lab</a>
+        <a href="/index.html#view-bioinformatics" class="tool-chip">🔍 NCBI BLAST Tool</a>
+        <a href="/index.html#view-lab-calculator" class="tool-chip">📊 BioExcel Molarity &amp; Buffer Calculator</a>
+        <a href="/index.html#view-equipment-hub" class="tool-chip">🔬 22 Interactive Lab Instruments</a>
+        <a href="/index.html#view-diagram-hub" class="tool-chip">📐 56 Interactive Diagrams</a>
+        <a href="/index.html#view-ai-tutor" class="tool-chip">🤖 Ask AI Biotechnology Tutor</a>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-links">
+        <a href="/library">Learning Library</a>
+        <a href="/resources">Curriculum Resources</a>
+        <a href="/about">About BioBuddy</a>
+        <a href="/contact">Contact Academic Desk</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Service</a>
+      </div>
+      <p class="footer-copy">
+        BioBuddy is an academic biotechnology learning, laboratory simulation, and examination preparation platform.<br>
+        Curriculum aligned with university BSc/MSc biotechnology standards and competitive examinations (GATE BT/XL, CSIR-NET Life Sciences, ICMR-JRF, DBT-BET).<br>
+        Direct academic inquiries to: <strong>biobuddy.contact@gmail.com</strong> • &copy; 2026 BioBuddy. All rights reserved.
+      </p>
+    </footer>
+  </div>
+
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Theme switcher buttons
+      var currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+      var themeBtns = document.querySelectorAll('.theme-pill-btn');
+      themeBtns.forEach(function(btn) {
+        if (btn.getAttribute('data-theme') === currentTheme) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+        btn.addEventListener('click', function() {
+          var selected = this.getAttribute('data-theme');
+          document.documentElement.setAttribute('data-theme', selected);
+          localStorage.setItem('biobuddy_theme', selected);
+          localStorage.setItem('biobuddy_academic_theme', selected);
+          themeBtns.forEach(function(b) { b.classList.remove('active'); });
+          this.classList.add('active');
+        });
+      });
+    });
+  </script>
+
+
+  <!-- Real-time Filter & Search Interactivity -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      var searchInput = document.getElementById('library-search-input');
+      var filterBtns = document.querySelectorAll('.filter-btn');
+      var cards = document.querySelectorAll('.article-card');
+      var noResults = document.getElementById('no-results');
+
+      var currentCategory = 'all';
+      var currentSearch = '';
+
+      function applyFilters() {
+        var visibleCount = 0;
+        var query = currentSearch.toLowerCase().trim();
+
+        cards.forEach(function(card) {
+          var categoryMatch = (currentCategory === 'all') || card.getAttribute('data-category').indexOf(currentCategory) !== -1;
+          
+          var textMatch = true;
+          if (query.length > 0) {
+            var title = (card.getAttribute('data-title') || '').toLowerCase();
+            var keywords = (card.getAttribute('data-keywords') || '').toLowerCase();
+            var cardText = card.textContent.toLowerCase();
+            textMatch = (title.indexOf(query) !== -1) || (keywords.indexOf(query) !== -1) || (cardText.indexOf(query) !== -1);
+          }
+
+          if (categoryMatch && textMatch) {
+            card.style.display = 'flex';
+            visibleCount++;
+          } else {
+            card.style.display = 'none';
+          }
+        });
+
+        if (visibleCount === 0) {
+          noResults.style.display = 'block';
+        } else {
+          noResults.style.display = 'none';
+        }
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener('input', function() {
+          currentSearch = this.value;
+          applyFilters();
+        });
+      }
+
+      filterBtns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          filterBtns.forEach(function(b) { b.classList.remove('active'); });
+          this.classList.add('active');
+          currentCategory = this.getAttribute('data-category');
+          applyFilters();
+        });
+      });
+    });
+  </script>
+</body>
+</html>

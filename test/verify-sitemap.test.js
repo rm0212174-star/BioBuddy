@@ -19,8 +19,15 @@ assert(sitemapContent.endsWith('</urlset>'), 'Must terminate with </urlset>');
 
 const expectedUrls = [
   'https://biobuddy-2wq3.onrender.com/',
-  'https://biobuddy-2wq3.onrender.com/about',
+  'https://biobuddy-2wq3.onrender.com/library',
+  'https://biobuddy-2wq3.onrender.com/library/pcr',
+  'https://biobuddy-2wq3.onrender.com/library/dna-replication',
+  'https://biobuddy-2wq3.onrender.com/library/glycolysis',
+  'https://biobuddy-2wq3.onrender.com/library/sds-page',
+  'https://biobuddy-2wq3.onrender.com/library/crispr-cas9',
+  'https://biobuddy-2wq3.onrender.com/library/ncbi-blast',
   'https://biobuddy-2wq3.onrender.com/resources',
+  'https://biobuddy-2wq3.onrender.com/about',
   'https://biobuddy-2wq3.onrender.com/contact',
   'https://biobuddy-2wq3.onrender.com/privacy',
   'https://biobuddy-2wq3.onrender.com/terms'
@@ -29,7 +36,7 @@ const expectedUrls = [
 const locMatches = [...sitemapContent.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);
 console.log('Extracted URLs from sitemap.xml:', locMatches);
 
-assert.strictEqual(locMatches.length, 6, 'Must contain exactly 6 URLs');
+assert.strictEqual(locMatches.length, 13, 'Must contain exactly 13 URLs');
 expectedUrls.forEach(url => {
   assert(locMatches.includes(url), `Sitemap must contain ${url}`);
 });

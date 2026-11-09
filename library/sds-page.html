@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <title>SDS-PAGE: Principles, Discontinuous Gel Chemistry & MW Estimation — BioBuddy Library</title>
+  <meta name="description" content="Master SDS-PAGE: Laemmli discontinuous buffer systems, stacking vs resolving gel chemistry, Rf vs log Mr standard curves, sample preparation, and troubleshooting.">
+  <link rel="canonical" href="https://biobuddy-2wq3.onrender.com/library/sds-page">
+  <meta name="google-site-verification" content="ptEqV2XjDyPi0CwomLHil5wDz0BRNoJFl5aVBOb7fuk">
+  
+  <!-- Open Graph -->
+  <meta property="og:title" content="SDS-PAGE: Principles, Buffer Chemistry & MW Estimation — BioBuddy">
+  <meta property="og:description" content="In-depth laboratory reference for SDS-PAGE: isotachophoresis, polyacrylamide polymerization, molecular weight calibration, and gel troubleshooting.">
+  <meta property="og:url" content="https://biobuddy-2wq3.onrender.com/library/sds-page">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="https://biobuddy-2wq3.onrender.com/assets/icons/biobuddy-logo.png">
+
+  <!-- Icons -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32x32.png">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Google AdSense Verification & Script -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2898509186877238" crossorigin="anonymous"></script>
+
+  
+  <script>
+    (function() {
+      try {
+        var t = localStorage.getItem('biobuddy_theme') || localStorage.getItem('biobuddy_academic_theme');
+        if (t === 'dark') t = 'night';
+        if (t && ['light', 'study', 'night'].indexOf(t) !== -1) {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+
+  <!-- JSON-LD Structured Data: TechArticle & LearningResource -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "SDS-PAGE: Principles, Discontinuous Gel Chemistry, Molecular Weight Estimation, and Protocol Troubleshooting",
+    "description": "Comprehensive laboratory study guide on SDS-PAGE covering Laemmli buffer mechanics, stacking vs resolving gel chemistry, Rf vs log Mr molecular weight calibration, and electrophoresis troubleshooting.",
+    "url": "https://biobuddy-2wq3.onrender.com/library/sds-page",
+    "inLanguage": "en",
+    "author": {
+      "@type": "Organization",
+      "name": "BioBuddy Academic Editorial Board"
+    },
+    "publisher": {
+      "@type": "EducationalOrganization",
+      "name": "BioBuddy",
+      "url": "https://biobuddy-2wq3.onrender.com",
+      "logo": "https://biobuddy-2wq3.onrender.com/assets/icons/biobuddy-logo.png"
+    },
+    "datePublished": "2026-11-09",
+    "dateModified": "2026-11-09",
+    "educationalLevel": "University undergraduate, postgraduate, and laboratory research scholars",
+    "about": [
+      { "@type": "Thing", "name": "SDS-PAGE" },
+      { "@type": "Thing", "name": "Gel Electrophoresis" },
+      { "@type": "Thing", "name": "Protein Biochemistry" },
+      { "@type": "Thing", "name": "Analytical Techniques" }
+    ]
+  }
+  </script>
+
+  <style>
+  :root {
+    color-scheme: light;
+    --color-primary: #0d9488;
+    --color-primary-hover: #0f766e;
+    --color-primary-light: #f0fdfa;
+    --color-primary-subtle: #ccfbf1;
+    --color-primary-border: #99f6e4;
+    --color-accent: #0284c7;
+    --color-accent-light: #f0f9ff;
+    --color-accent-subtle: #e0f2fe;
+    --bg-app: #f8fafc;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f1f5f9;
+    --bg-card: #ffffff;
+    --text-main: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #64748b;
+    --text-light: #94a3b8;
+    --border-color: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
+    --shadow-lg: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-full: 9999px;
+    --font-family-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-family-mono: 'JetBrains Mono', monospace;
+    --transition-fast: 0.18s ease;
+  }
+
+  [data-theme="study"] {
+    --bg-app: #fcf9f2;
+    --bg-surface: #fffdf9;
+    --bg-subtle: #f4ecdf;
+    --bg-card: #fffdf9;
+    --text-main: #382e29;
+    --text-secondary: #5c4f46;
+    --text-muted: #857468;
+    --border-color: #e5dac7;
+    --border-strong: #d4c5af;
+    --color-primary: #8a5836;
+    --color-primary-hover: #734526;
+    --color-primary-light: #f6ecdf;
+    --color-primary-subtle: #eddcc8;
+    --color-primary-border: #dec7ab;
+  }
+
+  [data-theme="night"] {
+    color-scheme: dark;
+    --bg-app: #0b1120;
+    --bg-surface: #111827;
+    --bg-subtle: #1e293b;
+    --bg-card: #151f32;
+    --text-main: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --border-color: #334155;
+    --border-strong: #475569;
+    --color-primary: #14b8a6;
+    --color-primary-hover: #2dd4bf;
+    --color-primary-light: rgba(20, 184, 166, 0.12);
+    --color-primary-subtle: rgba(20, 184, 166, 0.2);
+    --color-primary-border: #0f766e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-family-sans);
+    background-color: var(--bg-app);
+    color: var(--text-main);
+    line-height: 1.75;
+    padding: 2rem 1rem 4rem 1rem;
+    min-height: 100vh;
+  }
+
+  .site-wrap {
+    max-width: 980px;
+    margin: 0 auto;
+  }
+
+  /* Header Topbar */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .brand-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+    color: var(--text-main);
+    font-weight: 800;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+  }
+  .brand-group img {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    object-fit: cover;
+  }
+  .brand-group span.badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    background: var(--color-primary-subtle);
+    color: var(--color-primary);
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--radius-full);
+    margin-left: 0.35rem;
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.88rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    transition: all var(--transition-fast);
+  }
+  .nav-btn:hover {
+    color: var(--color-primary);
+    border-color: var(--color-primary-border);
+    background: var(--color-primary-light);
+  }
+
+  .theme-toggle-group {
+    display: inline-flex;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-full);
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .theme-pill-btn {
+    background: none;
+    border: none;
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    padding: 0.3rem 0.7rem;
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    transition: all var(--transition-fast);
+  }
+  .theme-pill-btn.active, .theme-pill-btn:hover {
+    background: var(--color-primary);
+    color: #ffffff;
+  }
+
+  /* Breadcrumbs */
+  .breadcrumbs {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .breadcrumbs a {
+    color: var(--color-primary);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .breadcrumbs a:hover {
+    text-decoration: underline;
+  }
+  .breadcrumbs span.separator {
+    color: var(--text-light);
+  }
+
+  /* Hero Banner */
+  .article-hero {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 2.5rem 2rem;
+    margin-bottom: 2.5rem;
+    box-shadow: var(--shadow-sm);
+  }
+  .hero-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  .category-tag {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+    border: 1px solid var(--color-primary-border);
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-full);
+  }
+  .difficulty-tag {
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: var(--color-accent-light);
+    color: var(--color-accent);
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-full);
+  }
+  .read-time {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .article-title {
+    font-size: 2.25rem;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.03em;
+    color: var(--text-main);
+    margin-bottom: 1rem;
+  }
+  .article-subtitle {
+    font-size: 1.15rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+  }
+  .author-row {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border-color);
+    padding-top: 1.25rem;
+    flex-wrap: wrap;
+  }
+  .author-name {
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  /* Table of Contents */
+  .toc-box {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--color-primary);
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+  .toc-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-main);
+    margin-bottom: 0.85rem;
+  }
+  .toc-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 0.5rem 1.5rem;
+  }
+  .toc-list li a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .toc-list li a:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
+  .toc-list li a::before {
+    content: "§";
+    color: var(--color-primary);
+    font-weight: 700;
+  }
+
+  /* Article Content */
+  .article-content {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: var(--text-secondary);
+  }
+
+  .content-section {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 2.25rem 2rem;
+    margin-bottom: 2.5rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .section-heading {
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text-main);
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    border-bottom: 2px solid var(--border-color);
+    padding-bottom: 0.75rem;
+  }
+  .section-heading .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    color: #ffffff;
+    font-size: 0.88rem;
+    font-weight: 800;
+  }
+
+  .subsection-heading {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin: 1.5rem 0 0.85rem 0;
+  }
+
+  p { margin-bottom: 1.25rem; }
+  p:last-child { margin-bottom: 0; }
+
+  ul, ol {
+    margin-left: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  li { margin-bottom: 0.5rem; }
+
+  /* Diagram Container */
+  .diagram-container {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+    margin: 2rem 0;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+  }
+  .diagram-svg-wrapper {
+    max-width: 100%;
+    overflow-x: auto;
+    margin-bottom: 1rem;
+    border-radius: var(--radius-sm);
+  }
+  .diagram-svg-wrapper svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+  }
+  .figure-caption {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    text-align: left;
+    border-top: 1px solid var(--border-color);
+    padding-top: 0.85rem;
+  }
+  .figure-caption strong {
+    color: var(--text-main);
+  }
+
+  /* Scientific Tables */
+  .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    margin: 1.75rem 0;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+  }
+  table.scientific-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+  }
+  table.scientific-table th {
+    background: var(--bg-subtle);
+    color: var(--text-main);
+    font-weight: 700;
+    padding: 0.85rem 1rem;
+    border-bottom: 2px solid var(--border-strong);
+    white-space: nowrap;
+  }
+  table.scientific-table td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+  }
+  table.scientific-table tr:last-child td {
+    border-bottom: none;
+  }
+  table.scientific-table tr:nth-child(even) td {
+    background: rgba(15, 23, 42, 0.015);
+  }
+  [data-theme="night"] table.scientific-table tr:nth-child(even) td {
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  /* Callout Boxes */
+  .callout {
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0;
+    border-left: 4px solid;
+    font-size: 0.95rem;
+    line-height: 1.65;
+  }
+  .callout-title {
+    font-weight: 800;
+    margin-bottom: 0.4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.98rem;
+  }
+  .callout-concept {
+    background: var(--color-primary-light);
+    border-color: var(--color-primary);
+    color: var(--text-main);
+  }
+  .callout-concept .callout-title { color: var(--color-primary); }
+
+  .callout-tip {
+    background: var(--color-accent-light);
+    border-color: var(--color-accent);
+    color: var(--text-main);
+  }
+  .callout-tip .callout-title { color: var(--color-accent); }
+
+  .callout-alert {
+    background: #fff1f2;
+    border-color: #f43f5e;
+    color: #881337;
+  }
+  [data-theme="night"] .callout-alert {
+    background: rgba(244, 63, 94, 0.12);
+    color: #fecdd3;
+  }
+  .callout-alert .callout-title { color: #e11d48; }
+
+  /* Math & Formula Blocks */
+  .formula-box {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0;
+    font-family: var(--font-family-mono);
+    text-align: center;
+    font-size: 1.05rem;
+    color: var(--text-main);
+    overflow-x: auto;
+  }
+  .formula-box .formula-caption {
+    font-family: var(--font-family-sans);
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+  }
+
+  /* Related Articles Grid */
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.25rem;
+    margin: 1.5rem 0;
+  }
+  .related-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: all var(--transition-fast);
+  }
+  .related-card:hover {
+    border-color: var(--color-primary);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+  .related-card h4 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 0.5rem;
+  }
+  .related-card p {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+    line-height: 1.5;
+  }
+  .related-card span.action-link {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  /* Interactive Tools Banner */
+  .tools-banner {
+    background: linear-gradient(135deg, var(--color-primary-light) 0%, var(--color-accent-light) 100%);
+    border: 1px solid var(--color-primary-border);
+    border-radius: var(--radius-lg);
+    padding: 2.25rem 2rem;
+    margin-bottom: 2.5rem;
+    text-align: center;
+  }
+  .tools-banner h3 {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--text-main);
+    margin-bottom: 0.75rem;
+  }
+  .tools-banner p {
+    font-size: 0.98rem;
+    color: var(--text-secondary);
+    max-width: 680px;
+    margin: 0 auto 1.5rem auto;
+  }
+  .tools-chips {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .tool-chip {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    padding: 0.55rem 1rem;
+    border-radius: var(--radius-full);
+    text-decoration: none;
+    color: var(--text-main);
+    font-weight: 700;
+    font-size: 0.88rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: all var(--transition-fast);
+  }
+  .tool-chip:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    transform: translateY(-2px);
+  }
+
+  /* Footer */
+  .footer {
+    border-top: 1px solid var(--border-color);
+    padding-top: 2.5rem;
+    margin-top: 3rem;
+  }
+  .footer-links {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .footer-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .footer-links a:hover {
+    color: var(--color-primary);
+  }
+  .footer-copy {
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  @media (max-width: 768px) {
+    body { padding: 1rem 0.75rem 3rem 0.75rem; }
+    .article-title { font-size: 1.75rem; }
+    .article-hero { padding: 1.75rem 1.25rem; }
+    .content-section { padding: 1.5rem 1.15rem; }
+    .tools-banner { padding: 1.75rem 1.25rem; }
+  }
+</style>
+</head>
+<body>
+  <div class="site-wrap">
+    <!-- Header Topbar -->
+    <header class="topbar">
+      <a href="/" class="brand-group">
+        <img src="/assets/icons/biobuddy-logo.png" alt="BioBuddy Logo" width="36" height="36">
+        <span>BioBuddy</span>
+        <span class="badge">Library</span>
+      </a>
+
+      <div class="topbar-actions">
+        <a href="/library" class="nav-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Library Hub
+        </a>
+        <a href="/resources" class="nav-btn">Study Guides</a>
+        <a href="/index.html#view-dashboard" class="nav-btn">Dashboard</a>
+
+        <!-- Theme Toggle -->
+        <div class="theme-toggle-group" role="group" aria-label="Theme Selector">
+          <button type="button" class="theme-pill-btn" data-theme="light">Light</button>
+          <button type="button" class="theme-pill-btn" data-theme="study">Study</button>
+          <button type="button" class="theme-pill-btn" data-theme="night">Night</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Breadcrumbs -->
+    <nav class="breadcrumbs" aria-label="Breadcrumbs">
+      <a href="/">Home</a>
+      <span class="separator">/</span>
+      <a href="/library">Learning Library</a>
+      <span class="separator">/</span>
+      <span aria-current="page">SDS-PAGE Electrophoresis</span>
+    </nav>
+
+    <!-- Article Hero Banner -->
+    <header class="article-hero">
+      <div class="hero-meta">
+        <span class="category-tag">Analytical Techniques &amp; Biochemistry</span>
+        <span class="difficulty-tag">Core Laboratory Protocol</span>
+        <span class="read-time">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          15 min read • Complete Experimental Guide
+        </span>
+      </div>
+
+      <h1 class="article-title">SDS-PAGE: Principles, Discontinuous Gel Chemistry, Molecular Weight Estimation, and Troubleshooting</h1>
+      <p class="article-subtitle">A rigorous biochemical exploration of detergent-protein interactions, the Laemmli discontinuous buffer mechanics, free-radical polyacrylamide cross-linking, and quantitative standard curve calibration.</p>
+
+      <div class="author-row">
+        <div>Author: <span class="author-name">BioBuddy Academic Editorial Board</span></div>
+        <div>Scientific Reviewer: <span class="author-name">R. M. (Biotechnology &amp; Protein Biochemistry)</span></div>
+        <div>Curriculum: <span>GATE BT/XL, CSIR-NET Life Sciences, BSc &amp; MSc Syllabi</span></div>
+      </div>
+    </header>
+
+    <!-- Table of Contents -->
+    <nav class="toc-box" aria-label="Table of Contents">
+      <div class="toc-title">Table of Contents</div>
+      <ul class="toc-list">
+        <li><a href="#principles">1. Fundamental Theory of Protein Electrophoresis</a></li>
+        <li><a href="#sample-prep">2. Sample Buffer Chemistry &amp; Reducing Agents</a></li>
+        <li><a href="#laemmli-system">3. The Laemmli Discontinuous Buffer System</a></li>
+        <li><a href="#polymerization">4. Polyacrylamide Gel Matrix Polymerization</a></li>
+        <li><a href="#scientific-diagram">5. Scientific Diagram: Gel Cassette Architecture</a></li>
+        <li><a href="#mw-estimation">6. Quantitative Molecular Weight Estimation ((R_f))</a></li>
+        <li><a href="#staining">7. Detection, Staining &amp; Downstream Workflows</a></li>
+        <li><a href="#troubleshooting">8. Protocol Troubleshooting Matrix</a></li>
+        <li><a href="#references">9. Academic References &amp; Foundational Papers</a></li>
+      </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <article class="article-content">
+      <!-- Section 1 -->
+      <section id="principles" class="content-section">
+        <h2 class="section-heading"><span class="num">1</span> Fundamental Theory of Protein Electrophoresis</h2>
+        <p>In native aqueous solutions, proteins vary widely in their intrinsic net electrical charge (governed by their unique amino acid composition and localized isoelectric point, pI), their complex three-dimensional tertiary/quaternary conformations (globular, fibrous, asymmetric), and their overall mass. Consequently, applying an electric field to native proteins causes migration governed simultaneously by three independent variables: net charge, shape, and size.</p>
+
+        <p><strong>Sodium Dodecyl Sulfate Polyacrylamide Gel Electrophoresis (SDS-PAGE)</strong>, popularized in its discontinuous format by Ulrich K. Laemmli in 1970, resolves this complication by normalizing two of these variables—intrinsic charge and conformation—allowing proteins to be separated strictly as a linear function of their <strong>molecular mass ((M_r))</strong>.</p>
+
+        <h3 class="subsection-heading">The Biophysical Action of SDS</h3>
+        <p>Sodium dodecyl sulfate ((	ext{CH}_3(	ext{CH}_2)_{11}	ext{OSO}_3^-	ext{Na}^+)) is an anionic surfactant possessing a hydrophobic 12-carbon aliphatic tail and a charged hydrophilic sulfate head group:</p>
+        <ul>
+          <li><strong>Hydrophobic Denaturation:</strong> The aliphatic hydrocarbon tails insert cooperatively into the hydrophobic core of the polypeptide chain, disrupting non-covalent hydrophobic and electrostatic bonds and causing the protein to unfold into an extended, flexible rod-like conformation.</li>
+          <li><strong>Constant Charge-to-Mass Normalization:</strong> Polypeptide chains bind SDS at a remarkably constant stoichiometry of approximately <strong>1.4 grams of SDS per 1.0 gram of protein</strong> (roughly 1 SDS molecule per 2 amino acid residues). Because the negative charge of the bound sulfate groups dwarfs the protein’s intrinsic side-chain charges, all proteins acquire a virtually uniform negative charge density ((approx -0.5) charge units per amino acid).</li>
+        </ul>
+        <p>Because the charge-to-mass ratio ((q/m)) is equalized across all proteins, free-solution electrophoretic mobility would normally be identical. However, when forced to migrate through a cross-linked polyacrylamide gel sieve, frictional resistance ((f)) becomes inversely proportional to pore size and directly proportional to the molecular hydrodynamic radius. Thus, migration velocity ((v = qE / f)) becomes solely a function of molecular weight.</p>
+      </section>
+
+      <!-- Section 2 -->
+      <section id="sample-prep" class="content-section">
+        <h2 class="section-heading"><span class="num">2</span> Sample Buffer Chemistry &amp; Reducing Agents</h2>
+        <p>Successful separation requires rigorous sample preparation using a concentrated loading buffer (commonly formulated as Laemmli 4X or 5X sample buffer):</p>
+
+        <div class="table-responsive">
+          <table class="scientific-table">
+            <thead>
+              <tr>
+                <th>Reagent Component</th>
+                <th>Standard Working Conc.</th>
+                <th>Biochemical Mechanism</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Sodium Dodecyl Sulfate (SDS)</strong></td>
+                <td>2% (w/v)</td>
+                <td>Unfolds tertiary structure into linearized rod and imparts uniform negative charge density.</td>
+              </tr>
+              <tr>
+                <td><strong>Reducing Agent ((eta)-ME or DTT)</strong></td>
+                <td>5% (v/v) (eta)-mercaptoethanol or 50–100 mM Dithiothreitol</td>
+                <td>Cleaves covalent intra-chain and inter-chain disulfide bonds ((-	ext{S}-	ext{S}-) to (2,-	ext{SH})), resolving multi-subunit oligomers into single monomeric polypeptides.</td>
+              </tr>
+              <tr>
+                <td><strong>Glycerol or Sucrose</strong></td>
+                <td>10% (v/v)</td>
+                <td>Significantly increases sample density, ensuring the specimen settles smoothly to the bottom of the loading well under running buffer.</td>
+              </tr>
+              <tr>
+                <td><strong>Bromophenol Blue</strong></td>
+                <td>0.01% – 0.02% (w/v)</td>
+                <td>Small anionic tracking dye that migrates ahead of virtually all proteins, visually indicating the electrophoretic front.</td>
+              </tr>
+              <tr>
+                <td><strong>Tris-HCl Buffer (pH 6.8)</strong></td>
+                <td>62.5 mM</td>
+                <td>Matches the chemical pH and ionic composition of the stacking gel, preventing localized pH discontinuities upon well loading.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-tip">
+          <div class="callout-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4"/><path d="M12 18v4"/><path d="M4.93 4.93l2.83 2.83"/><path d="M16.24 16.24l2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/><path d="M4.93 19.07l2.83-2.83"/><path d="M16.24 7.76l2.83-2.83"/></svg>
+            Protocol Requirement: Heat Denaturation at 95°C
+          </div>
+          <p>Samples mixed with sample buffer must be heated to 95°C – 100°C for 5 minutes (or 70°C for 10 minutes for hydrophobic multi-pass transmembrane proteins to avoid irreversible thermal aggregation). Heat supplies the kinetic energy required to unravel stable hydrophobic cores and allow complete SDS intercalation.</p>
+        </div>
+      </section>
+
+      <!-- Section 3 -->
+      <section id="laemmli-system" class="content-section">
+        <h2 class="section-heading"><span class="num">3</span> The Laemmli Discontinuous Buffer System</h2>
+        <p>The hallmark of high-resolution SDS-PAGE is its <strong>discontinuous system</strong>, which utilizes two distinct gel layers cast with different polyacrylamide percentages, different buffer pH values, and different ionic strengths:</p>
+
+        <h3 class="subsection-heading">1. The Stacking Gel (pH 6.8, 4% Polyacrylamide)</h3>
+        <p>The stacking gel serves exclusively to concentrate dilute, variable-volume protein samples into an ultra-sharp, razor-thin starting band (&lt;1 mm thick) before sieving begins. This is driven by the physical phenomenon of <strong>isotachophoresis</strong>:</p>
+        <ul>
+          <li><strong>Leading Ion ((	ext{Cl}^-)):</strong> The stacking gel is cast in 125 mM Tris-HCl at pH 6.8. Fully dissociated chloride ions have high electrophoretic mobility and migrate rapidly toward the positive anode ahead of all other anions.</li>
+          <li><strong>Trailing Ion (Glycine):</strong> The running buffer contains Tris and glycine. At pH 6.8, near the isoelectric point of glycine ((	ext{pI} = 5.97)), the majority of glycine molecules exist as neutral zwitterions ((^+	ext{H}_3	ext{N}-	ext{CH}_2-	ext{COO}^-)), with only a tiny fraction carrying a negative charge. Consequently, glycine moves with extraordinarily sluggish mobility.</li>
+          <li><strong>The Moving Boundary:</strong> A steep localized electric field gradient ((E = J / sigma)) develops between the fast-moving (	ext{Cl}^-) front and the slow-moving glycine front. The negatively charged SDS-protein complexes have an intermediate mobility: faster than neutral glycine, but slower than chloride. Trapped between the two ion fronts, all protein molecules are compressed into a razor-thin stack at the interface.</li>
+        </ul>
+
+        <h3 class="subsection-heading">2. The Resolving Gel (pH 8.8, 6% – 18% Polyacrylamide)</h3>
+        <p>When the stacked protein band crosses the boundary into the resolving gel (cast in 375 mM Tris-HCl at pH 8.8):</p>
+        <ul>
+          <li>The higher pH causes glycine to deprotonate into fully charged glycinate anions ((	ext{H}_2	ext{N}-	ext{CH}_2-	ext{COO}^-)).</li>
+          <li>Glycinate mobility surges dramatically, rapidly overtaking both the proteins and the chloride front.</li>
+          <li>The voltage gradient equalizes across the gel, and proteins enter the denser polyacrylamide meshwork, separating purely according to <strong>molecular sieving (size exclusion)</strong>.</li>
+        </ul>
+      </section>
+
+      <!-- Section 4 -->
+      <section id="polymerization" class="content-section">
+        <h2 class="section-heading"><span class="num">4</span> Polyacrylamide Gel Matrix Polymerization Chemistry</h2>
+        <p>Polyacrylamide gels are generated by the free-radical vinyl copolymerization of two chemical monomers:</p>
+        <ol>
+          <li><strong>Acrylamide ((	ext{CH}_2=	ext{CH}-	ext{CO}-	ext{NH}_2)):</strong> Polymerizes into long, linear polyacrylamide polymer backbones.</li>
+          <li><strong>(N,N')-Methylenebisacrylamide (Bisacrylamide):</strong> A bifunctional monomer containing two vinyl groups that forms covalent cross-links between parallel polyacrylamide chains, establishing a porous three-dimensional lattice.</li>
+        </ol>
+
+        <h3 class="subsection-heading">The Catalytic Initiation System</h3>
+        <ul>
+          <li><strong>Ammonium Persulfate (APS):</strong> Decomposes homolytically in aqueous solution to yield sulfate free radicals: (	ext{S}_2	ext{O}_8^{2-} longrightarrow 2,	ext{SO}_4^{ullet-}).</li>
+          <li><strong>Tetramethylethylenediamine (TEMED):</strong> A tertiary aliphatic amine that stabilizes sulfate free radicals and dramatically accelerates free-radical propagation to initiate acrylamide double-bond addition.</li>
+        </ul>
+
+        <div class="callout callout-alert">
+          <div class="callout-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            Critical Laboratory Caution: Atmospheric Oxygen Inhibition
+          </div>
+          <p>Molecular oxygen ((	ext{O}_2)) is a potent free-radical scavenger that terminates growing polyacrylamide chains and inhibits polymerization. When casting resolving gels, immediately overlay the monomer solution with water or isopropanol to exclude atmospheric air, ensuring a perfectly horizontal, flat gel interface.</p>
+        </div>
+      </section>
+
+      <!-- Section 5: Scientific Diagram -->
+      <section id="scientific-diagram" class="content-section">
+        <h2 class="section-heading"><span class="num">5</span> Scientific Diagram: SDS-PAGE Vertical Gel Cassette</h2>
+        <p>The following detailed schematic illustrates the mechanical cassette setup, electrical polarity, discontinuous buffer layers, and protein separation progression:</p>
+
+        <div class="diagram-container">
+          <div class="diagram-svg-wrapper">
+            <svg viewBox="0 0 900 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SDS-PAGE Discontinuous Polyacrylamide Gel Electrophoresis">
+  <defs>
+    <linearGradient id="stackingGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fdba74" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#fb923c" stop-opacity="0.45"/>
+    </linearGradient>
+    <linearGradient id="resolvingGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#818cf8" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#4f46e5" stop-opacity="0.4"/>
+    </linearGradient>
+    <linearGradient id="proteinBlue" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="50%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <filter id="cbsGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="2.5" result="glow"/>
+      <feMerge>
+        <feMergeNode in="glow"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="900" height="560" rx="16" fill="#0b1120"/>
+
+  <!-- Upper Buffer Chamber (Cathode -) -->
+  <rect x="70" y="35" width="760" height="50" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <circle cx="105" cy="60" r="12" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+  <text x="105" y="66" fill="#f8fafc" font-size="16" font-weight="bold" text-anchor="middle">-</text>
+  <text x="130" y="65" fill="#e2e8f0" font-size="14" font-weight="bold">UPPER BUFFER RESERVOIR (Cathode - : Tris-Glycine-SDS, pH 8.3)</text>
+  <text x="760" y="65" fill="#f59e0b" font-size="12" font-style="italic" text-anchor="end">Glycine is zwitterionic (net charge near 0)</text>
+
+  <!-- Vertical Gel Cassette Assembly -->
+  <rect x="130" y="95" width="640" height="390" rx="4" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+
+  <!-- 1. Stacking Gel Zone (pH 6.8, 4% Acrylamide) -->
+  <rect x="150" y="105" width="600" height="90" fill="url(#stackingGrad)" stroke="#f97316" stroke-width="1.5"/>
+  <text x="740" y="125" fill="#ea580c" font-size="12" font-weight="bold" text-anchor="end">STACKING GEL (4% T, pH 6.8, Tris-HCl)</text>
+  <text x="740" y="142" fill="#fdba74" font-size="10" text-anchor="end">Kohlrausch Discontinuity: Cl⁻ (Fast) > Protein > Glycine (Slow)</text>
+  <text x="740" y="156" fill="#fdba74" font-size="10" text-anchor="end">Proteins compressed into razor-thin 10 μm stack</text>
+
+  <!-- Comb Wells in Stacking Gel -->
+  <g fill="#0b1120" stroke="#f97316" stroke-width="1.5">
+    <rect x="180" y="105" width="50" height="25" rx="2"/>
+    <rect x="270" y="105" width="50" height="25" rx="2"/>
+    <rect x="360" y="105" width="50" height="25" rx="2"/>
+    <rect x="450" y="105" width="50" height="25" rx="2"/>
+    <rect x="540" y="105" width="50" height="25" rx="2"/>
+  </g>
+  <text x="205" y="98" fill="#94a3b8" font-size="10" font-weight="bold" text-anchor="middle">Marker</text>
+  <text x="295" y="98" fill="#94a3b8" font-size="10" font-weight="bold" text-anchor="middle">Lysate</text>
+  <text x="385" y="98" fill="#94a3b8" font-size="10" font-weight="bold" text-anchor="middle">Flow-thru</text>
+  <text x="475" y="98" fill="#94a3b8" font-size="10" font-weight="bold" text-anchor="middle">Wash</text>
+  <text x="565" y="98" fill="#94a3b8" font-size="10" font-weight="bold" text-anchor="middle">Eluate</text>
+
+  <!-- Concentrated Thin Stacking Line at Gel Boundary -->
+  <line x1="150" y1="195" x2="750" y2="195" stroke="#f97316" stroke-width="2" stroke-dasharray="4,2"/>
+  <text x="160" y="190" fill="#ea580c" font-size="10" font-weight="bold">Stacking Interface / Gel Boundary (pH Step: 6.8 → 8.8)</text>
+
+  <!-- 2. Resolving Gel Zone (pH 8.8, 12% Acrylamide) -->
+  <rect x="150" y="195" width="600" height="280" fill="url(#resolvingGrad)" stroke="#6366f1" stroke-width="1.5"/>
+  <text x="740" y="218" fill="#818cf8" font-size="12" font-weight="bold" text-anchor="end">RESOLVING / SEPARATING GEL (12% T, pH 8.8)</text>
+  <text x="740" y="235" fill="#a5b4fc" font-size="10" text-anchor="end">Glycine fully ionizes to Gly⁻, outrunning proteins</text>
+  <text x="740" y="249" fill="#a5b4fc" font-size="10" text-anchor="end">Proteins sieve strictly by molecular weight: log(MW)</text>
+
+  <!-- Protein Molecular Weight Ladder Bands (Lane 1) -->
+  <g fill="url(#proteinBlue)" filter="url(#cbsGlow)">
+    <rect x="185" y="225" width="40" height="4" rx="1"/> <!-- 250 kDa -->
+    <rect x="185" y="250" width="40" height="4" rx="1"/> <!-- 150 kDa -->
+    <rect x="185" y="280" width="40" height="4" rx="1"/> <!-- 100 kDa -->
+    <rect x="185" y="315" width="40" height="5" rx="1" fill="#ec4899"/> <!-- 75 kDa Reference -->
+    <rect x="185" y="355" width="40" height="4" rx="1"/> <!-- 50 kDa -->
+    <rect x="185" y="395" width="40" height="4" rx="1"/> <!-- 37 kDa -->
+    <rect x="185" y="430" width="40" height="5" rx="1" fill="#38bdf8"/> <!-- 25 kDa Reference -->
+    <rect x="185" y="455" width="40" height="3" rx="1"/> <!-- 15 kDa -->
+  </g>
+  <g fill="#94a3b8" font-size="9" text-anchor="end" font-family="monospace">
+    <text x="178" y="229">250 kDa</text>
+    <text x="178" y="254">150 kDa</text>
+    <text x="178" y="284">100 kDa</text>
+    <text x="178" y="319" fill="#ec4899" font-weight="bold">75 kDa</text>
+    <text x="178" y="359">50 kDa</text>
+    <text x="178" y="399">37 kDa</text>
+    <text x="178" y="434" fill="#38bdf8" font-weight="bold">25 kDa</text>
+    <text x="178" y="459">15 kDa</text>
+  </g>
+
+  <!-- Lysate (Lane 2 - Complex Smear) -->
+  <g fill="#60a5fa" opacity="0.6">
+    <rect x="275" y="230" width="40" height="3"/>
+    <rect x="275" y="245" width="40" height="4"/>
+    <rect x="275" y="270" width="40" height="6"/>
+    <rect x="275" y="300" width="40" height="5"/>
+    <rect x="275" y="335" width="40" height="8"/>
+    <rect x="275" y="375" width="40" height="4"/>
+    <rect x="275" y="415" width="40" height="6"/>
+    <rect x="275" y="445" width="40" height="5"/>
+  </g>
+
+  <!-- Purified Eluate Band (Lane 5 - Pure Monomeric Target at 48 kDa) -->
+  <g fill="url(#proteinBlue)" filter="url(#cbsGlow)">
+    <rect x="545" y="360" width="40" height="6" rx="1"/>
+  </g>
+  <text x="595" y="365" fill="#60a5fa" font-size="10" font-weight="bold">Purified Target (~48 kDa)</text>
+
+  <!-- Bromophenol Blue Dye Front -->
+  <line x1="160" y1="468" x2="740" y2="468" stroke="#3b82f6" stroke-width="3" stroke-dasharray="6,4"/>
+  <text x="740" y="464" fill="#60a5fa" font-size="9" text-anchor="end">Bromophenol Blue Tracking Dye Front</text>
+
+  <!-- Lower Buffer Chamber (Anode +) -->
+  <rect x="70" y="495" width="760" height="40" rx="6" fill="#1e293b" stroke="#ef4444" stroke-width="1.5"/>
+  <circle cx="105" cy="515" r="10" fill="#ef4444" stroke="#fca5a5" stroke-width="2"/>
+  <text x="105" y="521" fill="#ffffff" font-size="14" font-weight="bold" text-anchor="middle">+</text>
+  <text x="130" y="520" fill="#ef4444" font-size="13" font-weight="bold">LOWER BUFFER RESERVOIR (Anode + : "Run to Red")</text>
+  <text x="800" y="520" fill="#94a3b8" font-size="11" text-anchor="end">SDS binds 1.4 g SDS / g protein, imparting constant negative charge density</text>
+</svg>
+          </div>
+          <div class="figure-caption">
+            <strong>Figure 1: Architecture and Ion Dynamics of the Laemmli SDS-PAGE System.</strong> Illustrating vertical glass cassette mounting, cathode (-) to anode (+) electrical polarity, the low-density stacking gel (pH 6.8) concentrating proteins via (	ext{Cl}^-) and glycine isotachophoresis, and the resolving gel (pH 8.8) sieving proteins according to molecular weight relative to calibrated protein standards.
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 6 -->
+      <section id="mw-estimation" class="content-section">
+        <h2 class="section-heading"><span class="num">6</span> Quantitative Molecular Weight Estimation ((R_f))</h2>
+        <p>Within the linear fractionation range of a polyacrylamide gel, the logarithm of a protein’s molecular weight ((log_{10} M_r)) is inversely proportional to its relative electrophoretic mobility ((R_f)):</p>
+
+        <div class="formula-box">
+          $$R_f = rac{	ext{Distance migrated by protein band (mm)}}{	ext{Distance migrated by tracking dye front (mm)}}$$
+          $$log_{10}(M_r) = -m cdot R_f + c$$
+          <div class="formula-caption">Standard curve mathematical formulation for molecular weight determination</div>
+        </div>
+
+        <h3 class="subsection-heading">Optimal Polyacrylamide Concentrations for Target Protein Sizes</h3>
+        <div class="table-responsive">
+          <table class="scientific-table">
+            <thead>
+              <tr>
+                <th>Total Acrylamide (%T)</th>
+                <th>Optimal Separation Range</th>
+                <th>Typical Target Proteins</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>7.5%</strong></td>
+                <td>45 kDa – 220 kDa</td>
+                <td>Myosin (205 kDa), (eta)-galactosidase (116 kDa), Phosphorylase b (97 kDa)</td>
+              </tr>
+              <tr>
+                <td><strong>10.0%</strong></td>
+                <td>20 kDa – 120 kDa</td>
+                <td>Serum Albumin (66 kDa), Ovalbumin (45 kDa), Carbonic Anhydrase (29 kDa)</td>
+              </tr>
+              <tr>
+                <td><strong>12.0%</strong></td>
+                <td>12 kDa – 80 kDa</td>
+                <td>Recombinant tagged proteins, single-chain antibodies, Trypsin Inhibitor (20 kDa)</td>
+              </tr>
+              <tr>
+                <td><strong>15.0%</strong></td>
+                <td>5 kDa – 45 kDa</td>
+                <td>Lysozyme (14.4 kDa), Aprotinin (6.5 kDa), antimicrobial peptide amplicons</td>
+              </tr>
+              <tr>
+                <td><strong>4–20% Gradient</strong></td>
+                <td>10 kDa – 250 kDa</td>
+                <td>Whole-cell lysates, complex secretomes, unknown multi-protein complexes</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 7 -->
+      <section id="staining" class="content-section">
+        <h2 class="section-heading"><span class="num">7</span> Protein Detection, Staining &amp; Downstream Workflows</h2>
+        <p>Following electrophoresis, proteins embedded within the gel matrix are visualized or transferred for analytical interrogation:</p>
+        <ul>
+          <li><strong>Coomassie Brilliant Blue (R-250 / G-250):</strong> The gold-standard routine stain. Fixes proteins in 40% methanol / 10% acetic acid while sulfonic acid groups bind basic amino acids (Arg, Lys, His) via electrostatic and hydrophobic interactions. Detection limit: <strong>10–50 ng per band</strong>.</li>
+          <li><strong>Silver Staining:</strong> Ultra-sensitive method based on the reduction of silver ions ((	ext{Ag}^+)) to metallic elemental silver grains on protein surfaces. Detection limit: <strong>0.5–2 ng per band</strong> (approx. 50-fold more sensitive than Coomassie).</li>
+          <li><strong>Western Blotting:</strong> Electroblotting transfer from gel onto PVDF (polyvinylidene difluoride) or nitrocellulose membranes, followed by immunodetection with monoclonal/polyclonal primary antibodies and secondary enzyme-conjugated probes (HRP, AP).</li>
+          <li><strong>Mass Spectrometry (LC-MS/MS):</strong> In-gel tryptic digestion of excised Coomassie bands, followed by peptide extraction and sequencing via Matrix-Assisted Laser Desorption/Ionization (MALDI-TOF) or electrospray ionization tandem MS.</li>
+        </ul>
+      </section>
+
+      <!-- Section 8: Troubleshooting -->
+      <section id="troubleshooting" class="content-section">
+        <h2 class="section-heading"><span class="num">8</span> Comprehensive Protocol Troubleshooting Matrix</h2>
+        <div class="table-responsive">
+          <table class="scientific-table">
+            <thead>
+              <tr>
+                <th>Electrophoretic Flaw</th>
+                <th>Root Cause Mechanism</th>
+                <th>Diagnostic Inspection</th>
+                <th>Corrective Action Protocol</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>"Smiling" Bands (Curved Upward at Edges)</strong></td>
+                <td>Uneven thermal dissipation. The center of the gel becomes hotter than the edges; higher temperature lowers electrical resistance, causing faster center migration.</td>
+                <td>Check operating wattage, voltage, and running buffer temperature.</td>
+                <td>Lower running voltage from 180V to 100–120V; run cassette in cold room (4°C) or place magnetic stir bar in buffer reservoir.</td>
+              </tr>
+              <tr>
+                <td><strong>Wavy, Distorted, or Streaked Lanes</strong></td>
+                <td>High ionic strength (salt &gt; 150 mM) in sample; insoluble particulates or lipid micelles in loading well.</td>
+                <td>Examine sample clarity and buffer conductivity.</td>
+                <td>Desalt sample via dialyzer or spin-column; centrifuge samples at 14,000 rpm for 10 min prior to loading to pellet insoluble debris.</td>
+              </tr>
+              <tr>
+                <td><strong>Diffuse, Faint, or Broad Bands</strong></td>
+                <td>Incomplete stacking; sample volume too large; protein diffusion due to delayed run initiation.</td>
+                <td>Inspect stacking gel pH (must be exactly 6.8); verify well loading volume.</td>
+                <td>Recalibrate stacking gel buffer to pH 6.8; keep loading volume below 30 µL per well; initiate voltage immediately after loading.</td>
+              </tr>
+              <tr>
+                <td><strong>Gel Does Not Polymerize</strong></td>
+                <td>Expired Ammonium Persulfate (APS); insufficient TEMED; cold reagents; atmospheric oxygen dissolved in mix.</td>
+                <td>Prepare 10% APS solution fresh weekly; ensure reagents are at room temperature (22°C).</td>
+                <td>Degas monomer mixture for 5 minutes under vacuum before adding APS/TEMED; overlay immediately with isopropanol.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 9: References -->
+      <section id="references" class="content-section">
+        <h2 class="section-heading"><span class="num">9</span> Academic References &amp; Authoritative Literature</h2>
+        <ol style="margin-left: 1.5rem; line-height: 1.8;">
+          <li><strong>Laemmli, U. K.</strong> (1970). Cleavage of structural proteins during the assembly of the head of bacteriophage T4. <em>Nature</em>, 227(5259), 680–685.</li>
+          <li><strong>Gallagher, S. R.</strong> (2006). One-dimensional SDS gel electrophoresis of proteins. <em>Current Protocols in Molecular Biology</em>, 75(1), 10–2.</li>
+          <li><strong>Shapiro, A. L., Viñuela, E., &amp; Maizel, J. V.</strong> (1967). Molecular weight estimation of polypeptide chains by electrophoresis in SDS-polyacrylamide gels: report of a systematic study. <em>Biochemical and Biophysical Research Communications</em>, 28(5), 815–820.</li>
+          <li><strong>Weber, K., &amp; Osborn, M.</strong> (1969). The reliability of molecular weight determinations by dodecyl sulfate-polyacrylamide gel electrophoresis. <em>Journal of Biological Chemistry</em>, 244(16), 4406–4412.</li>
+          <li><strong>Schägger, H., &amp; von Jagow, G.</strong> (1987). Tricine-sodium dodecyl sulfate-polyacrylamide gel electrophoresis for the separation of proteins in the range from 1 to 100 kDa. <em>Analytical Biochemistry</em>, 166(2), 368–379.</li>
+        </ol>
+      </section>
+
+      <!-- Related Articles Section -->
+      <section class="content-section">
+        <h2 class="section-heading">Related Biotechnology Guides in Library</h2>
+        <div class="related-grid">
+          <a href="/library/pcr" class="related-card">
+            <div>
+              <span class="category-tag">Molecular Biology</span>
+              <h4 style="margin-top: 0.5rem;">Polymerase Chain Reaction (PCR)</h4>
+              <p>Explore thermal cycling dynamics, enzyme kinetics of Taq vs Pfu, primer thermodynamics, and diagnostic amplifications.</p>
+            </div>
+            <span class="action-link">Read Guide &rarr;</span>
+          </a>
+
+          <a href="/library/glycolysis" class="related-card">
+            <div>
+              <span class="category-tag">Biochemistry</span>
+              <h4 style="margin-top: 0.5rem;">Glycolysis (EMP Pathway)</h4>
+              <p>10 enzymatic reactions, free energy changes, substrate-level phosphorylation, and allosteric control of PFK-1.</p>
+            </div>
+            <span class="action-link">Read Guide &rarr;</span>
+          </a>
+
+          <a href="/library/ncbi-blast" class="related-card">
+            <div>
+              <span class="category-tag">Bioinformatics</span>
+              <h4 style="margin-top: 0.5rem;">NCBI BLAST Heuristic Analysis</h4>
+              <p>Master protein BLASTp sequence alignment, scoring substitution matrices (BLOSUM62), and statistical Expectation Values.</p>
+            </div>
+            <span class="action-link">Read Guide &rarr;</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Interactive Tools Banner -->
+      <section class="tools-banner">
+        <h3>Master Laboratory Techniques with BioBuddy Interactive Tools</h3>
+        <p>Explore standard operating procedures for 22 laboratory instruments, calculate buffer molarities, and practice viva voce questions.</p>
+        <div class="tools-chips">
+          <a href="/index.html#view-lab-calculator" class="tool-chip">📊 BioExcel Solution &amp; Buffer Calculator</a>
+          <a href="/index.html#view-equipment-hub" class="tool-chip">🔬 22 Interactive Lab Instruments</a>
+          <a href="/index.html#view-diagram-hub" class="tool-chip">📐 56 Interactive Diagrams</a>
+          <a href="/index.html#view-sequence-lab" class="tool-chip">🧬 Virtual Sequence Lab</a>
+          <a href="/index.html#view-ai-tutor" class="tool-chip">🤖 Ask AI Biotechnology Tutor</a>
+        </div>
+      </section>
+    </article>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-links">
+        <a href="/library">Learning Library</a>
+        <a href="/resources">Curriculum Resources</a>
+        <a href="/about">About BioBuddy</a>
+        <a href="/contact">Contact Academic Desk</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Service</a>
+      </div>
+      <p class="footer-copy">
+        BioBuddy is an academic biotechnology learning, laboratory simulation, and examination preparation platform.<br>
+        Curriculum aligned with university BSc/MSc biotechnology standards and competitive examinations (GATE BT/XL, CSIR-NET Life Sciences, ICMR-JRF, DBT-BET).<br>
+        Direct academic inquiries to: <strong>biobuddy.contact@gmail.com</strong> • &copy; 2026 BioBuddy. All rights reserved.
+      </p>
+    </footer>
+  </div>
+
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Theme switcher buttons
+      var currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+      var themeBtns = document.querySelectorAll('.theme-pill-btn');
+      themeBtns.forEach(function(btn) {
+        if (btn.getAttribute('data-theme') === currentTheme) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+        btn.addEventListener('click', function() {
+          var selected = this.getAttribute('data-theme');
+          document.documentElement.setAttribute('data-theme', selected);
+          localStorage.setItem('biobuddy_theme', selected);
+          localStorage.setItem('biobuddy_academic_theme', selected);
+          themeBtns.forEach(function(b) { b.classList.remove('active'); });
+          this.classList.add('active');
+        });
+      });
+    });
+  </script>
+
+</body>
+</html>

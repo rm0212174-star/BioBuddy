@@ -6633,6 +6633,7 @@ const ALLOWED_ROOT_FILES = new Set([
   'index.html',
   'about.html',
   'resources.html',
+  'library.html',
   'privacy.html',
   'terms.html',
   'contact.html',
@@ -6647,7 +6648,8 @@ const ALLOWED_ROOT_FILES = new Set([
 const ALLOWED_PUBLIC_DIRS = new Set([
   'css',
   'js',
-  'assets'
+  'assets',
+  'library'
 ]);
 
 const BLOCKED_DIR_PREFIXES = new Set([
@@ -6753,6 +6755,20 @@ function serveStatic(req, res, parsedUrl) {
     normalizedPathname = '/about.html';
   } else if (normalizedPathname === '/resources' || normalizedPathname === '/resources/') {
     normalizedPathname = '/resources.html';
+  } else if (normalizedPathname === '/library' || normalizedPathname === '/library/') {
+    normalizedPathname = '/library/index.html';
+  } else if (normalizedPathname === '/library/pcr' || normalizedPathname === '/library/pcr/') {
+    normalizedPathname = '/library/pcr.html';
+  } else if (normalizedPathname === '/library/dna-replication' || normalizedPathname === '/library/dna-replication/') {
+    normalizedPathname = '/library/dna-replication.html';
+  } else if (normalizedPathname === '/library/glycolysis' || normalizedPathname === '/library/glycolysis/') {
+    normalizedPathname = '/library/glycolysis.html';
+  } else if (normalizedPathname === '/library/sds-page' || normalizedPathname === '/library/sds-page/') {
+    normalizedPathname = '/library/sds-page.html';
+  } else if (normalizedPathname === '/library/crispr-cas9' || normalizedPathname === '/library/crispr-cas9/') {
+    normalizedPathname = '/library/crispr-cas9.html';
+  } else if (normalizedPathname === '/library/ncbi-blast' || normalizedPathname === '/library/ncbi-blast/') {
+    normalizedPathname = '/library/ncbi-blast.html';
   } else if (normalizedPathname === '/privacy' || normalizedPathname === '/privacy/') {
     normalizedPathname = '/privacy.html';
   } else if (normalizedPathname === '/terms' || normalizedPathname === '/terms/') {

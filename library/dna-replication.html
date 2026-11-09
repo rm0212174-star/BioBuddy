@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <title>DNA Replication: Semiconservative Mechanism, Replisome Architecture & Fidelity — BioBuddy Library</title>
+  <meta name="description" content="Master molecular DNA replication: origin firing, replisome coordination, helicase translocation, Okazaki fragment maturation, proofreading fidelity, and telomere dynamics.">
+  <link rel="canonical" href="https://biobuddy-2wq3.onrender.com/library/dna-replication">
+  <meta name="google-site-verification" content="ptEqV2XjDyPi0CwomLHil5wDz0BRNoJFl5aVBOb7fuk">
+  
+  <!-- Open Graph -->
+  <meta property="og:title" content="DNA Replication: Mechanism, Replisome & Fidelity — BioBuddy">
+  <meta property="og:description" content="Academic reference on prokaryotic and eukaryotic DNA replication: replisome machinery, leading/lagging strand dynamics, proofreading, and termination.">
+  <meta property="og:url" content="https://biobuddy-2wq3.onrender.com/library/dna-replication">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="https://biobuddy-2wq3.onrender.com/assets/icons/biobuddy-logo.png">
+
+  <!-- Icons -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32x32.png">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Google AdSense Verification & Script -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2898509186877238" crossorigin="anonymous"></script>
+
+  
+  <script>
+    (function() {
+      try {
+        var t = localStorage.getItem('biobuddy_theme') || localStorage.getItem('biobuddy_academic_theme');
+        if (t === 'dark') t = 'night';
+        if (t && ['light', 'study', 'night'].indexOf(t) !== -1) {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+
+  <!-- JSON-LD Structured Data: TechArticle & LearningResource -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "DNA Replication: Semiconservative Mechanism, Replisome Architecture, and Replication Fidelity",
+    "description": "Comprehensive academic study guide on DNA replication covering origin recognition, replisome mechanics, Okazaki fragment maturation, proofreading fidelity, and eukaryotic vs prokaryotic distinctions.",
+    "url": "https://biobuddy-2wq3.onrender.com/library/dna-replication",
+    "inLanguage": "en",
+    "author": {
+      "@type": "Organization",
+      "name": "BioBuddy Academic Editorial Board"
+    },
+    "publisher": {
+      "@type": "EducationalOrganization",
+      "name": "BioBuddy",
+      "url": "https://biobuddy-2wq3.onrender.com",
+      "logo": "https://biobuddy-2wq3.onrender.com/assets/icons/biobuddy-logo.png"
+    },
+    "datePublished": "2026-11-09",
+    "dateModified": "2026-11-09",
+    "educationalLevel": "University undergraduate, postgraduate, and competitive examinations (GATE BT/XL, CSIR-NET)",
+    "about": [
+      { "@type": "Thing", "name": "DNA Replication" },
+      { "@type": "Thing", "name": "Replisome" },
+      { "@type": "Thing", "name": "Molecular Biology" },
+      { "@type": "Thing", "name": "Genetics" }
+    ]
+  }
+  </script>
+
+  <style>
+  :root {
+    color-scheme: light;
+    --color-primary: #0d9488;
+    --color-primary-hover: #0f766e;
+    --color-primary-light: #f0fdfa;
+    --color-primary-subtle: #ccfbf1;
+    --color-primary-border: #99f6e4;
+    --color-accent: #0284c7;
+    --color-accent-light: #f0f9ff;
+    --color-accent-subtle: #e0f2fe;
+    --bg-app: #f8fafc;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f1f5f9;
+    --bg-card: #ffffff;
+    --text-main: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #64748b;
+    --text-light: #94a3b8;
+    --border-color: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
+    --shadow-lg: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-full: 9999px;
+    --font-family-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-family-mono: 'JetBrains Mono', monospace;
+    --transition-fast: 0.18s ease;
+  }
+
+  [data-theme="study"] {
+    --bg-app: #fcf9f2;
+    --bg-surface: #fffdf9;
+    --bg-subtle: #f4ecdf;
+    --bg-card: #fffdf9;
+    --text-main: #382e29;
+    --text-secondary: #5c4f46;
+    --text-muted: #857468;
+    --border-color: #e5dac7;
+    --border-strong: #d4c5af;
+    --color-primary: #8a5836;
+    --color-primary-hover: #734526;
+    --color-primary-light: #f6ecdf;
+    --color-primary-subtle: #eddcc8;
+    --color-primary-border: #dec7ab;
+  }
+
+  [data-theme="night"] {
+    color-scheme: dark;
+    --bg-app: #0b1120;
+    --bg-surface: #111827;
+    --bg-subtle: #1e293b;
+    --bg-card: #151f32;
+    --text-main: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --border-color: #334155;
+    --border-strong: #475569;
+    --color-primary: #14b8a6;
+    --color-primary-hover: #2dd4bf;
+    --color-primary-light: rgba(20, 184, 166, 0.12);
+    --color-primary-subtle: rgba(20, 184, 166, 0.2);
+    --color-primary-border: #0f766e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-family-sans);
+    background-color: var(--bg-app);
+    color: var(--text-main);
+    line-height: 1.75;
+    padding: 2rem 1rem 4rem 1rem;
+    min-height: 100vh;
+  }
+
+  .site-wrap {
+    max-width: 980px;
+    margin: 0 auto;
+  }
+
+  /* Header Topbar */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .brand-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+    color: var(--text-main);
+    font-weight: 800;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+  }
+  .brand-group img {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    object-fit: cover;
+  }
+  .brand-group span.badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    background: var(--color-primary-subtle);
+    color: var(--color-primary);
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--radius-full);
+    margin-left: 0.35rem;
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.88rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    transition: all var(--transition-fast);
+  }
+  .nav-btn:hover {
+    color: var(--color-primary);
+    border-color: var(--color-primary-border);
+    background: var(--color-primary-light);
+  }
+
+  .theme-toggle-group {
+    display: inline-flex;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-full);
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .theme-pill-btn {
+    background: none;
+    border: none;
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    padding: 0.3rem 0.7rem;
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    transition: all var(--transition-fast);
+  }
+  .theme-pill-btn.active, .theme-pill-btn:hover {
+    background: var(--color-primary);
+    color: #ffffff;
+  }
+
+  /* Breadcrumbs */
+  .breadcrumbs {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .breadcrumbs a {
+    color: var(--color-primary);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .breadcrumbs a:hover {
+    text-decoration: underline;
+  }
+  .breadcrumbs span.separator {
+    color: var(--text-light);
+  }
+
+  /* Hero Banner */
+  .article-hero {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 2.5rem 2rem;
+    margin-bottom: 2.5rem;
+    box-shadow: var(--shadow-sm);
+  }
+  .hero-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  .category-tag {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+    border: 1px solid var(--color-primary-border);
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-full);
+  }
+  .difficulty-tag {
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: var(--color-accent-light);
+    color: var(--color-accent);
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-full);
+  }
+  .read-time {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .article-title {
+    font-size: 2.25rem;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.03em;
+    color: var(--text-main);
+    margin-bottom: 1rem;
+  }
+  .article-subtitle {
+    font-size: 1.15rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+  }
+  .author-row {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border-color);
+    padding-top: 1.25rem;
+    flex-wrap: wrap;
+  }
+  .author-name {
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  /* Table of Contents */
+  .toc-box {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--color-primary);
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+  .toc-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-main);
+    margin-bottom: 0.85rem;
+  }
+  .toc-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 0.5rem 1.5rem;
+  }
+  .toc-list li a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .toc-list li a:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
+  .toc-list li a::before {
+    content: "§";
+    color: var(--color-primary);
+    font-weight: 700;
+  }
+
+  /* Article Content */
+  .article-content {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: var(--text-secondary);
+  }
+
+  .content-section {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 2.25rem 2rem;
+    margin-bottom: 2.5rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .section-heading {
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text-main);
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    border-bottom: 2px solid var(--border-color);
+    padding-bottom: 0.75rem;
+  }
+  .section-heading .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    color: #ffffff;
+    font-size: 0.88rem;
+    font-weight: 800;
+  }
+
+  .subsection-heading {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin: 1.5rem 0 0.85rem 0;
+  }
+
+  p { margin-bottom: 1.25rem; }
+  p:last-child { margin-bottom: 0; }
+
+  ul, ol {
+    margin-left: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  li { margin-bottom: 0.5rem; }
+
+  /* Diagram Container */
+  .diagram-container {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+    margin: 2rem 0;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+  }
+  .diagram-svg-wrapper {
+    max-width: 100%;
+    overflow-x: auto;
+    margin-bottom: 1rem;
+    border-radius: var(--radius-sm);
+  }
+  .diagram-svg-wrapper svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+  }
+  .figure-caption {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    text-align: left;
+    border-top: 1px solid var(--border-color);
+    padding-top: 0.85rem;
+  }
+  .figure-caption strong {
+    color: var(--text-main);
+  }
+
+  /* Scientific Tables */
+  .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    margin: 1.75rem 0;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+  }
+  table.scientific-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+  }
+  table.scientific-table th {
+    background: var(--bg-subtle);
+    color: var(--text-main);
+    font-weight: 700;
+    padding: 0.85rem 1rem;
+    border-bottom: 2px solid var(--border-strong);
+    white-space: nowrap;
+  }
+  table.scientific-table td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+  }
+  table.scientific-table tr:last-child td {
+    border-bottom: none;
+  }
+  table.scientific-table tr:nth-child(even) td {
+    background: rgba(15, 23, 42, 0.015);
+  }
+  [data-theme="night"] table.scientific-table tr:nth-child(even) td {
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  /* Callout Boxes */
+  .callout {
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0;
+    border-left: 4px solid;
+    font-size: 0.95rem;
+    line-height: 1.65;
+  }
+  .callout-title {
+    font-weight: 800;
+    margin-bottom: 0.4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.98rem;
+  }
+  .callout-concept {
+    background: var(--color-primary-light);
+    border-color: var(--color-primary);
+    color: var(--text-main);
+  }
+  .callout-concept .callout-title { color: var(--color-primary); }
+
+  .callout-tip {
+    background: var(--color-accent-light);
+    border-color: var(--color-accent);
+    color: var(--text-main);
+  }
+  .callout-tip .callout-title { color: var(--color-accent); }
+
+  .callout-alert {
+    background: #fff1f2;
+    border-color: #f43f5e;
+    color: #881337;
+  }
+  [data-theme="night"] .callout-alert {
+    background: rgba(244, 63, 94, 0.12);
+    color: #fecdd3;
+  }
+  .callout-alert .callout-title { color: #e11d48; }
+
+  /* Math & Formula Blocks */
+  .formula-box {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0;
+    font-family: var(--font-family-mono);
+    text-align: center;
+    font-size: 1.05rem;
+    color: var(--text-main);
+    overflow-x: auto;
+  }
+  .formula-box .formula-caption {
+    font-family: var(--font-family-sans);
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+  }
+
+  /* Related Articles Grid */
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.25rem;
+    margin: 1.5rem 0;
+  }
+  .related-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: all var(--transition-fast);
+  }
+  .related-card:hover {
+    border-color: var(--color-primary);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+  .related-card h4 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 0.5rem;
+  }
+  .related-card p {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+    line-height: 1.5;
+  }
+  .related-card span.action-link {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  /* Interactive Tools Banner */
+  .tools-banner {
+    background: linear-gradient(135deg, var(--color-primary-light) 0%, var(--color-accent-light) 100%);
+    border: 1px solid var(--color-primary-border);
+    border-radius: var(--radius-lg);
+    padding: 2.25rem 2rem;
+    margin-bottom: 2.5rem;
+    text-align: center;
+  }
+  .tools-banner h3 {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--text-main);
+    margin-bottom: 0.75rem;
+  }
+  .tools-banner p {
+    font-size: 0.98rem;
+    color: var(--text-secondary);
+    max-width: 680px;
+    margin: 0 auto 1.5rem auto;
+  }
+  .tools-chips {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .tool-chip {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    padding: 0.55rem 1rem;
+    border-radius: var(--radius-full);
+    text-decoration: none;
+    color: var(--text-main);
+    font-weight: 700;
+    font-size: 0.88rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: all var(--transition-fast);
+  }
+  .tool-chip:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    transform: translateY(-2px);
+  }
+
+  /* Footer */
+  .footer {
+    border-top: 1px solid var(--border-color);
+    padding-top: 2.5rem;
+    margin-top: 3rem;
+  }
+  .footer-links {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .footer-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .footer-links a:hover {
+    color: var(--color-primary);
+  }
+  .footer-copy {
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  @media (max-width: 768px) {
+    body { padding: 1rem 0.75rem 3rem 0.75rem; }
+    .article-title { font-size: 1.75rem; }
+    .article-hero { padding: 1.75rem 1.25rem; }
+    .content-section { padding: 1.5rem 1.15rem; }
+    .tools-banner { padding: 1.75rem 1.25rem; }
+  }
+</style>
+</head>
+<body>
+  <div class="site-wrap">
+    <!-- Header Topbar -->
+    <header class="topbar">
+      <a href="/" class="brand-group">
+        <img src="/assets/icons/biobuddy-logo.png" alt="BioBuddy Logo" width="36" height="36">
+        <span>BioBuddy</span>
+        <span class="badge">Library</span>
+      </a>
+
+      <div class="topbar-actions">
+        <a href="/library" class="nav-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Library Hub
+        </a>
+        <a href="/resources" class="nav-btn">Study Guides</a>
+        <a href="/index.html#view-dashboard" class="nav-btn">Dashboard</a>
+
+        <!-- Theme Toggle -->
+        <div class="theme-toggle-group" role="group" aria-label="Theme Selector">
+          <button type="button" class="theme-pill-btn" data-theme="light">Light</button>
+          <button type="button" class="theme-pill-btn" data-theme="study">Study</button>
+          <button type="button" class="theme-pill-btn" data-theme="night">Night</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Breadcrumbs -->
+    <nav class="breadcrumbs" aria-label="Breadcrumbs">
+      <a href="/">Home</a>
+      <span class="separator">/</span>
+      <a href="/library">Learning Library</a>
+      <span class="separator">/</span>
+      <span aria-current="page">DNA Replication</span>
+    </nav>
+
+    <!-- Article Hero Banner -->
+    <header class="article-hero">
+      <div class="hero-meta">
+        <span class="category-tag">Molecular Biology &amp; Genetics</span>
+        <span class="difficulty-tag">Core Foundation</span>
+        <span class="read-time">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          16 min read • Advanced Curriculum Guide
+        </span>
+      </div>
+
+      <h1 class="article-title">DNA Replication: Semiconservative Mechanism, Replisome Architecture, and Replication Fidelity</h1>
+      <p class="article-subtitle">A deep molecular analysis of origin firing, replisome coordination, asymmetric strand synthesis, trombone loop dynamics, exonucleolytic proofreading, and end-replication management.</p>
+
+      <div class="author-row">
+        <div>Author: <span class="author-name">BioBuddy Academic Editorial Board</span></div>
+        <div>Scientific Reviewer: <span class="author-name">R. M. (Biotechnology &amp; Molecular Genetics)</span></div>
+        <div>Curriculum: <span>GATE BT/XL, CSIR-NET Life Sciences, BSc &amp; MSc Syllabi</span></div>
+      </div>
+    </header>
+
+    <!-- Table of Contents -->
+    <nav class="toc-box" aria-label="Table of Contents">
+      <div class="toc-title">Table of Contents</div>
+      <ul class="toc-list">
+        <li><a href="#semiconservative">1. Semiconservative Paradigm &amp; Experimental Proof</a></li>
+        <li><a href="#origins">2. Origin Organization &amp; Pre-RC Assembly</a></li>
+        <li><a href="#replisome">3. Replisome Molecular Machine Inventory</a></li>
+        <li><a href="#fork-dynamics">4. Replication Fork Dynamics &amp; Okazaki Maturation</a></li>
+        <li><a href="#scientific-diagram">5. Scientific Diagram: Active Replication Fork</a></li>
+        <li><a href="#fidelity">6. Replication Fidelity, Proofreading &amp; MMR</a></li>
+        <li><a href="#termination">7. Termination &amp; End-Replication Problem</a></li>
+        <li><a href="#comparison">8. Prokaryotic vs Eukaryotic Comparison</a></li>
+        <li><a href="#references">9. Academic References &amp; Key Texts</a></li>
+      </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <article class="article-content">
+      <!-- Section 1 -->
+      <section id="semiconservative" class="content-section">
+        <h2 class="section-heading"><span class="num">1</span> The Semiconservative Paradigm &amp; Experimental Proof</h2>
+        <p>In their historic 1953 communication proposing the double-helix structure of deoxyribonucleic acid, James Watson and Francis Crick famously penned: <em>"It has not escaped our notice that the specific pairing we have postulated immediately suggests a possible copying mechanism for the genetic material."</em></p>
+        
+        <p>This copying mechanism is <strong>semiconservative</strong>: each parental polynucleotide strand serves as an immutable template for the enzymatic synthesis of a newly assembled complementary daughter strand. Consequently, each daughter duplex consists of one intact conserved parental strand and one newly synthesized nascent strand.</p>
+
+        <p>The conclusive experimental verification of this paradigm was achieved in 1958 by Matthew Meselson and Franklin Stahl in what has been celebrated as <em>"the most beautiful experiment in biology."</em> By culturing <em>Escherichia coli</em> across multiple generations in media containing the heavy non-radioactive nitrogen isotope (^{15}	ext{NH}_4	ext{Cl}), they fully labeled the cellular purine and pyrimidine bases with heavy nitrogen. Upon transferring the cells to media containing normal light nitrogen ((^{14}	ext{N})) and subjecting isolated DNA to equilibrium density gradient ultracentrifugation in concentrated Cesium Chloride ((	ext{CsCl})):</p>
+
+        <ul>
+          <li><strong>Generation 0:</strong> DNA sedimented as a single dense band corresponding exclusively to heavy duplexes ((^{15}	ext{N}-^{15}	ext{N})).</li>
+          <li><strong>Generation 1 (one round of replication):</strong> DNA formed a single intermediate-density hybrid band ((^{15}	ext{N}-^{14}	ext{N})), completely refuting the <em>conservative model</em> (which predicted two distinct bands: all-heavy and all-light).</li>
+          <li><strong>Generation 2 (two rounds of replication):</strong> DNA separated into two equal bands: 50% hybrid density ((^{15}	ext{N}-^{14}	ext{N})) and 50% light density ((^{14}	ext{N}-^{14}	ext{N})), decisively refuting the <em>dispersive model</em> (which predicted a single progressively lighter smeared band).</li>
+        </ul>
+      </section>
+
+      <!-- Section 2 -->
+      <section id="origins" class="content-section">
+        <h2 class="section-heading"><span class="num">2</span> Replicon Organization &amp; Origin Activation</h2>
+        <p>DNA replication does not initiate randomly along chromosomes; rather, it is strictly controlled at specialized genomic loci termed <strong>origins of replication</strong>.</p>
+
+        <h3 class="subsection-heading">Prokaryotic Origin Architecture (<em>oriC</em>)</h3>
+        <p>In <em>E. coli</em>, the circular chromosome is replicated from a single conserved 245-base-pair origin designated <em>oriC</em>. This locus comprises two distinct functional functional domains:</p>
+        <ul>
+          <li><strong>Three 13-mer AT-Rich Tandem Repeats:</strong> Consensus sequence (5'	ext{-GATCTNTTNTTTT-3'}). Due to having only two hydrogen bonds per A-T base pair, this region possesses lower thermal melting energy, serving as the site of initial duplex unwinding (DNA open complex).</li>
+          <li><strong>Five 9-mer DnaA Binding Boxes:</strong> High-affinity consensus motifs (5'	ext{-TTATNCACA-3'}). Initiation begins when 20 to 30 monomers of the initiator protein DnaA bound to ATP oligomerize into a right-handed helical filament around these boxes. This nucleoprotein filament introduces severe positive superhelical strain on the adjacent flanking DNA, inducing spontaneous melting of the AT-rich 13-mer region into an open single-stranded bubble.</li>
+        </ul>
+
+        <h3 class="subsection-heading">Eukaryotic Origin Licensing &amp; Pre-Replicative Complex</h3>
+        <p>Unlike bacteria, a human diploid genome contains approximately 30,000 to 50,000 replication origins firing in coordinated clusters during S-phase to ensure duplication of 6 billion base pairs within ~8 hours. Origin activation is strictly partitioned into two temporally separated cell-cycle stages to prevent re-replication (gene amplification):</p>
+        <ol>
+          <li><strong>Origin Licensing in Late M / G1 Phase:</strong> Low Cyclin-Dependent Kinase (CDK) activity permits the Origin Recognition Complex (ORC1-6) to recruit licensing factors Cdc6 and Cdt1. Together, they load two inactive MCM2-7 (Minichromosome Maintenance) hexamers as an inactive head-to-head double hexamer surrounding duplex DNA, forming the <em>pre-Replicative Complex (pre-RC)</em>.</li>
+          <li><strong>Origin Firing in S Phase:</strong> Surges in S-CDK and Dbf4-Dependent Kinase (DDK) phosphorylate the MCM complex, recruiting Cdc45 and the GINS tetramer to assemble the active <strong>CMG Complex</strong> (Cdc45-MCM2-7-GINS). The double hexamer separates, transitioning to two active helicases encircling single-stranded DNA and establishing bidirectional replication forks.</li>
+        </ol>
+      </section>
+
+      <!-- Section 3 -->
+      <section id="replisome" class="content-section">
+        <h2 class="section-heading"><span class="num">3</span> Replisome Molecular Machine Inventory</h2>
+        <p>The multiprotein catalytic machine that carries out synchronous DNA synthesis at the replication fork is termed the <strong>replisome</strong>:</p>
+
+        <div class="table-responsive">
+          <table class="scientific-table">
+            <thead>
+              <tr>
+                <th>Enzymatic Component</th>
+                <th>Prokaryotic Homolog (<em>E. coli</em>)</th>
+                <th>Eukaryotic Homolog (Human)</th>
+                <th>Biochemical Mechanism &amp; Function</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Replicative Helicase</strong></td>
+                <td>DnaB (hexameric)</td>
+                <td>CMG Complex (Cdc45-MCM2-7-GINS)</td>
+                <td>Unwinds parental duplex DNA utilizing ATP hydrolysis. DnaB translocates 5'→3' along lagging template; CMG translocates 3'→5' along leading template.</td>
+              </tr>
+              <tr>
+                <td><strong>Single-Stranded Binding</strong></td>
+                <td>SSB (homotetramer)</td>
+                <td>RPA (Replication Protein A, heterotrimer)</td>
+                <td>Cooperatively binds exposed ssDNA with high affinity without sequence specificity; prevents hairpin secondary structures and re-annealing.</td>
+              </tr>
+              <tr>
+                <td><strong>DNA Topoisomerase</strong></td>
+                <td>DNA Gyrase (Type IIA) &amp; Topo I</td>
+                <td>Topoisomerase I &amp; Topoisomerase IIα</td>
+                <td>Relieves positive supercoiling and torsional strain ahead of the advancing fork by transiently cutting single (Type I) or double (Type II) strands.</td>
+              </tr>
+              <tr>
+                <td><strong>DNA Primase</strong></td>
+                <td>DnaG primase</td>
+                <td>Pol α-primase complex (p49/p58 primase + p180/p68 Pol α)</td>
+                <td>Synthesizes short de novo RNA primers (10–12 nt). Eukaryotic Pol α adds ~20 nt initiator DNA (iDNA) immediately downstream of the RNA primer.</td>
+              </tr>
+              <tr>
+                <td><strong>Primary Replicative Polymerase</strong></td>
+                <td>DNA Polymerase III Holoenzyme</td>
+                <td>Pol ε (Leading strand) &amp; Pol δ (Lagging strand)</td>
+                <td>Catalyzes 5'→3' phosphodiester bond formation with intrinsic 3'→5' exonucleolytic proofreading fidelity. High synthesis velocity (~1,000 nt/s in bacteria, ~50 nt/s in eukaryotes).</td>
+              </tr>
+              <tr>
+                <td><strong>Sliding Clamp</strong></td>
+                <td>(eta)-clamp (homodimer)</td>
+                <td>PCNA (Proliferating Cell Nuclear Antigen, homotrimer)</td>
+                <td>Forms a closed pseudo-sixfold toroidal ring encircling duplex DNA, tethering polymerases to maintain ultra-high processivity (&gt;50,000 nt without dissociation).</td>
+              </tr>
+              <tr>
+                <td><strong>Clamp Loader Complex</strong></td>
+                <td>(gamma)-complex ((gamma_3deltadelta'chipsi))</td>
+                <td>RFC (Replication Factor C, 5-subunit AAA+ ATPase)</td>
+                <td>Hydrolyzes ATP to transiently open the sliding clamp ring and load it onto primer-template junctions.</td>
+              </tr>
+              <tr>
+                <td><strong>DNA Ligase</strong></td>
+                <td>DNA Ligase ((	ext{NAD}^+)-dependent)</td>
+                <td>DNA Ligase I (ATP-dependent)</td>
+                <td>Seals single-stranded nicks between adjacent Okazaki fragments by creating covalent phosphodiester bonds between adjacent 3'-OH and 5'-(	ext{PO}_4) ends.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 4 -->
+      <section id="fork-dynamics" class="content-section">
+        <h2 class="section-heading"><span class="num">4</span> Replication Fork Dynamics &amp; Okazaki Fragment Maturation</h2>
+        <p>Because all known DNA polymerases synthesize DNA exclusively in the (5'	o 3') direction and parental duplex strands are antiparallel, synthesis at an active replication fork is inherently asymmetric:</p>
+
+        <h3 class="subsection-heading">Leading vs Lagging Strand Synthesis</h3>
+        <ul>
+          <li><strong>Continuous Leading Strand:</strong> Oriented with its 3'-OH projecting in the direction of fork migration. Once primed by a single RNA primer at the origin, DNA Polymerase III / Pol (epsilon) synthesizes continuously toward the unwinding helicase for hundreds of kilobases.</li>
+          <li><strong>Discontinuous Lagging Strand:</strong> Oriented antiparallel to fork migration. As helicase exposes fresh single-stranded DNA, primase repeatedly synthesizes short RNA primers, and polymerase extends backward away from the fork. This yields discontinuous segments known as <strong>Okazaki fragments</strong> (1,000–2,000 nucleotides in bacteria; 100–200 nucleotides in eukaryotes).</li>
+        </ul>
+
+        <div class="callout callout-concept">
+          <div class="callout-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            Key Concept: The Trombone Model of Replisome Coordination
+          </div>
+          <p>The lagging strand template loops back through the catalytic core of the replisome. This dynamic looping allows both the leading and lagging strand polymerases to move forward in the same physical direction as the replication fork. As each Okazaki fragment is completed, the loop is released and re-formed for the next fragment, expanding and contracting like a slide trombone.</p>
+        </div>
+
+        <h3 class="subsection-heading">Okazaki Fragment Processing &amp; Nick Sealing</h3>
+        <p>Before adjacent Okazaki fragments can be joined, the transient initiating RNA primers must be removed and replaced with DNA:</p>
+        <ol>
+          <li><strong>Prokaryotic Nick Translation:</strong> <em>E. coli</em> DNA Polymerase I utilizes its unique (5'	o 3') exonuclease domain to hydrolyze the ribonucleotide primer ahead of itself while simultaneously using its (5'	o 3') polymerase domain to fill the vacated gap with deoxyribonucleotides.</li>
+          <li><strong>Eukaryotic Flap Endonuclease Pathway:</strong> Eukaryotic Pol (delta) encounters the preceding Okazaki fragment and displaces the 5'-terminal RNA/DNA segment into a single-stranded flap. The structure-specific nuclease <strong>FEN1</strong> (Flap Endonuclease 1), assisted by Dna2 helicase/nuclease for long flaps, cleaves the displaced flap.</li>
+          <li><strong>Ligation:</strong> DNA Ligase seals the remaining single-strand phosphodiester nick in an adenylate-dependent reaction using (	ext{NAD}^+) (bacteria) or ATP (eukaryotes).</li>
+        </ol>
+      </section>
+
+      <!-- Section 5: Scientific Diagram -->
+      <section id="scientific-diagram" class="content-section">
+        <h2 class="section-heading"><span class="num">5</span> Scientific Diagram: Active DNA Replication Fork</h2>
+        <p>The following detailed schematic illustrates the molecular choreography of the active replisome at the replication fork:</p>
+
+        <div class="diagram-container">
+          <div class="diagram-svg-wrapper">
+            <svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DNA Replication Fork">
+  <defs>
+    <marker id="rfArrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+    </marker>
+  </defs>
+  <rect width="100%" height="100%" fill="var(--bg-surface, #ffffff)" rx="12"/>
+  
+  <text x="30" y="38" font-family="system-ui, sans-serif" font-size="18" font-weight="800" fill="#0f172a">DNA REPLICATION FORK ARCHITECTURE</text>
+  <text x="30" y="58" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#0d9488">Asymmetric Replisome &amp; Semi-Discontinuous Polymerization</text>
+
+  <!-- Unwound parental fork -->
+  <!-- Parental Double Helix on Right -->
+  <path d="M 520,240 C 600,240 680,220 760,220" fill="none" stroke="#64748b" stroke-width="6"/>
+  <path d="M 520,260 C 600,260 680,280 760,280" fill="none" stroke="#64748b" stroke-width="6"/>
+  <!-- Base pair rungs in parental helix -->
+  <line x1="560" y1="237" x2="560" y2="263" stroke="#cbd5e1" stroke-width="3"/>
+  <line x1="600" y1="233" x2="600" y2="267" stroke="#cbd5e1" stroke-width="3"/>
+  <line x1="650" y1="228" x2="650" y2="272" stroke="#cbd5e1" stroke-width="3"/>
+  <line x1="710" y1="223" x2="710" y2="277" stroke="#cbd5e1" stroke-width="3"/>
+  
+  <text x="730" y="205" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#475569">Parental 3'</text>
+  <text x="730" y="305" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#475569">Parental 5'</text>
+  
+  <!-- DNA Topoisomerase ahead of fork -->
+  <circle cx="680" cy="250" r="28" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
+  <text x="680" y="247" font-family="system-ui, sans-serif" font-size="9" font-weight="800" fill="#854d0e" text-anchor="middle">DNA GYRASE</text>
+  <text x="680" y="259" font-family="system-ui, sans-serif" font-size="8" font-weight="600" fill="#a16207" text-anchor="middle">Topoisomerase II</text>
+  
+  <!-- DNA Helicase Hexamer Ring at fork junction -->
+  <polygon points="490,210 540,230 540,270 490,290 460,250" fill="#f59e0b" stroke="#d97706" stroke-width="2.5"/>
+  <text x="500" y="247" font-family="system-ui, sans-serif" font-size="10" font-weight="900" fill="#ffffff" text-anchor="middle">HELICASE</text>
+  <text x="500" y="260" font-family="system-ui, sans-serif" font-size="8" font-weight="700" fill="#ffffff" text-anchor="middle">(DnaB hexamer)</text>
+  
+  <!-- Upper Fork Arm: Leading Strand Template (3' to 5') -->
+  <path d="M 480,220 C 400,160 300,130 50,130" fill="none" stroke="#64748b" stroke-width="6"/>
+  <text x="25" y="125" font-family="system-ui, sans-serif" font-size="12" font-weight="800" fill="#0f172a">3' End</text>
+  
+  <!-- Leading Strand Synthesis (Continuous 5' to 3' toward fork) -->
+  <path d="M 80,155 L 430,155" fill="none" stroke="#0284c7" stroke-width="6" marker-end="url(#rfArrow)"/>
+  <text x="45" y="160" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#0284c7">5'</text>
+  
+  <!-- DNA Pol III on Leading Strand -->
+  <rect x="360" y="120" width="75" height="55" rx="8" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/>
+  <text x="397" y="145" font-family="system-ui, sans-serif" font-size="10" font-weight="800" fill="#0f172a" text-anchor="middle">DNA POL III</text>
+  <text x="397" y="158" font-family="system-ui, sans-serif" font-size="8" font-weight="600" fill="#0369a1" text-anchor="middle">+ Sliding Clamp</text>
+
+  <!-- Lower Fork Arm: Lagging Strand Template (5' to 3') -->
+  <path d="M 480,280 C 400,340 300,370 50,370" fill="none" stroke="#64748b" stroke-width="6"/>
+  <text x="25" y="385" font-family="system-ui, sans-serif" font-size="12" font-weight="800" fill="#0f172a">5' End</text>
+
+  <!-- SSB proteins stabilizing single strands -->
+  <circle cx="340" cy="345" r="9" fill="#a78bfa" stroke="#7c3aed" stroke-width="1.5"/>
+  <circle cx="365" cy="340" r="9" fill="#a78bfa" stroke="#7c3aed" stroke-width="1.5"/>
+  <circle cx="390" cy="325" r="9" fill="#a78bfa" stroke="#7c3aed" stroke-width="1.5"/>
+  <circle cx="415" cy="305" r="9" fill="#a78bfa" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="380" y="368" font-family="system-ui, sans-serif" font-size="9" font-weight="700" fill="#6d28d9">SSB Tetramers</text>
+
+  <!-- Lagging Strand Discontinuous Okazaki Fragments -->
+  <!-- Fragment 1 (Oldest, sealed by Ligase) -->
+  <rect x="80" y="345" width="25" height="6" fill="#f43f5e" rx="2"/>
+  <line x1="108" y1="348" x2="190" y2="348" stroke="#0284c7" stroke-width="6" marker-end="url(#rfArrow)"/>
+  
+  <!-- Fragment 2 (Being synthesized) -->
+  <rect x="210" y="345" width="25" height="6" fill="#f43f5e" rx="2"/>
+  <line x1="238" y1="348" x2="310" y2="348" stroke="#0284c7" stroke-width="6" marker-end="url(#rfArrow)"/>
+  
+  <!-- DNA Ligase sealing nick between fragments -->
+  <ellipse cx="202" cy="348" rx="14" ry="18" fill="#ec4899" stroke="#db2777" stroke-width="2"/>
+  <text x="202" y="352" font-family="system-ui, sans-serif" font-size="8" font-weight="900" fill="#ffffff" text-anchor="middle">LIGASE</text>
+
+  <!-- RNA Primase synthesizing new primer -->
+  <rect x="420" y="355" width="60" height="35" rx="6" fill="#fb7185" stroke="#e11d48" stroke-width="2"/>
+  <text x="450" y="372" font-family="system-ui, sans-serif" font-size="9" font-weight="800" fill="#ffffff" text-anchor="middle">PRIMASE</text>
+  <text x="450" y="383" font-family="system-ui, sans-serif" font-size="7" font-weight="600" fill="#ffffff" text-anchor="middle">RNA Primer</text>
+
+  <!-- Explanatory Label Banners -->
+  <g transform="translate(40, 420)">
+    <rect width="720" height="60" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="20" y="24" font-family="system-ui, sans-serif" font-size="12" font-weight="800" fill="#0284c7">LEADING STRAND:</text>
+    <text x="145" y="24" font-family="system-ui, sans-serif" font-size="11" font-weight="500" fill="#334155">Continuous synthesis pointing directly into the opening replication fork (5'→3').</text>
+    <text x="20" y="46" font-family="system-ui, sans-serif" font-size="12" font-weight="800" fill="#e11d48">LAGGING STRAND:</text>
+    <text x="150" y="46" font-family="system-ui, sans-serif" font-size="11" font-weight="500" fill="#334155">Discontinuous Okazaki fragments initiated by RNA primers (pink) and joined by DNA Ligase.</text>
+  </g>
+</svg>
+          </div>
+          <div class="figure-caption">
+            <strong>Figure 1: Replisome Architecture and Coordinated Strand Synthesis at the Replication Fork.</strong> Illustrating DNA helicase unwinding parental strands, single-strand binding proteins (SSB) stabilizing templates, continuous leading strand elongation, discontinuous lagging strand synthesis of Okazaki fragments, (eta)-clamp processivity rings, and DNA ligase sealing finished amplicons.
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 6 -->
+      <section id="fidelity" class="content-section">
+        <h2 class="section-heading"><span class="num">6</span> High-Fidelity Replication, Proofreading &amp; Mismatch Repair</h2>
+        <p>The overall error rate of cellular DNA replication is extraordinarily low: approximately <strong>1 error per (10^9) to (10^{10}) base pairs</strong> duplicated. This astronomical fidelity is achieved through three sequential, multiplicative layers of biochemical quality control:</p>
+
+        <div class="table-responsive">
+          <table class="scientific-table">
+            <thead>
+              <tr>
+                <th>Quality Control Tier</th>
+                <th>Biochemical Mechanism</th>
+                <th>Intrinsic Error Rate</th>
+                <th>Cumulative Fidelity</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Active Site Base Selection</strong></td>
+                <td>Polymerase catalytic pocket enforces strict geometric constraints. Correct Watson-Crick base pairs (A-T and G-C) fit snugly into the active site; non-Watson-Crick pairs disrupt proper positioning of the (alpha)-phosphate relative to the 3'-OH.</td>
+                <td>(10^{-4} 	ext{ to } 10^{-5})</td>
+                <td>1 mistake per 100,000 bp</td>
+              </tr>
+              <tr>
+                <td><strong>2. (3'	o 5') Exonucleolytic Proofreading</strong></td>
+                <td>A mispaired base cannot base-pair properly, stalling polymer elongation. The frayed 3' terminus shifts out of the polymerase active site into the intrinsic (3'	o 5') exonuclease catalytic cleft (e.g., (epsilon)-subunit in Pol III), which hydrolyzes the mismatched mononucleotide before synthesis resumes.</td>
+                <td>(10^{-2})</td>
+                <td>1 mistake per (10^7) bp</td>
+              </tr>
+              <tr>
+                <td><strong>3. Post-Replication Mismatch Repair (MMR)</strong></td>
+                <td>Scans nascent duplex immediately behind the fork. In <em>E. coli</em>, MutS binds mismatches, MutL coordinates excision, and MutH nicks the unmethylated nascent daughter strand at hemi-methylated GATC sites (Dam methylase system). In humans, MSH2-MSH6 (MutS(alpha)) and MLH1-PMS2 (MutL(alpha)) recognize nicks in the lagging strand or RFC/PCNA polarity.</td>
+                <td>(10^{-2} 	ext{ to } 10^{-3})</td>
+                <td>1 mistake per (10^9 	ext{ to } 10^{10}) bp</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 7 -->
+      <section id="termination" class="content-section">
+        <h2 class="section-heading"><span class="num">7</span> Replication Termination &amp; The End-Replication Problem</h2>
+        <p>The physical constraints of chromosome geometry dictate how replication safely concludes:</p>
+
+        <h3 class="subsection-heading">Prokaryotic Termination (Tus-Ter System)</h3>
+        <p>In circular bacterial chromosomes, two bidirectional replication forks meet at a termination zone opposite *oriC*. This zone contains multiple non-palindromic 23-bp termination sites (*TerA* through *TerJ*) bound by the <strong>Tus protein</strong> (Terminus Utilizing Substance). The Tus-Ter complex acts as a polarized one-way molecular trap: a replication fork approaching from the permissive direction dislodges Tus; a fork arriving from the non-permissive face is arrested because Tus flips an invariant cytosine residue (C6) into a hydrophobic binding pocket, rigidly locking the protein onto DNA.</p>
+        <p>Upon fork collision, the newly synthesized circular daughter chromosomes remain physically intertwined as catenanes. <strong>Topoisomerase IV</strong> (a Type II topoisomerase) introduces a transient double-strand break in one chromosome, passes the other duplex through, and religates, completing decatenation.</p>
+
+        <h3 class="subsection-heading">Eukaryotic End-Replication Problem &amp; Telomerase</h3>
+        <p>Linear eukaryotic chromosomes confront a thermodynamic barrier at their termini: when the terminal RNA primer of the lagging strand is degraded, no upstream 3'-OH exists for DNA polymerase to extend across the final gap. With each round of replication, linear chromosomes undergo progressive 50–100 base-pair terminal erosion (the <em>end-replication problem</em>), eventually triggering replicative senescence (the Hayflick limit).</p>
+
+        <p>To preserve genomic integrity, chromosome ends are capped with specialized repetitive heterochromatin termed <strong>telomeres</strong> (tandem repeats of (5'	ext{-TTAGGG-3'}) in vertebrates). Germline cells, embryonic stem cells, and ~85–90% of human malignancies express the ribonucleoprotein enzyme <strong>Telomerase</strong>. Telomerase consists of two core components:</p>
+        <ul>
+          <li><strong>TERT (Telomerase Reverse Transcriptase):</strong> The catalytic protein subunit that synthesizes telomeric DNA from an RNA template.</li>
+          <li><strong>TERC (Telomerase RNA Component):</strong> An integral non-coding RNA containing a 9-nt template sequence ((3'	ext{-CAAUCCCAA-5'})) complementary to the telomeric repeat.</li>
+        </ul>
+        <p>Telomerase repeatedly elongates the 3' single-stranded G-rich overhang, which is subsequently primed by Pol (alpha)-primase and replicated, preventing chromosomal loss.</p>
+      </section>
+
+      <!-- Section 8: Comparison -->
+      <section id="comparison" class="content-section">
+        <h2 class="section-heading"><span class="num">8</span> Prokaryotic vs Eukaryotic Replication: Comprehensive Comparison</h2>
+        <div class="table-responsive">
+          <table class="scientific-table">
+            <thead>
+              <tr>
+                <th>Feature / Parameter</th>
+                <th>Prokaryotic Replication (<em>E. coli</em>)</th>
+                <th>Eukaryotic Replication (<em>Homo sapiens</em>)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Replication Origins</strong></td>
+                <td>Single unique origin (<em>oriC</em>, 245 bp)</td>
+                <td>30,000 to 50,000 origins fired in temporal clusters during S-phase</td>
+              </tr>
+              <tr>
+                <td><strong>Helicase Complex</strong></td>
+                <td>DnaB hexamer (translocates 5'→3' on lagging template)</td>
+                <td>CMG complex (Cdc45-MCM2-7-GINS, translocates 3'→5' on leading template)</td>
+              </tr>
+              <tr>
+                <td><strong>Primary Polymerases</strong></td>
+                <td>Pol III (synthesizes both leading &amp; lagging strands)</td>
+                <td>Pol (arepsilon) (leading strand); Pol (delta) (lagging strand); Pol (alpha) (priming)</td>
+              </tr>
+              <tr>
+                <td><strong>Okazaki Fragment Size</strong></td>
+                <td>Long (1,000 – 2,000 nucleotides)</td>
+                <td>Short (100 – 200 nucleotides, dictated by nucleosome spacing)</td>
+              </tr>
+              <tr>
+                <td><strong>Primer Removal</strong></td>
+                <td>DNA Polymerase I (5'→3' exonuclease nick translation)</td>
+                <td>Flap Endonuclease 1 (FEN1) + Dna2 nuclease cleavage</td>
+              </tr>
+              <tr>
+                <td><strong>Replication Speed</strong></td>
+                <td>Very rapid (~1,000 nucleotides per second)</td>
+                <td>Moderate (~30–50 nucleotides per second, traversing chromatin)</td>
+              </tr>
+              <tr>
+                <td><strong>Cell Cycle Timing</strong></td>
+                <td>Continuous throughout cell cycle (multifork replication possible)</td>
+                <td>Strictly restricted to S-phase; origins licensed once per cell cycle in G1</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 9: References -->
+      <section id="references" class="content-section">
+        <h2 class="section-heading"><span class="num">9</span> Academic References &amp; Authoritative Literature</h2>
+        <ol style="margin-left: 1.5rem; line-height: 1.8;">
+          <li><strong>Meselson, M., &amp; Stahl, F. W.</strong> (1958). The Replication of DNA in <em>Escherichia coli</em>. <em>Proceedings of the National Academy of Sciences</em>, 44(7), 671–682.</li>
+          <li><strong>Kornberg, A., &amp; Baker, T. A.</strong> (1992). <em>DNA Replication</em> (2nd ed.). W. H. Freeman and Company, New York.</li>
+          <li><strong>Bell, S. P., &amp; Dutta, A.</strong> (2002). DNA replication in eukaryotic cells. <em>Annual Review of Biochemistry</em>, 71(1), 333–374.</li>
+          <li><strong>Alberts, B., Johnson, A., Lewis, J., Morgan, D., Raff, M., Roberts, K., &amp; Walter, P.</strong> (2014). <em>Molecular Biology of the Cell</em> (6th ed.). Garland Science, New York.</li>
+          <li><strong>Greider, C. W., &amp; Blackburn, E. H.</strong> (1985). Identification of a specific telomere terminal transferase activity in <em>Tetrahymena</em> extracts. <em>Cell</em>, 43(2), 405–413.</li>
+        </ol>
+      </section>
+
+      <!-- Related Articles Section -->
+      <section class="content-section">
+        <h2 class="section-heading">Related Biotechnology Guides in Library</h2>
+        <div class="related-grid">
+          <a href="/library/pcr" class="related-card">
+            <div>
+              <span class="category-tag">Laboratory Techniques</span>
+              <h4 style="margin-top: 0.5rem;">Polymerase Chain Reaction (PCR)</h4>
+              <p>Explore in vitro amplification: thermal cycling dynamics, enzyme kinetics of Taq vs Pfu, primer thermodynamics, and diagnostics.</p>
+            </div>
+            <span class="action-link">Read Guide &rarr;</span>
+          </a>
+
+          <a href="/library/crispr-cas9" class="related-card">
+            <div>
+              <span class="category-tag">Genomics &amp; Editing</span>
+              <h4 style="margin-top: 0.5rem;">CRISPR-Cas9 Molecular Architecture</h4>
+              <p>Master Cas9 domain architecture, sgRNA targeting, PAM motif kinetics, and double-strand break repair (NHEJ vs HDR).</p>
+            </div>
+            <span class="action-link">Read Guide &rarr;</span>
+          </a>
+
+          <a href="/library/sds-page" class="related-card">
+            <div>
+              <span class="category-tag">Analytical Techniques</span>
+              <h4 style="margin-top: 0.5rem;">SDS-PAGE Protein Electrophoresis</h4>
+              <p>Discontinuous buffer chemistry, Laemmli stacking vs resolving gels, and quantitative molecular weight standard curves.</p>
+            </div>
+            <span class="action-link">Read Guide &rarr;</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Interactive Tools Banner -->
+      <section class="tools-banner">
+        <h3>Master Replication Dynamics with BioBuddy Interactive Tools</h3>
+        <p>Explore virtual sequence manipulation, calculate nucleotide composition, and test your comprehension of replisome enzymes.</p>
+        <div class="tools-chips">
+          <a href="/index.html#view-sequence-lab" class="tool-chip">🧬 Virtual Sequence Lab</a>
+          <a href="/index.html#view-bioinformatics" class="tool-chip">🔍 NCBI BLAST Tool</a>
+          <a href="/index.html#view-diagram-hub" class="tool-chip">📐 56 Interactive Diagrams</a>
+          <a href="/index.html#view-lab-calculator" class="tool-chip">📊 BioExcel Molarity Calculator</a>
+          <a href="/index.html#view-ai-tutor" class="tool-chip">🤖 Ask AI Biotechnology Tutor</a>
+        </div>
+      </section>
+    </article>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-links">
+        <a href="/library">Learning Library</a>
+        <a href="/resources">Curriculum Resources</a>
+        <a href="/about">About BioBuddy</a>
+        <a href="/contact">Contact Academic Desk</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Service</a>
+      </div>
+      <p class="footer-copy">
+        BioBuddy is an academic biotechnology learning, laboratory simulation, and examination preparation platform.<br>
+        Curriculum aligned with university BSc/MSc biotechnology standards and competitive examinations (GATE BT/XL, CSIR-NET Life Sciences, ICMR-JRF, DBT-BET).<br>
+        Direct academic inquiries to: <strong>biobuddy.contact@gmail.com</strong> • &copy; 2026 BioBuddy. All rights reserved.
+      </p>
+    </footer>
+  </div>
+
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Theme switcher buttons
+      var currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+      var themeBtns = document.querySelectorAll('.theme-pill-btn');
+      themeBtns.forEach(function(btn) {
+        if (btn.getAttribute('data-theme') === currentTheme) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+        btn.addEventListener('click', function() {
+          var selected = this.getAttribute('data-theme');
+          document.documentElement.setAttribute('data-theme', selected);
+          localStorage.setItem('biobuddy_theme', selected);
+          localStorage.setItem('biobuddy_academic_theme', selected);
+          themeBtns.forEach(function(b) { b.classList.remove('active'); });
+          this.classList.add('active');
+        });
+      });
+    });
+  </script>
+
+</body>
+</html>

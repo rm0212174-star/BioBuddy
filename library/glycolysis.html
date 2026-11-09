@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <title>Glycolysis (EMP Pathway): 10 Enzymatic Steps, Bioenergetics & Regulation — BioBuddy Library</title>
+  <meta name="description" content="Master the Embden-Meyerhof-Parnas glycolytic pathway: all 10 enzymatic reaction mechanisms, delta G energetics, substrate-level phosphorylation, allosteric regulation, and metabolic fates of pyruvate.">
+  <link rel="canonical" href="https://biobuddy-2wq3.onrender.com/library/glycolysis">
+  <meta name="google-site-verification" content="ptEqV2XjDyPi0CwomLHil5wDz0BRNoJFl5aVBOb7fuk">
+  
+  <!-- Open Graph -->
+  <meta property="og:title" content="Glycolysis (EMP Pathway): 10 Steps, Energetics & Regulation — BioBuddy">
+  <meta property="og:description" content="Comprehensive academic guide to glycolysis: enzyme kinetics, standard free energy changes, PFK-1 allosteric checkpoints, and the Warburg effect.">
+  <meta property="og:url" content="https://biobuddy-2wq3.onrender.com/library/glycolysis">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="https://biobuddy-2wq3.onrender.com/assets/icons/biobuddy-logo.png">
+
+  <!-- Icons -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32x32.png">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Google AdSense Verification & Script -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2898509186877238" crossorigin="anonymous"></script>
+
+  
+  <script>
+    (function() {
+      try {
+        var t = localStorage.getItem('biobuddy_theme') || localStorage.getItem('biobuddy_academic_theme');
+        if (t === 'dark') t = 'night';
+        if (t && ['light', 'study', 'night'].indexOf(t) !== -1) {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+
+  <!-- JSON-LD Structured Data: TechArticle & LearningResource -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Glycolysis (Embden-Meyerhof-Parnas Pathway): 10 Enzymatic Steps, Bioenergetics, and Allosteric Regulation",
+    "description": "Comprehensive academic study guide on the glycolytic pathway detailing all 10 enzyme mechanisms, thermodynamics, substrate-level phosphorylation, allosteric control, and metabolic fates of pyruvate.",
+    "url": "https://biobuddy-2wq3.onrender.com/library/glycolysis",
+    "inLanguage": "en",
+    "author": {
+      "@type": "Organization",
+      "name": "BioBuddy Academic Editorial Board"
+    },
+    "publisher": {
+      "@type": "EducationalOrganization",
+      "name": "BioBuddy",
+      "url": "https://biobuddy-2wq3.onrender.com",
+      "logo": "https://biobuddy-2wq3.onrender.com/assets/icons/biobuddy-logo.png"
+    },
+    "datePublished": "2026-11-09",
+    "dateModified": "2026-11-09",
+    "educationalLevel": "University undergraduate, postgraduate, and competitive examinations (GATE BT/XL, CSIR-NET)",
+    "about": [
+      { "@type": "Thing", "name": "Glycolysis" },
+      { "@type": "Thing", "name": "Biochemistry" },
+      { "@type": "Thing", "name": "Metabolism" },
+      { "@type": "Thing", "name": "Enzyme Kinetics" }
+    ]
+  }
+  </script>
+
+  <style>
+  :root {
+    color-scheme: light;
+    --color-primary: #0d9488;
+    --color-primary-hover: #0f766e;
+    --color-primary-light: #f0fdfa;
+    --color-primary-subtle: #ccfbf1;
+    --color-primary-border: #99f6e4;
+    --color-accent: #0284c7;
+    --color-accent-light: #f0f9ff;
+    --color-accent-subtle: #e0f2fe;
+    --bg-app: #f8fafc;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f1f5f9;
+    --bg-card: #ffffff;
+    --text-main: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #64748b;
+    --text-light: #94a3b8;
+    --border-color: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
+    --shadow-lg: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-full: 9999px;
+    --font-family-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-family-mono: 'JetBrains Mono', monospace;
+    --transition-fast: 0.18s ease;
+  }
+
+  [data-theme="study"] {
+    --bg-app: #fcf9f2;
+    --bg-surface: #fffdf9;
+    --bg-subtle: #f4ecdf;
+    --bg-card: #fffdf9;
+    --text-main: #382e29;
+    --text-secondary: #5c4f46;
+    --text-muted: #857468;
+    --border-color: #e5dac7;
+    --border-strong: #d4c5af;
+    --color-primary: #8a5836;
+    --color-primary-hover: #734526;
+    --color-primary-light: #f6ecdf;
+    --color-primary-subtle: #eddcc8;
+    --color-primary-border: #dec7ab;
+  }
+
+  [data-theme="night"] {
+    color-scheme: dark;
+    --bg-app: #0b1120;
+    --bg-surface: #111827;
+    --bg-subtle: #1e293b;
+    --bg-card: #151f32;
+    --text-main: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --border-color: #334155;
+    --border-strong: #475569;
+    --color-primary: #14b8a6;
+    --color-primary-hover: #2dd4bf;
+    --color-primary-light: rgba(20, 184, 166, 0.12);
+    --color-primary-subtle: rgba(20, 184, 166, 0.2);
+    --color-primary-border: #0f766e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-family-sans);
+    background-color: var(--bg-app);
+    color: var(--text-main);
+    line-height: 1.75;
+    padding: 2rem 1rem 4rem 1rem;
+    min-height: 100vh;
+  }
+
+  .site-wrap {
+    max-width: 980px;
+    margin: 0 auto;
+  }
+
+  /* Header Topbar */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .brand-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+    color: var(--text-main);
+    font-weight: 800;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+  }
+  .brand-group img {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    object-fit: cover;
+  }
+  .brand-group span.badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    background: var(--color-primary-subtle);
+    color: var(--color-primary);
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--radius-full);
+    margin-left: 0.35rem;
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.88rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    transition: all var(--transition-fast);
+  }
+  .nav-btn:hover {
+    color: var(--color-primary);
+    border-color: var(--color-primary-border);
+    background: var(--color-primary-light);
+  }
+
+  .theme-toggle-group {
+    display: inline-flex;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-full);
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .theme-pill-btn {
+    background: none;
+    border: none;
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    padding: 0.3rem 0.7rem;
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    transition: all var(--transition-fast);
+  }
+  .theme-pill-btn.active, .theme-pill-btn:hover {
+    background: var(--color-primary);
+    color: #ffffff;
+  }
+
+  /* Breadcrumbs */
+  .breadcrumbs {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .breadcrumbs a {
+    color: var(--color-primary);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .breadcrumbs a:hover {
+    text-decoration: underline;
+  }
+  .breadcrumbs span.separator {
+    color: var(--text-light);
+  }
+
+  /* Hero Banner */
+  .article-hero {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 2.5rem 2rem;
+    margin-bottom: 2.5rem;
+    box-shadow: var(--shadow-sm);
+  }
+  .hero-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  .category-tag {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+    border: 1px solid var(--color-primary-border);
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-full);
+  }
+  .difficulty-tag {
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: var(--color-accent-light);
+    color: var(--color-accent);
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-full);
+  }
+  .read-time {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .article-title {
+    font-size: 2.25rem;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.03em;
+    color: var(--text-main);
+    margin-bottom: 1rem;
+  }
+  .article-subtitle {
+    font-size: 1.15rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+  }
+  .author-row {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border-color);
+    padding-top: 1.25rem;
+    flex-wrap: wrap;
+  }
+  .author-name {
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  /* Table of Contents */
+  .toc-box {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    border-left: 4px solid var(--color-primary);
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+  .toc-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-main);
+    margin-bottom: 0.85rem;
+  }
+  .toc-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 0.5rem 1.5rem;
+  }
+  .toc-list li a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .toc-list li a:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
+  .toc-list li a::before {
+    content: "§";
+    color: var(--color-primary);
+    font-weight: 700;
+  }
+
+  /* Article Content */
+  .article-content {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: var(--text-secondary);
+  }
+
+  .content-section {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 2.25rem 2rem;
+    margin-bottom: 2.5rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .section-heading {
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text-main);
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    border-bottom: 2px solid var(--border-color);
+    padding-bottom: 0.75rem;
+  }
+  .section-heading .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    color: #ffffff;
+    font-size: 0.88rem;
+    font-weight: 800;
+  }
+
+  .subsection-heading {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin: 1.5rem 0 0.85rem 0;
+  }
+
+  p { margin-bottom: 1.25rem; }
+  p:last-child { margin-bottom: 0; }
+
+  ul, ol {
+    margin-left: 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+  li { margin-bottom: 0.5rem; }
+
+  /* Diagram Container */
+  .diagram-container {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 1.5rem;
+    margin: 2rem 0;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+  }
+  .diagram-svg-wrapper {
+    max-width: 100%;
+    overflow-x: auto;
+    margin-bottom: 1rem;
+    border-radius: var(--radius-sm);
+  }
+  .diagram-svg-wrapper svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+  }
+  .figure-caption {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    text-align: left;
+    border-top: 1px solid var(--border-color);
+    padding-top: 0.85rem;
+  }
+  .figure-caption strong {
+    color: var(--text-main);
+  }
+
+  /* Scientific Tables */
+  .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    margin: 1.75rem 0;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+  }
+  table.scientific-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: left;
+  }
+  table.scientific-table th {
+    background: var(--bg-subtle);
+    color: var(--text-main);
+    font-weight: 700;
+    padding: 0.85rem 1rem;
+    border-bottom: 2px solid var(--border-strong);
+    white-space: nowrap;
+  }
+  table.scientific-table td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-secondary);
+  }
+  table.scientific-table tr:last-child td {
+    border-bottom: none;
+  }
+  table.scientific-table tr:nth-child(even) td {
+    background: rgba(15, 23, 42, 0.015);
+  }
+  [data-theme="night"] table.scientific-table tr:nth-child(even) td {
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  /* Callout Boxes */
+  .callout {
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0;
+    border-left: 4px solid;
+    font-size: 0.95rem;
+    line-height: 1.65;
+  }
+  .callout-title {
+    font-weight: 800;
+    margin-bottom: 0.4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.98rem;
+  }
+  .callout-concept {
+    background: var(--color-primary-light);
+    border-color: var(--color-primary);
+    color: var(--text-main);
+  }
+  .callout-concept .callout-title { color: var(--color-primary); }
+
+  .callout-tip {
+    background: var(--color-accent-light);
+    border-color: var(--color-accent);
+    color: var(--text-main);
+  }
+  .callout-tip .callout-title { color: var(--color-accent); }
+
+  .callout-alert {
+    background: #fff1f2;
+    border-color: #f43f5e;
+    color: #881337;
+  }
+  [data-theme="night"] .callout-alert {
+    background: rgba(244, 63, 94, 0.12);
+    color: #fecdd3;
+  }
+  .callout-alert .callout-title { color: #e11d48; }
+
+  /* Math & Formula Blocks */
+  .formula-box {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0;
+    font-family: var(--font-family-mono);
+    text-align: center;
+    font-size: 1.05rem;
+    color: var(--text-main);
+    overflow-x: auto;
+  }
+  .formula-box .formula-caption {
+    font-family: var(--font-family-sans);
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+  }
+
+  /* Related Articles Grid */
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.25rem;
+    margin: 1.5rem 0;
+  }
+  .related-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 1.25rem;
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: all var(--transition-fast);
+  }
+  .related-card:hover {
+    border-color: var(--color-primary);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+  .related-card h4 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 0.5rem;
+  }
+  .related-card p {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+    line-height: 1.5;
+  }
+  .related-card span.action-link {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  /* Interactive Tools Banner */
+  .tools-banner {
+    background: linear-gradient(135deg, var(--color-primary-light) 0%, var(--color-accent-light) 100%);
+    border: 1px solid var(--color-primary-border);
+    border-radius: var(--radius-lg);
+    padding: 2.25rem 2rem;
+    margin-bottom: 2.5rem;
+    text-align: center;
+  }
+  .tools-banner h3 {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--text-main);
+    margin-bottom: 0.75rem;
+  }
+  .tools-banner p {
+    font-size: 0.98rem;
+    color: var(--text-secondary);
+    max-width: 680px;
+    margin: 0 auto 1.5rem auto;
+  }
+  .tools-chips {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .tool-chip {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    padding: 0.55rem 1rem;
+    border-radius: var(--radius-full);
+    text-decoration: none;
+    color: var(--text-main);
+    font-weight: 700;
+    font-size: 0.88rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: all var(--transition-fast);
+  }
+  .tool-chip:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    transform: translateY(-2px);
+  }
+
+  /* Footer */
+  .footer {
+    border-top: 1px solid var(--border-color);
+    padding-top: 2.5rem;
+    margin-top: 3rem;
+  }
+  .footer-links {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .footer-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .footer-links a:hover {
+    color: var(--color-primary);
+  }
+  .footer-copy {
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  @media (max-width: 768px) {
+    body { padding: 1rem 0.75rem 3rem 0.75rem; }
+    .article-title { font-size: 1.75rem; }
+    .article-hero { padding: 1.75rem 1.25rem; }
+    .content-section { padding: 1.5rem 1.15rem; }
+    .tools-banner { padding: 1.75rem 1.25rem; }
+  }
+</style>
+</head>
+<body>
+  <div class="site-wrap">
+    <!-- Header Topbar -->
+    <header class="topbar">
+      <a href="/" class="brand-group">
+        <img src="/assets/icons/biobuddy-logo.png" alt="BioBuddy Logo" width="36" height="36">
+        <span>BioBuddy</span>
+        <span class="badge">Library</span>
+      </a>
+
+      <div class="topbar-actions">
+        <a href="/library" class="nav-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Library Hub
+        </a>
+        <a href="/resources" class="nav-btn">Study Guides</a>
+        <a href="/index.html#view-dashboard" class="nav-btn">Dashboard</a>
+
+        <!-- Theme Toggle -->
+        <div class="theme-toggle-group" role="group" aria-label="Theme Selector">
+          <button type="button" class="theme-pill-btn" data-theme="light">Light</button>
+          <button type="button" class="theme-pill-btn" data-theme="study">Study</button>
+          <button type="button" class="theme-pill-btn" data-theme="night">Night</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Breadcrumbs -->
+    <nav class="breadcrumbs" aria-label="Breadcrumbs">
+      <a href="/">Home</a>
+      <span class="separator">/</span>
+      <a href="/library">Learning Library</a>
+      <span class="separator">/</span>
+      <span aria-current="page">Glycolysis (EMP Pathway)</span>
+    </nav>
+
+    <!-- Article Hero Banner -->
+    <header class="article-hero">
+      <div class="hero-meta">
+        <span class="category-tag">Biochemistry &amp; Metabolism</span>
+        <span class="difficulty-tag">Core Foundation</span>
+        <span class="read-time">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          15 min read • Core Biochemical Curriculum
+        </span>
+      </div>
+
+      <h1 class="article-title">Glycolysis (Embden-Meyerhof-Parnas Pathway): 10 Enzymatic Steps, Bioenergetics, and Allosteric Regulation</h1>
+      <p class="article-subtitle">A detailed chemical and thermodynamic exploration of cytosolic glucose catabolism, coupled substrate-level phosphorylation, PFK-1 control, and downstream metabolic fates of pyruvate.</p>
+
+      <div class="author-row">
+        <div>Author: <span class="author-name">BioBuddy Academic Editorial Board</span></div>
+        <div>Scientific Reviewer: <span class="author-name">R. M. (Biochemistry &amp; Molecular Biology)</span></div>
+        <div>Curriculum: <span>GATE BT/XL, CSIR-NET Life Sciences, BSc &amp; MSc Syllabi</span></div>
+      </div>
+    </header>
+
+    <!-- Table of Contents -->
+    <nav class="toc-box" aria-label="Table of Contents">
+      <div class="toc-title">Table of Contents</div>
+      <ul class="toc-list">
+        <li><a href="#overview">1. Evolutionary Significance &amp; Compartmentalization</a></li>
+        <li><a href="#net-equation">2. Stoichiometry, Net Balance &amp; Energetics</a></li>
+        <li><a href="#preparatory-phase">3. Phase 1: Preparatory Phase (Steps 1–5)</a></li>
+        <li><a href="#payoff-phase">4. Phase 2: Payoff Phase (Steps 6–10)</a></li>
+        <li><a href="#scientific-diagram">5. Scientific Diagram: The 10 Enzymatic Reactions</a></li>
+        <li><a href="#allosteric-regulation">6. Allosteric Regulation &amp; Metabolic Checkpoints</a></li>
+        <li><a href="#pyruvate-fates">7. Alternative Metabolic Fates of Pyruvate</a></li>
+        <li><a href="#clinical-biotech">8. Clinical &amp; Industrial Relevance (Warburg Effect)</a></li>
+        <li><a href="#references">9. Academic References &amp; Authoritative Texts</a></li>
+      </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <article class="article-content">
+      <!-- Section 1 -->
+      <section id="overview" class="content-section">
+        <h2 class="section-heading"><span class="num">1</span> Evolutionary Significance &amp; Compartmentalization</h2>
+        <p><strong>Glycolysis</strong> (from the Greek <em>glykys</em>, sweet, and <em>lysis</em>, splitting), often designated the <strong>Embden-Meyerhof-Parnas (EMP) pathway</strong> in honor of Gustav Embden, Otto Meyerhof, and Jakub Karol Parnas, is the ancient metabolic sequence that catabolizes one six-carbon molecule of D-glucose into two three-carbon molecules of pyruvate.</p>
+        
+        <p>Evolving over 3.5 billion years ago in primordial anaerobic prokaryotes prior to the Great Oxidation Event, glycolysis requires zero molecular oxygen ((	ext{O}_2)) and is completely compartmentalized within the aqueous <strong>cytosol</strong> of virtually all living organisms—from primitive archaebacteria to mammalian hepatocytes and erythrocytes.</p>
+
+        <p>In addition to producing high-energy adenosine triphosphate (ATP) and reducing equivalents of nicotinamide adenine dinucleotide (NADH), the glycolytic pathway generates vital metabolic branch-point intermediates, including Glucose-6-phosphate (feeding the Pentose Phosphate Pathway for NADPH and ribose-5-phosphate synthesis) and Dihydroxyacetone phosphate (supplying glycerol-3-phosphate for triacylglycerol and phospholipid biosynthesis).</p>
+      </section>
+
+      <!-- Section 2 -->
+      <section id="net-equation" class="content-section">
+        <h2 class="section-heading"><span class="num">2</span> Stoichiometry, Net Chemical Balance &amp; Thermodynamics</h2>
+        <p>The overall degradation of D-glucose to pyruvate is an exergonic process coupled to the endergonic generation of ATP from ADP and inorganic phosphate ((	ext{P}_i)):</p>
+
+        <div class="formula-box">
+          $$	ext{D-Glucose} + 2	ext{NAD}^+ + 2	ext{ADP} + 2	ext{P}_i longrightarrow 2	ext{Pyruvate} + 2	ext{NADH} + 2	ext{H}^+ + 2	ext{ATP} + 2	ext{H}_2	ext{O}$$
+          <div class="formula-caption">Net stoichiometric equation of the Embden-Meyerhof-Parnas glycolytic pathway</div>
+        </div>
+
+        <h3 class="subsection-heading">Thermodynamic Free Energy Analysis</h3>
+        <p>Under standard biochemical conditions (pH 7.0, 25°C, 1 M reactant concentrations), the standard free energy change of complete glucose conversion to pyruvate is:</p>
+        <ul>
+          <li>(	ext{Glucose} longrightarrow 2	ext{Pyruvate} + 2	ext{H}_2	ext{O}quad (Delta G^{circprime} = -146,	ext{kJ/mol}))</li>
+          <li>(2	ext{ADP} + 2	ext{P}_i longrightarrow 2	ext{ATP} + 2	ext{H}_2	ext{O}quad (Delta G^{circprime} = +61.0,	ext{kJ/mol}))</li>
+          <li><strong>Net Standard Free Energy:</strong> (Delta G^{circprime} = -85.0,	ext{kJ/mol})</li>
+        </ul>
+        <p>Under physiological intracellular conditions, where reactant and product concentrations are kept in non-equilibrium states, the actual free energy change is approximately (Delta G approx -73,	ext{kJ/mol}), making the overall pathway overwhelmingly irreversible and thermodynamically spontaneous in the direction of pyruvate formation.</p>
+      </section>
+
+      <!-- Section 3 -->
+      <section id="preparatory-phase" class="content-section">
+        <h2 class="section-heading"><span class="num">3</span> Phase 1: The Preparatory (Energy Investment) Phase (Steps 1–5)</h2>
+        <p>In the first five enzymatic steps, glucose is activated by phosphorylation, isomerized, phosphorylated a second time, and cleaved into two interconvertible three-carbon triose phosphate isomers. This phase requires an <strong>investment of 2 moles of ATP</strong> per mole of glucose.</p>
+
+        <div class="table-responsive">
+          <table class="scientific-table">
+            <thead>
+              <tr>
+                <th>Step #</th>
+                <th>Enzyme</th>
+                <th>Substrates &rarr; Products</th>
+                <th>Type of Reaction</th>
+                <th>(Delta G^{circprime}) (kJ/mol)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Step 1</strong></td>
+                <td><strong>Hexokinase</strong> ((	ext{Mg}^{2+}))</td>
+                <td>Glucose + ATP &rarr; Glucose-6-Phosphate (G6P) + ADP</td>
+                <td>Phosphoryl transfer (Irreversible checkpoint)</td>
+                <td>-16.7</td>
+              </tr>
+              <tr>
+                <td><strong>Step 2</strong></td>
+                <td><strong>Phosphoglucose Isomerase</strong></td>
+                <td>G6P &rightleftharpoons; Fructose-6-Phosphate (F6P)</td>
+                <td>Aldose-to-ketose isomerization</td>
+                <td>+1.7</td>
+              </tr>
+              <tr>
+                <td><strong>Step 3</strong></td>
+                <td><strong>Phosphofructokinase-1 (PFK-1)</strong> ((	ext{Mg}^{2+}))</td>
+                <td>F6P + ATP &rarr; Fructose-1,6-Bisphosphate (F-1,6-BP) + ADP</td>
+                <td>Phosphoryl transfer (Committed, irreversible step)</td>
+                <td>-14.2</td>
+              </tr>
+              <tr>
+                <td><strong>Step 4</strong></td>
+                <td><strong>Aldolase</strong> (Fructose-1,6-bisphosphate aldolase)</td>
+                <td>F-1,6-BP &rightleftharpoons; Dihydroxyacetone phosphate (DHAP) + Glyceraldehyde-3-phosphate (G3P)</td>
+                <td>Retro-aldol cleavage</td>
+                <td>+23.8</td>
+              </tr>
+              <tr>
+                <td><strong>Step 5</strong></td>
+                <td><strong>Triose Phosphate Isomerase (TPI)</strong></td>
+                <td>DHAP &rightleftharpoons; Glyceraldehyde-3-Phosphate (G3P)</td>
+                <td>Triose isomerization (Kinetically perfect enzyme)</td>
+                <td>+7.5</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-concept">
+          <div class="callout-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            Key Concept: The Role of Phosphorylation in Trapping Intermediates
+          </div>
+          <p>Cell membranes contain specific GLUT transporter proteins for unphosphorylated D-glucose, but completely lack transporters for phosphorylated sugar anions. Phosphorylating glucose at carbon 6 imparts a net negative charge ((-2)), permanently trapping the sugar inside the cell and maintaining a downhill concentration gradient that drives continuous inward glucose diffusion.</p>
+        </div>
+      </section>
+
+      <!-- Section 4 -->
+      <section id="payoff-phase" class="content-section">
+        <h2 class="section-heading"><span class="num">4</span> Phase 2: The Payoff (Energy Generation) Phase (Steps 6–10)</h2>
+        <p>Because Step 4 produces two triose molecules (with DHAP being converted into a second molecule of G3P by TPI in Step 5), <strong>all reactions in Phase 2 occur twice per original molecule of glucose</strong>. This phase produces 4 moles of ATP and 2 moles of NADH, delivering a <strong>net yield of 2 ATP and 2 NADH</strong> per glucose.</p>
+
+        <div class="table-responsive">
+          <table class="scientific-table">
+            <thead>
+              <tr>
+                <th>Step #</th>
+                <th>Enzyme</th>
+                <th>Substrates &rarr; Products (per triose)</th>
+                <th>Bioenergetic Mechanism</th>
+                <th>(Delta G^{circprime}) (kJ/mol)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Step 6</strong></td>
+                <td><strong>Glyceraldehyde-3-Phosphate Dehydrogenase (GAPDH)</strong></td>
+                <td>G3P + (	ext{NAD}^+ + 	ext{P}_i) &rightleftharpoons; 1,3-Bisphosphoglycerate (1,3-BPG) + (	ext{NADH} + 	ext{H}^+)</td>
+                <td>Oxidation coupled to inorganic phosphorylation via active-site Cys thioester intermediate.</td>
+                <td>+6.3</td>
+              </tr>
+              <tr>
+                <td><strong>Step 7</strong></td>
+                <td><strong>Phosphoglycerate Kinase</strong> ((	ext{Mg}^{2+}))</td>
+                <td>1,3-BPG + ADP &rightleftharpoons; 3-Phosphoglycerate (3-PG) + ATP</td>
+                <td><strong>First substrate-level phosphorylation</strong>. Coupled exergonic transfer paying back initial ATP debt.</td>
+                <td>-18.5</td>
+              </tr>
+              <tr>
+                <td><strong>Step 8</strong></td>
+                <td><strong>Phosphoglycerate Mutase</strong></td>
+                <td>3-PG &rightleftharpoons; 2-Phosphoglycerate (2-PG)</td>
+                <td>Phosphoryl shift via phospho-histidine enzyme intermediate and 2,3-BPG cofactor.</td>
+                <td>+4.4</td>
+              </tr>
+              <tr>
+                <td><strong>Step 9</strong></td>
+                <td><strong>Enolase</strong> ((	ext{Mg}^{2+}))</td>
+                <td>2-PG &rightleftharpoons; Phosphoenolpyruvate (PEP) + (	ext{H}_2	ext{O})</td>
+                <td>Dehydration creating an enol phosphate with exceptionally high group transfer potential ((Delta G^{circprime} = -61.9,	ext{kJ/mol})).</td>
+                <td>+7.5</td>
+              </tr>
+              <tr>
+                <td><strong>Step 10</strong></td>
+                <td><strong>Pyruvate Kinase</strong> ((	ext{Mg}^{2+}/	ext{K}^+))</td>
+                <td>PEP + ADP &rarr; Pyruvate + ATP</td>
+                <td><strong>Second substrate-level phosphorylation</strong>. Tautomerization of enolpyruvate to ketopyruvate drives irreversible ATP generation.</td>
+                <td>-31.4</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 5: Scientific Diagram -->
+      <section id="scientific-diagram" class="content-section">
+        <h2 class="section-heading"><span class="num">5</span> Scientific Diagram: The 10 Enzymatic Reactions of Glycolysis</h2>
+        <p>The following authoritative schematic displays the sequential molecular structures, enzyme names, cofactor requirements, and ATP/NADH stoichiometry governing the complete pathway:</p>
+
+        <div class="diagram-container">
+          <div class="diagram-svg-wrapper">
+            <svg viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Glycolytic Pathway">
+  <rect width="100%" height="100%" fill="var(--bg-surface, #ffffff)" rx="12"/>
+  <text x="30" y="38" font-family="system-ui, sans-serif" font-size="18" font-weight="800" fill="#0f172a">GLYCOLYSIS: THE EMBDEN-MEYERHOF-PARNAS PATHWAY</text>
+  <text x="30" y="58" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#0d9488">10-Step Cytosolic Breakdown: Glucose (6C) → 2 Pyruvate (3C) [Net 2 ATP + 2 NADH]</text>
+
+  <!-- Left: Preparatory Phase (Investment) -->
+  <g transform="translate(40, 85)">
+    <rect width="330" height="385" rx="10" fill="#fef2f2" stroke="#f87171" stroke-width="2"/>
+    <rect x="0" y="0" width="330" height="32" rx="8" fill="#ef4444"/>
+    <text x="165" y="21" font-family="system-ui, sans-serif" font-size="12" font-weight="800" fill="#ffffff" text-anchor="middle">PREPARATORY PHASE (INVESTS 2 ATP)</text>
+
+    <!-- Substrate Boxes -->
+    <rect x="25" y="45" width="130" height="32" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="90" y="65" font-family="system-ui, sans-serif" font-size="11" font-weight="800" fill="#0f172a" text-anchor="middle">Glucose (6C)</text>
+
+    <!-- Step 1 ATP -> ADP -->
+    <path d="M 90,77 L 90,115" stroke="#ef4444" stroke-width="2.5" marker-end="url(#rfArrow)"/>
+    <text x="105" y="98" font-family="system-ui, sans-serif" font-size="9" font-weight="700" fill="#dc2626">Hexokinase (-1 ATP)</text>
+
+    <rect x="25" y="115" width="130" height="32" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="90" y="135" font-family="system-ui, sans-serif" font-size="10" font-weight="800" fill="#0f172a" text-anchor="middle">Glucose-6-P</text>
+
+    <path d="M 90,147 L 90,175" stroke="#64748b" stroke-width="2" marker-end="url(#rfArrow)"/>
+    <text x="105" y="165" font-family="system-ui, sans-serif" font-size="8" font-weight="600" fill="#64748b">Phosphohexose Isom</text>
+
+    <rect x="25" y="175" width="130" height="32" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="90" y="195" font-family="system-ui, sans-serif" font-size="10" font-weight="800" fill="#0f172a" text-anchor="middle">Fructose-6-P</text>
+
+    <!-- Step 3 PFK-1 (Committed) -->
+    <path d="M 90,207 L 90,245" stroke="#ef4444" stroke-width="2.5" marker-end="url(#rfArrow)"/>
+    <text x="105" y="228" font-family="system-ui, sans-serif" font-size="9" font-weight="800" fill="#b91c1c">PFK-1 (-1 ATP) ⚡</text>
+
+    <rect x="25" y="245" width="130" height="32" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="90" y="265" font-family="system-ui, sans-serif" font-size="10" font-weight="800" fill="#0f172a" text-anchor="middle">Fructose-1,6-BP</text>
+
+    <!-- Step 4 Aldolase Split -->
+    <path d="M 90,277 L 50,315" stroke="#64748b" stroke-width="2" marker-end="url(#rfArrow)"/>
+    <path d="M 90,277 L 130,315" stroke="#64748b" stroke-width="2" marker-end="url(#rfArrow)"/>
+    <text x="145" y="295" font-family="system-ui, sans-serif" font-size="9" font-weight="700" fill="#0f172a">Aldolase cleavage</text>
+
+    <rect x="15" y="315" width="70" height="30" rx="4" fill="#fee2e2" stroke="#ef4444"/>
+    <text x="50" y="334" font-family="system-ui, sans-serif" font-size="9" font-weight="700" fill="#991b1b" text-anchor="middle">DHAP</text>
+
+    <rect x="105" y="315" width="70" height="30" rx="4" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="140" y="334" font-family="system-ui, sans-serif" font-size="9" font-weight="800" fill="#14532d" text-anchor="middle">G3P (GAP)</text>
+
+    <path d="M 85,330 L 105,330" stroke="#f59e0b" stroke-width="2"/>
+    <text x="95" y="325" font-family="system-ui, sans-serif" font-size="8" font-weight="800" fill="#b45309" text-anchor="middle">TPI</text>
+  </g>
+
+  <!-- Big Arrow linking Phases -->
+  <path d="M 375,270 L 415,270" stroke="#0284c7" stroke-width="4" marker-end="url(#rfArrow)"/>
+  <text x="395" y="255" font-family="system-ui, sans-serif" font-size="9" font-weight="900" fill="#0284c7" text-anchor="middle">x2 G3P</text>
+
+  <!-- Right: Payoff Phase -->
+  <g transform="translate(420, 85)">
+    <rect width="340" height="385" rx="10" fill="#f0fdf4" stroke="#4ade80" stroke-width="2"/>
+    <rect x="0" y="0" width="340" height="32" rx="8" fill="#16a34a"/>
+    <text x="170" y="21" font-family="system-ui, sans-serif" font-size="12" font-weight="800" fill="#ffffff" text-anchor="middle">PAYOFF PHASE (YIELDS 4 ATP + 2 NADH)</text>
+
+    <rect x="35" y="45" width="150" height="32" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="110" y="65" font-family="system-ui, sans-serif" font-size="10" font-weight="800" fill="#0f172a" text-anchor="middle">2x G3P (3-Carbon)</text>
+
+    <!-- Step 6: GAPDH (+2 NADH) -->
+    <path d="M 110,77 L 110,120" stroke="#16a34a" stroke-width="2.5" marker-end="url(#rfArrow)"/>
+    <text x="125" y="100" font-family="system-ui, sans-serif" font-size="9" font-weight="800" fill="#15803d">+2 NADH (GAPDH)</text>
+
+    <rect x="35" y="120" width="150" height="32" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="110" y="140" font-family="system-ui, sans-serif" font-size="10" font-weight="800" fill="#0f172a" text-anchor="middle">2x 1,3-Bisphosphoglycerate</text>
+
+    <!-- Step 7: +2 ATP -->
+    <path d="M 110,152 L 110,195" stroke="#16a34a" stroke-width="2.5" marker-end="url(#rfArrow)"/>
+    <text x="125" y="175" font-family="system-ui, sans-serif" font-size="9" font-weight="800" fill="#15803d">+2 ATP (Substrate-level)</text>
+
+    <rect x="35" y="195" width="150" height="32" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="110" y="215" font-family="system-ui, sans-serif" font-size="10" font-weight="800" fill="#0f172a" text-anchor="middle">2x 3-Phosphoglycerate</text>
+
+    <path d="M 110,227 L 110,265" stroke="#64748b" stroke-width="2" marker-end="url(#rfArrow)"/>
+    <text x="125" y="250" font-family="system-ui, sans-serif" font-size="8" font-weight="600" fill="#64748b">Mutase &amp; Enolase (-2 H2O)</text>
+
+    <rect x="35" y="265" width="150" height="32" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="110" y="285" font-family="system-ui, sans-serif" font-size="10" font-weight="800" fill="#0f172a" text-anchor="middle">2x Phosphoenolpyruvate (PEP)</text>
+
+    <!-- Step 10: Pyruvate Kinase (+2 ATP) -->
+    <path d="M 110,297 L 110,340" stroke="#16a34a" stroke-width="2.5" marker-end="url(#rfArrow)"/>
+    <text x="125" y="320" font-family="system-ui, sans-serif" font-size="9" font-weight="800" fill="#15803d">+2 ATP (Pyruvate Kinase)</text>
+
+    <rect x="35" y="340" width="150" height="32" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+    <text x="110" y="360" font-family="system-ui, sans-serif" font-size="12" font-weight="900" fill="#14532d" text-anchor="middle">2x PYRUVATE (3C)</text>
+  </g>
+</svg>
+          </div>
+          <div class="figure-caption">
+            <strong>Figure 1: The 10-Step Embden-Meyerhof-Parnas Glycolytic Pathway.</strong> Tracing the preparatory phase (Steps 1–5, consuming 2 ATP) and the payoff phase (Steps 6–10, yielding 4 ATP and 2 NADH). Irreversible allosteric control nodes (Hexokinase, PFK-1, Pyruvate Kinase) are highlighted.
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 6 -->
+      <section id="allosteric-regulation" class="content-section">
+        <h2 class="section-heading"><span class="num">6</span> Allosteric Regulation &amp; Metabolic Checkpoints</h2>
+        <p>Glycolytic flux is stringently coordinated to meet the cell’s fluctuating demands for ATP and biosynthetic precursors. Regulation occurs primarily at the three physiologically irreversible steps possessing large negative (Delta G) values:</p>
+
+        <h3 class="subsection-heading">1. Phosphofructokinase-1 (PFK-1): The Primary Pacemaker</h3>
+        <p>PFK-1 catalyzes the committed step of glycolysis and serves as the master metabolic valve:</p>
+        <ul>
+          <li><strong>Allosteric Inhibitors:</strong>
+            <ul>
+              <li><strong>High ATP:</strong> ATP binds to a dedicated low-affinity regulatory site, shifting the enzyme from the active R (relaxed) state to the inactive T (taut) state and lowering its affinity for F6P.</li>
+              <li><strong>Citrate:</strong> High cytosolic citrate signals that the Citric Acid Cycle is saturated with fuel, potentiating the inhibitory effect of ATP.</li>
+              <li><strong>Hydrogen ions ((	ext{H}^+)):</strong> Intracellular acidification (acidosis) inhibits PFK-1, protecting the cell against catastrophic lactate overproduction.</li>
+            </ul>
+          </li>
+          <li><strong>Allosteric Activators:</strong>
+            <ul>
+              <li><strong>AMP and ADP:</strong> Overcome ATP inhibition, signaling cellular energy deficit.</li>
+              <li><strong>Fructose 2,6-bisphosphate (F-2,6-BP):</strong> The most potent physiological activator. Synthesized by the bifunctional enzyme PFK-2/FBPase-2 under insulin stimulation in the liver, F-2,6-BP relieves ATP inhibition and dramatically accelerates glycolytic throughput.</li>
+            </ul>
+          </li>
+        </ul>
+
+        <h3 class="subsection-heading">2. Hexokinase vs Glucokinase (Step 1)</h3>
+        <p>Most tissues express Hexokinase isozymes I–III, which possess high affinity for glucose ((K_m approx 0.1,	ext{mM})) and are allosterically inhibited by their own product, Glucose-6-phosphate. In contrast, liver parenchymal cells and pancreatic (eta)-cells express <strong>Hexokinase IV (Glucokinase)</strong>, which has a much lower affinity ((K_m approx 10,	ext{mM})), is not inhibited by G6P, and is regulated by reversible nuclear sequestration by Glucokinase Regulatory Protein (GKRP).</p>
+
+        <h3 class="subsection-heading">3. Pyruvate Kinase (Step 10)</h3>
+        <p>Pyruvate kinase is allosterically activated by <strong>Fructose-1,6-bisphosphate</strong> in a feedforward mechanism, ensuring that intermediates flowing through Phase 1 are rapidly processed through Phase 2. It is allosterically inhibited by high ATP, Acetyl-CoA, and long-chain fatty acids. In the liver, the L-isozyme is further controlled by hormonal phosphorylation: glucagon stimulates protein kinase A (PKA), which phosphorylates and inactivates pyruvate kinase, shutting down liver glycolysis during fasting to conserve glucose for the brain.</p>
+      </section>
+
+      <!-- Section 7 -->
+      <section id="pyruvate-fates" class="content-section">
+        <h2 class="section-heading"><span class="num">7</span> Alternative Metabolic Fates of Pyruvate &amp; Redox Homeostasis</h2>
+        <p>Glycolysis consumes 2 moles of (	ext{NAD}^+) in Step 6 (GAPDH). Because cytosolic (	ext{NAD}^+) concentrations are finite ((sim 10^{-5},	ext{M})), glycolysis will arrest within milliseconds unless (	ext{NADH}) is continuously re-oxidized back to (	ext{NAD}^+):</p>
+
+        <div class="table-responsive">
+          <table class="scientific-table">
+            <thead>
+              <tr>
+                <th>Metabolic Fate</th>
+                <th>Physiological Context</th>
+                <th>Key Catalytic Enzyme</th>
+                <th>Mechanism of (	ext{NAD}^+) Regeneration</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Aerobic Cellular Respiration</strong></td>
+                <td>Abundant oxygen; cells with functional mitochondria.</td>
+                <td>Pyruvate Dehydrogenase Complex (PDH)</td>
+                <td>Pyruvate enters mitochondria via Mitochondrial Pyruvate Carrier (MPC), converted to Acetyl-CoA. Cytosolic NADH electrons transferred via Malate-Aspartate or Glycerol-3-Phosphate shuttles to the Electron Transport Chain (ETC).</td>
+              </tr>
+              <tr>
+                <td><strong>Homolactic Fermentation</strong></td>
+                <td>Hypoxic muscle tissue during vigorous contraction; mature erythrocytes lacking mitochondria.</td>
+                <td>Lactate Dehydrogenase (LDH)</td>
+                <td>Pyruvate + (	ext{NADH} + 	ext{H}^+ ightleftharpoons) L-Lactate + (	ext{NAD}^+). (Delta G^{circprime} = -25.1,	ext{kJ/mol}). Regenerates cytosolic (	ext{NAD}^+) instantly without oxygen. Lactate recycled by liver gluconeogenesis (Cori Cycle).</td>
+              </tr>
+              <tr>
+                <td><strong>Alcoholic Fermentation</strong></td>
+                <td>Anaerobic yeasts (<em>Saccharomyces cerevisiae</em>) and specific microorganisms.</td>
+                <td>Pyruvate Decarboxylase (TPP) &amp; Alcohol Dehydrogenase (ADH)</td>
+                <td>Two-step conversion: (1) Decarboxylation of pyruvate to acetaldehyde + (	ext{CO}_2); (2) Reduction of acetaldehyde to ethanol, re-oxidizing (	ext{NADH}) to (	ext{NAD}^+). Foundation of brewing and industrial biofuel production.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section 8 -->
+      <section id="clinical-biotech" class="content-section">
+        <h2 class="section-heading"><span class="num">8</span> Clinical &amp; Industrial Relevance: The Warburg Effect</h2>
+        <h3 class="subsection-heading">The Warburg Effect in Oncology</h3>
+        <p>In 1924, Nobel laureate Otto Warburg observed that malignant cancer cells consume glucose at rates up to 200 times higher than normal tissues and ferment it predominantly into lactate, even when ample oxygen is present to support oxidative phosphorylation. This metabolic phenomenon is termed <strong>aerobic glycolysis</strong> (the Warburg effect).</p>
+        
+        <p>Tumor cells achieve this through transcriptional upregulation of glucose transporters (GLUT1, GLUT3), Hexokinase II, and the low-affinity fetal M2 isoform of pyruvate kinase (PKM2), driven by oncogenic activation of HIF-1(alpha) (hypoxia-inducible factor 1(alpha)) and Myc. Shunting carbon into aerobic glycolysis supplies malignant cells with abundant glycolytic intermediates for rapid macromolecular biosynthesis (nucleotides, lipids, amino acids) required for relentless proliferation.</p>
+
+        <div class="callout callout-tip">
+          <div class="callout-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            Clinical Application: PET Imaging with (^{18}	ext{F})-FDG
+          </div>
+          <p>Because malignant tumors exhibit avid glucose uptake, clinical oncology visualizes primary tumors and distant metastases using Positron Emission Tomography (PET) with the glucose analog <strong>2-deoxy-2-([^{18}	ext{F}]	ext{fluoro-D-glucose (}^{18}	ext{F}	ext{-FDG)})</strong>. Hexokinase phosphorylates (^{18}	ext{F})-FDG into (^{18}	ext{F})-FDG-6-phosphate, which cannot be isomerized by phosphoglucose isomerase and becomes metabolically trapped inside tumor cells, illuminating active lesions.</p>
+        </div>
+      </section>
+
+      <!-- Section 9: References -->
+      <section id="references" class="content-section">
+        <h2 class="section-heading"><span class="num">9</span> Academic References &amp; Authoritative Literature</h2>
+        <ol style="margin-left: 1.5rem; line-height: 1.8;">
+          <li><strong>Nelson, D. L., &amp; Cox, M. M.</strong> (2021). <em>Lehninger Principles of Biochemistry</em> (8th ed.). Macmillan Learning, New York.</li>
+          <li><strong>Berg, J. M., Tymoczko, J. L., Gatto, G. J., &amp; Stryer, L.</strong> (2019). <em>Biochemistry</em> (9th ed.). W. H. Freeman and Company, New York.</li>
+          <li><strong>Warburg, O.</strong> (1956). On the origin of cancer cells. <em>Science</em>, 123(3191), 309–314.</li>
+          <li><strong>Vander Heiden, M. G., Cantley, L. C., &amp; Thompson, C. B.</strong> (2009). Understanding the Warburg effect: the metabolic requirements of cell proliferation. <em>Science</em>, 324(5930), 1029–1033.</li>
+          <li><strong>Lunt, S. Y., &amp; Vander Heiden, M. G.</strong> (2011). Aerobic glycolysis: meeting the metabolic requirements of cell proliferation. <em>Annual Review of Cell and Developmental Biology</em>, 27, 441–464.</li>
+        </ol>
+      </section>
+
+      <!-- Related Articles Section -->
+      <section class="content-section">
+        <h2 class="section-heading">Related Biotechnology Guides in Library</h2>
+        <div class="related-grid">
+          <a href="/library/sds-page" class="related-card">
+            <div>
+              <span class="category-tag">Analytical Techniques</span>
+              <h4 style="margin-top: 0.5rem;">SDS-PAGE Protein Electrophoresis</h4>
+              <p>Explore protein isolation, Laemmli buffer chemistry, and molecular weight calibration used to characterize metabolic enzymes.</p>
+            </div>
+            <span class="action-link">Read Guide &rarr;</span>
+          </a>
+
+          <a href="/library/pcr" class="related-card">
+            <div>
+              <span class="category-tag">Molecular Biology</span>
+              <h4 style="margin-top: 0.5rem;">Polymerase Chain Reaction (PCR)</h4>
+              <p>Thermal cycling kinetics, Taq vs Pfu fidelity, primer design, and diagnostic amplifications.</p>
+            </div>
+            <span class="action-link">Read Guide &rarr;</span>
+          </a>
+
+          <a href="/library/crispr-cas9" class="related-card">
+            <div>
+              <span class="category-tag">Genomics &amp; Editing</span>
+              <h4 style="margin-top: 0.5rem;">CRISPR-Cas9 Molecular Architecture</h4>
+              <p>Targeted genome engineering: Cas9 domain organization, sgRNA design, PAM mechanics, and cellular repair pathways.</p>
+            </div>
+            <span class="action-link">Read Guide &rarr;</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Interactive Tools Banner -->
+      <section class="tools-banner">
+        <h3>Calculate Metabolic Yields with BioBuddy Interactive Tools</h3>
+        <p>Explore biochemical solution prep, calculate enzyme dilution molarities, and interrogate biochemical pathways with AI assistance.</p>
+        <div class="tools-chips">
+          <a href="/index.html#view-lab-calculator" class="tool-chip">📊 BioExcel Molarity &amp; Buffer Calculator</a>
+          <a href="/index.html#view-diagram-hub" class="tool-chip">📐 56 Interactive Diagrams</a>
+          <a href="/index.html#view-sequence-lab" class="tool-chip">🧬 Virtual Sequence Lab</a>
+          <a href="/index.html#view-bioinformatics" class="tool-chip">🔍 NCBI BLAST Tool</a>
+          <a href="/index.html#view-ai-tutor" class="tool-chip">🤖 Ask AI Biotechnology Tutor</a>
+        </div>
+      </section>
+    </article>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-links">
+        <a href="/library">Learning Library</a>
+        <a href="/resources">Curriculum Resources</a>
+        <a href="/about">About BioBuddy</a>
+        <a href="/contact">Contact Academic Desk</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Service</a>
+      </div>
+      <p class="footer-copy">
+        BioBuddy is an academic biotechnology learning, laboratory simulation, and examination preparation platform.<br>
+        Curriculum aligned with university BSc/MSc biotechnology standards and competitive examinations (GATE BT/XL, CSIR-NET Life Sciences, ICMR-JRF, DBT-BET).<br>
+        Direct academic inquiries to: <strong>biobuddy.contact@gmail.com</strong> • &copy; 2026 BioBuddy. All rights reserved.
+      </p>
+    </footer>
+  </div>
+
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Theme switcher buttons
+      var currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+      var themeBtns = document.querySelectorAll('.theme-pill-btn');
+      themeBtns.forEach(function(btn) {
+        if (btn.getAttribute('data-theme') === currentTheme) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+        btn.addEventListener('click', function() {
+          var selected = this.getAttribute('data-theme');
+          document.documentElement.setAttribute('data-theme', selected);
+          localStorage.setItem('biobuddy_theme', selected);
+          localStorage.setItem('biobuddy_academic_theme', selected);
+          themeBtns.forEach(function(b) { b.classList.remove('active'); });
+          this.classList.add('active');
+        });
+      });
+    });
+  </script>
+
+</body>
+</html>
