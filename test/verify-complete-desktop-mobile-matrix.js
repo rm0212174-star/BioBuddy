@@ -6,7 +6,7 @@ const assert = require('node:assert');
 const WebSocket = require('ws');
 
 const ARTIFACT_DIR = 'C:\\Users\\ACER\\.gemini\\antigravity\\brain\\042b85dc-93d5-46b2-a324-670841e3beab';
-const TARGET_URL = process.env.TEST_TARGET_URL || null;
+const TARGET_URL = process.argv[2] || process.env.TEST_TARGET_URL || null;
 
 function findBrowserBinary() {
   const edgePath = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
@@ -229,6 +229,11 @@ async function runMatrix(targetBaseUrl) {
         // Capture evidence screenshots for primary viewports
         if (vp.w === 1440 || vp.w === 390) {
           const modeTag = vp.isMobile ? 'mobile' : 'desktop';
+          const filename = targetBaseUrl.includes('render') 
+            ? `live-evidence-${modeTag}-${target.key}-${vp.w}.png`
+            : `evidence-${modeTag}-${target.key}-${vp.w}.png`;
+          await captureScreenshot(cdp, filename);
+          // Also save to default name for consistency
           await captureScreenshot(cdp, `evidence-${modeTag}-${target.key}-${vp.w}.png`);
         }
       }
