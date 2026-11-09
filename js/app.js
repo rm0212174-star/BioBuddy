@@ -7447,6 +7447,20 @@ Please provide a rigorous biological interpretation of this experimental dataset
         return;
       }
 
+      if (target === 'about' || target === 'about-us' || href === '/about' || href.endsWith('/about')) {
+        e.preventDefault();
+        closeMobileSidebar();
+        window.location.href = '/about';
+        return;
+      }
+
+      if (target === 'resources' || target === 'learning-resources' || href === '/resources' || href.endsWith('/resources')) {
+        e.preventDefault();
+        closeMobileSidebar();
+        window.location.href = '/resources';
+        return;
+      }
+
       if (!href.startsWith('#') && !target) {
         closeMobileSidebar();
         return;
@@ -7486,6 +7500,20 @@ Please provide a rigorous biological interpretation of this experimental dataset
       e.preventDefault();
       closeMobileSidebar();
       window.location.href = '/contact';
+      return;
+    }
+
+    if (dest === 'about' || dest === 'about-us') {
+      e.preventDefault();
+      closeMobileSidebar();
+      window.location.href = '/about';
+      return;
+    }
+
+    if (dest === 'resources' || dest === 'learning-resources') {
+      e.preventDefault();
+      closeMobileSidebar();
+      window.location.href = '/resources';
       return;
     }
 

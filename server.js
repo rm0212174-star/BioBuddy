@@ -6631,6 +6631,8 @@ const ALLOWED_STATIC_EXTENSIONS = new Set([
 const ALLOWED_ROOT_FILES = new Set([
   '',
   'index.html',
+  'about.html',
+  'resources.html',
   'privacy.html',
   'terms.html',
   'contact.html',
@@ -6747,6 +6749,10 @@ function serveStatic(req, res, parsedUrl) {
   let normalizedPathname = decodedPath.replace(/\\/g, '/');
   if (normalizedPathname === '/' || normalizedPathname === '') {
     normalizedPathname = '/index.html';
+  } else if (normalizedPathname === '/about' || normalizedPathname === '/about/') {
+    normalizedPathname = '/about.html';
+  } else if (normalizedPathname === '/resources' || normalizedPathname === '/resources/') {
+    normalizedPathname = '/resources.html';
   } else if (normalizedPathname === '/privacy' || normalizedPathname === '/privacy/') {
     normalizedPathname = '/privacy.html';
   } else if (normalizedPathname === '/terms' || normalizedPathname === '/terms/') {

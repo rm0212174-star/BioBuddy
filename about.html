@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <title>About BioBuddy — AI Biotechnology Learning & Examination Platform</title>
+  <meta name="description" content="Discover BioBuddy's academic mission, educational philosophy, interactive biotechnology tools, curriculum guides, and team leadership for life sciences scholars.">
+  <link rel="canonical" href="https://biobuddy-2wq3.onrender.com/about">
+  <meta name="google-site-verification" content="ptEqV2XjDyPi0CwomLHil5wDz0BRNoJFl5aVBOb7fuk">
+  
+  <!-- Open Graph / Meta -->
+  <meta property="og:title" content="About BioBuddy — AI Biotechnology Learning & Examination Platform">
+  <meta property="og:description" content="Bridging the gap between molecular biology theory and laboratory practice for biotechnology students and examination scholars.">
+  <meta property="og:url" content="https://biobuddy-2wq3.onrender.com/about">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://biobuddy-2wq3.onrender.com/assets/icons/biobuddy-logo.png">
+
+  <!-- Icons -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32x32.png">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Google AdSense Verification & Script -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2898509186877238" crossorigin="anonymous"></script>
+
+  <!-- Early Theme Initialization -->
+  <script>
+    (function() {
+      try {
+        var t = localStorage.getItem('biobuddy_theme') || localStorage.getItem('biobuddy_academic_theme');
+        if (t === 'dark') t = 'night';
+        if (t && ['light', 'study', 'night'].indexOf(t) !== -1) {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- JSON-LD Structured Data: EducationalOrganization & AboutPage -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "EducationalOrganization",
+    "name": "BioBuddy",
+    "url": "https://biobuddy-2wq3.onrender.com",
+    "logo": "https://biobuddy-2wq3.onrender.com/assets/icons/biobuddy-logo.png",
+    "description": "Academic AI biotechnology learning, laboratory simulation, and competitive examination platform for life sciences scholars.",
+    "founder": {
+      "@type": "Person",
+      "name": "R. M."
+    },
+    "knowsAbout": [
+      "Biotechnology",
+      "Molecular Biology",
+      "Bioinformatics",
+      "Biochemistry",
+      "Genetics",
+      "Cell Biology",
+      "Microbiology",
+      "Immunology",
+      "Laboratory Instrumentation",
+      "GATE Life Sciences Examination",
+      "CSIR NET Life Sciences"
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      color-scheme: light;
+      --color-primary: #0d9488;
+      --color-primary-hover: #0f766e;
+      --color-primary-light: #f0fdfa;
+      --color-primary-subtle: #ccfbf1;
+      --color-primary-border: #99f6e4;
+      --color-accent: #0284c7;
+      --color-accent-light: #f0f9ff;
+      --color-accent-subtle: #e0f2fe;
+      --bg-app: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-hover: rgba(15, 23, 42, 0.04);
+      --text-main: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --text-light: #94a3b8;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.07);
+      --shadow-lg: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+      --font-family-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-family-mono: 'JetBrains Mono', monospace;
+      --transition-fast: 0.18s ease;
+    }
+
+    [data-theme="study"] {
+      --bg-app: #fcf9f2;
+      --bg-surface: #fffdf9;
+      --bg-subtle: #f4ecdf;
+      --text-main: #382e29;
+      --text-secondary: #5c4f46;
+      --text-muted: #857468;
+      --border-color: #e5dac7;
+      --color-primary: #8a5836;
+      --color-primary-hover: #734526;
+      --color-primary-light: #f6ecdf;
+      --color-primary-subtle: #eddcc8;
+      --color-primary-border: #dec7ab;
+    }
+
+    [data-theme="night"] {
+      color-scheme: dark;
+      --bg-app: #0b1120;
+      --bg-surface: #111827;
+      --bg-subtle: #1e293b;
+      --text-main: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --color-primary: #14b8a6;
+      --color-primary-hover: #2dd4bf;
+      --color-primary-light: rgba(20, 184, 166, 0.12);
+      --color-primary-subtle: rgba(20, 184, 166, 0.2);
+      --color-primary-border: #0f766e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-family-sans);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.75;
+      padding: 2.5rem 1rem 4rem 1rem;
+      min-height: 100vh;
+    }
+
+    .about-container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .about-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--color-primary);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 0.5rem 0.85rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      transition: all var(--transition-fast);
+    }
+    .nav-back:hover {
+      background: var(--color-primary-light);
+      border-color: var(--color-primary);
+    }
+    .nav-back svg { width: 16px; height: 16px; }
+
+    .theme-toggle-group {
+      display: inline-flex;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-full);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .theme-pill-btn {
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      transition: all var(--transition-fast);
+    }
+    .theme-pill-btn.active {
+      background: var(--color-primary);
+      color: #ffffff;
+    }
+
+    .about-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 3.5rem 3rem;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+    @media (max-width: 768px) {
+      .about-card { padding: 2rem 1.25rem; }
+    }
+
+    .about-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-accent) 100%);
+    }
+
+    .about-header {
+      margin-bottom: 2.5rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .brand-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--color-primary-subtle);
+      color: var(--color-primary);
+      padding: 0.3rem 0.75rem;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border: 1px solid var(--color-primary-border);
+    }
+
+    .brand-logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .brand-logo {
+      width: 64px;
+      height: 64px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    h1.page-title {
+      font-size: 2.25rem;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      margin-bottom: 0.75rem;
+    }
+    p.page-lead {
+      font-size: 1.15rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      max-width: 760px;
+    }
+
+    h2.section-heading {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 2.75rem 0 1rem 0;
+      letter-spacing: -0.015em;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+    h2.section-heading::before {
+      content: '';
+      display: inline-block;
+      width: 4px;
+      height: 1.2em;
+      background: var(--color-primary);
+      border-radius: 2px;
+    }
+
+    h3.sub-heading {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 1.5rem 0 0.5rem 0;
+    }
+
+    p {
+      margin-bottom: 1.25rem;
+      color: var(--text-secondary);
+      font-size: 1rem;
+    }
+
+    ul, ol {
+      margin-bottom: 1.5rem;
+      padding-left: 1.75rem;
+      color: var(--text-secondary);
+    }
+    li { margin-bottom: 0.6rem; }
+    li strong { color: var(--text-main); }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+      margin: 1.75rem 0 2.25rem 0;
+    }
+
+    .feature-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      transition: transform var(--transition-fast), border-color var(--transition-fast);
+    }
+    .feature-card:hover {
+      border-color: var(--color-primary);
+      transform: translateY(-2px);
+    }
+    .feature-card-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--color-primary-light);
+      color: var(--color-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+      border: 1px solid var(--color-primary-border);
+    }
+    .feature-card h4 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 0.4rem;
+    }
+    .feature-card p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .highlight-box {
+      background: linear-gradient(135deg, var(--bg-subtle) 0%, var(--color-primary-light) 100%);
+      border: 1px solid var(--color-primary-border);
+      border-radius: var(--radius-md);
+      padding: 1.75rem;
+      margin: 2rem 0;
+    }
+    .highlight-box h3 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--color-primary);
+      margin-bottom: 0.5rem;
+    }
+    .highlight-box p {
+      margin: 0;
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+    }
+
+    .audience-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin: 1rem 0 1.5rem 0;
+    }
+    .audience-pill {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.4rem 0.85rem;
+      border-radius: var(--radius-full);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .disclaimer-card {
+      background: var(--bg-subtle);
+      border-left: 4px solid #f59e0b;
+      padding: 1.25rem 1.5rem;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin: 2rem 0;
+    }
+    .disclaimer-card strong { color: var(--text-main); }
+    .disclaimer-card p { margin: 0; font-size: 0.9rem; color: var(--text-secondary); }
+
+    .about-footer {
+      text-align: center;
+      margin-top: 3rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border-color);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .footer-links-row {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.75rem;
+    }
+    .footer-links-row a {
+      color: var(--color-primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .footer-links-row a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <div class="about-container">
+    
+    <!-- Top Utility Navigation -->
+    <header class="about-topbar" role="banner">
+      <a href="/" class="nav-back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        <span>Back to BioBuddy</span>
+      </a>
+
+      <div class="theme-toggle-group" role="group" aria-label="Theme selector">
+        <button type="button" class="theme-pill-btn" data-set-theme="light">Light</button>
+        <button type="button" class="theme-pill-btn" data-set-theme="study">Study</button>
+        <button type="button" class="theme-pill-btn" data-set-theme="night">Night</button>
+      </div>
+    </header>
+
+    <!-- Main Content Dossier -->
+    <main class="about-card" role="main">
+      
+      <div class="about-header">
+        <div class="brand-badge-row">
+          <span class="brand-badge">Academic Life Sciences Platform</span>
+          <span class="brand-badge" style="background:var(--color-accent-subtle); color:var(--color-accent); border-color:var(--color-accent);">Open Educational Resource</span>
+        </div>
+        
+        <div class="brand-logo-wrap">
+          <img src="/assets/icons/biobuddy-logo.png" alt="BioBuddy Logo" class="brand-logo" width="64" height="64">
+          <div>
+            <h1 class="page-title">About BioBuddy</h1>
+            <p class="page-lead">An AI-powered biotechnology learning, laboratory simulation, and competitive examination workspace designed for university students, educators, and life sciences researchers.</p>
+          </div>
+        </div>
+      </div>
+
+      <section>
+        <h2 class="section-heading">1. Our Educational Mission</h2>
+        <p>Biotechnology, molecular biology, and computational genomics are among the fastest evolving scientific disciplines in the world. However, students frequently face a persistent pedagogical divide between abstract textbook diagrams and tangible laboratory reality. Access to physical laboratory equipment, expensive spectrophotometers, thermocyclers, and high-performance bioinformatics pipelines is often constrained by university resources or laboratory scheduling.</p>
+        <p><strong>BioBuddy was built to solve this challenge.</strong> Our mission is to provide an accessible, scientifically rigorous, and interactive digital laboratory companion that empowers scholars to explore experimental instrumentation, verify biochemical calculations, analyze genomic sequences with NCBI BLAST, and practice curriculum-aligned competitive examination questions with immediate pedagogical feedback.</p>
+      </section>
+
+      <section>
+        <h2 class="section-heading">2. Who BioBuddy Is Built For</h2>
+        <p>BioBuddy is tailored for academic learners and researchers across all stages of their biotechnology education:</p>
+        <div class="audience-pill-row">
+          <span class="audience-pill">B.Sc Biotechnology &amp; Life Sciences</span>
+          <span class="audience-pill">M.Sc Molecular Biology &amp; Genetics</span>
+          <span class="audience-pill">M.Tech Bioprocess Engineering</span>
+          <span class="audience-pill">Ph.D. Computational Biology Scholars</span>
+          <span class="audience-pill">GATE XL (Life Sciences) Candidates</span>
+          <span class="audience-pill">GATE BT (Biotechnology) Aspirants</span>
+          <span class="audience-pill">CSIR NET JRF Life Sciences</span>
+          <span class="audience-pill">DBT BET &amp; ICMR JRF Scholars</span>
+        </div>
+        <p>Whether you are learning serial dilution calculations for your first wet-lab biochemistry practical or preparing for high-stakes national competitive examinations, BioBuddy provides structured, curriculum-aligned tools to support your academic trajectory.</p>
+      </section>
+
+      <section>
+        <h2 class="section-heading">3. Comprehensive Learning Architecture</h2>
+        <p>BioBuddy unites eight interconnected academic modules into a cohesive, responsive workspace:</p>
+
+        <div class="feature-grid">
+          <div class="feature-card">
+            <div class="feature-card-icon">&#128300;</div>
+            <h4>22 Lab Instruments Library</h4>
+            <p>Master working principles, optical ray schematics, component breakdowns, standard operating procedures (SOPs), and oral viva questions for 22 laboratory instruments.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-card-icon">&#128202;</div>
+            <h4>56 Scientific Diagrams</h4>
+            <p>Interactive, publication-grade molecular schematics covering DNA replication forks, CRISPR-Cas9 cleavage, the Lac Operon, and antibody recombination.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-card-icon">&#129516;</div>
+            <h4>Bioinformatics &amp; Sequence Lab</h4>
+            <p>Perform FASTA sequence analysis, reverse complementation, six-frame translations, open reading frame (ORF) detection, and live NCBI BLAST sequence alignments.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-card-icon">&#128221;</div>
+            <h4>BioExcel &amp; Lab Calculators</h4>
+            <p>Eliminate pipetting and concentration errors with dedicated laboratory calculators for serial dilutions, buffer molarity, spectrophotometric Beer-Lambert absorbance, and cDNA normalization.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-card-icon">&#127891;</div>
+            <h4>GATE XL &amp; CSIR NET Prep</h4>
+            <p>Organized by subject and difficulty across 24 core curricula with past-year questions, numerical answer type (NAT) simulations, and detailed scientific rationales.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-card-icon">&#129302;</div>
+            <h4>Ask BioBuddy AI Tutor</h4>
+            <p>Curriculum-tuned academic tutoring powered by Google Gemini, providing structured explanations, metabolic pathway breakdowns, and biochemical formulas.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-card-icon">&#128269;</div>
+            <h4>Universal Research Finder</h4>
+            <p>Search millions of open-access peer-reviewed publications via live Europe PMC and Crossref APIs to discover cutting-edge primary literature.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-card-icon">&#128203;</div>
+            <h4>Electronic Lab Notebook (ELN)</h4>
+            <p>Record observations, protocol modifications, experimental calculations, and export tamper-evident laboratory reports directly from your browser.</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="section-heading">4. Curriculum Coverage &amp; Core Subjects</h2>
+        <p>BioBuddy's instructional materials and examination question banks span the 10 foundational pillars of modern biotechnology education:</p>
+        <ol>
+          <li><strong>Molecular Biology:</strong> Central Dogma kinetics, DNA replication fidelity, eukaryotic transcription, RNA splicing, and ribosomal translation.</li>
+          <li><strong>Biochemistry &amp; Enzymology:</strong> Protein tertiary folding, Michaelis-Menten enzyme kinetics, allosteric regulation, glycolysis, and the Krebs cycle.</li>
+          <li><strong>Genetics &amp; Inheritance:</strong> Mendelian segregation, chromosome mapping, crossing over, epigenetic chromatin remodeling, and non-Mendelian genetics.</li>
+          <li><strong>Cell Biology:</strong> Organelle ultrastructure, membrane transport, cell cycle checkpoints ($G_1/S$ and $G_2/M$), and apoptosis signaling pathways.</li>
+          <li><strong>Immunology:</strong> Innate vs adaptive immunity, antigen presentation via MHC I &amp; II, V(D)J genetic recombination, and monoclonal antibody engineering.</li>
+          <li><strong>Microbiology &amp; Fermentation:</strong> Bacterial growth mathematics, Gram-staining, autoclave sterilization kinetics, and continuous microbial culture.</li>
+          <li><strong>Biotechnology Techniques:</strong> Recombinant plasmid vectors, restriction digest, PCR thermocycling kinetics, SDS-PAGE, and CRISPR-Cas9 genome editing.</li>
+          <li><strong>Bioinformatics &amp; Genomics:</strong> Sequence alignment algorithms (Needleman-Wunsch &amp; Smith-Waterman), BLAST scoring matrices (BLOSUM62, PAM250), and phylogenetic tree reconstruction.</li>
+          <li><strong>Industrial Biotechnology:</strong> Bioreactor design (stirred-tank &amp; airlift), volumetric oxygen transfer ($k_L a$), and downstream purification chromatography.</li>
+          <li><strong>Biostatistics:</strong> Experimental design, null hypothesis testing, Student's t-test, analysis of variance (ANOVA), and confidence intervals.</li>
+        </ol>
+      </section>
+
+      <div class="highlight-box">
+        <h3>Commitment to Scientific Factual Integrity</h3>
+        <p>All laboratory procedures, mathematical equations, and multiple-choice questions on BioBuddy are cross-referenced with foundational academic literature, including <em>Lehninger Principles of Biochemistry</em>, <em>Sambrook &amp; Russell's Molecular Cloning</em>, <em>Prescott's Microbiology</em>, and official syllabi from national examination authorities.</p>
+      </div>
+
+      <section>
+        <h2 class="section-heading">5. Project Leadership &amp; Editorial Standards</h2>
+        <p>BioBuddy was conceived, architected, and continuously maintained by <strong>R. M.</strong> as an independent scholarly educational platform. As a developer and life sciences enthusiast, R. M. leads content development, algorithmic sequence pipelines, and curriculum structuring.</p>
+        <p>We believe in open educational resources, responsive design that works equally well on modest mobile smartphones and desktop lab workstations, and complete data privacy for every student.</p>
+      </section>
+
+      <div class="disclaimer-card">
+        <strong>Academic Disclaimer &amp; Laboratory Safety Notice:</strong>
+        <p>BioBuddy is an independent educational training environment. Simulations, calculators, and AI responses are designed solely to supplement, not replace, certified laboratory protocols, institutional safety briefings, and hands-on laboratory supervision by qualified mentors. Always follow your institution's biosafety regulations (Biosafety Level 1–4) when handling real biological specimens, pathogens, and chemical reagents.</p>
+      </div>
+
+      <section>
+        <h2 class="section-heading">6. Contact &amp; Academic Feedback</h2>
+        <p>We welcome curriculum feedback, error reports, and collaborative inquiries from university faculty, researchers, and students worldwide:</p>
+        <ul>
+          <li><strong>Direct Administrator Email:</strong> <a href="mailto:biobuddy.contact@gmail.com" style="color:var(--color-primary); font-weight:700;">biobuddy.contact@gmail.com</a></li>
+          <li><strong>Official Contact Desk:</strong> <a href="/contact" style="color:var(--color-primary); font-weight:700;">https://biobuddy-2wq3.onrender.com/contact</a></li>
+          <li><strong>Open Source Repository:</strong> <a href="https://github.com/rm0212174-star/BioBuddy" target="_blank" rel="noopener noreferrer" style="color:var(--color-primary); font-weight:700;">GitHub Repository</a></li>
+        </ul>
+      </section>
+
+      <footer class="about-footer">
+        <div class="footer-links-row">
+          <a href="/">Home</a>
+          <span>&bull;</span>
+          <a href="/about" style="font-weight:700;">About BioBuddy</a>
+          <span>&bull;</span>
+          <a href="/resources">Learning Resources</a>
+          <span>&bull;</span>
+          <a href="/privacy">Privacy Policy</a>
+          <span>&bull;</span>
+          <a href="/terms">Terms of Service</a>
+          <span>&bull;</span>
+          <a href="/contact">Contact Us</a>
+        </div>
+        <p>&copy; 2026 BioBuddy &bull; AI Biotechnology Learning &amp; Examination Platform</p>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- Interactive Theme Switcher Script -->
+  <script>
+    (function() {
+      'use strict';
+      var themeButtons = document.querySelectorAll('[data-set-theme]');
+      function syncThemeButtons(current) {
+        themeButtons.forEach(function(btn) {
+          var t = btn.getAttribute('data-set-theme');
+          if (t === current) {
+            btn.classList.add('active');
+          } else {
+            btn.classList.remove('active');
+          }
+        });
+      }
+
+      var current = document.documentElement.getAttribute('data-theme') || 'light';
+      syncThemeButtons(current);
+
+      themeButtons.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var targetTheme = this.getAttribute('data-set-theme');
+          document.documentElement.setAttribute('data-theme', targetTheme);
+          localStorage.setItem('biobuddy_theme', targetTheme);
+          localStorage.setItem('biobuddy_academic_theme', targetTheme);
+          syncThemeButtons(targetTheme);
+        });
+      });
+    })();
+  </script>
+
+</body>
+</html>

@@ -19,15 +19,17 @@ assert(sitemapContent.endsWith('</urlset>'), 'Must terminate with </urlset>');
 
 const expectedUrls = [
   'https://biobuddy-2wq3.onrender.com/',
+  'https://biobuddy-2wq3.onrender.com/about',
+  'https://biobuddy-2wq3.onrender.com/resources',
+  'https://biobuddy-2wq3.onrender.com/contact',
   'https://biobuddy-2wq3.onrender.com/privacy',
-  'https://biobuddy-2wq3.onrender.com/terms',
-  'https://biobuddy-2wq3.onrender.com/contact'
+  'https://biobuddy-2wq3.onrender.com/terms'
 ];
 
 const locMatches = [...sitemapContent.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);
 console.log('Extracted URLs from sitemap.xml:', locMatches);
 
-assert.strictEqual(locMatches.length, 4, 'Must contain exactly 4 URLs');
+assert.strictEqual(locMatches.length, 6, 'Must contain exactly 6 URLs');
 expectedUrls.forEach(url => {
   assert(locMatches.includes(url), `Sitemap must contain ${url}`);
 });

@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <title>Biotechnology Learning Resources & Study Guides — BioBuddy</title>
+  <meta name="description" content="Comprehensive, curriculum-aligned biotechnology study guides, laboratory protocols, bioinformatics tutorials, and examination revision notes for MSc and BSc scholars.">
+  <link rel="canonical" href="https://biobuddy-2wq3.onrender.com/resources">
+  <meta name="google-site-verification" content="ptEqV2XjDyPi0CwomLHil5wDz0BRNoJFl5aVBOb7fuk">
+  
+  <!-- Open Graph / Meta -->
+  <meta property="og:title" content="Biotechnology Learning Resources & Study Guides — BioBuddy">
+  <meta property="og:description" content="Explore original, structured study guides across Molecular Biology, Biochemistry, Genetics, Immunology, Bioinformatics, and Laboratory Techniques.">
+  <meta property="og:url" content="https://biobuddy-2wq3.onrender.com/resources">
+  <meta property="og:type" content="article">
+  <meta property="og:image" content="https://biobuddy-2wq3.onrender.com/assets/icons/biobuddy-logo.png">
+
+  <!-- Icons -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32x32.png">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/apple-touch-icon.png">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Google AdSense Verification & Script -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2898509186877238" crossorigin="anonymous"></script>
+
+  <!-- Early Theme Initialization -->
+  <script>
+    (function() {
+      try {
+        var t = localStorage.getItem('biobuddy_theme') || localStorage.getItem('biobuddy_academic_theme');
+        if (t === 'dark') t = 'night';
+        if (t && ['light', 'study', 'night'].indexOf(t) !== -1) {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- JSON-LD Structured Data: LearningResource & FAQPage -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": "Biotechnology Learning Resources & Study Guides",
+    "description": "Comprehensive educational notes, laboratory protocols, and examination revision resources for life sciences students.",
+    "publisher": {
+      "@type": "EducationalOrganization",
+      "name": "BioBuddy",
+      "url": "https://biobuddy-2wq3.onrender.com"
+    },
+    "hasPart": [
+      {
+        "@type": "LearningResource",
+        "name": "Molecular Biology Study Guide",
+        "educationalLevel": "University undergraduate and postgraduate",
+        "learningResourceType": "Study guide and reference"
+      },
+      {
+        "@type": "LearningResource",
+        "name": "Biochemistry & Enzyme Kinetics Guide",
+        "educationalLevel": "University undergraduate and postgraduate",
+        "learningResourceType": "Formula reference and study guide"
+      },
+      {
+        "@type": "LearningResource",
+        "name": "Bioinformatics & Sequence Analysis Tutorial",
+        "educationalLevel": "University undergraduate and postgraduate",
+        "learningResourceType": "Practical tutorial"
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    :root {
+      color-scheme: light;
+      --color-primary: #0d9488;
+      --color-primary-hover: #0f766e;
+      --color-primary-light: #f0fdfa;
+      --color-primary-subtle: #ccfbf1;
+      --color-primary-border: #99f6e4;
+      --color-accent: #0284c7;
+      --color-accent-light: #f0f9ff;
+      --color-accent-subtle: #e0f2fe;
+      --bg-app: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.07);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+      --font-family-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-family-mono: 'JetBrains Mono', monospace;
+      --transition-fast: 0.18s ease;
+    }
+
+    [data-theme="study"] {
+      --bg-app: #fcf9f2;
+      --bg-surface: #fffdf9;
+      --bg-subtle: #f4ecdf;
+      --text-main: #382e29;
+      --text-secondary: #5c4f46;
+      --text-muted: #857468;
+      --border-color: #e5dac7;
+      --color-primary: #8a5836;
+      --color-primary-hover: #734526;
+      --color-primary-light: #f6ecdf;
+      --color-primary-subtle: #eddcc8;
+      --color-primary-border: #dec7ab;
+    }
+
+    [data-theme="night"] {
+      color-scheme: dark;
+      --bg-app: #0b1120;
+      --bg-surface: #111827;
+      --bg-subtle: #1e293b;
+      --text-main: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --color-primary: #14b8a6;
+      --color-primary-hover: #2dd4bf;
+      --color-primary-light: rgba(20, 184, 166, 0.12);
+      --color-primary-subtle: rgba(20, 184, 166, 0.2);
+      --color-primary-border: #0f766e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-family-sans);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.75;
+      padding: 2.5rem 1rem 4rem 1rem;
+      min-height: 100vh;
+    }
+
+    .resources-container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .resources-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--color-primary);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 0.5rem 0.85rem;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      transition: all var(--transition-fast);
+    }
+    .nav-back:hover {
+      background: var(--color-primary-light);
+      border-color: var(--color-primary);
+    }
+    .nav-back svg { width: 16px; height: 16px; }
+
+    .theme-toggle-group {
+      display: inline-flex;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-full);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .theme-pill-btn {
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+    .theme-pill-btn.active {
+      background: var(--color-primary);
+      color: #ffffff;
+    }
+
+    .resources-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 3.5rem 3rem;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+    @media (max-width: 768px) {
+      .resources-card { padding: 2rem 1.25rem; }
+    }
+
+    .resources-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-accent) 100%);
+    }
+
+    .resources-header {
+      margin-bottom: 2.5rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .badge-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .resource-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--color-primary-subtle);
+      color: var(--color-primary);
+      padding: 0.3rem 0.75rem;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border: 1px solid var(--color-primary-border);
+    }
+
+    h1.page-title {
+      font-size: 2.25rem;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+      margin-bottom: 0.75rem;
+    }
+    p.page-lead {
+      font-size: 1.15rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* Table of Contents Box */
+    .toc-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.5rem 1.75rem;
+      margin: 2rem 0;
+    }
+    .toc-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .toc-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.5rem 1.5rem;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .toc-list a {
+      color: var(--color-primary);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    .toc-list a:hover { text-decoration: underline; }
+
+    /* Topic Section Cards */
+    .topic-section {
+      margin-top: 3.5rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border-color);
+    }
+    .topic-badge {
+      display: inline-block;
+      font-family: var(--font-family-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--color-accent);
+      background: var(--color-accent-subtle);
+      padding: 0.2rem 0.6rem;
+      border-radius: 4px;
+      margin-bottom: 0.5rem;
+    }
+    h2.topic-title {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.015em;
+      margin-bottom: 1rem;
+    }
+    h3.sub-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 1.75rem 0 0.5rem 0;
+    }
+    p {
+      margin-bottom: 1.25rem;
+      color: var(--text-secondary);
+      font-size: 1rem;
+    }
+    ul, ol {
+      margin-bottom: 1.5rem;
+      padding-left: 1.75rem;
+      color: var(--text-secondary);
+    }
+    li { margin-bottom: 0.5rem; }
+    strong { color: var(--text-main); }
+
+    /* Academic Data Tables */
+    .table-wrapper {
+      overflow-x: auto;
+      margin: 1.75rem 0;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+    }
+    table.academic-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      text-align: left;
+    }
+    table.academic-table th {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      padding: 0.85rem 1rem;
+      font-weight: 700;
+      border-bottom: 2px solid var(--border-color);
+    }
+    table.academic-table td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-secondary);
+    }
+    table.academic-table tr:last-child td { border-bottom: none; }
+    table.academic-table tr:hover td { background: var(--bg-hover); }
+
+    /* Formula & Code Callouts */
+    .formula-callout {
+      background: var(--bg-subtle);
+      border-left: 4px solid var(--color-primary);
+      padding: 1.25rem 1.5rem;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin: 1.5rem 0;
+      font-family: var(--font-family-mono);
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
+    .formula-title {
+      font-family: var(--font-family-sans);
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--color-primary);
+      margin-bottom: 0.35rem;
+    }
+
+    /* Practical Protocol Card */
+    .protocol-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.75rem;
+      margin: 2rem 0;
+    }
+    .protocol-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+    .protocol-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .protocol-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--color-primary-subtle);
+      color: var(--color-primary);
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--radius-full);
+    }
+
+    /* FAQ Accordion Styling */
+    .faq-item {
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      margin-bottom: 1rem;
+      overflow: hidden;
+      background: var(--bg-surface);
+    }
+    .faq-question {
+      padding: 1.15rem 1.5rem;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text-main);
+      background: var(--bg-subtle);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .faq-answer {
+      padding: 1.25rem 1.5rem;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+
+    .resources-footer {
+      text-align: center;
+      margin-top: 4rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border-color);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .footer-links-row {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.75rem;
+    }
+    .footer-links-row a {
+      color: var(--color-primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .footer-links-row a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <div class="resources-container">
+    
+    <!-- Top Utility Bar -->
+    <header class="resources-topbar" role="banner">
+      <a href="/" class="nav-back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        <span>Back to BioBuddy</span>
+      </a>
+
+      <div class="theme-toggle-group" role="group" aria-label="Theme selector">
+        <button type="button" class="theme-pill-btn" data-set-theme="light">Light</button>
+        <button type="button" class="theme-pill-btn" data-set-theme="study">Study</button>
+        <button type="button" class="theme-pill-btn" data-set-theme="night">Night</button>
+      </div>
+    </header>
+
+    <!-- Main Content Dossier -->
+    <main class="resources-card" role="main">
+      
+      <div class="resources-header">
+        <div class="badge-row">
+          <span class="resource-badge">Biotechnology Academic Library</span>
+          <span class="resource-badge" style="background:var(--color-accent-subtle); color:var(--color-accent); border-color:var(--color-accent);">Curriculum Guides</span>
+          <span class="resource-badge" style="background:#fef3c7; color:#b45309; border-color:#fde68a;">GATE XL &amp; CSIR NET</span>
+        </div>
+        
+        <h1 class="page-title">Biotechnology Learning Resources &amp; Curriculum Guides</h1>
+        <p class="page-lead">Rigorous, peer-reviewed study notes, laboratory protocols, biochemical mechanisms, and bioinformatics tutorials structured for undergraduate, postgraduate, and competitive examination scholars.</p>
+      </div>
+
+      <!-- Table of Contents -->
+      <nav class="toc-box" aria-label="Table of Contents">
+        <div class="toc-title">
+          <span>&#128218;</span> <strong>Curriculum Subjects &amp; Practical Guides</strong>
+        </div>
+        <ul class="toc-list">
+          <li><a href="#sec-molbio">1. Molecular Biology</a></li>
+          <li><a href="#sec-biochem">2. Biochemistry &amp; Enzymology</a></li>
+          <li><a href="#sec-genetics">3. Genetics &amp; Epigenetics</a></li>
+          <li><a href="#sec-cellbio">4. Cell Biology &amp; Signalling</a></li>
+          <li><a href="#sec-immunology">5. Immunology &amp; Antibodies</a></li>
+          <li><a href="#sec-microbio">6. Microbiology &amp; Fermentation</a></li>
+          <li><a href="#sec-techniques">7. Biotechnology Techniques</a></li>
+          <li><a href="#sec-bioinfo">8. Bioinformatics &amp; Sequence Lab</a></li>
+          <li><a href="#sec-industrial">9. Industrial Biotechnology</a></li>
+          <li><a href="#sec-biostats">10. Biostatistics in Research</a></li>
+          <li><a href="#sec-protocols">Lab Protocols &amp; SOPs</a></li>
+          <li><a href="#sec-glossary">Essential Glossary (25 Terms)</a></li>
+          <li><a href="#sec-faq">Curriculum FAQ</a></li>
+        </ul>
+      </nav>
+
+      <!-- SUBJECT 1: MOLECULAR BIOLOGY -->
+      <article id="sec-molbio" class="topic-section">
+        <span class="topic-badge">MODULE 01 &bull; CORE CURRICULUM</span>
+        <h2 class="topic-title">1. Molecular Biology: Central Dogma &amp; Genomic Mechanics</h2>
+        <p>The molecular biology curriculum centers on the flow of genetic information: DNA replication, transcription, and translation, accompanied by eukaryotic regulation mechanisms.</p>
+        
+        <h3 class="sub-title">DNA Replication Machinery</h3>
+        <p>In prokaryotes (e.g. <em>Escherichia coli</em>), bidirectional replication initiates at <strong>oriC</strong>. Unwinding by DnaB helicase generates positive supercoiling relaxed by DNA topoisomerase II (DNA gyrase). Primase synthesizes 10–12 nt RNA primers. <strong>DNA Polymerase III holoenzyme</strong> carries out 5'&rarr;3' chain elongation with 3'&rarr;5' exonuclease proofreading fidelity (error rate: ~1 in 10<sup>7</sup> bases). On the lagging strand, discontinuous synthesis creates <strong>Okazaki fragments</strong> (1000–2000 nt in bacteria, 100–200 nt in eukaryotes) sealed by DNA Ligase via NAD<sup>+</sup> (prokaryotes) or ATP (eukaryotes).</p>
+
+        <div class="formula-callout">
+          <div class="formula-title">Replication Polymerase Fidelity</div>
+          Overall error rate = (Base selectivity 10<sup>-5</sup>) &times; (Proofreading 10<sup>-2</sup>) &times; (Mismatch repair 10<sup>-3</sup>) &approx; 10<sup>-10</sup> errors per base pair.
+        </div>
+
+        <h3 class="sub-title">Eukaryotic Transcription &amp; Pre-mRNA Processing</h3>
+        <p>Eukaryotes employ three distinct nuclear RNA polymerases:</p>
+        <ul>
+          <li><strong>RNA Polymerase I:</strong> Transcribes 28S, 18S, and 5.8S pre-rRNA in the nucleolus.</li>
+          <li><strong>RNA Polymerase II:</strong> Synthesizes pre-mRNA and snRNA/miRNA, guided by general transcription factors (TFIID, TFIIB, TFIIF, TFIIE, TFIIH possessing kinase and helicase activity).</li>
+          <li><strong>RNA Polymerase III:</strong> Synthesizes transfer RNAs (tRNAs), 5S rRNA, and U6 snRNA.</li>
+        </ul>
+        <p>Post-transcriptional processing involves <strong>7-methylguanosine 5'-capping</strong>, <strong>polyadenylation</strong> (cleavage by CPSF/CstF followed by poly-A polymerase adding ~200–250 adenines), and <strong>pre-mRNA splicing</strong> carried out by the U1, U2, U4, U5, and U6 snRNP spliceosome complex recognizing conserved 5'-GU and 3'-AG intron junctions.</p>
+      </article>
+
+      <!-- SUBJECT 2: BIOCHEMISTRY & ENZYMOLOGY -->
+      <article id="sec-biochem" class="topic-section">
+        <span class="topic-badge">MODULE 02 &bull; ENZYMATIC KINETICS</span>
+        <h2 class="topic-title">2. Biochemistry &amp; Michaelis-Menten Enzyme Kinetics</h2>
+        <p>Enzyme catalysis lowers the activation energy (&Delta;G<sup>&Dagger;</sup>) without changing overall thermodynamic equilibrium (&Delta;G&deg;). Understanding quantitative kinetics is essential for competitive examinations and bioprocess control.</p>
+
+        <h3 class="sub-title">Michaelis-Menten Equation &amp; Double-Reciprocal Linearization</h3>
+        <p>Under steady-state assumptions, initial reaction velocity ($v_0$) relates to substrate concentration ($[S]$) as:</p>
+
+        <div class="formula-callout">
+          <div class="formula-title">Michaelis-Menten Equation</div>
+          v_0 = (V_max &times; [S]) / (K_m + [S])<br>
+          where K_m = (k_-1 + k_2) / k_1 (Substrate concentration at which v_0 = 0.5 V_max)
+        </div>
+
+        <p>The <strong>Lineweaver-Burk double reciprocal transformation</strong> linearizes hyperbolic kinetics for experimental determination of kinetic constants:</p>
+
+        <div class="formula-callout">
+          <div class="formula-title">Lineweaver-Burk Linear Transformation</div>
+          1 / v_0 = (K_m / V_max) &times; (1 / [S]) + (1 / V_max)<br>
+          Y-intercept = 1 / V_max &bull; X-intercept = -1 / K_m &bull; Slope = K_m / V_max
+        </div>
+
+        <div class="table-wrapper">
+          <table class="academic-table">
+            <thead>
+              <tr>
+                <th>Inhibition Type</th>
+                <th>Binding Site</th>
+                <th>Apparent K<sub>m</sub></th>
+                <th>Apparent V<sub>max</sub></th>
+                <th>Lineweaver-Burk Plot Shift</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Competitive</strong></td>
+                <td>Active catalytic site (competes with substrate)</td>
+                <td>Increases (&times;&alpha;)</td>
+                <td>Unchanged</td>
+                <td>Lines intersect at Y-axis (same 1/V<sub>max</sub>)</td>
+              </tr>
+              <tr>
+                <td><strong>Non-Competitive</strong></td>
+                <td>Allosteric site (binds E and ES equally)</td>
+                <td>Unchanged</td>
+                <td>Decreases</td>
+                <td>Lines intersect at negative X-axis (same -1/K<sub>m</sub>)</td>
+              </tr>
+              <tr>
+                <td><strong>Uncompetitive</strong></td>
+                <td>Only to the Enzyme-Substrate [ES] complex</td>
+                <td>Decreases</td>
+                <td>Decreases</td>
+                <td>Parallel lines with identical slopes (K<sub>m</sub>/V<sub>max</sub>)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- SUBJECT 3: GENETICS & LINKAGE -->
+      <article id="sec-genetics" class="topic-section">
+        <span class="topic-badge">MODULE 03 &bull; CHROMOSOMAL HEREDITY</span>
+        <h2 class="topic-title">3. Genetics: Mendelian Laws, Recombination &amp; Epigenetics</h2>
+        <p>Mendel's Law of Segregation and Law of Independent Assortment operate reliably for unlinked genes on non-homologous chromosomes (dihybrid F2 phenotypic ratio: 9:3:3:1). Deviation occurs through genetic linkage and gene interaction.</p>
+
+        <h3 class="sub-title">Genetic Linkage Mapping &amp; Three-Point Testcross</h3>
+        <p>Syntenic genes located physically close on the same chromosome tend to be co-inherited. Recombination frequency ($RF$) determines genetic map distance measured in centimorgans (cM):</p>
+
+        <div class="formula-callout">
+          <div class="formula-title">Map Distance Calculation</div>
+          1 cM = 1% Recombination Frequency = (Number of recombinant offspring / Total progeny) &times; 100<br>
+          Coefficient of Coincidence (C) = Observed Double Crossovers / Expected Double Crossovers<br>
+          Interference (I) = 1 - C (Positive interference indicates one crossover inhibits adjacent events)
+        </div>
+
+        <h3 class="sub-title">Epigenetic Mechanisms</h3>
+        <p>Epigenetic modifications regulate gene expression without altering the primary DNA sequence. Hallmarks include cytosine methylation at CpG islands (frequently repressing promoter transcription) and histone post-translational modifications (acetylation by HATs promotes euchromatin activation; deacetylation by HDACs induces heterochromatic silencing).</p>
+      </article>
+
+      <!-- SUBJECT 4: CELL BIOLOGY -->
+      <article id="sec-cellbio" class="topic-section">
+        <span class="topic-badge">MODULE 04 &bull; CELLULAR DYNAMICS</span>
+        <h2 class="topic-title">4. Cell Biology: Checkpoints &amp; Apoptosis Pathways</h2>
+        <p>Cell division in eukaryotes is tightly regulated by heterodimeric protein complexes composed of regulatory <strong>cyclins</strong> and catalytic <strong>cyclin-dependent kinases (CDKs)</strong>.</p>
+        
+        <h3 class="sub-title">Cell Cycle Checkpoints</h3>
+        <ul>
+          <li><strong>G1/S Restriction Checkpoint:</strong> Monitored by the p53-p21-Rb pathway. Retinoblastoma protein (Rb) sequesters E2F transcription factors. Cyclin D-CDK4/6 and Cyclin E-CDK2 hyperphosphorylate Rb, releasing E2F to transcribe S-phase replication genes.</li>
+          <li><strong>G2/M Transition Checkpoint:</strong> Regulated by Cyclin B-CDK1 (MPF). Dephosphorylation by Cdc25 phosphatase activates the complex, driving chromosome condensation and nuclear envelope breakdown.</li>
+          <li><strong>Spindle Assembly Checkpoint (SAC):</strong> Kinetochore-associated Mad2/BubR1 complexes prevent anaphase onset until all sister chromatids achieve bi-oriented amphitelic microtubule attachment.</li>
+        </ul>
+
+        <h3 class="sub-title">Apoptosis: Intrinsic vs Extrinsic Pathways</h3>
+        <p>Programmed cell death proceeds via two distinct cascades converging on executioner caspases (Caspase-3, Caspase-7):</p>
+        <ul>
+          <li><strong>Intrinsic (Mitochondrial) Pathway:</strong> Triggered by DNA damage or cellular stress. Pro-apoptotic Bax/Bak oligomerize in the outer mitochondrial membrane, causing cytochrome c leakage. Cytochrome c binds Apaf-1 and dATP to assemble the heptameric <strong>apoptosome</strong>, activating initiator <strong>Caspase-9</strong>.</li>
+          <li><strong>Extrinsic (Death Receptor) Pathway:</strong> FasL or TNF-&alpha; bind trimeric death receptors (Fas/CD95), recruiting FADD to assemble the DISC complex and activate initiator <strong>Caspase-8</strong>.</li>
+        </ul>
+      </article>
+
+      <!-- SUBJECT 5: IMMUNOLOGY -->
+      <article id="sec-immunology" class="topic-section">
+        <span class="topic-badge">MODULE 05 &bull; IMMUNOLOGY &amp; BIOTHERAPEUTICS</span>
+        <h2 class="topic-title">5. Immunology: MHC Antigen Presentation &amp; Monoclonal Antibodies</h2>
+        <p>Adaptive immune recognition relies on B-cell receptors (immunoglobulins) and T-cell receptors generated by somatic V(D)J recombination mediated by RAG-1 and RAG-2 endonucleases.</p>
+
+        <h3 class="sub-title">MHC Class I vs Class II Presentation Pathways</h3>
+        <div class="table-wrapper">
+          <table class="academic-table">
+            <thead>
+              <tr>
+                <th>Property</th>
+                <th>MHC Class I</th>
+                <th>MHC Class II</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Polypeptide Chains</strong></td>
+                <td>&alpha; chain (45 kDa) non-covalently paired with &beta;2-microglobulin (12 kDa)</td>
+                <td>&alpha; chain (33 kDa) and &beta; chain (28 kDa) heterodimer</td>
+              </tr>
+              <tr>
+                <td><strong>Peptide Binding Groove</strong></td>
+                <td>Closed ends; binds short peptides of 8–10 amino acids</td>
+                <td>Open ends; accommodates longer peptides of 13–18+ amino acids</td>
+              </tr>
+              <tr>
+                <td><strong>Antigen Source</strong></td>
+                <td>Endogenous (cytoplasmic viral, mutated tumor proteins)</td>
+                <td>Exogenous (extracellular bacteria, toxins internalized by endocytosis)</td>
+              </tr>
+              <tr>
+                <td><strong>Processing Machinery</strong></td>
+                <td>26S Proteasome &rarr; TAP1/TAP2 transporter into ER</td>
+                <td>Endosomes/Lysosomes &rarr; Invariant chain (Ii) degradation &rarr; CLIP release by HLA-DM</td>
+              </tr>
+              <tr>
+                <td><strong>Recognized By</strong></td>
+                <td>CD8<sup>+</sup> Cytotoxic T Lymphocytes (CTLs)</td>
+                <td>CD4<sup>+</sup> T Helper Lymphocytes (Th1, Th2, Th17)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="sub-title">Monoclonal Antibody Engineering (Kohler-Milstein Hybridoma)</h3>
+        <p>Developed by Georges Köhler and César Milstein (1975), hybridoma technology fuses immunized murine splenocytes (producing specific antibodies, but mortal) with immortal SP2/0 myeloma cells lacking the hypoxanthine-guanine phosphoribosyltransferase (HGPRT<sup>-</sup>) enzyme. Selection in <strong>HAT medium</strong> (Hypoxanthine, Aminopterin, Thymidine) blocks the de novo nucleotide synthesis pathway via aminopterin, ensuring that only successfully fused HGPRT<sup>+</sup> hybridomas survive by utilizing the salvage pathway.</p>
+      </article>
+
+      <!-- SUBJECT 6: MICROBIOLOGY & FERMENTATION -->
+      <article id="sec-microbio" class="topic-section">
+        <span class="topic-badge">MODULE 06 &bull; APPLIED MICROBIOLOGY</span>
+        <h2 class="topic-title">6. Microbiology: Bacterial Growth Kinetics &amp; Thermal Sterilization</h2>
+        <p>Bacterial batch cultures exhibit four classic growth phases: <strong>Lag phase</strong> (physiological adaptation), <strong>Exponential (Log) phase</strong> (balanced binary fission), <strong>Stationary phase</strong> (nutrient depletion and toxic metabolite accumulation), and <strong>Death phase</strong>.</p>
+
+        <div class="formula-callout">
+          <div class="formula-title">Logarithmic Growth Equation</div>
+          N_t = N_0 &times; 2^n<br>
+          Number of generations (n) = (log N_t - log N_0) / log 2 &approx; (log N_t - log N_0) / 0.3010<br>
+          Specific growth rate (&mu;) = (ln N_t - ln N_0) / &Delta;t<br>
+          Doubling / Generation time (t_d) = ln 2 / &mu; &approx; 0.693 / &mu;
+        </div>
+
+        <h3 class="sub-title">Thermal Death Kinetics (D-Value &amp; Z-Value)</h3>
+        <p>Autoclave sterilization (standard parameters: 121&deg;C at 15 psi for 15–20 minutes) eliminates highly resistant bacterial endospores such as <em>Geobacillus stearothermophilus</em>:</p>
+        <ul>
+          <li><strong>Decimal Reduction Time (D-value):</strong> Time in minutes required at a specified temperature to reduce the surviving microbial population by 90% (1 log cycle).</li>
+          <li><strong>Thermal Resistance Constant (Z-value):</strong> Temperature increase in &deg;C required to reduce the D-value by a factor of 10.</li>
+        </ul>
+      </article>
+
+      <!-- SUBJECT 7: BIOTECHNOLOGY TECHNIQUES -->
+      <article id="sec-techniques" class="topic-section">
+        <span class="topic-badge">MODULE 07 &bull; LABORATORY PROTOCOLS</span>
+        <h2 class="topic-title">7. Recombinant DNA, PCR &amp; CRISPR-Cas9 Technology</h2>
+        <p>Recombinant biotechnology enables the isolation, manipulation, and expression of heterologous genes in prokaryotic or eukaryotic expression hosts.</p>
+
+        <h3 class="sub-title">Type II Restriction Endonucleases</h3>
+        <p>Type II restriction enzymes cleave DNA within or immediately adjacent to palindromic recognition sequences without requiring ATP (e.g., <em>EcoRI</em> recognizes 5'-G&darr;AATTC-3', generating 5'-cohesive sticky ends; <em>SmaI</em> recognizes 5'-CCC&darr;GGG-3', producing blunt ends). Compatible sticky ends anneal via hydrogen bonding and are covalently linked by T4 DNA Ligase.</p>
+
+        <h3 class="sub-title">Polymerase Chain Reaction (PCR) Mechanics</h3>
+        <p>Standard PCR achieves exponential enzymatic amplification ($2^n$) of a defined DNA target across repeated thermal cycles:</p>
+        <ol>
+          <li><strong>Denaturation (94–98&deg;C for 30s):</strong> High temperature melts double-stranded DNA into single strands by disrupting interbase hydrogen bonds.</li>
+          <li><strong>Annealing (50–65&deg;C for 30s):</strong> Temperature optimized to 3–5&deg;C below the lowest primer melting temperature ($T_m$), allowing forward and reverse oligonucleotides to hybridize specifically.</li>
+          <li><strong>Extension (72&deg;C, ~1 min per 1 kb):</strong> Thermostable <em>Taq</em> DNA polymerase synthesized by <em>Thermus aquaticus</em> extends nascent DNA chains using dNTPs and Mg<sup>2+</sup> cofactor.</li>
+        </ol>
+
+        <div class="formula-callout">
+          <div class="formula-title">Wallace Rule Primer Melting Temperature (Tm)</div>
+          T_m (&deg;C) &approx; 2 &times; (A + T) + 4 &times; (G + C)
+        </div>
+
+        <h3 class="sub-title">CRISPR-Cas9 Targeted Genome Editing</h3>
+        <p>Adapted from the bacterial adaptive immune system of <em>Streptococcus pyogenes</em>, the Class 2 Type II CRISPR system utilizes the <strong>Cas9 endonuclease</strong> guided by a single-guide RNA (sgRNA). Cas9 scans genomic DNA for a 5'-NGG <strong>Protospacer Adjacent Motif (PAM)</strong>. Upon PAM recognition and RNA-DNA heteroduplex unwinding, Cas9's RuvC and HNH nuclease domains generate a blunt double-strand break (DSB) 3 base pairs upstream of the PAM. Cellular repair via <strong>NHEJ (Non-Homologous End Joining)</strong> introduces indel knockouts, whereas <strong>HDR (Homology-Directed Repair)</strong> in the presence of a donor template achieves precise gene insertions.</p>
+      </article>
+
+      <!-- SUBJECT 8: BIOINFORMATICS -->
+      <article id="sec-bioinfo" class="topic-section">
+        <span class="topic-badge">MODULE 08 &bull; COMPUTATIONAL GENOMICS</span>
+        <h2 class="topic-title">8. Bioinformatics: Sequence Alignment &amp; BLAST Algorithms</h2>
+        <p>Computational biology relies on rigorous algorithmic pairwise and multiple sequence alignment to identify evolutionary orthologs and functional domains.</p>
+
+        <h3 class="sub-title">Global vs Local Pairwise Alignment</h3>
+        <ul>
+          <li><strong>Needleman-Wunsch (Global Alignment):</strong> Utilizes dynamic programming to align sequences across their entire length. Optimal for closely related homologous genes of equal length. Maximizes alignment score matrix with end-to-end traceback.</li>
+          <li><strong>Smith-Waterman (Local Alignment):</strong> Identifies conserved functional domains or motifs shared between divergent sequences. Negative cell values in the score matrix are reset to zero; traceback originates from the maximum score in the entire matrix.</li>
+        </ul>
+
+        <h3 class="sub-title">BLAST Heuristic Alignment &amp; E-Value Statistics</h3>
+        <p>The <strong>Basic Local Alignment Search Tool (BLAST)</strong> sacrifices absolute mathematical optimality for 50-fold faster database searching using a seed-and-extend word heuristic (Word size $W=3$ for proteins, $W=11$ for nucleotides). Hits matching the word threshold ($T$) in substitution matrices like <strong>BLOSUM62</strong> are extended into High-Scoring Segment Pairs (HSPs).</p>
+
+        <div class="formula-callout">
+          <div class="formula-title">Expectation Value (E-Value) Formula</div>
+          E = K &times; m &times; n &times; e^(-&lambda; &times; S)<br>
+          where m = query length &bull; n = database size &bull; S = raw alignment score &bull; K, &lambda; = Karlin-Altschul scaling parameters.<br>
+          An E-value &lt; 10<sup>-5</sup> generally signifies biologically significant homology rather than random coincidence.
+        </div>
+      </article>
+
+      <!-- SUBJECT 9: INDUSTRIAL BIOTECHNOLOGY -->
+      <article id="sec-industrial" class="topic-section">
+        <span class="topic-badge">MODULE 09 &bull; BIOPROCESS ENGINEERING</span>
+        <h2 class="topic-title">9. Industrial Biotechnology: Bioreactor Aeration &amp; Mass Transfer</h2>
+        <p>Scale-up of submerged aerobic fermentation requires balancing microbial oxygen demand with physical oxygen transfer across the gas-liquid interface.</p>
+
+        <h3 class="sub-title">Volumetric Oxygen Transfer Coefficient (k<sub>L</sub>a)</h3>
+        <p>Because oxygen exhibits low solubility in aqueous broth (~8 mg/L at 25&deg;C), the oxygen transfer rate (OTR) must match or exceed the specific oxygen uptake rate (OUR) of the biomass:</p>
+
+        <div class="formula-callout">
+          <div class="formula-title">Oxygen Transfer Rate (OTR)</div>
+          OTR = k_L a &times; (C* - C_L)<br>
+          where k_L a = volumetric mass transfer coefficient (h<sup>-1</sup>) &bull; C* = saturated dissolved oxygen concentration &bull; C_L = actual dissolved oxygen in bulk broth.
+        </div>
+      </article>
+
+      <!-- SUBJECT 10: BIOSTATISTICS -->
+      <article id="sec-biostats" class="topic-section">
+        <span class="topic-badge">MODULE 10 &bull; EXPERIMENTAL DATA ANALYSIS</span>
+        <h2 class="topic-title">10. Biostatistics: Hypothesis Testing, T-Tests &amp; ANOVA</h2>
+        <p>Rigorous biological experimentation requires statistical inference to differentiate genuine phenotypic interventions from random experimental variance.</p>
+
+        <h3 class="sub-title">Parametric Hypothesis Testing</h3>
+        <ul>
+          <li><strong>Student's Two-Sample t-test:</strong> Compares the means of two independent experimental groups (e.g. control vs enzyme-treated cell viability). Assumes normal distribution and homoscedasticity.</li>
+          <li><strong>One-Way Analysis of Variance (ANOVA):</strong> Evaluates differences across three or more treatment conditions simultaneously, preventing Type I error inflation associated with multiple pairwise t-tests. The F-ratio compares variance between groups to variance within groups.</li>
+          <li><strong>P-Value Interpretation:</strong> The probability of observing an effect at least as extreme as the experimental data under the assumption that the null hypothesis ($H_0$) is true. Standard biological threshold: $\alpha = 0.05$.</li>
+        </ul>
+      </article>
+
+      <!-- PRACTICAL PROTOCOLS SECTION -->
+      <article id="sec-protocols" class="topic-section">
+        <span class="topic-badge">WET-LAB PROCEDURES &bull; SOPS</span>
+        <h2 class="topic-title">Verified Laboratory Protocols &amp; Standard Operating Procedures</h2>
+        <p>Step-by-step bench protocols designed to reinforce laboratory instrumentation safety and practical viva exam readiness.</p>
+
+        <div class="protocol-card">
+          <div class="protocol-header">
+            <span class="protocol-title">Protocol 1: Agarose Gel Electrophoresis (DNA Resolution)</span>
+            <span class="protocol-tag">Molecular Biology SOP</span>
+          </div>
+          <ol>
+            <li><strong>Matrix Preparation:</strong> Weigh 1.0 g of analytical grade agarose powder into an Erlenmeyer flask. Add 100 mL of 1X TAE buffer (40 mM Tris-acetate, 1 mM EDTA, pH 8.3) for a 1.0% (w/v) gel.</li>
+            <li><strong>Thermal Dissolution:</strong> Microwave with periodic swirling until the solution is optically clear. Cool to ~55&deg;C before adding 5 &mu;L of nucleic acid stain (e.g. GelRed or Ethidium Bromide, 0.5 &mu;g/mL).</li>
+            <li><strong>Casting:</strong> Pour into casting tray fitted with appropriate comb. Allow polymerizing for 30 minutes at room temperature until opaque.</li>
+            <li><strong>Loading &amp; Run:</strong> Submerge gel in 1X TAE buffer. Mix 5 &mu;L DNA sample with 1 &mu;L 6X glycerol-bromophenol blue loading dye. Load a validated 1 kb DNA ladder in lane 1. Run at constant 90–100 V (approx. 5 V/cm inter-electrode distance) for 45–60 minutes.</li>
+          </ol>
+        </div>
+
+        <div class="protocol-card">
+          <div class="protocol-header">
+            <span class="protocol-title">Protocol 2: Laboratory Serial Dilution Calculation</span>
+            <span class="protocol-tag">Biochemistry SOP</span>
+          </div>
+          <p>Serial 10-fold dilutions are standard for microbial colony counts (CFU/mL) and ELISA standard curves:</p>
+          <div class="formula-callout">
+            <div class="formula-title">Dilution Factor Equation</div>
+            C_1 &times; V_1 = C_2 &times; V_2<br>
+            Dilution Factor (DF) = Final Volume / Aliquot Volume (e.g. 1.0 mL into 9.0 mL diluent = 1:10 dilution; DF = 10)
+          </div>
+        </div>
+      </article>
+
+      <!-- ESSENTIAL GLOSSARY -->
+      <article id="sec-glossary" class="topic-section">
+        <span class="topic-badge">TERMINOLOGY MASTER LIST</span>
+        <h2 class="topic-title">Essential Biotechnology Glossary (25 Core Terms)</h2>
+        <div class="table-wrapper">
+          <table class="academic-table">
+            <thead>
+              <tr>
+                <th style="width:25%;">Term</th>
+                <th>Academic Definition &amp; Biochemical Context</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Allosteric Enzyme</strong></td><td>An enzyme whose activity is regulated by the binding of an effector molecule at a regulatory site distinct from the active catalytic site, typically displaying sigmoidal kinetics.</td></tr>
+              <tr><td><strong>Annealing</strong></td><td>The spontaneous pairing of complementary single-stranded DNA or RNA molecules through hydrogen bonding between purine and pyrimidine bases during cooling in PCR.</td></tr>
+              <tr><td><strong>Apoptosis</strong></td><td>Genetically programmed cellular suicide characterized by chromatin condensation, cell shrinkage, membrane blebbing, and caspase-mediated protein cleavage without triggering inflammation.</td></tr>
+              <tr><td><strong>Bacteriophage</strong></td><td>A virus that infects and replicates within bacterial hosts (e.g. Phage Lambda, T4), widely engineered as genomic cloning and expression vectors.</td></tr>
+              <tr><td><strong>Beer-Lambert Law</strong></td><td>The physical principle stating that absorbance ($A = \epsilon \cdot c \cdot l$) is directly proportional to chromophore molar absorptivity ($\epsilon$), solute concentration ($c$), and optical path length ($l$).</td></tr>
+              <tr><td><strong>BLAST</strong></td><td>Basic Local Alignment Search Tool; an algorithm used to compare biological primary sequences (amino acids or nucleotides) against reference databases using seed heuristics.</td></tr>
+              <tr><td><strong>cDNA Library</strong></td><td>A collection of cloned DNA sequences synthesized via reverse transcriptase from cellular mRNA, reflecting the transcriptionally active proteome without non-coding introns.</td></tr>
+              <tr><td><strong>Chaperone</strong></td><td>Proteins (e.g. Hsp70, GroEL/GroES) that assist the non-covalent folding and assembly of macromolecular polypeptide chains into functional tertiary structures.</td></tr>
+              <tr><td><strong>CRISPR-Cas9</strong></td><td>Clustered Regularly Interspaced Short Palindromic Repeats; an RNA-guided microbial endonuclease system engineered for site-specific eukaryotic genome cleavage and editing.</td></tr>
+              <tr><td><strong>D-Value</strong></td><td>Decimal Reduction Time; the duration required at a specified temperature to kill 90% (1 log cycle) of a target bacterial population during thermal sterilization.</td></tr>
+              <tr><td><strong>Electroporation</strong></td><td>A physical biotechnology technique that uses high-voltage electrical pulses to transiently create reversible nanopores in cellular plasma membranes, facilitating DNA uptake.</td></tr>
+              <tr><td><strong>Epigenetics</strong></td><td>Heritable phenotypic modifications in gene activity that occur without an alteration in the underlying genomic DNA nucleotide sequence (e.g. DNA methylation, histone acetylation).</td></tr>
+              <tr><td><strong>FASTA Format</strong></td><td>A standardized text-based bioinformatics representation for nucleotide or peptide sequences, initiated with a single greater-than (<code>&gt;</code>) symbol header line.</td></tr>
+              <tr><td><strong>Heterologous Expression</strong></td><td>The molecular transcription and translation of a foreign gene cloned into an unrelated host organism (e.g. human insulin expression in recombinant <em>E. coli</em>).</td></tr>
+              <tr><td><strong>Hybridoma</strong></td><td>An immortalized fused hybrid cell line created by merging antigen-primed B lymphocytes with myeloma cells, cultivated in HAT medium to produce monoclonal antibodies.</td></tr>
+              <tr><td><strong>Lineweaver-Burk Plot</strong></td><td>A double-reciprocal graphical representation of enzyme kinetics ($1/v_0$ versus $1/[S]$) used to calculate $K_m$, $V_{max}$, and distinguish inhibition modes.</td></tr>
+              <tr><td><strong>Michaelis Constant ($K_m$)</strong></td><td>The substrate concentration at which an enzyme reaches half of its maximum reaction velocity ($0.5 V_{max}$); inversely related to enzyme-substrate affinity.</td></tr>
+              <tr><td><strong>Northern Blot</strong></td><td>An analytical molecular biology method used to detect specific RNA transcripts in biological samples via agarose gel electrophoresis followed by probe hybridization.</td></tr>
+              <tr><td><strong>Okazaki Fragment</strong></td><td>Relatively short lengths of single-stranded DNA synthesized discontinuously on the lagging strand during DNA replication, subsequently joined by DNA ligase.</td></tr>
+              <tr><td><strong>Plasmid Vector</strong></td><td>An extrachromosomal circular double-stranded DNA replicon engineered with an origin of replication, multiple cloning site (MCS), and selectable antibiotic markers.</td></tr>
+              <tr><td><strong>Reverse Transcriptase</strong></td><td>An RNA-dependent DNA polymerase enzyme discovered in retroviruses that synthesizes complementary DNA (cDNA) from a single-stranded RNA template.</td></tr>
+              <tr><td><strong>SDS-PAGE</strong></td><td>Sodium Dodecyl Sulfate Polyacrylamide Gel Electrophoresis; separates denatured proteins strictly based on molecular weight following SDS detergent charge-masking.</td></tr>
+              <tr><td><strong>Southern Blot</strong></td><td>A molecular hybridization method devised by Edwin Southern to verify the presence of specific DNA sequences in restricted genomic samples using radioactive or chemiluminescent probes.</td></tr>
+              <tr><td><strong>Western Blot</strong></td><td>An analytical immunochemical assay that transfers electrophoresis-resolved proteins onto nitrocellulose or PVDF membranes for specific antibody detection.</td></tr>
+              <tr><td><strong>Z-Value</strong></td><td>The temperature change required in a thermal sterilization process to change the microbial decimal reduction time (D-value) by one order of magnitude (10-fold).</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- FREQUENTLY ASKED QUESTIONS (FAQ) -->
+      <article id="sec-faq" class="topic-section">
+        <span class="topic-badge">EDUCATIONAL INQUIRIES &bull; FAQ</span>
+        <h2 class="topic-title">Frequently Asked Academic Questions</h2>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <span>Why is Taq polymerase favored over E. coli DNA Pol I in standard PCR?</span>
+            <span>+</span>
+          </div>
+          <div class="faq-answer">
+            <em>Thermus aquaticus</em> (Taq) DNA polymerase is thermostable, with an optimum temperature of ~72–75&deg;C, and retains catalytic viability after repeated 95&deg;C denaturation cycles. Mesophilic <em>E. coli</em> DNA Pol I denatures permanently above 45&deg;C, requiring fresh enzyme addition after every cycle.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <span>How do competitive and non-competitive enzyme inhibitors affect Km and Vmax?</span>
+            <span>+</span>
+          </div>
+          <div class="faq-answer">
+            Competitive inhibitors bind directly to the catalytic active site in competition with substrate; they increase apparent $K_m$ (lower affinity) while $V_{max}$ remains unchanged at saturating substrate concentrations. Non-competitive inhibitors bind to an allosteric site independently of substrate binding; they reduce $V_{max}$ without altering $K_m$.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <span>What is the biological difference between BLASTn and BLASTp?</span>
+            <span>+</span>
+          </div>
+          <div class="faq-answer">
+            BLASTn queries nucleotide sequences against nucleotide databases, matching exact base pairs using a word size of typically 11 nt. BLASTp queries protein amino acid sequences against protein databases using substitution matrices (like BLOSUM62) and a word size of 3 aa. Because the genetic code is degenerate, BLASTp provides substantially greater evolutionary sensitivity for detecting distant homologs.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-question">
+            <span>Why is SDS detergent necessary in polyacrylamide gel electrophoresis for protein molecular weight estimation?</span>
+            <span>+</span>
+          </div>
+          <div class="faq-answer">
+            Proteins have variable intrinsic charges and complex folded shapes. Sodium Dodecyl Sulfate (SDS) denatures secondary and tertiary structures and binds stoichiometrically (~1.4 g SDS per 1.0 g protein), coating all polypeptides with a uniform negative charge. Consequently, during SDS-PAGE, proteins migrate through the polyacrylamide sieve strictly proportional to the logarithm of their molecular weight.
+          </div>
+        </div>
+      </article>
+
+      <footer class="resources-footer">
+        <div class="footer-links-row">
+          <a href="/">Home</a>
+          <span>&bull;</span>
+          <a href="/about">About BioBuddy</a>
+          <span>&bull;</span>
+          <a href="/resources" style="font-weight:700;">Learning Resources</a>
+          <span>&bull;</span>
+          <a href="/privacy">Privacy Policy</a>
+          <span>&bull;</span>
+          <a href="/terms">Terms of Service</a>
+          <span>&bull;</span>
+          <a href="/contact">Contact Us</a>
+        </div>
+        <p>&copy; 2026 BioBuddy &bull; AI Biotechnology Learning &amp; Examination Platform</p>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- Interactive Theme Switcher Script -->
+  <script>
+    (function() {
+      'use strict';
+      var themeButtons = document.querySelectorAll('[data-set-theme]');
+      function syncThemeButtons(current) {
+        themeButtons.forEach(function(btn) {
+          var t = btn.getAttribute('data-set-theme');
+          if (t === current) {
+            btn.classList.add('active');
+          } else {
+            btn.classList.remove('active');
+          }
+        });
+      }
+
+      var current = document.documentElement.getAttribute('data-theme') || 'light';
+      syncThemeButtons(current);
+
+      themeButtons.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          var targetTheme = this.getAttribute('data-set-theme');
+          document.documentElement.setAttribute('data-theme', targetTheme);
+          localStorage.setItem('biobuddy_theme', targetTheme);
+          localStorage.setItem('biobuddy_academic_theme', targetTheme);
+          syncThemeButtons(targetTheme);
+        });
+      });
+    })();
+  </script>
+
+</body>
+</html>
