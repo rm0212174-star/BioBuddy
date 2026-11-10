@@ -7459,18 +7459,16 @@ Please provide a rigorous biological interpretation of this experimental dataset
         target === 'resources' || target === 'learning-resources' || href === '/resources' || href.endsWith('/resources') ||
         target === 'contact' || target === 'contact-us' || href === '/contact' || href.endsWith('/contact')
       ) {
-        closeMobileSidebar();
+        e.preventDefault();
         e.stopPropagation();
+        closeMobileSidebar();
         const dest = (
           (target === 'about' || href.includes('/about')) ? '/about' :
           (target === 'library' || href.includes('/library')) ? '/library' :
           (target === 'resources' || href.includes('/resources')) ? '/resources' :
           (target === 'contact' || href.includes('/contact')) ? '/contact' : href || '/'
         );
-        if (!href || href.startsWith('#')) {
-          e.preventDefault();
-          window.location.assign(dest);
-        }
+        window.location.assign(dest);
         return;
       }
 
@@ -7502,6 +7500,7 @@ Please provide a rigorous biological interpretation of this experimental dataset
   document.addEventListener('click', (e) => {
     const trigger = e.target.closest('[data-nav], [data-view], [data-go-to]');
     if (!trigger) return;
+    if (trigger.classList.contains('nav-link')) return; // Already handled cleanly by navLinks listener!
     const dest = trigger.getAttribute('data-nav') || trigger.getAttribute('data-view') || trigger.getAttribute('data-go-to');
     if (!dest) return;
 
@@ -7511,12 +7510,9 @@ Please provide a rigorous biological interpretation of this experimental dataset
       dest === 'resources' || dest === 'learning-resources' ||
       dest === 'contact' || dest === 'contact-us' || dest === 'contactus'
     ) {
-      closeMobileSidebar();
-      const href = trigger.getAttribute('href');
-      if (trigger.tagName === 'A' && href && !href.startsWith('#')) {
-        return;
-      }
       e.preventDefault();
+      e.stopPropagation();
+      closeMobileSidebar();
       const url = (
         (dest === 'about' || dest === 'about-us') ? '/about' :
         (dest === 'library' || dest === 'learning-library') ? '/library' :

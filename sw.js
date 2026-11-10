@@ -121,6 +121,22 @@ self.addEventListener('activate', event => {
           }
         }
       } catch (_) {}
+      // Evict any historical stale cache for standalone multi-page routes
+      try {
+        const cache = await caches.open(CACHE_NAME);
+        await Promise.all([
+          cache.delete('/resources'),
+          cache.delete('/resources.html'),
+          cache.delete('/library'),
+          cache.delete('/library/index.html'),
+          cache.delete('/library.html'),
+          cache.delete('/about'),
+          cache.delete('/about.html'),
+          cache.delete('/contact'),
+          cache.delete('/contact.html'),
+          cache.delete('/css/style.css')
+        ]);
+      } catch (_) {}
       return self.clients.claim();
     })
   );

@@ -194,9 +194,9 @@
 
       <!-- Navigation Links Container -->
       <nav class="sidebar-nav-container">
-        <!-- Main Core Section -->
+        <!-- Academic Hub & Study Center Section -->
         <div class="nav-section">
-          <div class="nav-section-label">Core Modules</div>
+          <div class="nav-section-label">Academic Center</div>
           <ul class="nav-list">
             <li class="nav-item">
               <a href="#dashboard" class="nav-link active" data-nav="dashboard">
@@ -204,6 +204,34 @@
                 <span class="nav-label">Dashboard</span>
               </a>
             </li>
+            <li class="nav-item">
+              <a href="/library" class="nav-link" id="sidebarLibraryLink" data-nav="library" title="Biotechnology Learning Library & Technical Guides">
+                <span class="nav-icon" data-lucide="book-open-check" aria-hidden="true"></span>
+                <span class="nav-label">Learning Library</span>
+                <span class="nav-badge" style="background:#ccfbf1; color:#0f766e;">6 Guides</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="/resources" class="nav-link" id="sidebarResourcesLink" data-nav="resources" title="Biotechnology Study Notes, Protocols & Glossaries">
+                <span class="nav-icon" data-lucide="book-marked" aria-hidden="true"></span>
+                <span class="nav-label">Learning Resources</span>
+                <span class="nav-badge" style="background:#dcfce7; color:#15803d;">Study Notes</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="/about" class="nav-link" id="sidebarAboutLink" data-nav="about" title="BioBuddy Mission, Pedagogical Philosophy & Leadership">
+                <span class="nav-icon" data-lucide="info" aria-hidden="true"></span>
+                <span class="nav-label">About BioBuddy</span>
+                <span class="nav-badge" style="background:#e0f2fe; color:#0369a1;">Mission</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Main Laboratory & Practice Section -->
+        <div class="nav-section">
+          <div class="nav-section-label">Laboratory &amp; Practice</div>
+          <ul class="nav-list">
             <li class="nav-item">
               <a href="#equipment" class="nav-link" data-nav="equipment">
                 <span class="nav-icon" data-lucide="flask-conical" aria-hidden="true"></span>
@@ -325,31 +353,10 @@
           </ul>
         </div>
 
-        <!-- Academic Knowledge & Platform Information Section -->
+        <!-- Platform Support Section -->
         <div class="nav-section">
-          <div class="nav-section-label">Academic Library &amp; Info</div>
+          <div class="nav-section-label">Support &amp; Information</div>
           <ul class="nav-list">
-            <li class="nav-item">
-              <a href="/about" class="nav-link" id="sidebarAboutLink" data-nav="about" title="BioBuddy Mission, Pedagogical Philosophy & Leadership">
-                <span class="nav-icon" data-lucide="info" aria-hidden="true"></span>
-                <span class="nav-label">About BioBuddy</span>
-                <span class="nav-badge" style="background:#e0f2fe; color:#0369a1;">Mission</span>
-              </a>
-            </li>
-            <li class="nav-item">
-              <a href="/library" class="nav-link" id="sidebarLibraryLink" data-nav="library" title="Biotechnology Learning Library & Technical Guides">
-                <span class="nav-icon" data-lucide="book-open-check" aria-hidden="true"></span>
-                <span class="nav-label">Learning Library</span>
-                <span class="nav-badge" style="background:#ccfbf1; color:#0f766e;">6 Guides</span>
-              </a>
-            </li>
-            <li class="nav-item">
-              <a href="/resources" class="nav-link" id="sidebarResourcesLink" data-nav="resources" title="Biotechnology Study Notes, Protocols & Glossaries">
-                <span class="nav-icon" data-lucide="book-marked" aria-hidden="true"></span>
-                <span class="nav-label">Learning Resources</span>
-                <span class="nav-badge" style="background:#dcfce7; color:#15803d;">Guides</span>
-              </a>
-            </li>
             <li class="nav-item">
               <a href="/contact" class="nav-link" id="sidebarContactLink" data-nav="contact" title="Questions, feedback, or support? Contact the BioBuddy team">
                 <span class="nav-icon" data-lucide="mail" aria-hidden="true"></span>
@@ -442,22 +449,6 @@
             <span class="breadcrumb-separator" aria-hidden="true">/</span>
             <span class="breadcrumb-item active" id="breadcrumbCurrent">Dashboard</span>
           </div>
-
-          <!-- Topbar Desktop Quick Nav Pills -->
-          <nav class="topbar-quick-links" aria-label="Academic Hub Quick Links">
-            <a href="/library" class="topbar-quick-link" id="topbarLibraryLink" title="Biotechnology Learning Library & Technical Guides">
-              <i data-lucide="book-open-check"></i>
-              <span>Library</span>
-            </a>
-            <a href="/resources" class="topbar-quick-link" id="topbarResourcesLink" title="Biotechnology Study Notes, Protocols & Glossaries">
-              <i data-lucide="book-marked"></i>
-              <span>Resources</span>
-            </a>
-            <a href="/about" class="topbar-quick-link" id="topbarAboutLink" title="About BioBuddy Mission & Pedagogy">
-              <i data-lucide="info"></i>
-              <span>About</span>
-            </a>
-          </nav>
         </div>
 
         <!-- Topbar Right Control Area: Restored Modern Theme Pills & Student Chip -->
@@ -4363,7 +4354,7 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
             });
           }).catch(() => {});
         }
-        navigator.serviceWorker.register('/sw.js?v=2.21.0').then(reg => {
+        navigator.serviceWorker.register('/sw.js?v=2.22.0').then(reg => {
           if (reg) reg.update();
         }).catch(err => {
           console.warn('Service worker registration failed:', err);

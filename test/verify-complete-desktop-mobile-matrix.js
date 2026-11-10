@@ -163,11 +163,17 @@ async function runMatrix(targetBaseUrl) {
           // Open mobile drawer
           await cdp.eval(`document.getElementById('mobileMenuBtn').click();`);
           await sleep(350);
-          await cdp.eval(`document.querySelector('.sidebar-nav-container').scrollTop = 9999;`);
+          await cdp.eval(`(() => {
+            const el = document.getElementById('${target.id}');
+            if (el) el.scrollIntoView({ block: 'center', inline: 'nearest' });
+          })()`);
           await sleep(250);
         } else {
-          // Desktop: scroll sidebar into view
-          await cdp.eval(`document.querySelector('.sidebar-nav-container').scrollTop = 9999;`);
+          // Desktop: ensure link is in view
+          await cdp.eval(`(() => {
+            const el = document.getElementById('${target.id}');
+            if (el) el.scrollIntoView({ block: 'center', inline: 'nearest' });
+          })()`);
           await sleep(250);
         }
 
