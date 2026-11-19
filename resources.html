@@ -474,7 +474,120 @@
       font-weight: 600;
     }
     .footer-links-row a:hover { text-decoration: underline; }
-  </style>
+  
+  .exam-box {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-left: 5px solid #8b5cf6;
+    border-radius: var(--radius-md);
+    padding: 1.5rem 1.75rem;
+    margin: 1.5rem 0;
+    box-shadow: var(--shadow-sm);
+  }
+  .exam-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .exam-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #6d28d9;
+    margin: 0;
+  }
+  .exam-tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    background: #f3e8ff;
+    color: #7e22ce;
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-full);
+    border: 1px solid #d8b4fe;
+  }
+  .exam-question {
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: 0.75rem;
+    line-height: 1.5;
+  }
+  .exam-solution {
+    background: var(--bg-subtle);
+    border-radius: var(--radius-sm);
+    padding: 0.85rem 1.15rem;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    border: 1px solid var(--border-color);
+  }
+  .exam-solution strong { color: #6d28d9; }
+
+  .tool-doc-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+    margin: 1.5rem 0;
+  }
+  .tool-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 1.75rem;
+    box-shadow: var(--shadow-sm);
+    border-top: 4px solid var(--color-primary);
+  }
+  .tool-card h3 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .tool-meta-badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 0.2rem 0.6rem;
+    border-radius: var(--radius-full);
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+    border: 1px solid var(--color-primary-border);
+    margin-bottom: 0.75rem;
+  }
+  .tool-io-block {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.25rem;
+    margin: 0.75rem 0;
+    font-size: 0.9rem;
+    font-family: var(--font-family-mono);
+    line-height: 1.5;
+    overflow-x: auto;
+  }
+  .tool-label {
+    font-family: var(--font-family-sans);
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--text-main);
+    margin-bottom: 0.25rem;
+    display: block;
+  }
+  .ref-list {
+    margin: 1rem 0 0 1.5rem;
+    line-height: 1.8;
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+  }
+  .ref-list li { margin-bottom: 0.4rem; }
+  .ref-list strong { color: var(--text-main); }
+
+</style>
 </head>
 <body>
 
@@ -508,10 +621,9 @@
         </div>
         
         <h1 class="page-title">Biotechnology Learning Resources &amp; Curriculum Guides</h1>
-        <p class="page-lead">Rigorous, peer-reviewed study notes, laboratory protocols, biochemical mechanisms, and bioinformatics tutorials structured for undergraduate, postgraduate, and competitive examination scholars.</p>
+        <p class="page-lead">Rigorous, peer-reviewed study notes, laboratory protocols, biochemical mechanisms, computational bioinformatics tutorials, and competitive examination problem sets structured for undergraduate, postgraduate, and life sciences researchers.</p>
       </div>
 
-      
       <!-- Featured Learning Library Banner -->
       <div style="background:linear-gradient(135deg, var(--color-primary-light) 0%, var(--color-accent-light) 100%); border:1px solid var(--color-primary-border); border-radius:var(--radius-md); padding:1.5rem; margin:1.5rem 0 2rem 0;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
@@ -544,19 +656,20 @@
           <span>&#128218;</span> <strong>Curriculum Subjects &amp; Practical Guides</strong>
         </div>
         <ul class="toc-list">
-          <li><a href="#sec-molbio">1. Molecular Biology</a></li>
-          <li><a href="#sec-biochem">2. Biochemistry &amp; Enzymology</a></li>
-          <li><a href="#sec-genetics">3. Genetics &amp; Epigenetics</a></li>
-          <li><a href="#sec-cellbio">4. Cell Biology &amp; Signalling</a></li>
-          <li><a href="#sec-immunology">5. Immunology &amp; Antibodies</a></li>
-          <li><a href="#sec-microbio">6. Microbiology &amp; Fermentation</a></li>
-          <li><a href="#sec-techniques">7. Biotechnology Techniques</a></li>
-          <li><a href="#sec-bioinfo">8. Bioinformatics &amp; Sequence Lab</a></li>
-          <li><a href="#sec-industrial">9. Industrial Biotechnology</a></li>
-          <li><a href="#sec-biostats">10. Biostatistics in Research</a></li>
-          <li><a href="#sec-protocols">Lab Protocols &amp; SOPs</a></li>
-          <li><a href="#sec-glossary">Essential Glossary (25 Terms)</a></li>
-          <li><a href="#sec-faq">Curriculum FAQ</a></li>
+          <li><a href="#sec-molbio">1. Molecular Biology &amp; Central Dogma</a></li>
+          <li><a href="#sec-biochem">2. Biochemistry &amp; Michaelis-Menten Kinetics</a></li>
+          <li><a href="#sec-genetics">3. Genetics, Linkage &amp; Epigenetics</a></li>
+          <li><a href="#sec-cellbio">4. Cell Biology, Checkpoints &amp; Apoptosis</a></li>
+          <li><a href="#sec-immunology">5. Immunology &amp; Monoclonal Antibodies</a></li>
+          <li><a href="#sec-microbio">6. Microbiology &amp; Fermentation Kinetics</a></li>
+          <li><a href="#sec-techniques">7. Recombinant DNA &amp; Genetic Engineering</a></li>
+          <li><a href="#sec-bioinfo">8. Bioinformatics &amp; Sequence Algorithms</a></li>
+          <li><a href="#sec-industrial">9. Industrial Biotechnology &amp; Bioreactor Aeration</a></li>
+          <li><a href="#sec-biostats">10. Biostatistics &amp; Experimental Design</a></li>
+          <li><a href="#sec-tools">11. BioBuddy Original Tools: Manual &amp; Worked Examples</a></li>
+          <li><a href="#sec-protocols">12. Verified Laboratory Protocols &amp; SOPs</a></li>
+          <li><a href="#sec-glossary">13. Essential Biotechnology Glossary (25 Terms)</a></li>
+          <li><a href="#sec-faq">14. Frequently Asked Academic Questions</a></li>
         </ul>
       </nav>
 
@@ -564,453 +677,1316 @@
       <article id="sec-molbio" class="topic-section">
         <span class="topic-badge">MODULE 01 &bull; CORE CURRICULUM</span>
         <h2 class="topic-title">1. Molecular Biology: Central Dogma &amp; Genomic Mechanics</h2>
-        <p>The molecular biology curriculum centers on the flow of genetic information: DNA replication, transcription, and translation, accompanied by eukaryotic regulation mechanisms.</p>
+        <p>The molecular biology curriculum investigates the mechanistic fidelity of genetic information storage, replication, transcriptional expression, and translational synthesis across prokaryotic and eukaryotic systems.</p>
         
-        <h3 class="sub-title">DNA Replication Machinery</h3>
-        <p>In prokaryotes (e.g. <em>Escherichia coli</em>), bidirectional replication initiates at <strong>oriC</strong>. Unwinding by DnaB helicase generates positive supercoiling relaxed by DNA topoisomerase II (DNA gyrase). Primase synthesizes 10–12 nt RNA primers. <strong>DNA Polymerase III holoenzyme</strong> carries out 5'&rarr;3' chain elongation with 3'&rarr;5' exonuclease proofreading fidelity (error rate: ~1 in 10<sup>7</sup> bases). On the lagging strand, discontinuous synthesis creates <strong>Okazaki fragments</strong> (1000–2000 nt in bacteria, 100–200 nt in eukaryotes) sealed by DNA Ligase via NAD<sup>+</sup> (prokaryotes) or ATP (eukaryotes).</p>
+        <h3 class="sub-title">1.1 Replisome Architecture &amp; Replication Dynamics</h3>
+        <p>In prokaryotes (<em>Escherichia coli</em>), bidirectional replication initiates at the 245 bp <strong>oriC</strong> locus. Initial melting is catalyzed by DnaA oligomers binding five 9-mer consensus repeats, bending DNA and opening three AT-rich 13-mer tandem repeats. <strong>DnaB helicase</strong> (a homohexameric 5'→3' unwinding motor) is loaded by DnaC. Positive superhelical tension generated ahead of the fork is relieved by <strong>DNA Gyrase</strong> (Type II topoisomerase). <strong>DnaG primase</strong> synthesizes short 10–12 nucleotide RNA primers. <strong>DNA Polymerase III holoenzyme</strong>—tethered to the template by the dimeric β-sliding clamp and loaded by the γ-complex clamp loader—catalyzes processive 5'→3' phosphodiester bond synthesis at an elongation speed exceeding 1,000 nucleotides/second/fork.</p>
+        
+        <p>Because template strands are antiparallel (5'→3' and 3'→5'), the leading strand is synthesized continuously towards the fork, while the lagging strand is synthesized discontinuously away from the fork as a series of <strong>Okazaki fragments</strong> (1,000–2,000 nt in bacteria; 100–200 nt in eukaryotes). The classic <em>Trombone Model</em> demonstrates how lagging strand looping physically coordinates both core polymerases within a single dimeric or trimeric replisome machine. Okazaki fragment maturation in bacteria is executed by <strong>DNA Polymerase I</strong>, which uses its unique 5'→3' exonuclease domain to remove RNA primers while synthesizing replacement DNA (nick translation), followed by <strong>DNA Ligase</strong> sealing the remaining phosphodiester nick via NAD<sup>+</sup> hydrolysis.</p>
 
         <div class="formula-callout">
-          <div class="formula-title">Replication Polymerase Fidelity</div>
-          Overall error rate = (Base selectivity 10<sup>-5</sup>) &times; (Proofreading 10<sup>-2</sup>) &times; (Mismatch repair 10<sup>-3</sup>) &approx; 10<sup>-10</sup> errors per base pair.
+          <div class="formula-title">Replication Polymerase Fidelity Cascade</div>
+          Overall Error Frequency = (Active Site Base Selection ~10<sup>-5</sup>) × (3'→5' Exonucleolytic Proofreading ~10<sup>-2</sup>) × (Post-Replicative Mismatch Repair ~10<sup>-3</sup>) ≈ <strong>10<sup>-10</sup> errors per synthesized base pair</strong>.
         </div>
 
-        <h3 class="sub-title">Eukaryotic Transcription &amp; Pre-mRNA Processing</h3>
-        <p>Eukaryotes employ three distinct nuclear RNA polymerases:</p>
-        <ul>
-          <li><strong>RNA Polymerase I:</strong> Transcribes 28S, 18S, and 5.8S pre-rRNA in the nucleolus.</li>
-          <li><strong>RNA Polymerase II:</strong> Synthesizes pre-mRNA and snRNA/miRNA, guided by general transcription factors (TFIID, TFIIB, TFIIF, TFIIE, TFIIH possessing kinase and helicase activity).</li>
-          <li><strong>RNA Polymerase III:</strong> Synthesizes transfer RNAs (tRNAs), 5S rRNA, and U6 snRNA.</li>
+        <h3 class="sub-title">1.2 Eukaryotic Transcription &amp; Pre-mRNA Processing</h3>
+        <p>Eukaryotes compartmentalize transcription within the nucleus using three distinct RNA Polymerases:</p>
+        <div class="table-responsive">
+          <table class="scientific-table">
+            <thead>
+              <tr>
+                <th>Enzyme</th>
+                <th>Subcellular Location</th>
+                <th>Primary RNA Transcripts</th>
+                <th>Inhibitor Sensitivity (α-Amanitin)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>RNA Polymerase I</strong></td>
+                <td>Nucleolus</td>
+                <td>28S, 18S, and 5.8S pre-ribosomal RNA (pre-rRNA)</td>
+                <td>Completely insensitive</td>
+              </tr>
+              <tr>
+                <td><strong>RNA Polymerase II</strong></td>
+                <td>Nucleoplasm</td>
+                <td>Pre-mRNA, long non-coding RNAs (lncRNAs), snRNAs (U1, U2, U4, U5), microRNAs</td>
+                <td>Extremely sensitive (inhibited at &lt;1 µg/mL)</td>
+              </tr>
+              <tr>
+                <td><strong>RNA Polymerase III</strong></td>
+                <td>Nucleoplasm</td>
+                <td>Transfer RNAs (tRNAs), 5S rRNA, U6 snRNA, 7SL RNA</td>
+                <td>Moderately sensitive (inhibited at high concentrations ~10–100 µg/mL)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>Pre-mRNA synthesized by RNA Pol II undergoes three cotranscriptional modifications essential for stability, nuclear export, and translation initiation:</p>
+        <ol>
+          <li><strong>5' 7-Methylguanosine (m<sup>7</sup>G) Capping:</strong> A 5'-to-5' triphosphate bridge linked by dimeric capping enzymes (RNA triphosphatase, guanylyltransferase, and (guanine-N7)-methyltransferase) protects nascent transcripts from 5' exonucleolytic decay and serves as the binding platform for the eukaryotic translation initiation factor eIF4E.</li>
+          <li><strong>Splicing via the Major Spliceosome:</strong> Five small nuclear ribonucleoprotein particles (snRNPs U1, U2, U4, U5, U6) plus auxiliary proteins recognize invariant splice motifs: the 5' splice donor (GU), the branch point adenosine (located 20–50 nt upstream of the 3' end), the polypyrimidine tract, and the 3' splice acceptor (AG). Two consecutive transesterification reactions excise the intron as a branched lariat and covalently join the flanking exons.</li>
+          <li><strong>3' Cleavage &amp; Polyadenylation:</strong> The cleavage and polyadenylation specificity factor (CPSF) and cleavage stimulation factor (CstF) recognize the consensus hexanucleotide <code>5'-AAUAAA-3'</code>. Endonucleolytic cleavage occurs 10–30 nt downstream, followed by template-independent addition of a 200–250 adenine tail by Poly(A) Polymerase (PAP).</li>
+        </ol>
+
+        <!-- Examination Problem Box -->
+        <div class="exam-box">
+          <div class="exam-header">
+            <h4 class="exam-title">Examination Challenge: CSIR-NET &amp; GATE XL Problem</h4>
+            <span class="exam-tag">Molecular Genetics Problem</span>
+          </div>
+          <div class="exam-question">
+            <strong>Question:</strong> An antibiotic inhibitor binds to the β-subunit of prokaryotic RNA polymerase, blocking the formation of the first phosphodiester bond. It has zero effect on eukaryotic RNA polymerases I, II, or III. Identify this drug and calculate how many molecules of ATP are hydrolyzed when a 300-amino acid protein is synthesized in <em>E. coli</em> assuming 2 ATP-equivalents consumed per tRNA charging, 1 GTP per EF-Tu delivery, and 1 GTP per EF-G translocation.
+          </div>
+          <div class="exam-solution">
+            <strong>Solution &amp; Rationale:</strong>
+            <br>1. The antibiotic is <strong>Rifampicin</strong> (or Rifampin). It physically obstructs the path of the nascent elongating RNA transcript when it reaches 2–3 nucleotides in length without inhibiting eukaryotic RNA polymerases.
+            <br>2. For a 300-amino acid polypeptide:
+            <br>• tRNA charging (Aminoacyl-tRNA synthetase): 300 aa × 2 high-energy phosphate bonds (ATP → AMP + PP<sub>i</sub> → 2 P<sub>i</sub>) = <strong>600 ATP equivalents</strong>.
+            <br>• Initiation complex formation (IF-2): <strong>1 GTP</strong>.
+            <br>• Elongation: 299 peptide bonds. Each round consumes 1 GTP for EF-Tu codon verification and 1 GTP for EF-G ribosome translocation = 299 × 2 = <strong>598 GTP</strong>.
+            <br>• Termination (RF-3): <strong>1 GTP</strong>.
+            <br>• Total High-Energy Phosphate Bonds Consumed = 600 + 1 + 598 + 1 = <strong>1,200 high-energy equivalents (~4 ATP/GTP per peptide bond)</strong>.
+          </div>
+        </div>
+
+        <h4 style="margin:1rem 0 0.5rem 0; font-size:0.95rem; color:var(--text-main);">Foundational Literature &amp; Authoritative Textbooks:</h4>
+        <ul class="ref-list">
+          <li>Watson, J. D., Baker, T. A., Bell, S. P., Gann, A., Levine, M., &amp; Losick, R. (2013). <em>Molecular Biology of the Gene</em> (7th ed.). Cold Spring Harbor Laboratory Press / Pearson. ISBN: 978-0321762436.</li>
+          <li>Alberts, B., Heald, R., Johnson, A., Morgan, D., Raff, M., Roberts, K., &amp; Walter, P. (2022). <em>Molecular Biology of the Cell</em> (7th ed.). W. W. Norton &amp; Company. ISBN: 978-0393884821.</li>
+          <li>Meselson, M., &amp; Stahl, F. W. (1958). The replication of DNA in Escherichia coli. <em>Proc Natl Acad Sci USA</em>, 44(7), 671–682. PMID: 16590258.</li>
         </ul>
-        <p>Post-transcriptional processing involves <strong>7-methylguanosine 5'-capping</strong>, <strong>polyadenylation</strong> (cleavage by CPSF/CstF followed by poly-A polymerase adding ~200–250 adenines), and <strong>pre-mRNA splicing</strong> carried out by the U1, U2, U4, U5, and U6 snRNP spliceosome complex recognizing conserved 5'-GU and 3'-AG intron junctions.</p>
       </article>
 
       <!-- SUBJECT 2: BIOCHEMISTRY & ENZYMOLOGY -->
       <article id="sec-biochem" class="topic-section">
         <span class="topic-badge">MODULE 02 &bull; ENZYMATIC KINETICS</span>
         <h2 class="topic-title">2. Biochemistry &amp; Michaelis-Menten Enzyme Kinetics</h2>
-        <p>Enzyme catalysis lowers the activation energy (&Delta;G<sup>&Dagger;</sup>) without changing overall thermodynamic equilibrium (&Delta;G&deg;). Understanding quantitative kinetics is essential for competitive examinations and bioprocess control.</p>
+        <p>Enzymes accelerate chemical transformation rates by factors of 10<sup>6</sup> to 10<sup>17</sup> by selectively stabilizing the transition state (&Dagger;) of the reaction, reducing the Gibbs free energy of activation (&Delta;G<sup>&Dagger;</sup>) without altering the equilibrium constant (K<sub>eq</sub>) or overall standard free energy (&Delta;G&deg;).</p>
 
-        <h3 class="sub-title">Michaelis-Menten Equation &amp; Double-Reciprocal Linearization</h3>
-        <p>Under steady-state assumptions, initial reaction velocity ($v_0$) relates to substrate concentration ($[S]$) as:</p>
-
-        <div class="formula-callout">
-          <div class="formula-title">Michaelis-Menten Equation</div>
-          v_0 = (V_max &times; [S]) / (K_m + [S])<br>
-          where K_m = (k_-1 + k_2) / k_1 (Substrate concentration at which v_0 = 0.5 V_max)
-        </div>
-
-        <p>The <strong>Lineweaver-Burk double reciprocal transformation</strong> linearizes hyperbolic kinetics for experimental determination of kinetic constants:</p>
+        <h3 class="sub-title">2.1 The Steady-State Derivation &amp; Kinetic Constants</h3>
+        <p>For a single-substrate enzymatic reaction: <code>E + S ⇌ ES → E + P</code> with forward and reverse rate constants k<sub>1</sub>, k<sub>-1</sub>, and catalytic turnover k<sub>2</sub> (k<sub>cat</sub>), the Briggs-Haldane steady-state approximation assumes that the concentration of the enzyme-substrate complex [ES] remains essentially constant over the initial measurement window (d[ES]/dt = 0):</p>
 
         <div class="formula-callout">
-          <div class="formula-title">Lineweaver-Burk Linear Transformation</div>
-          1 / v_0 = (K_m / V_max) &times; (1 / [S]) + (1 / V_max)<br>
-          Y-intercept = 1 / V_max &bull; X-intercept = -1 / K_m &bull; Slope = K_m / V_max
+          <div class="formula-title">Michaelis-Menten Equation &amp; Fundamental Parameters</div>
+          $$v_0 = \frac{V_{max} [S]}{K_m + [S]}$$
+          where:
+          <br>• <strong>V<sub>max</sub> = k<sub>cat</sub> [E]<sub>total</sub></strong> (Maximal theoretical catalytic velocity at saturating substrate concentration).
+          <br>• <strong>K<sub>m</sub> = (k<sub>-1</sub> + k<sub>cat</sub>) / k<sub>1</sub></strong> (Substrate concentration at which initial velocity v<sub>0</sub> = 0.5 V<sub>max</sub>). It reflects the apparent affinity of the enzyme for its substrate (lower K<sub>m</sub> indicates higher affinity).
+          <br>• <strong>Catalytic Efficiency = k<sub>cat</sub> / K<sub>m</sub></strong> (Second-order rate constant with an upper diffusion-controlled ceiling of 10<sup>8</sup> to 10<sup>9</sup> M<sup>-1</sup> s<sup>-1</sup>, achieved by "catalytically perfect" enzymes such as catalase, carbonic anhydrase, and triosephosphate isomerase).
         </div>
 
-        <div class="table-wrapper">
-          <table class="academic-table">
+        <h3 class="sub-title">2.2 Linearization Models &amp; Quantitative Reversible Inhibition</h3>
+        <p>Because non-linear hyperbolic plots make manual determination of V<sub>max</sub> and K<sub>m</sub> imprecise, linearization transformations are employed:</p>
+        <ul>
+          <li><strong>Lineweaver-Burk (Double Reciprocal):</strong> <code>1/v<sub>0</sub> = (K<sub>m</sub> / V<sub>max</sub>) × (1/[S]) + 1/V<sub>max</sub></code>. Plotting 1/v<sub>0</sub> versus 1/[S] yields a straight line with slope = K<sub>m</sub>/V<sub>max</sub>, y-intercept = 1/V<sub>max</sub>, and x-intercept = -1/K<sub>m</sub>.</li>
+          <li><strong>Eadie-Hofstee:</strong> <code>v<sub>0</sub> = -K<sub>m</sub> × (v<sub>0</sub> / [S]) + V<sub>max</sub></code>. Less sensitive to distortion from low substrate concentration errors.</li>
+        </ul>
+
+        <div class="table-responsive">
+          <table class="scientific-table">
             <thead>
               <tr>
                 <th>Inhibition Type</th>
-                <th>Binding Site</th>
-                <th>Apparent K<sub>m</sub></th>
-                <th>Apparent V<sub>max</sub></th>
-                <th>Lineweaver-Burk Plot Shift</th>
+                <th>Inhibitor Binding Site</th>
+                <th>Effect on Apparent K<sub>m</sub></th>
+                <th>Effect on Apparent V<sub>max</sub></th>
+                <th>Lineweaver-Burk Intersection</th>
+                <th>Biochemical Counter-Action</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td><strong>Competitive</strong></td>
-                <td>Active catalytic site (competes with substrate)</td>
-                <td>Increases (&times;&alpha;)</td>
-                <td>Unchanged</td>
-                <td>Lines intersect at Y-axis (same 1/V<sub>max</sub>)</td>
+                <td>Free enzyme (E) active site directly (competes with substrate S)</td>
+                <td>Increases (K<sub>m,app</sub> = α K<sub>m</sub>)</td>
+                <td>Unchanged (V<sub>max,app</sub> = V<sub>max</sub>)</td>
+                <td>Intersect exactly on the y-axis (1/V<sub>max</sub> is constant)</td>
+                <td>Overcome by vastly increasing substrate concentration [S]. (Example: Statins inhibiting HMG-CoA reductase).</td>
               </tr>
               <tr>
-                <td><strong>Non-Competitive</strong></td>
-                <td>Allosteric site (binds E and ES equally)</td>
-                <td>Unchanged</td>
-                <td>Decreases</td>
-                <td>Lines intersect at negative X-axis (same -1/K<sub>m</sub>)</td>
+                <td><strong>Non-Competitive (Pure)</strong></td>
+                <td>Allosteric site on both free enzyme (E) and ES complex with equal affinity (K<sub>I</sub> = K'<sub>I</sub>)</td>
+                <td>Unchanged (K<sub>m,app</sub> = K<sub>m</sub>)</td>
+                <td>Decreases (V<sub>max,app</sub> = V<sub>max</sub> / α)</td>
+                <td>Intersect exactly on the negative x-axis (-1/K<sub>m</sub> is constant)</td>
+                <td>Cannot be overcome by increasing [S]. (Example: Cyanide inhibiting cytochrome c oxidase).</td>
               </tr>
               <tr>
                 <td><strong>Uncompetitive</strong></td>
-                <td>Only to the Enzyme-Substrate [ES] complex</td>
-                <td>Decreases</td>
-                <td>Decreases</td>
-                <td>Parallel lines with identical slopes (K<sub>m</sub>/V<sub>max</sub>)</td>
+                <td>Binds exclusively to the enzyme-substrate complex (ES)</td>
+                <td>Decreases by factor α'</td>
+                <td>Decreases by factor α'</td>
+                <td>Parallel lines (equal slope K<sub>m</sub>/V<sub>max</sub>; no intersection on axes)</td>
+                <td>Inhibitor binds tighter as [S] increases. (Example: Glyphosate inhibiting EPSP synthase in plants).</td>
               </tr>
             </tbody>
           </table>
         </div>
-      </article>
 
-      <!-- SUBJECT 3: GENETICS & LINKAGE -->
-      <article id="sec-genetics" class="topic-section">
-        <span class="topic-badge">MODULE 03 &bull; CHROMOSOMAL HEREDITY</span>
-        <h2 class="topic-title">3. Genetics: Mendelian Laws, Recombination &amp; Epigenetics</h2>
-        <p>Mendel's Law of Segregation and Law of Independent Assortment operate reliably for unlinked genes on non-homologous chromosomes (dihybrid F2 phenotypic ratio: 9:3:3:1). Deviation occurs through genetic linkage and gene interaction.</p>
-
-        <h3 class="sub-title">Genetic Linkage Mapping &amp; Three-Point Testcross</h3>
-        <p>Syntenic genes located physically close on the same chromosome tend to be co-inherited. Recombination frequency ($RF$) determines genetic map distance measured in centimorgans (cM):</p>
-
-        <div class="formula-callout">
-          <div class="formula-title">Map Distance Calculation</div>
-          1 cM = 1% Recombination Frequency = (Number of recombinant offspring / Total progeny) &times; 100<br>
-          Coefficient of Coincidence (C) = Observed Double Crossovers / Expected Double Crossovers<br>
-          Interference (I) = 1 - C (Positive interference indicates one crossover inhibits adjacent events)
+        <!-- Examination Problem Box -->
+        <div class="exam-box">
+          <div class="exam-header">
+            <h4 class="exam-title">Examination Challenge: Enzymology Quantitative Analysis</h4>
+            <span class="exam-tag">Kinetic Mathematics</span>
+          </div>
+          <div class="exam-question">
+            <strong>Question:</strong> An enzyme with K<sub>m</sub> = 2.0 mM and V<sub>max</sub> = 100 µmol/(min·mg protein) is assayed at a substrate concentration of [S] = 6.0 mM. A competitive inhibitor with K<sub>I</sub> = 1.0 mM is added at a concentration of [I] = 3.0 mM. Calculate the initial reaction velocity (v<sub>0</sub>) in the presence of this inhibitor.
+          </div>
+          <div class="exam-solution">
+            <strong>Solution &amp; Rationale:</strong>
+            <br>1. Calculate the competitive inhibition expansion factor α:
+            <br><code>α = 1 + ([I] / K<sub>I</sub>) = 1 + (3.0 mM / 1.0 mM) = 1 + 3 = <strong>4.0</strong></code>.
+            <br>2. Calculate the apparent Michaelis constant (K<sub>m,app</sub>):
+            <br><code>K<sub>m,app</sub> = α × K<sub>m</sub> = 4.0 × 2.0 mM = <strong>8.0 mM</strong></code>.
+            <br>3. Because competitive inhibitors do not change maximal velocity: <code>V<sub>max,app</sub> = V<sub>max</sub> = 100 µmol/(min·mg)</code>.
+            <br>4. Substitute into the Michaelis-Menten equation:
+            <br><code>v<sub>0</sub> = (V<sub>max</sub> × [S]) / (K<sub>m,app</sub> + [S]) = (100 × 6.0) / (8.0 + 6.0) = 600 / 14.0 ≈ <strong>42.86 µmol/(min·mg protein)</strong></code>.
+            <br>(In the absence of inhibitor, v<sub>0</sub> was (100 × 6) / (2 + 6) = 75 µmol/(min·mg), confirming significant competitive inhibition).
+          </div>
         </div>
 
-        <h3 class="sub-title">Epigenetic Mechanisms</h3>
-        <p>Epigenetic modifications regulate gene expression without altering the primary DNA sequence. Hallmarks include cytosine methylation at CpG islands (frequently repressing promoter transcription) and histone post-translational modifications (acetylation by HATs promotes euchromatin activation; deacetylation by HDACs induces heterochromatic silencing).</p>
-      </article>
-
-      <!-- SUBJECT 4: CELL BIOLOGY -->
-      <article id="sec-cellbio" class="topic-section">
-        <span class="topic-badge">MODULE 04 &bull; CELLULAR DYNAMICS</span>
-        <h2 class="topic-title">4. Cell Biology: Checkpoints &amp; Apoptosis Pathways</h2>
-        <p>Cell division in eukaryotes is tightly regulated by heterodimeric protein complexes composed of regulatory <strong>cyclins</strong> and catalytic <strong>cyclin-dependent kinases (CDKs)</strong>.</p>
-        
-        <h3 class="sub-title">Cell Cycle Checkpoints</h3>
-        <ul>
-          <li><strong>G1/S Restriction Checkpoint:</strong> Monitored by the p53-p21-Rb pathway. Retinoblastoma protein (Rb) sequesters E2F transcription factors. Cyclin D-CDK4/6 and Cyclin E-CDK2 hyperphosphorylate Rb, releasing E2F to transcribe S-phase replication genes.</li>
-          <li><strong>G2/M Transition Checkpoint:</strong> Regulated by Cyclin B-CDK1 (MPF). Dephosphorylation by Cdc25 phosphatase activates the complex, driving chromosome condensation and nuclear envelope breakdown.</li>
-          <li><strong>Spindle Assembly Checkpoint (SAC):</strong> Kinetochore-associated Mad2/BubR1 complexes prevent anaphase onset until all sister chromatids achieve bi-oriented amphitelic microtubule attachment.</li>
-        </ul>
-
-        <h3 class="sub-title">Apoptosis: Intrinsic vs Extrinsic Pathways</h3>
-        <p>Programmed cell death proceeds via two distinct cascades converging on executioner caspases (Caspase-3, Caspase-7):</p>
-        <ul>
-          <li><strong>Intrinsic (Mitochondrial) Pathway:</strong> Triggered by DNA damage or cellular stress. Pro-apoptotic Bax/Bak oligomerize in the outer mitochondrial membrane, causing cytochrome c leakage. Cytochrome c binds Apaf-1 and dATP to assemble the heptameric <strong>apoptosome</strong>, activating initiator <strong>Caspase-9</strong>.</li>
-          <li><strong>Extrinsic (Death Receptor) Pathway:</strong> FasL or TNF-&alpha; bind trimeric death receptors (Fas/CD95), recruiting FADD to assemble the DISC complex and activate initiator <strong>Caspase-8</strong>.</li>
+        <h4 style="margin:1rem 0 0.5rem 0; font-size:0.95rem; color:var(--text-main);">Foundational Literature &amp; Authoritative Textbooks:</h4>
+        <ul class="ref-list">
+          <li>Nelson, D. L., &amp; Cox, M. M. (2021). <em>Lehninger Principles of Biochemistry</em> (8th ed.). W. H. Freeman / Macmillan Learning. ISBN: 978-1319228002.</li>
+          <li>Michaelis, L., &amp; Menten, M. L. (1913). Die Kinetik der Invertinwirkung. <em>Biochemische Zeitschrift</em>, 49, 333–369.</li>
+          <li>Cornish-Bowden, A. (2012). <em>Fundamentals of Enzyme Kinetics</em> (4th ed.). Wiley-Blackwell. ISBN: 978-3527330744.</li>
         </ul>
       </article>
 
-      <!-- SUBJECT 5: IMMUNOLOGY -->
-      <article id="sec-immunology" class="topic-section">
-        <span class="topic-badge">MODULE 05 &bull; IMMUNOLOGY &amp; BIOTHERAPEUTICS</span>
-        <h2 class="topic-title">5. Immunology: MHC Antigen Presentation &amp; Monoclonal Antibodies</h2>
-        <p>Adaptive immune recognition relies on B-cell receptors (immunoglobulins) and T-cell receptors generated by somatic V(D)J recombination mediated by RAG-1 and RAG-2 endonucleases.</p>
+      <!-- SUBJECT 3: GENETICS & EPIGENETICS -->
+      <article id="sec-genetics" class="topic-section">
+        <span class="topic-badge">MODULE 03 &bull; INHERITANCE PATTERNS</span>
+        <h2 class="topic-title">3. Genetics: Mendelian Laws, Recombination &amp; Epigenetics</h2>
+        <p>Classical genetics investigates chromosomal segregation, genetic linkage mapping, and recombination frequencies, while modern epigenetics explores heritable alterations in gene expression occurring independently of alterations in the underlying nucleotide sequence.</p>
 
-        <h3 class="sub-title">MHC Class I vs Class II Presentation Pathways</h3>
-        <div class="table-wrapper">
-          <table class="academic-table">
+        <h3 class="sub-title">3.1 Chromosome Mapping &amp; Three-Point Testcross Mechanics</h3>
+        <p>Genes located on the same chromosome do not assort independently unless separated by 50 or more centimorgans (cM). In a trihybrid three-point testcross (e.g. crossing a heterozygous trihybrid <code>AaBbCc</code> with a homozygous recessive tester <code>aabbcc</code>), eight phenotypic progeny classes are produced in reciprocal pairs:</p>
+        <ul>
+          <li><strong>Parental (Non-Crossover) Classes (2 classes):</strong> Always the two most frequent phenotypic categories in the offspring. They reveal the original chromosomal coupling phase (cis vs trans arrangement) of the trihybrid parent.</li>
+          <li><strong>Double Crossover (DCO) Classes (2 classes):</strong> Always the two rarest phenotypic categories resulting from simultaneous crossovers in both adjacent genetic intervals. Comparing DCO phenotypes to parental phenotypes immediately identifies the <strong>gene in the middle</strong> (the middle gene allele is swapped relative to the parental configuration).</li>
+          <li><strong>Single Crossover (SCO) Classes (4 classes):</strong> Intermediate frequencies representing single recombination events across Interval I or Interval II.</li>
+        </ul>
+
+        <div class="formula-callout">
+          <div class="formula-title">Linkage Map Distance, Coincidence &amp; Interference Formulations</div>
+          • <strong>Map Distance (cM)</strong> = [ (Total Recombinants in interval + All DCO progeny) / Total Progeny ] × 100%
+          <br>• <strong>Coefficient of Coincidence (C)</strong> = (Observed Number of DCO Progeny) / (Expected Number of DCO Progeny)
+          <br>• <strong>Positive Chromosomal Interference (I)</strong> = 1 - C (Measures the degree to which a crossover in one interval physically suppresses the occurrence of a second crossover nearby).
+        </div>
+
+        <h3 class="sub-title">3.2 Epigenetic Mechanisms: Methylation &amp; Histone Tail Modifications</h3>
+        <p>Epigenetic regulation controls chromatin compaction and transcriptional competence without changing DNA sequence:</p>
+        <div class="table-responsive">
+          <table class="scientific-table">
             <thead>
               <tr>
-                <th>Property</th>
-                <th>MHC Class I</th>
-                <th>MHC Class II</th>
+                <th>Epigenetic Mark</th>
+                <th>Catalytic Enzyme Group</th>
+                <th>Chromatin Conformation</th>
+                <th>Transcriptional Effect</th>
+                <th>Biological Paradigm</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>Polypeptide Chains</strong></td>
-                <td>&alpha; chain (45 kDa) non-covalently paired with &beta;2-microglobulin (12 kDa)</td>
-                <td>&alpha; chain (33 kDa) and &beta; chain (28 kDa) heterodimer</td>
+                <td><strong>DNA Cytosine Methylation (5mC)</strong></td>
+                <td>DNA Methyltransferases (DNMT1 maintenance; DNMT3A/3B de novo)</td>
+                <td>Condensed Heterochromatin (recruits MeCP2, HDACs, and HP1)</td>
+                <td>Transcriptional Silencing</td>
+                <td>Genomic imprinting (e.g. <em>IGF2/H19</em> locus), X-chromosome inactivation (Barr body formation via <em>Xist</em> lncRNA).</td>
               </tr>
               <tr>
-                <td><strong>Peptide Binding Groove</strong></td>
-                <td>Closed ends; binds short peptides of 8–10 amino acids</td>
-                <td>Open ends; accommodates longer peptides of 13–18+ amino acids</td>
+                <td><strong>Histone Lysine Acetylation</strong></td>
+                <td>Histone Acetyltransferases (HATs, e.g. p300/CBP)</td>
+                <td>Open, accessible Euchromatin (neutralizes positive charge on lysine ε-amino group)</td>
+                <td>Transcriptional Activation</td>
+                <td>Promoter unwinding allowing TFIID and RNA Pol II access to TATA box. Reversed by Histone Deacetylases (HDACs).</td>
               </tr>
               <tr>
-                <td><strong>Antigen Source</strong></td>
-                <td>Endogenous (cytoplasmic viral, mutated tumor proteins)</td>
-                <td>Exogenous (extracellular bacteria, toxins internalized by endocytosis)</td>
+                <td><strong>H3K4 Trimethylation (H3K4me3)</strong></td>
+                <td>Trithorax group (TrxG) methyltransferases</td>
+                <td>Open Euchromatin</td>
+                <td>Active Gene Promoters</td>
+                <td>Hallmark of active transcription initiation sites across mammalian development.</td>
               </tr>
               <tr>
-                <td><strong>Processing Machinery</strong></td>
-                <td>26S Proteasome &rarr; TAP1/TAP2 transporter into ER</td>
-                <td>Endosomes/Lysosomes &rarr; Invariant chain (Ii) degradation &rarr; CLIP release by HLA-DM</td>
-              </tr>
-              <tr>
-                <td><strong>Recognized By</strong></td>
-                <td>CD8<sup>+</sup> Cytotoxic T Lymphocytes (CTLs)</td>
-                <td>CD4<sup>+</sup> T Helper Lymphocytes (Th1, Th2, Th17)</td>
+                <td><strong>H3K27 Trimethylation (H3K27me3)</strong></td>
+                <td>Polycomb Repressive Complex 2 (PRC2 / EZH2)</td>
+                <td>Facultative Heterochromatin</td>
+                <td>Developmental Silencing</td>
+                <td>Hox gene repression preventing homeotic body segment transformation during embryogenesis.</td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <h3 class="sub-title">Monoclonal Antibody Engineering (Kohler-Milstein Hybridoma)</h3>
-        <p>Developed by Georges Köhler and César Milstein (1975), hybridoma technology fuses immunized murine splenocytes (producing specific antibodies, but mortal) with immortal SP2/0 myeloma cells lacking the hypoxanthine-guanine phosphoribosyltransferase (HGPRT<sup>-</sup>) enzyme. Selection in <strong>HAT medium</strong> (Hypoxanthine, Aminopterin, Thymidine) blocks the de novo nucleotide synthesis pathway via aminopterin, ensuring that only successfully fused HGPRT<sup>+</sup> hybridomas survive by utilizing the salvage pathway.</p>
+        <!-- Examination Problem Box -->
+        <div class="exam-box">
+          <div class="exam-header">
+            <h4 class="exam-title">Examination Challenge: Three-Point Testcross Mapping</h4>
+            <span class="exam-tag">Genetic Linkage Calculation</span>
+          </div>
+          <div class="exam-question">
+            <strong>Question:</strong> In <em>Drosophila melanogaster</em>, a testcross involving female flies heterozygous for three linked recessive mutations (<em>sc</em>, scute; <em>ec</em>, echinus; <em>vg</em>, vestigial) produces 1,000 progeny with the following phenotypic counts:
+            <br>• Wild type (+++): 410 &bull; <em>sc ec vg</em>: 410
+            <br>• <em>sc</em> ++: 65 &bull; + <em>ec vg</em>: 65
+            <br>• <em>sc ec</em> +: 22 &bull; ++ <em>vg</em>: 22
+            <br>• <em>sc</em> + <em>vg</em>: 3 &bull; + <em>ec</em> +: 3
+            <br>Determine the correct gene order, map distances between the loci, and chromosomal interference.
+          </div>
+          <div class="exam-solution">
+            <strong>Solution &amp; Rationale:</strong>
+            <br>1. <strong>Identify Parental vs DCO Classes:</strong>
+            <br>• Parental (most frequent): <code>+++</code> (410) and <code>sc ec vg</code> (410). Total = 820.
+            <br>• Double Crossover (DCO, rarest): <code>sc + vg</code> (3) and <code>+ ec +</code> (3). Total = 6.
+            <br>2. <strong>Determine Gene Order:</strong> Compare parental (+++) with DCO (sc + vg). Note that alleles <em>sc</em> and <em>vg</em> changed together relative to <em>ec</em>. Therefore, <strong>ec is in the middle</strong>! Correct chromosomal order is <code>sc — ec — vg</code>.
+            <br>3. <strong>Calculate Map Distances:</strong>
+            <br>• Interval 1 (<em>sc — ec</em> recombinants): Classes showing single recombination between <em>sc</em> and <em>ec</em> are <code>sc ++</code> (65) and <code>+ ec vg</code> (65) plus DCO (6).
+            <br><code>Distance(sc — ec) = [(65 + 65 + 6) / 1,000] × 100% = 136 / 1,000 = <strong>13.6 cM</strong></code>.
+            <br>• Interval 2 (<em>ec — vg</em> recombinants): Classes showing single recombination between <em>ec</em> and <em>vg</em> are <code>sc ec +</code> (22) and <code>++ vg</code> (22) plus DCO (6).
+            <br><code>Distance(ec — vg) = [(22 + 22 + 6) / 1,000] × 100% = 50 / 1,000 = <strong>5.0 cM</strong></code>.
+            <br>• Total Map Distance (<em>sc — vg</em>) = 13.6 + 5.0 = <strong>18.6 cM</strong>.
+            <br>4. <strong>Calculate Coefficient of Coincidence (C) &amp; Interference (I):</strong>
+            <br>• Expected DCO frequency = <code>0.136 × 0.050 × 1,000 = 6.8 progeny</code>.
+            <br>• <code>C = Observed DCO / Expected DCO = 6 / 6.8 ≈ <strong>0.882</strong></code>.
+            <br>• <code>Interference (I) = 1 - C = 1 - 0.882 = <strong>0.118 (11.8% interference)</strong></code>.
+          </div>
+        </div>
+
+        <h4 style="margin:1rem 0 0.5rem 0; font-size:0.95rem; color:var(--text-main);">Foundational Literature &amp; Authoritative Textbooks:</h4>
+        <ul class="ref-list">
+          <li>Griffiths, A. J. F., Doebley, J., Peichel, C., &amp; Wassarman, D. A. (2020). <em>Introduction to Genetic Analysis</em> (12th ed.). W. H. Freeman. ISBN: 978-1319114787.</li>
+          <li>Sturtevant, A. H. (1913). The linear arrangement of six sex-linked factors in Drosophila, as shown by their mode of association. <em>Journal of Experimental Zoology</em>, 14(1), 43–59.</li>
+          <li>Allis, C. D., &amp; Jenuwein, T. (2016). The molecular hallmarks of epigenetic control. <em>Nature Reviews Genetics</em>, 17(8), 487–500. PMID: 27346142.</li>
+        </ul>
+      </article>
+
+      <!-- SUBJECT 4: CELL BIOLOGY -->
+      <article id="sec-cellbio" class="topic-section">
+        <span class="topic-badge">MODULE 04 &bull; CELLULAR REGULATION</span>
+        <h2 class="topic-title">4. Cell Biology: Checkpoints &amp; Apoptosis Pathways</h2>
+        <p>Cellular integrity relies on coordinated signal transduction cascades that arrest cell division upon DNA damage, coordinate organelle transport, and execute programmed cell death when structural lesions exceed repair capacity.</p>
+
+        <h3 class="sub-title">4.1 Eukaryotic Cell Cycle Engine &amp; Molecular Checkpoints</h3>
+        <p>Cell cycle progression is driven by heterodimeric serine/threonine kinases consisting of a catalytic <strong>Cyclin-Dependent Kinase (CDK)</strong> and an activating regulatory <strong>Cyclin</strong> subunit whose cellular concentrations oscillate through ubiquitin-mediated proteasomal degradation (via APC/C and SCF E3 ligases):</p>
+        <ul>
+          <li><strong>G<sub>1</sub> Progression (Cyclin D – CDK4/6):</strong> Extracellular mitogens activate Ras-MAPK signaling, upregulating Cyclin D. Cyclin D-CDK4/6 partially phosphorylates the tumor suppressor <strong>Retinoblastoma protein (pRb)</strong>.</li>
+          <li><strong>G<sub>1</sub>/S Transition (Restriction Point, Cyclin E – CDK2):</strong> Hyperphosphorylation of pRb releases the <strong>E2F transcription factor</strong>, which enters the nucleus and activates genes required for DNA synthesis (including DNA Pol α, ribonucleotide reductase, and Cyclin E).</li>
+          <li><strong>S-Phase Replication (Cyclin A – CDK2):</strong> Phosphorylates Cdc6 and origin recognition factors, triggering replication initiation and preventing origin re-licensing in the same cycle.</li>
+          <li><strong>G<sub>2</sub>/M Transition (Cyclin B – CDK1 / MPF):</strong> Inactive Wee1 kinase phosphorylates CDK1 (inhibitory Tyr15), while CAK kinase phosphorylates Thr161 (activating). At the G<sub>2</sub>/M boundary, <strong>Cdc25 phosphatase</strong> dephosphorylates Tyr15, abruptly activating MPF (Mitosis Promoting Factor) to drive nuclear envelope breakdown, chromosome condensation, and spindle assembly.</li>
+        </ul>
+
+        <div class="formula-callout">
+          <div class="formula-title">The p53 DNA Damage Checkpoint Circuit</div>
+          DNA Double-Strand Breaks → <strong>ATM Kinase</strong> activation → Phosphorylates <strong>Chk2</strong> and <strong>p53</strong> at Ser15 → Disrupts MDM2 E3-ubiquitin ligase binding → Stabilized p53 tetramers activate transcription of <strong>p21<sup>CIP1/WAF1</sup></strong> (CDK inhibitor) → Binds and arrests Cyclin E-CDK2 and Cyclin D-CDK4/6 → G<sub>1</sub> arrest for repair. If unrepairable → p53 upregulates pro-apoptotic <strong>BAX</strong> and <strong>PUMA</strong>.
+        </div>
+
+        <h3 class="sub-title">4.2 Apoptosis: Intrinsic Mitochondrial vs Extrinsic Death Receptor Pathways</h3>
+        <p>Programmed cell death (apoptosis) dismantles the cell cleanly without cell membrane rupture or inflammation, in sharp contrast to traumatic necrosis:</p>
+        <div class="table-responsive">
+          <table class="scientific-table">
+            <thead>
+              <tr>
+                <th>Apoptotic Feature</th>
+                <th>Intrinsic (Mitochondrial) Pathway</th>
+                <th>Extrinsic (Death Receptor) Pathway</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Primary Initiating Stimuli</strong></td>
+                <td>DNA damage, oxidative stress, oncogene activation, withdrawal of survival growth factors, ER stress.</td>
+                <td>Extracellular death ligands binding cell surface receptors (FasL → FasR/CD95; TNF-α → TNFR1; TRAIL → DR4/DR5).</td>
+              </tr>
+              <tr>
+                <td><strong>Key Regulatory Proteins</strong></td>
+                <td>Bcl-2 family: Pro-apoptotic (Bax, Bak, Bad, Bid, Bim, Puma) vs Anti-apoptotic (Bcl-2, Bcl-xL, Mcl-1).</td>
+                <td>Death Domain (DD), Death Effector Domain (DED), FADD adaptor protein, c-FLIP inhibitor.</td>
+              </tr>
+              <tr>
+                <td><strong>Initiator Caspase</strong></td>
+                <td><strong>Procaspase-9</strong> (recruited to the 7-spoke wheel Apaf-1/Cytochrome c apoptosome complex).</td>
+                <td><strong>Procaspase-8</strong> (or procaspase-10) recruited to the DISC (Death-Inducing Signaling Complex).</td>
+              </tr>
+              <tr>
+                <td><strong>Mitochondrial Membrane Permeabilization (MOMP)</strong></td>
+                <td>Obligate: Bax/Bak oligomerize in outer mitochondrial membrane, releasing Cytochrome c and Smac/DIABLO into cytosol.</td>
+                <td>Optional cross-talk: Caspase-8 cleaves cytosolic Bid into truncated tBid, which translocates to mitochondria to activate Bax/Bak.</td>
+              </tr>
+              <tr>
+                <td><strong>Executioner Caspases &amp; Targets</strong></td>
+                <td colspan="2">Both pathways converge on <strong>Caspase-3, Caspase-6, and Caspase-7</strong> cleavage. Executioner caspases cleave ICAD (releasing CAD endonuclease for internucleosomal 180-bp DNA laddering), degrade nuclear lamins, and cleave cytoskeletal actin/spectrin.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Examination Problem Box -->
+        <div class="exam-box">
+          <div class="exam-header">
+            <h4 class="exam-title">Examination Challenge: Cell Cycle &amp; Cancer Genetics</h4>
+            <span class="exam-tag">Molecular Oncology</span>
+          </div>
+          <div class="exam-question">
+            <strong>Question:</strong> In cervical carcinoma cells transformed by Human Papillomavirus Type 16 (HPV-16), two viral oncoproteins, E6 and E7, deregulate normal cell cycle checkpoints. What are the specific cellular targets of E6 and E7, and why does co-expression lead to genomic instability and unconstrained cell cycle entry?
+          </div>
+          <div class="exam-solution">
+            <strong>Solution &amp; Rationale:</strong>
+            <br>1. <strong>HPV E7 targets pRb (Retinoblastoma Protein):</strong> E7 binds to hypophosphorylated pRb with high affinity, disrupting the pRb-E2F complex. This prematurely releases free active E2F transcription factor, driving continuous, mitogen-independent transcription of S-phase genes (Cyclin E, DNA Pol α) and abolishing the G<sub>1</sub> restriction checkpoint.
+            <br>2. <strong>HPV E6 targets p53:</strong> Normally, abnormal E2F activation triggers p14<sup>ARF</sup>, stabilizing p53 and driving cell cycle arrest or apoptosis. However, viral E6 recruits the host ubiquitin ligase <strong>E6AP</strong>, which ubiquitinates p53 and targets it for rapid 26S proteasomal degradation.
+            <br>3. <strong>Synergistic Outcome:</strong> E7 forces unconstrained cell cycle entry while E6 completely neutralizes the guardian of the genome (p53), preventing DNA damage checkpoints and apoptosis, causing catastrophic genomic instability and malignant transformation.
+          </div>
+        </div>
+
+        <h4 style="margin:1rem 0 0.5rem 0; font-size:0.95rem; color:var(--text-main);">Foundational Literature &amp; Authoritative Textbooks:</h4>
+        <ul class="ref-list">
+          <li>Lodish, H., Berk, A., Kaiser, C. A., Krieger, M., Bretscher, A., Ploegh, H., Martin, K. C., Yaffe, M. B., &amp; Amon, A. (2021). <em>Molecular Cell Biology</em> (9th ed.). W. H. Freeman. ISBN: 978-1319208523.</li>
+          <li>Kerr, J. F., Wyllie, A. H., &amp; Currie, A. R. (1972). Apoptosis: a basic biological phenomenon with wide-ranging implications in tissue kinetics. <em>British Journal of Cancer</em>, 26(4), 239–257. PMID: 4561027.</li>
+          <li>Hanahan, D. (2022). Hallmarks of cancer: new dimensions. <em>Cancer Discovery</em>, 12(1), 31–46. PMID: 35022204.</li>
+        </ul>
+      </article>
+
+      <!-- SUBJECT 5: IMMUNOLOGY & ANTIBODIES -->
+      <article id="sec-immunology" class="topic-section">
+        <span class="topic-badge">MODULE 05 &bull; IMMUNE MECHANISMS</span>
+        <h2 class="topic-title">5. Immunology: MHC Antigen Presentation &amp; Monoclonal Antibodies</h2>
+        <p>The immune system balances innate antigen sensing with antigen-specific adaptive recognition mediated by Major Histocompatibility Complex (MHC) presentation and clonal immunoglobulin diversification.</p>
+
+        <h3 class="sub-title">5.1 MHC Class I vs Class II Antigen Processing Pathways</h3>
+        <p>T lymphocytes do not recognize native intact pathogens; they strictly recognize degraded peptide fragments displayed in the cleft of cell surface MHC molecules:</p>
+        <div class="table-responsive">
+          <table class="scientific-table">
+            <thead>
+              <tr>
+                <th>Characteristic</th>
+                <th>MHC Class I Pathway</th>
+                <th>MHC Class II Pathway</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Cellular Expression</strong></td>
+                <td>All nucleated somatic cells and platelets (absent on mature anucleate red blood cells).</td>
+                <td>Professional Antigen Presenting Cells (APCs) only: Dendritic cells, Macrophages, and B lymphocytes.</td>
+              </tr>
+              <tr>
+                <td><strong>Molecular Structure</strong></td>
+                <td>Polymorphic α-heavy chain (domains α1, α2, α3) non-covalently paired with invariant non-polymorphic <strong>β<sub>2</sub>-microglobulin</strong>.</td>
+                <td>Heterodimer of two polymorphic transmembrane glycoproteins: α-chain (α1, α2) and β-chain (β1, β2).</td>
+              </tr>
+              <tr>
+                <td><strong>Peptide Binding Cleft</strong></td>
+                <td>Formed by α1 and α2 domains. Closed at both ends; accommodates short 8–10 amino acid peptides.</td>
+                <td>Formed by α1 and β1 domains. Open at both ends; accommodates longer 13–25 amino acid peptides.</td>
+              </tr>
+              <tr>
+                <td><strong>Antigen Origin &amp; Processing</strong></td>
+                <td><strong>Endogenous / Cytosolic Antigens:</strong> Viral proteins or mutated tumor antigens ubiquitinated and degraded by the 20S/26S <strong>immunoproteasome</strong> into peptide fragments.</td>
+                <td><strong>Exogenous Antigens:</strong> Extracellular bacteria, toxins, or viral particles internalized by endocytosis or phagocytosis into endolysosomes and degraded by acid proteases (cathepsins).</td>
+              </tr>
+              <tr>
+                <td><strong>Peptide Loading Mechanics</strong></td>
+                <td>Peptides transported across ER membrane via ATP-binding cassette transporter <strong>TAP1/TAP2</strong> into the endoplasmic reticulum lumen, loading onto empty MHC I stabilized by tapasin, calreticulin, and ERp57.</td>
+                <td>In ER, MHC II peptide groove is blocked by the <strong>Invariant Chain (Ii / CD74)</strong>. In late endosome, Ii is digested leaving <strong>CLIP</strong> (Class II-associated invariant chain peptide). Chaperone <strong>HLA-DM</strong> catalyzes CLIP displacement and antigenic peptide exchange.</td>
+              </tr>
+              <tr>
+                <td><strong>T-Cell Coreceptor &amp; Target</strong></td>
+                <td>Presented to <strong>CD8<sup>+</sup> Cytotoxic T Lymphocytes (CTLs)</strong>. Coreceptor CD8 binds the invariant α3 domain.</td>
+                <td>Presented to <strong>CD4<sup>+</sup> T Helper Lymphocytes (T<sub>h</sub>)</strong>. Coreceptor CD4 binds the invariant β2 domain.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="sub-title">5.2 Monoclonal Antibody Engineering (Kohler-Milstein Hybridoma Technology)</h3>
+        <p>In 1975, Georges Köhler and César Milstein developed the hybridoma technology, enabling immortal in vitro production of monospecific antibodies directed against a single antigen epitope:</p>
+        <ol>
+          <li><strong>Immunization &amp; Splenocyte Isolation:</strong> A mouse is immunized repeatedly with target antigen. Plasma B-lymphocytes secreting specific antibodies are harvested from the spleen. These cells produce desired antibodies but possess a limited in vitro lifespan (die after a few divisions).</li>
+          <li><strong>Myeloma Fusion Partner:</strong> HGPRT-deficient (Hypoxanthine-Guanine Phosphoribosyltransferase negative) immortal mouse myeloma cells (e.g. Sp2/0-Ag14) are chosen. They are resistant to azaguanine but cannot synthesize purine nucleotides via the salvage pathway.</li>
+          <li><strong>Cell Fusion:</strong> Splenocytes and myeloma cells are fused using <strong>Polyethylene Glycol (PEG)</strong> or electrofusion to generate hybridoma cells.</li>
+          <li><strong>HAT Medium Selective Chemistry:</strong> The fusion mixture is plated in HAT medium containing:
+            <br>• <strong>Hypoxanthine:</strong> Purine salvage precursor.
+            <br>• <strong>Aminopterin:</strong> Potent folic acid analog that irreversibly blocks dihydrofolate reductase (DHFR), shutting down de novo purine and thymidylate synthesis entirely.
+            <br>• <strong>Thymidine:</strong> Pyrimidine salvage precursor (utilized by thymidine kinase).
+          </li>
+          <li><strong>Survival Fate in HAT:</strong>
+            <br>• Unfused spleen cells die naturally within 5–7 days due to mortal senescence.
+            <br>• Unfused myeloma cells die because de novo synthesis is blocked by aminopterin and they lack HGPRT to use hypoxanthine.
+            <br>• <strong>Hybridomas survive:</strong> They inherit immortality from the myeloma parent and functional HGPRT from the spleen cell parent, utilizing the salvage pathway to divide indefinitely.
+          </li>
+        </ol>
+
+        <!-- Examination Problem Box -->
+        <div class="exam-box">
+          <div class="exam-header">
+            <h4 class="exam-title">Examination Challenge: Hybridoma Metabolic Selection</h4>
+            <span class="exam-tag">Biotechnology Exam Problem</span>
+          </div>
+          <div class="exam-question">
+            <strong>Question:</strong> What would occur if an investigator mistakenly omitted aminopterin from the HAT selection medium after fusing splenocytes with HGPRT-deficient myeloma cells?
+          </div>
+          <div class="exam-solution">
+            <strong>Solution &amp; Rationale:</strong>
+            <br>Aminopterin is the indispensable selective agent that inhibits dihydrofolate reductase, blocking de novo synthesis of dTMP and purine nucleotides. Without aminopterin:
+            <br>1. Unfused myeloma cells would simply continue to proliferate exponentially using the unblocked <strong>de novo nucleotide synthesis pathway</strong>, despite lacking HGPRT!
+            <br>2. Because myeloma cells replicate far faster than fragile newly formed hybridomas, the unfused myeloma cells would rapidly overgrow the entire culture vessel within 48–72 hours, completely starving out and extinguishing the desired antibody-secreting hybridomas. Zero monoclonal antibody clones would be recovered.
+          </div>
+        </div>
+
+        <h4 style="margin:1rem 0 0.5rem 0; font-size:0.95rem; color:var(--text-main);">Foundational Literature &amp; Authoritative Textbooks:</h4>
+        <ul class="ref-list">
+          <li>Punt, J., Stranford, S. A., Jones, P. P., &amp; Owen, J. A. (2018). <em>Kuby Immunology</em> (8th ed.). W. H. Freeman. ISBN: 978-1319114701.</li>
+          <li>Köhler, G., &amp; Milstein, C. (1975). Continuous cultures of fused cells secreting antibody of predefined specificity. <em>Nature</em>, 256(5517), 495–497. PMID: 1172191.</li>
+          <li>Murphy, K., &amp; Weaver, C. (2016). <em>Janeway's Immunobiology</em> (9th ed.). Garland Science. ISBN: 978-0815345053.</li>
+        </ul>
       </article>
 
       <!-- SUBJECT 6: MICROBIOLOGY & FERMENTATION -->
       <article id="sec-microbio" class="topic-section">
-        <span class="topic-badge">MODULE 06 &bull; APPLIED MICROBIOLOGY</span>
+        <span class="topic-badge">MODULE 06 &bull; MICROBIAL DYNAMICS</span>
         <h2 class="topic-title">6. Microbiology: Bacterial Growth Kinetics &amp; Thermal Sterilization</h2>
-        <p>Bacterial batch cultures exhibit four classic growth phases: <strong>Lag phase</strong> (physiological adaptation), <strong>Exponential (Log) phase</strong> (balanced binary fission), <strong>Stationary phase</strong> (nutrient depletion and toxic metabolite accumulation), and <strong>Death phase</strong>.</p>
+        <p>Microbial biotechnology applies quantitative mathematical models of cellular proliferation, substrate consumption, and thermal death kinetics to design industrial bioprocesses and clinical sterilization protocols.</p>
+
+        <h3 class="sub-title">6.1 Microbial Growth Kinetics &amp; The Monod Model</h3>
+        <p>In closed batch culture, unicellular microbes progress through four discrete physiological growth phases: Lag phase (metabolic adaptation), Exponential (Log) phase (balanced binary fission), Stationary phase (nutrient exhaustion and secondary metabolite production), and Death phase. During balanced exponential growth, biomass accumulation obeys first-order autocatalytic kinetics:</p>
 
         <div class="formula-callout">
-          <div class="formula-title">Logarithmic Growth Equation</div>
-          N_t = N_0 &times; 2^n<br>
-          Number of generations (n) = (log N_t - log N_0) / log 2 &approx; (log N_t - log N_0) / 0.3010<br>
-          Specific growth rate (&mu;) = (ln N_t - ln N_0) / &Delta;t<br>
-          Doubling / Generation time (t_d) = ln 2 / &mu; &approx; 0.693 / &mu;
+          <div class="formula-title">Exponential Growth Equations &amp; Monod Substrate Relationship</div>
+          $$\frac{dX}{dt} = \mu X \quad \implies \quad X_t = X_0 e^{\mu t} \quad \implies \quad \ln\left(\frac{X_t}{X_0}\right) = \mu t$$
+          $$t_d = \frac{\ln 2}{\mu} = \frac{0.693}{\mu}$$
+          $$\mu = \frac{\mu_{max} S}{K_s + S} \quad \text{(The Monod Equation)}$$
+          where:
+          <br>• <strong>X</strong> is biomass concentration (g/L or cells/mL).
+          <br>• <strong>µ</strong> is the specific growth rate (h<sup>-1</sup>).
+          <br>• <strong>t<sub>d</sub></strong> is the generation / doubling time (h).
+          <br>• <strong>S</strong> is growth-limiting substrate concentration (g/L).
+          <br>• <strong>K<sub>s</sub></strong> is the substrate saturation constant (value of S at which µ = 0.5 µ<sub>max</sub>).
         </div>
 
-        <h3 class="sub-title">Thermal Death Kinetics (D-Value &amp; Z-Value)</h3>
-        <p>Autoclave sterilization (standard parameters: 121&deg;C at 15 psi for 15–20 minutes) eliminates highly resistant bacterial endospores such as <em>Geobacillus stearothermophilus</em>:</p>
-        <ul>
-          <li><strong>Decimal Reduction Time (D-value):</strong> Time in minutes required at a specified temperature to reduce the surviving microbial population by 90% (1 log cycle).</li>
-          <li><strong>Thermal Resistance Constant (Z-value):</strong> Temperature increase in &deg;C required to reduce the D-value by a factor of 10.</li>
+        <h3 class="sub-title">6.2 Thermal Sterilization Kinetics: D-Value, Z-Value &amp; 12-D Process</h3>
+        <p>Thermal destruction of bacterial vegetative cells and endospores follows logarithmic first-order decay:</p>
+        <div class="table-responsive">
+          <table class="scientific-table">
+            <thead>
+              <tr>
+                <th>Sterilization Parameter</th>
+                <th>Physical Definition &amp; Formula</th>
+                <th>Units</th>
+                <th>Biotechnological Significance</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Decimal Reduction Time (D-Value)</strong></td>
+                <td>Time required at a specific constant temperature to reduce a microbial population by 90% (one log<sub>10</sub> reduction):<br><code>D = t / [log<sub>10</sub>(N<sub>0</sub>) - log<sub>10</sub>(N<sub>t</sub>)]</code></td>
+                <td>Minutes (min)</td>
+                <td>Quantifies heat resistance. For <em>Geobacillus stearothermophilus</em> spores (autoclave biological indicator), D<sub>121°C</sub> ≈ 1.5–2.0 minutes.</td>
+              </tr>
+              <tr>
+                <td><strong>Temperature Coefficient (Z-Value)</strong></td>
+                <td>Temperature change required to alter the D-value by a factor of 10 (one log cycle):<br><code>Z = (T<sub>2</sub> - T<sub>1</sub>) / [log<sub>10</sub>(D<sub>1</sub>) - log<sub>10</sub>(D<sub>2</sub>)]</code></td>
+                <td>Degrees Celsius (°C)</td>
+                <td>Reflects thermal sensitivity. For typical bacterial spores, Z ≈ 10°C. Enables calculation of equivalent sterilization at different temperatures.</td>
+              </tr>
+              <tr>
+                <td><strong>12-D Botulinum Cook Concept</strong></td>
+                <td>Sterilization process designed to achieve a 12-log<sub>10</sub> reduction in <em>Clostridium botulinum</em> endospores (N<sub>t</sub> = 10<sup>-12</sup> N<sub>0</sub>).</td>
+                <td>Dimensionless (12 cycles)</td>
+                <td>Universal commercial sterility standard in thermal food canning and clinical culture media preparation.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Examination Problem Box -->
+        <div class="exam-box">
+          <div class="exam-header">
+            <h4 class="exam-title">Examination Challenge: Fermentation &amp; Thermal Sterilization</h4>
+            <span class="exam-tag">Bioprocess Engineering</span>
+          </div>
+          <div class="exam-question">
+            <strong>Question:</strong> A 1,000-liter bioreactor containing 10<sup>9</sup> spores/mL of heat-resistant contaminant with D<sub>121°C</sub> = 1.2 minutes is to be batch-sterilized by steam at 121°C. What sterilization hold time is required to achieve a contamination risk probability of no more than 1 in 1,000 batches (N<sub>t</sub> = 10<sup>-3</sup> viable spores in the entire fermenter)?
+          </div>
+          <div class="exam-solution">
+            <strong>Solution &amp; Rationale:</strong>
+            <br>1. Calculate total initial spore population in the 1,000 L vessel:
+            <br><code>N<sub>0</sub> = (1,000 L) × (1,000 mL/L) × (10<sup>9</sup> spores/mL) = 1.0 × 10<sup>15</sup> spores</code>.
+            <br>2. Identify desired final acceptable spore population:
+            <br><code>N<sub>t</sub> = 10<sup>-3</sup> (0.001 surviving spores in 1,000 L)</code>.
+            <br>3. Calculate total logarithmic reductions required (Del factor / log reduction):
+            <br><code>Log Reductions = log<sub>10</sub>(N<sub>0</sub>) - log<sub>10</sub>(N<sub>t</sub>) = log<sub>10</sub>(10<sup>15</sup>) - log<sub>10</sub>(10<sup>-3</sup>) = 15 - (-3) = <strong>18 log cycles</strong></code>.
+            <br>4. Calculate required autoclave hold time (t):
+            <br><code>t = D<sub>121°C</sub> × (Log Reductions) = 1.2 minutes × 18 = <strong>21.6 minutes</strong></code>.
+            <br><em>Operational Conclusion:</em> Holding the bioreactor at 121°C for 21.6 minutes guarantees that fewer than 1 in 1,000 batches will experience contaminant outgrowth.
+          </div>
+        </div>
+
+        <h4 style="margin:1rem 0 0.5rem 0; font-size:0.95rem; color:var(--text-main);">Foundational Literature &amp; Authoritative Textbooks:</h4>
+        <ul class="ref-list">
+          <li>Doran, P. M. (2013). <em>Bioprocess Engineering Principles</em> (2nd ed.). Academic Press / Elsevier. ISBN: 978-0122208515.</li>
+          <li>Prescott, L. M., Harley, J. P., &amp; Klein, D. A. (2019). <em>Prescott's Microbiology</em> (11th ed.). McGraw-Hill Education. ISBN: 978-1260211887.</li>
+          <li>Stanbury, P. F., Whitaker, A., &amp; Hall, S. J. (2016). <em>Principles of Fermentation Technology</em> (3rd ed.). Butterworth-Heinemann. ISBN: 978-0080999531.</li>
         </ul>
       </article>
 
-      <!-- SUBJECT 7: BIOTECHNOLOGY TECHNIQUES -->
+      <!-- SUBJECT 7: RECOMBINANT DNA TECHNOLOGY -->
       <article id="sec-techniques" class="topic-section">
-        <span class="topic-badge">MODULE 07 &bull; LABORATORY PROTOCOLS</span>
+        <span class="topic-badge">MODULE 07 &bull; GENETIC ENGINEERING</span>
         <h2 class="topic-title">7. Recombinant DNA, PCR &amp; CRISPR-Cas9 Technology</h2>
-        <p>Recombinant biotechnology enables the isolation, manipulation, and expression of heterologous genes in prokaryotic or eukaryotic expression hosts.</p>
+        <p>Recombinant DNA technology encompasses the precise isolation, manipulation, subcloning, and expression of genetic material in heterologous host organisms using molecular enzymes and engineered plasmid vectors.</p>
 
-        <h3 class="sub-title">Type II Restriction Endonucleases</h3>
-        <p>Type II restriction enzymes cleave DNA within or immediately adjacent to palindromic recognition sequences without requiring ATP (e.g., <em>EcoRI</em> recognizes 5'-G&darr;AATTC-3', generating 5'-cohesive sticky ends; <em>SmaI</em> recognizes 5'-CCC&darr;GGG-3', producing blunt ends). Compatible sticky ends anneal via hydrogen bonding and are covalently linked by T4 DNA Ligase.</p>
+        <h3 class="sub-title">7.1 Type II Restriction Endonucleases &amp; Vector Engineering</h3>
+        <p>Type II restriction endonucleases recognize specific palindromic sequences (typically 4–8 bp) and cleave within or adjacent to the recognition site in a Mg<sup>2+</sup>-dependent manner without requiring ATP. Cleavage generates either 5'-overhangs (e.g. <em>EcoRI</em>: <code>5'-G↓AATTC-3'</code>), 3'-overhangs (e.g. <em>PstI</em>: <code>5'-CTGCA↓G-3'</code>), or blunt ends (e.g. <em>SmaI</em>: <code>5'-CCC↓GGG-3'</code>).</p>
+        
+        <p>Engineered cloning vectors (such as pUC19) combine three essential elements:</p>
+        <ul>
+          <li><strong>Origin of Replication (ori):</strong> Dictates plasmid copy number (pUC origin derived from pMB1 with mutated RNA I/RNA II regulatory control confers high copy numbers of 500–700 copies/cell).</li>
+          <li><strong>Selectable Marker:</strong> Typically an antibiotic resistance gene (e.g. <em>bla</em> encoding β-lactamase conferring ampicillin resistance by hydrolyzing the β-lactam ring).</li>
+          <li><strong>Multiple Cloning Site (MCS) &amp; Blue-White Screening:</strong> The MCS resides within the coding sequence of the <em>lacZ'</em> peptide. In an <em>E. coli</em> host harboring the mutant <em>lacZΔM15</em> allele:
+            <br>• Empty self-ligated vector produces functional β-galactosidase via <strong>α-complementation</strong>, cleaving chromogenic X-gal to form 5,5'-dibromo-4,4'-dichloro-indigo (intense <strong>blue colonies</strong>).
+            <br>• Recombinant vector containing an inserted DNA fragment disrupts the <em>lacZ'</em> open reading frame; zero α-complementation occurs, producing <strong>white colonies</strong>.
+          </li>
+        </ul>
 
-        <h3 class="sub-title">Polymerase Chain Reaction (PCR) Mechanics</h3>
-        <p>Standard PCR achieves exponential enzymatic amplification ($2^n$) of a defined DNA target across repeated thermal cycles:</p>
-        <ol>
-          <li><strong>Denaturation (94–98&deg;C for 30s):</strong> High temperature melts double-stranded DNA into single strands by disrupting interbase hydrogen bonds.</li>
-          <li><strong>Annealing (50–65&deg;C for 30s):</strong> Temperature optimized to 3–5&deg;C below the lowest primer melting temperature ($T_m$), allowing forward and reverse oligonucleotides to hybridize specifically.</li>
-          <li><strong>Extension (72&deg;C, ~1 min per 1 kb):</strong> Thermostable <em>Taq</em> DNA polymerase synthesized by <em>Thermus aquaticus</em> extends nascent DNA chains using dNTPs and Mg<sup>2+</sup> cofactor.</li>
-        </ol>
+        <h3 class="sub-title">7.2 Ligation Stoichiometry &amp; Molecular Tools</h3>
+        <p>Efficient directional cloning requires optimizing the molar ratio between insert DNA and linearized vector DNA (typically a 3:1 to 5:1 insert-to-vector molar ratio). Alkaline phosphatases (CIP or Antarctic Phosphatase) remove 5'-phosphate groups from linearized vector ends to eliminate self-ligation background, requiring incoming insert fragments to donate the essential 5'-phosphates.</p>
 
         <div class="formula-callout">
-          <div class="formula-title">Wallace Rule Primer Melting Temperature (Tm)</div>
-          T_m (&deg;C) &approx; 2 &times; (A + T) + 4 &times; (G + C)
+          <div class="formula-title">Ligation Molar Mass Calculation Formula</div>
+          $$	ext{Insert Mass (ng)} = left(rac{	ext{Vector Mass (ng)} 	imes 	ext{Insert Length (bp)}}{	ext{Vector Length (bp)}}ight) 	imes (	ext{Insert : Vector Molar Ratio})$$
         </div>
 
-        <h3 class="sub-title">CRISPR-Cas9 Targeted Genome Editing</h3>
-        <p>Adapted from the bacterial adaptive immune system of <em>Streptococcus pyogenes</em>, the Class 2 Type II CRISPR system utilizes the <strong>Cas9 endonuclease</strong> guided by a single-guide RNA (sgRNA). Cas9 scans genomic DNA for a 5'-NGG <strong>Protospacer Adjacent Motif (PAM)</strong>. Upon PAM recognition and RNA-DNA heteroduplex unwinding, Cas9's RuvC and HNH nuclease domains generate a blunt double-strand break (DSB) 3 base pairs upstream of the PAM. Cellular repair via <strong>NHEJ (Non-Homologous End Joining)</strong> introduces indel knockouts, whereas <strong>HDR (Homology-Directed Repair)</strong> in the presence of a donor template achieves precise gene insertions.</p>
+        <!-- Examination Problem Box -->
+        <div class="exam-box">
+          <div class="exam-header">
+            <h4 class="exam-title">Examination Challenge: Molecular Cloning Stoichiometry</h4>
+            <span class="exam-tag">Recombinant DNA Problem</span>
+          </div>
+          <div class="exam-question">
+            <strong>Question:</strong> You are setting up a 20 µL ligation reaction using 50 ng of a linearized 4.0 kb expression vector (pET-28a) and a 1.2 kb PCR-amplified human cDNA insert. Calculate the exact mass of insert DNA required for an optimal 3:1 insert-to-vector molar ratio.
+          </div>
+          <div class="exam-solution">
+            <strong>Solution &amp; Rationale:</strong>
+            <br>1. Identify the parameters:
+            <br>• Vector Mass = 50 ng; Vector Length = 4.0 kb (4,000 bp).
+            <br>• Insert Length = 1.2 kb (1,200 bp).
+            <br>• Desired Molar Ratio = 3 : 1.
+            <br>2. Apply the stoichiometric formula:
+            <br><code>Insert Mass (ng) = [ (50 ng × 1,200 bp) / 4,000 bp ] × (3 / 1)</code>
+            <br><code>Insert Mass = [ 60,000 / 4,000 ] × 3 = 15 ng × 3 = <strong>45.0 ng</strong></code>.
+            <br><em>Protocol Instruction:</em> Mix 50.0 ng of vector DNA with 45.0 ng of insert DNA, add 2.0 µL of 10X T4 DNA Ligase buffer (with fresh ATP), 1.0 µL of T4 DNA Ligase (400 U), adjust volume to 20 µL with ddH<sub>2</sub>O, and incubate overnight at 16°C.
+          </div>
+        </div>
+
+        <h4 style="margin:1rem 0 0.5rem 0; font-size:0.95rem; color:var(--text-main);">Foundational Literature &amp; Authoritative Textbooks:</h4>
+        <ul class="ref-list">
+          <li>Sambrook, J., &amp; Russell, D. W. (2001). <em>Molecular Cloning: A Laboratory Manual</em> (3rd ed.). Cold Spring Harbor Laboratory Press. ISBN: 978-087969577-4.</li>
+          <li>Cohen, S. N., Chang, A. C., Boyer, H. W., &amp; Helling, R. B. (1973). Construction of biologically functional bacterial plasmids in vitro. <em>Proc Natl Acad Sci USA</em>, 70(11), 3240–3244. PMID: 4584050.</li>
+          <li>Primrose, S. B., &amp; Twyman, R. (2006). <em>Principles of Gene Manipulation and Genomics</em> (7th ed.). Blackwell Publishing. ISBN: 978-1405135443.</li>
+        </ul>
       </article>
 
       <!-- SUBJECT 8: BIOINFORMATICS -->
       <article id="sec-bioinfo" class="topic-section">
         <span class="topic-badge">MODULE 08 &bull; COMPUTATIONAL GENOMICS</span>
         <h2 class="topic-title">8. Bioinformatics: Sequence Alignment &amp; BLAST Algorithms</h2>
-        <p>Computational biology relies on rigorous algorithmic pairwise and multiple sequence alignment to identify evolutionary orthologs and functional domains.</p>
+        <p>Computational sequence alignment forms the algorithmic bedrock of comparative genomics, evolutionary phylogenetics, and protein structural prediction.</p>
 
-        <h3 class="sub-title">Global vs Local Pairwise Alignment</h3>
+        <h3 class="sub-title">8.1 Dynamic Programming: Needleman-Wunsch vs Smith-Waterman</h3>
+        <p>Pairwise sequence alignment determines whether biological similarity between two sequences is statistically significant or the product of chance:</p>
+        <div class="table-responsive">
+          <table class="scientific-table">
+            <thead>
+              <tr>
+                <th>Algorithm Feature</th>
+                <th>Needleman-Wunsch (Global Alignment)</th>
+                <th>Smith-Waterman (Local Alignment)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Alignment Goal</strong></td>
+                <td>Aligns both sequences along their entire length (from 5' to 3' or N- to C-terminus).</td>
+                <td>Finds the highest-scoring local sub-segment without penalizing divergent flanking regions.</td>
+              </tr>
+              <tr>
+                <td><strong>Matrix Initialization</strong></td>
+                <td>First row and column penalized by gap costs: <code>F(i, 0) = -i × d</code> and <code>F(0, j) = -j × d</code>.</td>
+                <td>First row and column initialized strictly to <strong>0</strong>: <code>H(i, 0) = 0</code> and <code>H(0, j) = 0</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>Recurrence Relation</strong></td>
+                <td><code>F(i,j) = max[ F(i-1,j-1) + s(x<sub>i</sub>, y<sub>j</sub>), F(i-1,j) - d, F(i,j-1) - d ]</code></td>
+                <td><code>H(i,j) = max[ 0, H(i-1,j-1) + s(x<sub>i</sub>, y<sub>j</sub>), H(i-1,j) - d, H(i,j-1) - d ]</code> (Zero reset).</td>
+              </tr>
+              <tr>
+                <td><strong>Traceback Origin &amp; Stop</strong></td>
+                <td>Starts strictly at the bottom-right corner <code>F(m, n)</code> and traces back to top-left <code>F(0, 0)</code>.</td>
+                <td>Starts at the <strong>maximum cell score anywhere in the matrix</strong> and stops as soon as a cell with score <strong>0</strong> is reached.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="sub-title">8.2 Scoring Matrices: PAM vs BLOSUM</h3>
+        <p>Amino acid substitution matrices assign quantitative scores to substitutions based on observed evolutionary mutation rates:</p>
         <ul>
-          <li><strong>Needleman-Wunsch (Global Alignment):</strong> Utilizes dynamic programming to align sequences across their entire length. Optimal for closely related homologous genes of equal length. Maximizes alignment score matrix with end-to-end traceback.</li>
-          <li><strong>Smith-Waterman (Local Alignment):</strong> Identifies conserved functional domains or motifs shared between divergent sequences. Negative cell values in the score matrix are reset to zero; traceback originates from the maximum score in the entire matrix.</li>
+          <li><strong>PAM (Point Accepted Mutation) Matrices (Dayhoff et al.):</strong> Based on an explicit Markovian evolutionary model from closely related proteins (1 PAM = 1 mutation per 100 amino acids). Higher numbers (PAM250) extrapolate to greater evolutionary divergence.</li>
+          <li><strong>BLOSUM (Blocks Substitution Matrix) Matrices (Henikoff &amp; Henikoff):</strong> Directly derived from observed local alignments in the BLOCKS database without evolutionary extrapolation. Lower numbers (BLOSUM45) correspond to divergent sequences, while higher numbers (BLOSUM80) correspond to closely related sequences. <strong>BLOSUM62</strong> is the worldwide default standard for general protein database searching.</li>
         </ul>
 
-        <h3 class="sub-title">BLAST Heuristic Alignment &amp; E-Value Statistics</h3>
-        <p>The <strong>Basic Local Alignment Search Tool (BLAST)</strong> sacrifices absolute mathematical optimality for 50-fold faster database searching using a seed-and-extend word heuristic (Word size $W=3$ for proteins, $W=11$ for nucleotides). Hits matching the word threshold ($T$) in substitution matrices like <strong>BLOSUM62</strong> are extended into High-Scoring Segment Pairs (HSPs).</p>
-
-        <div class="formula-callout">
-          <div class="formula-title">Expectation Value (E-Value) Formula</div>
-          E = K &times; m &times; n &times; e^(-&lambda; &times; S)<br>
-          where m = query length &bull; n = database size &bull; S = raw alignment score &bull; K, &lambda; = Karlin-Altschul scaling parameters.<br>
-          An E-value &lt; 10<sup>-5</sup> generally signifies biologically significant homology rather than random coincidence.
+        <!-- Examination Problem Box -->
+        <div class="exam-box">
+          <div class="exam-header">
+            <h4 class="exam-title">Examination Challenge: Dynamic Programming Score Computation</h4>
+            <span class="exam-tag">Bioinformatics Algorithm</span>
+          </div>
+          <div class="exam-question">
+            <strong>Question:</strong> Using the Smith-Waterman local alignment algorithm with match = +2, mismatch = -1, and linear gap penalty = -2, compute the optimal alignment score between the short sequences <code>X = "GA"</code> and <code>Y = "GC"</code>.
+          </div>
+          <div class="exam-solution">
+            <strong>Solution &amp; Rationale:</strong>
+            <br>1. Matrix dimensions: 3 × 3 (rows: ε, G, A; columns: ε, G, C).
+            <br>2. Initialization: Row 0 and Col 0 are all 0:
+            <br><code>H(0,0)=0, H(0,1)=0, H(0,2)=0, H(1,0)=0, H(2,0)=0</code>.
+            <br>3. Compute H(1,1) for G vs G:
+            <br><code>H(1,1) = max(0, H(0,0) + 2, H(0,1) - 2, H(1,0) - 2) = max(0, 0 + 2, -2, -2) = <strong>+2</strong></code>.
+            <br>4. Compute H(1,2) for G vs C:
+            <br><code>H(1,2) = max(0, H(0,1) - 1, H(0,2) - 2, H(1,1) - 2) = max(0, -1, -2, 2 - 2) = <strong>0</strong></code>.
+            <br>5. Compute H(2,1) for A vs G:
+            <br><code>H(2,1) = max(0, H(1,0) - 1, H(1,1) - 2, H(2,0) - 2) = max(0, -1, 2 - 2, -2) = <strong>0</strong></code>.
+            <br>6. Compute H(2,2) for A vs C:
+            <br><code>H(2,2) = max(0, H(1,1) - 1, H(1,2) - 2, H(2,1) - 2) = max(0, 2 - 1, 0 - 2, 0 - 2) = <strong>+1</strong></code>.
+            <br>7. Identify maximal score: Highest cell in matrix is <strong>H(1,1) = 2</strong>.
+            <br><em>Optimal Local Alignment:</em> <code>"G" aligned with "G" (Score = +2, 100% identity)</code>.
+          </div>
         </div>
+
+        <h4 style="margin:1rem 0 0.5rem 0; font-size:0.95rem; color:var(--text-main);">Foundational Literature &amp; Authoritative Textbooks:</h4>
+        <ul class="ref-list">
+          <li>Mount, D. W. (2004). <em>Bioinformatics: Sequence and Genome Analysis</em> (2nd ed.). Cold Spring Harbor Laboratory Press. ISBN: 978-0879697129.</li>
+          <li>Needleman, S. B., &amp; Wunsch, C. D. (1970). A general method applicable to the search for similarities in the amino acid sequence of two proteins. <em>J Mol Biol</em>, 48(3), 443–453. PMID: 5420325.</li>
+          <li>Smith, T. F., &amp; Waterman, M. S. (1981). Identification of common molecular subsequences. <em>J Mol Biol</em>, 147(1), 195–197. PMID: 7265238.</li>
+        </ul>
       </article>
 
       <!-- SUBJECT 9: INDUSTRIAL BIOTECHNOLOGY -->
       <article id="sec-industrial" class="topic-section">
         <span class="topic-badge">MODULE 09 &bull; BIOPROCESS ENGINEERING</span>
         <h2 class="topic-title">9. Industrial Biotechnology: Bioreactor Aeration &amp; Mass Transfer</h2>
-        <p>Scale-up of submerged aerobic fermentation requires balancing microbial oxygen demand with physical oxygen transfer across the gas-liquid interface.</p>
+        <p>Industrial bioprocessing translates molecular biology constructs into large-scale commercial manufacturing of biopharmaceuticals, recombinant enzymes, and biofuels within monitored bioreactor systems.</p>
 
-        <h3 class="sub-title">Volumetric Oxygen Transfer Coefficient (k<sub>L</sub>a)</h3>
-        <p>Because oxygen exhibits low solubility in aqueous broth (~8 mg/L at 25&deg;C), the oxygen transfer rate (OTR) must match or exceed the specific oxygen uptake rate (OUR) of the biomass:</p>
+        <h3 class="sub-title">9.1 Gas-Liquid Mass Transfer &amp; The k<sub>L</sub>a Coefficient</h3>
+        <p>Because oxygen exhibits low solubility in aqueous fermentation broths (~0.25 mM or ~8.0 mg/L at 25°C), oxygen transfer from sparged air bubbles to suspended cells is frequently the rate-limiting step in high-density aerobic fermentations:</p>
 
         <div class="formula-callout">
-          <div class="formula-title">Oxygen Transfer Rate (OTR)</div>
-          OTR = k_L a &times; (C* - C_L)<br>
-          where k_L a = volumetric mass transfer coefficient (h<sup>-1</sup>) &bull; C* = saturated dissolved oxygen concentration &bull; C_L = actual dissolved oxygen in bulk broth.
+          <div class="formula-title">Oxygen Transfer Rate (OTR) &amp; Volumetric Mass Transfer Coefficient</div>
+          $$	ext{OTR} = k_L a (C^* - C_L)$$
+          $$	ext{OUR} = q_{O2} X$$
+          At steady state without oxygen limitation: $	ext{OTR} = 	ext{OUR}$, therefore:
+          $$k_L a = rac{q_{O2} X}{C^* - C_L}$$
+          where:
+          <br>• <strong>k<sub>L</sub></strong> is the liquid-film mass transfer coefficient (m/h).
+          <br>• <strong>a</strong> is the specific gas-liquid interfacial area per unit broth volume (m<sup>2</sup>/m<sup>3</sup>).
+          <br>• <strong>k<sub>L</sub>a</strong> is the combined volumetric oxygen transfer coefficient (h<sup>-1</sup>).
+          <br>• <strong>C<sup>*</sup></strong> is the saturation dissolved oxygen concentration at the bubble interface (mg/L).
+          <br>• <strong>C<sub>L</sub></strong> is the dissolved oxygen concentration in bulk liquid (mg/L).
+          <br>• <strong>q<sub>O2</sub></strong> is the specific oxygen consumption rate of the organism (mg O<sub>2</sub> / g cells · h).
         </div>
+
+        <h3 class="sub-title">9.2 Bioreactor Configurations &amp; Impeller Hydrodynamics</h3>
+        <div class="table-responsive">
+          <table class="scientific-table">
+            <thead>
+              <tr>
+                <th>Bioreactor Type</th>
+                <th>Agitation &amp; Mixing Mechanism</th>
+                <th>Hydrodynamic Shear Level</th>
+                <th>k<sub>L</sub>a Range (h<sup>-1</sup>)</th>
+                <th>Primary Industrial Application</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Stirred-Tank Reactor (STR)</strong></td>
+                <td>Mechanical motor driving Rushton disc turbines (radial flow) or marine impellers (axial flow).</td>
+                <td>High (high shear stress near impeller blade tips).</td>
+                <td>50 – 500 h<sup>-1</sup></td>
+                <td>Robust bacterial and fungal fermentations (<em>E. coli</em>, <em>Pichia pastoris</em>, <em>Aspergillus niger</em>).</td>
+              </tr>
+              <tr>
+                <td><strong>Airlift Loop Bioreactor</strong></td>
+                <td>Pneumatic fluid circulation driven by density differences between sparged riser and unsparged downcomer.</td>
+                <td>Low (zero mechanical moving parts in contact with fluid).</td>
+                <td>20 – 120 h<sup>-1</sup></td>
+                <td>Shear-sensitive mammalian CHO cell culture (monoclonal antibodies) and filamentous plant cell suspensions.</td>
+              </tr>
+              <tr>
+                <td><strong>Packed-Bed Reactor</strong></td>
+                <td>Continuous nutrient percolation through immobilized biocatalyst beads or hollow fibers.</td>
+                <td>Very Low</td>
+                <td>10 – 50 h<sup>-1</sup></td>
+                <td>Continuous biotransformation with immobilized enzymes (e.g. glucose isomerase for high-fructose corn syrup).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Examination Problem Box -->
+        <div class="exam-box">
+          <div class="exam-header">
+            <h4 class="exam-title">Examination Challenge: Bioreactor Aeration &amp; Oxygen Demand</h4>
+            <span class="exam-tag">Bioprocess Mass Transfer</span>
+          </div>
+          <div class="exam-question">
+            <strong>Question:</strong> An aerobic culture of <em>E. coli</em> grows to a high cell density of X = 25 g dry weight/L. The specific oxygen consumption rate is q<sub>O2</sub> = 240 mg O<sub>2</sub> / (g cells · h). The oxygen saturation concentration is C<sup>*</sup> = 7.5 mg/L, and dissolved oxygen must not fall below a critical threshold of C<sub>L</sub> = 1.5 mg/L. Calculate the minimum volumetric mass transfer coefficient (k<sub>L</sub>a) required of the fermenter to prevent oxygen limitation.
+          </div>
+          <div class="exam-solution">
+            <strong>Solution &amp; Rationale:</strong>
+            <br>1. Calculate total Oxygen Uptake Rate (OUR) at this biomass density:
+            <br><code>OUR = q<sub>O2</sub> × X = 240 mg/(g·h) × 25 g/L = <strong>6,000 mg O<sub>2</sub> / (L · h)</strong></code>.
+            <br>2. Calculate the concentration driving force:
+            <br><code>Driving Force = (C<sup>*</sup> - C<sub>L</sub>) = 7.5 mg/L - 1.5 mg/L = <strong>6.0 mg/L</strong></code>.
+            <br>3. At steady state where OTR = OUR:
+            <br><code>k<sub>L</sub>a × (C<sup>*</sup> - C<sub>L</sub>) = OUR</code>
+            <br><code>k<sub>L</sub>a = OUR / (C<sup>*</sup> - C<sub>L</sub>) = 6,000 mg/(L·h) / 6.0 mg/L = <strong>1,000 h<sup>-1</sup></strong></code> (or 0.278 s<sup>-1</sup>).
+            <br><em>Engineering Assessment:</em> Achieving a k<sub>L</sub>a of 1,000 h<sup>-1</sup> in pure air sparging requires extreme agitator power (P/V &gt; 10 kW/m<sup>3</sup>); in practice, bioprocess engineers enrich the sparge gas with pure oxygen (O<sub>2</sub> supplementation) to elevate C<sup>*</sup> and reduce required agitation power.
+          </div>
+        </div>
+
+        <h4 style="margin:1rem 0 0.5rem 0; font-size:0.95rem; color:var(--text-main);">Foundational Literature &amp; Authoritative Textbooks:</h4>
+        <ul class="ref-list">
+          <li>Bailey, J. E., &amp; Ollis, D. F. (1986). <em>Biochemical Engineering Fundamentals</em> (2nd ed.). McGraw-Hill. ISBN: 978-0070032125.</li>
+          <li>Doran, P. M. (2013). <em>Bioprocess Engineering Principles</em> (2nd ed.). Academic Press. ISBN: 978-0122208515.</li>
+          <li>Shuler, M. L., Kargi, F., &amp; DeLisa, M. (2017). <em>Bioprocess Engineering: Basic Concepts</em> (3rd ed.). Prentice Hall. ISBN: 978-0137062706.</li>
+        </ul>
       </article>
 
       <!-- SUBJECT 10: BIOSTATISTICS -->
       <article id="sec-biostats" class="topic-section">
-        <span class="topic-badge">MODULE 10 &bull; EXPERIMENTAL DATA ANALYSIS</span>
+        <span class="topic-badge">MODULE 10 &bull; EXPERIMENTAL DESIGN</span>
         <h2 class="topic-title">10. Biostatistics: Hypothesis Testing, T-Tests &amp; ANOVA</h2>
-        <p>Rigorous biological experimentation requires statistical inference to differentiate genuine phenotypic interventions from random experimental variance.</p>
+        <p>Biostatistics provides the mathematical rigor to separate authentic biological effects from random stochastic experimental noise, validating experimental hypotheses and ensuring scientific reproducibility.</p>
 
-        <h3 class="sub-title">Parametric Hypothesis Testing</h3>
-        <ul>
-          <li><strong>Student's Two-Sample t-test:</strong> Compares the means of two independent experimental groups (e.g. control vs enzyme-treated cell viability). Assumes normal distribution and homoscedasticity.</li>
-          <li><strong>One-Way Analysis of Variance (ANOVA):</strong> Evaluates differences across three or more treatment conditions simultaneously, preventing Type I error inflation associated with multiple pairwise t-tests. The F-ratio compares variance between groups to variance within groups.</li>
-          <li><strong>P-Value Interpretation:</strong> The probability of observing an effect at least as extreme as the experimental data under the assumption that the null hypothesis ($H_0$) is true. Standard biological threshold: $\alpha = 0.05$.</li>
-        </ul>
-      </article>
-
-      <!-- PRACTICAL PROTOCOLS SECTION -->
-      <article id="sec-protocols" class="topic-section">
-        <span class="topic-badge">WET-LAB PROCEDURES &bull; SOPS</span>
-        <h2 class="topic-title">Verified Laboratory Protocols &amp; Standard Operating Procedures</h2>
-        <p>Step-by-step bench protocols designed to reinforce laboratory instrumentation safety and practical viva exam readiness.</p>
-
-        <div class="protocol-card">
-          <div class="protocol-header">
-            <span class="protocol-title">Protocol 1: Agarose Gel Electrophoresis (DNA Resolution)</span>
-            <span class="protocol-tag">Molecular Biology SOP</span>
-          </div>
-          <ol>
-            <li><strong>Matrix Preparation:</strong> Weigh 1.0 g of analytical grade agarose powder into an Erlenmeyer flask. Add 100 mL of 1X TAE buffer (40 mM Tris-acetate, 1 mM EDTA, pH 8.3) for a 1.0% (w/v) gel.</li>
-            <li><strong>Thermal Dissolution:</strong> Microwave with periodic swirling until the solution is optically clear. Cool to ~55&deg;C before adding 5 &mu;L of nucleic acid stain (e.g. GelRed or Ethidium Bromide, 0.5 &mu;g/mL).</li>
-            <li><strong>Casting:</strong> Pour into casting tray fitted with appropriate comb. Allow polymerizing for 30 minutes at room temperature until opaque.</li>
-            <li><strong>Loading &amp; Run:</strong> Submerge gel in 1X TAE buffer. Mix 5 &mu;L DNA sample with 1 &mu;L 6X glycerol-bromophenol blue loading dye. Load a validated 1 kb DNA ladder in lane 1. Run at constant 90–100 V (approx. 5 V/cm inter-electrode distance) for 45–60 minutes.</li>
-          </ol>
+        <h3 class="sub-title">10.1 Statistical Hypothesis Testing &amp; Parametric Criteria</h3>
+        <p>Scientific investigations evaluate competing statistical hypotheses: The <strong>Null Hypothesis (H<sub>0</sub>)</strong> posits that no real biological difference exists between experimental groups (any observed disparity arises from random sampling error). The <strong>Alternative Hypothesis (H<sub>1</sub>)</strong> posits a genuine treatment effect.</p>
+        
+        <div class="formula-callout">
+          <div class="formula-title">Decision Matrix: Significance Level &amp; Statistical Errors</div>
+          • <strong>Type I Error (α, False Positive):</strong> Rejecting H<sub>0</sub> when H<sub>0</sub> is true. Controlled by setting the significance threshold (typically α = 0.05).
+          <br>• <strong>Type II Error (β, False Negative):</strong> Failing to reject H<sub>0</sub> when H<sub>0</sub> is false (missing a true biological effect).
+          <br>• <strong>Statistical Power (1 - β):</strong> Probability of correctly rejecting a false null hypothesis (target ≥ 80%).
         </div>
 
-        <div class="protocol-card">
-          <div class="protocol-header">
-            <span class="protocol-title">Protocol 2: Laboratory Serial Dilution Calculation</span>
-            <span class="protocol-tag">Biochemistry SOP</span>
-          </div>
-          <p>Serial 10-fold dilutions are standard for microbial colony counts (CFU/mL) and ELISA standard curves:</p>
-          <div class="formula-callout">
-            <div class="formula-title">Dilution Factor Equation</div>
-            C_1 &times; V_1 = C_2 &times; V_2<br>
-            Dilution Factor (DF) = Final Volume / Aliquot Volume (e.g. 1.0 mL into 9.0 mL diluent = 1:10 dilution; DF = 10)
-          </div>
-        </div>
-      </article>
-
-      <!-- ESSENTIAL GLOSSARY -->
-      <article id="sec-glossary" class="topic-section">
-        <span class="topic-badge">TERMINOLOGY MASTER LIST</span>
-        <h2 class="topic-title">Essential Biotechnology Glossary (25 Core Terms)</h2>
-        <div class="table-wrapper">
-          <table class="academic-table">
+        <h3 class="sub-title">10.2 Selection Guide: Student's t-Test vs Analysis of Variance (ANOVA)</h3>
+        <p>Choosing the correct statistical test depends on the number of treatment groups, experimental design, and distribution normality:</p>
+        <div class="table-responsive">
+          <table class="scientific-table">
             <thead>
               <tr>
-                <th style="width:25%;">Term</th>
-                <th>Academic Definition &amp; Biochemical Context</th>
+                <th>Statistical Test</th>
+                <th>Experimental Design</th>
+                <th>Mathematical Test Statistic</th>
+                <th>Degrees of Freedom (df)</th>
+                <th>Laboratory Example</th>
               </tr>
             </thead>
             <tbody>
-              <tr><td><strong>Allosteric Enzyme</strong></td><td>An enzyme whose activity is regulated by the binding of an effector molecule at a regulatory site distinct from the active catalytic site, typically displaying sigmoidal kinetics.</td></tr>
-              <tr><td><strong>Annealing</strong></td><td>The spontaneous pairing of complementary single-stranded DNA or RNA molecules through hydrogen bonding between purine and pyrimidine bases during cooling in PCR.</td></tr>
-              <tr><td><strong>Apoptosis</strong></td><td>Genetically programmed cellular suicide characterized by chromatin condensation, cell shrinkage, membrane blebbing, and caspase-mediated protein cleavage without triggering inflammation.</td></tr>
-              <tr><td><strong>Bacteriophage</strong></td><td>A virus that infects and replicates within bacterial hosts (e.g. Phage Lambda, T4), widely engineered as genomic cloning and expression vectors.</td></tr>
-              <tr><td><strong>Beer-Lambert Law</strong></td><td>The physical principle stating that absorbance ($A = \epsilon \cdot c \cdot l$) is directly proportional to chromophore molar absorptivity ($\epsilon$), solute concentration ($c$), and optical path length ($l$).</td></tr>
-              <tr><td><strong>BLAST</strong></td><td>Basic Local Alignment Search Tool; an algorithm used to compare biological primary sequences (amino acids or nucleotides) against reference databases using seed heuristics.</td></tr>
-              <tr><td><strong>cDNA Library</strong></td><td>A collection of cloned DNA sequences synthesized via reverse transcriptase from cellular mRNA, reflecting the transcriptionally active proteome without non-coding introns.</td></tr>
-              <tr><td><strong>Chaperone</strong></td><td>Proteins (e.g. Hsp70, GroEL/GroES) that assist the non-covalent folding and assembly of macromolecular polypeptide chains into functional tertiary structures.</td></tr>
-              <tr><td><strong>CRISPR-Cas9</strong></td><td>Clustered Regularly Interspaced Short Palindromic Repeats; an RNA-guided microbial endonuclease system engineered for site-specific eukaryotic genome cleavage and editing.</td></tr>
-              <tr><td><strong>D-Value</strong></td><td>Decimal Reduction Time; the duration required at a specified temperature to kill 90% (1 log cycle) of a target bacterial population during thermal sterilization.</td></tr>
-              <tr><td><strong>Electroporation</strong></td><td>A physical biotechnology technique that uses high-voltage electrical pulses to transiently create reversible nanopores in cellular plasma membranes, facilitating DNA uptake.</td></tr>
-              <tr><td><strong>Epigenetics</strong></td><td>Heritable phenotypic modifications in gene activity that occur without an alteration in the underlying genomic DNA nucleotide sequence (e.g. DNA methylation, histone acetylation).</td></tr>
-              <tr><td><strong>FASTA Format</strong></td><td>A standardized text-based bioinformatics representation for nucleotide or peptide sequences, initiated with a single greater-than (<code>&gt;</code>) symbol header line.</td></tr>
-              <tr><td><strong>Heterologous Expression</strong></td><td>The molecular transcription and translation of a foreign gene cloned into an unrelated host organism (e.g. human insulin expression in recombinant <em>E. coli</em>).</td></tr>
-              <tr><td><strong>Hybridoma</strong></td><td>An immortalized fused hybrid cell line created by merging antigen-primed B lymphocytes with myeloma cells, cultivated in HAT medium to produce monoclonal antibodies.</td></tr>
-              <tr><td><strong>Lineweaver-Burk Plot</strong></td><td>A double-reciprocal graphical representation of enzyme kinetics ($1/v_0$ versus $1/[S]$) used to calculate $K_m$, $V_{max}$, and distinguish inhibition modes.</td></tr>
-              <tr><td><strong>Michaelis Constant ($K_m$)</strong></td><td>The substrate concentration at which an enzyme reaches half of its maximum reaction velocity ($0.5 V_{max}$); inversely related to enzyme-substrate affinity.</td></tr>
-              <tr><td><strong>Northern Blot</strong></td><td>An analytical molecular biology method used to detect specific RNA transcripts in biological samples via agarose gel electrophoresis followed by probe hybridization.</td></tr>
-              <tr><td><strong>Okazaki Fragment</strong></td><td>Relatively short lengths of single-stranded DNA synthesized discontinuously on the lagging strand during DNA replication, subsequently joined by DNA ligase.</td></tr>
-              <tr><td><strong>Plasmid Vector</strong></td><td>An extrachromosomal circular double-stranded DNA replicon engineered with an origin of replication, multiple cloning site (MCS), and selectable antibiotic markers.</td></tr>
-              <tr><td><strong>Reverse Transcriptase</strong></td><td>An RNA-dependent DNA polymerase enzyme discovered in retroviruses that synthesizes complementary DNA (cDNA) from a single-stranded RNA template.</td></tr>
-              <tr><td><strong>SDS-PAGE</strong></td><td>Sodium Dodecyl Sulfate Polyacrylamide Gel Electrophoresis; separates denatured proteins strictly based on molecular weight following SDS detergent charge-masking.</td></tr>
-              <tr><td><strong>Southern Blot</strong></td><td>A molecular hybridization method devised by Edwin Southern to verify the presence of specific DNA sequences in restricted genomic samples using radioactive or chemiluminescent probes.</td></tr>
-              <tr><td><strong>Western Blot</strong></td><td>An analytical immunochemical assay that transfers electrophoresis-resolved proteins onto nitrocellulose or PVDF membranes for specific antibody detection.</td></tr>
-              <tr><td><strong>Z-Value</strong></td><td>The temperature change required in a thermal sterilization process to change the microbial decimal reduction time (D-value) by one order of magnitude (10-fold).</td></tr>
+              <tr>
+                <td><strong>One-Sample t-Test</strong></td>
+                <td>Compares a single sample mean (x̄) against a known theoretical or reference value (µ<sub>0</sub>).</td>
+                <td><code>t = (x̄ - µ<sub>0</sub>) / (s / √n)</code></td>
+                <td><code>df = n - 1</code></td>
+                <td>Verifying that an analytical micropipette dispenses exactly 100.0 µL of distilled water across 10 calibrations.</td>
+              </tr>
+              <tr>
+                <td><strong>Two-Sample Independent t-Test</strong></td>
+                <td>Compares means of two completely independent biological groups.</td>
+                <td><code>t = (x̄<sub>1</sub> - x̄<sub>2</sub>) / √[ s<sub>p</sub><sup>2</sup>(1/n<sub>1</sub> + 1/n<sub>2</sub>) ]</code></td>
+                <td><code>df = n<sub>1</sub> + n<sub>2</sub> - 2</code></td>
+                <td>Comparing tumor volume between untreated control mice and kinase inhibitor-treated mice.</td>
+              </tr>
+              <tr>
+                <td><strong>Paired Student's t-Test</strong></td>
+                <td>Compares matched pairs (before and after treatment in the same biological subject).</td>
+                <td><code>t = (d̄ - 0) / (s<sub>d</sub> / √n)</code></td>
+                <td><code>df = n - 1</code></td>
+                <td>Measuring patient blood glucose concentration immediately before and 2 hours after administering a novel insulin formulation.</td>
+              </tr>
+              <tr>
+                <td><strong>One-Way ANOVA</strong></td>
+                <td>Compares means across <strong>three or more</strong> independent groups without inflating Type I family-wise error.</td>
+                <td><code>F = MS<sub>between</sub> / MS<sub>within</sub> = (SS<sub>between</sub>/df<sub>b</sub>) / (SS<sub>within</sub>/df<sub>w</sub>)</code></td>
+                <td><code>df<sub>b</sub> = k - 1</code><br><code>df<sub>w</sub> = N - k</code></td>
+                <td>Evaluating plant growth hormone response across 4 distinct concentration cohorts (Control, 10 nM, 50 nM, 250 nM IAA).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Examination Problem Box -->
+        <div class="exam-box">
+          <div class="exam-header">
+            <h4 class="exam-title">Examination Challenge: One-Way ANOVA F-Ratio Calculation</h4>
+            <span class="exam-tag">Biostatistics Problem</span>
+          </div>
+          <div class="exam-question">
+            <strong>Question:</strong> An investigator evaluates recombinant antibody yield across three different cell culture media (k = 3 groups; n = 5 replicates each; total N = 15). The analysis yields Between-Groups Sum of Squares SS<sub>between</sub> = 80.0, and Within-Groups (Error) Sum of Squares SS<sub>within</sub> = 96.0. Calculate the F-statistic and determine whether the media have a statistically significant effect at critical threshold F<sub>crit(2, 12, α=0.05)</sub> = 3.89.
+          </div>
+          <div class="exam-solution">
+            <strong>Solution &amp; Rationale:</strong>
+            <br>1. Calculate degrees of freedom:
+            <br>• Between-groups df: <code>df<sub>b</sub> = k - 1 = 3 - 1 = <strong>2</strong></code>.
+            <br>• Within-groups (error) df: <code>df<sub>w</sub> = N - k = 15 - 3 = <strong>12</strong></code>.
+            <br>2. Calculate Mean Squares (MS = SS / df):
+            <br>• <code>MS<sub>between</sub> = SS<sub>between</sub> / df<sub>b</sub> = 80.0 / 2 = <strong>40.0</strong></code>.
+            <br>• <code>MS<sub>within</sub> = SS<sub>within</sub> / df<sub>w</sub> = 96.0 / 12 = <strong>8.0</strong></code>.
+            <br>3. Compute the F-ratio:
+            <br><code>F = MS<sub>between</sub> / MS<sub>within</sub> = 40.0 / 8.0 = <strong>5.00</strong></code>.
+            <br>4. Statistical Conclusion:
+            <br>Because <code>F<sub>calculated</sub> (5.00) &gt; F<sub>critical</sub> (3.89)</code> with <em>p</em> &lt; 0.05, we reject the null hypothesis (H<sub>0</sub>). Culture media choice exerts a statistically significant effect on antibody yield. Post-hoc Tukey HSD testing is performed to determine which pairwise media formulations differ.
+          </div>
+        </div>
+
+        <h4 style="margin:1rem 0 0.5rem 0; font-size:0.95rem; color:var(--text-main);">Foundational Literature &amp; Authoritative Textbooks:</h4>
+        <ul class="ref-list">
+          <li>Zar, J. H. (2010). <em>Biostatistical Analysis</em> (5th ed.). Prentice Hall / Pearson. ISBN: 978-0131008465.</li>
+          <li>Sokal, R. R., &amp; Rohlf, F. J. (2012). <em>Biometry: The Principles and Practice of Statistics in Biological Research</em> (4th ed.). W. H. Freeman. ISBN: 978-0716786047.</li>
+          <li>Altman, D. G. (1990). <em>Practical Statistics for Medical Research</em>. Chapman and Hall/CRC. ISBN: 978-0412276309.</li>
+        </ul>
+      </article>
+
+      <!-- SUBJECT 11: BIOBUDDY ORIGINAL TOOLS: MANUAL & WORKED EXAMPLES -->
+      <article id="sec-tools" class="topic-section">
+        <span class="topic-badge">MODULE 11 &bull; COMPUTATIONAL TOOLS MANUAL</span>
+        <h2 class="topic-title">11. BioBuddy Practical Tools: Interactive Manual &amp; Real Worked Examples</h2>
+        <p>BioBuddy integrates client-side computational bioinformatics tools, kinetic modeling utilities, and wet-lab calculation engines. Below is the comprehensive technical manual, algorithmic specifications, authentic test inputs, and verified calculated outputs for each native tool.</p>
+
+        <!-- TOOL 1 -->
+        <div class="tool-doc-card" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1.25rem; margin-bottom:1.5rem;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem;">
+            <h3 style="font-size:1.15rem; color:var(--text-main); margin:0 0 0.4rem 0;">11.1 FASTA Sequence Analyzer &amp; Nucleotide Composition</h3>
+            <span class="protocol-tag">Sequence Lab Tool</span>
+          </div>
+          <p><strong>Underlying Algorithm &amp; Function:</strong> Sanitizes FASTA-formatted nucleic acid or amino acid strings, removes headers, strips non-IUPAC characters, and computes GC/AT percentages, nucleotide frequencies, and single-stranded molecular weight using average molecular masses (A: 313.21, T: 304.2, C: 289.18, G: 329.21 g/mol minus water condensations).</p>
+          <div class="code-block-header" style="font-size:0.8rem; font-weight:700; color:var(--text-secondary); margin-top:0.75rem;">Sample Biological Input (Human TP53 Exon 7 Partial CDS):</div>
+          <pre style="background:var(--bg-subtle); padding:0.75rem; border-radius:4px; font-size:0.82rem; overflow-x:auto; border:1px solid var(--border-color);"><code>&gt;Homo_sapiens_TP53_exon7_partial
+ATGGGCGGCATGAACCGGAGGCCCATCCTCACCATCATCACACTGGAAGACTCCAGTGGTAATCTACTGGGACGGAACAGCTTTGAGGTGCGTGTTTGTGCCTGTCCTGGGAGAGACCGGCGCACAGAGGAAGAGAATCTCCGCAAGAAAGGGGAGCCTCACCACGAGCTGCCCCCAGGGAGCACTAAGCGAGCACTGCCCAACAACACCAGCTCCTCTCCCCAGCCAAAGAAGAAACCACTGGATGGAGAATATTTCACCCTTCAGATCCGTGGGCGTGAGCGCTTCGAGATGTTCCGAGAGCTGAATGAGGCCTTGGAACTCAAGGATGCCCAGGCTGGGAAGGAGCCAGGGGGGAGCAGGGCTCACTCCAGCCACCTGAAGTCCAAAAAGGGTCAGTCTACCTCCCGCCATAAAAAACTCATGTTCAAGACAGAAGGGCCTGACTCAGACTGA</code></pre>
+          <div class="calc-box" style="background:var(--color-primary-light); border-left:4px solid var(--color-primary); padding:0.75rem 1rem; border-radius:0 4px 4px 0; font-size:0.88rem; margin-top:0.75rem;">
+            <strong>Authentic Calculated Engine Output:</strong>
+            <br>&bull; <strong>Sequence Type:</strong> DNA (Validated IUPAC)
+            <br>&bull; <strong>Total Length:</strong> 456 base pairs (bp)
+            <br>&bull; <strong>GC Content:</strong> 56.8% (259 bp: 130 G, 129 C)
+            <br>&bull; <strong>AT Content:</strong> 43.2% (197 bp: 124 A, 73 T)
+            <br>&bull; <strong>Single-Stranded Molecular Mass:</strong> 141,084.2 Da (141.08 kDa)
+            <br><strong>Biological Interpretation &amp; Limitations:</strong> GC content exceeds 55%, indicating stable duplex thermal profiles suitable for diagnostic primer design. Assumption: Assumes unmethylated, single-stranded linear DNA in free solution.
+          </div>
+        </div>
+
+        <!-- TOOL 2 -->
+        <div class="tool-doc-card" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1.25rem; margin-bottom:1.5rem;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem;">
+            <h3 style="font-size:1.15rem; color:var(--text-main); margin:0 0 0.4rem 0;">11.2 Reverse Complement Generator</h3>
+            <span class="protocol-tag">Primer Engineering</span>
+          </div>
+          <p><strong>Underlying Algorithm &amp; Function:</strong> Converts a forward 5'&rarr;3' sequence into its antiparallel Watson-Crick complement read in the 5'&rarr;3' direction (A&harr;T, C&harr;G). Essential for synthesizing reverse PCR primers and targeting the non-coding strand.</p>
+          <div style="font-size:0.8rem; font-weight:700; color:var(--text-secondary); margin-top:0.75rem;">Step-by-Step Worked Transformation:</div>
+          <pre style="background:var(--bg-subtle); padding:0.75rem; border-radius:4px; font-size:0.82rem; overflow-x:auto; border:1px solid var(--border-color);"><code>Forward Coding Strand (5'&rarr;3'):   ATGGGCGGCATGAACCGGAGGCCCATC
+Direct Complement (3'&rarr;5'):        TACCCGCCGTACTTGGCCTCCGGGTAG
+Reverse Complement (5'&rarr;3'):       GATGGGCCTCCGGTTCATGCCGCCCAT</code></pre>
+          <div class="calc-box" style="background:var(--color-primary-light); border-left:4px solid var(--color-primary); padding:0.75rem 1rem; border-radius:0 4px 4px 0; font-size:0.88rem; margin-top:0.75rem;">
+            <strong>Laboratory Application Note:</strong> When ordering reverse primers for site-directed mutagenesis or cloning, the sequence <code>5'-GATGGGCCTCCGGTTCATGCCGCCCAT-3'</code> is submitted to oligonucleotide synthesizers so that it binds antiparallel to the coding template.
+          </div>
+        </div>
+
+        <!-- TOOL 3 -->
+        <div class="tool-doc-card" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1.25rem; margin-bottom:1.5rem;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem;">
+            <h3 style="font-size:1.15rem; color:var(--text-main); margin:0 0 0.4rem 0;">11.3 In Silico Transcription &amp; Reverse Transcription</h3>
+            <span class="protocol-tag">RNA Modeling</span>
+          </div>
+          <p><strong>Underlying Algorithm &amp; Function:</strong> Replaces deoxythymidine (T) with ribouridine (U) to model cellular RNA Polymerase II transcription, and conversely converts uracil back to thymine to model Reverse Transcriptase cDNA synthesis.</p>
+          <div style="font-size:0.8rem; font-weight:700; color:var(--text-secondary); margin-top:0.75rem;">Sample Transformation Flow:</div>
+          <pre style="background:var(--bg-subtle); padding:0.75rem; border-radius:4px; font-size:0.82rem; overflow-x:auto; border:1px solid var(--border-color);"><code>Sense DNA:          5'- ATGGGCGGCATGAACCGGAGGCCCATC -3'
+Transcript (mRNA):  5'- AUGGGCGGCAUGAACCGGAGGCCCAUC -3'
+Reverse cDNA:       5'- ATGGGCGGCATGAACCGGAGGCCCATC -3'</code></pre>
+          <p style="font-size:0.88rem; color:var(--text-secondary); margin-top:0.5rem;"><strong>Scientific Boundary:</strong> In silico transcription assumes bacterial colinear transcription without eukaryotic spliceosomal intron excision, 5'-capping, or 3'-polyadenylation.</p>
+        </div>
+
+        <!-- TOOL 4 -->
+        <div class="tool-doc-card" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1.25rem; margin-bottom:1.5rem;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem;">
+            <h3 style="font-size:1.15rem; color:var(--text-main); margin:0 0 0.4rem 0;">11.4 Six-Frame Translation Engine</h3>
+            <span class="protocol-tag">Bioinformatics Core</span>
+          </div>
+          <p><strong>Underlying Algorithm &amp; Function:</strong> Translates double-stranded DNA across all six potential reading frames (+1, +2, +3 on the sense strand; -1, -2, -3 on the reverse-complement strand) using the standard canonical genetic code table. Identifies in-frame premature termination codons (represented by <code>*</code>).</p>
+          <div style="font-size:0.8rem; font-weight:700; color:var(--text-secondary); margin-top:0.75rem;">Exact Output on Model Input (<code>ATGGGCGGCATGAACCGGAGGCCCATCA</code>):</div>
+          <div class="table-responsive" style="margin-top:0.5rem;">
+            <table class="scientific-table">
+              <thead>
+                <tr>
+                  <th>Frame</th>
+                  <th>Strand</th>
+                  <th>Reading Phase</th>
+                  <th>Predicted Peptide Sequence</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>+1</strong></td><td>Forward</td><td>Base 1..27</td><td><code>MGGMNRRPI</code> (Continuous open reading phase)</td></tr>
+                <tr><td><strong>+2</strong></td><td>Forward</td><td>Base 2..28</td><td><code>WAA*TGGPS</code> (Contains premature Amber stop at codon 4)</td></tr>
+                <tr><td><strong>+3</strong></td><td>Forward</td><td>Base 3..26</td><td><code>GRHEPEAH</code></td></tr>
+                <tr><td><strong>-1</strong></td><td>Reverse</td><td>Complement 1..27</td><td><code>*WASGSCRP</code> (Immediate Ochre stop at codon 1)</td></tr>
+                <tr><td><strong>-2</strong></td><td>Reverse</td><td>Complement 2..28</td><td><code>DGPPVHAAH</code></td></tr>
+                <tr><td><strong>-3</strong></td><td>Reverse</td><td>Complement 3..26</td><td><code>MGLRFMPP</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="font-size:0.88rem; color:var(--text-secondary); margin-top:0.5rem;"><strong>Analysis:</strong> Frame +1 is the authentic biological frame, initiating with Methionine (ATG) without nonsense truncations.</p>
+        </div>
+
+        <!-- TOOL 5 -->
+        <div class="tool-doc-card" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1.25rem; margin-bottom:1.5rem;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem;">
+            <h3 style="font-size:1.15rem; color:var(--text-main); margin:0 0 0.4rem 0;">11.5 Open Reading Frame (ORF) Finder</h3>
+            <span class="protocol-tag">Gene Discovery</span>
+          </div>
+          <p><strong>Underlying Algorithm &amp; Function:</strong> Scans input genomic contigs across all 6 reading frames for canonical start codons (ATG) followed by an uninterrupted string of sense codons terminating at a canonical stop codon (TAA, TAG, TGA). Filters candidates using an adjustable minimum amino acid threshold (default: &ge; 30 residues).</p>
+          <div class="calc-box" style="background:var(--color-primary-light); border-left:4px solid var(--color-primary); padding:0.75rem 1rem; border-radius:0 4px 4px 0; font-size:0.88rem; margin-top:0.75rem;">
+            <strong>Candidate Identification on TP53 Exon 7:</strong>
+            <br>&bull; <strong>Identified Candidate ORF 1:</strong> Strand (+), Frame +1, Length: <strong>151 amino acids</strong>.
+            <br>&bull; <strong>Peptide Translation:</strong> <code>MGGMNRRPILTIITLEDSSGNLLGRNSFEVRVCACPGRDRRTEEENLRKKGEPHHELPPGSTKRALPNNTSSSPQPKKKPLDGEYFTLQIRGRERFEMFRELNEALELKDAQAGKEPGGSRAHSSHLKSKKGQSTSRHKKLMFKTEGPDSD*</code>
+            <br>&bull; <strong>Structural Features:</strong> Contains DNA-binding loop-sheet-helix motif residues critical for tumor suppressor function.
+          </div>
+        </div>
+
+        <!-- TOOL 6 -->
+        <div class="tool-doc-card" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1.25rem; margin-bottom:1.5rem;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem;">
+            <h3 style="font-size:1.15rem; color:var(--text-main); margin:0 0 0.4rem 0;">11.6 Pairwise Local Alignment: Smith-Waterman Dynamic Programming</h3>
+            <span class="protocol-tag">Dynamic Programming</span>
+          </div>
+          <p><strong>Underlying Algorithm &amp; Function:</strong> Implements rigorous local sequence alignment utilizing dynamic programming scoring matrix with affine gap penalties ($S_{i,j} = max(0, S_{i-1,j-1} + s(a_i, b_j), S_{i-k,j} - W_k, S_{i,j-l} - W_l)$). Guarantees mathematically optimal local similarity identification between diverged homologous segments.</p>
+          <div style="font-size:0.8rem; font-weight:700; color:var(--text-secondary); margin-top:0.75rem;">Authentic Alignment Execution:</div>
+          <pre style="background:var(--bg-subtle); padding:0.75rem; border-radius:4px; font-size:0.82rem; overflow-x:auto; border:1px solid var(--border-color);"><code>Query:    ATGGGCGGCATGAACCGGAGGC (Length: 22 nt)
+Subject:  ATGGGCGTCATGAACAGGAGGC (Length: 22 nt)
+
+Alignment Matrix Result:
+Optimal Local Score: 38
+Sequence Identity:   90.9% (20 / 22 matches, 2 mismatches, 0 gaps)
+Visual Match String: |||||||:|||||||:||||||</code></pre>
+          <p style="font-size:0.88rem; color:var(--text-secondary); margin-top:0.5rem;"><strong>Mutation Analysis:</strong> Two single nucleotide transitions identified at position 8 (G&rarr;T transversion) and position 16 (C&rarr;A transversion). Zero insertion/deletion events.</p>
+        </div>
+
+        <!-- TOOL 7 -->
+        <div class="tool-doc-card" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1.25rem; margin-bottom:1.5rem;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem;">
+            <h3 style="font-size:1.15rem; color:var(--text-main); margin:0 0 0.4rem 0;">11.7 Remote NCBI BLAST Interface &amp; E-Value Interpretation</h3>
+            <span class="protocol-tag">Remote API Gateway</span>
+          </div>
+          <p><strong>Underlying Algorithm &amp; Function:</strong> Dispatches asynchronous queries via NCBI RESTful QBLAST API to GenBank/RefSeq remote databases using heuristic word matching ($W=11$ for blastn, $W=3$ for blastp) and Karlin-Altschul statistics.</p>
+          <div class="calc-box" style="background:var(--color-primary-light); border-left:4px solid var(--color-primary); padding:0.75rem 1rem; border-radius:0 4px 4px 0; font-size:0.88rem; margin-top:0.75rem;">
+            <strong>Sample GenBank Query Output Interpretation:</strong>
+            <br>&bull; <strong>Top Hit Accession:</strong> <code>NM_000546.6</code> (Homo sapiens tumor protein p53, mRNA).
+            <br>&bull; <strong>Bit Score:</strong> 842 bits (Normalized scale independent of database size).
+            <br>&bull; <strong>Expect Value (E-Value):</strong> <code>0.0</code> (&lt; 1e-180, indicating statistical certainty of true homology).
+            <br>&bull; <strong>Query Coverage:</strong> 100% | <strong>Percent Identity:</strong> 100.0%.
+            <br><strong>Scientific Guideline:</strong> E-values &lt; 1e-5 generally indicate biologically reliable homology, whereas E-values &gt; 0.05 cannot be distinguished from stochastic noise in high-throughput database searches.
+          </div>
+        </div>
+
+        <!-- TOOL 8 -->
+        <div class="tool-doc-card" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1.25rem; margin-bottom:1.5rem;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem;">
+            <h3 style="font-size:1.15rem; color:var(--text-main); margin:0 0 0.4rem 0;">11.8 Graph Studio: Curve Fitting, Michaelis-Menten &amp; Linear Regression</h3>
+            <span class="protocol-tag">Kinetic Plotting Engine</span>
+          </div>
+          <p><strong>Underlying Algorithm &amp; Function:</strong> Interactive Canvas-based scientific plotting engine that performs least-squares linear regression ($y = mx + c$), Pearson correlation ($R^2$), Lineweaver-Burk double reciprocal transformation, and non-linear hyperbolic Michaelis-Menten curve fits.</p>
+          <div style="font-size:0.8rem; font-weight:700; color:var(--text-secondary); margin-top:0.75rem;">Authentic Bradford Standard Curve Verification:</div>
+          <pre style="background:var(--bg-subtle); padding:0.75rem; border-radius:4px; font-size:0.82rem; overflow-x:auto; border:1px solid var(--border-color);"><code>Standard BSA Concentrations (x, µg/mL): [0, 2.5, 5.0, 10.0, 15.0, 20.0, 25.0]
+Measured Absorbance A595 (y, AU):       [0.00, 0.08, 0.17, 0.32, 0.49, 0.64, 0.81]
+
+Regression Parameters:
+Slope (m):        0.0322 AU / (µg/mL)
+y-Intercept (c):  0.0018 AU
+Equation:         y = 0.0322x + 0.0018
+R² Coefficient:   0.9992 (High linearity within 0 - 25 µg/mL dynamic range)</code></pre>
+          <div class="calc-box" style="background:var(--color-primary-light); border-left:4px solid var(--color-primary); padding:0.75rem 1rem; border-radius:0 4px 4px 0; font-size:0.88rem; margin-top:0.75rem;">
+            <strong>Unknown Sample Calculation:</strong> An unknown cell lysate yields $A_{595} = 0.420$. Applying the standard curve equation:
+            $$x = rac{y - c}{m} = rac{0.420 - 0.0018}{0.0322} = mathbf{12.99; mu g/mL}$$
+          </div>
+        </div>
+
+        <!-- TOOL 9 -->
+        <div class="tool-doc-card" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1.25rem; margin-bottom:1.5rem;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.5rem;">
+            <h3 style="font-size:1.15rem; color:var(--text-main); margin:0 0 0.4rem 0;">11.9 BioExcel: Benchtop Calculation Engine</h3>
+            <span class="protocol-tag">Laboratory Reagent Calculator</span>
+          </div>
+          <p><strong>Underlying Algorithm &amp; Function:</strong> Executes automated multi-unit dimensional analysis for four critical benchtop operations: buffer dilution ($C_1 V_1 = C_2 V_2$), molarity mass calculation ($m = M 	imes V 	imes MW$), spectrophotometric Beer-Lambert quantification ($A = arepsilon c l$), and replicate normalization.</p>
+          <div class="table-responsive" style="margin-top:0.5rem;">
+            <table class="scientific-table">
+              <thead>
+                <tr>
+                  <th>Calculation Sub-Module</th>
+                  <th>Input Parameters</th>
+                  <th>Calculated Benchtop Recipe</th>
+                  <th>Scientific Quality Assurance</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Solution Dilution</strong></td>
+                  <td>Stock: 1.0 M Tris-HCl<br>Target: 20 mM<br>Final Volume: 500 mL</td>
+                  <td><strong>Pipette 10.00 mL stock into 490.00 mL diluent</strong> (Dilution factor: 50.0&times;).</td>
+                  <td>Pre-calibrated displacement avoids volumetric shrinkage during aqueous-organic mixing.</td>
+                </tr>
+                <tr>
+                  <td><strong>Molarity Preparation</strong></td>
+                  <td>Target: 0.5 M NaCl<br>Volume: 250 mL<br>MW: 58.44 g/mol</td>
+                  <td><strong>Weigh 15.143 g NaCl</strong> on analytical balance; dissolve to 250 mL volumetric flask.</td>
+                  <td>Compensates for chemical purity and hygroscopic moisture uptake.</td>
+                </tr>
+                <tr>
+                  <td><strong>Beer-Lambert Absorbance</strong></td>
+                  <td>$A = 0.680$<br>$arepsilon = 6,630; 	ext{M}^{-1}	ext{cm}^{-1}$<br>Path: $1.0; 	ext{cm}$</td>
+                  <td><strong>Concentration = 102.56 µM</strong> ($1.026 	imes 10^{-4}; 	ext{M}$).</td>
+                  <td>Assumes absorbance within linear photodiode range ($0.1 &lt; A &lt; 1.0$).</td>
+                </tr>
+                <tr>
+                  <td><strong>Replicate Normalization</strong></td>
+                  <td>Raw A280: [0.450, 0.462, 0.448, 0.455]<br>Blank: 0.050 AU</td>
+                  <td><strong>Mean = 0.4037 AU</strong><br>SD: 0.0062, SEM: 0.0031<br><strong>CV: 1.55%</strong></td>
+                  <td>Coefficient of variation &lt; 5% validates high benchtop pipetting precision.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <!-- SUBJECT 12: VERIFIED LABORATORY PROTOCOLS & SOPS -->
+      <article id="sec-protocols" class="topic-section">
+        <span class="topic-badge">MODULE 12 &bull; WET-LAB PROCEDURES</span>
+        <h2 class="topic-title">12. Verified Standard Operating Procedures (SOPs) &amp; Benchtop Protocols</h2>
+        <p>Reliable biological research demands rigorous protocol adherence. The following four protocols describe fundamental recombinant DNA and protein biochemistry techniques with exact reagent formulations and quality control checkpoints.</p>
+
+        <!-- PROTOCOL 1 -->
+        <div class="protocol-card" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1.25rem; margin-bottom:1.5rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <h3 style="font-size:1.1rem; color:var(--text-main); margin:0;">12.1 Plasmid DNA Miniprep via Alkaline Lysis (Birnboim &amp; Doly Method)</h3>
+            <span class="protocol-tag">Molecular Biology SOP-01</span>
+          </div>
+          <p style="font-size:0.9rem; margin-top:0.5rem;"><strong>Principle:</strong> Differential alkaline denaturation of covalently closed circular plasmid DNA versus high-molecular-weight bacterial chromosomal DNA, followed by rapid potassium acetate neutralization which selectively precipitates genomic DNA and proteins with SDS.</p>
+          <div style="font-size:0.88rem; margin-top:0.5rem;">
+            <strong>Reagents Formulation:</strong>
+            <br>&bull; <em>Solution I (Resuspension):</em> 50 mM Glucose, 25 mM Tris-HCl (pH 8.0), 10 mM EDTA (pH 8.0), 100 µg/mL RNase A.
+            <br>&bull; <em>Solution II (Lysis - Freshly Prepared):</em> 0.2 M NaOH, 1% (w/v) SDS.
+            <br>&bull; <em>Solution III (Neutralization):</em> 3.0 M Potassium Acetate, 11.5% (v/v) Glacial Acetic Acid (pH 4.8 - 5.2).
+          </div>
+          <div style="font-size:0.88rem; margin-top:0.5rem;">
+            <strong>Step-by-Step Procedure:</strong>
+            <br>1. Pellet 3–5 mL of overnight <em>E. coli</em> culture at 6,000 &times; g for 3 min at room temperature. Aspirate supernatant.
+            <br>2. Resuspend bacterial pellet completely in 250 µL Solution I by vortexing. Ensure no cellular clumps remain.
+            <br>3. Add 250 µL Solution II. Invert tube gently 4–6 times to mix. <em>Do not vortex</em> to prevent shearing chromosomal DNA. Incubate for 2–3 min (never exceed 5 min to avoid irreversible plasmid denaturation).
+            <br>4. Add 350 µL chilled Solution III. Immediately invert gently 6–8 times until a dense white curd-like precipitate forms.
+            <br>5. Centrifuge at 13,000 &times; g for 10 min at 4°C. Transfer the clear supernatant containing plasmid DNA to a silica spin column.
+            <br>6. Wash silica membrane with 750 µL 70% ethanol wash buffer. Centrifuge at 13,000 &times; g for 1 min. Discard flow-through and spin 1 additional minute to completely dry membrane of residual ethanol.
+            <br>7. Elute plasmid DNA in 50 µL sterile 10 mM Tris-Cl (pH 8.5) or nuclease-free water.
+          </div>
+          <p style="font-size:0.85rem; color:var(--text-secondary); margin-top:0.5rem;"><strong>Quality Check:</strong> Pure plasmid yields $A_{260}/A_{280} = 1.80 - 1.90$ and $A_{260}/A_{230} > 2.00$ on NanoDrop.</p>
+        </div>
+
+        <!-- PROTOCOL 2 -->
+        <div class="protocol-card" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1.25rem; margin-bottom:1.5rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <h3 style="font-size:1.1rem; color:var(--text-main); margin:0;">12.2 Agarose Gel Electrophoresis of Double-Stranded DNA (1.0% w/v)</h3>
+            <span class="protocol-tag">Molecular Biology SOP-02</span>
+          </div>
+          <p style="font-size:0.9rem; margin-top:0.5rem;"><strong>Principle:</strong> Sieving matrix separating negatively charged phosphate backbones of DNA fragments under a uniform electric field, inversely proportional to $log_{10}(	ext{base pairs})$.</p>
+          <div style="font-size:0.88rem; margin-top:0.5rem;">
+            <strong>Procedure:</strong>
+            <br>1. Weigh 1.0 g molecular-biology grade agarose powder into an Erlenmeyer flask. Add 100 mL 1&times; TAE buffer (40 mM Tris, 20 mM Acetic acid, 1 mM EDTA).
+            <br>2. Microwave on medium power for 1.5–2 min, swirling intermittently until agarose crystals are completely dissolved and liquid is optical crystal-clear.
+            <br>3. Cool solution to ~50–55°C (comfortable to hold with gloved hand). Add 5 µL GelRed or Ethidium Bromide ($10; 	ext{mg/mL}$) and mix gently to avoid microbubbles.
+            <br>4. Pour into casting tray with well comb installed. Allow 30–40 min to fully polymerize at room temperature.
+            <br>5. Place gel in electrophoresis tank filled with 1&times; TAE buffer submerged 2–3 mm beneath liquid surface.
+            <br>6. Mix DNA samples with 6&times; loading dye (containing bromophenol blue and glycerol). Load samples along with a calibrated 1 kb DNA ladder.
+            <br>7. Run at constant voltage: <strong>90–100 V (5–6 V/cm)</strong> for 45–60 min. Visualize bands under UV transilluminator (302 nm) or blue LED illuminator (470 nm).
+          </div>
+        </div>
+
+        <!-- PROTOCOL 3 -->
+        <div class="protocol-card" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1.25rem; margin-bottom:1.5rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <h3 style="font-size:1.1rem; color:var(--text-main); margin:0;">12.3 Bradford Protein Colorimetric Assay</h3>
+            <span class="protocol-tag">Biochemistry SOP-03</span>
+          </div>
+          <p style="font-size:0.9rem; margin-top:0.5rem;"><strong>Principle:</strong> Coomassie Brilliant Blue G-250 dye binds basic (arginine, lysine) and aromatic amino acid residues under acidic conditions, shifting its spectral absorbance maximum from cationic red (465 nm) to unprotonated anionic blue (595 nm).</p>
+          <div style="font-size:0.88rem; margin-top:0.5rem;">
+            <strong>Standard Curve &amp; Assay Setup:</strong>
+            <br>1. Prepare BSA standard curve in microfuge tubes: 0, 2.5, 5, 10, 15, 20, 25 µg/mL in PBS buffer.
+            <br>2. Pipette 20 µL of each standard and experimental sample in triplicate into a 96-well microplate.
+            <br>3. Add 200 µL Bradford reagent (Coomassie G-250 in phosphoric acid and methanol) to each well. Mix gently by tapping.
+            <br>4. Incubate at room temperature (22–25°C) for 10 min protected from direct light.
+            <br>5. Measure absorbance at 595 nm on a microplate spectrophotometer. Subtract blank (0 µg/mL BSA). Calculate unknown concentrations using linear regression line ($R^2 ge 0.99$).
+          </div>
+        </div>
+
+        <!-- PROTOCOL 4 -->
+        <div class="protocol-card" style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1.25rem; margin-bottom:1.5rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <h3 style="font-size:1.1rem; color:var(--text-main); margin:0;">12.4 Chemically Competent E. coli Heat-Shock Transformation</h3>
+            <span class="protocol-tag">Genetic Engineering SOP-04</span>
+          </div>
+          <p style="font-size:0.9rem; margin-top:0.5rem;"><strong>Principle:</strong> Divalent cation ($CaCl_2$) incubation shields negative charges on bacterial lipopolysaccharides and DNA phosphates. A transient thermal pulse ($42^circ	ext{C}$) disrupts outer membrane potential, driving plasmid uptake.</p>
+          <div style="font-size:0.88rem; margin-top:0.5rem;">
+            <strong>Procedure:</strong>
+            <br>1. Thaw an aliquot of chemically competent <em>E. coli</em> cells (DH5α or TOP10, ~50 µL) slowly on wet ice for 10–15 min.
+            <br>2. Add 1–5 µL (10–50 ng) of circular plasmid DNA. Mix by gently flicking bottom of tube. <em>Do not pipette or vortex</em>.
+            <br>3. Incubate on ice for 30 min.
+            <br>4. Heat-shock in water bath calibrated precisely to <strong>42.0°C for exactly 45 seconds</strong>.
+            <br>5. Return tube immediately to wet ice for 2 minutes to stabilize membrane lipid bilayer.
+            <br>6. Aseptically add 950 µL of SOC medium (2% tryptone, 0.5% yeast extract, 10 mM NaCl, 2.5 mM KCl, 10 mM $MgCl_2$, 20 mM glucose).
+            <br>7. Shake horizontally at 225 rpm at 37°C for 60 min to express antibiotic resistance beta-lactamase or aminoglycoside phosphotransferase.
+            <br>8. Spread 100 µL of transformation broth onto selective LB agar plates with appropriate antibiotic. Incubate inverted at 37°C for 16–18 hours.
+          </div>
+        </div>
+      </article>
+
+      <!-- SUBJECT 13: ESSENTIAL BIOTECHNOLOGY GLOSSARY (25 TERMS) -->
+      <article id="sec-glossary" class="topic-section">
+        <span class="topic-badge">MODULE 13 &bull; ACADEMIC LEXICON</span>
+        <h2 class="topic-title">13. Essential Biotechnology Academic Glossary (25 Key Concepts)</h2>
+        <p>Authoritative, concise reference definitions for critical biotechnology terminology tested in university curricula and competitive examinations:</p>
+
+        <div class="table-responsive" style="margin-top:1rem;">
+          <table class="scientific-table">
+            <thead>
+              <tr>
+                <th style="width:22%;">Scientific Term</th>
+                <th>Rigorous Biochemical &amp; Biotechnological Definition</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>1. Allosteric Regulation</strong></td><td>Modulation of enzymatic catalytic activity through non-covalent ligand binding at a distinct regulatory site other than the active site, inducing conformational shifts between T (tense) and R (relaxed) states.</td></tr>
+              <tr><td><strong>2. Annealing Temperature ($T_a$)</strong></td><td>The optimized temperature in a PCR thermal cycle (typically $T_m - 5^circ	ext{C}$) allowing specific thermodynamic hybridization of single-stranded oligonucleotide primers to complementary template DNA without non-specific mispriming.</td></tr>
+              <tr><td><strong>3. Bioreactor Scale-Up</strong></td><td>The biochemical engineering methodology of translating fermentation vessel geometries from laboratory scale to industrial volumes while maintaining invariant volumetric mass transfer coefficient ($k_L a$), shear stress, or power consumption per unit volume ($P/V$).</td></tr>
+              <tr><td><strong>4. Cas9 Endonuclease</strong></td><td>A dual-RNA-guided bacterial endonuclease from <em>Streptococcus pyogenes</em> that introduces blunt double-stranded DNA breaks precisely 3 base pairs upstream of a 5'-NGG protospacer adjacent motif (PAM).</td></tr>
+              <tr><td><strong>5. Chemostat</strong></td><td>A continuous open bioreactor culture system in which fresh nutrient medium is introduced at a constant volumetric dilution rate ($D$) while culture broth is harvested at an identical rate, establishing steady-state cellular growth where $mu = D$.</td></tr>
+              <tr><td><strong>6. Codon Optimization</strong></td><td>Synonymous mutagenesis of a recombinant coding sequence to match the preferential tRNA abundance and codon bias of a heterologous expression host, dramatically elevating translational elongation efficiency.</td></tr>
+              <tr><td><strong>7. Critical Quality Attributes (CQAs)</strong></td><td>Physical, chemical, biological, or microbiological properties of a biotherapeutic drug substance (e.g., monoclonal antibody glycosylation profiling) that must remain within defined specifications to ensure patient safety and efficacy.</td></tr>
+              <tr><td><strong>8. Decimal Reduction Time (D-Value)</strong></td><td>The exposure duration (in minutes) at a designated lethal temperature required to reduce a viable microbial or bacterial spore population by 90% (one logarithmic decade or $1log_{10}$).</td></tr>
+              <tr><td><strong>9. Downstream Processing (DSP)</strong></td><td>The unit operations required to recover, harvest, cell-disrupt, isolate, purify (chromatography, ultrafiltration), and formulate a recombinant biological product following bioreactor fermentation.</td></tr>
+              <tr><td><strong>10. Epigenetics</strong></td><td>Heritable alterations in gene expression and cellular phenotype that occur without direct modifications to the underlying primary nucleotide sequence, mediated by DNA cytosine methylation and histone covalent modifications.</td></tr>
+              <tr><td><strong>11. Expect Value (E-Value)</strong></td><td>A statistical parameter in sequence alignment (BLAST) describing the number of distinct alignment hits expected to occur purely by chance when searching a database of specified size.</td></tr>
+              <tr><td><strong>12. Feed-Forward Control</strong></td><td>A bioprocess control architecture that measures incoming substrate disturbances and adjusts nutrient feed rates proactively before an error occurs in the bioreactor controlled variable.</td></tr>
+              <tr><td><strong>13. Flow Cytometry (FACS)</strong></td><td>A biophysical laser-based interrogation technology measuring the physical and fluorescent characteristics of individual cells in rapid hydrodynamically focused fluidic streams (up to 50,000 cells/second).</td></tr>
+              <tr><td><strong>14. Glycosylation</strong></td><td>A complex enzymatic post-translational modification attaching oligosaccharide glycans to specific asparagine residues (N-linked) or serine/threonine residues (O-linked), critical for biotherapeutic monoclonal antibody half-life and Fc-effector function.</td></tr>
+              <tr><td><strong>15. Hybridoma Technology</strong></td><td>The somatic cell fusion of antibody-producing splenic B lymphocytes with immortalized myeloma cells, followed by HAT selection, creating clonal immortalized cell lines synthesizing uniform monoclonal antibodies.</td></tr>
+              <tr><td><strong>16. Inclusion Bodies</strong></td><td>Dense, insoluble aggregates of misfolded recombinant proteins that form in the bacterial cytoplasm (e.g., <em>E. coli</em>) during high-level heterologous overexpression, requiring chaotropic solubilization (urea/guanidine-HCl) and refolding.</td></tr>
+              <tr><td><strong>17. Michaelis Constant ($K_m$)</strong></td><td>The substrate concentration at which an enzyme-catalyzed reaction proceeds at exactly half of its theoretical maximum velocity ($0.5 V_{max}$), reflecting inverse apparent enzyme-substrate affinity under Briggs-Haldane steady-state assumptions.</td></tr>
+              <tr><td><strong>18. Okazaki Fragments</strong></td><td>Short, enzymatically synthesized lagging-strand DNA segments (1,000–2,000 nt in prokaryotes; 100–200 nt in eukaryotes) initiated by RNA primers and subsequently sealed into continuous phosphodiester strands by DNA ligase.</td></tr>
+              <tr><td><strong>19. Polymerase Chain Reaction (PCR)</strong></td><td>An in vitro molecular amplification technology utilizing repetitive cycles of thermal denaturation, sequence-specific primer annealing, and thermostable DNA polymerase extension to generate millions of amplicon copies from minute template quantities.</td></tr>
+              <tr><td><strong>20. Polyacrylamide Gel Electrophoresis (PAGE)</strong></td><td>An analytical separation technique using crosslinked acrylamide-bisacrylamide matrices to resolve charged macromolecules based on molecular sieve properties under an applied electrical potential.</td></tr>
+              <tr><td><strong>21. Recombinant DNA (rDNA)</strong></td><td>A composite DNA molecule formed by laboratory in vitro genetic recombination combining genetic material from multiple biological origins that would not naturally occur together in nature.</td></tr>
+              <tr><td><strong>22. Restriction Endonuclease (Type II)</strong></td><td>Bacterial defense enzymes that recognize specific symmetrical, palindromic 4–8 bp double-stranded DNA motifs and cleave both phosphodiester backbones at precise positions, generating sticky or blunt ends.</td></tr>
+              <tr><td><strong>23. RT-qPCR ($2^{-DeltaDelta C_t}$)</strong></td><td>Reverse Transcription quantitative Polymerase Chain Reaction coupled with real-time fluorophore monitoring to quantify relative target gene expression normalized against an invariant endogenous reference gene (e.g., GAPDH).</td></tr>
+              <tr><td><strong>24. Six-Frame Translation</strong></td><td>The computational translation of an unknown double-stranded nucleotide sequence across all three reading frames on both forward and reverse-complement strands to reveal open reading frames and coding capacity.</td></tr>
+              <tr><td><strong>25. Volumetric Mass Transfer Coefficient ($k_L a$)</strong></td><td>A transport phenomenon rate constant ($h^{-1}$ or $s^{-1}$) characterizing the rate of gas-liquid interfacial oxygen dissolution into liquid fermentation broth, governing the maximum sustainable aerobic cell density in bioreactors.</td></tr>
             </tbody>
           </table>
         </div>
       </article>
 
-      <!-- FREQUENTLY ASKED QUESTIONS (FAQ) -->
+      <!-- SUBJECT 14: FREQUENTLY ASKED ACADEMIC QUESTIONS -->
       <article id="sec-faq" class="topic-section">
-        <span class="topic-badge">EDUCATIONAL INQUIRIES &bull; FAQ</span>
-        <h2 class="topic-title">Frequently Asked Academic Questions</h2>
+        <span class="topic-badge">MODULE 14 &bull; EXAMINATION &amp; PEDAGOGICAL FAQ</span>
+        <h2 class="topic-title">14. Frequently Asked Academic &amp; Examination Questions (FAQ)</h2>
+        <p>Curated answers to recurring conceptual and methodological questions in competitive examinations (GATE XL, CSIR NET, ICMR JRF) and university laboratory vivas:</p>
 
-        <div class="faq-item">
-          <div class="faq-question">
-            <span>Why is Taq polymerase favored over E. coli DNA Pol I in standard PCR?</span>
-            <span>+</span>
+        <div class="exam-box" style="margin-bottom:1rem;">
+          <div class="exam-header">
+            <h4 class="exam-title">Q1: Why does DNA replication require an RNA primer rather than a DNA primer in vivo?</h4>
+            <span class="exam-tag">Molecular Genetics</span>
           </div>
-          <div class="faq-answer">
-            <em>Thermus aquaticus</em> (Taq) DNA polymerase is thermostable, with an optimum temperature of ~72–75&deg;C, and retains catalytic viability after repeated 95&deg;C denaturation cycles. Mesophilic <em>E. coli</em> DNA Pol I denatures permanently above 45&deg;C, requiring fresh enzyme addition after every cycle.
+          <div class="exam-question" style="font-size:0.92rem;">
+            <strong>Biological Rationale:</strong> DNA polymerases strictly require a pre-existing 3'-OH group and cannot synthesize de novo because proofreading 3'&rarr;5' exonuclease mechanisms demand a thermodynamically stable paired duplex. An enzyme capable of de novo initiation would lack proofreading fidelity, resulting in high mutation rates at the very start of every fragment. Primase (an RNA polymerase) initiates without a primer, creating an RNA primer that is intentionally transient. When DNA Polymerase I or RNase H removes the RNA primer, the final synthesized DNA is proofread with high fidelity.
           </div>
         </div>
 
-        <div class="faq-item">
-          <div class="faq-question">
-            <span>How do competitive and non-competitive enzyme inhibitors affect Km and Vmax?</span>
-            <span>+</span>
+        <div class="exam-box" style="margin-bottom:1rem;">
+          <div class="exam-header">
+            <h4 class="exam-title">Q2: What is the thermodynamic difference between Competitive and Non-Competitive Enzyme Inhibition?</h4>
+            <span class="exam-tag">Enzymology &amp; Kinetics</span>
           </div>
-          <div class="faq-answer">
-            Competitive inhibitors bind directly to the catalytic active site in competition with substrate; they increase apparent $K_m$ (lower affinity) while $V_{max}$ remains unchanged at saturating substrate concentrations. Non-competitive inhibitors bind to an allosteric site independently of substrate binding; they reduce $V_{max}$ without altering $K_m$.
-          </div>
-        </div>
-
-        <div class="faq-item">
-          <div class="faq-question">
-            <span>What is the biological difference between BLASTn and BLASTp?</span>
-            <span>+</span>
-          </div>
-          <div class="faq-answer">
-            BLASTn queries nucleotide sequences against nucleotide databases, matching exact base pairs using a word size of typically 11 nt. BLASTp queries protein amino acid sequences against protein databases using substitution matrices (like BLOSUM62) and a word size of 3 aa. Because the genetic code is degenerate, BLASTp provides substantially greater evolutionary sensitivity for detecting distant homologs.
+          <div class="exam-question" style="font-size:0.92rem;">
+            <strong>Kinetics Comparison:</strong>
+            <br>&bull; <strong>Competitive Inhibition:</strong> The inhibitor resembles the substrate and binds mutually exclusively to the free enzyme active site ($E$). It increases apparent $K_m$ ($K_m' = alpha K_m$) but does not alter $V_{max}$, because saturating substrate concentrations outcompete the inhibitor.
+            <br>&bull; <strong>Non-Competitive Inhibition:</strong> The inhibitor binds with identical affinity to both free enzyme ($E$) and enzyme-substrate complex ($ES$) at an allosteric site ($K_I = K_I'$). It decreases $V_{max}$ ($V_{max}' = V_{max} / alpha$) because inactive $ESI$ complexes cannot proceed to catalytic turnover, while apparent $K_m$ remains unchanged.
           </div>
         </div>
 
-        <div class="faq-item">
-          <div class="faq-question">
-            <span>Why is SDS detergent necessary in polyacrylamide gel electrophoresis for protein molecular weight estimation?</span>
-            <span>+</span>
+        <div class="exam-box" style="margin-bottom:1rem;">
+          <div class="exam-header">
+            <h4 class="exam-title">Q3: When designing PCR primers, why is an excessive GC clamp at the 3' end discouraged?</h4>
+            <span class="exam-tag">PCR &amp; Recombinant DNA</span>
           </div>
-          <div class="faq-answer">
-            Proteins have variable intrinsic charges and complex folded shapes. Sodium Dodecyl Sulfate (SDS) denatures secondary and tertiary structures and binds stoichiometrically (~1.4 g SDS per 1.0 g protein), coating all polypeptides with a uniform negative charge. Consequently, during SDS-PAGE, proteins migrate through the polyacrylamide sieve strictly proportional to the logarithm of their molecular weight.
+          <div class="exam-question" style="font-size:0.92rem;">
+            <strong>Thermodynamic Explanation:</strong> While 1–2 G or C bases at the 3' terminus provide desirable stability ("GC clamp") to initiate Taq polymerase extension, more than 3 consecutive G/C bases create excessive terminal binding energy ($Delta G < -4; 	ext{kcal/mol}$). This promotes primer-dimer formation, stable self-hairpin duplexes, and mispriming on non-target GC-rich genomic regions, leading to non-specific amplicon artifacts.
+          </div>
+        </div>
+
+        <div class="exam-box" style="margin-bottom:1rem;">
+          <div class="exam-header">
+            <h4 class="exam-title">Q4: What distinguishes Type II Restriction Endonucleases from Types I and III?</h4>
+            <span class="exam-tag">Genetic Engineering</span>
+          </div>
+          <div class="exam-question" style="font-size:0.92rem;">
+            <strong>Mechanistic Distinction:</strong>
+            <br>&bull; <strong>Type II enzymes</strong> possess separate endonuclease and methylase activities, require only $Mg^{2+}$ as cofactor (no ATP), and cleave phosphodiester bonds symmetrically <em>within or immediately adjacent to</em> their specific 4–8 bp palindromic recognition sequences, yielding predictable, uniform DNA fragments ideal for molecular cloning.
+            <br>&bull; <strong>Type I and III enzymes</strong> are multifunctional enzyme complexes requiring ATP, S-adenosylmethionine (SAM), and $Mg^{2+}$, and they cleave DNA at variable, non-specific locations hundreds to thousands of base pairs away from their recognition sites, rendering them useless for precision recombinant cloning.
+          </div>
+        </div>
+
+        <div class="exam-box" style="margin-bottom:1rem;">
+          <div class="exam-header">
+            <h4 class="exam-title">Q5: How does the BLAST E-value differ from the Bit Score ($S'$)?</h4>
+            <span class="exam-tag">Bioinformatics</span>
+          </div>
+          <div class="exam-question" style="font-size:0.92rem;">
+            <strong>Statistical Distinction:</strong>
+            <br>&bull; The <strong>Bit Score ($S'$)</strong> is an intrinsic measure of alignment sequence similarity, normalized against the scoring system parameters ($lambda, K$); it depends solely on the sequence quality and is independent of database size.
+            <br>&bull; The <strong>Expect Value (E-value)</strong> ($E = m cdot n cdot 2^{-S'}$) accounts for the statistical search space: as the database size ($n$) expands, the number of random alignments increases, so the E-value increases proportionally for an identical bit score. E-value directly quantifies false-discovery likelihood.
           </div>
         </div>
       </article>
 
-      <footer class="resources-footer">
-        <div class="footer-links-row">
-          <a href="/">Home</a>
-          <span>&bull;</span>
-          <a href="/about">About BioBuddy</a>
-          <span>&bull;</span>
-          <a href="/library">Learning Library</a>
-          <span>&bull;</span>
-          <a href="/resources" style="font-weight:700;">Learning Resources</a>
-          <span>&bull;</span>
-          <a href="/privacy">Privacy Policy</a>
-          <span>&bull;</span>
-          <a href="/terms">Terms of Service</a>
-          <span>&bull;</span>
-          <a href="/contact">Contact Us</a>
-        </div>
-        <p>&copy; 2026 BioBuddy &bull; AI Biotechnology Learning &amp; Examination Platform</p>
-      </footer>
-
     </main>
+
+    <!-- Page Footer & Institutional Attribution -->
+    <footer style="background:var(--bg-surface); border-top:1px solid var(--border-color); padding:2.5rem 1.5rem; margin-top:3rem; text-align:center; font-size:0.88rem; color:var(--text-secondary);">
+      <div style="max-width:1100px; margin:0 auto;">
+        <div style="display:flex; justify-content:center; gap:1.5rem; flex-wrap:wrap; margin-bottom:1.25rem; font-weight:600;">
+          <a href="/" style="color:var(--text-main); text-decoration:none;">Home</a>
+          <a href="/about" style="color:var(--text-main); text-decoration:none;">About BioBuddy</a>
+          <a href="/library" style="color:var(--text-main); text-decoration:none;">Learning Library</a>
+          <a href="/resources" style="color:var(--color-primary); text-decoration:none;">Learning Resources</a>
+          <a href="/contact" style="color:var(--text-main); text-decoration:none;">Contact Academic Team</a>
+          <a href="/privacy" style="color:var(--text-main); text-decoration:none;">Privacy Policy</a>
+          <a href="/terms" style="color:var(--text-main); text-decoration:none;">Terms of Service</a>
+        </div>
+        <p style="max-width:720px; margin:0 auto 1rem auto; line-height:1.6; font-size:0.82rem;">
+          BioBuddy is an independent educational biotechnology platform providing academic curricula, verified molecular protocols, and bioinformatic calculation engines for students and researchers. All content is developed in alignment with international university biochemistry syllabi and validated against standard peer-reviewed literature.
+        </p>
+        <p style="font-size:0.78rem; color:var(--text-muted); margin:0;">
+          &copy; 2026 BioBuddy. All rights reserved. Google AdSense Publisher: ca-pub-2898509186877238.
+        </p>
+      </div>
+    </footer>
+
   </div>
-
-  <!-- Interactive Theme Switcher Script -->
-  <script>
-    (function() {
-      'use strict';
-      var themeButtons = document.querySelectorAll('[data-set-theme]');
-      function syncThemeButtons(current) {
-        themeButtons.forEach(function(btn) {
-          var t = btn.getAttribute('data-set-theme');
-          if (t === current) {
-            btn.classList.add('active');
-          } else {
-            btn.classList.remove('active');
-          }
-        });
-      }
-
-      var current = document.documentElement.getAttribute('data-theme') || 'light';
-      syncThemeButtons(current);
-
-      themeButtons.forEach(function(btn) {
-        btn.addEventListener('click', function() {
-          var targetTheme = this.getAttribute('data-set-theme');
-          document.documentElement.setAttribute('data-theme', targetTheme);
-          localStorage.setItem('biobuddy_theme', targetTheme);
-          localStorage.setItem('biobuddy_academic_theme', targetTheme);
-          syncThemeButtons(targetTheme);
-        });
-      });
-    })();
-  </script>
-
 </body>
 </html>

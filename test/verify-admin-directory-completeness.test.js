@@ -457,7 +457,7 @@ async function runTestSuite() {
           }
         })()
       `);
-      await sleep(1000);
+      await sleep(2500);
 
       for (const width of VIEWPORTS) {
         await sendCDP('Emulation.setDeviceMetricsOverride', {
