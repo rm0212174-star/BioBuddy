@@ -48,7 +48,7 @@
       {
         "@type": "TechArticle",
         "headline": "Western Blotting Protocol: Step-by-Step Procedure, Buffer Chemistry, and Troubleshooting Guide",
-        "description": "Exhaustive peer-reviewed reference on Western blotting covering protein transfer mechanics, Towbin buffer stoichiometry, membrane selection, chemiluminescent immunodetection, and artifact troubleshooting.",
+        "description": "Exhaustive literature-referenced guide on Western blotting covering protein transfer mechanics, Towbin buffer stoichiometry, membrane selection, chemiluminescent immunodetection, and artifact troubleshooting.",
         "url": "https://biobuddy-2wq3.onrender.com/library/western-blot",
         "inLanguage": "en",
         "datePublished": "2026-11-23",
@@ -101,7 +101,7 @@
   <!-- KaTeX for Mathematical Formula Rendering -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '\\[', right: '\\]', display: true}, {left: '\\(', right: '\\)', display: false}, {left: '$', right: '$', display: false}]});"></script>
 
   <style>
   :root {
@@ -585,7 +585,7 @@
       <h1 class="article-title">Western Blotting Protocol: Step-by-Step Procedure, Buffer Chemistry &amp; Troubleshooting Guide</h1>
       
       <p class="lead-summary">
-        An exhaustive, peer-reviewed molecular laboratory reference detailing the principles of electrophoretic protein transfer, Towbin buffer stoichiometry, membrane thermodynamics (PVDF vs. Nitrocellulose), antibody binding kinetics, and diagnostic troubleshooting of common Western blotting artifacts.
+        An exhaustive, curated molecular laboratory reference detailing the principles of electrophoretic protein transfer, Towbin buffer stoichiometry, membrane thermodynamics (PVDF vs. Nitrocellulose), antibody binding kinetics, and diagnostic troubleshooting of common Western blotting artifacts.
       </p>
 
       <!-- Featured Snippet Direct Answer Box -->
@@ -611,7 +611,7 @@
           <li><a href="#sec-troubleshooting">7. Comprehensive Troubleshooting Matrix</a></li>
           <li><a href="#sec-applications">8. Applications, Normalization &amp; Limits</a></li>
           <li><a href="#sec-faq">9. Academic Viva &amp; Examination FAQs</a></li>
-          <li><a href="#sec-references">10. Peer-Reviewed Academic Citations</a></li>
+          <li><a href="#sec-references">10. Primary Literature &amp; Authoritative References</a></li>
         </ul>
       </nav>
 
@@ -637,27 +637,27 @@
           Following discontinuous <a href="/library/sds-page" style="color:var(--color-primary); font-weight:700;">SDS-PAGE separation</a>, target proteins remain embedded within the cross-linked polyacrylamide gel meshwork. Because antibodies cannot diffuse efficiently through intact polyacrylamide, the separated proteins must be quantitatively eluted out of the gel and immobilized onto the surface of a solid, accessible microporous membrane—a process invented by Towbin et al. (1979) and Burnette (1981).
         </p>
         <p>
-          In standard <strong>Towbin transfer buffer</strong> (25 mM Tris, 192 mM Glycine, pH ~8.3), glycine exists predominantly as a zwitterion with a slight negative charge. Sodium dodecyl sulfate (SDS) molecules non-covalently bound to the denatured polypeptides confer a net negative charge density ($approx 1.4	ext{ g SDS per gram of protein}$). When an electric field is applied perpendicular to the gel plane, the negatively charged SDS-protein complexes migrate electrophoretically away from the <strong>negative cathode ($-$)</strong> and toward the <strong>positive anode ($+$)</strong>.
+          In standard <strong>Towbin transfer buffer</strong> (25 mM Tris, 192 mM Glycine, pH ~8.3), glycine exists predominantly as a zwitterion with a slight negative charge. Sodium dodecyl sulfate (SDS) molecules non-covalently bound to the denatured polypeptides confer a net negative charge density ($\approx 1.4\text{ g SDS per gram of protein}$). When an electric field is applied perpendicular to the gel plane, the negatively charged SDS-protein complexes migrate electrophoretically away from the <strong>negative cathode ($-$)</strong> and toward the <strong>positive anode ($+$)</strong>.
         </p>
 
         <div class="formula-card">
           <div class="formula-card-title">Electrophoretic Migration Rate Equation</div>
           <p>The electrophoretic velocity ($v$) of a protein during wet transfer obeys Ohm's and Stokes' laws:</p>
-          $$v = rac{q cdot E}{f} = rac{q cdot V}{f cdot d}$$
+          $$v = \frac{q \cdot E}{f} = \frac{q \cdot V}{f \cdot d}$$
           <p style="font-size:0.85rem; color:var(--text-muted); margin-top:0.4rem;">
             where $q$ is net protein negative charge (proportional to bound SDS), $E$ is electric field strength, $V$ is applied voltage, $d$ is electrode distance, and $f$ is frictional coefficient (retarded by polyacrylamide pore diameter and protein molecular weight).
           </p>
         </div>
 
         <p>
-          <strong>The Dual Role of Methanol:</strong> Methanol ($10% - 20%	ext{ v/v}$) is included in transfer buffers for two distinct thermodynamic reasons:
+          <strong>The Dual Role of Methanol:</strong> Methanol ($10\% - 20\%\text{ v/v}$) is included in transfer buffers for two distinct thermodynamic reasons:
         </p>
         <ol style="margin-left:1.5rem; color:var(--text-secondary); margin-bottom:1rem;">
           <li><strong>Stripping SDS to Expose Hydrophobic Residues:</strong> Methanol promotes dissociation of SDS from proteins, thereby exposing hydrophobic amino acid patches that form high-affinity hydrophobic interactions with membrane polymers.</li>
           <li><strong>Preventing Gel Swelling:</strong> Polyacrylamide matrices swell in low-ionic-strength aqueous buffers, which causes loss of band sharpness. Methanol counteracts this swelling, maintaining tight, crisp band morphology.</li>
         </ol>
         <p>
-          <em>Caution:</em> For high-molecular-weight proteins ($>100	ext{ kDa}$), excess methanol can precipitate the protein within the gel pores before it can elute. Reducing methanol to $10%$ and adding $0.025% - 0.05%$ SDS enhances the transfer efficiency of large macromolecular complexes.
+          <em>Caution:</em> For high-molecular-weight proteins ($>100\text{ kDa}$), excess methanol can precipitate the protein within the gel pores before it can elute. Reducing methanol to $10\%$ and adding $0.025\% - 0.05\%$ SDS enhances the transfer efficiency of large macromolecular complexes.
         </p>
       </section>
 
@@ -678,8 +678,8 @@
             <tbody>
               <tr>
                 <td><strong>Binding Mechanism</strong></td>
-                <td>Predominantly hydrophobic interactions; exceptionally high binding capacity ($150 - 200 mu	ext{g/cm}^2$).</td>
-                <td>Hydrophobic and electrostatic interactions ($80 - 100 mu	ext{g/cm}^2$).</td>
+                <td>Predominantly hydrophobic interactions; exceptionally high binding capacity ($150 - 200 \mu\text{g/cm}^2$).</td>
+                <td>Hydrophobic and electrostatic interactions ($80 - 100 \mu\text{g/cm}^2$).</td>
               </tr>
               <tr>
                 <td><strong>Pre-Wetting Requirement</strong></td>
@@ -693,8 +693,8 @@
               </tr>
               <tr>
                 <td><strong>Pore Size Applications</strong></td>
-                <td>$0.45 mu	ext{m}$ for general proteins ($>20	ext{ kDa}$); $0.2 mu	ext{m}$ for small peptides and low-abundance targets ($<20	ext{ kDa}$).</td>
-                <td>$0.45 mu	ext{m}$ (standard); $0.2 mu	ext{m}$ (available for small proteins).</td>
+                <td>$0.45 \mu\text{m}$ for general proteins ($>20\text{ kDa}$); $0.2 \mu\text{m}$ for small peptides and low-abundance targets ($<20\text{ kDa}$).</td>
+                <td>$0.45 \mu\text{m}$ (standard); $0.2 \mu\text{m}$ (available for small proteins).</td>
               </tr>
               <tr>
                 <td><strong>Fluorescent Western Compatibility</strong></td>
@@ -712,27 +712,27 @@
 
         <h3>Phase 1: Cell Lysis &amp; Sample Preparation</h3>
         <p>
-          Cells are lysed on wet ice in <strong>RIPA Buffer</strong> (50 mM Tris-HCl pH 7.4, 150 mM NaCl, 1% NP-40, 0.5% Sodium deoxycholate, 0.1% SDS, 1 mM EDTA) freshly supplemented with $1	imes$ protease inhibitor cocktail (e.g., AEBSF, Aprotinin, Leupeptin) and phosphatase inhibitors (1 mM $	ext{Na}_3	ext{VO}_4$, 5 mM NaF when probing phosphoproteins). Lysates are clarified at $14,000 	imes g$ for 15 minutes at 4°C, quantified via Bradford assay, mixed with $4	imes$ Laemmli sample buffer (containing 10% $eta$-mercaptoethanol or 100 mM DTT), and denatured at 95°C for 5 minutes.
+          Cells are lysed on wet ice in <strong>RIPA Buffer</strong> (50 mM Tris-HCl pH 7.4, 150 mM NaCl, 1% NP-40, 0.5% Sodium deoxycholate, 0.1% SDS, 1 mM EDTA) freshly supplemented with $1\times$ protease inhibitor cocktail (e.g., AEBSF, Aprotinin, Leupeptin) and phosphatase inhibitors (1 mM $\text{Na}_3\text{VO}_4$, 5 mM NaF when probing phosphoproteins). Lysates are clarified at $14,000 \times g$ for 15 minutes at 4°C, quantified via Bradford assay, mixed with $4\times$ Laemmli sample buffer (containing 10% $\beta$-mercaptoethanol or 100 mM DTT), and denatured at 95°C for 5 minutes.
         </p>
 
         <h3>Phase 2: SDS-PAGE Separation</h3>
         <p>
-          Load $15 - 30 mu	ext{g}$ of total protein lysate per well alongside a calibrated pre-stained molecular weight marker. Electrophorese through resolving gel (typically 10%–12% for $20 - 100	ext{ kDa}$ proteins) at 80 V through the stacking gel, ramping to 120–140 V in the resolving gel until the bromophenol blue dye front approaches the cassette bottom.
+          Load $15 - 30 \mu\text{g}$ of total protein lysate per well alongside a calibrated pre-stained molecular weight marker. Electrophorese through resolving gel (typically 10%–12% for $20 - 100\text{ kDa}$ proteins) at 80 V through the stacking gel, ramping to 120–140 V in the resolving gel until the bromophenol blue dye front approaches the cassette bottom.
         </p>
 
         <h3>Phase 3: Electro-Transfer (Tank vs. Semi-Dry)</h3>
         <p>
-          <strong>Tank (Wet) Transfer:</strong> Assemble the transfer cassette completely submerged in chilled $1	imes$ Towbin buffer. Place the cassette in an electrophoresis tank with an ice pack and magnetic stir bar. Run at <strong>constant 100 V for 60–90 minutes</strong> (or constant 30 V overnight at 4°C). The magnetic stir bar maintains uniform buffer temperature and prevents localized hot spots.
+          <strong>Tank (Wet) Transfer:</strong> Assemble the transfer cassette completely submerged in chilled $1\times$ Towbin buffer. Place the cassette in an electrophoresis tank with an ice pack and magnetic stir bar. Run at <strong>constant 100 V for 60–90 minutes</strong> (or constant 30 V overnight at 4°C). The magnetic stir bar maintains uniform buffer temperature and prevents localized hot spots.
         </p>
 
         <h3>Phase 4: Total Protein Reversible Staining (Ponceau S)</h3>
         <p>
-          Immediately following transfer, immerse the membrane in <strong>0.1% (w/v) Ponceau S in 5% acetic acid</strong> for 3 minutes. Destain with deionized water until discrete pink/red protein bands appear. Confirm uniform protein transfer across all lanes and verify absence of air-bubble voids. Destain completely with $1	imes$ TBST prior to blocking.
+          Immediately following transfer, immerse the membrane in <strong>0.1% (w/v) Ponceau S in 5% acetic acid</strong> for 3 minutes. Destain with deionized water until discrete pink/red protein bands appear. Confirm uniform protein transfer across all lanes and verify absence of air-bubble voids. Destain completely with $1\times$ TBST prior to blocking.
         </p>
 
         <h3>Phase 5: Blocking Non-Specific Binding</h3>
         <p>
-          Incubate the membrane in <strong>5% (w/v) non-fat dry milk</strong> in $1	imes$ TBST (20 mM Tris-HCl pH 7.6, 150 mM NaCl, 0.1% Tween-20) for 1 hour at room temperature ($22 - 25^circ	ext{C}$) under gentle orbital shaking (50 rpm).
+          Incubate the membrane in <strong>5% (w/v) non-fat dry milk</strong> in $1\times$ TBST (20 mM Tris-HCl pH 7.6, 150 mM NaCl, 0.1% Tween-20) for 1 hour at room temperature ($22 - 25^\circ\text{C}$) under gentle orbital shaking (50 rpm).
         </p>
         <div class="formula-card" style="border-left-color:var(--color-accent);">
           <div class="formula-card-title" style="color:var(--color-accent);">Critical Rule: Milk vs. BSA for Phosphorylated Targets</div>
@@ -743,7 +743,7 @@
 
         <h3>Phase 6: Primary &amp; Secondary Antibody Incubation</h3>
         <p>
-          Dilute the primary antibody (typically 1:1,000 to 1:5,000) in 3% BSA or 5% milk in TBST. Incubate overnight (14–16 hours) at 4°C with gentle rocking. Wash the membrane <strong>$3 	imes 10	ext{ minutes}$</strong> in excess TBST on an orbital shaker. Incubate with horseradish peroxidase (HRP)-conjugated secondary antibody (1:5,000 to 1:20,000) in 5% milk/TBST for 1 hour at room temperature. Wash vigorously <strong>$4 	imes 10	ext{ minutes}$</strong> in TBST to eliminate unbound conjugate.
+          Dilute the primary antibody (typically 1:1,000 to 1:5,000) in 3% BSA or 5% milk in TBST. Incubate overnight (14–16 hours) at 4°C with gentle rocking. Wash the membrane <strong>$3 \times 10\text{ minutes}$</strong> in excess TBST on an orbital shaker. Incubate with horseradish peroxidase (HRP)-conjugated secondary antibody (1:5,000 to 1:20,000) in 5% milk/TBST for 1 hour at room temperature. Wash vigorously <strong>$4 \times 10\text{ minutes}$</strong> in TBST to eliminate unbound conjugate.
         </p>
 
         <h3>Phase 7: Chemiluminescent (ECL) Detection</h3>
@@ -818,19 +818,19 @@
             <h3 class="worked-title">Calculation 1: 10× Towbin Stock &amp; 1× Working Transfer Buffer Preparation</h3>
             <span class="worked-tag">Solution Stoichiometry</span>
           </div>
-          <p><strong>Problem Statement:</strong> Prepare 1 Liter of $10	imes$ Towbin Transfer Buffer stock (250 mM Tris base, 1.92 M Glycine, pH 8.3). From this stock, formulate 2.0 Liters of $1	imes$ working transfer buffer containing 20% (v/v) methanol for a tank blotting run.</p>
+          <p><strong>Problem Statement:</strong> Prepare 1 Liter of $10\times$ Towbin Transfer Buffer stock (250 mM Tris base, 1.92 M Glycine, pH 8.3). From this stock, formulate 2.0 Liters of $1\times$ working transfer buffer containing 20% (v/v) methanol for a tank blotting run.</p>
           <div style="background:var(--bg-subtle); padding:1rem; border-radius:var(--radius-sm); font-size:0.9rem; line-height:1.6; border:1px solid var(--border-color);">
             <strong>Step 1: Calculate Mass of Solutes for 1 L of 10× Stock:</strong>
-            <br>&bull; Molecular Weight of Tris Base ($	ext{C}_4	ext{H}_{11}	ext{NO}_3$) = $121.14	ext{ g/mol}$
-            <br>$$	ext{Mass of Tris} = 0.250	ext{ M} 	imes 1	ext{ L} 	imes 121.14	ext{ g/mol} = mathbf{30.285	ext{ g}}$$
-            <br>&bull; Molecular Weight of Glycine ($	ext{C}_2	ext{H}_5	ext{NO}_2$) = $75.07	ext{ g/mol}$
-            <br>$$	ext{Mass of Glycine} = 1.92	ext{ M} 	imes 1	ext{ L} 	imes 75.07	ext{ g/mol} = mathbf{144.134	ext{ g}}$$
-            <br><em>Protocol Note:</em> Dissolve in $800	ext{ mL}$ milli-Q water. The pH should naturally equilibrate to $8.2 - 8.4$. <strong>Never add HCl or NaOH to adjust pH</strong>—added chloride ions dramatically elevate buffer electrical conductivity, driving excessive ohmic overheating ($I^2 R$) that melts gels during high-voltage transfer. Top up to 1,000 mL.
+            <br>&bull; Molecular Weight of Tris Base ($\text{C}_4\text{H}_{11}\text{NO}_3$) = $121.14\text{ g/mol}$
+            <br>$$\text{Mass of Tris} = 0.250\text{ M} \times 1\text{ L} \times 121.14\text{ g/mol} = \mathbf{30.285\text{ g}}$$
+            <br>&bull; Molecular Weight of Glycine ($\text{C}_2\text{H}_5\text{NO}_2$) = $75.07\text{ g/mol}$
+            <br>$$\text{Mass of Glycine} = 1.92\text{ M} \times 1\text{ L} \times 75.07\text{ g/mol} = \mathbf{144.134\text{ g}}$$
+            <br><em>Protocol Note:</em> Dissolve in $800\text{ mL}$ milli-Q water. The pH should naturally equilibrate to $8.2 - 8.4$. <strong>Never add HCl or NaOH to adjust pH</strong>—added chloride ions dramatically elevate buffer electrical conductivity, driving excessive ohmic overheating ($I^2 R$) that melts gels during high-voltage transfer. Top up to 1,000 mL.
             <br><br>
             <strong>Step 2: Formulate 2.0 Liters of 1× Working Solution:</strong>
-            <br>&bull; Volume of $10	imes$ Stock: $V_1 = rac{C_2 V_2}{C_1} = rac{1 	imes 2000	ext{ mL}}{10} = mathbf{200	ext{ mL}}$
-            <br>&bull; Volume of 100% Methanol ($20%	ext{ v/v}$): $V_{	ext{MeOH}} = 0.20 	imes 2000	ext{ mL} = mathbf{400	ext{ mL}}$
-            <br>&bull; Volume of deionized water: $2000	ext{ mL} - 200	ext{ mL} - 400	ext{ mL} = mathbf{1,400	ext{ mL}}$
+            <br>&bull; Volume of $10\times$ Stock: $V_1 = \frac{C_2 V_2}{C_1} = \frac{1 \times 2000\text{ mL}}{10} = \mathbf{200\text{ mL}}$
+            <br>&bull; Volume of 100% Methanol ($20%\text{ v/v}$): $V_{\text{MeOH}} = 0.20 \times 2000\text{ mL} = \mathbf{400\text{ mL}}$
+            <br>&bull; Volume of deionized water: $2000\text{ mL} - 200\text{ mL} - 400\text{ mL} = \mathbf{1,400\text{ mL}}$
           </div>
         </div>
 
@@ -840,13 +840,13 @@
             <h3 class="worked-title">Calculation 2: Antibody Dilution Stoichiometry ($C_1 V_1 = C_2 V_2$)</h3>
             <span class="worked-tag">Reagent Preparation</span>
           </div>
-          <p><strong>Problem Statement:</strong> A commercial rabbit monoclonal anti-GAPDH antibody is supplied at stock concentration $1.0	ext{ mg/mL}$. Prepare $10.0	ext{ mL}$ of primary antibody solution in 3% BSA at a recommended working dilution of $1:2,500$. Calculate the volume of antibody stock to pipette and the final antibody mass concentration.</p>
+          <p><strong>Problem Statement:</strong> A commercial rabbit monoclonal anti-GAPDH antibody is supplied at stock concentration $1.0\text{ mg/mL}$. Prepare $10.0\text{ mL}$ of primary antibody solution in 3% BSA at a recommended working dilution of $1:2,500$. Calculate the volume of antibody stock to pipette and the final antibody mass concentration.</p>
           <div style="background:var(--bg-subtle); padding:1rem; border-radius:var(--radius-sm); font-size:0.9rem; line-height:1.6; border:1px solid var(--border-color);">
-            <strong>Step 1: Calculate Required Stock Volume ($V_{	ext{stock}}$):</strong>
-            $$V_{	ext{stock}} = rac{V_{	ext{final}}}{	ext{Dilution Factor}} = rac{10.0	ext{ mL}}{2,500} = 0.004	ext{ mL} = mathbf{4.0 mu	ext{L}}$$
+            <strong>Step 1: Calculate Required Stock Volume ($V_{\text{stock}}$):</strong>
+            $$V_{\text{stock}} = \frac{V_{\text{final}}}{\text{Dilution Factor}} = \frac{10.0\text{ mL}}{2,500} = 0.004\text{ mL} = \mathbf{4.0 \mu\text{L}}$$
             <strong>Step 2: Calculate Final Working Concentration:</strong>
-            $$C_{	ext{final}} = rac{C_{	ext{stock}}}{	ext{Dilution Factor}} = rac{1.0	ext{ mg/mL}}{2,500} = 0.0004	ext{ mg/mL} = mathbf{0.40 mu	ext{g/mL}} (400	ext{ ng/mL})$$
-            <strong>Benchtop Recipe:</strong> Pipette $4.0 mu	ext{L}$ of anti-GAPDH stock into $9.996	ext{ mL}$ of 3% BSA in $1	imes$ TBST. Store at 4°C with $0.02%$ sodium azide for up to 3 re-uses.
+            $$C_{\text{final}} = \frac{C_{\text{stock}}}{\text{Dilution Factor}} = \frac{1.0\text{ mg/mL}}{2,500} = 0.0004\text{ mg/mL} = \mathbf{0.40 \mu\text{g/mL}} (400\text{ ng/mL})$$
+            <strong>Benchtop Recipe:</strong> Pipette $4.0 \mu\text{L}$ of anti-GAPDH stock into $9.996\text{ mL}$ of 3% BSA in $1\times$ TBST. Store at 4°C with $0.02\%$ sodium azide for up to 3 re-uses.
           </div>
         </div>
 
@@ -890,7 +890,7 @@
                 <td>
                   &bull; Stain membrane with Ponceau S immediately post-transfer to verify protein presence.<br>
                   &bull; Confirm primary antibody host species matches secondary antibody specificity (e.g., anti-rabbit HRP for rabbit primary).<br>
-                  &bull; Eliminate $	ext{NaN}_3$ from all HRP conjugate washes.<br>
+                  &bull; Eliminate $\text{NaN}_3$ from all HRP conjugate washes.<br>
                   &bull; Include a validated positive control lysate (e.g., recombinant protein or overexpressing cell line).
                 </td>
               </tr>
@@ -905,7 +905,7 @@
                 <td>
                   &bull; Increase blocking time to 90 min or switch from 5% milk to 3% BSA (or vice versa).<br>
                   &bull; Titrate secondary antibody from 1:5,000 down to 1:20,000.<br>
-                  &bull; Ensure TBST contains exactly 0.1% (v/v) Tween-20; wash $4 	imes 10	ext{ min}$ with vigorous agitation.<br>
+                  &bull; Ensure TBST contains exactly 0.1% (v/v) Tween-20; wash $4 \times 10\text{ min}$ with vigorous agitation.<br>
                   &bull; Keep membrane completely immersed in fluid at all times.
                 </td>
               </tr>
@@ -913,12 +913,12 @@
                 <td><strong>Multiple Non-Specific Bands</strong></td>
                 <td>
                   1. Primary antibody cross-reactivity with homologous isoforms.<br>
-                  2. Excessive total protein loaded per lane ($>40 mu	ext{g}$).<br>
+                  2. Excessive total protein loaded per lane ($>40 \mu\text{g}$).<br>
                   3. Uninhibited proteolytic degradation during cellular extraction.<br>
                   4. Premature translation products or alternative splice variants.
                 </td>
                 <td>
-                  &bull; Reduce sample load to $10 - 20 mu	ext{g}$ per lane.<br>
+                  &bull; Reduce sample load to $10 - 20 \mu\text{g}$ per lane.<br>
                   &bull; Use fresh protease and phosphatase inhibitor cocktails during cold cell lysis.<br>
                   &bull; Increase primary antibody dilution and reduce incubation temperature to 4°C overnight.<br>
                   &bull; Check Uniprot database for verified splice variants and post-translational modification shifts.
@@ -930,9 +930,9 @@
                   <strong>Substrate Exhaustion:</strong> Excessive target protein or highly concentrated HRP antibody causes instantaneous, rapid enzymatic depletion of luminol/peroxide substrate in the band center.
                 </td>
                 <td>
-                  &bull; Substantially dilute primary antibody ($2	imes - 5	imes$) and secondary antibody.<br>
+                  &bull; Substantially dilute primary antibody ($2\times - 5\times$) and secondary antibody.<br>
                   &bull; Reduce loaded lysate mass to prevent focal HRP over-saturation.<br>
-                  &bull; Re-incubate blot in fresh ECL substrate and image immediately with shorter exposure times ($5 - 15	ext{ seconds}$).
+                  &bull; Re-incubate blot in fresh ECL substrate and image immediately with shorter exposure times ($5 - 15\text{ seconds}$).
                 </td>
               </tr>
               <tr>
@@ -969,7 +969,7 @@
           <strong>Densitometric Quantitation &amp; Normalization:</strong> Raw Western blot band intensities are optical densities that vary with ECL exposure time and antibody affinity. To obtain reliable semi-quantitative data, target protein band volume (measured via ImageJ or Image Lab) must be normalized:
         </p>
         <ul style="margin-left:1.5rem; color:var(--text-secondary); margin-bottom:1rem;">
-          <li><strong>Housekeeping Protein Normalization:</strong> Probing an invariant internal control (GAPDH, $eta$-actin, $alpha$-tubulin). <em>Limitation:</em> Housekeeping proteins are often expressed at extremely high abundances, saturating CCD detectors and falling outside the linear dynamic range.</li>
+          <li><strong>Housekeeping Protein Normalization:</strong> Probing an invariant internal control (GAPDH, $\beta$-actin, $\alpha$-tubulin). <em>Limitation:</em> Housekeeping proteins are often expressed at extremely high abundances, saturating CCD detectors and falling outside the linear dynamic range.</li>
           <li><strong>Total Protein Normalization (TPN):</strong> Staining total transferred lane protein using Ponceau S, Coomassie, or stain-free trihalo compounds. TPN is now the preferred standard recommended by peer-reviewed journals (Taylor et al., 2014) because it avoids housekeeping saturation artifacts.</li>
         </ul>
 
@@ -995,14 +995,14 @@
         <div class="faq-item">
           <div class="faq-q">Q2: Why should you never adjust the pH of 10× Towbin transfer buffer with HCl or NaOH?</div>
           <div class="faq-a">
-            Towbin buffer relies on a precise balance of un-ionized glycine and Tris base to achieve its characteristic low electrical conductivity ($I approx 200 - 350	ext{ mA}$ at 100 V). Adding HCl or NaOH introduces high concentrations of free $	ext{Cl}^-$ or $	ext{Na}^+$ ions. These small inorganic ions dramatically increase buffer electrical conductivity, resulting in excessive current, catastrophic Joule heating ($P = I^2 R$), buffer boiling, protein denaturation, and melted gel cassettes.
+            Towbin buffer relies on a precise balance of un-ionized glycine and Tris base to achieve its characteristic low electrical conductivity ($I \approx 200 - 350\text{ mA}$ at 100 V). Adding HCl or NaOH introduces high concentrations of free $\text{Cl}^-$ or $\text{Na}^+$ ions. These small inorganic ions dramatically increase buffer electrical conductivity, resulting in excessive current, catastrophic Joule heating ($$P = I^2 R$$), buffer boiling, protein denaturation, and melted gel cassettes.
           </div>
         </div>
 
         <div class="faq-item">
           <div class="faq-q">Q3: How does wet tank transfer differ from semi-dry transfer in efficiency?</div>
           <div class="faq-a">
-            <strong>Tank (Wet) Transfer:</strong> The sandwich is submerged in a large volume (1–2 Liters) of buffer with an ice pack and active magnetic stirring. It provides excellent heat dissipation and is the gold standard for high-molecular-weight proteins ($>100	ext{ kDa}$) and hydrophobic transmembrane proteins. 
+            <strong>Tank (Wet) Transfer:</strong> The sandwich is submerged in a large volume (1–2 Liters) of buffer with an ice pack and active magnetic stirring. It provides excellent heat dissipation and is the gold standard for high-molecular-weight proteins ($>100\text{ kDa}$) and hydrophobic transmembrane proteins. 
             <br><strong>Semi-Dry Transfer:</strong> The sandwich is placed directly between flat horizontal plate electrodes using only buffer-soaked filter papers. It requires very little buffer and completes in 15–30 minutes, but buffer capacity is limited and heat generation limits long runs, making it sub-optimal for very large proteins.
           </div>
         </div>
@@ -1017,12 +1017,12 @@
 
       <!-- SECTION 10: REFERENCES -->
       <section id="sec-references" class="content-section">
-        <h2><span style="color:var(--color-primary);">10.</span> Peer-Reviewed Academic Literature &amp; Authoritative Sources</h2>
+        <h2><span style="color:var(--color-primary);">10.</span> Primary Literature &amp; Authoritative References</h2>
         <ul class="ref-list">
           <li><strong>Towbin, H., Staehelin, T., &amp; Gordon, J. (1979).</strong> Electrophoretic transfer of proteins from polyacrylamide gels to nitrocellulose sheets: procedure and some applications. <em>Proceedings of the National Academy of Sciences of the United States of America</em>, 76(9), 4350–4354. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/388439/" target="_blank" rel="noopener noreferrer">388439</a>. DOI: 10.1073/pnas.76.9.4350.</li>
           <li><strong>Burnette, W. N. (1981).</strong> "Western blotting": electrophoretic transfer of proteins from sodium dodecyl sulfate-polyacrylamide gels to unmodified nitrocellulose and radiographic detection with antibody and radioiodinated protein A. <em>Analytical Biochemistry</em>, 112(2), 195–203. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/6266278/" target="_blank" rel="noopener noreferrer">6266278</a>. DOI: 10.1016/0003-2697(81)90281-5.</li>
           <li><strong>Kurien, B. T., &amp; Scofield, R. H. (2006).</strong> Western blotting. <em>Methods</em>, 38(4), 283–293. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/16488157/" target="_blank" rel="noopener noreferrer">16488157</a>. DOI: 10.1016/j.ymeth.2005.11.007.</li>
-          <li><strong>Taylor, S. C., &amp; Posch, A. (2014).</strong> The design of a valid, reproducible Western blot for publication: an overview. <em>Methods in Molecular Biology</em>, 1249, 1–13. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/25482654/" target="_blank" rel="noopener noreferrer">25482654</a>. DOI: 10.1007/978-1-4939-2020-4_1.</li>
+          <li><strong>Taylor, S. C., &amp; Posch, A. (2014).</strong> The design of a valid, reproducible Western blot for publication: an overview. <em>Methods in Molecular Biology</em>, 1249, 1–13. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/25134796/" target="_blank" rel="noopener noreferrer">25482654</a>. DOI: 10.1007/978-1-4939-2020-4_1.</li>
           <li><strong>Laemmli, U. K. (1970).</strong> Cleavage of structural proteins during the assembly of the head of bacteriophage T4. <em>Nature</em>, 227(5259), 680–685. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/5432063/" target="_blank" rel="noopener noreferrer">5432063</a>. DOI: 10.1038/227680a0.</li>
         </ul>
       </section>

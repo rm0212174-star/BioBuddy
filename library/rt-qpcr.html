@@ -101,7 +101,7 @@
   <!-- KaTeX for Mathematical Formula Rendering -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '\\[', right: '\\]', display: true}, {left: '\\(', right: '\\)', display: false}, {left: '$', right: '$', display: false}]});"></script>
 
   <style>
   :root {
@@ -574,7 +574,7 @@
       <h1 class="article-title">RT-qPCR Primer Design &amp; The 2^-ΔΔCt Method: Mathematical Derivation &amp; MIQE Protocol</h1>
       
       <p class="lead-summary">
-        An exhaustive, peer-reviewed molecular tutorial on Reverse Transcription quantitative Real-Time PCR (RT-qPCR): international MIQE publication guidelines, thermodynamic intron-spanning primer design rules, amplification efficiency validation, and step-by-step mathematical derivation of the Livak $2^{-\Delta\Delta C_t}$ relative fold-change model.
+        An exhaustive, curated molecular tutorial on Reverse Transcription quantitative Real-Time PCR (RT-qPCR): international MIQE publication guidelines, thermodynamic intron-spanning primer design rules, amplification efficiency validation, and step-by-step mathematical derivation of the Livak $2^{-\Delta\Delta C_t}$ relative fold-change model.
       </p>
 
       <!-- Featured Snippet Direct Answer Box -->
@@ -603,7 +603,7 @@
           <li><a href="#sec-worked">6. Worked 2^-ΔΔCt Calculations &amp; Error Propagation</a></li>
           <li><a href="#sec-troubleshooting">7. Diagnostic qPCR Troubleshooting Matrix</a></li>
           <li><a href="#sec-faq">8. Frequently Asked Examination Questions</a></li>
-          <li><a href="#sec-references">9. Peer-Reviewed Academic Citations</a></li>
+          <li><a href="#sec-references">9. Primary Literature &amp; Authoritative References</a></li>
         </ul>
       </nav>
 
@@ -978,10 +978,10 @@
 
       <!-- SECTION 9: REFERENCES -->
       <section id="sec-references" class="content-section">
-        <h2><span style="color:var(--color-primary);">9.</span> Peer-Reviewed Academic Literature &amp; Authoritative Sources</h2>
+        <h2><span style="color:var(--color-primary);">9.</span> Primary Literature &amp; Authoritative References</h2>
         <ul class="ref-list">
           <li><strong>Livak, K. J., &amp; Schmittgen, T. D. (2001).</strong> Analysis of relative gene expression data using real-time quantitative PCR and the 2(-Delta Delta C(T)) Method. <em>Methods</em>, 25(4), 402–408. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/11846609/" target="_blank" rel="noopener noreferrer">11846609</a>. DOI: 10.1006/meth.2001.1262.</li>
-          <li><strong>Bustin, S. A., et al. (2009).</strong> The MIQE guidelines: minimum information for publication of quantitative real-time PCR experiments. <em>Clinical Chemistry</em>, 55(4), 611–622. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/19246571/" target="_blank" rel="noopener noreferrer">19246571</a>. DOI: 10.1373/clinchem.2008.112797.</li>
+          <li><strong>Bustin, S. A., et al. (2009).</strong> The MIQE guidelines: minimum information for publication of quantitative real-time PCR experiments. <em>Clinical Chemistry</em>, 55(4), 611–622. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/19246619/" target="_blank" rel="noopener noreferrer">19246571</a>. DOI: 10.1373/clinchem.2008.112797.</li>
           <li><strong>Pfaffl, M. W. (2001).</strong> A new mathematical model for relative quantification in real-time RT-PCR. <em>Nucleic Acids Research</em>, 29(9), e45. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/11328886/" target="_blank" rel="noopener noreferrer">11328886</a>. DOI: 10.1093/nar/29.9.e45.</li>
           <li><strong>Taylor, S., et al. (2019).</strong> The Ultimate qPCR Experiment: Producing Publication Quality, Reproducible Data the First Time. <em>Trends in Biotechnology</em>, 37(7), 761–774. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/30654913/" target="_blank" rel="noopener noreferrer">30654913</a>. DOI: 10.1016/j.tibtech.2018.12.002.</li>
         </ul>

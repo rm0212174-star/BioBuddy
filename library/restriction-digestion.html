@@ -101,7 +101,7 @@
   <!-- KaTeX for Mathematical Formula Rendering -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '\\[', right: '\\]', display: true}, {left: '\\(', right: '\\)', display: false}, {left: '$', right: '$', display: false}]});"></script>
 
   <style>
   :root {
@@ -270,7 +270,7 @@
     text-transform: uppercase;
     padding: 0.25rem 0.65rem;
     border-radius: var(--radius-full);
-    background: var(--color-primary-light);
+    background: var(--color-primary-l\right);
     color: var(--color-primary);
     border: 1px solid var(--color-primary-border);
   }
@@ -294,7 +294,7 @@
   }
 
   .featured-snippet-box {
-    background: linear-gradient(135deg, var(--color-primary-light) 0%, var(--color-accent-light) 100%);
+    background: linear-gradient(135deg, var(--color-primary-l\right) 0%, var(--color-accent-l\right) 100%);
     border: 1px solid var(--color-primary-border);
     border-left: 5px solid var(--color-primary);
     border-radius: var(--radius-md);
@@ -455,7 +455,7 @@
     text-transform: uppercase;
     padding: 0.15rem 0.5rem;
     border-radius: var(--radius-full);
-    background: var(--color-primary-light);
+    background: var(--color-primary-l\right);
     color: var(--color-primary);
     border: 1px solid var(--color-primary-border);
   }
@@ -567,7 +567,7 @@
 
       <div class="meta-badge-row">
         <span class="meta-badge">Recombinant DNA Technology</span>
-        <span class="meta-badge" style="background:var(--color-accent-light); color:var(--color-accent); border-color:var(--color-accent-subtle);">Molecular Cloning</span>
+        <span class="meta-badge" style="background:var(--color-accent-l\right); color:var(--color-accent); border-color:var(--color-accent-subtle);">Molecular Cloning</span>
         <span class="meta-badge" style="background:#fef3c7; color:#b45309; border-color:#fde68a;">Enzyme Catalysis</span>
       </div>
 
@@ -583,7 +583,7 @@
           <span>⚡</span> Quick Reference: What is a Restriction Enzyme Digestion?
         </div>
         <div class="snippet-content">
-          <strong>Restriction Enzyme Digestion</strong> is an enzymatic reaction where bacterial Type II restriction endonucleases recognize specific palindromic 4-to-8 base-pair double-stranded DNA sequences and hydrolyze both phosphodiester backbones in the presence of $	ext{Mg}^{2+}$ cofactors. <strong>1 Unit (U) of restriction enzyme</strong> is defined as the catalytic activity required to completely cleave $1.0 mu	ext{g}$ of substrate DNA in 60 minutes in a $50 mu	ext{L}$ reaction at 37°C. To prevent non-specific off-target cleavage (<strong>star activity</strong>), the enzyme volume must never exceed 10% (v/v) of the total reaction, keeping glycerol concentration strictly below 5%.
+          <strong>Restriction Enzyme Digestion</strong> is an enzymatic reaction where bacterial Type II restriction endonucleases recognize specific palindromic 4-to-8 base-pair double-stranded DNA sequences and hydrolyze both phosphodiester backbones in the presence of $\text{Mg}^{2+}$ cofactors. <strong>1 Unit (U) of restriction enzyme</strong> is defined as the catalytic activity required to completely cleave $1.0 \mu\text{g}$ of substrate DNA in 60 minutes in a $50 \mu\text{L}$ reaction at 37°C. To prevent non-specific off-target cleavage (<strong>star activity</strong>), the enzyme volume must never exceed 10% (v/v) of the total reaction, keeping glycerol concentration strictly below 5%.
         </div>
       </div>
 
@@ -599,7 +599,7 @@
           <li><a href="#sec-calculations">6. Worked Stoichiometric Calculations</a></li>
           <li><a href="#sec-troubleshooting">7. Diagnostic Troubleshooting Matrix</a></li>
           <li><a href="#sec-faq">8. Frequently Asked Academic Questions</a></li>
-          <li><a href="#sec-references">9. Peer-Reviewed Academic Citations</a></li>
+          <li><a href="#sec-references">9. Primary Literature &amp; Authoritative References</a></li>
         </ul>
       </nav>
 
@@ -610,7 +610,7 @@
           <p>By studying this technical treatise, students and biotechnology researchers will master:</p>
           <ul>
             <li><strong>Cleavage Chemistry:</strong> Characterize the hydrolytic mechanism of Type II restriction endonucleases producing 5'-protruding, 3'-protruding, or blunt termini.</li>
-            <li><strong>Stoichiometric Unit Calculations:</strong> Calculate required enzyme units ($U$) and volumes ($mu	ext{L}$) for both analytical diagnostic digests and preparative vector cloning digestions.</li>
+            <li><strong>Stoichiometric Unit Calculations:</strong> Calculate required enzyme units ($U$) and volumes ($\mu\text{L}$) for both analytical diagnostic digests and preparative vector cloning digestions.</li>
             <li><strong>Double-Digest Optimization:</strong> Select compatible buffer systems (salt concentrations, pH, and BSA requirements) to maximize concurrent cleavage of two enzymes.</li>
             <li><strong>Star Activity Prevention:</strong> Control glycerol concentration, incubation time, ionic strength, and divalent cation ratios to prevent off-target cutting.</li>
             <li><strong>Ligation Vector Stoichiometry:</strong> Calculate optimal molar ratios ($1:3$ to $1:5$) of plasmid vector to DNA insert using base-pair dimensional analysis.</li>
@@ -625,7 +625,7 @@
           Bacterial restriction-modification (R-M) systems evolved as primitive adaptive immune systems protecting host prokaryotes from bacteriophage invasion. Type II restriction endonucleases (such as <em>EcoRI</em>, <em>BamHI</em>, and <em>HindIII</em>) are homodimeric enzymes that recognize symmetrical, two-fold dyad palindromic double-stranded DNA motifs.
         </p>
         <p>
-          Unlike Type I and Type III enzymes, Type II endonucleases do not require ATP hydrolysis or S-adenosylmethionine (SAM); they depend strictly on divalent cations ($	ext{Mg}^{2+}$ or $	ext{Mn}^{2+}$) to position and activate a nucleophilic water molecule. The activated water attacks the phosphorus atom in the target phosphodiester bond via an $	ext{S}_	ext{N}2$ associative in-line displacement mechanism, hydrolyzing the bond to generate a <strong>3'-hydroxyl ($	ext{-OH}$)</strong> and a <strong>5'-phosphate ($	ext{-PO}_4^{2-}$)</strong>.
+          Unlike Type I and Type III enzymes, Type II endonucleases do not require ATP hydrolysis or S-adenosylmethionine (SAM); they depend strictly on divalent cations ($\text{Mg}^{2+}$ or $\text{Mn}^{2+}$) to position and activate a nucleophilic water molecule. The activated water attacks the phosphorus atom in the target phosphodiester bond via an $\text{S}_\text{N}2$ associative in-line displacement mechanism, hydrolyzing the bond to generate a <strong>3'-hydroxyl ($\text{-OH}$)</strong> and a <strong>5'-phosphate ($\text{-PO}_4^{2-}$)</strong>.
         </p>
 
         <div class="table-responsive">
@@ -659,14 +659,14 @@
                 <td><em>Escherichia coli</em> J62</td>
                 <td><code>5'-G A T &darr; A T C-3'</code><br><code>3'-C T A &uarr; T A G-5'</code></td>
                 <td>Blunt (Flush) ends; zero overhang</td>
-                <td>Universal compatibility; can ligate to any other blunt fragment; lower ligation kinetics ($10	imes$ more ligase required).</td>
+                <td>Universal compatibility; can ligate to any other blunt fragment; lower ligation kinetics ($10\times$ more ligase required).</td>
               </tr>
               <tr>
                 <td><strong>NotI</strong></td>
                 <td><em>Nocardia otitidis</em></td>
                 <td><code>5'-G C &darr; G G C C G C-3'</code><br><code>3'-C G C C G G &uarr; C G-5'</code></td>
                 <td>8-base rare-cutter (4-base 5' overhang)</td>
-                <td>Cuts statistically once every $4^8 = 65,536	ext{ bp}$; used for mega-base genomic mapping and BAC libraries.</td>
+                <td>Cuts statistically once every $4^8 = 65,536\text{ bp}$; used for mega-base genomic mapping and BAC libraries.</td>
               </tr>
             </tbody>
           </table>
@@ -677,7 +677,7 @@
       <section id="sec-reaction" class="content-section">
         <h2><span style="color:var(--color-primary);">3.</span> Standard Reaction Setup &amp; Golden Rules of Pipetting</h2>
         <p>
-          Restriction endonucleases are formulated in storage buffers containing 50% (v/v) glycerol to prevent ice crystal formation during storage at $-20^circ	ext{C}$. Because glycerol is viscous and inhibitory above 5%, accurate micro-pipetting and careful ordering of components is critical.
+          Restriction endonucleases are formulated in storage buffers containing 50% (v/v) glycerol to prevent ice crystal formation during storage at $-20^\circ\text{C}$. Because glycerol is viscous and inhibitory above 5%, accurate micro-pipetting and careful ordering of components is critical.
         </p>
 
         <div class="table-responsive">
@@ -685,35 +685,35 @@
             <thead>
               <tr>
                 <th>Component</th>
-                <th>Analytical Digest ($20 mu	ext{L}$)</th>
-                <th>Preparative Digest ($50 mu	ext{L}$)</th>
+                <th>Analytical Digest ($20 \mu\text{L}$)</th>
+                <th>Preparative Digest ($50 \mu\text{L}$)</th>
                 <th>Addition Order &amp; Function</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td><strong>Nuclease-Free Water</strong></td>
-                <td>to $20.0 mu	ext{L}$</td>
-                <td>to $50.0 mu	ext{L}$</td>
+                <td>to $20.0 \mu\text{L}$</td>
+                <td>to $50.0 \mu\text{L}$</td>
                 <td><strong>Step 1:</strong> Primary solvent; provides bulk volume.</td>
               </tr>
               <tr>
                 <td><strong>10× Reaction Buffer</strong></td>
-                <td>$2.0 mu	ext{L}$ ($1	imes$ final)</td>
-                <td>$5.0 mu	ext{L}$ ($1	imes$ final)</td>
-                <td><strong>Step 2:</strong> Establishes optimal ionic strength (NaCl/KCl), pH ($7.5 - 8.0$), and $10	ext{ mM Mg}^{2+}$.</td>
+                <td>$2.0 \mu\text{L}$ ($1\times$ final)</td>
+                <td>$5.0 \mu\text{L}$ ($1\times$ final)</td>
+                <td><strong>Step 2:</strong> Establishes optimal ionic strength (NaCl/KCl), pH ($7.5 - 8.0$), and $10\text{ mM Mg}^{2+}$.</td>
               </tr>
               <tr>
                 <td><strong>Substrate DNA</strong></td>
-                <td>$0.5 - 1.0 mu	ext{g}$</td>
-                <td>$2.0 - 5.0 mu	ext{g}$</td>
+                <td>$0.5 - 1.0 \mu\text{g}$</td>
+                <td>$2.0 - 5.0 \mu\text{g}$</td>
                 <td><strong>Step 3:</strong> Plasmid or PCR amplicon template.</td>
               </tr>
               <tr>
                 <td><strong>Restriction Enzyme</strong></td>
-                <td>$0.5 - 1.0 mu	ext{L}$ ($5 - 10	ext{ U}$)</td>
-                <td>$1.0 - 2.5 mu	ext{L}$ ($10 - 25	ext{ U}$)</td>
-                <td><strong>Step 4 (LAST):</strong> Added directly from $-20^circ	ext{C}$ cold block. Mix by gentle finger flicking; spin down. <em>Do not vortex.</em></td>
+                <td>$0.5 - 1.0 \mu\text{L}$ ($5 - 10\text{ U}$)</td>
+                <td>$1.0 - 2.5 \mu\text{L}$ ($10 - 25\text{ U}$)</td>
+                <td><strong>Step 4 (LAST):</strong> Added directly from $-20^\circ\text{C}$ cold block. Mix by gentle finger flicking; spin down. <em>Do not vortex.</em></td>
               </tr>
             </tbody>
           </table>
@@ -722,7 +722,7 @@
         <div class="formula-card">
           <div class="formula-card-title">The 5% Glycerol Safety Rule</div>
           <p>The total volume of restriction enzyme(s) added to any reaction must never exceed 10% of the total reaction volume:</p>
-          $$	ext{Total Enzyme Volume } (mu	ext{L}) le 0.10 	imes V_{	ext{total}}$$
+          $$\text{Total Enzyme Volume } (\mu\text{L}) le 0.10 \times V_{\text{total}}$$
           <p style="font-size:0.85rem; color:var(--text-muted); margin-top:0.4rem;">
             Since commercial enzyme stocks are 50% glycerol, keeping enzyme volume $le 10%$ ensures the final glycerol concentration in the reaction remains $le 5%$, preventing star activity.
           </p>
@@ -790,7 +790,7 @@
       <section id="sec-star" class="content-section">
         <h2><span style="color:var(--color-primary);">5.</span> Star Activity: Biochemical Causes &amp; Prevention</h2>
         <p>
-          <strong>Star activity ($	ext{EcoRI}^*$)</strong> refers to the relaxation or alteration of sequence specificity under non-optimal physical or chemical conditions, causing an enzyme to cleave sequences that differ by one or two nucleotides from its canonical recognition site (e.g., EcoRI cutting <code>5'-NAATTN-3'</code> or <code>5'-AATTC-3'</code> instead of <code>5'-GAATTC-3'</code>). This generates unexpected sub-band smear artifacts on <a href="/resources" style="color:var(--color-primary); font-weight:700;">agarose gel electrophoresis</a>.
+          <strong>Star activity ($\text{EcoRI}^*$)</strong> refers to the relaxation or alteration of sequence specificity under non-optimal physical or chemical conditions, causing an enzyme to cleave sequences that differ by one or two nucleotides from its canonical recognition site (e.g., EcoRI cutting <code>5'-NAATTN-3'</code> or <code>5'-AATTC-3'</code> instead of <code>5'-GAATTC-3'</code>). This generates unexpected sub-band smear artifacts on <a href="/resources" style="color:var(--color-primary); font-weight:700;">agarose gel electrophoresis</a>.
         </p>
 
         <div class="table-responsive">
@@ -806,22 +806,22 @@
               <tr>
                 <td><strong>High Glycerol Concentration ($>5%$)</strong></td>
                 <td>Glycerol reduces solvent dielectric constant, disrupting water-mediated hydrogen bonds between enzyme amino acid side chains and DNA bases.</td>
-                <td>Keep total enzyme stock volume $le 10%$ of reaction volume (e.g., $le 5 mu	ext{L}$ in a $50 mu	ext{L}$ digest).</td>
+                <td>Keep total enzyme stock volume $le 10%$ of reaction volume (e.g., $le 5 \mu\text{L}$ in a $50 \mu\text{L}$ digest).</td>
               </tr>
               <tr>
                 <td><strong>Excessive Enzyme Units (Overdigestion)</strong></td>
-                <td>High enzyme-to-DNA ratios ($>50	ext{ U}/mu	ext{g}$) force binding to low-affinity degenerate secondary motifs once canonical sites are exhausted.</td>
-                <td>Limit enzyme loading to $5 - 10	ext{ U}$ per $mu	ext{g}$ of DNA for 1-hour incubations.</td>
+                <td>High enzyme-to-DNA ratios ($>50\text{ U}/\mu\text{g}$) force binding to low-affinity degenerate secondary motifs once canonical sites are exhausted.</td>
+                <td>Limit enzyme loading to $5 - 10\text{ U}$ per $\mu\text{g}$ of DNA for 1-hour incubations.</td>
               </tr>
               <tr>
                 <td><strong>Prolonged Incubation Time</strong></td>
-                <td>Extended reaction times ($>4 - 16	ext{ hours}$) allow slow off-target cleavage kinetics to accumulate to visible levels.</td>
+                <td>Extended reaction times ($>4 - 16\text{ hours}$) allow slow off-target cleavage kinetics to accumulate to visible levels.</td>
                 <td>Use engineered High-Fidelity (HF) enzyme variants if overnight digestions are required.</td>
               </tr>
               <tr>
-                <td><strong>Low Ionic Strength ($<25	ext{ mM NaCl/KCl}$)</strong></td>
+                <td><strong>Low Ionic Strength ($<25\text{ mM NaCl/KCl}$)</strong></td>
                 <td>Low ionic shielding strengthens non-specific electrostatic interactions between enzyme basic residues and DNA phosphate backbones.</td>
-                <td>Always use the manufacturer's recommended $1	imes$ reaction buffer.</td>
+                <td>Always use the manufacturer's recommended $1\times$ reaction buffer.</td>
               </tr>
               <tr>
                 <td><strong>Alkaline pH ($>8.5$)</strong></td>
@@ -848,20 +848,20 @@
             <h3 class="worked-title">Calculation 1: Preparative Plasmid Digestion Unit Formulation</h3>
             <span class="worked-tag">Enzyme Stoichiometry</span>
           </div>
-          <p><strong>Scenario:</strong> You need to completely linearize $3.0 mu	ext{g}$ of a recombinant cloning vector ($pUC19$, $2,686	ext{ bp}$) using <em>BamHI</em> ($20 	ext{U/}mu	ext{L}$ stock) for downstream cohesive ligation. Formulate a $50 mu	ext{L}$ reaction with a standard 5-fold safety unit margin, and verify the glycerol safety limit.</p>
+          <p><strong>Scenario:</strong> You need to completely linearize $3.0 \mu\text{g}$ of a recombinant cloning vector ($pUC19$, $2,686\text{ bp}$) using <em>BamHI</em> ($20 \text{U/}\mu\text{L}$ stock) for downstream cohesive ligation. Formulate a $50 \mu\text{L}$ reaction with a standard 5-fold safety unit margin, and verify the glycerol safety limit.</p>
           <div style="background:var(--bg-subtle); padding:1rem; border-radius:var(--radius-sm); font-size:0.9rem; line-height:1.6; border:1px solid var(--border-color);">
             <strong>Step 1: Determine Required Enzyme Units:</strong>
-            <br>By definition, $1	ext{ U}$ digests $1 mu	ext{g}$ in 1 hour.
-            $$	ext{Units Needed} = 3.0 mu	ext{g DNA} 	imes 5 (	ext{safety factor}) = mathbf{15.0	ext{ Units}}$$
-            <strong>Step 2: Calculate Enzyme Pipetting Volume ($V_{	ext{enz}}$):</strong>
-            $$V_{	ext{enz}} = rac{15.0	ext{ U}}{20.0	ext{ U/}mu	ext{L}} = mathbf{0.75 mu	ext{L}}$$
+            <br>By definition, $1\text{ U}$ digests $1 \mu\text{g}$ in 1 hour.
+            $$\text{Units Needed} = 3.0 \mu\text{g DNA} \times 5 (\text{safety factor}) = \mathbf{15.0\text{ Units}}$$
+            <strong>Step 2: Calculate Enzyme Pipetting Volume ($V_{\text{enz}}$):</strong>
+            $$V_{\text{enz}} = \frac{15.0\text{ U}}{20.0\text{ U/}\mu\text{L}} = \mathbf{0.75 \mu\text{L}}$$
             <strong>Step 3: Check Glycerol Concentration:</strong>
-            $$	ext{Glycerol } % = rac{0.75 mu	ext{L} 	imes 50%}{50 mu	ext{L}} = mathbf{0.75%} ll 5% quad 	ext{(Safe from star activity)}$$
-            <strong>Step 4: Final $50 mu	ext{L}$ Assembly Recipe:</strong>
-            <br>&bull; Nuclease-free water: $38.25 mu	ext{L}$ (assuming DNA stock is $0.5 mu	ext{g/}mu	ext{L}$, so $V_{	ext{DNA}} = 6.0 mu	ext{L}$)
-            <br>&bull; $10	imes$ Reaction Buffer: $5.0 mu	ext{L}$
-            <br>&bull; Plasmid DNA ($3.0 mu	ext{g}$): $6.0 mu	ext{L}$
-            <br>&bull; BamHI ($20	ext{ U/}mu	ext{L}$): $0.75 mu	ext{L}$
+            $$\text{Glycerol } \% = \frac{0.75\ \mu\text{L} \times 50\%}{50\ \mu\text{L}} = \mathbf{0.75\%} \ll 5\% \quad \text{(Safe from star activity)}$$
+            <strong>Step 4: Final $50 \mu\text{L}$ Assembly Recipe:</strong>
+            <br>&bull; Nuclease-free water: $38.25 \mu\text{L}$ (assuming DNA stock is $0.5 \mu\text{g/}\mu\text{L}$, so $V_{\text{DNA}} = 6.0 \mu\text{L}$)
+            <br>&bull; $10\times$ Reaction Buffer: $5.0 \mu\text{L}$
+            <br>&bull; Plasmid DNA ($3.0 \mu\text{g}$): $6.0 \mu\text{L}$
+            <br>&bull; BamHI ($20\text{ U/}\mu\text{L}$): $0.75 \mu\text{L}$
             <br><em>Incubation:</em> 37°C for 60 min; heat-inactivate at 80°C for 20 min.
           </div>
         </div>
@@ -872,14 +872,14 @@
             <h3 class="worked-title">Calculation 2: Molar Ratio Ligation Stoichiometry ($3:1$ Insert:Vector)</h3>
             <span class="worked-tag">Molecular Cloning</span>
           </div>
-          <p><strong>Scenario:</strong> You are setting up a cohesive-end ligation with T4 DNA Ligase. You have $50	ext{ ng}$ of a linearized plasmid vector ($4,000	ext{ bp}$) and a purified PCR insert ($1,000	ext{ bp}$). Calculate the exact mass of insert required to achieve an optimal $3:1$ molar ratio.</p>
+          <p><strong>Scenario:</strong> You are setting up a cohesive-end ligation with T4 DNA Ligase. You have $50\text{ ng}$ of a linearized plasmid vector ($4,000\text{ bp}$) and a purified PCR insert ($1,000\text{ bp}$). Calculate the exact mass of insert required to achieve an optimal $3:1$ molar ratio.</p>
           <div style="background:var(--bg-subtle); padding:1rem; border-radius:var(--radius-sm); font-size:0.9rem; line-height:1.6; border:1px solid var(--border-color);">
             <strong>Fundamental Formula:</strong>
-            $$	ext{Mass of Insert (ng)} = 	ext{Mass of Vector (ng)} 	imes left(rac{	ext{Size of Insert (bp)}}{	ext{Size of Vector (bp)}}ight) 	imes (	ext{Molar Ratio } 	ext{Insert:Vector})$$
+            $$\text{Mass of Insert (ng)} = \text{Mass of Vector (ng)} \times \left(\frac{\text{Size of Insert (bp)}}{\text{Size of Vector (bp)}}\right) \times (\text{Molar Ratio } \text{Insert:Vector})$$
             <strong>Substitution:</strong>
-            $$	ext{Mass of Insert} = 50	ext{ ng} 	imes left(rac{1,000	ext{ bp}}{4,000	ext{ bp}}ight) 	imes 3 = 50	ext{ ng} 	imes 0.25 	imes 3 = mathbf{37.5	ext{ ng}}$$
+            $$\text{Mass of Insert} = 50\text{ ng} \times \left(\frac{1,000\text{ bp}}{4,000\text{ bp}}\right) \times 3 = 50\text{ ng} \times 0.25 \times 3 = \mathbf{37.5\text{ ng}}$$
             <br>
-            <strong>Interpretation:</strong> Mix $50.0	ext{ ng}$ of linearized vector with $37.5	ext{ ng}$ of digested insert in a $20 mu	ext{L}$ ligation reaction with $1	imes$ T4 DNA Ligase Buffer (containing 1 mM ATP) and 1 Weiss Unit of T4 DNA Ligase at 16°C overnight.
+            <strong>Interpretation:</strong> Mix $50.0\text{ ng}$ of linearized vector with $37.5\text{ ng}$ of digested insert in a $20 \mu\text{L}$ ligation reaction with $1\times$ T4 DNA Ligase Buffer (containing 1 mM ATP) and 1 Weiss Unit of T4 DNA Ligase at 16°C overnight.
           </div>
         </div>
 
@@ -913,14 +913,14 @@
               <tr>
                 <td><strong>Incomplete Digestion (Partial Bands)</strong></td>
                 <td>
-                  1. Impure DNA containing residual salts, phenol, or EDTA that chelate essential $	ext{Mg}^{2+}$ ions.<br>
+                  1. Impure DNA containing residual salts, phenol, or EDTA that chelate essential $\text{Mg}^{2+}$ ions.<br>
                   2. Enzyme lost activity due to repeated freeze-thaw cycles without cold-block insulation.<br>
                   3. Inadequate incubation time or enzyme units.<br>
                   4. Overlapping CpG or Dam/Dcm bacterial DNA methylation blocking enzyme binding.
                 </td>
                 <td>
                   &bull; Re-purify template via ethanol precipitation or silica spin column.<br>
-                  &bull; Increase enzyme to $10	ext{ U}/mu	ext{g}$ and extend incubation to 2 hours.<br>
+                  &bull; Increase enzyme to $10\text{ U}/\mu\text{g}$ and extend incubation to 2 hours.<br>
                   &bull; Check REBASE database to see if the target recognition site is methylation-sensitive; if blocked, propagate plasmid in a *dam*-/*dcm*- deficient *E. coli* host (e.g., JM110 or C2925).
                 </td>
               </tr>
@@ -937,7 +937,7 @@
               <tr>
                 <td><strong>Unexpected Extra Bands (Star Activity)</strong></td>
                 <td>
-                  Relaxed specificity caused by glycerol concentration $>5%$, prolonged incubation ($>8	ext{ hours}$), or incorrect buffer pH.
+                  Relaxed specificity caused by glycerol concentration $>5%$, prolonged incubation ($>8\text{ hours}$), or incorrect buffer pH.
                 </td>
                 <td>
                   &bull; Ensure enzyme stock volume does not exceed 10% of total reaction volume.<br>
@@ -974,9 +974,9 @@
         </div>
 
         <div class="faq-item">
-          <div class="faq-q">Q2: Why do restriction enzymes require $	ext{Mg}^{2+}$ but not ATP?</div>
+          <div class="faq-q">Q2: Why do restriction enzymes require $\text{Mg}^{2+}$ but not ATP?</div>
           <div class="faq-a">
-            Type II restriction endonucleases cleave pre-existing high-energy phosphodiester backbones; phosphodiester hydrolysis is a thermodynamically favorable exergonic reaction ($Delta G^circ < 0$) that does not require input of metabolic energy from ATP. The divalent magnesium cation ($	ext{Mg}^{2+}$) acts as a Lewis acid catalyst: it coordinates the negatively charged non-bridging oxygen atoms of the scissile phosphate group and activates a water molecule into a nucleophilic hydroxide ion ($-	ext{OH}$) for attack.
+            Type II restriction endonucleases cleave pre-existing high-energy phosphodiester backbones; phosphodiester hydrolysis is a thermodynamically favorable exergonic reaction ($Delta G^circ < 0$) that does not require input of metabolic energy from ATP. The divalent magnesium cation ($\text{Mg}^{2+}$) acts as a Lewis acid catalyst: it coordinates the negatively charged non-bridging oxygen atoms of the scissile phosphate group and activates a water molecule into a nucleophilic hydroxide ion ($-\text{OH}$) for attack.
           </div>
         </div>
 
@@ -990,7 +990,7 @@
 
       <!-- SECTION 9: REFERENCES -->
       <section id="sec-references" class="content-section">
-        <h2><span style="color:var(--color-primary);">9.</span> Peer-Reviewed Academic Literature &amp; Authoritative Sources</h2>
+        <h2><span style="color:var(--color-primary);">9.</span> Primary Literature &amp; Authoritative References</h2>
         <ul class="ref-list">
           <li><strong>Roberts, R. J. (1976).</strong> Restriction endonucleases. <em>CRC Critical Reviews in Biochemistry</em>, 4(2), 123–164. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/795607/" target="_blank" rel="noopener noreferrer">795607</a>. DOI: 10.3109/10409237609102556.</li>
           <li><strong>Pingoud, A., &amp; Jeltsch, A. (2001).</strong> Structure and function of type II restriction endonucleases. <em>Nucleic Acids Research</em>, 29(18), 3705–3727. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/11557805/" target="_blank" rel="noopener noreferrer">11557805</a>. DOI: 10.1093/nar/29.18.3705.</li>

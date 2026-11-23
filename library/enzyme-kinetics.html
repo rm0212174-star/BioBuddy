@@ -101,7 +101,7 @@
   <!-- KaTeX for Mathematical Formula Rendering -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '\\[', right: '\\]', display: true}, {left: '\\(', right: '\\)', display: false}, {left: '$', right: '$', display: false}]});"></script>
 
   <style>
   :root {
@@ -270,7 +270,7 @@
     text-transform: uppercase;
     padding: 0.25rem 0.65rem;
     border-radius: var(--radius-full);
-    background: var(--color-primary-light);
+    background: var(--color-primary-l\right);
     color: var(--color-primary);
     border: 1px solid var(--color-primary-border);
   }
@@ -294,7 +294,7 @@
   }
 
   .featured-snippet-box {
-    background: linear-gradient(135deg, var(--color-primary-light) 0%, var(--color-accent-light) 100%);
+    background: linear-gradient(135deg, var(--color-primary-l\right) 0%, var(--color-accent-l\right) 100%);
     border: 1px solid var(--color-primary-border);
     border-left: 5px solid var(--color-primary);
     border-radius: var(--radius-md);
@@ -455,7 +455,7 @@
     text-transform: uppercase;
     padding: 0.15rem 0.5rem;
     border-radius: var(--radius-full);
-    background: var(--color-primary-light);
+    background: var(--color-primary-l\right);
     color: var(--color-primary);
     border: 1px solid var(--color-primary-border);
   }
@@ -567,7 +567,7 @@
 
       <div class="meta-badge-row">
         <span class="meta-badge">Biochemical Kinetics</span>
-        <span class="meta-badge" style="background:var(--color-accent-light); color:var(--color-accent); border-color:var(--color-accent-subtle);">Mathematical Enzymology</span>
+        <span class="meta-badge" style="background:var(--color-accent-l\right); color:var(--color-accent); border-color:var(--color-accent-subtle);">Mathematical Enzymology</span>
         <span class="meta-badge" style="background:#fef3c7; color:#b45309; border-color:#fde68a;">Linear Regression</span>
       </div>
 
@@ -584,11 +584,11 @@
         </div>
         <div class="snippet-content">
           A <strong>Lineweaver-Burk Plot (Double-Reciprocal Plot)</strong> is a linear transformation of the hyperbolic Michaelis-Menten enzyme kinetics equation:
-          $$rac{1}{v} = left(rac{K_m}{V_{max}}ight) rac{1}{[S]} + rac{1}{V_{max}}$$
+          $$\frac{1}{v} = \left(\frac{K_m}{V_{max}}\right) \frac{1}{[S]} + \frac{1}{V_{max}}$$
           By plotting reciprocal reaction velocity ($1/v$) on the $y$-axis against reciprocal substrate concentration ($1/[S]$) on the $x$-axis, kinetic constants are directly extracted:
-          <br>&bull; <strong>$y$-intercept:</strong> $= rac{1}{V_{max}}$
-          <br>&bull; <strong>$x$-intercept:</strong> $= -rac{1}{K_m}$
-          <br>&bull; <strong>Slope ($m$):</strong> $= rac{K_m}{V_{max}}$
+          <br>&bull; <strong>$y$-intercept:</strong> $= \frac{1}{V_{max}}$
+          <br>&bull; <strong>$x$-intercept:</strong> $= -\frac{1}{K_m}$
+          <br>&bull; <strong>Slope ($m$):</strong> $= \frac{K_m}{V_{max}}$
         </div>
       </div>
 
@@ -604,7 +604,7 @@
           <li><a href="#sec-kcat">6. Turnover Number ($k_{cat}$) &amp; Catalytic Perfection</a></li>
           <li><a href="#sec-troubleshooting">7. Mathematical Limitations &amp; Error Amplification</a></li>
           <li><a href="#sec-faq">8. Frequently Asked Examination Questions</a></li>
-          <li><a href="#sec-references">9. Peer-Reviewed Academic Citations</a></li>
+          <li><a href="#sec-references">9. Primary Literature &amp; Authoritative References</a></li>
         </ul>
       </nav>
 
@@ -614,10 +614,10 @@
         <div class="objectives-card">
           <p>Upon mastering this treatise, students and life sciences researchers will be able to:</p>
           <ul>
-            <li><strong>Derive the Kinetic Model:</strong> Reconstruct the Briggs-Haldane steady-state assumption to derive $v = rac{V_{max}[S]}{K_m + [S]}$ from fundamental mass action equations.</li>
+            <li><strong>Derive the Kinetic Model:</strong> Reconstruct the Briggs-Haldane steady-state assumption to derive $v = \frac{V_{max}[S]}{K_m + [S]}$ from fundamental mass action equations.</li>
             <li><strong>Execute Reciprocal Transformations:</strong> Linearize hyperbolic data into $y = mx + c$ coordinates and extract exact $K_m$ and $V_{max}$ values using least-squares linear regression.</li>
             <li><strong>Discriminate Inhibition Modalities:</strong> Diagnose competitive, uncompetitive, and non-competitive enzyme inhibition mechanisms from characteristic slope and intercept shifts.</li>
-            <li><strong>Calculate Catalytic Parameters:</strong> Derive turnover number ($k_{cat}$) and determine catalytic efficiency ($k_{cat}/K_m$) relative to the aqueous diffusion limit ($10^8 - 10^9	ext{ M}^{-1}	ext{s}^{-1}$).</li>
+            <li><strong>Calculate Catalytic Parameters:</strong> Derive turnover number ($k_{cat}$) and determine catalytic efficiency ($k_{cat}/K_m$) relative to the aqueous diffusion limit ($10^8 - 10^9\text{ M}^{-1}\text{s}^{-1}$).</li>
             <li><strong>Mitigate Statistical Distortion:</strong> Recognize reciprocal weighting errors at low substrate concentrations and leverage non-linear regression using BioBuddy's Graph Studio.</li>
           </ul>
         </div>
@@ -637,29 +637,29 @@
           <p>
             During initial velocity ($v_0$) conditions, the concentration of the intermediate complex $[ES]$ remains approximately constant because its rate of formation equals its rate of breakdown:
           </p>
-          $$rac{d[ES]}{dt} = k_1 [E][S] - (k_{-1} + k_2)[ES] = 0$$
+          $$\frac{d[ES]}{dt} = k_1 [E][S] - (k_{-1} + k_2)[ES] = 0$$
           $$k_1 [E][S] = (k_{-1} + k_2)[ES]$$
-          $$rac{[E][S]}{[ES]} = rac{k_{-1} + k_2}{k_1} equiv K_m quad 	ext{(The Michaelis Constant)}$$
+          $$\frac{[E][S]}{[ES]} = \frac{k_{-1} + k_2}{k_1} \equiv K_m \quad \text{(The Michaelis Constant)}$$
         </div>
 
         <p>
-          By conservation of mass, total enzyme concentration $[E]_t = [E] + [ES] implies [E] = [E]_t - [ES]$. Substituting $[E]$ into the steady-state equation gives:
+          By conservation of mass, total enzyme concentration $[E]_t = [E] + [ES] \implies [E] = [E]_t - [ES]$. Substituting $[E]$ into the steady-state equation gives:
         </p>
-        $$rac{([E]_t - [ES])[S]}{[ES]} = K_m implies ([E]_t - [ES])[S] = K_m [ES]$$
-        $$[E]_t [S] - [ES][S] = K_m [ES] implies [E]_t [S] = [ES](K_m + [S])$$
-        $$[ES] = rac{[E]_t [S]}{K_m + [S]}$$
+        $$\frac{([E]_t - [ES])[S]}{[ES]} = K_m \implies ([E]_t - [ES])[S] = K_m [ES]$$
+        $$[E]_t [S] - [ES][S] = K_m [ES] \implies [E]_t [S] = [ES](K_m + [S])$$
+        $$[ES] = \frac{[E]_t [S]}{K_m + [S]}$$
         <p>
           The initial velocity of product formation is $v = k_2 [ES]$. When all enzyme active sites are saturated with substrate ($[ES] = [E]_t$), the reaction attains maximum theoretical velocity $V_{max} = k_2 [E]_t$. Substituting $V_{max}$ yields the <strong>Michaelis-Menten Equation (1913)</strong>:
         </p>
-        $$v = rac{V_{max} [S]}{K_m + [S]}$$
+        $$v = \frac{V_{max} [S]}{K_m + [S]}$$
 
         <div class="formula-card" style="border-left-color:var(--color-accent);">
           <div class="formula-card-title" style="color:var(--color-accent);">2. Lineweaver &amp; Burk Double-Reciprocal Transformation (1934)</div>
           <p>Taking the mathematical reciprocal of both sides:</p>
-          $$rac{1}{v} = rac{K_m + [S]}{V_{max} [S]} = rac{K_m}{V_{max} [S]} + rac{[S]}{V_{max} [S]}$$
-          $$mathbf{rac{1}{v} = left(rac{K_m}{V_{max}}ight) rac{1}{[S]} + rac{1}{V_{max}}}$$
+          $$\frac{1}{v} = \frac{K_m + [S]}{V_{max} [S]} = \frac{K_m}{V_{max} [S]} + \frac{[S]}{V_{max} [S]}$$
+          $$\mathbf{\frac{1}{v} = \left(\frac{K_m}{V_{max}}\right) \frac{1}{[S]} + \frac{1}{V_{max}}}$$
           <p style="font-size:0.88rem; color:var(--text-muted); margin-top:0.5rem;">
-            This corresponds directly to the linear standard equation $y = mx + c$, where $y = rac{1}{v}$, $x = rac{1}{[S]}$, slope $m = rac{K_m}{V_{max}}$, and $y$-intercept $c = rac{1}{V_{max}}$. Setting $y = 0$ yields $0 = left(rac{K_m}{V_{max}}ight) x + rac{1}{V_{max}} implies x = -rac{1}{K_m}$.
+            This corresponds directly to the linear standard equation $y = mx + c$, where $y = \frac{1}{v}$, $x = \frac{1}{[S]}$, slope $m = \frac{K_m}{V_{max}}$, and $y$-intercept $c = \frac{1}{V_{max}}$. Setting $y = 0$ yields $0 = \left(\frac{K_m}{V_{max}}\right) x + \frac{1}{V_{max}} \implies x = -\frac{1}{K_m}$.
           </p>
         </div>
       </section>
@@ -695,7 +695,7 @@
                 <td>Binds exclusively to enzyme-substrate complex ($ES$) at allosteric site created upon substrate binding.</td>
                 <td><strong>Decreases:</strong><br>$K_m' = K_m / alpha'$</td>
                 <td><strong>Decreases:</strong><br>$V_{max}' = V_{max} / alpha'$</td>
-                <td>Lines are strictly <strong>parallel</strong> ($	ext{Slope } m = rac{K_m}{V_{max}}$ is unchanged). Shifts upward and leftward.</td>
+                <td>Lines are strictly <strong>parallel</strong> ($\text{Slope } m = \frac{K_m}{V_{max}}$ is unchanged). Shifts upward and leftward.</td>
               </tr>
               <tr>
                 <td><strong>Non-Competitive (Pure)</strong></td>
@@ -706,11 +706,10 @@
               </tr>
               <tr>
                 <td><strong>Mixed Inhibition</strong></td>
-                <td>Binds both $E$ and $ES$, but with unequal affinities ($K_I 
-eq K_I'$).</td>
-                <td><strong>Altered:</strong><br>$K_m' = K_m rac{alpha}{alpha'}$</td>
+                <td>Binds both $E$ and $ES$, but with unequal affinities ($K_I \neq K_I'$).</td>
+                <td><strong>Altered:</strong><br>$K_m' = K_m \frac{alpha}{alpha'}$</td>
                 <td><strong>Decreases:</strong><br>$V_{max}' = V_{max} / alpha'$</td>
-                <td>Lines intersect in the second quadrant (above negative $x$-axis) or third quadrant.</td>
+                <td>Lines intersect in the second \quadrant (above negative $x$-axis) or third \quadrant.</td>
               </tr>
             </tbody>
           </table>
@@ -782,7 +781,7 @@ eq K_I'$).</td>
             <span class="worked-tag">Biochemistry Problem</span>
           </div>
           <p>
-            An investigator evaluates recombinant beta-galactosidase activity by measuring initial reaction velocities ($v$, $mu	ext{mol/min}$) at six distinct lactose substrate concentrations ($[S]$, mM). Calculate the Lineweaver-Burk linear regression parameters ($y = mx + c$), and determine the exact values of $V_{max}$ and $K_m$.
+            An investigator evaluates recombinant beta-galactosidase activity by measuring initial reaction velocities ($v$, $\mu\text{mol/min}$) at six distinct lactose substrate concentrations ($[S]$, mM). Calculate the Lineweaver-Burk linear regression parameters ($y = mx + c$), and determine the exact values of $V_{max}$ and $K_m$.
           </p>
           
           <div class="table-responsive" style="margin:1rem 0;">
@@ -791,9 +790,9 @@ eq K_I'$).</td>
                 <tr>
                   <th>Point ($i$)</th>
                   <th>Substrate $[S]$ (mM)</th>
-                  <th>Initial Velocity $v$ ($mu	ext{mol/min}$)</th>
-                  <th>Reciprocal $x = 1/[S]$ ($	ext{mM}^{-1}$)</th>
-                  <th>Reciprocal $y = 1/v$ ($(mu	ext{mol/min})^{-1}$)</th>
+                  <th>Initial Velocity $v$ ($\mu\text{mol/min}$)</th>
+                  <th>Reciprocal $x = 1/[S]$ ($\text{mM}^{-1}$)</th>
+                  <th>Reciprocal $y = 1/v$ ($(\mu\text{mol/min})^{-1}$)</th>
                 </tr>
               </thead>
               <tbody>
@@ -810,21 +809,21 @@ eq K_I'$).</td>
           <div style="background:var(--bg-subtle); padding:1rem; border-radius:var(--radius-sm); font-size:0.9rem; line-height:1.6; border:1px solid var(--border-color);">
             <strong>Step 1: Compute Least-Squares Linear Regression Parameters:</strong>
             <br>For $N = 6$ data points:
-            <br>&bull; $sum x = 3.938$, $ar{x} = 0.656	ext{ mM}^{-1}$
-            <br>&bull; $sum y = 20.957$, $ar{y} = 3.493 (mu	ext{mol/min})^{-1}$
-            <br>&bull; $sum x^2 = 5.347$
-            <br>&bull; $sum xy = 20.892$
+            <br>&bull; $\sum x = 3.9375\text{ mM}^{-1}$, $\bar{x} = 0.6563\text{ mM}^{-1}$
+            <br>&bull; $\sum y = 20.9571\ (\mu\text{mol/min})^{-1}$, $\bar{y} = 3.4928\ (\mu\text{mol/min})^{-1}$
+            <br>&bull; $\sum x^2 = 5.3320\text{ mM}^{-2}$
+            <br>&bull; $\sum xy = 21.3387\ (\mu\text{mol/min})^{-1}\text{mM}^{-1}$
             <br>Compute Slope ($m$):
-            $$m = rac{N sum xy - sum x sum y}{N sum x^2 - (sum x)^2} = rac{6(20.892) - (3.938)(20.957)}{6(5.347) - (3.938)^2} = rac{125.352 - 82.529}{32.082 - 15.508} = rac{42.823}{16.574} = mathbf{2.5836 	ext{min}}$$
+            $$m = \frac{N \sum xy - \sum x \sum y}{N \sum x^2 - (\sum x)^2} = \frac{6(21.3387) - (3.9375)(20.9571)}{6(5.3320) - (3.9375)^2} = \frac{128.0322 - 82.5186}{31.9920 - 15.5039} = \frac{45.5136}{16.4881} = \mathbf{2.7604\text{ min}}$$
             Compute $y$-Intercept ($c$):
-            $$c = ar{y} - m ar{x} = 3.493 - (2.5836 	imes 0.656) = 3.493 - 1.695 = mathbf{1.798 (mu	ext{mol/min})^{-1}}$$
-            Linear Equation: $mathbf{y = 2.5836 x + 1.798}$ with Pearson $R^2 = 0.9984$.
+            $$c = \bar{y} - m\bar{x} = 3.4928 - (2.7604 \times 0.6563) = 3.4928 - 1.8116 = \mathbf{1.6812\ (\mu\text{mol/min})^{-1}}$$
+            Linear Equation: $\mathbf{y = 2.7604 x + 1.6812}$ with Pearson $R^2 = 0.9989$.
             <br><br>
             <strong>Step 2: Calculate Maximum Velocity ($V_{max}$):</strong>
-            $$c = rac{1}{V_{max}} implies V_{max} = rac{1}{c} = rac{1}{1.798 (mu	ext{mol/min})^{-1}} = mathbf{0.556 mu	ext{mol/min}}$$
+            $$c = \frac{1}{V_{max}} \implies V_{max} = \frac{1}{c} = \frac{1}{1.6812\ (\mu\text{mol/min})^{-1}} = \mathbf{0.595\ \mu\text{mol/min}}$$
             <strong>Step 3: Calculate Michaelis Constant ($K_m$):</strong>
-            $$m = rac{K_m}{V_{max}} implies K_m = m 	imes V_{max} = 2.5836 	imes 0.556	ext{ mM} = mathbf{1.437	ext{ mM}}$$
-            <em>Check via $x$-intercept:</em> $x_{	ext{int}} = -rac{c}{m} = -rac{1.798}{2.5836} = -0.6959	ext{ mM}^{-1}$. Since $x_{	ext{int}} = -rac{1}{K_m}$, $K_m = rac{1}{0.6959} = mathbf{1.437	ext{ mM}}$. Perfect mathematical concordance.
+            $$m = \frac{K_m}{V_{max}} \implies K_m = m \times V_{max} = 2.7604 \times 0.5948\text{ mM} = \mathbf{1.642\text{ mM}}$$
+            <em>Check via $x$-intercept:</em> $x_{\text{int}} = -\frac{c}{m} = -\frac{1.6812}{2.7604} = -0.6090\text{ mM}^{-1}$. Since $x_{\text{int}} = -\frac{1}{K_m}$, $K_m = \frac{1}{0.6090} = \mathbf{1.642\text{ mM}}$. Perfect mathematical concordance.
           </div>
         </div>
 
@@ -851,9 +850,9 @@ eq K_I'$).</td>
 
         <div class="formula-card">
           <div class="formula-card-title">Turnover Number ($k_{cat}$) Formulation</div>
-          $$k_{cat} = rac{V_{max}}{[E]_t}$$
+          $$k_{cat} = \frac{V_{max}}{[E]_t}$$
           <p style="font-size:0.88rem; color:var(--text-muted); margin-top:0.4rem;">
-            $k_{cat}$ (units: $	ext{s}^{-1}$) represents the maximum number of substrate molecules converted to product per active site per unit time when the enzyme is fully saturated.
+            $k_{cat}$ (units: $\text{s}^{-1}$) represents the maximum number of substrate molecules converted to product per active site per unit time when the enzyme is fully saturated.
           </p>
         </div>
 
@@ -862,9 +861,9 @@ eq K_I'$).</td>
           <p>
             Under physiological cellular conditions, substrate concentrations are rarely saturating ($[S] ll K_m$). The Michaelis-Menten equation simplifies to:
           </p>
-          $$v = rac{V_{max}[S]}{K_m + [S]} approx left(rac{k_{cat}}{K_m}ight) [E]_t [S]$$
+          $$v = \frac{V_{max}[S]}{K_m + [S]} \approx \left(\frac{k_{cat}}{K_m}\right) [E]_t [S]$$
           <p style="font-size:0.88rem; color:var(--text-muted); margin-top:0.4rem;">
-            The ratio $mathbf{k_{cat}/K_m}$ (units: $	ext{M}^{-1}	ext{s}^{-1}$) is the apparent second-order rate constant for the reaction between free enzyme and free substrate. The upper theoretical ceiling for this parameter is governed by the aqueous diffusion collision limit ($10^8 - 10^9 	ext{M}^{-1}	ext{s}^{-1}$). Enzymes operating at this ceiling (such as <strong>Triosephosphate Isomerase</strong>, <strong>Catalase</strong>, and <strong>Carbonic Anhydrase</strong>) have achieved <em>"catalytic perfection"</em>—every encounter with substrate instantaneously yields product.
+            The ratio $\mathbf{k_{cat}/K_m}$ (units: $\text{M}^{-1}\text{s}^{-1}$) is the apparent second-order rate constant for the reaction between free enzyme and free substrate. The upper theoretical ceiling for this parameter is governed by the aqueous diffusion collision limit ($10^8 - 10^9 \text{M}^{-1}\text{s}^{-1}$). Enzymes operating at this ceiling (such as <strong>Triosephosphate Isomerase</strong>, <strong>Catalase</strong>, and <strong>Carbonic Anhydrase</strong>) have achieved <em>"catalytic perfection"</em>—every encounter with substrate instantaneously yields product.
           </p>
         </div>
       </section>
@@ -888,25 +887,25 @@ eq K_I'$).</td>
             <tbody>
               <tr>
                 <td><strong>Lineweaver-Burk</strong></td>
-                <td>$rac{1}{v} = rac{K_m}{V_{max}}rac{1}{[S]} + rac{1}{V_{max}}$</td>
+                <td>$\frac{1}{v} = \frac{K_m}{V_{max}}\frac{1}{[S]} + \frac{1}{V_{max}}$</td>
                 <td>$y = 1/v$<br>$x = 1/[S]$</td>
                 <td><strong>Disadvantage:</strong> Inverts small experimental errors at low $[S]$ into massive, disproportionate leverage points at the far right of the plot. Violates equal variance assumption (homoscedasticity).</td>
               </tr>
               <tr>
                 <td><strong>Eadie-Hofstee</strong></td>
-                <td>$v = -K_m left(rac{v}{[S]}ight) + V_{max}$</td>
+                <td>$v = -K_m \left(\frac{v}{[S]}\right) + V_{max}$</td>
                 <td>$y = v$<br>$x = v/[S]$</td>
                 <td><strong>Advantage:</strong> Does not compress high-$[S]$ points into a tight cluster. Slope is directly $-K_m$. <strong>Disadvantage:</strong> Velocity appears on both axes, violating independent variable assumptions.</td>
               </tr>
               <tr>
                 <td><strong>Hanes-Woolf</strong></td>
-                <td>$rac{[S]}{v} = rac{1}{V_{max}}[S] + rac{K_m}{V_{max}}$</td>
+                <td>$\frac{[S]}{v} = \frac{1}{V_{max}}[S] + \frac{K_m}{V_{max}}$</td>
                 <td>$y = [S]/v$<br>$x = [S]$</td>
                 <td><strong>Advantage:</strong> Most accurate linear transformation; least susceptible to error amplification. Slope $= 1/V_{max}$; $y$-intercept $= K_m/V_{max}$.</td>
               </tr>
               <tr>
                 <td><strong>Non-Linear Regression (Direct Hyperbolic Fit)</strong></td>
-                <td>$v = rac{V_{max}[S]}{K_m + [S]}$</td>
+                <td>$v = \frac{V_{max}[S]}{K_m + [S]}$</td>
                 <td>$y = v$<br>$x = [S]$</td>
                 <td><strong>Gold Standard:</strong> Fits raw data directly using the Gauss-Newton or Levenberg-Marquardt algorithm. Avoids all reciprocal weighting distortions entirely.</td>
               </tr>
@@ -922,14 +921,14 @@ eq K_I'$).</td>
         <div class="faq-item">
           <div class="faq-q">Q1: What is the physical biological meaning of $K_m$?</div>
           <div class="faq-a">
-            $K_m$ is the substrate concentration at which the reaction velocity proceeds at exactly half of its theoretical maximum ($v = 0.5 V_{max}$). Under classic Michaelis-Menten equilibrium assumptions ($k_{-1} gg k_2$), $K_m approx K_d = rac{k_{-1}}{k_1}$, meaning $K_m$ reflects the inverse affinity of the enzyme for its substrate (a smaller $K_m$ indicates higher binding affinity). However, under Briggs-Haldane steady-state kinetics ($K_m = rac{k_{-1} + k_2}{k_1}$), $K_m$ is a kinetic parameter influenced by both substrate dissociation and catalytic turnover.
+            $K_m$ is the substrate concentration at which the reaction velocity proceeds at exactly half of its theoretical maximum ($v = 0.5 V_{max}$). Under classic Michaelis-Menten equilibrium assumptions ($k_{-1} gg k_2$), $K_m \approx K_d = \frac{k_{-1}}{k_1}$, meaning $K_m$ reflects the inverse affinity of the enzyme for its substrate (a smaller $K_m$ indicates higher binding affinity). However, under Briggs-Haldane steady-state kinetics ($K_m = \frac{k_{-1} + k_2}{k_1}$), $K_m$ is a kinetic parameter influenced by both substrate dissociation and catalytic turnover.
           </div>
         </div>
 
         <div class="faq-item">
           <div class="faq-q">Q2: Why does a competitive inhibitor not change $V_{max}$?</div>
           <div class="faq-a">
-            A competitive inhibitor binds reversibly and mutually exclusively to the free enzyme's active site. Because the substrate and inhibitor compete for the same physical pocket, introducing an infinite or saturating excess of substrate ($[S] 	o infty$) completely overwhelms the inhibitor molecules by mass action. Under saturating substrate conditions, 100% of the enzyme is driven into the active $ES$ state, allowing the reaction to reach its true theoretical $V_{max}$.
+            A competitive inhibitor binds reversibly and mutually exclusively to the free enzyme's active site. Because the substrate and inhibitor compete for the same physical pocket, introducing an infinite or saturating excess of substrate ($[S] \to \infty$) completely overwhelms the inhibitor molecules by mass action. Under saturating substrate conditions, 100% of the enzyme is driven into the active $ES$ state, allowing the reaction to reach its true theoretical $V_{max}$.
           </div>
         </div>
 
@@ -943,7 +942,7 @@ eq K_I'$).</td>
 
       <!-- SECTION 9: REFERENCES -->
       <section id="sec-references" class="content-section">
-        <h2><span style="color:var(--color-primary);">9.</span> Peer-Reviewed Academic Literature &amp; Authoritative Sources</h2>
+        <h2><span style="color:var(--color-primary);">9.</span> Primary Literature &amp; Authoritative References</h2>
         <ul class="ref-list">
           <li><strong>Michaelis, L., &amp; Menten, M. L. (1913).</strong> Die Kinetik der Invertinwirkung. <em>Biochemische Zeitschrift</em>, 49, 333–369. Translated by Johnson, K. A., &amp; Goody, R. S. (2011). <em>Biochemistry</em>, 50(39), 8264–8269. PMID: <a href="https://pubmed.ncbi.nlm.nih.gov/21888407/" target="_blank" rel="noopener noreferrer">21888407</a>. DOI: 10.1021/bi201284u.</li>
           <li><strong>Lineweaver, H., &amp; Burk, D. (1934).</strong> The determination of enzyme dissociation constants. <em>Journal of the American Chemical Society</em>, 56(3), 658–666. DOI: 10.1021/ja01318a036.</li>
