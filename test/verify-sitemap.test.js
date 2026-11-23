@@ -26,6 +26,12 @@ const expectedUrls = [
   'https://biobuddy-2wq3.onrender.com/library/sds-page',
   'https://biobuddy-2wq3.onrender.com/library/crispr-cas9',
   'https://biobuddy-2wq3.onrender.com/library/ncbi-blast',
+  'https://biobuddy-2wq3.onrender.com/library/western-blot',
+  'https://biobuddy-2wq3.onrender.com/library/restriction-digestion',
+  'https://biobuddy-2wq3.onrender.com/library/enzyme-kinetics',
+  'https://biobuddy-2wq3.onrender.com/library/sanger-sequencing',
+  'https://biobuddy-2wq3.onrender.com/library/rt-qpcr',
+  'https://biobuddy-2wq3.onrender.com/library/sequence-alignment',
   'https://biobuddy-2wq3.onrender.com/resources',
   'https://biobuddy-2wq3.onrender.com/about',
   'https://biobuddy-2wq3.onrender.com/contact',
@@ -36,7 +42,7 @@ const expectedUrls = [
 const locMatches = [...sitemapContent.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);
 console.log('Extracted URLs from sitemap.xml:', locMatches);
 
-assert.strictEqual(locMatches.length, 13, 'Must contain exactly 13 URLs');
+assert.strictEqual(locMatches.length, 19, 'Must contain exactly 19 URLs');
 expectedUrls.forEach(url => {
   assert(locMatches.includes(url), `Sitemap must contain ${url}`);
 });

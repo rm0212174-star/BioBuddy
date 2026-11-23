@@ -6769,6 +6769,18 @@ function serveStatic(req, res, parsedUrl) {
     normalizedPathname = '/library/crispr-cas9.html';
   } else if (normalizedPathname === '/library/ncbi-blast' || normalizedPathname === '/library/ncbi-blast/') {
     normalizedPathname = '/library/ncbi-blast.html';
+  } else if (normalizedPathname === '/library/western-blot' || normalizedPathname === '/library/western-blot/') {
+    normalizedPathname = '/library/western-blot.html';
+  } else if (normalizedPathname === '/library/restriction-digestion' || normalizedPathname === '/library/restriction-digestion/') {
+    normalizedPathname = '/library/restriction-digestion.html';
+  } else if (normalizedPathname === '/library/enzyme-kinetics' || normalizedPathname === '/library/enzyme-kinetics/') {
+    normalizedPathname = '/library/enzyme-kinetics.html';
+  } else if (normalizedPathname === '/library/sanger-sequencing' || normalizedPathname === '/library/sanger-sequencing/') {
+    normalizedPathname = '/library/sanger-sequencing.html';
+  } else if (normalizedPathname === '/library/rt-qpcr' || normalizedPathname === '/library/rt-qpcr/') {
+    normalizedPathname = '/library/rt-qpcr.html';
+  } else if (normalizedPathname === '/library/sequence-alignment' || normalizedPathname === '/library/sequence-alignment/') {
+    normalizedPathname = '/library/sequence-alignment.html';
   } else if (normalizedPathname === '/privacy' || normalizedPathname === '/privacy/') {
     normalizedPathname = '/privacy.html';
   } else if (normalizedPathname === '/terms' || normalizedPathname === '/terms/') {

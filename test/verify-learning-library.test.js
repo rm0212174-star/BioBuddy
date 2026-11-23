@@ -1,7 +1,7 @@
 /**
  * test/verify-learning-library.test.js
  * Comprehensive automated verification for BioBuddy Biotechnology Learning Library:
- * - Public routes (/library, /library/pcr, /library/dna-replication, /library/glycolysis, /library/sds-page, /library/crispr-cas9, /library/ncbi-blast)
+ * - Public routes: 12 comprehensive articles + Hub
  * - Trailing slash normalization (/library/, /library/pcr/, etc.)
  * - AdSense verification script & publisher ID: pub-2898509186877238
  * - Google site verification meta tag: ptEqV2XjDyPi0CwomLHil5wDz0BRNoJFl5aVBOb7fuk
@@ -83,13 +83,24 @@ async function runTests() {
       assert.ok(hubRes.body.includes('"@type": "CollectionPage"'), 'Hub must have CollectionPage Schema');
     });
 
-    test('2. Library Hub displays all 6 articles with search and filter controls', () => {
-      assert.ok(hubRes.body.includes('href="/library/pcr"'));
-      assert.ok(hubRes.body.includes('href="/library/dna-replication"'));
-      assert.ok(hubRes.body.includes('href="/library/glycolysis"'));
-      assert.ok(hubRes.body.includes('href="/library/sds-page"'));
-      assert.ok(hubRes.body.includes('href="/library/crispr-cas9"'));
-      assert.ok(hubRes.body.includes('href="/library/ncbi-blast"'));
+    test('2. Library Hub displays all 12 articles with search and filter controls', () => {
+      const articles = [
+        '/library/pcr',
+        '/library/dna-replication',
+        '/library/glycolysis',
+        '/library/sds-page',
+        '/library/crispr-cas9',
+        '/library/ncbi-blast',
+        '/library/western-blot',
+        '/library/restriction-digestion',
+        '/library/enzyme-kinetics',
+        '/library/sanger-sequencing',
+        '/library/rt-qpcr',
+        '/library/sequence-alignment'
+      ];
+      articles.forEach(slug => {
+        assert.ok(hubRes.body.includes(`href="${slug}"`), `Hub must link to ${slug}`);
+      });
       assert.ok(hubRes.body.includes('id="library-search-input"'));
       assert.ok(hubRes.body.includes('filter-btn'));
     });
@@ -204,14 +215,97 @@ async function runTests() {
       assert.ok(blastRes.body.includes('Altschul, S. F.'), 'Must cite Altschul et al. 1990');
     });
 
-    // 8. Cross-site Integration Checks
-    console.log('\n--- 8. Cross-site Integration & Navigation Checks ---');
+    // 8. Verify Western Blot Article (/library/western-blot)
+    console.log('\n--- 8. Western Blot Article Verification ---');
+    const wbRes = await makeRequest('/library/western-blot');
+    test('9. /library/western-blot returns HTTP 200 with Towbin chemistry and sandwich vector SVG', () => {
+      assert.strictEqual(wbRes.statusCode, 200);
+      assert.ok(wbRes.body.includes('Western Blotting'));
+      assert.ok(wbRes.body.includes('ca-pub-2898509186877238'));
+      assert.ok(wbRes.body.includes('ptEqV2XjDyPi0CwomLHil5wDz0BRNoJFl5aVBOb7fuk'));
+      assert.ok(wbRes.body.includes('https://biobuddy-2wq3.onrender.com/library/western-blot'));
+      assert.ok(wbRes.body.includes('<svg viewBox="0 0 760 340"'), 'Must contain transfer sandwich vector SVG');
+      assert.ok(wbRes.body.includes('Towbin'), 'Must cite Towbin buffer formulation');
+      assert.ok(wbRes.body.includes('PVDF'), 'Must compare PVDF vs Nitrocellulose');
+      assert.ok(wbRes.body.includes('Chemiluminescence'), 'Must detail ECL detection');
+    });
+
+    // 9. Verify Restriction Digestion Article (/library/restriction-digestion)
+    console.log('\n--- 9. Restriction Digestion Article Verification ---');
+    const rdRes = await makeRequest('/library/restriction-digestion');
+    test('10. /library/restriction-digestion returns HTTP 200 with unit calculations and star activity mitigation', () => {
+      assert.strictEqual(rdRes.statusCode, 200);
+      assert.ok(rdRes.body.includes('Restriction Enzyme Digestion'));
+      assert.ok(rdRes.body.includes('ca-pub-2898509186877238'));
+      assert.ok(rdRes.body.includes('ptEqV2XjDyPi0CwomLHil5wDz0BRNoJFl5aVBOb7fuk'));
+      assert.ok(rdRes.body.includes('https://biobuddy-2wq3.onrender.com/library/restriction-digestion'));
+      assert.ok(rdRes.body.includes('Type II Restriction Enzymes'), 'Must detail Type II restriction mechanisms');
+      assert.ok(rdRes.body.includes('Star Activity'), 'Must discuss star activity and glycerol limits');
+      assert.ok(rdRes.body.includes('3:1') && rdRes.body.includes('molar ratio'), 'Must provide ligation molar ratio formulas');
+    });
+
+    // 10. Verify Enzyme Kinetics Article (/library/enzyme-kinetics)
+    console.log('\n--- 10. Enzyme Kinetics Article Verification ---');
+    const ekRes = await makeRequest('/library/enzyme-kinetics');
+    test('11. /library/enzyme-kinetics returns HTTP 200 with Briggs-Haldane derivation and worked regression', () => {
+      assert.strictEqual(ekRes.statusCode, 200);
+      assert.ok(ekRes.body.includes('Lineweaver-Burk'));
+      assert.ok(ekRes.body.includes('ca-pub-2898509186877238'));
+      assert.ok(ekRes.body.includes('ptEqV2XjDyPi0CwomLHil5wDz0BRNoJFl5aVBOb7fuk'));
+      assert.ok(ekRes.body.includes('https://biobuddy-2wq3.onrender.com/library/enzyme-kinetics'));
+      assert.ok(ekRes.body.includes('Briggs-Haldane'), 'Must explain pseudo-steady-state hypothesis');
+      assert.ok(ekRes.body.includes('Competitive Inhibition'), 'Must contrast inhibition mechanisms');
+      assert.ok(ekRes.body.includes('Complete Worked Problem'), 'Must provide complete regression derivation');
+    });
+
+    // 11. Verify Sanger Sequencing Article (/library/sanger-sequencing)
+    console.log('\n--- 11. Sanger Sequencing Article Verification ---');
+    const seqRes = await makeRequest('/library/sanger-sequencing');
+    test('12. /library/sanger-sequencing returns HTTP 200 with Phred scoring and trace artifact deconvolution', () => {
+      assert.strictEqual(seqRes.statusCode, 200);
+      assert.ok(seqRes.body.includes('Sanger Sequencing'));
+      assert.ok(seqRes.body.includes('ca-pub-2898509186877238'));
+      assert.ok(seqRes.body.includes('ptEqV2XjDyPi0CwomLHil5wDz0BRNoJFl5aVBOb7fuk'));
+      assert.ok(seqRes.body.includes('https://biobuddy-2wq3.onrender.com/library/sanger-sequencing'));
+      assert.ok(seqRes.body.includes('Phred Quality Scoring'), 'Must detail Phred quality score formula');
+      assert.ok(seqRes.body.includes('Heterozygous Mutation'), 'Must explain diploid variant peaks');
+    });
+
+    // 12. Verify RT-qPCR Article (/library/rt-qpcr)
+    console.log('\n--- 12. RT-qPCR Article Verification ---');
+    const qpcrRes = await makeRequest('/library/rt-qpcr');
+    test('13. /library/rt-qpcr returns HTTP 200 with 2^-ΔΔCt mathematical derivation and MIQE compliance', () => {
+      assert.strictEqual(qpcrRes.statusCode, 200);
+      assert.ok(qpcrRes.body.includes('RT-qPCR'));
+      assert.ok(qpcrRes.body.includes('ca-pub-2898509186877238'));
+      assert.ok(qpcrRes.body.includes('ptEqV2XjDyPi0CwomLHil5wDz0BRNoJFl5aVBOb7fuk'));
+      assert.ok(qpcrRes.body.includes('https://biobuddy-2wq3.onrender.com/library/rt-qpcr'));
+      assert.ok(qpcrRes.body.includes('The International MIQE Guidelines'), 'Must detail MIQE reporting standards');
+      assert.ok(qpcrRes.body.includes('Livak') && qpcrRes.body.includes('Schmittgen'), 'Must detail 2^-ΔΔCt worked problem');
+    });
+
+    // 13. Verify Sequence Alignment Article (/library/sequence-alignment)
+    console.log('\n--- 13. Sequence Alignment Article Verification ---');
+    const alignRes = await makeRequest('/library/sequence-alignment');
+    test('14. /library/sequence-alignment returns HTTP 200 with Needleman-Wunsch & Smith-Waterman matrices', () => {
+      assert.strictEqual(alignRes.statusCode, 200);
+      assert.ok(alignRes.body.includes('Pairwise Sequence Alignment'));
+      assert.ok(alignRes.body.includes('ca-pub-2898509186877238'));
+      assert.ok(alignRes.body.includes('ptEqV2XjDyPi0CwomLHil5wDz0BRNoJFl5aVBOb7fuk'));
+      assert.ok(alignRes.body.includes('https://biobuddy-2wq3.onrender.com/library/sequence-alignment'));
+      assert.ok(alignRes.body.includes('Needleman-Wunsch'), 'Must detail global alignment recurrence');
+      assert.ok(alignRes.body.includes('Smith-Waterman'), 'Must detail local alignment recurrence');
+      assert.ok(alignRes.body.includes('Optimal Global Alignment'), 'Must show worked traceback');
+    });
+
+    // 14. Cross-site Integration Checks
+    console.log('\n--- 14. Cross-site Integration & Navigation Checks ---');
     const indexHtml = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
     const resourcesHtml = fs.readFileSync(path.join(__dirname, '..', 'resources.html'), 'utf8');
     const aboutHtml = fs.readFileSync(path.join(__dirname, '..', 'about.html'), 'utf8');
     const swJs = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
 
-    test('9. Homepage, Resources, and About pages cross-link to Learning Library', () => {
+    test('15. Homepage, Resources, and About pages cross-link to Learning Library', () => {
       assert.ok(indexHtml.includes('/library'), 'index.html must cross-link to /library');
       assert.ok(resourcesHtml.includes('/library'), 'resources.html must cross-link to /library');
       assert.ok(aboutHtml.includes('/library'), 'about.html must cross-link to /library');
