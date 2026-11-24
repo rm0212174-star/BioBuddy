@@ -541,7 +541,29 @@
   }
   .footer-links a { color: var(--text-secondary); text-decoration: none; }
   .footer-links a:hover { color: var(--color-primary); }
-  </style>
+  
+  /* Responsive Mobile Viewport Safeguards */
+  html, body {
+    overflow-x: hidden;
+    max-width: 100vw;
+  }
+  .article-container, .guide-container, .content-section, .article-hero, .worked-box, .formula-card, .callout {
+    max-width: 100%;
+    overflow: hidden;
+  }
+  .table-responsive, .table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    max-width: 100%;
+    padding: 4px 0;
+  }
+</style>
 </head>
 <body>
 

@@ -868,6 +868,28 @@
     border: 1px solid var(--border-color);
   }
 
+
+  /* Responsive Mobile Viewport Safeguards */
+  html, body {
+    overflow-x: hidden;
+    max-width: 100vw;
+  }
+  .article-container, .guide-container, .content-section, .article-hero, .worked-box, .formula-card, .callout {
+    max-width: 100%;
+    overflow: hidden;
+  }
+  .table-responsive, .table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    max-width: 100%;
+    padding: 4px 0;
+  }
 </style>
   <!-- KaTeX for Scientific Formula and Equation Rendering -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
@@ -962,7 +984,7 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
             Key Concept: The Exponential Duplication Logic
           </div>
-          <p>Because newly synthesized daughter strands immediately serve as templates in all subsequent cycles, each round ideally doubles the number of target molecules. After 30 cycles, a single duplex DNA molecule yields a theoretical maximum of (2^{30} approx 1.07 \times 10^9) copies.</p>
+          <p>Because newly synthesized daughter strands immediately serve as templates in all subsequent cycles, each round ideally doubles the number of target molecules. After 30 cycles, a single duplex DNA molecule yields a theoretical maximum of $2^{30} \approx 1.07 \times 10^9$ copies.</p>
         </div>
       </section>
 
@@ -1401,7 +1423,7 @@
 </svg>
           </div>
           <div class="figure-caption">
-            <strong>Figure 1: Thermal Cycling Phases and Amplicon Generation in PCR.</strong> Visualizing denaturation (94–98°C) separating duplex DNA, annealing (50–65°C) facilitating oligonucleotide hybridization, and extension (72°C) catalyzing 5'→3' strand synthesis. Product accumulation follows the (2^n) exponential law across subsequent cycles.
+            <strong>Figure 1: Thermal Cycling Phases and Amplicon Generation in PCR.</strong> Visualizing denaturation (94–98°C) separating duplex DNA, annealing (50–65°C) facilitating oligonucleotide hybridization, and extension (72°C) catalyzing 5'→3' strand synthesis. Product accumulation follows the $2^n$ exponential law across subsequent cycles.
           </div>
         </div>
       </section>
@@ -1412,7 +1434,7 @@
         <p>Modern biotechnology utilizes specialized adaptations of the standard PCR architecture to solve specific analytical challenges:</p>
 
         <ul>
-          <li><strong>Quantitative Real-Time PCR (qPCR):</strong> Monitors amplicon accumulation in real-time during the exponential phase rather than relying on end-point gel electrophoresis. Detection employs non-specific fluorescent dyes (SYBR Green I) that fluoresce upon minor-groove dsDNA binding, or sequence-specific fluorogenic hydrolysis probes (TaqMan 5'-nuclease chemistry). The cycle at which fluorescence exceeds baseline threshold is termed the Quantification Cycle ((C_q) or (C_t)), inversely proportional to the log of starting target copy number. Relative expression is quantified via the Livak (2^{-DeltaDelta C_t}) comparative algorithm.</li>
+          <li><strong>Quantitative Real-Time PCR (qPCR):</strong> Monitors amplicon accumulation in real-time during the exponential phase rather than relying on end-point gel electrophoresis. Detection employs non-specific fluorescent dyes (SYBR Green I) that fluoresce upon minor-groove dsDNA binding, or sequence-specific fluorogenic hydrolysis probes (TaqMan 5'-nuclease chemistry). The cycle at which fluorescence exceeds baseline threshold is termed the Quantification Cycle ($C_q$ or $C_t$), inversely proportional to the log of starting target copy number. Relative expression is quantified via the Livak $2^{-\Delta\Delta C_t}$ comparative algorithm.</li>
           <li><strong>Reverse Transcription PCR (RT-PCR):</strong> Employs retroviral Reverse Transcriptase (M-MLV or AMV) to synthesize complementary DNA (cDNA) from messenger RNA (mRNA), allowing transcriptional expression profiling and viral RNA genome detection (e.g. SARS-CoV-2).</li>
           <li><strong>Multiplex PCR:</strong> Amplifies multiple distinct genomic loci in a single reaction vessel by introducing several primer pairs with harmonious melting temperatures and non-overlapping amplicon lengths.</li>
           <li><strong>Touchdown PCR:</strong> Gradually decreases annealing temperature by 0.5°C to 1.0°C every cycle during initial rounds, providing thermodynamic advantage to perfectly matched primers before transitioning to permissive yield amplification.</li>

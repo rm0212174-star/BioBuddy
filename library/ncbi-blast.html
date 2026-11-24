@@ -862,6 +862,28 @@
     border: 1px solid var(--border-color);
   }
 
+
+  /* Responsive Mobile Viewport Safeguards */
+  html, body {
+    overflow-x: hidden;
+    max-width: 100vw;
+  }
+  .article-container, .guide-container, .content-section, .article-hero, .worked-box, .formula-card, .callout {
+    max-width: 100%;
+    overflow: hidden;
+  }
+  .table-responsive, .table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    max-width: 100%;
+    padding: 4px 0;
+  }
 </style>
   <!-- KaTeX for Scientific Formula and Equation Rendering -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
@@ -951,12 +973,12 @@
 
         <p>Historically, sequence alignment was divided into two rigorous mathematical frameworks:</p>
         <ul>
-          <li><strong>Global Alignment (Needleman-Wunsch, 1970):</strong> Aligns sequences along their entire lengths from end to end using dynamic programming. Optimal for comparing two closely related, equal-length sequences (e.g., human vs chimpanzee hemoglobin (\beta)-chain).</li>
+          <li><strong>Global Alignment (Needleman-Wunsch, 1970):</strong> Aligns sequences along their entire lengths from end to end using dynamic programming. Optimal for comparing two closely related, equal-length sequences (e.g., human vs chimpanzee hemoglobin $\beta$-chain).</li>
           <li><strong>Local Alignment (Smith-Waterman, 1981):</strong> Identifies the highest-scoring local sub-regions (domains, motifs) between two sequences, ignoring flanking non-homologous sequence. Essential for identifying shared conserved catalytic domains in multi-domain proteins.</li>
         </ul>
 
         <h3 class="subsection-heading">The Computational Bottleneck &amp; The BLAST Breakthrough</h3>
-        <p>While the Smith-Waterman algorithm guarantees an mathematically optimal local alignment, its dynamic programming matrix evaluation requires time complexity proportional to (O(M \times N)), where (M) is query length and (N) is total database length. As international biological repositories (GenBank, RefSeq, UniProtKB) expanded to hundreds of millions of sequences and trillions of nucleotides, executing an exact Smith-Waterman search for every inquiry became computationally prohibitive.</p>
+        <p>While the Smith-Waterman algorithm guarantees an mathematically optimal local alignment, its dynamic programming matrix evaluation requires time complexity proportional to $O(M \times N)$, where $M$ is query length and $N$ is total database length. As international biological repositories (GenBank, RefSeq, UniProtKB) expanded to hundreds of millions of sequences and trillions of nucleotides, executing an exact Smith-Waterman search for every inquiry became computationally prohibitive.</p>
 
         <p>In 1990, Stephen Altschul, Warren Gish, Webb Miller, Eugene Myers, and David Lipman introduced the <strong>Basic Local Alignment Search Tool (BLAST)</strong>. By abandoning exhaustive dynamic programming in favor of a <strong>heuristic "seed-and-extend" approximation</strong>, BLAST accelerates database searching by <strong>50- to 100-fold</strong> with virtually zero loss of sensitivity for biologically significant homologs.</p>
       
