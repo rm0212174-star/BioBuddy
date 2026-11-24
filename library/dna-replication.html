@@ -863,6 +863,11 @@
   }
 
 </style>
+  <!-- KaTeX for Scientific Formula and Equation Rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '\\[', right: '\\]', display: true}, {left: '\\(', right: '\\)', display: false}, {left: '$', right: '$', display: false}]});"></script>
+  <style>.katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }</style>
 </head>
 <body>
   <div class="site-wrap">
@@ -946,12 +951,12 @@
         
         <p>This copying mechanism is <strong>semiconservative</strong>: each parental polynucleotide strand serves as an immutable template for the enzymatic synthesis of a newly assembled complementary daughter strand. Consequently, each daughter duplex consists of one intact conserved parental strand and one newly synthesized nascent strand.</p>
 
-        <p>The conclusive experimental verification of this paradigm was achieved in 1958 by Matthew Meselson and Franklin Stahl in what has been celebrated as <em>"the most beautiful experiment in biology."</em> By culturing <em>Escherichia coli</em> across multiple generations in media containing the heavy non-radioactive nitrogen isotope (^{15}	ext{NH}_4	ext{Cl}), they fully labeled the cellular purine and pyrimidine bases with heavy nitrogen. Upon transferring the cells to media containing normal light nitrogen ((^{14}	ext{N})) and subjecting isolated DNA to equilibrium density gradient ultracentrifugation in concentrated Cesium Chloride ((	ext{CsCl})):</p>
+        <p>The conclusive experimental verification of this paradigm was achieved in 1958 by Matthew Meselson and Franklin Stahl in what has been celebrated as <em>"the most beautiful experiment in biology."</em> By culturing <em>Escherichia coli</em> across multiple generations in media containing the heavy non-radioactive nitrogen isotope (^{15}\text{NH}_4\text{Cl}), they fully labeled the cellular purine and pyrimidine bases with heavy nitrogen. Upon transferring the cells to media containing normal light nitrogen ((^{14}\text{N})) and subjecting isolated DNA to equilibrium density gradient ultracentrifugation in concentrated Cesium Chloride ((\text{CsCl})):</p>
 
         <ul>
-          <li><strong>Generation 0:</strong> DNA sedimented as a single dense band corresponding exclusively to heavy duplexes ((^{15}	ext{N}-^{15}	ext{N})).</li>
-          <li><strong>Generation 1 (one round of replication):</strong> DNA formed a single intermediate-density hybrid band ((^{15}	ext{N}-^{14}	ext{N})), completely refuting the <em>conservative model</em> (which predicted two distinct bands: all-heavy and all-light).</li>
-          <li><strong>Generation 2 (two rounds of replication):</strong> DNA separated into two equal bands: 50% hybrid density ((^{15}	ext{N}-^{14}	ext{N})) and 50% light density ((^{14}	ext{N}-^{14}	ext{N})), decisively refuting the <em>dispersive model</em> (which predicted a single progressively lighter smeared band).</li>
+          <li><strong>Generation 0:</strong> DNA sedimented as a single dense band corresponding exclusively to heavy duplexes ((^{15}\text{N}-^{15}\text{N})).</li>
+          <li><strong>Generation 1 (one round of replication):</strong> DNA formed a single intermediate-density hybrid band ($^{15}\text{N}-^{14}\text{N}$), completely refuting the <em>conservative model</em> (which predicted two distinct bands: all-heavy and all-light).</li>
+          <li><strong>Generation 2 (two rounds of replication):</strong> DNA separated into two equal bands: 50% hybrid density ($^{15}\text{N}-^{14}\text{N}$) and 50% light density ($^{14}\text{N}-^{14}\text{N}$), decisively refuting the <em>dispersive model</em> (which predicted a single progressively lighter smeared band).</li>
         </ul>
       </section>
 
@@ -963,8 +968,8 @@
         <h3 class="subsection-heading">Prokaryotic Origin Architecture (<em>oriC</em>)</h3>
         <p>In <em>E. coli</em>, the circular chromosome is replicated from a single conserved 245-base-pair origin designated <em>oriC</em>. This locus comprises two distinct functional functional domains:</p>
         <ul>
-          <li><strong>Three 13-mer AT-Rich Tandem Repeats:</strong> Consensus sequence (5'	ext{-GATCTNTTNTTTT-3'}). Due to having only two hydrogen bonds per A-T base pair, this region possesses lower thermal melting energy, serving as the site of initial duplex unwinding (DNA open complex).</li>
-          <li><strong>Five 9-mer DnaA Binding Boxes:</strong> High-affinity consensus motifs (5'	ext{-TTATNCACA-3'}). Initiation begins when 20 to 30 monomers of the initiator protein DnaA bound to ATP oligomerize into a right-handed helical filament around these boxes. This nucleoprotein filament introduces severe positive superhelical strain on the adjacent flanking DNA, inducing spontaneous melting of the AT-rich 13-mer region into an open single-stranded bubble.</li>
+          <li><strong>Three 13-mer AT-Rich Tandem Repeats:</strong> Consensus sequence 5′-GATCTNTTNTTTT-3′. Due to having only two hydrogen bonds per A-T base pair, this region possesses lower thermal melting energy, serving as the site of initial duplex unwinding (DNA open complex).</li>
+          <li><strong>Five 9-mer DnaA Binding Boxes:</strong> High-affinity consensus motifs 5′-TTATNCACA-3′. Initiation begins when 20 to 30 monomers of the initiator protein DnaA bound to ATP oligomerize into a right-handed helical filament around these boxes. This nucleoprotein filament introduces severe positive superhelical strain on the adjacent flanking DNA, inducing spontaneous melting of the AT-rich 13-mer region into an open single-stranded bubble.</li>
         </ul>
 
         <h3 class="subsection-heading">Eukaryotic Origin Licensing &amp; Pre-Replicative Complex</h3>
@@ -1023,7 +1028,7 @@
               </tr>
               <tr>
                 <td><strong>Sliding Clamp</strong></td>
-                <td>(eta)-clamp (homodimer)</td>
+                <td>(\beta)-clamp (homodimer)</td>
                 <td>PCNA (Proliferating Cell Nuclear Antigen, homotrimer)</td>
                 <td>Forms a closed pseudo-sixfold toroidal ring encircling duplex DNA, tethering polymerases to maintain ultra-high processivity (&gt;50,000 nt without dissociation).</td>
               </tr>
@@ -1035,9 +1040,9 @@
               </tr>
               <tr>
                 <td><strong>DNA Ligase</strong></td>
-                <td>DNA Ligase ((	ext{NAD}^+)-dependent)</td>
+                <td>DNA Ligase ($\text{NAD}^+$-dependent)</td>
                 <td>DNA Ligase I (ATP-dependent)</td>
-                <td>Seals single-stranded nicks between adjacent Okazaki fragments by creating covalent phosphodiester bonds between adjacent 3'-OH and 5'-(	ext{PO}_4) ends.</td>
+                <td>Seals single-stranded nicks between adjacent Okazaki fragments by creating covalent phosphodiester bonds between adjacent 3'-OH and 5'-(\text{PO}_4) ends.</td>
               </tr>
             </tbody>
           </table>
@@ -1068,7 +1073,7 @@
         <ol>
           <li><strong>Prokaryotic Nick Translation:</strong> <em>E. coli</em> DNA Polymerase I utilizes its unique (5'	o 3') exonuclease domain to hydrolyze the ribonucleotide primer ahead of itself while simultaneously using its (5'	o 3') polymerase domain to fill the vacated gap with deoxyribonucleotides.</li>
           <li><strong>Eukaryotic Flap Endonuclease Pathway:</strong> Eukaryotic Pol (delta) encounters the preceding Okazaki fragment and displaces the 5'-terminal RNA/DNA segment into a single-stranded flap. The structure-specific nuclease <strong>FEN1</strong> (Flap Endonuclease 1), assisted by Dna2 helicase/nuclease for long flaps, cleaves the displaced flap.</li>
-          <li><strong>Ligation:</strong> DNA Ligase seals the remaining single-strand phosphodiester nick in an adenylate-dependent reaction using (	ext{NAD}^+) (bacteria) or ATP (eukaryotes).</li>
+          <li><strong>Ligation:</strong> DNA Ligase seals the remaining single-strand phosphodiester nick in an adenylate-dependent reaction using (\text{NAD}^+) (bacteria) or ATP (eukaryotes).</li>
         </ol>
       </section>
 
@@ -1231,7 +1236,7 @@
 </svg>
           </div>
           <div class="figure-caption">
-            <strong>Figure 1: Replisome Architecture and Coordinated Strand Synthesis at the Replication Fork.</strong> Illustrating DNA helicase unwinding parental strands, single-strand binding proteins (SSB) stabilizing templates, continuous leading strand elongation, discontinuous lagging strand synthesis of Okazaki fragments, (eta)-clamp processivity rings, and DNA ligase sealing finished amplicons.
+            <strong>Figure 1: Replisome Architecture and Coordinated Strand Synthesis at the Replication Fork.</strong> Illustrating DNA helicase unwinding parental strands, single-strand binding proteins (SSB) stabilizing templates, continuous leading strand elongation, discontinuous lagging strand synthesis of Okazaki fragments, (\beta)-clamp processivity rings, and DNA ligase sealing finished amplicons.
           </div>
         </div>
       </section>
@@ -1255,7 +1260,7 @@
               <tr>
                 <td><strong>1. Active Site Base Selection</strong></td>
                 <td>Polymerase catalytic pocket enforces strict geometric constraints. Correct Watson-Crick base pairs (A-T and G-C) fit snugly into the active site; non-Watson-Crick pairs disrupt proper positioning of the (alpha)-phosphate relative to the 3'-OH.</td>
-                <td>(10^{-4} 	ext{ to } 10^{-5})</td>
+                <td>$10^{-4}\text{ to } 10^{-5}$</td>
                 <td>1 mistake per 100,000 bp</td>
               </tr>
               <tr>
@@ -1267,8 +1272,8 @@
               <tr>
                 <td><strong>3. Post-Replication Mismatch Repair (MMR)</strong></td>
                 <td>Scans nascent duplex immediately behind the fork. In <em>E. coli</em>, MutS binds mismatches, MutL coordinates excision, and MutH nicks the unmethylated nascent daughter strand at hemi-methylated GATC sites (Dam methylase system). In humans, MSH2-MSH6 (MutS(alpha)) and MLH1-PMS2 (MutL(alpha)) recognize nicks in the lagging strand or RFC/PCNA polarity.</td>
-                <td>(10^{-2} 	ext{ to } 10^{-3})</td>
-                <td>1 mistake per (10^9 	ext{ to } 10^{10}) bp</td>
+                <td>$10^{-2}\text{ to } 10^{-3}$</td>
+                <td>1 mistake per $10^9\text{ to } 10^{10}$ bp</td>
               </tr>
             </tbody>
           </table>
@@ -1287,10 +1292,10 @@
         <h3 class="subsection-heading">Eukaryotic End-Replication Problem &amp; Telomerase</h3>
         <p>Linear eukaryotic chromosomes confront a thermodynamic barrier at their termini: when the terminal RNA primer of the lagging strand is degraded, no upstream 3'-OH exists for DNA polymerase to extend across the final gap. With each round of replication, linear chromosomes undergo progressive 50–100 base-pair terminal erosion (the <em>end-replication problem</em>), eventually triggering replicative senescence (the Hayflick limit).</p>
 
-        <p>To preserve genomic integrity, chromosome ends are capped with specialized repetitive heterochromatin termed <strong>telomeres</strong> (tandem repeats of (5'	ext{-TTAGGG-3'}) in vertebrates). Germline cells, embryonic stem cells, and ~85–90% of human malignancies express the ribonucleoprotein enzyme <strong>Telomerase</strong>. Telomerase consists of two core components:</p>
+        <p>To preserve genomic integrity, chromosome ends are capped with specialized repetitive heterochromatin termed <strong>telomeres</strong> (tandem repeats of (5'\text{-TTAGGG-3'}) in vertebrates). Germline cells, embryonic stem cells, and ~85–90% of human malignancies express the ribonucleoprotein enzyme <strong>Telomerase</strong>. Telomerase consists of two core components:</p>
         <ul>
           <li><strong>TERT (Telomerase Reverse Transcriptase):</strong> The catalytic protein subunit that synthesizes telomeric DNA from an RNA template.</li>
-          <li><strong>TERC (Telomerase RNA Component):</strong> An integral non-coding RNA containing a 9-nt template sequence ((3'	ext{-CAAUCCCAA-5'})) complementary to the telomeric repeat.</li>
+          <li><strong>TERC (Telomerase RNA Component):</strong> An integral non-coding RNA containing a 9-nt template sequence ((3'\text{-CAAUCCCAA-5'})) complementary to the telomeric repeat.</li>
         </ul>
         <p>Telomerase repeatedly elongates the 3' single-stranded G-rich overhang, which is subsequently primed by Pol (alpha)-primase and replicated, preventing chromosomal loss.</p>
       </section>

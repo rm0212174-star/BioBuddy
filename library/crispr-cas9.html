@@ -863,6 +863,11 @@
   }
 
 </style>
+  <!-- KaTeX for Scientific Formula and Equation Rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '\\[', right: '\\]', display: true}, {left: '\\(', right: '\\)', display: false}, {left: '$', right: '$', display: false}]});"></script>
+  <style>.katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }</style>
 </head>
 <body>
   <div class="site-wrap">
@@ -1059,7 +1064,7 @@
         <p>Cas9 does not search for targets by unwinding genomic DNA along entire chromosomes. Instead, it interrogates DNA via three-dimensional diffusion and rapid one-dimensional sliding, specifically seeking a short sequence motif termed the <strong>Protospacer Adjacent Motif (PAM)</strong>:</p>
 
         <div class="formula-box">
-          $$	ext{SpCas9 PAM Consensus: } 5'	ext{-N-G-G-3'} quad (	ext{on the non-target strand})$$
+          $$\text{SpCas9 PAM Consensus: } 5'\text{-NGG-3'} \quad (\text{on the non-target strand})$$
           <div class="formula-caption">Where N is any nucleotide (A, T, G, or C), followed obligatorily by two guanine residues</div>
         </div>
 
@@ -1226,8 +1231,8 @@
         <h3 class="subsection-heading">2. Cytidine &amp; Adenine Base Editors (CBE &amp; ABE)</h3>
         <p>Developed by David Liu's laboratory, base editors fuse a Cas9 nickase (Cas9n D10A, which cuts only one strand) to an engineered nucleobase deaminase:</p>
         <ul>
-          <li><strong>Cytidine Base Editors (CBE):</strong> Deaminates target cytosine to uracil ((	ext{C} 	o 	ext{U})), which upon cellular DNA replication resolves into a <strong>(	ext{C}cdot	ext{G} 	o 	ext{T}cdot	ext{A}) transition</strong>.</li>
-          <li><strong>Adenine Base Editors (ABE):</strong> Deaminates target adenine to inosine ((	ext{A} 	o 	ext{I})), which the polymerase reads as guanine, completing an <strong>(	ext{A}cdot	ext{T} 	o 	ext{G}cdot	ext{C}) transition</strong>.</li>
+          <li><strong>Cytidine Base Editors (CBE):</strong> Deaminates target cytosine to uracil ($\text{C} \to \text{U}$), which upon cellular DNA replication resolves into a <strong>(\text{C}cdot\text{G} 	o \text{T}cdot\text{A}) transition</strong>.</li>
+          <li><strong>Adenine Base Editors (ABE):</strong> Deaminates target adenine to inosine ($\text{A} \to \text{I}$), which the polymerase reads as guanine, completing an <strong>(\text{A}cdot\text{T} 	o \text{G}cdot\text{C}) transition</strong>.</li>
         </ul>
 
         <h3 class="subsection-heading">3. Prime Editing: Search-and-Replace Molecular Word Processing</h3>
@@ -1238,7 +1243,7 @@
       <section id="clinical-therapeutics" class="content-section">
         <h2 class="section-heading"><span class="num">8</span> Clinical Therapeutics (Casgevy), Agriculture &amp; Bioethics</h2>
         <h3 class="subsection-heading">The Historic Approval of Casgevy</h3>
-        <p>In late 2023, regulatory agencies (the UK MHRA and US FDA) granted historic approval to <strong>Casgevy (exagamglogene autotemcel)</strong>, the world's first approved CRISPR-based medicine. Developed for patients with sickle cell disease and transfusion-dependent (eta)-thalassemia, Casgevy uses ex vivo electroporation of patient autologous (	ext{CD34}^+) hematopoietic stem cells with Cas9 and an sgRNA targeting the erythroid enhancer of the <em>BCL11A</em> gene. Disruption of this repressor reactivates high-affinity fetal hemoglobin ((	ext{HbF})), preventing red blood cell sickling and eliminating vaso-occlusive crises.</p>
+        <p>In late 2023, regulatory agencies (the UK MHRA and US FDA) granted historic approval to <strong>Casgevy (exagamglogene autotemcel)</strong>, the world's first approved CRISPR-based medicine. Developed for patients with sickle cell disease and transfusion-dependent (\beta)-thalassemia, Casgevy uses ex vivo electroporation of patient autologous (\text{CD34}^+) hematopoietic stem cells with Cas9 and an sgRNA targeting the erythroid enhancer of the <em>BCL11A</em> gene. Disruption of this repressor reactivates high-affinity fetal hemoglobin ((\text{HbF})), preventing red blood cell sickling and eliminating vaso-occlusive crises.</p>
 
         <h3 class="subsection-heading">Off-Target Analysis &amp; Ethical Governance</h3>
         <p>Rigorous pre-clinical validation requires genome-wide off-target profiling using unbiased molecular sequencing technologies: <strong>GUIDE-seq</strong> (Genome-wide Unbiased Identification of DSBs Enabled by sequencing) and <strong>CIRCLE-seq</strong>.</p>

@@ -823,6 +823,26 @@
         el.innerHTML = this.formatMarkdown(el.innerHTML);
       }
     }
+
+    /**
+     * Renders any remaining LaTeX math in a DOM element via KaTeX auto-render if available.
+     */
+    renderElement(el) {
+      if (!el || typeof el !== 'object') return;
+      if (typeof window !== 'undefined' && typeof window.renderMathInElement === 'function') {
+        try {
+          window.renderMathInElement(el, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '\\[', right: '\\]', display: true },
+              { left: '\\(', right: '\\)', display: false },
+              { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false
+          });
+        } catch (_) {}
+      }
+    }
   }
 
   return new ScientificRenderer();

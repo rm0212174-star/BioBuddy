@@ -863,6 +863,11 @@
   }
 
 </style>
+  <!-- KaTeX for Scientific Formula and Equation Rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '\\[', right: '\\]', display: true}, {left: '\\(', right: '\\)', display: false}, {left: '$', right: '$', display: false}]});"></script>
+  <style>.katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }</style>
 </head>
 <body>
   <div class="site-wrap">
@@ -947,7 +952,7 @@
         <p><strong>Sodium Dodecyl Sulfate Polyacrylamide Gel Electrophoresis (SDS-PAGE)</strong>, popularized in its discontinuous format by Ulrich K. Laemmli in 1970, resolves this complication by normalizing two of these variables—intrinsic charge and conformation—allowing proteins to be separated strictly as a linear function of their <strong>molecular mass ((M_r))</strong>.</p>
 
         <h3 class="subsection-heading">The Biophysical Action of SDS</h3>
-        <p>Sodium dodecyl sulfate ((	ext{CH}_3(	ext{CH}_2)_{11}	ext{OSO}_3^-	ext{Na}^+)) is an anionic surfactant possessing a hydrophobic 12-carbon aliphatic tail and a charged hydrophilic sulfate head group:</p>
+        <p>Sodium dodecyl sulfate $\text{CH}_3(\text{CH}_2)_{11}\text{OSO}_3^-\text{Na}^+$ is an anionic surfactant possessing a hydrophobic 12-carbon aliphatic tail and a charged hydrophilic sulfate head group:</p>
         <ul>
           <li><strong>Hydrophobic Denaturation:</strong> The aliphatic hydrocarbon tails insert cooperatively into the hydrophobic core of the polypeptide chain, disrupting non-covalent hydrophobic and electrostatic bonds and causing the protein to unfold into an extended, flexible rod-like conformation.</li>
           <li><strong>Constant Charge-to-Mass Normalization:</strong> Polypeptide chains bind SDS at a remarkably constant stoichiometry of approximately <strong>1.4 grams of SDS per 1.0 gram of protein</strong> (roughly 1 SDS molecule per 2 amino acid residues). Because the negative charge of the bound sulfate groups dwarfs the protein’s intrinsic side-chain charges, all proteins acquire a virtually uniform negative charge density ((approx -0.5) charge units per amino acid).</li>
@@ -1022,9 +1027,9 @@
                 <td>Unfolds tertiary structure into linearized rod and imparts uniform negative charge density.</td>
               </tr>
               <tr>
-                <td><strong>Reducing Agent ((eta)-ME or DTT)</strong></td>
-                <td>5% (v/v) (eta)-mercaptoethanol or 50–100 mM Dithiothreitol</td>
-                <td>Cleaves covalent intra-chain and inter-chain disulfide bonds ((-	ext{S}-	ext{S}-) to (2,-	ext{SH})), resolving multi-subunit oligomers into single monomeric polypeptides.</td>
+                <td><strong>Reducing Agent ((\beta)-ME or DTT)</strong></td>
+                <td>5% (v/v) (\beta)-mercaptoethanol or 50–100 mM Dithiothreitol</td>
+                <td>Cleaves covalent intra-chain and inter-chain disulfide bonds ($-\text{S}-\text{S}-$ to $2\ -\text{SH}$), resolving multi-subunit oligomers into single monomeric polypeptides.</td>
               </tr>
               <tr>
                 <td><strong>Glycerol or Sucrose</strong></td>
@@ -1062,15 +1067,15 @@
         <h3 class="subsection-heading">1. The Stacking Gel (pH 6.8, 4% Polyacrylamide)</h3>
         <p>The stacking gel serves exclusively to concentrate dilute, variable-volume protein samples into an ultra-sharp, razor-thin starting band (&lt;1 mm thick) before sieving begins. This is driven by the physical phenomenon of <strong>isotachophoresis</strong>:</p>
         <ul>
-          <li><strong>Leading Ion ((	ext{Cl}^-)):</strong> The stacking gel is cast in 125 mM Tris-HCl at pH 6.8. Fully dissociated chloride ions have high electrophoretic mobility and migrate rapidly toward the positive anode ahead of all other anions.</li>
-          <li><strong>Trailing Ion (Glycine):</strong> The running buffer contains Tris and glycine. At pH 6.8, near the isoelectric point of glycine ((	ext{pI} = 5.97)), the majority of glycine molecules exist as neutral zwitterions ((^+	ext{H}_3	ext{N}-	ext{CH}_2-	ext{COO}^-)), with only a tiny fraction carrying a negative charge. Consequently, glycine moves with extraordinarily sluggish mobility.</li>
-          <li><strong>The Moving Boundary:</strong> A steep localized electric field gradient ((E = J / sigma)) develops between the fast-moving (	ext{Cl}^-) front and the slow-moving glycine front. The negatively charged SDS-protein complexes have an intermediate mobility: faster than neutral glycine, but slower than chloride. Trapped between the two ion fronts, all protein molecules are compressed into a razor-thin stack at the interface.</li>
+          <li><strong>Leading Ion $\text{Cl}^-$:</strong> The stacking gel is cast in 125 mM Tris-HCl at pH 6.8. Fully dissociated chloride ions have high electrophoretic mobility and migrate rapidly toward the positive anode ahead of all other anions.</li>
+          <li><strong>Trailing Ion (Glycine):</strong> The running buffer contains Tris and glycine. At pH 6.8, near the isoelectric point of glycine ((\text{pI} = 5.97)), the majority of glycine molecules exist as neutral zwitterions ((^+\text{H}_3\text{N}-\text{CH}_2-\text{COO}^-)), with only a tiny fraction carrying a negative charge. Consequently, glycine moves with extraordinarily sluggish mobility.</li>
+          <li><strong>The Moving Boundary:</strong> A steep localized electric field gradient ($E = J / \sigma$) develops between the fast-moving (\text{Cl}^-) front and the slow-moving glycine front. The negatively charged SDS-protein complexes have an intermediate mobility: faster than neutral glycine, but slower than chloride. Trapped between the two ion fronts, all protein molecules are compressed into a razor-thin stack at the interface.</li>
         </ul>
 
         <h3 class="subsection-heading">2. The Resolving Gel (pH 8.8, 6% – 18% Polyacrylamide)</h3>
         <p>When the stacked protein band crosses the boundary into the resolving gel (cast in 375 mM Tris-HCl at pH 8.8):</p>
         <ul>
-          <li>The higher pH causes glycine to deprotonate into fully charged glycinate anions ((	ext{H}_2	ext{N}-	ext{CH}_2-	ext{COO}^-)).</li>
+          <li>The higher pH causes glycine to deprotonate into fully charged glycinate anions $\text{H}_2\text{N}-\text{CH}_2-\text{COO}^-$.</li>
           <li>Glycinate mobility surges dramatically, rapidly overtaking both the proteins and the chloride front.</li>
           <li>The voltage gradient equalizes across the gel, and proteins enter the denser polyacrylamide meshwork, separating purely according to <strong>molecular sieving (size exclusion)</strong>.</li>
         </ul>
@@ -1081,13 +1086,13 @@
         <h2 class="section-heading"><span class="num">4</span> Polyacrylamide Gel Matrix Polymerization Chemistry</h2>
         <p>Polyacrylamide gels are generated by the free-radical vinyl copolymerization of two chemical monomers:</p>
         <ol>
-          <li><strong>Acrylamide ((	ext{CH}_2=	ext{CH}-	ext{CO}-	ext{NH}_2)):</strong> Polymerizes into long, linear polyacrylamide polymer backbones.</li>
+          <li><strong>Acrylamide $\text{CH}_2=\text{CH}-\text{CO}-\text{NH}_2$:</strong> Polymerizes into long, linear polyacrylamide polymer backbones.</li>
           <li><strong>(N,N')-Methylenebisacrylamide (Bisacrylamide):</strong> A bifunctional monomer containing two vinyl groups that forms covalent cross-links between parallel polyacrylamide chains, establishing a porous three-dimensional lattice.</li>
         </ol>
 
         <h3 class="subsection-heading">The Catalytic Initiation System</h3>
         <ul>
-          <li><strong>Ammonium Persulfate (APS):</strong> Decomposes homolytically in aqueous solution to yield sulfate free radicals: (	ext{S}_2	ext{O}_8^{2-} longrightarrow 2,	ext{SO}_4^{ullet-}).</li>
+          <li><strong>Ammonium Persulfate (APS):</strong> Decomposes homolytically in aqueous solution to yield sulfate free radicals: (\text{S}_2\text{O}_8^{2-} longrightarrow 2,\text{SO}_4^{ullet-}).</li>
           <li><strong>Tetramethylethylenediamine (TEMED):</strong> A tertiary aliphatic amine that stabilizes sulfate free radicals and dramatically accelerates free-radical propagation to initiate acrylamide double-bond addition.</li>
         </ul>
 
@@ -1096,7 +1101,7 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
             Critical Laboratory Caution: Atmospheric Oxygen Inhibition
           </div>
-          <p>Molecular oxygen ((	ext{O}_2)) is a potent free-radical scavenger that terminates growing polyacrylamide chains and inhibits polymerization. When casting resolving gels, immediately overlay the monomer solution with water or isopropanol to exclude atmospheric air, ensuring a perfectly horizontal, flat gel interface.</p>
+          <p>Molecular oxygen $\text{O}_2$ is a potent free-radical scavenger that terminates growing polyacrylamide chains and inhibits polymerization. When casting resolving gels, immediately overlay the monomer solution with water or isopropanol to exclude atmospheric air, ensuring a perfectly horizontal, flat gel interface.</p>
         </div>
       </section>
 
@@ -1226,7 +1231,7 @@
 </svg>
           </div>
           <div class="figure-caption">
-            <strong>Figure 1: Architecture and Ion Dynamics of the Laemmli SDS-PAGE System.</strong> Illustrating vertical glass cassette mounting, cathode (-) to anode (+) electrical polarity, the low-density stacking gel (pH 6.8) concentrating proteins via (	ext{Cl}^-) and glycine isotachophoresis, and the resolving gel (pH 8.8) sieving proteins according to molecular weight relative to calibrated protein standards.
+            <strong>Figure 1: Architecture and Ion Dynamics of the Laemmli SDS-PAGE System.</strong> Illustrating vertical glass cassette mounting, cathode (-) to anode (+) electrical polarity, the low-density stacking gel (pH 6.8) concentrating proteins via (\text{Cl}^-) and glycine isotachophoresis, and the resolving gel (pH 8.8) sieving proteins according to molecular weight relative to calibrated protein standards.
           </div>
         </div>
       </section>
@@ -1237,8 +1242,8 @@
         <p>Within the linear fractionation range of a polyacrylamide gel, the logarithm of a protein’s molecular weight ((log_{10} M_r)) is inversely proportional to its relative electrophoretic mobility ((R_f)):</p>
 
         <div class="formula-box">
-          $$R_f = rac{	ext{Distance migrated by protein band (mm)}}{	ext{Distance migrated by tracking dye front (mm)}}$$
-          $$log_{10}(M_r) = -m cdot R_f + c$$
+          $$R_f = \frac{\text{Distance migrated by protein band (mm)}}{\text{Distance migrated by tracking dye front (mm)}}$$
+          $$\log_{10}(M_r) = -m \cdot R_f + c$$
           <div class="formula-caption">Standard curve mathematical formulation for molecular weight determination</div>
         </div>
 
@@ -1256,7 +1261,7 @@
               <tr>
                 <td><strong>7.5%</strong></td>
                 <td>45 kDa – 220 kDa</td>
-                <td>Myosin (205 kDa), (eta)-galactosidase (116 kDa), Phosphorylase b (97 kDa)</td>
+                <td>Myosin (205 kDa), (\beta)-galactosidase (116 kDa), Phosphorylase b (97 kDa)</td>
               </tr>
               <tr>
                 <td><strong>10.0%</strong></td>
@@ -1425,7 +1430,7 @@
         <p>Following electrophoresis, proteins embedded within the gel matrix are visualized or transferred for analytical interrogation:</p>
         <ul>
           <li><strong>Coomassie Brilliant Blue (R-250 / G-250):</strong> The gold-standard routine stain. Fixes proteins in 40% methanol / 10% acetic acid while sulfonic acid groups bind basic amino acids (Arg, Lys, His) via electrostatic and hydrophobic interactions. Detection limit: <strong>10–50 ng per band</strong>.</li>
-          <li><strong>Silver Staining:</strong> Ultra-sensitive method based on the reduction of silver ions ((	ext{Ag}^+)) to metallic elemental silver grains on protein surfaces. Detection limit: <strong>0.5–2 ng per band</strong> (approx. 50-fold more sensitive than Coomassie).</li>
+          <li><strong>Silver Staining:</strong> Ultra-sensitive method based on the reduction of silver ions $\text{Ag}^+$ to metallic elemental silver grains on protein surfaces. Detection limit: <strong>0.5–2 ng per band</strong> (approx. 50-fold more sensitive than Coomassie).</li>
           <li><strong>Western Blotting:</strong> Electroblotting transfer from gel onto PVDF (polyvinylidene difluoride) or nitrocellulose membranes, followed by immunodetection with monoclonal/polyclonal primary antibodies and secondary enzyme-conjugated probes (HRP, AP).</li>
           <li><strong>Mass Spectrometry (LC-MS/MS):</strong> In-gel tryptic digestion of excised Coomassie bands, followed by peptide extraction and sequencing via Matrix-Assisted Laser Desorption/Ionization (MALDI-TOF) or electrospray ionization tandem MS.</li>
         </ul>

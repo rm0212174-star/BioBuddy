@@ -588,6 +588,11 @@
   .ref-list strong { color: var(--text-main); }
 
 </style>
+  <!-- KaTeX for Scientific Formula and Equation Rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '\\[', right: '\\]', display: true}, {left: '\\(', right: '\\)', display: false}, {left: '$', right: '$', display: false}]});"></script>
+  <style>.katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }</style>
 </head>
 <body>
 
@@ -1256,7 +1261,7 @@
 
         <div class="formula-callout">
           <div class="formula-title">Ligation Molar Mass Calculation Formula</div>
-          $$	ext{Insert Mass (ng)} = left(rac{	ext{Vector Mass (ng)} 	imes 	ext{Insert Length (bp)}}{	ext{Vector Length (bp)}}ight) 	imes (	ext{Insert : Vector Molar Ratio})$$
+          $$\text{Insert Mass (ng)} = \left(\frac{\text{Vector Mass (ng)} \times \text{Insert Length (bp)}}{\text{Vector Length (bp)}}\right) \times (\text{Insert : Vector Molar Ratio})$$
         </div>
 
         <!-- Examination Problem Box -->
@@ -1384,10 +1389,10 @@
 
         <div class="formula-callout">
           <div class="formula-title">Oxygen Transfer Rate (OTR) &amp; Volumetric Mass Transfer Coefficient</div>
-          $$	ext{OTR} = k_L a (C^* - C_L)$$
-          $$	ext{OUR} = q_{O2} X$$
-          At steady state without oxygen limitation: $	ext{OTR} = 	ext{OUR}$, therefore:
-          $$k_L a = rac{q_{O2} X}{C^* - C_L}$$
+          $$\text{OTR} = k_L a (C^* - C_L)$$
+          $$\text{OUR} = q_{\text{O}_2} X$$
+          At steady state without oxygen limitation: $\text{OTR} = \text{OUR}$, therefore:
+          $$k_L a = \frac{q_{\text{O}_2} X}{C^* - C_L}$$
           where:
           <br>• <strong>k<sub>L</sub></strong> is the liquid-film mass transfer coefficient (m/h).
           <br>• <strong>a</strong> is the specific gas-liquid interfacial area per unit broth volume (m<sup>2</sup>/m<sup>3</sup>).
@@ -1715,7 +1720,7 @@ Equation:         y = 0.0322x + 0.0018
 R² Coefficient:   0.9992 (High linearity within 0 - 25 µg/mL dynamic range)</code></pre>
           <div class="calc-box" style="background:var(--color-primary-light); border-left:4px solid var(--color-primary); padding:0.75rem 1rem; border-radius:0 4px 4px 0; font-size:0.88rem; margin-top:0.75rem;">
             <strong>Unknown Sample Calculation:</strong> An unknown cell lysate yields $A_{595} = 0.420$. Applying the standard curve equation:
-            $$x = rac{y - c}{m} = rac{0.420 - 0.0018}{0.0322} = mathbf{12.99; mu g/mL}$$
+            $$x = \frac{y - c}{m} = \frac{0.420 - 0.0018}{0.0322} = \mathbf{12.99\ \mu\text{g/mL}}$$
           </div>
         </div>
 
@@ -1725,7 +1730,7 @@ R² Coefficient:   0.9992 (High linearity within 0 - 25 µg/mL dynamic range)</c
             <h3 style="font-size:1.15rem; color:var(--text-main); margin:0 0 0.4rem 0;">11.9 BioExcel: Benchtop Calculation Engine</h3>
             <span class="protocol-tag">Laboratory Reagent Calculator</span>
           </div>
-          <p><strong>Underlying Algorithm &amp; Function:</strong> Executes automated multi-unit dimensional analysis for four critical benchtop operations: buffer dilution ($C_1 V_1 = C_2 V_2$), molarity mass calculation ($m = M 	imes V 	imes MW$), spectrophotometric Beer-Lambert quantification ($A = arepsilon c l$), and replicate normalization.</p>
+          <p><strong>Underlying Algorithm &amp; Function:</strong> Executes automated multi-unit dimensional analysis for four critical benchtop operations: buffer dilution ($C_1 V_1 = C_2 V_2$), molarity mass calculation ($m = M \times V \times MW$), spectrophotometric Beer-Lambert quantification ($A = arepsilon c l$), and replicate normalization.</p>
           <div class="table-responsive" style="margin-top:0.5rem;">
             <table class="scientific-table">
               <thead>
@@ -1751,8 +1756,8 @@ R² Coefficient:   0.9992 (High linearity within 0 - 25 µg/mL dynamic range)</c
                 </tr>
                 <tr>
                   <td><strong>Beer-Lambert Absorbance</strong></td>
-                  <td>$A = 0.680$<br>$arepsilon = 6,630; 	ext{M}^{-1}	ext{cm}^{-1}$<br>Path: $1.0; 	ext{cm}$</td>
-                  <td><strong>Concentration = 102.56 µM</strong> ($1.026 	imes 10^{-4}; 	ext{M}$).</td>
+                  <td>$A = 0.680$<br>$\varepsilon = 6{,}630\ \text{M}^{-1}\text{cm}^{-1}$<br>Path: $1.0\ \text{cm}$</td>
+                  <td><strong>Concentration = 102.56 µM</strong> ($1.026 \times 10^{-4}\ \text{M}$).</td>
                   <td>Assumes absorbance within linear photodiode range ($0.1 &lt; A &lt; 1.0$).</td>
                 </tr>
                 <tr>
@@ -1805,12 +1810,12 @@ R² Coefficient:   0.9992 (High linearity within 0 - 25 µg/mL dynamic range)</c
             <h3 style="font-size:1.1rem; color:var(--text-main); margin:0;">12.2 Agarose Gel Electrophoresis of Double-Stranded DNA (1.0% w/v)</h3>
             <span class="protocol-tag">Molecular Biology SOP-02</span>
           </div>
-          <p style="font-size:0.9rem; margin-top:0.5rem;"><strong>Principle:</strong> Sieving matrix separating negatively charged phosphate backbones of DNA fragments under a uniform electric field, inversely proportional to $log_{10}(	ext{base pairs})$.</p>
+          <p style="font-size:0.9rem; margin-top:0.5rem;"><strong>Principle:</strong> Sieving matrix separating negatively charged phosphate backbones of DNA fragments under a uniform electric field, inversely proportional to $log_{10}(\text{base pairs})$.</p>
           <div style="font-size:0.88rem; margin-top:0.5rem;">
             <strong>Procedure:</strong>
             <br>1. Weigh 1.0 g molecular-biology grade agarose powder into an Erlenmeyer flask. Add 100 mL 1&times; TAE buffer (40 mM Tris, 20 mM Acetic acid, 1 mM EDTA).
             <br>2. Microwave on medium power for 1.5–2 min, swirling intermittently until agarose crystals are completely dissolved and liquid is optical crystal-clear.
-            <br>3. Cool solution to ~50–55°C (comfortable to hold with gloved hand). Add 5 µL GelRed or Ethidium Bromide ($10; 	ext{mg/mL}$) and mix gently to avoid microbubbles.
+            <br>3. Cool solution to ~50–55°C (comfortable to hold with gloved hand). Add 5 µL GelRed or Ethidium Bromide (10 mg/mL) and mix gently to avoid microbubbles.
             <br>4. Pour into casting tray with well comb installed. Allow 30–40 min to fully polymerize at room temperature.
             <br>5. Place gel in electrophoresis tank filled with 1&times; TAE buffer submerged 2–3 mm beneath liquid surface.
             <br>6. Mix DNA samples with 6&times; loading dye (containing bromophenol blue and glycerol). Load samples along with a calibrated 1 kb DNA ladder.
@@ -1831,7 +1836,7 @@ R² Coefficient:   0.9992 (High linearity within 0 - 25 µg/mL dynamic range)</c
             <br>2. Pipette 20 µL of each standard and experimental sample in triplicate into a 96-well microplate.
             <br>3. Add 200 µL Bradford reagent (Coomassie G-250 in phosphoric acid and methanol) to each well. Mix gently by tapping.
             <br>4. Incubate at room temperature (22–25°C) for 10 min protected from direct light.
-            <br>5. Measure absorbance at 595 nm on a microplate spectrophotometer. Subtract blank (0 µg/mL BSA). Calculate unknown concentrations using linear regression line ($R^2 ge 0.99$).
+            <br>5. Measure absorbance at 595 nm on a microplate spectrophotometer. Subtract blank (0 µg/mL BSA). Calculate unknown concentrations using linear regression line ($R^2 \ge 0.99$).
           </div>
         </div>
 
@@ -1841,7 +1846,7 @@ R² Coefficient:   0.9992 (High linearity within 0 - 25 µg/mL dynamic range)</c
             <h3 style="font-size:1.1rem; color:var(--text-main); margin:0;">12.4 Chemically Competent E. coli Heat-Shock Transformation</h3>
             <span class="protocol-tag">Genetic Engineering SOP-04</span>
           </div>
-          <p style="font-size:0.9rem; margin-top:0.5rem;"><strong>Principle:</strong> Divalent cation ($CaCl_2$) incubation shields negative charges on bacterial lipopolysaccharides and DNA phosphates. A transient thermal pulse ($42^circ	ext{C}$) disrupts outer membrane potential, driving plasmid uptake.</p>
+          <p style="font-size:0.9rem; margin-top:0.5rem;"><strong>Principle:</strong> Divalent cation (CaCl<sub>2</sub>) incubation shields negative charges on bacterial lipopolysaccharides and DNA phosphates. A transient thermal pulse (42°C) disrupts outer membrane potential, driving plasmid uptake.</p>
           <div style="font-size:0.88rem; margin-top:0.5rem;">
             <strong>Procedure:</strong>
             <br>1. Thaw an aliquot of chemically competent <em>E. coli</em> cells (DH5α or TOP10, ~50 µL) slowly on wet ice for 10–15 min.
@@ -1849,7 +1854,7 @@ R² Coefficient:   0.9992 (High linearity within 0 - 25 µg/mL dynamic range)</c
             <br>3. Incubate on ice for 30 min.
             <br>4. Heat-shock in water bath calibrated precisely to <strong>42.0°C for exactly 45 seconds</strong>.
             <br>5. Return tube immediately to wet ice for 2 minutes to stabilize membrane lipid bilayer.
-            <br>6. Aseptically add 950 µL of SOC medium (2% tryptone, 0.5% yeast extract, 10 mM NaCl, 2.5 mM KCl, 10 mM $MgCl_2$, 20 mM glucose).
+            <br>6. Aseptically add 950 µL of SOC medium (2% tryptone, 0.5% yeast extract, 10 mM NaCl, 2.5 mM KCl, 10 mM MgCl<sub>2</sub>, 20 mM glucose).
             <br>7. Shake horizontally at 225 rpm at 37°C for 60 min to express antibiotic resistance beta-lactamase or aminoglycoside phosphotransferase.
             <br>8. Spread 100 µL of transformation broth onto selective LB agar plates with appropriate antibiotic. Incubate inverted at 37°C for 16–18 hours.
           </div>
@@ -1872,10 +1877,10 @@ R² Coefficient:   0.9992 (High linearity within 0 - 25 µg/mL dynamic range)</c
             </thead>
             <tbody>
               <tr><td><strong>1. Allosteric Regulation</strong></td><td>Modulation of enzymatic catalytic activity through non-covalent ligand binding at a distinct regulatory site other than the active site, inducing conformational shifts between T (tense) and R (relaxed) states.</td></tr>
-              <tr><td><strong>2. Annealing Temperature ($T_a$)</strong></td><td>The optimized temperature in a PCR thermal cycle (typically $T_m - 5^circ	ext{C}$) allowing specific thermodynamic hybridization of single-stranded oligonucleotide primers to complementary template DNA without non-specific mispriming.</td></tr>
+              <tr><td><strong>2. Annealing Temperature ($T_a$)</strong></td><td>The optimized temperature in a PCR thermal cycle (typically $T_m - 5^\\circ\\text{C}$) allowing specific thermodynamic hybridization of single-stranded oligonucleotide primers to complementary template DNA without non-specific mispriming.</td></tr>
               <tr><td><strong>3. Bioreactor Scale-Up</strong></td><td>The biochemical engineering methodology of translating fermentation vessel geometries from laboratory scale to industrial volumes while maintaining invariant volumetric mass transfer coefficient ($k_L a$), shear stress, or power consumption per unit volume ($P/V$).</td></tr>
               <tr><td><strong>4. Cas9 Endonuclease</strong></td><td>A dual-RNA-guided bacterial endonuclease from <em>Streptococcus pyogenes</em> that introduces blunt double-stranded DNA breaks precisely 3 base pairs upstream of a 5'-NGG protospacer adjacent motif (PAM).</td></tr>
-              <tr><td><strong>5. Chemostat</strong></td><td>A continuous open bioreactor culture system in which fresh nutrient medium is introduced at a constant volumetric dilution rate ($D$) while culture broth is harvested at an identical rate, establishing steady-state cellular growth where $mu = D$.</td></tr>
+              <tr><td><strong>5. Chemostat</strong></td><td>A continuous open bioreactor culture system in which fresh nutrient medium is introduced at a constant volumetric dilution rate ($D$) while culture broth is harvested at an identical rate, establishing steady-state cellular growth where $\mu = D$.</td></tr>
               <tr><td><strong>6. Codon Optimization</strong></td><td>Synonymous mutagenesis of a recombinant coding sequence to match the preferential tRNA abundance and codon bias of a heterologous expression host, dramatically elevating translational elongation efficiency.</td></tr>
               <tr><td><strong>7. Critical Quality Attributes (CQAs)</strong></td><td>Physical, chemical, biological, or microbiological properties of a biotherapeutic drug substance (e.g., monoclonal antibody glycosylation profiling) that must remain within defined specifications to ensure patient safety and efficacy.</td></tr>
               <tr><td><strong>8. Decimal Reduction Time (D-Value)</strong></td><td>The exposure duration (in minutes) at a designated lethal temperature required to reduce a viable microbial or bacterial spore population by 90% (one logarithmic decade or $1log_{10}$).</td></tr>
@@ -1887,13 +1892,13 @@ R² Coefficient:   0.9992 (High linearity within 0 - 25 µg/mL dynamic range)</c
               <tr><td><strong>14. Glycosylation</strong></td><td>A complex enzymatic post-translational modification attaching oligosaccharide glycans to specific asparagine residues (N-linked) or serine/threonine residues (O-linked), critical for biotherapeutic monoclonal antibody half-life and Fc-effector function.</td></tr>
               <tr><td><strong>15. Hybridoma Technology</strong></td><td>The somatic cell fusion of antibody-producing splenic B lymphocytes with immortalized myeloma cells, followed by HAT selection, creating clonal immortalized cell lines synthesizing uniform monoclonal antibodies.</td></tr>
               <tr><td><strong>16. Inclusion Bodies</strong></td><td>Dense, insoluble aggregates of misfolded recombinant proteins that form in the bacterial cytoplasm (e.g., <em>E. coli</em>) during high-level heterologous overexpression, requiring chaotropic solubilization (urea/guanidine-HCl) and refolding.</td></tr>
-              <tr><td><strong>17. Michaelis Constant ($K_m$)</strong></td><td>The substrate concentration at which an enzyme-catalyzed reaction proceeds at exactly half of its theoretical maximum velocity ($0.5 V_{max}$), reflecting inverse apparent enzyme-substrate affinity under Briggs-Haldane steady-state assumptions.</td></tr>
+              <tr><td><strong>17. Michaelis Constant ($K_m$)</strong></td><td>The substrate concentration at which an enzyme-catalyzed reaction proceeds at exactly half of its theoretical maximum velocity ($0.5\ V_{\max}$), reflecting inverse apparent enzyme-substrate affinity under Briggs-Haldane steady-state assumptions.</td></tr>
               <tr><td><strong>18. Okazaki Fragments</strong></td><td>Short, enzymatically synthesized lagging-strand DNA segments (1,000–2,000 nt in prokaryotes; 100–200 nt in eukaryotes) initiated by RNA primers and subsequently sealed into continuous phosphodiester strands by DNA ligase.</td></tr>
               <tr><td><strong>19. Polymerase Chain Reaction (PCR)</strong></td><td>An in vitro molecular amplification technology utilizing repetitive cycles of thermal denaturation, sequence-specific primer annealing, and thermostable DNA polymerase extension to generate millions of amplicon copies from minute template quantities.</td></tr>
               <tr><td><strong>20. Polyacrylamide Gel Electrophoresis (PAGE)</strong></td><td>An analytical separation technique using crosslinked acrylamide-bisacrylamide matrices to resolve charged macromolecules based on molecular sieve properties under an applied electrical potential.</td></tr>
               <tr><td><strong>21. Recombinant DNA (rDNA)</strong></td><td>A composite DNA molecule formed by laboratory in vitro genetic recombination combining genetic material from multiple biological origins that would not naturally occur together in nature.</td></tr>
               <tr><td><strong>22. Restriction Endonuclease (Type II)</strong></td><td>Bacterial defense enzymes that recognize specific symmetrical, palindromic 4–8 bp double-stranded DNA motifs and cleave both phosphodiester backbones at precise positions, generating sticky or blunt ends.</td></tr>
-              <tr><td><strong>23. RT-qPCR ($2^{-DeltaDelta C_t}$)</strong></td><td>Reverse Transcription quantitative Polymerase Chain Reaction coupled with real-time fluorophore monitoring to quantify relative target gene expression normalized against an invariant endogenous reference gene (e.g., GAPDH).</td></tr>
+              <tr><td><strong>23. RT-qPCR ($2^{-\Delta\Delta C_t}$)</strong></td><td>Reverse Transcription quantitative Polymerase Chain Reaction coupled with real-time fluorophore monitoring to quantify relative target gene expression normalized against an invariant endogenous reference gene (e.g., GAPDH).</td></tr>
               <tr><td><strong>24. Six-Frame Translation</strong></td><td>The computational translation of an unknown double-stranded nucleotide sequence across all three reading frames on both forward and reverse-complement strands to reveal open reading frames and coding capacity.</td></tr>
               <tr><td><strong>25. Volumetric Mass Transfer Coefficient ($k_L a$)</strong></td><td>A transport phenomenon rate constant ($h^{-1}$ or $s^{-1}$) characterizing the rate of gas-liquid interfacial oxygen dissolution into liquid fermentation broth, governing the maximum sustainable aerobic cell density in bioreactors.</td></tr>
             </tbody>
@@ -1924,8 +1929,8 @@ R² Coefficient:   0.9992 (High linearity within 0 - 25 µg/mL dynamic range)</c
           </div>
           <div class="exam-question" style="font-size:0.92rem;">
             <strong>Kinetics Comparison:</strong>
-            <br>&bull; <strong>Competitive Inhibition:</strong> The inhibitor resembles the substrate and binds mutually exclusively to the free enzyme active site ($E$). It increases apparent $K_m$ ($K_m' = alpha K_m$) but does not alter $V_{max}$, because saturating substrate concentrations outcompete the inhibitor.
-            <br>&bull; <strong>Non-Competitive Inhibition:</strong> The inhibitor binds with identical affinity to both free enzyme ($E$) and enzyme-substrate complex ($ES$) at an allosteric site ($K_I = K_I'$). It decreases $V_{max}$ ($V_{max}' = V_{max} / alpha$) because inactive $ESI$ complexes cannot proceed to catalytic turnover, while apparent $K_m$ remains unchanged.
+            <br>&bull; <strong>Competitive Inhibition:</strong> The inhibitor resembles the substrate and binds mutually exclusively to the free enzyme active site ($E$). It increases apparent $K_m$ ($K_m' = \alpha K_m$) but does not alter $V_{max}$, because saturating substrate concentrations outcompete the inhibitor.
+            <br>&bull; <strong>Non-Competitive Inhibition:</strong> The inhibitor binds with identical affinity to both free enzyme ($E$) and enzyme-substrate complex ($ES$) at an allosteric site ($K_I = K_I'$). It decreases $V_{max}$ ($V_{\max}' = V_{\max} / \alpha$) because inactive $ESI$ complexes cannot proceed to catalytic turnover, while apparent $K_m$ remains unchanged.
           </div>
         </div>
 
@@ -1935,7 +1940,7 @@ R² Coefficient:   0.9992 (High linearity within 0 - 25 µg/mL dynamic range)</c
             <span class="exam-tag">PCR &amp; Recombinant DNA</span>
           </div>
           <div class="exam-question" style="font-size:0.92rem;">
-            <strong>Thermodynamic Explanation:</strong> While 1–2 G or C bases at the 3' terminus provide desirable stability ("GC clamp") to initiate Taq polymerase extension, more than 3 consecutive G/C bases create excessive terminal binding energy ($Delta G < -4; 	ext{kcal/mol}$). This promotes primer-dimer formation, stable self-hairpin duplexes, and mispriming on non-target GC-rich genomic regions, leading to non-specific amplicon artifacts.
+            <strong>Thermodynamic Explanation:</strong> While 1–2 G or C bases at the 3' terminus provide desirable stability ("GC clamp") to initiate Taq polymerase extension, more than 3 consecutive G/C bases create excessive terminal binding energy ($\Delta G < -4\ \text{kcal/mol}$). This promotes primer-dimer formation, stable self-hairpin duplexes, and mispriming on non-target GC-rich genomic regions, leading to non-specific amplicon artifacts.
           </div>
         </div>
 
@@ -1946,8 +1951,8 @@ R² Coefficient:   0.9992 (High linearity within 0 - 25 µg/mL dynamic range)</c
           </div>
           <div class="exam-question" style="font-size:0.92rem;">
             <strong>Mechanistic Distinction:</strong>
-            <br>&bull; <strong>Type II enzymes</strong> possess separate endonuclease and methylase activities, require only $Mg^{2+}$ as cofactor (no ATP), and cleave phosphodiester bonds symmetrically <em>within or immediately adjacent to</em> their specific 4–8 bp palindromic recognition sequences, yielding predictable, uniform DNA fragments ideal for molecular cloning.
-            <br>&bull; <strong>Type I and III enzymes</strong> are multifunctional enzyme complexes requiring ATP, S-adenosylmethionine (SAM), and $Mg^{2+}$, and they cleave DNA at variable, non-specific locations hundreds to thousands of base pairs away from their recognition sites, rendering them useless for precision recombinant cloning.
+            <br>&bull; <strong>Type II enzymes</strong> possess separate endonuclease and methylase activities, require only Mg<sup>2+</sup> as cofactor (no ATP), and cleave phosphodiester bonds symmetrically <em>within or immediately adjacent to</em> their specific 4–8 bp palindromic recognition sequences, yielding predictable, uniform DNA fragments ideal for molecular cloning.
+            <br>&bull; <strong>Type I and III enzymes</strong> are multifunctional enzyme complexes requiring ATP, S-adenosylmethionine (SAM), and Mg<sup>2+</sup>, and they cleave DNA at variable, non-specific locations hundreds to thousands of base pairs away from their recognition sites, rendering them useless for precision recombinant cloning.
           </div>
         </div>
 
@@ -1958,8 +1963,8 @@ R² Coefficient:   0.9992 (High linearity within 0 - 25 µg/mL dynamic range)</c
           </div>
           <div class="exam-question" style="font-size:0.92rem;">
             <strong>Statistical Distinction:</strong>
-            <br>&bull; The <strong>Bit Score ($S'$)</strong> is an intrinsic measure of alignment sequence similarity, normalized against the scoring system parameters ($lambda, K$); it depends solely on the sequence quality and is independent of database size.
-            <br>&bull; The <strong>Expect Value (E-value)</strong> ($E = m cdot n cdot 2^{-S'}$) accounts for the statistical search space: as the database size ($n$) expands, the number of random alignments increases, so the E-value increases proportionally for an identical bit score. E-value directly quantifies false-discovery likelihood.
+            <br>&bull; The <strong>Bit Score ($S'$)</strong> is an intrinsic measure of alignment sequence similarity, normalized against the scoring system parameters ($\lambda, K$); it depends solely on the sequence quality and is independent of database size.
+            <br>&bull; The <strong>Expect Value (E-value)</strong> ($E = m \cdot n \cdot 2^{-S'}$) accounts for the statistical search space: as the database size ($n$) expands, the number of random alignments increases, so the E-value increases proportionally for an identical bit score. E-value directly quantifies false-discovery likelihood.
           </div>
         </div>
       </article>

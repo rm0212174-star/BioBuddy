@@ -863,6 +863,11 @@
   }
 
 </style>
+  <!-- KaTeX for Scientific Formula and Equation Rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '\\[', right: '\\]', display: true}, {left: '\\(', right: '\\)', display: false}, {left: '$', right: '$', display: false}]});"></script>
+  <style>.katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }</style>
 </head>
 <body>
   <div class="site-wrap">
@@ -944,7 +949,7 @@
         <h2 class="section-heading"><span class="num">1</span> Evolutionary Significance &amp; Compartmentalization</h2>
         <p><strong>Glycolysis</strong> (from the Greek <em>glykys</em>, sweet, and <em>lysis</em>, splitting), often designated the <strong>Embden-Meyerhof-Parnas (EMP) pathway</strong> in honor of Gustav Embden, Otto Meyerhof, and Jakub Karol Parnas, is the ancient metabolic sequence that catabolizes one six-carbon molecule of D-glucose into two three-carbon molecules of pyruvate.</p>
         
-        <p>Evolving over 3.5 billion years ago in primordial anaerobic prokaryotes prior to the Great Oxidation Event, glycolysis requires zero molecular oxygen ((	ext{O}_2)) and is completely compartmentalized within the aqueous <strong>cytosol</strong> of virtually all living organisms—from primitive archaebacteria to mammalian hepatocytes and erythrocytes.</p>
+        <p>Evolving over 3.5 billion years ago in primordial anaerobic prokaryotes prior to the Great Oxidation Event, glycolysis requires zero molecular oxygen ((\text{O}_2)) and is completely compartmentalized within the aqueous <strong>cytosol</strong> of virtually all living organisms—from primitive archaebacteria to mammalian hepatocytes and erythrocytes.</p>
 
         <p>In addition to producing high-energy adenosine triphosphate (ATP) and reducing equivalents of nicotinamide adenine dinucleotide (NADH), the glycolytic pathway generates vital metabolic branch-point intermediates, including Glucose-6-phosphate (feeding the Pentose Phosphate Pathway for NADPH and ribose-5-phosphate synthesis) and Dihydroxyacetone phosphate (supplying glycerol-3-phosphate for triacylglycerol and phospholipid biosynthesis).</p>
       </section>
@@ -952,21 +957,21 @@
       <!-- Section 2 -->
       <section id="net-equation" class="content-section">
         <h2 class="section-heading"><span class="num">2</span> Stoichiometry, Net Chemical Balance &amp; Thermodynamics</h2>
-        <p>The overall degradation of D-glucose to pyruvate is an exergonic process coupled to the endergonic generation of ATP from ADP and inorganic phosphate ((	ext{P}_i)):</p>
+        <p>The overall degradation of D-glucose to pyruvate is an exergonic process coupled to the endergonic generation of ATP from ADP and inorganic phosphate ((\text{P}_i)):</p>
 
         <div class="formula-box">
-          $$	ext{D-Glucose} + 2	ext{NAD}^+ + 2	ext{ADP} + 2	ext{P}_i longrightarrow 2	ext{Pyruvate} + 2	ext{NADH} + 2	ext{H}^+ + 2	ext{ATP} + 2	ext{H}_2	ext{O}$$
+          $\text{D-Glucose} + 2\text{NAD}^+ + 2\text{ADP} + 2\text{P}_i \longrightarrow 2\text{Pyruvate} + 2\text{NADH} + 2\text{H}^+ + 2\text{ATP} + 2\text{H}_2\text{O}$
           <div class="formula-caption">Net stoichiometric equation of the Embden-Meyerhof-Parnas glycolytic pathway</div>
         </div>
 
         <h3 class="subsection-heading">Thermodynamic Free Energy Analysis</h3>
         <p>Under standard biochemical conditions (pH 7.0, 25°C, 1 M reactant concentrations), the standard free energy change of complete glucose conversion to pyruvate is:</p>
         <ul>
-          <li>(	ext{Glucose} longrightarrow 2	ext{Pyruvate} + 2	ext{H}_2	ext{O}quad (Delta G^{circprime} = -146,	ext{kJ/mol}))</li>
-          <li>(2	ext{ADP} + 2	ext{P}_i longrightarrow 2	ext{ATP} + 2	ext{H}_2	ext{O}quad (Delta G^{circprime} = +61.0,	ext{kJ/mol}))</li>
-          <li><strong>Net Standard Free Energy:</strong> (Delta G^{circprime} = -85.0,	ext{kJ/mol})</li>
+          <li>$\text{Glucose} \longrightarrow 2\text{Pyruvate} + 2\text{H}_2\text{O} \quad (\Delta G^{\circ\prime} = -146\ \text{kJ/mol})$</li>
+          <li>$2\text{ADP} + 2\text{P}_i \longrightarrow 2\text{ATP} + 2\text{H}_2\text{O} \quad (\Delta G^{\circ\prime} = +61.0\ \text{kJ/mol})$</li>
+          <li><strong>Net Standard Free Energy:</strong> $\Delta G^{\circ\prime} = -85.0\ \text{kJ/mol}$</li>
         </ul>
-        <p>Under physiological intracellular conditions, where reactant and product concentrations are kept in non-equilibrium states, the actual free energy change is approximately (Delta G approx -73,	ext{kJ/mol}), making the overall pathway overwhelmingly irreversible and thermodynamically spontaneous in the direction of pyruvate formation.</p>
+        <p>Under physiological intracellular conditions, where reactant and product concentrations are kept in non-equilibrium states, the actual free energy change is approximately (Delta G approx -73,\text{kJ/mol}), making the overall pathway overwhelmingly irreversible and thermodynamically spontaneous in the direction of pyruvate formation.</p>
       </section>
 
       <!-- Section 3 -->
@@ -982,13 +987,13 @@
                 <th>Enzyme</th>
                 <th>Substrates &rarr; Products</th>
                 <th>Type of Reaction</th>
-                <th>(Delta G^{circprime}) (kJ/mol)</th>
+                <th>$\Delta G^{\circ\prime}$ (kJ/mol)</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td><strong>Step 1</strong></td>
-                <td><strong>Hexokinase</strong> ((	ext{Mg}^{2+}))</td>
+                <td><strong>Hexokinase</strong> $\text{Mg}^{2+}$</td>
                 <td>Glucose + ATP &rarr; Glucose-6-Phosphate (G6P) + ADP</td>
                 <td>Phosphoryl transfer (Irreversible checkpoint)</td>
                 <td>-16.7</td>
@@ -1002,7 +1007,7 @@
               </tr>
               <tr>
                 <td><strong>Step 3</strong></td>
-                <td><strong>Phosphofructokinase-1 (PFK-1)</strong> ((	ext{Mg}^{2+}))</td>
+                <td><strong>Phosphofructokinase-1 (PFK-1)</strong> $\text{Mg}^{2+}$</td>
                 <td>F6P + ATP &rarr; Fructose-1,6-Bisphosphate (F-1,6-BP) + ADP</td>
                 <td>Phosphoryl transfer (Committed, irreversible step)</td>
                 <td>-14.2</td>
@@ -1047,20 +1052,20 @@
                 <th>Enzyme</th>
                 <th>Substrates &rarr; Products (per triose)</th>
                 <th>Bioenergetic Mechanism</th>
-                <th>(Delta G^{circprime}) (kJ/mol)</th>
+                <th>$\Delta G^{\circ\prime}$ (kJ/mol)</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td><strong>Step 6</strong></td>
                 <td><strong>Glyceraldehyde-3-Phosphate Dehydrogenase (GAPDH)</strong></td>
-                <td>G3P + (	ext{NAD}^+ + 	ext{P}_i) &rightleftharpoons; 1,3-Bisphosphoglycerate (1,3-BPG) + (	ext{NADH} + 	ext{H}^+)</td>
+                <td>G3P + $\text{NAD}^+ + \text{P}_i$ &rightleftharpoons; 1,3-Bisphosphoglycerate (1,3-BPG) + $\text{NADH} + \text{H}^+$</td>
                 <td>Oxidation coupled to inorganic phosphorylation via active-site Cys thioester intermediate.</td>
                 <td>+6.3</td>
               </tr>
               <tr>
                 <td><strong>Step 7</strong></td>
-                <td><strong>Phosphoglycerate Kinase</strong> ((	ext{Mg}^{2+}))</td>
+                <td><strong>Phosphoglycerate Kinase</strong> $\text{Mg}^{2+}$</td>
                 <td>1,3-BPG + ADP &rightleftharpoons; 3-Phosphoglycerate (3-PG) + ATP</td>
                 <td><strong>First substrate-level phosphorylation</strong>. Coupled exergonic transfer paying back initial ATP debt.</td>
                 <td>-18.5</td>
@@ -1074,14 +1079,14 @@
               </tr>
               <tr>
                 <td><strong>Step 9</strong></td>
-                <td><strong>Enolase</strong> ((	ext{Mg}^{2+}))</td>
-                <td>2-PG &rightleftharpoons; Phosphoenolpyruvate (PEP) + (	ext{H}_2	ext{O})</td>
-                <td>Dehydration creating an enol phosphate with exceptionally high group transfer potential ((Delta G^{circprime} = -61.9,	ext{kJ/mol})).</td>
+                <td><strong>Enolase</strong> $\text{Mg}^{2+}$</td>
+                <td>2-PG &rightleftharpoons; Phosphoenolpyruvate (PEP) + $\text{H}_2\text{O}$</td>
+                <td>Dehydration creating an enol phosphate with exceptionally high group transfer potential ($\Delta G^{\circ\prime} = -61.9\ \text{kJ/mol}$).</td>
                 <td>+7.5</td>
               </tr>
               <tr>
                 <td><strong>Step 10</strong></td>
-                <td><strong>Pyruvate Kinase</strong> ((	ext{Mg}^{2+}/	ext{K}^+))</td>
+                <td><strong>Pyruvate Kinase</strong> $\text{Mg}^{2+}/\text{K}^+$</td>
                 <td>PEP + ADP &rarr; Pyruvate + ATP</td>
                 <td><strong>Second substrate-level phosphorylation</strong>. Tautomerization of enolpyruvate to ketopyruvate drives irreversible ATP generation.</td>
                 <td>-31.4</td>
@@ -1304,7 +1309,7 @@
             <ul>
               <li><strong>High ATP:</strong> ATP binds to a dedicated low-affinity regulatory site, shifting the enzyme from the active R (relaxed) state to the inactive T (taut) state and lowering its affinity for F6P.</li>
               <li><strong>Citrate:</strong> High cytosolic citrate signals that the Citric Acid Cycle is saturated with fuel, potentiating the inhibitory effect of ATP.</li>
-              <li><strong>Hydrogen ions ((	ext{H}^+)):</strong> Intracellular acidification (acidosis) inhibits PFK-1, protecting the cell against catastrophic lactate overproduction.</li>
+              <li><strong>Hydrogen ions $\text{H}^+$:</strong> Intracellular acidification (acidosis) inhibits PFK-1, protecting the cell against catastrophic lactate overproduction.</li>
             </ul>
           </li>
           <li><strong>Allosteric Activators:</strong>
@@ -1316,7 +1321,7 @@
         </ul>
 
         <h3 class="subsection-heading">2. Hexokinase vs Glucokinase (Step 1)</h3>
-        <p>Most tissues express Hexokinase isozymes I–III, which possess high affinity for glucose ((K_m approx 0.1,	ext{mM})) and are allosterically inhibited by their own product, Glucose-6-phosphate. In contrast, liver parenchymal cells and pancreatic (eta)-cells express <strong>Hexokinase IV (Glucokinase)</strong>, which has a much lower affinity ((K_m approx 10,	ext{mM})), is not inhibited by G6P, and is regulated by reversible nuclear sequestration by Glucokinase Regulatory Protein (GKRP).</p>
+        <p>Most tissues express Hexokinase isozymes I–III, which possess high affinity for glucose ($K_m \approx 0.1\ \text{mM}$) and are allosterically inhibited by their own product, Glucose-6-phosphate. In contrast, liver parenchymal cells and pancreatic (\beta)-cells express <strong>Hexokinase IV (Glucokinase)</strong>, which has a much lower affinity ((K_m approx 10,\text{mM})), is not inhibited by G6P, and is regulated by reversible nuclear sequestration by Glucokinase Regulatory Protein (GKRP).</p>
 
         <h3 class="subsection-heading">3. Pyruvate Kinase (Step 10)</h3>
         <p>Pyruvate kinase is allosterically activated by <strong>Fructose-1,6-bisphosphate</strong> in a feedforward mechanism, ensuring that intermediates flowing through Phase 1 are rapidly processed through Phase 2. It is allosterically inhibited by high ATP, Acetyl-CoA, and long-chain fatty acids. In the liver, the L-isozyme is further controlled by hormonal phosphorylation: glucagon stimulates protein kinase A (PKA), which phosphorylates and inactivates pyruvate kinase, shutting down liver glycolysis during fasting to conserve glucose for the brain.</p>
@@ -1325,7 +1330,7 @@
       <!-- Section 7 -->
       <section id="pyruvate-fates" class="content-section">
         <h2 class="section-heading"><span class="num">7</span> Alternative Metabolic Fates of Pyruvate &amp; Redox Homeostasis</h2>
-        <p>Glycolysis consumes 2 moles of (	ext{NAD}^+) in Step 6 (GAPDH). Because cytosolic (	ext{NAD}^+) concentrations are finite ((sim 10^{-5},	ext{M})), glycolysis will arrest within milliseconds unless (	ext{NADH}) is continuously re-oxidized back to (	ext{NAD}^+):</p>
+        <p>Glycolysis consumes 2 moles of $\text{NAD}^+$ in Step 6 (GAPDH). Because cytosolic $\text{NAD}^+$ concentrations are finite ($\sim 10^{-5}\ \text{M}$), glycolysis will arrest within milliseconds unless (\text{NADH}) is continuously re-oxidized back to $\text{NAD}^+$:</p>
 
         <div class="table-responsive">
           <table class="scientific-table">
@@ -1334,7 +1339,7 @@
                 <th>Metabolic Fate</th>
                 <th>Physiological Context</th>
                 <th>Key Catalytic Enzyme</th>
-                <th>Mechanism of (	ext{NAD}^+) Regeneration</th>
+                <th>Mechanism of $\text{NAD}^+$ Regeneration</th>
               </tr>
             </thead>
             <tbody>
@@ -1348,13 +1353,13 @@
                 <td><strong>Homolactic Fermentation</strong></td>
                 <td>Hypoxic muscle tissue during vigorous contraction; mature erythrocytes lacking mitochondria.</td>
                 <td>Lactate Dehydrogenase (LDH)</td>
-                <td>Pyruvate + (	ext{NADH} + 	ext{H}^+ ightleftharpoons) L-Lactate + (	ext{NAD}^+). (Delta G^{circprime} = -25.1,	ext{kJ/mol}). Regenerates cytosolic (	ext{NAD}^+) instantly without oxygen. Lactate recycled by liver gluconeogenesis (Cori Cycle).</td>
+                <td>Pyruvate + (\text{NADH} + \text{H}^+ ightleftharpoons) L-Lactate + $\text{NAD}^+$. (Delta G^{circprime} = -25.1,\text{kJ/mol}). Regenerates cytosolic $\text{NAD}^+$ instantly without oxygen. Lactate recycled by liver gluconeogenesis (Cori Cycle).</td>
               </tr>
               <tr>
                 <td><strong>Alcoholic Fermentation</strong></td>
                 <td>Anaerobic yeasts (<em>Saccharomyces cerevisiae</em>) and specific microorganisms.</td>
                 <td>Pyruvate Decarboxylase (TPP) &amp; Alcohol Dehydrogenase (ADH)</td>
-                <td>Two-step conversion: (1) Decarboxylation of pyruvate to acetaldehyde + (	ext{CO}_2); (2) Reduction of acetaldehyde to ethanol, re-oxidizing (	ext{NADH}) to (	ext{NAD}^+). Foundation of brewing and industrial biofuel production.</td>
+                <td>Two-step conversion: (1) Decarboxylation of pyruvate to acetaldehyde + $\text{CO}_2$; (2) Reduction of acetaldehyde to ethanol, re-oxidizing (\text{NADH}) to $\text{NAD}^+$. Foundation of brewing and industrial biofuel production.</td>
               </tr>
             </tbody>
           </table>
@@ -1372,9 +1377,9 @@
         <div class="callout callout-tip">
           <div class="callout-title">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-            Clinical Application: PET Imaging with (^{18}	ext{F})-FDG
+            Clinical Application: PET Imaging with $^{18}\text{F}$-FDG
           </div>
-          <p>Because malignant tumors exhibit avid glucose uptake, clinical oncology visualizes primary tumors and distant metastases using Positron Emission Tomography (PET) with the glucose analog <strong>2-deoxy-2-([^{18}	ext{F}]	ext{fluoro-D-glucose (}^{18}	ext{F}	ext{-FDG)})</strong>. Hexokinase phosphorylates (^{18}	ext{F})-FDG into (^{18}	ext{F})-FDG-6-phosphate, which cannot be isomerized by phosphoglucose isomerase and becomes metabolically trapped inside tumor cells, illuminating active lesions.</p>
+          <p>Because malignant tumors exhibit avid glucose uptake, clinical oncology visualizes primary tumors and distant metastases using Positron Emission Tomography (PET) with the glucose analog <strong>2-deoxy-2-([^{18}\text{F}]\text{fluoro-D-glucose (}^{18}\text{F}\text{-FDG)})</strong>. Hexokinase phosphorylates $^{18}\text{F}$-FDG into $^{18}\text{F}$-FDG-6-phosphate, which cannot be isomerized by phosphoglucose isomerase and becomes metabolically trapped inside tumor cells, illuminating active lesions.</p>
         </div>
       
         <h3 class="subsection-heading">Classical Glycolytic Enzyme Inhibitors &amp; Clinical Pathology</h3>

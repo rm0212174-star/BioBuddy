@@ -2268,6 +2268,9 @@ document.addEventListener('DOMContentLoaded', () => {
     bubbleDiv.className = 'ai-msg-bubble';
     if (isHtml) {
       bubbleDiv.innerHTML = htmlOrText;
+      if (window.BioBuddyScientific && typeof window.BioBuddyScientific.renderElement === 'function') {
+        window.BioBuddyScientific.renderElement(bubbleDiv);
+      }
     } else {
       bubbleDiv.textContent = htmlOrText;
     }
