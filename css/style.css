@@ -7799,9 +7799,9 @@ ul, ol {
 [data-theme="dark"] .ai-btn-sm,
 [data-theme="night"] .ai-prompt-chip,
 [data-theme="dark"] .ai-prompt-chip {
-  background: #172033;
-  border-color: #334155;
-  color: #cbd5e1;
+  background: #101010;
+  border-color: #292929;
+  color: #D1D5DB;
 }
 
 [data-theme="night"] .rf-ext-link-btn:hover,
@@ -7826,37 +7826,37 @@ ul, ol {
 [data-theme="dark"] .ai-btn-sm:hover,
 [data-theme="night"] .ai-prompt-chip:hover,
 [data-theme="dark"] .ai-prompt-chip:hover {
-  background: #1e293b;
-  border-color: #14b8a6;
-  color: #14b8a6;
+  background: #181818;
+  border-color: #2DD4BF;
+  color: #2DD4BF;
 }
 
 [data-theme="night"] .theme-pill-btn.active,
 [data-theme="dark"] .theme-pill-btn.active {
-  background: #1e293b;
-  color: #14b8a6;
-  border-color: #334155;
+  background: #181818;
+  color: #2DD4BF;
+  border-color: #2DD4BF;
 }
 
 [data-theme="night"] .topbar-student-chip,
 [data-theme="dark"] .topbar-student-chip {
-  background: #172033;
-  border-color: #334155;
+  background: #101010;
+  border-color: #292929;
 }
 
 [data-theme="night"] .academic-badge,
 [data-theme="dark"] .academic-badge {
-  background: #172033;
-  border-color: #334155;
-  color: #cbd5e1;
+  background: #101010;
+  border-color: #292929;
+  color: #D1D5DB;
 }
 
 [data-theme="night"] .image-modal-dialog,
 [data-theme="dark"] .image-modal-dialog,
 [data-theme="night"] .ai-modal-card,
 [data-theme="dark"] .ai-modal-card {
-  background: #1e293b;
-  border-color: #334155;
+  background: #141414;
+  border-color: #292929;
 }
 
 [data-theme="night"] .image-modal-header,
