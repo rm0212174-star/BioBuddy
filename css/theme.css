@@ -1,11 +1,11 @@
 /* ==========================================================================
    BIOBUDDY GLOBAL THEME ARCHITECTURE & SEMANTIC TOKENS
    Standardized Academic Theme System (Light, Study, Dark)
+   Clean, authoritative, publication-grade biotechnology platform aesthetic
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   1. LIGHT MODE (Default)
-   Clean, academic, high-clarity biotechnology research aesthetic
+   1. LIGHT MODE (Default Palette)
    -------------------------------------------------------------------------- */
 :root,
 [data-theme="light"],
@@ -13,21 +13,21 @@
   color-scheme: light;
 
   /* Canvas & Surfaces */
-  --bg-app: #F8FAFC;                 /* Main background */
-  --bg-surface: #FFFFFF;             /* Primary card background */
-  --bg-card: #FFFFFF;                /* Card background alias */
-  --bg-subtle: #F1F5F9;              /* Secondary surfaces / pills / search */
+  --bg-app: #F8FAFC;                 /* Main background: #F8FAFC */
+  --bg-surface: #FFFFFF;             /* Primary card background: #FFFFFF */
+  --bg-card: #FFFFFF;                /* Card alias: #FFFFFF */
+  --bg-subtle: #F1F5F9;              /* Secondary surfaces / pills: #F1F5F9 */
   --bg-sidebar: #FFFFFF;             /* Sidebar surface */
-  --bg-hover: rgba(15, 23, 42, 0.04);/* Hover overlay */
+  --bg-hover: rgba(15, 23, 42, 0.04);/* Subtle hover overlay */
 
   /* Typography */
-  --text-main: #172033;              /* Main headings */
-  --text-secondary: #475569;         /* Body text */
-  --text-muted: #64748B;             /* Secondary / metadata text */
+  --text-main: #172033;              /* Main headings: #172033 */
+  --text-secondary: #475569;         /* Body text: #475569 */
+  --text-muted: #64748B;             /* Secondary text: #64748B */
   --text-light: #94A3B8;             /* Subtle captions / placeholder */
 
   /* Borders & Dividers */
-  --border-color: #E2E8F0;           /* Borders */
+  --border-color: #E2E8F0;           /* Borders: #E2E8F0 */
   --border-subtle: #F1F5F9;          /* Subtle dividing lines */
   --border-strong: #CBD5E1;          /* Emphasized borders */
 
@@ -45,27 +45,82 @@
   --color-accent-light: #f0f9ff;
   --color-accent-subtle: #e0f2fe;
 
-  /* Functional Accents */
-  --color-emerald: #059669;
-  --color-emerald-light: #ecfdf5;
-  --color-amber: #d97706;
-  --color-amber-light: #fef3c7;
-  --color-rose: #e11d48;
-  --color-rose-light: #ffe4e6;
+  /* Semantic State Tokens */
+  --color-success: #10b981;
+  --color-success-bg: #ecfdf5;
+  --color-warning: #f59e0b;
+  --color-warning-bg: #fffbeb;
+  --color-danger: #ef4444;
+  --color-danger-bg: #fef2f2;
+  --color-info: #0284c7;
+  --color-info-bg: #f0f9ff;
 
-  /* Subtle academic elevation */
+  /* Shadows (Minimal, Non-Glowing) */
   --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
   --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.07);
+  --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.08);
   --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.08);
-
-  /* Button text */
-  --btn-primary-text: #FFFFFF;
 }
 
 /* --------------------------------------------------------------------------
-   2. DARK / NIGHT MODE
-   Exact User Palette: #0F172A App, #1E293B Card, #172033 Subtle, #14B8A6 Teal
+   2. STUDY MODE (Warm Sepia Academic Reading Mode)
+   -------------------------------------------------------------------------- */
+[data-theme="study"],
+.study-theme {
+  color-scheme: light;
+
+  /* Canvas & Surfaces */
+  --bg-app: #FAF7F2;                 /* Sepia canvas: #FAF7F2 */
+  --bg-surface: #FFFDF9;             /* Primary card background: #FFFDF9 */
+  --bg-card: #FFFDF9;
+  --bg-subtle: #F3ECE2;              /* Secondary surfaces: #F3ECE2 */
+  --bg-sidebar: #FAF7F2;             /* Sidebar matches canvas */
+  --bg-hover: rgba(44, 36, 32, 0.04);
+
+  /* Typography */
+  --text-main: #2C2420;              /* Main headings: #2C2420 */
+  --text-secondary: #4D423D;         /* Body text: #4D423D */
+  --text-muted: #786B63;             /* Secondary text: #786B63 */
+  --text-light: #9B8E85;
+
+  /* Borders & Dividers */
+  --border-color: #E5DCD2;           /* Borders: #E5DCD2 */
+  --border-subtle: #F0E8DE;
+  --border-strong: #D5C8BB;
+
+  /* Primary Accent: Academic Sepia */
+  --color-primary: #8A5836;          /* Academic Sepia: #8A5836 */
+  --color-primary-hover: #73482B;
+  --color-primary-accent: #8A5836;
+  --color-primary-light: #F6EDE3;
+  --color-primary-subtle: rgba(138, 88, 54, 0.12);
+  --color-primary-border: #DECAB8;
+
+  /* Secondary Scientific Accent: Warm Terracotta */
+  --color-accent: #B25E3B;
+  --color-accent-hover: #964D2E;
+  --color-accent-light: #FBEFE8;
+  --color-accent-subtle: #F6E2D6;
+
+  /* Semantic States in Study Mode */
+  --color-success: #2E7D32;
+  --color-success-bg: #EBF5EC;
+  --color-warning: #B78103;
+  --color-warning-bg: #FAF3E0;
+  --color-danger: #C62828;
+  --color-danger-bg: #FDEDEC;
+  --color-info: #8A5836;
+  --color-info-bg: #F6EDE3;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(44, 36, 32, 0.04);
+  --shadow-sm: 0 1px 3px rgba(44, 36, 32, 0.06);
+  --shadow-md: 0 4px 6px -1px rgba(44, 36, 32, 0.07);
+  --shadow-lg: 0 10px 15px -3px rgba(44, 36, 32, 0.07);
+}
+
+/* --------------------------------------------------------------------------
+   3. DARK MODE (Professional Scientific Software Specification)
    -------------------------------------------------------------------------- */
 [data-theme="night"],
 [data-theme="dark"],
@@ -74,188 +129,431 @@
   color-scheme: dark;
 
   /* Canvas & Surfaces */
-  --bg-app: #0F172A;                 /* Main background */
-  --bg-surface: #1E293B;             /* Primary card background */
-  --bg-card: #1E293B;                /* Card background alias */
-  --bg-subtle: #172033;              /* Secondary surfaces / pills / inputs */
-  --bg-sidebar: #0F172A;             /* Sidebar canvas */
+  --bg-app: #0F172A;                 /* Page background: #0F172A */
+  --bg-surface: #1E293B;             /* Main content cards: #1E293B */
+  --bg-card: #1E293B;                /* Card alias: #1E293B */
+  --bg-subtle: #172033;              /* Secondary cards: #172033 */
+  --bg-sidebar: #0F172A;             /* Sidebar matches page canvas: #0F172A */
   --bg-hover: rgba(255, 255, 255, 0.04);
 
   /* Typography */
-  --text-main: #F8FAFC;              /* Main headings */
-  --text-secondary: #CBD5E1;         /* Body text */
-  --text-muted: #94A3B8;             /* Secondary text */
-  --text-light: #64748B;             /* Icons & subtle indicators */
+  --text-main: #F8FAFC;              /* Headings: #F8FAFC */
+  --text-secondary: #CBD5E1;         /* Body text: #CBD5E1 */
+  --text-muted: #94A3B8;             /* Secondary text: #94A3B8 */
+  --text-light: #64748B;             /* Subtle captions / placeholder */
 
   /* Borders & Dividers */
-  --border-color: #334155;           /* Borders */
-  --border-subtle: #1E293B;          /* Subtle borders */
+  --border-color: #334155;           /* Borders: #334155 */
+  --border-subtle: #172033;          /* Secondary dividers */
   --border-strong: #475569;          /* Emphasized borders */
 
-  /* Primary Accent: Restrained Teal */
-  --color-primary: #14B8A6;          /* Accent: Restrained Teal */
-  --color-primary-hover: #2dd4bf;
+  /* Primary Accent: Restrained Biotech Teal */
+  --color-primary: #14B8A6;          /* Teal accent: #14B8A6 */
+  --color-primary-hover: #0D9488;    /* Interactive teal hover */
   --color-primary-accent: #14B8A6;
-  --color-primary-light: #132e35;
-  --color-primary-subtle: rgba(20, 184, 166, 0.15);
-  --color-primary-border: #1e4d4f;
+  --color-primary-light: #172033;
+  --color-primary-subtle: rgba(20, 184, 166, 0.12);
+  --color-primary-border: #334155;
 
-  /* Secondary Scientific Accent: Sky Blue */
+  /* Secondary Scientific Accent: Subdued Slate Cyan */
   --color-accent: #38bdf8;
-  --color-accent-hover: #7dd3fc;
-  --color-accent-light: #0c2738;
-  --color-accent-subtle: #10384f;
+  --color-accent-hover: #0284c7;
+  --color-accent-light: #172033;
+  --color-accent-subtle: rgba(56, 189, 248, 0.12);
 
-  /* Functional Accents */
-  --color-emerald: #10b981;
-  --color-emerald-light: rgba(16, 185, 129, 0.16);
-  --color-amber: #f59e0b;
-  --color-amber-light: rgba(245, 158, 11, 0.16);
-  --color-rose: #f43f5e;
-  --color-rose-light: rgba(244, 63, 94, 0.16);
+  /* Semantic States in Night Mode */
+  --color-success: #10b981;
+  --color-success-bg: rgba(16, 185, 129, 0.15);
+  --color-warning: #f59e0b;
+  --color-warning-bg: rgba(245, 158, 11, 0.15);
+  --color-danger: #ef4444;
+  --color-danger-bg: rgba(239, 68, 68, 0.15);
+  --color-info: #14b8a6;
+  --color-info-bg: #172033;
 
-  /* Elevation */
+  /* Shadows (Non-Glowing, Subtle Elevation) */
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.6);
-
-  /* High-Contrast Teal Button Text: Deep Slate Navy (#0F172A) on #14B8A6 */
-  --btn-primary-text: #0F172A;
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
 }
 
 /* --------------------------------------------------------------------------
-   3. STUDY MODE
-   Warm Academic Sepia: Comfortable long-duration reading contrast
-   -------------------------------------------------------------------------- */
-[data-theme="study"],
-.study-theme {
-  color-scheme: light;
-
-  /* Canvas & Surfaces */
-  --bg-app: #FAF7F2;                 /* Warm sepia page canvas */
-  --bg-surface: #FFFDF9;             /* Paper surface */
-  --bg-card: #FFFDF9;                /* Card background alias */
-  --bg-subtle: #F3ECE2;              /* Secondary warm tint */
-  --bg-sidebar: #FAF5ED;             /* Warm sidebar canvas */
-  --bg-hover: rgba(56, 46, 41, 0.05);
-
-  /* Typography */
-  --text-main: #2C2420;              /* Main headings */
-  --text-secondary: #4D423D;         /* Body text */
-  --text-muted: #786B63;             /* Secondary text */
-  --text-light: #A6988F;             /* Subtle captions */
-
-  /* Borders & Dividers */
-  --border-color: #E5DCD2;           /* Borders */
-  --border-subtle: #EFE7DC;
-  --border-strong: #D5C8BA;
-
-  /* Primary Accent: Academic Leather Amber / Warm Ochre */
-  --color-primary: #8A5836;
-  --color-primary-hover: #734526;
-  --color-primary-accent: #8A5836;
-  --color-primary-light: #F6ECDF;
-  --color-primary-subtle: #EDDCC8;
-  --color-primary-border: #DEC7AB;
-
-  /* Secondary Accent: Scholarly Slate */
-  --color-accent: #3B6E8C;
-  --color-accent-hover: #2B546E;
-  --color-accent-light: #EAF2F7;
-  --color-accent-subtle: #D6E5EF;
-
-  /* Functional Accents */
-  --color-emerald: #2E6F40;
-  --color-emerald-light: #E5F1EA;
-  --color-amber: #B45309;
-  --color-amber-light: #FAEEDB;
-  --color-rose: #A83232;
-  --color-rose-light: #FAECEC;
-
-  /* Elevation */
-  --shadow-xs: 0 1px 2px rgba(56, 46, 41, 0.04);
-  --shadow-sm: 0 1px 3px rgba(56, 46, 41, 0.06);
-  --shadow-md: 0 4px 6px -1px rgba(56, 46, 41, 0.08);
-  --shadow-lg: 0 10px 15px -3px rgba(56, 46, 41, 0.1);
-
-  --btn-primary-text: #FFFFFF;
-}
-
-/* --------------------------------------------------------------------------
-   4. UNIVERSAL BASE ELEMENT RESETS & ENFORCEMENT
+   4. UNIVERSAL BASE ELEMENT RESETS & SPECIFICITY ENFORCEMENT
    -------------------------------------------------------------------------- */
 html {
   background-color: var(--bg-app);
   color: var(--text-main);
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.12s ease, color 0.12s ease;
 }
 
 body {
   background-color: var(--bg-app) !important;
   color: var(--text-secondary);
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.12s ease, color 0.12s ease;
 }
 
+/* Global Heading Enforcement across all themes */
 h1, h2, h3, h4, h5, h6 {
   color: var(--text-main);
+  font-family: var(--font-family-sans);
 }
 
 p, span, li, dt, dd {
   color: inherit;
 }
 
-/* Universal Card Surface Enforcement */
-.card,
-.panel-card,
-.widget-card,
-.catalog-card,
-.metric-card,
-.stat-metric-card,
-.quick-hub-btn,
-.data-table-container,
-.modal-card,
-.modal-dialog,
-.article-container,
-.resource-card,
-.guide-card,
-.chapter-card,
-.box,
-.content-box {
-  background-color: var(--bg-surface);
-  border-color: var(--border-color);
-  color: var(--text-secondary);
+/* Remove decorative doodles and cartoon watermarks */
+.hero-dna-icon {
+  display: none !important;
 }
 
-/* Secondary Surface Enforcement (Inputs, Textareas, Selects, Topic Chips) */
-input[type="text"],
-input[type="search"],
-input[type="email"],
-input[type="number"],
-input[type="password"],
-textarea,
-select,
-.search-input,
-.topic-pill,
-.category-pill,
-.tag-pill,
-.filter-chip,
-.badge-subtle {
-  background-color: var(--bg-subtle);
-  border-color: var(--border-color);
-  color: var(--text-main);
+/* --------------------------------------------------------------------------
+   5. UNMISTAKABLE PROFESSIONAL DARK MODE RULES
+   -------------------------------------------------------------------------- */
+[data-theme="night"],
+[data-theme="dark"] {
+  /* Page background */
+  background-color: #0F172A !important;
 }
 
-/* Universal Theme Pill Button (Light / Study / Dark Selector) */
+[data-theme="night"] body,
+[data-theme="dark"] body {
+  background-color: #0F172A !important;
+  color: #CBD5E1 !important;
+}
+
+/* All main cards, hero, widgets, and dialogs: #1E293B */
+[data-theme="night"] .welcome-hero,
+[data-theme="night"] .card,
+[data-theme="night"] .panel-card,
+[data-theme="night"] .widget-card,
+[data-theme="night"] .stat-metric-card,
+[data-theme="night"] .catalog-card,
+[data-theme="night"] .research-search-section,
+[data-theme="night"] .auth-portal-card,
+[data-theme="night"] .modal-card,
+[data-theme="night"] .modal-dialog,
+[data-theme="night"] .article-container,
+[data-theme="night"] .resource-card,
+[data-theme="night"] .guide-card,
+[data-theme="night"] .chapter-card,
+[data-theme="night"] .exam-card,
+[data-theme="night"] .study-unit-card,
+[data-theme="night"] .topbar,
+[data-theme="dark"] .welcome-hero,
+[data-theme="dark"] .card,
+[data-theme="dark"] .panel-card,
+[data-theme="dark"] .widget-card,
+[data-theme="dark"] .stat-metric-card,
+[data-theme="dark"] .catalog-card,
+[data-theme="dark"] .research-search-section,
+[data-theme="dark"] .auth-portal-card,
+[data-theme="dark"] .modal-card,
+[data-theme="dark"] .modal-dialog,
+[data-theme="dark"] .article-container,
+[data-theme="dark"] .resource-card,
+[data-theme="dark"] .guide-card,
+[data-theme="dark"] .chapter-card,
+[data-theme="dark"] .exam-card,
+[data-theme="dark"] .study-unit-card,
+[data-theme="dark"] .topbar {
+  background: #1E293B !important;
+  background-color: #1E293B !important;
+  background-image: none !important;
+  border: 1px solid #334155 !important;
+  box-shadow: none !important;
+  color: #CBD5E1 !important;
+}
+
+/* Sidebar matches dark canvas #0F172A */
+[data-theme="night"] .sidebar,
+[data-theme="dark"] .sidebar {
+  background: #0F172A !important;
+  background-color: #0F172A !important;
+  border-right: 1px solid #334155 !important;
+}
+
+/* Secondary cards, dock buttons, chips, nested panels, and inputs: #172033 */
+[data-theme="night"] .quick-hub-btn,
+[data-theme="night"] .search-input-wrapper,
+[data-theme="night"] .hero-chip,
+[data-theme="night"] .hero-tag,
+[data-theme="night"] .topic-pill,
+[data-theme="night"] .daily-challenge-card,
+[data-theme="night"] .daily-opt-btn,
+[data-theme="night"] .auth-guest-notice,
+[data-theme="night"] .brand-icon,
+[data-theme="night"] .callout-box,
+[data-theme="night"] .info-box,
+[data-theme="night"] .topbar-user-btn,
+[data-theme="night"] .user-points-summary,
+[data-theme="night"] input[type="text"],
+[data-theme="night"] input[type="search"],
+[data-theme="night"] input[type="email"],
+[data-theme="night"] input[type="number"],
+[data-theme="night"] input[type="password"],
+[data-theme="night"] textarea,
+[data-theme="night"] select,
+[data-theme="dark"] .quick-hub-btn,
+[data-theme="dark"] .search-input-wrapper,
+[data-theme="dark"] .hero-chip,
+[data-theme="dark"] .hero-tag,
+[data-theme="dark"] .topic-pill,
+[data-theme="dark"] .daily-challenge-card,
+[data-theme="dark"] .daily-opt-btn,
+[data-theme="dark"] .auth-guest-notice,
+[data-theme="dark"] .brand-icon,
+[data-theme="dark"] .callout-box,
+[data-theme="dark"] .info-box,
+[data-theme="dark"] .topbar-user-btn,
+[data-theme="dark"] .user-points-summary,
+[data-theme="dark"] input[type="text"],
+[data-theme="dark"] input[type="search"],
+[data-theme="dark"] input[type="email"],
+[data-theme="dark"] input[type="number"],
+[data-theme="dark"] input[type="password"],
+[data-theme="dark"] textarea,
+[data-theme="dark"] select {
+  background: #172033 !important;
+  background-color: #172033 !important;
+  background-image: none !important;
+  border: 1px solid #334155 !important;
+  box-shadow: none !important;
+  color: #CBD5E1 !important;
+}
+
+/* Secondary hover state */
+[data-theme="night"] .quick-hub-btn:hover,
+[data-theme="night"] .hero-chip:hover,
+[data-theme="night"] .topic-pill:hover,
+[data-theme="night"] .daily-opt-btn:hover,
+[data-theme="dark"] .quick-hub-btn:hover,
+[data-theme="dark"] .hero-chip:hover,
+[data-theme="dark"] .topic-pill:hover,
+[data-theme="dark"] .daily-opt-btn:hover {
+  background: #1E293B !important;
+  border-color: #14B8A6 !important;
+  color: #F8FAFC !important;
+}
+
+/* Strict Headings: #F8FAFC (Remove all gold/yellow heading appearance) */
+[data-theme="night"] h1,
+[data-theme="night"] h2,
+[data-theme="night"] h3,
+[data-theme="night"] h4,
+[data-theme="night"] h5,
+[data-theme="night"] h6,
+[data-theme="night"] .hero-title,
+[data-theme="night"] .section-heading,
+[data-theme="night"] .section-heading-sm,
+[data-theme="night"] .widget-title,
+[data-theme="night"] .daily-challenge-heading,
+[data-theme="night"] .brand-name,
+[data-theme="night"] .stat-metric-val,
+[data-theme="night"] .quick-hub-name,
+[data-theme="night"] .topic-title,
+[data-theme="night"] .modal-title,
+[data-theme="dark"] h1,
+[data-theme="dark"] h2,
+[data-theme="dark"] h3,
+[data-theme="dark"] h4,
+[data-theme="dark"] h5,
+[data-theme="dark"] h6,
+[data-theme="dark"] .hero-title,
+[data-theme="dark"] .section-heading,
+[data-theme="dark"] .section-heading-sm,
+[data-theme="dark"] .widget-title,
+[data-theme="dark"] .daily-challenge-heading,
+[data-theme="dark"] .brand-name,
+[data-theme="dark"] .stat-metric-val,
+[data-theme="dark"] .quick-hub-name,
+[data-theme="dark"] .topic-title,
+[data-theme="dark"] .modal-title {
+  color: #F8FAFC !important;
+  background: none !important;
+  -webkit-text-fill-color: initial !important;
+}
+
+/* Secondary & Muted Text: #94A3B8 */
+[data-theme="night"] .hero-subtitle,
+[data-theme="night"] .stat-metric-label,
+[data-theme="night"] .quick-hub-sub,
+[data-theme="night"] .text-muted,
+[data-theme="night"] .brand-tagline,
+[data-theme="night"] .section-tag-preview,
+[data-theme="night"] .search-topics-label,
+[data-theme="night"] .footer-text,
+[data-theme="dark"] .hero-subtitle,
+[data-theme="dark"] .stat-metric-label,
+[data-theme="dark"] .quick-hub-sub,
+[data-theme="dark"] .text-muted,
+[data-theme="dark"] .brand-tagline,
+[data-theme="dark"] .section-tag-preview,
+[data-theme="dark"] .search-topics-label,
+[data-theme="dark"] .footer-text {
+  color: #94A3B8 !important;
+}
+
+/* Body Text: #CBD5E1 */
+[data-theme="night"] p,
+[data-theme="night"] li,
+[data-theme="night"] .hero-description,
+[data-theme="dark"] p,
+[data-theme="dark"] li,
+[data-theme="dark"] .hero-description {
+  color: #CBD5E1 !important;
+}
+
+/* Restrained Teal Accent (#14B8A6) for Primary Buttons */
+[data-theme="night"] .btn-primary,
+[data-theme="night"] .search-btn,
+[data-theme="night"] .ai-send-btn,
+[data-theme="night"] .btn-direct-action,
+[data-theme="dark"] .btn-primary,
+[data-theme="dark"] .search-btn,
+[data-theme="dark"] .ai-send-btn,
+[data-theme="dark"] .btn-direct-action {
+  background: #14B8A6 !important;
+  background-color: #14B8A6 !important;
+  border-color: #14B8A6 !important;
+  color: #0F172A !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+
+[data-theme="night"] .btn-primary:hover,
+[data-theme="night"] .search-btn:hover,
+[data-theme="night"] .ai-send-btn:hover,
+[data-theme="night"] .btn-direct-action:hover,
+[data-theme="dark"] .btn-primary:hover,
+[data-theme="dark"] .search-btn:hover,
+[data-theme="dark"] .ai-send-btn:hover,
+[data-theme="dark"] .btn-direct-action:hover {
+  background: #0D9488 !important;
+  background-color: #0D9488 !important;
+  border-color: #0D9488 !important;
+  color: #0F172A !important;
+}
+
+/* Universal Academic Badges (Replaces all gaming-style colourful badges) */
+.nav-badge,
+.nav-badge-teal,
+.nav-badge-emerald,
+.nav-badge-cyan,
+.nav-badge-amber,
+.nav-badge-rose,
+.nav-badge-pwa,
+.badge-pill,
+.daily-xp-badge,
+.section-tag-preview {
+  font-size: 0.72rem !important;
+  font-weight: 600 !important;
+  padding: 0.15rem 0.5rem !important;
+  border-radius: 4px !important;
+  letter-spacing: 0.02em !important;
+}
+
+[data-theme="night"] .nav-badge,
+[data-theme="night"] .nav-badge-teal,
+[data-theme="night"] .nav-badge-emerald,
+[data-theme="night"] .nav-badge-cyan,
+[data-theme="night"] .nav-badge-amber,
+[data-theme="night"] .nav-badge-rose,
+[data-theme="night"] .nav-badge-pwa,
+[data-theme="night"] .badge-pill,
+[data-theme="night"] .daily-xp-badge,
+[data-theme="night"] .section-tag-preview,
+[data-theme="dark"] .nav-badge,
+[data-theme="dark"] .nav-badge-teal,
+[data-theme="dark"] .nav-badge-emerald,
+[data-theme="dark"] .nav-badge-cyan,
+[data-theme="dark"] .nav-badge-amber,
+[data-theme="dark"] .nav-badge-rose,
+[data-theme="dark"] .nav-badge-pwa,
+[data-theme="dark"] .badge-pill,
+[data-theme="dark"] .daily-xp-badge,
+[data-theme="dark"] .section-tag-preview {
+  background: #172033 !important;
+  color: #94A3B8 !important;
+  border: 1px solid #334155 !important;
+  box-shadow: none !important;
+}
+
+[data-theme="light"] .nav-badge,
+[data-theme="light"] .nav-badge-teal,
+[data-theme="light"] .nav-badge-emerald,
+[data-theme="light"] .nav-badge-cyan,
+[data-theme="light"] .nav-badge-amber,
+[data-theme="light"] .nav-badge-rose,
+[data-theme="light"] .nav-badge-pwa,
+[data-theme="light"] .badge-pill,
+[data-theme="light"] .daily-xp-badge,
+[data-theme="light"] .section-tag-preview {
+  background: #F1F5F9 !important;
+  color: #475569 !important;
+  border: 1px solid #E2E8F0 !important;
+}
+
+[data-theme="study"] .nav-badge,
+[data-theme="study"] .nav-badge-teal,
+[data-theme="study"] .nav-badge-emerald,
+[data-theme="study"] .nav-badge-cyan,
+[data-theme="study"] .nav-badge-amber,
+[data-theme="study"] .nav-badge-rose,
+[data-theme="study"] .nav-badge-pwa,
+[data-theme="study"] .badge-pill,
+[data-theme="study"] .daily-xp-badge,
+[data-theme="study"] .section-tag-preview {
+  background: #F3ECE2 !important;
+  color: #4D423D !important;
+  border: 1px solid #E5DCD2 !important;
+}
+
+/* Universal Metric Icons (Standardized scientific monochrome / teal) */
+[data-theme="night"] .stat-metric-icon,
+[data-theme="night"] .stat-icon-gold,
+[data-theme="night"] .stat-icon-teal,
+[data-theme="night"] .stat-icon-emerald,
+[data-theme="night"] .stat-icon-cyan,
+[data-theme="night"] .stat-icon-flame,
+[data-theme="dark"] .stat-metric-icon,
+[data-theme="dark"] .stat-icon-gold,
+[data-theme="dark"] .stat-icon-teal,
+[data-theme="dark"] .stat-icon-emerald,
+[data-theme="dark"] .stat-icon-cyan,
+[data-theme="dark"] .stat-icon-flame {
+  background: #172033 !important;
+  color: #14B8A6 !important;
+  border: 1px solid #334155 !important;
+  border-radius: 6px !important;
+}
+
+[data-theme="night"] .stat-metric-icon svg,
+[data-theme="night"] .stat-icon-gold svg,
+[data-theme="night"] .stat-icon-teal svg,
+[data-theme="night"] .stat-icon-emerald svg,
+[data-theme="night"] .stat-icon-cyan svg,
+[data-theme="night"] .stat-icon-flame svg,
+[data-theme="dark"] .stat-metric-icon svg,
+[data-theme="dark"] .stat-icon-gold svg,
+[data-theme="dark"] .stat-icon-teal svg,
+[data-theme="dark"] .stat-icon-emerald svg,
+[data-theme="dark"] .stat-icon-cyan svg,
+[data-theme="dark"] .stat-icon-flame svg {
+  color: #14B8A6 !important;
+}
+
+/* Clean Professional Theme Pill Selector */
 .theme-selector-wrap,
 .theme-toggle-group {
   display: inline-flex;
   align-items: center;
   background-color: var(--bg-subtle);
   border: 1px solid var(--border-color);
-  border-radius: 9999px;
-  padding: 3px;
-  gap: 3px;
+  border-radius: 6px;
+  padding: 2px;
+  gap: 2px;
 }
 
 .theme-pill-btn {
@@ -264,7 +562,7 @@ select,
   justify-content: center;
   gap: 0.35rem;
   padding: 0.35rem 0.75rem;
-  border-radius: 9999px;
+  border-radius: 4px;
   border: none;
   background: transparent;
   color: var(--text-muted);
@@ -281,19 +579,9 @@ select,
 }
 
 .theme-pill-btn.active {
-  background-color: var(--bg-surface);
-  color: var(--color-primary);
-  box-shadow: var(--shadow-xs);
+  background-color: var(--bg-surface) !important;
+  color: var(--color-primary) !important;
+  border: 1px solid var(--border-color) !important;
+  box-shadow: none !important;
   font-weight: 700;
-}
-
-[data-theme="night"] .theme-pill-btn.active,
-[data-theme="dark"] .theme-pill-btn.active {
-  background-color: var(--bg-surface);
-  color: var(--color-primary);
-}
-
-[data-theme="study"] .theme-pill-btn.active {
-  background-color: var(--bg-surface);
-  color: var(--color-primary);
 }
