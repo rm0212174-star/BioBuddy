@@ -491,6 +491,20 @@
       <main class="content-canvas" id="contentCanvas">
 
         <!-- ===================================================================
+             AUTH GATE LOADING OVERLAY (Strict Zero-Flash Authentication Barrier)
+             =================================================================== -->
+        <div id="authGateLoadingOverlay" class="auth-gate-loading-overlay">
+          <div class="auth-gate-loading-box">
+            <div class="auth-gate-loading-brand">
+              <span class="auth-gate-loading-logo">🧬</span>
+              <span class="auth-gate-loading-name">BioBuddy</span>
+            </div>
+            <div class="auth-gate-loading-spinner" aria-hidden="true"></div>
+            <p class="auth-gate-loading-text">Verifying Academic Session...</p>
+          </div>
+        </div>
+
+        <!-- ===================================================================
              VIEW 0: SCHOLAR SIGN-IN / AUTHENTICATION SCREEN
              =================================================================== -->
         <div id="view-login" class="app-view auth-portal-view" style="display: none;">
@@ -595,7 +609,7 @@
         <!-- ===================================================================
              VIEW 1: HOME DASHBOARD
              =================================================================== -->
-        <div id="view-dashboard" class="app-view">
+        <div id="view-dashboard" class="app-view" style="display: none;">
 
           <!-- Welcome Hero Section -->
           <section class="welcome-hero" aria-labelledby="welcome-title">
@@ -4134,7 +4148,7 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
         if (window.caches) {
           caches.keys().then(names => {
             names.forEach(name => {
-              if (name !== 'biobuddy-cache-v19') {
+              if (name !== 'biobuddy-cache-v19' && name !== 'biobuddy-cache-v18') {
                 caches.delete(name);
               }
             });

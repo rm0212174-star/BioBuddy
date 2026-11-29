@@ -277,6 +277,9 @@
     }
 
     async ensureInitialized() {
+      if (!this.session || !this.user) {
+        this._restoreSessionSynchronously();
+      }
       if (this.isInitialized) {
         return { configured: this.configured, user: this.user };
       }
@@ -356,18 +359,30 @@
     }
 
     isAuthenticated() {
+      if (!this.session || !this.user) {
+        this._restoreSessionSynchronously();
+      }
       return Boolean(this.user && this.session && this.isEmailVerified(this.user));
     }
 
     getUser() {
+      if (!this.user) {
+        this._restoreSessionSynchronously();
+      }
       return this.user;
     }
 
     getSession() {
+      if (!this.session) {
+        this._restoreSessionSynchronously();
+      }
       return this.session;
     }
 
     getToken() {
+      if (!this.session) {
+        this._restoreSessionSynchronously();
+      }
       return (this.session && this.session.access_token) ? this.session.access_token : null;
     }
 

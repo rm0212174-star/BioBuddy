@@ -80,9 +80,20 @@
       this.fetchQotd();
     }
 
+    getAuthHeaders(extraHeaders = {}) {
+      const headers = { ...extraHeaders };
+      const token = (typeof window !== 'undefined' && window.BioBuddyAuth && typeof window.BioBuddyAuth.getToken === 'function')
+        ? window.BioBuddyAuth.getToken()
+        : ((typeof window !== 'undefined' && window.BioBuddyAuth?.session?.access_token) || '');
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+      return headers;
+    }
+
     async fetchSyllabus() {
       try {
-        const res = await fetch(`/api/exams/${this.activeExam}/syllabus`);
+        const res = await fetch(`/api/exams/${this.activeExam}/syllabus`, { headers: this.getAuthHeaders() });
         if (res.ok) {
           const data = await res.json();
           this.syllabusData = data.exam;
@@ -95,7 +106,7 @@
 
     async fetchAvailability() {
       try {
-        const res = await fetch(`/api/exams/${this.activeExam}/questions/availability`);
+        const res = await fetch(`/api/exams/${this.activeExam}/questions/availability`, { headers: this.getAuthHeaders() });
         if (res.ok) {
           this.inventoryData = await res.json();
           this.render();
@@ -105,7 +116,7 @@
 
     async fetchQotd() {
       try {
-        const res = await fetch(`/api/exams/qotd?exam=${this.activeExam}`);
+        const res = await fetch(`/api/exams/qotd?exam=${this.activeExam}`, { headers: this.getAuthHeaders() });
         if (res.ok) {
           const data = await res.json();
           if (data.ok) {
@@ -180,7 +191,7 @@
       try {
         const res = await fetch('/api/exams/custom-test/generate', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: this.getAuthHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify(payload)
         });
 
@@ -1761,7 +1772,7 @@
         try {
           const res = await fetch('/api/exams/custom-test/preview', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: this.getAuthHeaders({ 'Content-Type': 'application/json' }),
             signal: previewAbortCtrl.signal,
             body: JSON.stringify({
               exam: this.activeExam,
@@ -2338,7 +2349,7 @@
       try {
         await fetch(`/api/exams/attempts/${att.attemptId}/answer`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: this.getAuthHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({
             sessionToken: att.sessionToken,
             questionIndex,
@@ -2428,7 +2439,7 @@
       try {
         const res = await fetch(`/api/exams/attempts/${att.attemptId}/submit`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: this.getAuthHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({ sessionToken: att.sessionToken })
         });
 
@@ -2440,7 +2451,9 @@
         }
 
         // Fetch post-submission review
-        const revRes = await fetch(`/api/exams/attempts/${att.attemptId}/review?sessionToken=${att.sessionToken}`);
+        const revRes = await fetch(`/api/exams/attempts/${att.attemptId}/review?sessionToken=${att.sessionToken}`, {
+          headers: this.getAuthHeaders()
+        });
         const revData = await revRes.json();
 
         if (this.calculator) this.calculator.hide();

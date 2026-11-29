@@ -1,8 +1,8 @@
 const https = require('https');
 
-const targetUrl = 'https://biobuddy-2wq3.onrender.com/css/theme.css?t=' + Date.now();
+const targetUrl = 'https://biobuddy-2wq3.onrender.com/resources?t=' + Date.now();
 
-function fetchTheme() {
+function fetchPage() {
   return new Promise((resolve) => {
     https.get(targetUrl, { headers: { 'Cache-Control': 'no-cache' } }, (res) => {
       let data = '';
@@ -13,11 +13,11 @@ function fetchTheme() {
 }
 
 async function poll() {
-  console.log('⏳ Polling Render production deployment for True Black AMOLED tokens...');
+  console.log('⏳ Polling Render production deployment for Back Button & Theme v4.2.0...');
   for (let i = 1; i <= 60; i++) {
-    const css = await fetchTheme();
-    if (css.includes('#050505') && css.includes('#141414') && css.includes('#2DD4BF')) {
-      console.log(`\n🎉 Render deployment LIVE! Detected #050505 and #141414 in production theme.css at attempt ${i}.`);
+    const html = await fetchPage();
+    if (html.includes('id="btnBackToBioBuddy"') && html.includes('href="/dashboard"') && html.includes('v=4.2.0')) {
+      console.log(`\n🎉 Render deployment LIVE! Detected btnBackToBioBuddy and v=4.2.0 in production /resources at attempt ${i}.`);
       return;
     }
     process.stdout.write(`Attempt ${i}/60: waiting for build... \r`);

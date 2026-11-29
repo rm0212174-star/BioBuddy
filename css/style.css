@@ -4,6 +4,75 @@
    Theme: Professional Clean Light Mode with Biotechnology Visual Accents
    ========================================================================== */
 
+/* ==========================================================================
+   Auth Gate Loading Overlay (Failsafe Zero-Flash Access Gate)
+   ========================================================================== */
+.auth-gate-loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  background-color: var(--bg-app, #050505);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+.auth-gate-loading-overlay.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.auth-gate-loading-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 2rem;
+  max-width: 360px;
+}
+
+.auth-gate-loading-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.auth-gate-loading-logo {
+  font-size: 2rem;
+}
+
+.auth-gate-loading-name {
+  font-family: var(--font-display, var(--font-sans, system-ui));
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-main, #ffffff);
+  letter-spacing: -0.02em;
+}
+
+.auth-gate-loading-spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid rgba(45, 212, 191, 0.2);
+  border-top-color: var(--color-primary, #2dd4bf);
+  border-radius: 50%;
+  animation: authGateSpin 0.8s linear infinite;
+  margin-bottom: 1.25rem;
+}
+
+@keyframes authGateSpin {
+  to { transform: rotate(360deg); }
+}
+
+.auth-gate-loading-text {
+  font-size: 0.95rem;
+  color: var(--text-secondary, #a1a1aa);
+  font-weight: 500;
+  margin: 0;
+}
+
 /* --------------------------------------------------------------------------
    1. CSS VARIABLES & DESIGN SYSTEM TOKENS
    -------------------------------------------------------------------------- */
@@ -2674,8 +2743,8 @@ ul, ol {
 
   /* Toast Notification Tokens - Study Mode */
   --toast-bg: #fffdf9;
-  --toast-text: #2c2420;
-  --toast-border: #e5dcd2;
+  --toast-text: #382e29;
+  --toast-border: #e5dac7;
   --toast-shadow: 0 10px 25px -4px rgba(56, 46, 41, 0.16);
   --toast-icon-color: #8a5836;
   --toast-close-color: #786b63;
@@ -2722,7 +2791,7 @@ ul, ol {
   --shadow-hover: 0 4px 12px 0 rgba(0, 0, 0, 0.35);
 
   /* Toast Notification Tokens - Dark Mode */
-  --toast-bg: #1e293b;
+  --toast-bg: #111a2e;
   --toast-text: #f8fafc;
   --toast-border: #334155;
   --toast-shadow: 0 10px 25px -4px rgba(0, 0, 0, 0.6);

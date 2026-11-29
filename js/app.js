@@ -140,21 +140,37 @@ document.addEventListener('DOMContentLoaded', () => {
     window.BioBuddyAdmin.init(views.admin);
   }
 
-  // Global Scholar Google Authentication Gate (Features Strictly Requiring Scholar Account)
+  // Global Scholar Google Authentication Gate (All Features Strictly Require Scholar Account)
   const PROTECTED_VIEWS = new Set([
-    'askAi',
-    'researchFinder',
+    'dashboard',
+    'studyMaterial',
+    'studyMaterialDetail',
+    'equipment',
+    'equipmentDetail',
+    'diagrams',
+    'diagramDetail',
     'questionBank',
     'quiz',
+    'researchFinder',
     'arcade',
     'career',
+    'bioinformatics',
+    'sequenceLab',
+    'graphStudio',
+    'bioExcel',
+    'askAi',
     'leaderboard',
     'profile',
+    'multiomics',
+    'eln',
+    'examPrep',
     'admin'
   ]);
 
   const PROTECTED_FEATURE_NAMES = {
     dashboard: 'Scholar Dashboard & Academic Portal',
+    studyMaterial: 'MSc Biotechnology Study Material Library',
+    studyMaterialDetail: 'Biotechnology Curriculum Chapters',
     equipment: 'Biotechnology Lab Equipment Library',
     equipmentDetail: 'Lab Equipment Protocols & SOP',
     diagrams: 'Scientific Diagrams & Visual Atlas',
@@ -168,12 +184,23 @@ document.addEventListener('DOMContentLoaded', () => {
     quiz: 'Interactive Quiz & Viva Mode',
     arcade: 'Scientific Puzzle Arcade',
     career: 'Biotechnology Career & Opportunities Hub',
+    bioinformatics: 'Bioinformatics & Molecular Hub',
     leaderboard: 'Live Scholar Leaderboard',
     profile: 'Student Profile & Cloud Progress',
     multiomics: 'Multiomics & Systems Biology Studio',
     eln: 'Electronic Lab Notebook (ELN)',
-    examPrep: 'GATE XL & CSIR-UGC NET Life Sciences Preparation Center'
+    examPrep: 'GATE XL & CSIR-UGC NET Life Sciences Preparation Center',
+    admin: 'Administrator Control Portal'
   };
+
+  function getAppAuthHeaders(extraHeaders = {}) {
+    const headers = { ...extraHeaders };
+    const token = (window.BioBuddyAuth && typeof window.BioBuddyAuth.getToken === 'function')
+      ? window.BioBuddyAuth.getToken()
+      : ((window.BioBuddyAuth && window.BioBuddyAuth.session && window.BioBuddyAuth.session.access_token) || '');
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+    return headers;
+  }
 
   let pendingProtectedNavigation = null;
 
@@ -463,10 +490,17 @@ document.addEventListener('DOMContentLoaded', () => {
       viewName = 'dashboard';
     }
 
+    // Dismiss loading overlay if present
+    const authGateOverlay = document.getElementById('authGateLoadingOverlay');
+    if (authGateOverlay) {
+      authGateOverlay.classList.add('hidden');
+      setTimeout(() => { authGateOverlay.style.display = 'none'; }, 260);
+    }
+
     // --------------------------------------------------------------------------
-    // GLOBAL SCHOLAR GOOGLE AUTHENTICATION GATE (8 Existing Protected Features)
+    // GLOBAL SCHOLAR GOOGLE AUTHENTICATION GATE (All Features Require Account)
     // --------------------------------------------------------------------------
-    if (PROTECTED_VIEWS.has(viewName)) {
+    if (PROTECTED_VIEWS.has(viewName) || viewName !== 'login') {
       if (window.BioBuddyAuth && typeof window.BioBuddyAuth.ensureInitialized === 'function' && !window.BioBuddyAuth.isInitialized) {
         try {
           await window.BioBuddyAuth.ensureInitialized();
@@ -475,7 +509,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const isAuth = Boolean(window.BioBuddyAuth && window.BioBuddyAuth.isAuthenticated());
-    if (PROTECTED_VIEWS.has(viewName) && !isAuth) {
+    if ((PROTECTED_VIEWS.has(viewName) || viewName !== 'login') && !isAuth) {
       promptProtectedFeatureVerification(viewName, payload);
       return;
     }
@@ -609,6 +643,10 @@ document.addEventListener('DOMContentLoaded', () => {
           }
           if (window.location.hash !== targetHash) {
             window.history.pushState(null, '', targetHash);
+          }
+        } else if (viewName === 'login') {
+          if (window.location.hash !== '#login') {
+            window.history.replaceState(null, '', '#login');
           }
         }
       } catch (e) {}
@@ -1131,7 +1169,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return _cachedPodiumData;
           }
         }
-        const sRes = await fetch('/api/leaderboard?limit=3&sort=weekly');
+        const sRes = await fetch('/api/leaderboard?limit=3&sort=weekly', { headers: getAppAuthHeaders() });
         if (sRes.ok) {
           const sData = await sRes.json();
           if (sData && Array.isArray(sData.leaderboard)) {
@@ -4321,7 +4359,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // 2. Authoritative server merge: ensures all eligible qualifying scholars are present
         try {
-          const res = await fetch('/api/quiz/leaderboard?limit=25');
+          const res = await fetch('/api/quiz/leaderboard?limit=25', { headers: getAppAuthHeaders() });
           if (res.ok) {
             const data = await res.json();
             if (data && Array.isArray(data.leaderboard)) {
@@ -4532,7 +4570,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // 2. Authoritative server merge: ensures all eligible qualifying scholars are present globally
       try {
-        const res = await fetch('/api/leaderboard?limit=25&sort=weekly');
+        const res = await fetch('/api/leaderboard?limit=25&sort=weekly', { headers: getAppAuthHeaders() });
         if (res.ok) {
           const data = await res.json();
           if (data && Array.isArray(data.leaderboard)) {
@@ -4967,11 +5005,15 @@ document.addEventListener('DOMContentLoaded', () => {
       switchView(targetView, payload);
       return;
     }
-    const featureName = PROTECTED_FEATURE_NAMES[targetView] || 'Protected Feature';
+    const featureName = PROTECTED_FEATURE_NAMES[targetView] || 'Academic Feature';
     pendingProtectedNavigation = { viewName: targetView, payload: payload };
     try {
       sessionStorage.setItem('biobuddy_pending_protected_nav', JSON.stringify(pendingProtectedNavigation));
+      sessionStorage.setItem('biobuddy_pending_nav', '#' + targetView);
     } catch (_) {}
+    if (typeof showToast === 'function' && targetView !== 'dashboard') {
+      showToast(`Sign in required: Please sign in to access ${featureName}.`, '🔒', 3500);
+    }
     switchView('login');
   }
 
@@ -5105,6 +5147,25 @@ document.addEventListener('DOMContentLoaded', () => {
         target = JSON.parse(stored);
       }
     } catch (_) {}
+
+    if (!target) {
+      try {
+        const pendingNav = sessionStorage.getItem('biobuddy_pending_nav');
+        if (pendingNav) {
+          sessionStorage.removeItem('biobuddy_pending_nav');
+          if (pendingNav.startsWith('#')) {
+            const rawHash = pendingNav.slice(1);
+            if (rawHash && rawHash !== 'login') {
+              window.location.hash = pendingNav;
+              return true;
+            }
+          } else if (pendingNav.startsWith('/')) {
+            window.location.href = pendingNav;
+            return true;
+          }
+        }
+      } catch (_) {}
+    }
 
     if (!target && pendingProtectedNavigation) {
       target = pendingProtectedNavigation;
@@ -7845,7 +7906,7 @@ Please provide a rigorous biological interpretation of this experimental dataset
     }
 
     // Await auth initialization when returning from OAuth callback or when navigating directly to a protected route
-    const isProtected = PROTECTED_VIEWS.has(raw) || PROTECTED_VIEWS.has(lower) || lower === 'admin' || lower === 'profile';
+    const isProtected = PROTECTED_VIEWS.has(raw) || PROTECTED_VIEWS.has(lower) || lower === 'admin' || lower === 'profile' || (!raw && lower !== 'login');
     if (isOAuthCallback || isProtected) {
       if (window.BioBuddyAuth && typeof window.BioBuddyAuth.ensureInitialized === 'function') {
         try {
@@ -7853,13 +7914,39 @@ Please provide a rigorous biological interpretation of this experimental dataset
         } catch (_) {}
       }
     } else {
-      // Public views (dashboard, equipment, diagrams, etc.) render instantly; auth initializes in background
       if (window.BioBuddyAuth && typeof window.BioBuddyAuth.ensureInitialized === 'function') {
         window.BioBuddyAuth.ensureInitialized().catch(() => {});
       }
     }
 
     const isAuth = Boolean(window.BioBuddyAuth && window.BioBuddyAuth.isAuthenticated());
+
+    const authGateOverlay = document.getElementById('authGateLoadingOverlay');
+    if (authGateOverlay) {
+      authGateOverlay.classList.add('hidden');
+      setTimeout(() => { authGateOverlay.style.display = 'none'; }, 260);
+    }
+
+    if (!isAuth) {
+      if (lower === 'login' || lower === 'signin' || lower === 'sign-in' || lower === 'auth') {
+        if (window.location.hash !== '#login') {
+          try { window.history.replaceState(null, '', '#login'); } catch (_) {}
+        }
+        switchView('login');
+        return;
+      }
+      if (raw) {
+        try {
+          sessionStorage.setItem('biobuddy_pending_nav', '#' + raw);
+          pendingProtectedNavigation = { viewName: raw, payload: null };
+        } catch (_) {}
+      }
+      if (window.location.hash !== '#login') {
+        try { window.history.replaceState(null, '', '#login'); } catch (_) {}
+      }
+      switchView('login');
+      return;
+    }
 
     if (!raw) {
       const resumed = checkAndResumePendingNavigation();

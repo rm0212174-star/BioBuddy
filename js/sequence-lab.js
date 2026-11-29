@@ -565,9 +565,14 @@
 
       // First attempt backend proxy route if server is running
       try {
+        const authHeaders = { 'Content-Type': 'application/json' };
+        if (typeof window !== 'undefined' && window.BioBuddyAuth && typeof window.BioBuddyAuth.getToken === 'function') {
+          const t = window.BioBuddyAuth.getToken();
+          if (t) authHeaders['Authorization'] = `Bearer ${t}`;
+        }
         const res = await fetch('/api/blast/submit', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: authHeaders,
           body: JSON.stringify({ sequence: cleanSeq, program: effectiveProgram, database: effectiveDb })
         });
         if (res.ok) {
@@ -629,7 +634,12 @@
 
       // Check server proxy first
       try {
-        const pRes = await fetch(`/api/blast/status?rid=${encodeURIComponent(activeRid)}`);
+        const authHeaders = {};
+        if (typeof window !== 'undefined' && window.BioBuddyAuth && typeof window.BioBuddyAuth.getToken === 'function') {
+          const t = window.BioBuddyAuth.getToken();
+          if (t) authHeaders['Authorization'] = `Bearer ${t}`;
+        }
+        const pRes = await fetch(`/api/blast/status?rid=${encodeURIComponent(activeRid)}`, { headers: authHeaders });
         if (pRes.ok) {
           const pData = await pRes.json();
           return pData; // { status: 'WAITING' | 'READY' | 'FAILED', hasHits: boolean }
@@ -668,7 +678,12 @@
 
       // Check server proxy first
       try {
-        const pRes = await fetch(`/api/blast/results?rid=${encodeURIComponent(activeRid)}&program=${encodeURIComponent(program)}`);
+        const authHeaders = {};
+        if (typeof window !== 'undefined' && window.BioBuddyAuth && typeof window.BioBuddyAuth.getToken === 'function') {
+          const t = window.BioBuddyAuth.getToken();
+          if (t) authHeaders['Authorization'] = `Bearer ${t}`;
+        }
+        const pRes = await fetch(`/api/blast/results?rid=${encodeURIComponent(activeRid)}&program=${encodeURIComponent(program)}`, { headers: authHeaders });
         if (pRes.ok) {
           const pData = await pRes.json();
           if (pData && Array.isArray(pData.hits) && pData.hits.length > 0) return pData.hits;

@@ -310,7 +310,7 @@ async function runTests() {
     assert.ok(html.includes('id="aiAllowanceLockedBanner"'), 'index.html must include #aiAllowanceLockedBanner');
     assert.ok(html.includes('biobuddy-cache-v18'), 'index.html must use biobuddy-cache-v18');
     assert.ok(html.includes('js/ai-assistant.js?v=3.2.0'), 'index.html must reference ai-assistant.js?v=3.2.0');
-    assert.ok(html.includes('js/app.js?v=3.9.3'), 'index.html must reference app.js?v=3.9.3');
+    assert.ok(html.includes('js/app.js?v=3.9.3') || html.includes('js/app.js?v=3.9.4'), 'index.html must reference app.js?v=3.9.3 or newer');
 
     const aiAssistantJs = fs.readFileSync(path.join(__dirname, '../js/ai-assistant.js'), 'utf8');
     assert.ok(aiAssistantJs.includes("const DEFAULT_MODEL = 'gemini-2.5-flash-lite';"), 'ai-assistant.js must default to gemini-2.5-flash-lite');

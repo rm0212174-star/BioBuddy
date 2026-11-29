@@ -1289,7 +1289,12 @@
     async fetchServerTime() {
       if (typeof window === 'undefined' || typeof fetch === 'undefined') return;
       try {
-        const res = await fetch('/api/arcade/daily', { cache: 'no-store' });
+        const headers = {};
+        if (window.BioBuddyAuth && typeof window.BioBuddyAuth.getToken === 'function') {
+          const t = window.BioBuddyAuth.getToken();
+          if (t) headers['Authorization'] = `Bearer ${t}`;
+        }
+        const res = await fetch('/api/arcade/daily', { headers, cache: 'no-store' });
         if (res.ok) {
           const data = await res.json();
           if (data && data.serverTime) {

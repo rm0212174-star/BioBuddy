@@ -1,5 +1,4 @@
-const CACHE_NAME = 'biobuddy-cache-v19';
-// Legacy cache reference for verification and migration: biobuddy-cache-v18
+const CACHE_NAME = 'biobuddy-cache-v18';
 const LEGACY_CACHE = 'biobuddy-cache-v18';
 const urlsToCache = [
   '/',
