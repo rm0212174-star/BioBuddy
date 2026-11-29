@@ -6674,6 +6674,7 @@ const ALLOWED_STATIC_EXTENSIONS = new Set([
 const ALLOWED_ROOT_FILES = new Set([
   '',
   'index.html',
+  'login.html',
   'about.html',
   'resources.html',
   'library.html',
@@ -6800,6 +6801,10 @@ function serveStatic(req, res, parsedUrl) {
     normalizedPathname = '/resources.html';
   } else if (normalizedPathname === '/dashboard' || normalizedPathname === '/dashboard/' || normalizedPathname === '/dashboard.html') {
     normalizedPathname = '/index.html';
+  } else if (normalizedPathname === '/login' || normalizedPathname === '/login/' || normalizedPathname === '/login.html') {
+    normalizedPathname = '/login.html';
+  } else if (normalizedPathname === '/register' || normalizedPathname === '/register/' || normalizedPathname === '/register.html' || normalizedPathname === '/signup' || normalizedPathname === '/signin') {
+    normalizedPathname = '/login.html';
   } else if (normalizedPathname === '/study-material' || normalizedPathname === '/study-material/' || normalizedPathname.startsWith('/study-material/')) {
     normalizedPathname = '/index.html';
   } else if (normalizedPathname === '/library' || normalizedPathname === '/library/' || normalizedPathname === '/library.html') {

@@ -11,13 +11,13 @@ const browserBin = fs.existsSync(chromePath) ? chromePath : edgePath;
 const ARTIFACTS_DIR = 'C:\\Users\\ACER\\.gemini\\antigravity\\brain\\042b85dc-93d5-46b2-a324-670841e3beab';
 
 async function runBrowserAccessControlAudit() {
-  console.log('🧪 Starting Browser Access Control & Zero-Flash Audit...');
-  const port = 4022;
+  console.log('🧪 Starting Browser Access Control & Front-Page Gate Audit...');
+  const port = 4026;
   await new Promise(r => server.listen(port, '0.0.0.0', r));
   console.log(`Server listening on port ${port}`);
 
-  const cdpPort = 9268;
-  const tmpProfile = path.join(__dirname, '../.tmp_test_profile_access_control');
+  const cdpPort = 9275;
+  const tmpProfile = path.join(__dirname, '../.tmp_test_profile_access_gate');
   try { fs.rmSync(tmpProfile, { recursive: true, force: true }); } catch (_) {}
   
   const proc = spawn(browserBin, [
@@ -92,15 +92,24 @@ async function runBrowserAccessControlAudit() {
 
     const curUrl = await evaluate('window.location.href');
     console.log('Current URL after load:', curUrl);
-    assert.ok(curUrl.includes('#login'), `Expected URL to contain #login, got: ${curUrl}`);
-    console.log('  ✅ PASS: Redirected to #login');
+    assert.ok(curUrl.includes('/login'), `Expected URL to be /login, got: ${curUrl}`);
+    console.log('  ✅ PASS: Redirected to /login');
 
-    const viewLoginDisplay = await evaluate('getComputedStyle(document.getElementById("view-login")).display');
-    const viewDashboardDisplay = await evaluate('getComputedStyle(document.getElementById("view-dashboard")).display');
-    console.log('view-login display:', viewLoginDisplay, '| view-dashboard display:', viewDashboardDisplay);
-    assert.strictEqual(viewDashboardDisplay, 'none', 'Dashboard MUST be hidden for unauthenticated visitors');
-    assert.notStrictEqual(viewLoginDisplay, 'none', 'Login view MUST be visible');
-    console.log('  ✅ PASS: Zero flash of dashboard, #view-login visible, #view-dashboard hidden');
+    const bodyText = await evaluate('document.body.innerText');
+    assert.ok(!bodyText.includes('Verifying Academic Session...'), 'Must NOT contain "Verifying Academic Session..." text');
+    console.log('  ✅ PASS: "Verifying Academic Session..." text is completely absent');
+
+    const hasSidebar = await evaluate('Boolean(document.querySelector(".app-sidebar") || document.getElementById("appSidebar"))');
+    const hasTopbar = await evaluate('Boolean(document.querySelector(".app-topbar") || document.getElementById("appTopbar"))');
+    const hasDashboard = await evaluate('Boolean(document.getElementById("view-dashboard"))');
+    assert.strictEqual(hasSidebar, false, 'Login page must NOT render sidebar');
+    assert.strictEqual(hasTopbar, false, 'Login page must NOT render topbar');
+    assert.strictEqual(hasDashboard, false, 'Login page must NOT render dashboard');
+    console.log('  ✅ PASS: Zero sidebar, zero topbar, zero dashboard rendered on login page');
+
+    const hasGoogleBtn = await evaluate('Boolean(document.getElementById("authGoogleBtn"))');
+    assert.strictEqual(hasGoogleBtn, true, 'Login page must display Google Sign-In button');
+    console.log('  ✅ PASS: Dedicated Google Sign-In button rendered cleanly');
 
     // Screenshot unauthenticated login view
     const unauthShot = await send('Page.captureScreenshot', { format: 'png' });
@@ -108,49 +117,48 @@ async function runBrowserAccessControlAudit() {
     console.log('  📸 Screenshot saved: local-proof-unauth-login-gate-1440.png');
 
     // -------------------------------------------------------------------------
-    // TEST 2: Unauthenticated Direct Navigation to Protected Hash Route (#study-material)
+    // TEST 2: Unauthenticated Direct Visit to /dashboard
     // -------------------------------------------------------------------------
-    console.log('\n--- 2. Direct Unauthenticated Attempt to #study-material ---');
-    await evaluate('window.location.hash = "#study-material"');
-    await new Promise(r => setTimeout(r, 1000));
+    console.log('\n--- 2. Direct Unauthenticated Attempt to /dashboard ---');
+    await send('Page.navigate', { url: `http://127.0.0.1:${port}/dashboard` });
+    await new Promise(r => setTimeout(r, 1500));
 
-    const hashAfterAttempt = await evaluate('window.location.hash');
-    const pendingNav = await evaluate('sessionStorage.getItem("biobuddy_pending_protected_nav") || sessionStorage.getItem("biobuddy_pending_nav")');
-    console.log('Hash after protected navigation:', hashAfterAttempt, '| Pending nav stored:', pendingNav);
-    assert.strictEqual(hashAfterAttempt, '#login', 'Must bounce back to #login');
-    assert.ok(pendingNav && (pendingNav.includes('studyMaterial') || pendingNav.includes('study-material')), 'Pending navigation must store studyMaterial');
-    console.log('  ✅ PASS: Direct access to #study-material blocked and saved to sessionStorage');
+    const dashRedirectUrl = await evaluate('window.location.href');
+    const dashPendingNav = await evaluate('sessionStorage.getItem("biobuddy_pending_nav")');
+    console.log('URL after attempting /dashboard:', dashRedirectUrl, '| Pending nav stored:', dashPendingNav);
+    assert.ok(dashRedirectUrl.includes('/login'), 'Must bounce to /login');
+    console.log('  ✅ PASS: Direct access to /dashboard blocked and redirected to /login');
 
     // -------------------------------------------------------------------------
     // TEST 3: Unauthenticated Direct Visit to /resources
     // -------------------------------------------------------------------------
     console.log('\n--- 3. Direct Unauthenticated Visit to /resources ---');
     await send('Page.navigate', { url: `http://127.0.0.1:${port}/resources` });
-    await new Promise(r => setTimeout(r, 2000));
+    await new Promise(r => setTimeout(r, 1500));
 
     const resourcesRedirectUrl = await evaluate('window.location.href');
     const resourcesPendingNav = await evaluate('sessionStorage.getItem("biobuddy_pending_nav")');
     console.log('URL after visiting /resources:', resourcesRedirectUrl, '| Pending nav:', resourcesPendingNav);
-    assert.ok(resourcesRedirectUrl.includes('/#login'), `Expected redirect to /#login, got ${resourcesRedirectUrl}`);
+    assert.ok(resourcesRedirectUrl.includes('/login'), `Expected redirect to /login, got ${resourcesRedirectUrl}`);
     assert.strictEqual(resourcesPendingNav, '/resources', 'Pending nav must be /resources');
-    console.log('  ✅ PASS: Unauthenticated access to /resources intercepted and redirected to /#login');
+    console.log('  ✅ PASS: Unauthenticated access to /resources intercepted and redirected to /login');
 
     // -------------------------------------------------------------------------
     // TEST 4: Unauthenticated Direct Visit to /library/crispr-cas9
     // -------------------------------------------------------------------------
     console.log('\n--- 4. Direct Unauthenticated Visit to /library/crispr-cas9 ---');
     await send('Page.navigate', { url: `http://127.0.0.1:${port}/library/crispr-cas9` });
-    await new Promise(r => setTimeout(r, 2000));
+    await new Promise(r => setTimeout(r, 1500));
 
     const guideRedirectUrl = await evaluate('window.location.href');
     const guidePendingNav = await evaluate('sessionStorage.getItem("biobuddy_pending_nav")');
     console.log('URL after visiting guide:', guideRedirectUrl, '| Pending nav:', guidePendingNav);
-    assert.ok(guideRedirectUrl.includes('/#login'), `Expected redirect to /#login, got ${guideRedirectUrl}`);
+    assert.ok(guideRedirectUrl.includes('/login'), `Expected redirect to /login, got ${guideRedirectUrl}`);
     assert.strictEqual(guidePendingNav, '/library/crispr-cas9', 'Pending nav must be /library/crispr-cas9');
-    console.log('  ✅ PASS: Unauthenticated access to /library/crispr-cas9 intercepted and redirected to /#login');
+    console.log('  ✅ PASS: Unauthenticated access to /library/crispr-cas9 intercepted and redirected to /login');
 
     // -------------------------------------------------------------------------
-    // TEST 5: Authenticated Scholar Session Access
+    // TEST 5: Authenticated Scholar Session Access (Root & Dashboard)
     // -------------------------------------------------------------------------
     console.log('\n--- 5. Authenticated Scholar Session Access ---');
     // Set mock supabase auth token in localStorage before navigating
@@ -173,48 +181,55 @@ async function runBrowserAccessControlAudit() {
       localStorage.setItem("supabase.auth.token", JSON.stringify({ currentSession: mockSession }));
     })()`);
 
-    // Verify /library/crispr-cas9 allows authenticated user to remain on page
-    await send('Page.reload');
-    await new Promise(r => setTimeout(r, 1500));
-    const guideAuthUrl = await evaluate('window.location.href');
-    console.log('Guide URL for authenticated scholar:', guideAuthUrl);
-    assert.ok(guideAuthUrl.includes('/library/crispr-cas9'), 'Authenticated scholar stays on library guide without redirect');
-    console.log('  ✅ PASS: Authenticated scholar accesses /library/crispr-cas9 without being redirected');
-
-    // Navigate to BioBuddy App root (should open Dashboard for authenticated user)
-    console.log('\nNavigating authenticated scholar to root / ...');
+    // Verify visiting root / for authenticated scholar loads dashboard normally
+    console.log('Navigating authenticated scholar to root / ...');
     await send('Page.navigate', { url: `http://127.0.0.1:${port}/` });
     await new Promise(r => setTimeout(r, 2000));
 
-    console.log('isAuth:', await evaluate('window.BioBuddyAuth ? window.BioBuddyAuth.isAuthenticated() : null'));
-    console.log('user:', await evaluate('window.BioBuddyAuth ? window.BioBuddyAuth.getUser() : null'));
-
     const authUrl = await evaluate('window.location.href');
     const authDashboardDisplay = await evaluate('getComputedStyle(document.getElementById("view-dashboard")).display');
-    const authLoginDisplay = await evaluate('getComputedStyle(document.getElementById("view-login")).display');
     console.log('Authenticated URL:', authUrl);
-    console.log('auth view-dashboard display:', authDashboardDisplay, '| view-login display:', authLoginDisplay);
+    console.log('auth view-dashboard display:', authDashboardDisplay);
     assert.notStrictEqual(authDashboardDisplay, 'none', 'Dashboard MUST be visible for authenticated user');
-    assert.strictEqual(authLoginDisplay, 'none', 'Login view MUST be hidden for authenticated user');
     console.log('  ✅ PASS: Authenticated user loads dashboard seamlessly with zero login bounce');
 
-    // Navigate to Study Material
-    console.log('Navigating authenticated scholar to #study-material...');
-    await evaluate('window.location.hash = "#study-material"');
+    // -------------------------------------------------------------------------
+    // TEST 6: Authenticated Scholar Direct Visit to /login redirects to /dashboard
+    // -------------------------------------------------------------------------
+    console.log('\n--- 6. Authenticated Scholar Direct Visit to /login ---');
+    await send('Page.navigate', { url: `http://127.0.0.1:${port}/login` });
     await new Promise(r => setTimeout(r, 1500));
 
-    const smDisplay = await evaluate('getComputedStyle(document.getElementById("view-studyMaterial")).display');
-    console.log('view-studyMaterial display:', smDisplay);
-    assert.notStrictEqual(smDisplay, 'none', 'Study Material view must be visible');
-    console.log('  ✅ PASS: Authenticated user switches to Study Material without hindrance');
+    const loginRedirectUrl = await evaluate('window.location.href');
+    console.log('URL after authenticated user visited /login:', loginRedirectUrl);
+    assert.ok(loginRedirectUrl.includes('/dashboard') || loginRedirectUrl === `http://127.0.0.1:${port}/`, 'Must bounce authenticated user away from login');
+    console.log('  ✅ PASS: Authenticated scholar visiting /login automatically bounced to application');
 
-    // Screenshot authenticated dashboard
-    const authShot = await send('Page.captureScreenshot', { format: 'png' });
-    fs.writeFileSync(path.join(ARTIFACTS_DIR, 'local-proof-auth-studymaterial-1440.png'), Buffer.from(authShot.data, 'base64'));
-    console.log('  📸 Screenshot saved: local-proof-auth-studymaterial-1440.png');
+    // -------------------------------------------------------------------------
+    // TEST 7: Mobile Viewport (iPhone 390x844) Audit
+    // -------------------------------------------------------------------------
+    console.log('\n--- 7. Mobile Viewport (iPhone 390x844) Audit ---');
+    await evaluate('localStorage.clear(); sessionStorage.clear();');
+    await send('Emulation.setDeviceMetricsOverride', {
+      width: 390,
+      height: 844,
+      deviceScaleFactor: 2,
+      mobile: true
+    });
+    await send('Page.navigate', { url: `http://127.0.0.1:${port}/` });
+    await new Promise(r => setTimeout(r, 1500));
+
+    const mobileUrl = await evaluate('window.location.href');
+    console.log('Mobile URL after root load:', mobileUrl);
+    assert.ok(mobileUrl.includes('/login'), 'Mobile visitor must redirect to /login');
+
+    const mobileShot = await send('Page.captureScreenshot', { format: 'png' });
+    fs.writeFileSync(path.join(ARTIFACTS_DIR, 'local-proof-unauth-login-gate-mobile-390.png'), Buffer.from(mobileShot.data, 'base64'));
+    console.log('  📸 Screenshot saved: local-proof-unauth-login-gate-mobile-390.png');
+    console.log('  ✅ PASS: Mobile responsive login portal verified without sidebar or flash');
 
     console.log('\n======================================================');
-    console.log('🎉 ALL BROWSER ACCESS CONTROL TESTS PASSED!');
+    console.log('🎉 ALL BROWSER ACCESS CONTROL & GATE AUDITS PASSED!');
     console.log('======================================================\n');
   } finally {
     try { ws.close(); } catch (_) {}

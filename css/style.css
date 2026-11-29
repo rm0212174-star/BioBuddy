@@ -59,7 +59,7 @@
   border-top-color: var(--color-primary, #2dd4bf);
   border-radius: 50%;
   animation: authGateSpin 0.8s linear infinite;
-  margin-bottom: 1.25rem;
+  margin-bottom: 0;
 }
 
 @keyframes authGateSpin {
@@ -67,10 +67,7 @@
 }
 
 .auth-gate-loading-text {
-  font-size: 0.95rem;
-  color: var(--text-secondary, #a1a1aa);
-  font-weight: 500;
-  margin: 0;
+  display: none !important;
 }
 
 /* --------------------------------------------------------------------------

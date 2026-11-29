@@ -248,10 +248,11 @@ async function runTestSuite() {
     const appJs = fs.readFileSync(path.join(__dirname, '../js/app.js'), 'utf8');
     const indexHtml = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
 
-    it('index.html contains full-viewport #authGateLoadingOverlay', () => {
+    it('index.html contains full-viewport #authGateLoadingOverlay without technical verification text', () => {
       assert.ok(indexHtml.includes('id="authGateLoadingOverlay"'), 'Must have authGateLoadingOverlay');
       assert.ok(indexHtml.includes('auth-gate-loading-overlay'), 'Must have auth-gate-loading-overlay class');
-      assert.ok(indexHtml.includes('Verifying Academic Session...'), 'Must inform user cleanly of session check');
+      assert.ok(!indexHtml.includes('Verifying Academic Session...'), 'Must NOT display Verifying Academic Session text');
+      assert.ok(indexHtml.includes("window.location.replace('/login')"), 'index.html must immediately redirect unauthenticated visits in <head>');
     });
 
     it('index.html hides #view-dashboard by default (style="display: none;") to prevent flash', () => {
@@ -314,24 +315,24 @@ async function runTestSuite() {
     console.log('\n--- 7. Standalone Learning Library Auth Guards ---');
 
     const resHtml = fs.readFileSync(path.join(__dirname, '../resources.html'), 'utf8');
-    it('resources.html contains synchronous auth check and redirect to /#login', () => {
+    it('resources.html contains synchronous auth check and redirect to /login', () => {
       assert.ok(resHtml.includes('function hasValidSession()'), 'resources.html must have hasValidSession');
-      assert.ok(resHtml.includes("window.location.replace('/#login');"), 'Must redirect unauthenticated visitor to /#login');
+      assert.ok(resHtml.includes("window.location.replace('/login');"), 'Must redirect unauthenticated visitor to /login');
       assert.ok(resHtml.includes("sessionStorage.setItem('biobuddy_pending_nav'"), 'Must save pending path');
     });
 
     const libHtml = fs.readFileSync(path.join(__dirname, '../library.html'), 'utf8');
-    it('library.html contains synchronous auth check and redirect to /#login', () => {
+    it('library.html contains synchronous auth check and redirect to /login', () => {
       assert.ok(libHtml.includes('function hasValidSession()'), 'library.html must have hasValidSession');
-      assert.ok(libHtml.includes("window.location.replace('/#login');"), 'Must redirect unauthenticated visitor to /#login');
+      assert.ok(libHtml.includes("window.location.replace('/login');"), 'Must redirect unauthenticated visitor to /login');
     });
 
     const libFiles = fs.readdirSync(path.join(__dirname, '../library')).filter(f => f.endsWith('.html'));
     libFiles.forEach(file => {
-      it(`library/${file} contains synchronous auth check and redirect to /#login`, () => {
+      it(`library/${file} contains synchronous auth check and redirect to /login`, () => {
         const content = fs.readFileSync(path.join(__dirname, '../library', file), 'utf8');
         assert.ok(content.includes('function hasValidSession()'), `${file} must contain hasValidSession`);
-        assert.ok(content.includes("window.location.replace('/#login');"), `${file} must redirect to /#login`);
+        assert.ok(content.includes("window.location.replace('/login');"), `${file} must redirect to /login`);
       });
     });
 

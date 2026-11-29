@@ -2,6 +2,49 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <script>
+    (function() {
+      // Allow incoming OAuth token callbacks or query codes to pass through to Supabase client
+      var hash = window.location.hash || '';
+      var search = window.location.search || '';
+      if (hash.indexOf('access_token=') !== -1 || hash.indexOf('refresh_token=') !== -1 || search.indexOf('code=') !== -1) {
+        return;
+      }
+
+      // Synchronous check for valid authenticated Supabase session in localStorage
+      var isAuth = false;
+      try {
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (k && ((k.indexOf('sb-') === 0 && k.indexOf('-auth-token') !== -1) || k === 'supabase.auth.token')) {
+            var raw = localStorage.getItem(k);
+            if (raw) {
+              var parsed = JSON.parse(raw);
+              var sess = parsed.currentSession || parsed;
+              var u = sess && (sess.user || parsed.user);
+              if (u && (u.email_confirmed_at || u.confirmed_at || (u.app_metadata && u.app_metadata.provider === 'google') || (u.user_metadata && (u.user_metadata.email_verified || u.user_metadata.iss)))) {
+                isAuth = true;
+                break;
+              }
+            }
+          }
+        }
+      } catch (e) {}
+
+      if (!isAuth) {
+        // Unauthenticated visitor: preserve requested destination and redirect immediately to /login
+        try {
+          var p = window.location.pathname;
+          if (p && p !== '/' && p !== '/index.html' && p !== '/dashboard') {
+            sessionStorage.setItem('biobuddy_pending_nav', p + search + hash);
+          } else if (hash && hash !== '#login' && hash !== '#dashboard' && hash !== '#') {
+            sessionStorage.setItem('biobuddy_pending_nav', hash);
+          }
+        } catch (_) {}
+        window.location.replace('/login');
+      }
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content">
   <title>BioBuddy - AI Biotechnology Learning &amp; Examination Platform</title>
   <meta name="description" content="AI-powered biotechnology learning, research, and examination platform. Master laboratory equipment with verified diagrams, search peer-reviewed research papers, consult an AI science tutor, and practice subject-wise questions.">
@@ -500,7 +543,6 @@
               <span class="auth-gate-loading-name">BioBuddy</span>
             </div>
             <div class="auth-gate-loading-spinner" aria-hidden="true"></div>
-            <p class="auth-gate-loading-text">Verifying Academic Session...</p>
           </div>
         </div>
 

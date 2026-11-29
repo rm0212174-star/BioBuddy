@@ -5014,7 +5014,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (typeof showToast === 'function' && targetView !== 'dashboard') {
       showToast(`Sign in required: Please sign in to access ${featureName}.`, '🔒', 3500);
     }
-    switchView('login');
+    window.location.replace('/login');
   }
 
   function updateAuthScreenState() {
@@ -7928,23 +7928,13 @@ Please provide a rigorous biological interpretation of this experimental dataset
     }
 
     if (!isAuth) {
-      if (lower === 'login' || lower === 'signin' || lower === 'sign-in' || lower === 'auth') {
-        if (window.location.hash !== '#login') {
-          try { window.history.replaceState(null, '', '#login'); } catch (_) {}
-        }
-        switchView('login');
-        return;
-      }
-      if (raw) {
+      if (raw && raw !== 'login' && raw !== 'signin' && raw !== 'sign-in' && raw !== 'auth') {
         try {
           sessionStorage.setItem('biobuddy_pending_nav', '#' + raw);
           pendingProtectedNavigation = { viewName: raw, payload: null };
         } catch (_) {}
       }
-      if (window.location.hash !== '#login') {
-        try { window.history.replaceState(null, '', '#login'); } catch (_) {}
-      }
-      switchView('login');
+      window.location.replace('/login');
       return;
     }
 

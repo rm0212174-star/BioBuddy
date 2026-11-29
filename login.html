@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <title>Sign In - BioBuddy Biotechnology Learning Platform</title>
+  <meta name="description" content="Sign in to BioBuddy with your Google account to access interactive biotechnology labs, AI academic tutoring, adaptive question banks, and cloud progress sync.">
+  <link rel="canonical" href="https://biobuddy-2wq3.onrender.com/login">
+  <link rel="icon" type="image/svg+xml" href="/assets/icons/favicon.svg">
+
+  <script>
+    (function() {
+      // Synchronous check: if scholar already possesses a valid session, redirect immediately
+      try {
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (k && ((k.indexOf('sb-') === 0 && k.indexOf('-auth-token') !== -1) || k === 'supabase.auth.token')) {
+            var raw = localStorage.getItem(k);
+            if (raw) {
+              var parsed = JSON.parse(raw);
+              var sess = parsed.currentSession || parsed;
+              var u = sess && (sess.user || parsed.user);
+              if (u && (u.email_confirmed_at || u.confirmed_at || (u.app_metadata && u.app_metadata.provider === 'google') || (u.user_metadata && (u.user_metadata.email_verified || u.user_metadata.iss)))) {
+                var pending = sessionStorage.getItem('biobuddy_pending_nav');
+                if (pending && pending !== '/login' && pending !== '#login') {
+                  window.location.replace(pending);
+                } else {
+                  window.location.replace('/dashboard');
+                }
+                return;
+              }
+            }
+          }
+        }
+      } catch (e) {}
+
+      // Apply saved theme preference or default to true black AMOLED
+      try {
+        var t = localStorage.getItem('biobuddy_academic_theme') || localStorage.getItem('biobuddy_theme_v2') || localStorage.getItem('biobuddy_theme');
+        if (t === 'light' || t === 'study' || t === 'night') {
+          document.documentElement.setAttribute('data-theme', t);
+        } else {
+          document.documentElement.setAttribute('data-theme', 'night');
+        }
+      } catch (_) {}
+    })();
+  </script>
+
+  <!-- Google Fonts Preconnect & Inter / JetBrains Mono Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Core Theme & Layout Styles -->
+  <link rel="stylesheet" href="css/theme.css?v=4.2.0">
+  <link rel="stylesheet" href="css/style.css?v=4.2.0">
+
+  <style>
+    /* Dedicated Full-Page Login Portal Styles */
+    body.login-page-body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--bg-app, #050505);
+      color: var(--text-main, #ffffff);
+      font-family: var(--font-sans, 'Inter', -apple-system, BlinkMacSystemFont, sans-serif);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .login-portal-wrapper {
+      width: 100%;
+      max-width: 580px;
+      padding: 2rem 1.25rem;
+      box-sizing: border-box;
+      margin: auto;
+    }
+
+    .login-portal-card {
+      background-color: var(--bg-card, #141414);
+      border: 1px solid var(--border-color, #292929);
+      border-radius: 16px;
+      padding: 2.5rem 2.25rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    @media (max-width: 480px) {
+      .login-portal-card {
+        padding: 1.75rem 1.25rem;
+        border-radius: 12px;
+      }
+    }
+
+    .login-brand-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .login-brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 9999px;
+      background-color: rgba(45, 212, 191, 0.1);
+      border: 1px solid rgba(45, 212, 191, 0.25);
+      color: var(--color-primary, #2dd4bf);
+      font-size: 0.825rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      margin-bottom: 1rem;
+    }
+
+    .login-title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--text-main, #ffffff);
+      letter-spacing: -0.025em;
+      margin: 0 0 0.75rem 0;
+      line-height: 1.25;
+    }
+
+    .login-subtitle {
+      font-size: 0.925rem;
+      color: var(--text-secondary, #a1a1aa);
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    .login-feature-gate-notice {
+      background-color: rgba(45, 212, 191, 0.08);
+      border: 1px solid rgba(45, 212, 191, 0.3);
+      border-radius: 10px;
+      padding: 0.875rem 1rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .login-gate-icon {
+      font-size: 1.2rem;
+      line-height: 1;
+      margin-top: 0.1rem;
+    }
+
+    .login-gate-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--color-primary, #2dd4bf);
+      margin-bottom: 0.25rem;
+    }
+
+    .login-gate-text {
+      font-size: 0.825rem;
+      color: var(--text-secondary, #a1a1aa);
+      line-height: 1.4;
+    }
+
+    .login-action-container {
+      margin-bottom: 2rem;
+    }
+
+    .btn-google-sign-in {
+      width: 100%;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.875rem;
+      background-color: #ffffff;
+      color: #1f2937;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-google-sign-in:hover:not(:disabled) {
+      background-color: #f3f4f6;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .btn-google-sign-in:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .login-error-box {
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      background-color: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: 8px;
+      color: #fca5a5;
+      font-size: 0.875rem;
+      display: none;
+    }
+
+    .login-loading-indicator {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 0.625rem;
+      margin-top: 1rem;
+      color: var(--color-primary, #2dd4bf);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .login-spinner {
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(45, 212, 191, 0.2);
+      border-top-color: var(--color-primary, #2dd4bf);
+      border-radius: 50%;
+      animation: loginSpin 0.7s linear infinite;
+    }
+
+    @keyframes loginSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .login-features-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border-color, #292929);
+    }
+
+    @media (max-width: 520px) {
+      .login-features-grid {
+        grid-template-columns: 1fr;
+        gap: 0.875rem;
+      }
+    }
+
+    .login-feature-item {
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+    }
+
+    .login-feature-glyph {
+      font-size: 1.25rem;
+      line-height: 1;
+      padding: 0.4rem;
+      border-radius: 8px;
+      background-color: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-color, #292929);
+    }
+
+    .login-feature-item strong {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-main, #ffffff);
+      margin-bottom: 0.2rem;
+    }
+
+    .login-feature-item p {
+      font-size: 0.8rem;
+      color: var(--text-secondary, #a1a1aa);
+      margin: 0;
+      line-height: 1.4;
+    }
+
+    .login-footer-security {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      background-color: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color, #292929);
+      font-size: 0.775rem;
+      color: var(--text-secondary, #a1a1aa);
+      line-height: 1.4;
+      margin-bottom: 1.5rem;
+    }
+
+    .login-legal-links {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-secondary, #a1a1aa);
+    }
+
+    .login-legal-links a {
+      color: var(--link-color, #5eead4);
+      text-decoration: none;
+      margin: 0 0.5rem;
+    }
+
+    .login-legal-links a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body class="login-page-body">
+
+  <div class="login-portal-wrapper">
+    <div class="login-portal-card">
+
+      <!-- Brand Header -->
+      <header class="login-brand-header">
+        <div class="login-brand-badge">🧬 BioBuddy Academic Platform</div>
+        <h1 class="login-title">Sign in to BioBuddy</h1>
+        <p class="login-subtitle">
+          Postgraduate Biotechnology &amp; Life Sciences Learning Suite. Sign in with your Google account to access interactive labs, AI tutoring, adaptive quizzes, career pathways, and cloud study sync.
+        </p>
+      </header>
+
+      <!-- Contextual Gate Notice -->
+      <div id="loginGateNotice" class="login-feature-gate-notice" style="display: none;">
+        <span class="login-gate-icon">🔒</span>
+        <div>
+          <div class="login-gate-title" id="loginGateTitle">Protected Academic Feature</div>
+          <div class="login-gate-text" id="loginGateDesc">Please sign in with your Google account to access this feature. Your learning progress and exam attempts will be saved automatically.</div>
+        </div>
+      </div>
+
+      <!-- Sign-In Action -->
+      <div class="login-action-container">
+        <button type="button" id="authGoogleBtn" class="btn-google-sign-in" aria-label="Sign in with Google">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.34 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 10.04 0 12s.45 3.82 1.25 5.42l4.03-3.15z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.34 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
+          </svg>
+          <span id="authGoogleBtnText">Sign in with Google</span>
+        </button>
+
+        <div id="loginLoadingState" class="login-loading-indicator">
+          <div class="login-spinner" aria-hidden="true"></div>
+          <span>Redirecting to Google Sign-In...</span>
+        </div>
+
+        <div id="loginErrorBox" class="login-error-box" role="alert"></div>
+      </div>
+
+      <!-- Feature Highlights Preview -->
+      <div class="login-features-grid">
+        <div class="login-feature-item">
+          <span class="login-feature-glyph">🤖</span>
+          <div>
+            <strong>AI Academic Tutor</strong>
+            <p>Live molecular biology &amp; genetics tutoring with bounded latency.</p>
+          </div>
+        </div>
+        <div class="login-feature-item">
+          <span class="login-feature-glyph">📖</span>
+          <div>
+            <strong>MSc Study Material &amp; QB</strong>
+            <p>24 complete subject curricula with peer-reviewed chapter guides.</p>
+          </div>
+        </div>
+        <div class="login-feature-item">
+          <span class="login-feature-glyph">🔬</span>
+          <div>
+            <strong>Interactive Labs &amp; Tools</strong>
+            <p>22 lab instruments, 56 vector diagrams, BLAST, and Graph Studio.</p>
+          </div>
+        </div>
+        <div class="login-feature-item">
+          <span class="login-feature-glyph">☁️</span>
+          <div>
+            <strong>Cloud Study Sync</strong>
+            <p>Track streaks, earn points, and climb the verified scholar leaderboard.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Security Note -->
+      <footer class="login-footer-security">
+        <span>🛡️</span>
+        <span>Direct Google OAuth single sign-on. BioBuddy requires a verified Google account. No passwords, passcodes, or OTPs.</span>
+      </footer>
+
+      <!-- Legal & Navigation Links -->
+      <nav class="login-legal-links" aria-label="Legal & Support">
+        <a href="/privacy">Privacy Policy</a> &bull;
+        <a href="/terms">Terms of Service</a> &bull;
+        <a href="/about">About BioBuddy</a> &bull;
+        <a href="/contact">Contact Support</a>
+      </nav>
+
+    </div>
+  </div>
+
+  <!-- Official Supabase Client CDN & BioBuddy Auth Manager -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="js/auth-supabase.js?v=4.2.0"></script>
+
+  <script>
+    (function() {
+      const googleBtn = document.getElementById('authGoogleBtn');
+      const googleBtnText = document.getElementById('authGoogleBtnText');
+      const loadingState = document.getElementById('loginLoadingState');
+      const errorBox = document.getElementById('loginErrorBox');
+      const gateNotice = document.getElementById('loginGateNotice');
+      const gateTitle = document.getElementById('loginGateTitle');
+      const gateDesc = document.getElementById('loginGateDesc');
+
+      // Check for pending protected navigation message
+      try {
+        const pendingRaw = sessionStorage.getItem('biobuddy_pending_protected_nav');
+        if (pendingRaw) {
+          const parsed = JSON.parse(pendingRaw);
+          if (parsed && parsed.viewName) {
+            gateNotice.style.display = 'flex';
+            gateTitle.textContent = `Access Required: ${parsed.viewName.toUpperCase()}`;
+            gateDesc.textContent = 'Please sign in with your Google account to access this biotechnology tool or study module.';
+          }
+        }
+      } catch (_) {}
+
+      // Listen for auth state changes (e.g. Google OAuth redirect resolution)
+      window.addEventListener('biobuddy:auth-changed', function(e) {
+        if (e.detail && e.detail.authenticated) {
+          const pending = sessionStorage.getItem('biobuddy_pending_nav') || '/dashboard';
+          sessionStorage.removeItem('biobuddy_pending_nav');
+          sessionStorage.removeItem('biobuddy_pending_protected_nav');
+          window.location.replace(pending.startsWith('/') ? pending : `/${pending}`);
+        }
+      });
+
+      if (googleBtn) {
+        googleBtn.addEventListener('click', async function() {
+          if (errorBox) errorBox.style.display = 'none';
+          googleBtn.disabled = true;
+          if (loadingState) loadingState.style.display = 'flex';
+
+          if (window.BioBuddyAuth && typeof window.BioBuddyAuth.signInWithGoogle === 'function') {
+            const res = await window.BioBuddyAuth.signInWithGoogle();
+            if (!res.ok) {
+              googleBtn.disabled = false;
+              if (loadingState) loadingState.style.display = 'none';
+              if (errorBox) {
+                errorBox.textContent = res.message || 'Unable to connect to Google Sign-In. Please try again.';
+                errorBox.style.display = 'block';
+              }
+            }
+          } else {
+            googleBtn.disabled = false;
+            if (loadingState) loadingState.style.display = 'none';
+            if (errorBox) {
+              errorBox.textContent = 'Authentication service initializing. Please try again in a moment.';
+              errorBox.style.display = 'block';
+            }
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
