@@ -323,12 +323,16 @@ document.addEventListener('DOMContentLoaded', () => {
     let normalized = String(theme || '').toLowerCase().trim();
     if (normalized === 'dark') normalized = 'night';
     const valid = ['light', 'study', 'night'].includes(normalized) ? normalized : 'light';
-    document.documentElement.setAttribute('data-theme', valid);
-    document.body.setAttribute('data-theme', valid);
-    document.body.className = valid + '-theme';
-
-    localStorage.setItem('biobuddy_theme', valid);
-    localStorage.setItem('biobuddy_academic_theme', valid);
+    
+    if (window.BioBuddyTheme && typeof window.BioBuddyTheme.setTheme === 'function') {
+      window.BioBuddyTheme.setTheme(valid);
+    } else {
+      document.documentElement.setAttribute('data-theme', valid);
+      document.body.setAttribute('data-theme', valid);
+      document.body.className = valid + '-theme';
+      localStorage.setItem('biobuddy_theme', valid);
+      localStorage.setItem('biobuddy_academic_theme', valid);
+    }
 
     // Reactively update toast container and all currently visible toast notifications
     if (toastContainer) {

@@ -28,18 +28,9 @@
   <!-- Google AdSense Verification & Script -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2898509186877238" crossorigin="anonymous"></script>
 
-  <!-- Early Theme Initialization -->
-  <script>
-    (function() {
-      try {
-        var t = localStorage.getItem('biobuddy_theme') || localStorage.getItem('biobuddy_academic_theme');
-        if (t === 'dark') t = 'night';
-        if (t && ['light', 'study', 'night'].indexOf(t) !== -1) {
-          document.documentElement.setAttribute('data-theme', t);
-        }
-      } catch (e) {}
-    })();
-  </script>
+  <!-- Central Theme Engine & Stylesheet -->
+  <script src="/js/theme-engine.js?v=1.0.0"></script>
+  <link rel="stylesheet" href="/css/theme.css?v=1.0.0">
 
   <!-- JSON-LD Structured Data: LearningResource & FAQPage -->
   <script type="application/ld+json">
@@ -105,31 +96,36 @@
       --transition-fast: 0.18s ease;
     }
 
-    [data-theme="study"] {
-      --bg-app: #fcf9f2;
-      --bg-surface: #fffdf9;
-      --bg-subtle: #f4ecdf;
-      --text-main: #382e29;
-      --text-secondary: #5c4f46;
-      --text-muted: #857468;
-      --border-color: #e5dac7;
-      --color-primary: #8a5836;
+    [data-theme="study"],
+    .study-theme {
+      color-scheme: light;
+      --bg-app: #FAF7F2;
+      --bg-surface: #FFFDF9;
+      --bg-subtle: #F3ECE2;
+      --text-main: #2C2420;
+      --text-secondary: #4D423D;
+      --text-muted: #786B63;
+      --border-color: #E5DCD2;
+      --color-primary: #8A5836;
       --color-primary-hover: #734526;
-      --color-primary-light: #f6ecdf;
-      --color-primary-subtle: #eddcc8;
-      --color-primary-border: #dec7ab;
+      --color-primary-light: #F6ECDF;
+      --color-primary-subtle: #EDDCC8;
+      --color-primary-border: #DEC7AB;
     }
 
-    [data-theme="night"] {
+    [data-theme="night"],
+    [data-theme="dark"],
+    .night-theme,
+    .dark-theme {
       color-scheme: dark;
-      --bg-app: #0b1120;
-      --bg-surface: #111827;
-      --bg-subtle: #1e293b;
-      --text-main: #f8fafc;
-      --text-secondary: #cbd5e1;
-      --text-muted: #94a3b8;
+      --bg-app: #0F172A;
+      --bg-surface: #1E293B;
+      --bg-subtle: #172033;
+      --text-main: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
       --border-color: #334155;
-      --color-primary: #14b8a6;
+      --color-primary: #14B8A6;
       --color-primary-hover: #2dd4bf;
       --color-primary-light: rgba(20, 184, 166, 0.12);
       --color-primary-subtle: rgba(20, 184, 166, 0.2);
@@ -611,7 +607,7 @@
       <div class="theme-toggle-group" role="group" aria-label="Theme selector">
         <button type="button" class="theme-pill-btn" data-set-theme="light">Light</button>
         <button type="button" class="theme-pill-btn" data-set-theme="study">Study</button>
-        <button type="button" class="theme-pill-btn" data-set-theme="night">Night</button>
+        <button type="button" class="theme-pill-btn" data-set-theme="night">Dark</button>
       </div>
     </header>
 

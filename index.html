@@ -71,22 +71,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
   
-  <!-- Early Theme Initialization (Prevents FOUC and ensures immediate dark/night/study theme tokens) -->
-  <script>
-    (function() {
-      try {
-        var t = localStorage.getItem('biobuddy_theme') || localStorage.getItem('biobuddy_academic_theme');
-        if (t === 'dark') t = 'night';
-        if (t && ['light', 'study', 'night'].indexOf(t) !== -1) {
-          document.documentElement.setAttribute('data-theme', t);
-        }
-      } catch (e) {}
-    })();
-  </script>
+  <!-- Central Theme Engine (Immediate execution to prevent FOUC) -->
+  <script src="js/theme-engine.js?v=1.0.0"></script>
 
-  <!-- BioBuddy Stylesheet -->
-  <link rel="stylesheet" href="css/style.css?v=3.7.0">
-  <link rel="stylesheet" href="css/study-material.css?v=2.1.0">
+  <!-- BioBuddy Standard Theme & Global Stylesheets -->
+  <link rel="stylesheet" href="css/theme.css?v=1.0.0">
+  <link rel="stylesheet" href="css/style.css?v=3.8.0">
+  <link rel="stylesheet" href="css/study-material.css?v=2.2.0">
 
   <!-- KaTeX for Scientific Formula and Equation Rendering (non-render-blocking) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" media="print" onload="this.media='all'">
@@ -210,21 +201,21 @@
               <a href="/library" class="nav-link" id="sidebarLibraryLink" data-nav="library" title="Biotechnology Learning Library & Technical Guides">
                 <span class="nav-icon" data-lucide="book-open-check" aria-hidden="true"></span>
                 <span class="nav-label">Learning Library</span>
-                <span class="nav-badge" style="background:#ccfbf1; color:#0f766e;">6 Guides</span>
+                <span class="nav-badge nav-badge-teal">6 Guides</span>
               </a>
             </li>
             <li class="nav-item">
               <a href="/resources" class="nav-link" id="sidebarResourcesLink" data-nav="resources" title="Biotechnology Study Notes, Protocols & Glossaries">
                 <span class="nav-icon" data-lucide="book-marked" aria-hidden="true"></span>
                 <span class="nav-label">Learning Resources</span>
-                <span class="nav-badge" style="background:#dcfce7; color:#15803d;">Study Notes</span>
+                <span class="nav-badge nav-badge-emerald">Study Notes</span>
               </a>
             </li>
             <li class="nav-item">
               <a href="/about" class="nav-link" id="sidebarAboutLink" data-nav="about" title="BioBuddy Mission, Pedagogical Philosophy & Leadership">
                 <span class="nav-icon" data-lucide="info" aria-hidden="true"></span>
                 <span class="nav-label">About BioBuddy</span>
-                <span class="nav-badge" style="background:#e0f2fe; color:#0369a1;">Mission</span>
+                <span class="nav-badge nav-badge-cyan">Mission</span>
               </a>
             </li>
           </ul>
@@ -266,77 +257,77 @@
               <a href="#exam-prep" class="nav-link" data-nav="exam-prep" id="sidebarExamPrepLink">
                 <span class="nav-icon" data-lucide="graduation-cap" aria-hidden="true"></span>
                 <span class="nav-label">Exam Preparation</span>
-                <span class="nav-badge" style="background:#e0f2fe; color:#0284c7; font-weight:700;">GATE &amp; NET</span>
+                <span class="nav-badge nav-badge-cyan">GATE &amp; NET</span>
               </a>
             </li>
             <li class="nav-item">
               <a href="#research-finder" class="nav-link" data-nav="research-finder">
                 <span class="nav-icon" data-lucide="search" aria-hidden="true"></span>
                 <span class="nav-label">Research Finder</span>
-                <span class="nav-badge" style="background:var(--color-accent-subtle); color:var(--color-accent);">Live</span>
+                <span class="nav-badge nav-badge-teal">Live</span>
               </a>
             </li>
             <li class="nav-item">
               <a href="#arcade" class="nav-link" data-nav="arcade" id="sidebarArcadeLink">
                 <span class="nav-icon" data-lucide="gamepad-2" aria-hidden="true"></span>
                 <span class="nav-label">Puzzle Arcade</span>
-                <span class="nav-badge" style="background:#fef3c7; color:#b45309;">6 Games</span>
+                <span class="nav-badge nav-badge-amber">6 Games</span>
               </a>
             </li>
             <li class="nav-item">
               <a href="#career" class="nav-link" data-nav="career" id="sidebarCareerLink">
                 <span class="nav-icon" data-lucide="briefcase" aria-hidden="true"></span>
                 <span class="nav-label">Career &amp; Opportunities</span>
-                <span class="nav-badge" style="background:var(--color-primary-subtle); color:var(--color-primary);">Hub</span>
+                <span class="nav-badge nav-badge-teal">Hub</span>
               </a>
             </li>
             <li class="nav-item">
               <a href="#ask-ai" class="nav-link" data-nav="ask-ai">
                 <span class="nav-icon" data-lucide="bot" aria-hidden="true"></span>
                 <span class="nav-label">Ask BioBuddy AI</span>
-                <span class="nav-badge" style="background:var(--color-primary-subtle); color:var(--color-primary);">AI</span>
+                <span class="nav-badge nav-badge-teal">AI</span>
               </a>
             </li>
             <li class="nav-item">
               <a href="#bioinformatics" class="nav-link" data-nav="bioinformatics" id="sidebarBioinformaticsLink">
                 <span class="nav-icon" data-lucide="git-branch" aria-hidden="true"></span>
                 <span class="nav-label">Bioinformatics Hub</span>
-                <span class="nav-badge" style="background:#e0f2fe; color:#0369a1;">Tools</span>
+                <span class="nav-badge nav-badge-cyan">Tools</span>
               </a>
             </li>
             <li class="nav-item">
               <a href="#sequence-lab" class="nav-link" data-nav="sequence-lab" id="sidebarSequenceLabLink">
                 <span class="nav-icon" data-lucide="dna" aria-hidden="true"></span>
                 <span class="nav-label">Sequence Lab</span>
-                <span class="nav-badge" style="background:#e0f2fe; color:#0369a1;">FASTA &amp; BLAST</span>
+                <span class="nav-badge nav-badge-cyan">FASTA &amp; BLAST</span>
               </a>
             </li>
             <li class="nav-item">
               <a href="#graph-studio" class="nav-link" data-nav="graph-studio" id="sidebarGraphStudioLink">
                 <span class="nav-icon" data-lucide="line-chart" aria-hidden="true"></span>
                 <span class="nav-label">Graph Studio</span>
-                <span class="nav-badge" style="background:#fef3c7; color:#92400e;">Plotter</span>
+                <span class="nav-badge nav-badge-amber">Plotter</span>
               </a>
             </li>
             <li class="nav-item">
               <a href="#bio-excel" class="nav-link" data-nav="bio-excel" id="sidebarBioExcelLink">
                 <span class="nav-icon" data-lucide="table-2" aria-hidden="true"></span>
                 <span class="nav-label">BioExcel</span>
-                <span class="nav-badge" style="background:#dcfce7; color:#15803d;">Calc &amp; Sheets</span>
+                <span class="nav-badge nav-badge-emerald">Calc &amp; Sheets</span>
               </a>
             </li>
             <li class="nav-item">
               <a href="#multiomics" class="nav-link" data-nav="multiomics" id="sidebarMultiomicsLink">
                 <span class="nav-icon" data-lucide="activity" aria-hidden="true"></span>
                 <span class="nav-label">Multiomics Studio</span>
-                <span class="nav-badge" style="background:#fee2e2; color:#b91c1c;">Systems Bio</span>
+                <span class="nav-badge nav-badge-rose">Systems Bio</span>
               </a>
             </li>
             <li class="nav-item">
               <a href="#eln" class="nav-link" data-nav="eln" id="sidebarElnLink">
                 <span class="nav-icon" data-lucide="clipboard-list" aria-hidden="true"></span>
                 <span class="nav-label">Lab Notebook (ELN)</span>
-                <span class="nav-badge" style="background:#e0f2fe; color:#0369a1;">Records</span>
+                <span class="nav-badge nav-badge-cyan">Records</span>
               </a>
             </li>
           </ul>
@@ -350,7 +341,7 @@
               <a href="#leaderboard" class="nav-link" data-nav="leaderboard">
                 <span class="nav-icon" data-lucide="trophy" aria-hidden="true"></span>
                 <span class="nav-label">Leaderboard</span>
-                <span class="nav-badge" style="background:#fef3c7; color:#b45309;">Top 10</span>
+                <span class="nav-badge nav-badge-amber">Top 10</span>
               </a>
             </li>
             <li class="nav-item">
@@ -464,9 +455,9 @@
         <div class="topbar-right">
           <!-- Visual Theme Selector (Light, Study, Night) -->
           <div class="theme-selector-wrap" id="themeSelector" role="group" aria-label="Visual theme selector">
-            <button class="theme-pill-btn active" data-set-theme="light" title="Light Biotech Mode"><span class="theme-icon" data-lucide="sun"></span><span class="theme-pill-label"> Light</span></button>
+            <button class="theme-pill-btn active" data-set-theme="light" title="Light Mode"><span class="theme-icon" data-lucide="sun"></span><span class="theme-pill-label"> Light</span></button>
             <button class="theme-pill-btn" data-set-theme="study" title="Study Mode (Warm Sepia)"><span class="theme-icon" data-lucide="book-open"></span><span class="theme-pill-label"> Study</span></button>
-            <button class="theme-pill-btn" data-set-theme="night" title="Night Mode (Dark Navy)"><span class="theme-icon" data-lucide="moon"></span><span class="theme-pill-label"> Night</span></button>
+            <button class="theme-pill-btn" data-set-theme="night" title="Dark Mode (Dark Navy)"><span class="theme-icon" data-lucide="moon"></span><span class="theme-pill-label"> Dark</span></button>
           </div>
 
           <!-- Install App Quick Action (PWA, hidden by default until eligible) -->

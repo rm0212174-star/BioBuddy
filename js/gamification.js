@@ -195,7 +195,7 @@
   class BioBuddyGamification {
     constructor() {
       this.STORAGE_KEY = 'biobuddy_student_profile_v2';
-      this.THEME_KEY = 'biobuddy_theme_v2';
+      this.THEME_KEY = 'biobuddy_theme';
       this.profile = this.loadProfile();
       this.initTheme();
     }
@@ -250,33 +250,48 @@
     }
 
     // --------------------------------------------------------------------------
-    // THEME CONTROLLER (Light, Study, Night)
+    // THEME CONTROLLER (Delegates to centralized BioBuddyTheme engine)
     // --------------------------------------------------------------------------
     initTheme() {
-      const saved = localStorage.getItem(this.THEME_KEY) || 'light';
-      this.setTheme(saved, false);
+      if (window.BioBuddyTheme && typeof window.BioBuddyTheme.getTheme === 'function') {
+        const current = window.BioBuddyTheme.getTheme();
+        if (this.profile) this.profile.theme = current;
+      } else {
+        const saved = localStorage.getItem('biobuddy_theme') || localStorage.getItem('biobuddy_academic_theme') || localStorage.getItem(this.THEME_KEY) || 'light';
+        this.setTheme(saved, false);
+      }
     }
 
     setTheme(themeName, persist = true) {
       let normalized = String(themeName || '').toLowerCase().trim();
       if (normalized === 'dark') normalized = 'night';
       const valid = ['light', 'study', 'night'].includes(normalized) ? normalized : 'light';
-      document.documentElement.setAttribute('data-theme', valid);
-      if (typeof document !== 'undefined' && document.body) {
-        document.body.setAttribute('data-theme', valid);
-        document.body.className = valid + '-theme';
+      if (persist && window.BioBuddyTheme && typeof window.BioBuddyTheme.setTheme === 'function') {
+        window.BioBuddyTheme.setTheme(valid);
+      } else {
+        if (document.documentElement) document.documentElement.setAttribute('data-theme', valid);
+        if (typeof document !== 'undefined' && document.body) {
+          document.body.setAttribute('data-theme', valid);
+          const existing = (document.body.className || '').replace(/\b(light|study|night|dark)-theme\b/g, '').trim();
+          document.body.className = (existing ? existing + ' ' : '') + valid + '-theme';
+        }
+        if (persist) {
+          try {
+            localStorage.setItem('biobuddy_theme', valid);
+            localStorage.setItem('biobuddy_academic_theme', valid);
+            localStorage.setItem(this.THEME_KEY, valid);
+          } catch (e) {}
+        }
       }
-      if (persist) {
-        try {
-          localStorage.setItem(this.THEME_KEY, valid);
-        } catch (e) {}
-      }
-      // Dispatch custom event for theme change
+      if (this.profile) this.profile.theme = valid;
       window.dispatchEvent(new CustomEvent('biobuddy:themeChanged', { detail: { theme: valid } }));
       return valid;
     }
 
     getTheme() {
+      if (window.BioBuddyTheme && typeof window.BioBuddyTheme.getTheme === 'function') {
+        return window.BioBuddyTheme.getTheme();
+      }
       return document.documentElement.getAttribute('data-theme') || 'light';
     }
 

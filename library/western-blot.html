@@ -28,17 +28,9 @@
   <!-- Google AdSense Verification & Script -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2898509186877238" crossorigin="anonymous"></script>
 
-  <script>
-    (function() {
-      try {
-        var t = localStorage.getItem('biobuddy_theme') || localStorage.getItem('biobuddy_academic_theme');
-        if (t === 'dark') t = 'night';
-        if (t && ['light', 'study', 'night'].indexOf(t) !== -1) {
-          document.documentElement.setAttribute('data-theme', t);
-        }
-      } catch (e) {}
-    })();
-  </script>
+  <!-- Central Theme Engine & Stylesheet -->
+  <script src="/js/theme-engine.js?v=1.0.0"></script>
+  <link rel="stylesheet" href="/css/theme.css?v=1.0.0">
 
   <!-- JSON-LD Structured Data: TechArticle & BreadcrumbList -->
   <script type="application/ld+json">
@@ -132,38 +124,39 @@
     --font-family-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
     --font-family-mono: 'JetBrains Mono', monospace;
   }
-  [data-theme="night"] {
+  [data-theme="night"], [data-theme="dark"], .night-theme, .dark-theme {
     color-scheme: dark;
-    --color-primary: #14b8a6;
+    --bg-app: #0F172A;
+    --bg-surface: #1E293B;
+    --bg-subtle: #172033;
+    --bg-card: #1E293B;
+    --text-main: #F8FAFC;
+    --text-secondary: #CBD5E1;
+    --text-muted: #94A3B8;
+    --border-color: #334155;
+    --border-strong: #475569;
+    --color-primary: #14B8A6;
     --color-primary-hover: #2dd4bf;
     --color-primary-light: rgba(20, 184, 166, 0.12);
     --color-primary-subtle: rgba(20, 184, 166, 0.2);
-    --color-primary-border: rgba(20, 184, 166, 0.35);
-    --color-accent: #38bdf8;
-    --color-accent-light: rgba(56, 189, 248, 0.12);
-    --color-accent-subtle: rgba(56, 189, 248, 0.2);
-    --bg-app: #0b1120;
-    --bg-surface: #111a2e;
-    --bg-subtle: #19253d;
-    --bg-card: #152238;
-    --text-main: #f8fafc;
-    --text-secondary: #cbd5e1;
-    --text-muted: #94a3b8;
-    --border-color: #1e293b;
-    --border-strong: #334155;
+    --color-primary-border: #0f766e;
   }
-  [data-theme="study"] {
-    --bg-app: #fcf9f2;
-    --bg-surface: #fffdf9;
-    --bg-subtle: #f4ecdf;
-    --bg-card: #fffdf9;
-    --text-main: #382e29;
-    --text-secondary: #5c4f46;
-    --text-muted: #857468;
-    --border-color: #e5dac7;
-    --border-strong: #d4c5af;
-    --color-primary: #8a5836;
+  [data-theme="study"], .study-theme {
+    color-scheme: light;
+    --bg-app: #FAF7F2;
+    --bg-surface: #FFFDF9;
+    --bg-subtle: #F3ECE2;
+    --bg-card: #FFFDF9;
+    --text-main: #2C2420;
+    --text-secondary: #4D423D;
+    --text-muted: #786B63;
+    --border-color: #E5DCD2;
+    --border-strong: #D5C8BA;
+    --color-primary: #8A5836;
     --color-primary-hover: #734526;
+    --color-primary-light: #F6ECDF;
+    --color-primary-subtle: #EDDCC8;
+    --color-primary-border: #DEC7AB;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -578,9 +571,11 @@
         <a href="/library" class="nav-link">Learning Library</a>
         <a href="/resources" class="nav-link">Resources</a>
         <a href="/about" class="nav-link">About</a>
-        <button type="button" class="theme-toggle-btn" onclick="toggleTheme()" aria-label="Toggle Theme">
-          <span>🌓</span> <span id="themeLabel">Theme</span>
-        </button>
+        <div class="theme-toggle-group" role="group" aria-label="Theme Selector">
+          <button type="button" class="theme-pill-btn" data-set-theme="light">Light</button>
+          <button type="button" class="theme-pill-btn" data-set-theme="study">Study</button>
+          <button type="button" class="theme-pill-btn" data-set-theme="night">Dark</button>
+        </div>
       </div>
     </div>
   </header>

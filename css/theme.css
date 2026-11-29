@@ -1,0 +1,299 @@
+/* ==========================================================================
+   BIOBUDDY GLOBAL THEME ARCHITECTURE & SEMANTIC TOKENS
+   Standardized Academic Theme System (Light, Study, Dark)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. LIGHT MODE (Default)
+   Clean, academic, high-clarity biotechnology research aesthetic
+   -------------------------------------------------------------------------- */
+:root,
+[data-theme="light"],
+.light-theme {
+  color-scheme: light;
+
+  /* Canvas & Surfaces */
+  --bg-app: #F8FAFC;                 /* Main background */
+  --bg-surface: #FFFFFF;             /* Primary card background */
+  --bg-card: #FFFFFF;                /* Card background alias */
+  --bg-subtle: #F1F5F9;              /* Secondary surfaces / pills / search */
+  --bg-sidebar: #FFFFFF;             /* Sidebar surface */
+  --bg-hover: rgba(15, 23, 42, 0.04);/* Hover overlay */
+
+  /* Typography */
+  --text-main: #172033;              /* Main headings */
+  --text-secondary: #475569;         /* Body text */
+  --text-muted: #64748B;             /* Secondary / metadata text */
+  --text-light: #94A3B8;             /* Subtle captions / placeholder */
+
+  /* Borders & Dividers */
+  --border-color: #E2E8F0;           /* Borders */
+  --border-subtle: #F1F5F9;          /* Subtle dividing lines */
+  --border-strong: #CBD5E1;          /* Emphasized borders */
+
+  /* Primary Accent: Professional Biotech Teal */
+  --color-primary: #0F9F91;          /* Academic teal accent */
+  --color-primary-hover: #0d8276;    /* Darker teal for interaction */
+  --color-primary-accent: #0F9F91;
+  --color-primary-light: #e6f6f4;    /* Light teal tint */
+  --color-primary-subtle: #ccf0ec;
+  --color-primary-border: #99dfd7;
+
+  /* Secondary Scientific Accent: Ocean Slate */
+  --color-accent: #0284c7;
+  --color-accent-hover: #0369a1;
+  --color-accent-light: #f0f9ff;
+  --color-accent-subtle: #e0f2fe;
+
+  /* Functional Accents */
+  --color-emerald: #059669;
+  --color-emerald-light: #ecfdf5;
+  --color-amber: #d97706;
+  --color-amber-light: #fef3c7;
+  --color-rose: #e11d48;
+  --color-rose-light: #ffe4e6;
+
+  /* Subtle academic elevation */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.07);
+  --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.08);
+
+  /* Button text */
+  --btn-primary-text: #FFFFFF;
+}
+
+/* --------------------------------------------------------------------------
+   2. DARK / NIGHT MODE
+   Exact User Palette: #0F172A App, #1E293B Card, #172033 Subtle, #14B8A6 Teal
+   -------------------------------------------------------------------------- */
+[data-theme="night"],
+[data-theme="dark"],
+.night-theme,
+.dark-theme {
+  color-scheme: dark;
+
+  /* Canvas & Surfaces */
+  --bg-app: #0F172A;                 /* Main background */
+  --bg-surface: #1E293B;             /* Primary card background */
+  --bg-card: #1E293B;                /* Card background alias */
+  --bg-subtle: #172033;              /* Secondary surfaces / pills / inputs */
+  --bg-sidebar: #0F172A;             /* Sidebar canvas */
+  --bg-hover: rgba(255, 255, 255, 0.04);
+
+  /* Typography */
+  --text-main: #F8FAFC;              /* Main headings */
+  --text-secondary: #CBD5E1;         /* Body text */
+  --text-muted: #94A3B8;             /* Secondary text */
+  --text-light: #64748B;             /* Icons & subtle indicators */
+
+  /* Borders & Dividers */
+  --border-color: #334155;           /* Borders */
+  --border-subtle: #1E293B;          /* Subtle borders */
+  --border-strong: #475569;          /* Emphasized borders */
+
+  /* Primary Accent: Restrained Teal */
+  --color-primary: #14B8A6;          /* Accent: Restrained Teal */
+  --color-primary-hover: #2dd4bf;
+  --color-primary-accent: #14B8A6;
+  --color-primary-light: #132e35;
+  --color-primary-subtle: rgba(20, 184, 166, 0.15);
+  --color-primary-border: #1e4d4f;
+
+  /* Secondary Scientific Accent: Sky Blue */
+  --color-accent: #38bdf8;
+  --color-accent-hover: #7dd3fc;
+  --color-accent-light: #0c2738;
+  --color-accent-subtle: #10384f;
+
+  /* Functional Accents */
+  --color-emerald: #10b981;
+  --color-emerald-light: rgba(16, 185, 129, 0.16);
+  --color-amber: #f59e0b;
+  --color-amber-light: rgba(245, 158, 11, 0.16);
+  --color-rose: #f43f5e;
+  --color-rose-light: rgba(244, 63, 94, 0.16);
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.6);
+
+  /* High-Contrast Teal Button Text: Deep Slate Navy (#0F172A) on #14B8A6 */
+  --btn-primary-text: #0F172A;
+}
+
+/* --------------------------------------------------------------------------
+   3. STUDY MODE
+   Warm Academic Sepia: Comfortable long-duration reading contrast
+   -------------------------------------------------------------------------- */
+[data-theme="study"],
+.study-theme {
+  color-scheme: light;
+
+  /* Canvas & Surfaces */
+  --bg-app: #FAF7F2;                 /* Warm sepia page canvas */
+  --bg-surface: #FFFDF9;             /* Paper surface */
+  --bg-card: #FFFDF9;                /* Card background alias */
+  --bg-subtle: #F3ECE2;              /* Secondary warm tint */
+  --bg-sidebar: #FAF5ED;             /* Warm sidebar canvas */
+  --bg-hover: rgba(56, 46, 41, 0.05);
+
+  /* Typography */
+  --text-main: #2C2420;              /* Main headings */
+  --text-secondary: #4D423D;         /* Body text */
+  --text-muted: #786B63;             /* Secondary text */
+  --text-light: #A6988F;             /* Subtle captions */
+
+  /* Borders & Dividers */
+  --border-color: #E5DCD2;           /* Borders */
+  --border-subtle: #EFE7DC;
+  --border-strong: #D5C8BA;
+
+  /* Primary Accent: Academic Leather Amber / Warm Ochre */
+  --color-primary: #8A5836;
+  --color-primary-hover: #734526;
+  --color-primary-accent: #8A5836;
+  --color-primary-light: #F6ECDF;
+  --color-primary-subtle: #EDDCC8;
+  --color-primary-border: #DEC7AB;
+
+  /* Secondary Accent: Scholarly Slate */
+  --color-accent: #3B6E8C;
+  --color-accent-hover: #2B546E;
+  --color-accent-light: #EAF2F7;
+  --color-accent-subtle: #D6E5EF;
+
+  /* Functional Accents */
+  --color-emerald: #2E6F40;
+  --color-emerald-light: #E5F1EA;
+  --color-amber: #B45309;
+  --color-amber-light: #FAEEDB;
+  --color-rose: #A83232;
+  --color-rose-light: #FAECEC;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgba(56, 46, 41, 0.04);
+  --shadow-sm: 0 1px 3px rgba(56, 46, 41, 0.06);
+  --shadow-md: 0 4px 6px -1px rgba(56, 46, 41, 0.08);
+  --shadow-lg: 0 10px 15px -3px rgba(56, 46, 41, 0.1);
+
+  --btn-primary-text: #FFFFFF;
+}
+
+/* --------------------------------------------------------------------------
+   4. UNIVERSAL BASE ELEMENT RESETS & ENFORCEMENT
+   -------------------------------------------------------------------------- */
+html {
+  background-color: var(--bg-app);
+  color: var(--text-main);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+body {
+  background-color: var(--bg-app) !important;
+  color: var(--text-secondary);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--text-main);
+}
+
+p, span, li, dt, dd {
+  color: inherit;
+}
+
+/* Universal Card Surface Enforcement */
+.card,
+.panel-card,
+.widget-card,
+.catalog-card,
+.metric-card,
+.stat-metric-card,
+.quick-hub-btn,
+.data-table-container,
+.modal-card,
+.modal-dialog,
+.article-container,
+.resource-card,
+.guide-card,
+.chapter-card,
+.box,
+.content-box {
+  background-color: var(--bg-surface);
+  border-color: var(--border-color);
+  color: var(--text-secondary);
+}
+
+/* Secondary Surface Enforcement (Inputs, Textareas, Selects, Topic Chips) */
+input[type="text"],
+input[type="search"],
+input[type="email"],
+input[type="number"],
+input[type="password"],
+textarea,
+select,
+.search-input,
+.topic-pill,
+.category-pill,
+.tag-pill,
+.filter-chip,
+.badge-subtle {
+  background-color: var(--bg-subtle);
+  border-color: var(--border-color);
+  color: var(--text-main);
+}
+
+/* Universal Theme Pill Button (Light / Study / Dark Selector) */
+.theme-selector-wrap,
+.theme-toggle-group {
+  display: inline-flex;
+  align-items: center;
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-color);
+  border-radius: 9999px;
+  padding: 3px;
+  gap: 3px;
+}
+
+.theme-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 9999px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  line-height: 1;
+}
+
+.theme-pill-btn:hover {
+  color: var(--text-main);
+  background-color: var(--bg-hover);
+}
+
+.theme-pill-btn.active {
+  background-color: var(--bg-surface);
+  color: var(--color-primary);
+  box-shadow: var(--shadow-xs);
+  font-weight: 700;
+}
+
+[data-theme="night"] .theme-pill-btn.active,
+[data-theme="dark"] .theme-pill-btn.active {
+  background-color: var(--bg-surface);
+  color: var(--color-primary);
+}
+
+[data-theme="study"] .theme-pill-btn.active {
+  background-color: var(--bg-surface);
+  color: var(--color-primary);
+}

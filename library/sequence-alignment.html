@@ -53,19 +53,23 @@
       --warning: #d97706;
       --danger: #dc2626;
     }
-    [data-theme="study"] {
-      --bg-page: #fbf7ee;
-      --bg-surface: #f4ede0;
-      --bg-card: #ffffff;
-      --text-main: #2d261e;
-      --text-muted: #796c5e;
-      --border-color: #e5dac9;
-      --accent-color: #b45309;
-      --accent-glow: rgba(180, 83, 9, 0.12);
-      --success: #15803d;
-      --warning: #b45309;
-      --danger: #b91c1c;
-    }
+    [data-theme="study"], .study-theme {
+    color-scheme: light;
+    --bg-app: #FAF7F2;
+    --bg-surface: #FFFDF9;
+    --bg-subtle: #F3ECE2;
+    --bg-card: #FFFDF9;
+    --text-main: #2C2420;
+    --text-secondary: #4D423D;
+    --text-muted: #786B63;
+    --border-color: #E5DCD2;
+    --border-strong: #D5C8BA;
+    --color-primary: #8A5836;
+    --color-primary-hover: #734526;
+    --color-primary-light: #F6ECDF;
+    --color-primary-subtle: #EDDCC8;
+    --color-primary-border: #DEC7AB;
+  }
 
     body {
       background-color: var(--bg-page);
@@ -442,6 +446,9 @@
     ]
   }
   </script>
+  <!-- Central Theme Engine & Stylesheet -->
+  <script src="/js/theme-engine.js?v=1.0.0"></script>
+  <link rel="stylesheet" href="/css/theme.css?v=1.0.0">
 </head>
 <body>
 

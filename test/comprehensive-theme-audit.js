@@ -105,7 +105,12 @@ async function runAudit() {
     for (const view of VIEWS) {
       const issues = await send('Runtime.evaluate', {
         expression: `(() => {
-          document.documentElement.setAttribute('data-theme', '${theme}');
+          if (window.BioBuddyTheme && typeof window.BioBuddyTheme.setTheme === 'function') {
+            window.BioBuddyTheme.setTheme('${theme}');
+          } else {
+            document.documentElement.setAttribute('data-theme', '${theme}');
+            document.body.setAttribute('data-theme', '${theme}');
+          }
           if (typeof window.switchView === 'function') {
             window.switchView('${view}');
           }
