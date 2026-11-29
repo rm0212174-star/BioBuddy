@@ -161,7 +161,8 @@ async function runTests() {
       assert.strictEqual(home.statusCode, 200);
       assert.ok(home.body.includes('EducationalOrganization'), 'Must have EducationalOrganization JSON-LD');
       assert.ok(home.body.includes('BioBuddy — Academic Biotechnology Learning'), 'Educational title present');
-      assert.ok(home.body.includes('Core Biotechnology Subject Tracks'), 'Subject tracks present');
+      assert.ok(!home.body.includes('Core Biotechnology Subject Tracks'), 'Subject tracks removed from dashboard');
+      assert.ok(!home.body.includes('Peer-Reviewed Technical Biotechnology Articles'), 'Technical articles removed from dashboard');
       assert.ok(home.body.includes('How to Use BioBuddy for Examination'), 'Workflow guide present');
       assert.ok(home.body.includes('Frequently Asked Academic Questions'), 'Homepage FAQ present');
       assert.ok(home.body.includes('/about'), 'Links to /about present');
