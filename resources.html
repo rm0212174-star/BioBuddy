@@ -30,8 +30,6 @@
 
   <!-- Central Theme Engine & Stylesheet -->
   <script src="/js/theme-engine.js?v=4.1.0"></script>
-  <link rel="stylesheet" href="/css/theme.css?v=4.1.0">
-
   <!-- JSON-LD Structured Data: LearningResource & FAQPage -->
   <script type="application/ld+json">
   {
@@ -588,6 +586,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body, {delimiters: [{left: '\\[', right: '\\]', display: true}, {left: '\\(', right: '\\)', display: false}]});"></script>
   <style>.katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }</style>
+  <link rel="stylesheet" href="/css/theme.css?v=4.2.0">
 </head>
 <body>
 
@@ -595,8 +594,8 @@
     
     <!-- Top Utility Bar -->
     <header class="resources-topbar" role="banner">
-      <a href="/" class="nav-back">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <a href="/dashboard" id="btnBackToBioBuddy" class="nav-back" role="button" aria-label="Back to BioBuddy Dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="19" y1="12" x2="5" y2="12"></line>
           <polyline points="12 19 5 12 12 5"></polyline>
         </svg>
@@ -616,8 +615,8 @@
       <div class="resources-header">
         <div class="badge-row">
           <span class="resource-badge">Biotechnology Academic Library</span>
-          <span class="resource-badge" style="background:var(--color-accent-subtle); color:var(--color-accent); border-color:var(--color-accent);">Curriculum Guides</span>
-          <span class="resource-badge" style="background:#fef3c7; color:#b45309; border-color:#fde68a;">GATE XL &amp; CSIR NET</span>
+          <span class="resource-badge">Curriculum Guides</span>
+          <span class="resource-badge">GATE XL &amp; CSIR NET</span>
         </div>
         
         <h1 class="page-title">Biotechnology Learning Resources &amp; Curriculum Guides</h1>
@@ -625,7 +624,7 @@
       </div>
 
       <!-- Featured Learning Library Banner -->
-      <div style="background:linear-gradient(135deg, var(--color-primary-light) 0%, var(--color-accent-light) 100%); border:1px solid var(--color-primary-border); border-radius:var(--radius-md); padding:1.5rem; margin:1.5rem 0 2rem 0;">
+      <div class="library-featured-banner" style="background:var(--bg-subtle); border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1.5rem; margin:1.5rem 0 2rem 0;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
           <div>
             <div style="display:inline-flex; align-items:center; gap:0.4rem; font-size:0.78rem; font-weight:700; text-transform:uppercase; color:var(--color-primary); margin-bottom:0.35rem;">
@@ -636,17 +635,20 @@
               Explore 6 comprehensive technical guides featuring original vector diagrams, reaction kinetics, and laboratory troubleshooting matrices.
             </p>
           </div>
-          <a href="/library" style="background:var(--color-primary); color:#ffffff; font-weight:700; font-size:0.88rem; padding:0.6rem 1.25rem; border-radius:var(--radius-full); text-decoration:none; display:inline-flex; align-items:center; gap:0.4rem;">
+          <a href="/library" style="background:var(--color-primary); color:#050505; font-weight:700; font-size:0.88rem; padding:0.6rem 1.25rem; border-radius:var(--radius-full); text-decoration:none; display:inline-flex; align-items:center; gap:0.4rem;">
             Explore Library Hub &rarr;
           </a>
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:1rem;">
-          <a href="/library/pcr" style="font-size:0.8rem; font-weight:600; background:var(--bg-surface); border:1px solid var(--border-color); padding:0.25rem 0.65rem; border-radius:var(--radius-full); color:var(--text-main); text-decoration:none;">PCR Kinetics &rarr;</a>
-          <a href="/library/dna-replication" style="font-size:0.8rem; font-weight:600; background:var(--bg-surface); border:1px solid var(--border-color); padding:0.25rem 0.65rem; border-radius:var(--radius-full); color:var(--text-main); text-decoration:none;">DNA Replication &rarr;</a>
-          <a href="/library/enzyme-kinetics" style="margin-right:0.5rem;">Enzyme Kinetics Guide</a> &bull; <a href="/library/glycolysis" style="font-size:0.8rem; font-weight:600; background:var(--bg-surface); border:1px solid var(--border-color); padding:0.25rem 0.65rem; border-radius:var(--radius-full); color:var(--text-main); text-decoration:none;">Glycolysis (EMP) &rarr;</a>
-          <a href="/library/western-blot" style="margin-right:0.5rem;">Western Blotting Guide</a> &bull; <a href="/library/sds-page" style="font-size:0.8rem; font-weight:600; background:var(--bg-surface); border:1px solid var(--border-color); padding:0.25rem 0.65rem; border-radius:var(--radius-full); color:var(--text-main); text-decoration:none;">SDS-PAGE Protocol &rarr;</a>
-          <a href="/library/crispr-cas9" style="font-size:0.8rem; font-weight:600; background:var(--bg-surface); border:1px solid var(--border-color); padding:0.25rem 0.65rem; border-radius:var(--radius-full); color:var(--text-main); text-decoration:none;">CRISPR-Cas9 Editing &rarr;</a>
-          <a href="/library/sequence-alignment" style="margin-right:0.5rem;">Dynamic Programming Alignment</a> &bull; <a href="/library/ncbi-blast" style="font-size:0.8rem; font-weight:600; background:var(--bg-surface); border:1px solid var(--border-color); padding:0.25rem 0.65rem; border-radius:var(--radius-full); color:var(--text-main); text-decoration:none;">NCBI BLAST Tutorial &rarr;</a>
+          <a href="/library/pcr" class="featured-guide-pill">PCR Kinetics &rarr;</a>
+          <a href="/library/dna-replication" class="featured-guide-pill">DNA Replication &rarr;</a>
+          <a href="/library/enzyme-kinetics" class="featured-guide-pill">Enzyme Kinetics Guide &rarr;</a>
+          <a href="/library/glycolysis" class="featured-guide-pill">Glycolysis (EMP) &rarr;</a>
+          <a href="/library/western-blot" class="featured-guide-pill">Western Blotting Guide &rarr;</a>
+          <a href="/library/sds-page" class="featured-guide-pill">SDS-PAGE Protocol &rarr;</a>
+          <a href="/library/crispr-cas9" class="featured-guide-pill">CRISPR-Cas9 Editing &rarr;</a>
+          <a href="/library/sequence-alignment" class="featured-guide-pill">Dynamic Programming Alignment &rarr;</a>
+          <a href="/library/ncbi-blast" class="featured-guide-pill">NCBI BLAST Tutorial &rarr;</a>
         </div>
       </div>
   
@@ -1988,5 +1990,32 @@ R² Coefficient:   0.9992 (High linearity within 0 - 25 µg/mL dynamic range)</c
     </footer>
 
   </div>
+
+  <!-- Reliable Back to BioBuddy Navigation Controller -->
+  <script>
+    (function() {
+      var backBtn = document.getElementById('btnBackToBioBuddy') || document.querySelector('.nav-back');
+      if (backBtn) {
+        var isNavigating = false;
+        function navigateToDashboard(e) {
+          if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+          if (isNavigating) return;
+          isNavigating = true;
+
+          // Directly navigate to dashboard; preserves user authentication session
+          window.location.assign('/dashboard');
+        }
+        backBtn.addEventListener('click', navigateToDashboard);
+        backBtn.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            navigateToDashboard(e);
+          }
+        });
+      }
+    })();
+  </script>
 </body>
 </html>

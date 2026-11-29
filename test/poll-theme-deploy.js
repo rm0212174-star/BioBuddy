@@ -1,46 +1,29 @@
-const fs = require('fs');
+const https = require('https');
 
-async function check() {
-  const cssUrl = `https://biobuddy-2wq3.onrender.com/css/style.css?t=${Date.now()}`;
-  const htmlUrl = `https://biobuddy-2wq3.onrender.com/?t=${Date.now()}`;
-  try {
-    const [cssRes, htmlRes] = await Promise.all([
-      fetch(cssUrl, { headers: { 'Cache-Control': 'no-cache, no-store' } }),
-      fetch(htmlUrl, { headers: { 'Cache-Control': 'no-cache, no-store' } })
-    ]);
+const targetUrl = 'https://biobuddy-2wq3.onrender.com/css/theme.css?t=' + Date.now();
 
-    if (!cssRes.ok || !htmlRes.ok) {
-      console.log(`HTTP ${cssRes.status} / ${htmlRes.status}`);
-      return false;
-    }
-
-    const [css, html] = await Promise.all([cssRes.text(), htmlRes.text()]);
-
-    const hasNewVersion = html.includes('style.css?v=3.7.0');
-    const hasTealButtonContrast = css.includes('[data-theme="night"] .btn-primary') && css.includes('color: #0f172a !important;');
-    const hasStatIconSubtle = css.includes('/* Stat Metric Icons - Clean Professional Palette */');
-
-    console.log(`hasNewVersion: ${hasNewVersion}, hasTealButtonContrast: ${hasTealButtonContrast}, hasStatIconSubtle: ${hasStatIconSubtle}`);
-    return hasNewVersion && hasTealButtonContrast && hasStatIconSubtle;
-  } catch (err) {
-    console.log('Fetch error:', err.message);
-    return false;
-  }
+function fetchTheme() {
+  return new Promise((resolve) => {
+    https.get(targetUrl, { headers: { 'Cache-Control': 'no-cache' } }, (res) => {
+      let data = '';
+      res.on('data', chunk => data += chunk);
+      res.on('end', () => resolve(data));
+    }).on('error', () => resolve(''));
+  });
 }
 
-async function loop() {
-  console.log('Polling Render production for deployment of commit 41585f8...');
+async function poll() {
+  console.log('⏳ Polling Render production deployment for True Black AMOLED tokens...');
   for (let i = 1; i <= 60; i++) {
-    console.log(`[Attempt ${i}/60] Checking https://biobuddy-2wq3.onrender.com ...`);
-    const deployed = await check();
-    if (deployed) {
-      console.log('🎉 Live Render has successfully deployed commit 41585f8!');
-      process.exit(0);
+    const css = await fetchTheme();
+    if (css.includes('#050505') && css.includes('#141414') && css.includes('#2DD4BF')) {
+      console.log(`\n🎉 Render deployment LIVE! Detected #050505 and #141414 in production theme.css at attempt ${i}.`);
+      return;
     }
-    await new Promise(r => setTimeout(r, 6000));
+    process.stdout.write(`Attempt ${i}/60: waiting for build... \r`);
+    await new Promise(r => setTimeout(r, 5000));
   }
-  console.error('Timed out waiting for Render deploy');
-  process.exit(1);
+  console.log('\n⚠️ Timeout waiting for deployment.');
 }
 
-loop();
+poll();

@@ -6755,6 +6755,8 @@ function serveStatic(req, res, parsedUrl) {
     normalizedPathname = '/about.html';
   } else if (normalizedPathname === '/resources' || normalizedPathname === '/resources/' || normalizedPathname === '/resources.html') {
     normalizedPathname = '/resources.html';
+  } else if (normalizedPathname === '/dashboard' || normalizedPathname === '/dashboard/' || normalizedPathname === '/dashboard.html') {
+    normalizedPathname = '/index.html';
   } else if (normalizedPathname === '/study-material' || normalizedPathname === '/study-material/' || normalizedPathname.startsWith('/study-material/')) {
     normalizedPathname = '/index.html';
   } else if (normalizedPathname === '/library' || normalizedPathname === '/library/' || normalizedPathname === '/library.html') {
