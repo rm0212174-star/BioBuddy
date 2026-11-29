@@ -45,6 +45,11 @@
       this.qotdSubmitted = false;
       this.lastResult = null;
 
+      // In-memory cache per exam to allow instantaneous, zero-lag switching
+      this.syllabusCache = {};
+      this.inventoryCache = {};
+      this.qotdCache = {};
+
       // Multi-select state for GATE XL optional sections on dashboard
       this.selectedGateSubjects = new Set(['XL-S']);
 
@@ -82,49 +87,77 @@
 
     getAuthHeaders(extraHeaders = {}) {
       const headers = { ...extraHeaders };
-      const token = (typeof window !== 'undefined' && window.BioBuddyAuth && typeof window.BioBuddyAuth.getToken === 'function')
-        ? window.BioBuddyAuth.getToken()
-        : ((typeof window !== 'undefined' && window.BioBuddyAuth?.session?.access_token) || '');
+      let token = '';
+      if (typeof window !== 'undefined') {
+        if (window.BioBuddyAuth && typeof window.BioBuddyAuth.getToken === 'function') {
+          token = window.BioBuddyAuth.getToken() || '';
+        }
+        if (!token && window.BioBuddyAuth && window.BioBuddyAuth.session && window.BioBuddyAuth.session.access_token) {
+          token = window.BioBuddyAuth.session.access_token;
+        }
+        if (!token && typeof localStorage !== 'undefined') {
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && ((k.startsWith('sb-') && k.endsWith('-auth-token')) || k === 'supabase.auth.token')) {
+              try {
+                const parsed = JSON.parse(localStorage.getItem(k));
+                token = parsed?.access_token || parsed?.currentSession?.access_token || '';
+                if (token) break;
+              } catch (_) {}
+            }
+          }
+        }
+      }
       if (token) {
         headers['Authorization'] = `Bearer ${token}`;
       }
       return headers;
     }
 
-    async fetchSyllabus() {
+    async fetchSyllabus(targetExam = this.activeExam) {
       try {
-        const res = await fetch(`/api/exams/${this.activeExam}/syllabus`, { headers: this.getAuthHeaders() });
+        const res = await fetch(`/api/exams/${targetExam}/syllabus`, { headers: this.getAuthHeaders() });
         if (res.ok) {
           const data = await res.json();
-          this.syllabusData = data.exam;
-          this.render();
+          this.syllabusCache[targetExam] = data.exam;
+          if (this.activeExam === targetExam) {
+            this.syllabusData = data.exam;
+            this.render();
+          }
         }
       } catch (err) {
         console.warn('[ExamPrep] Error fetching syllabus:', err.message);
       }
     }
 
-    async fetchAvailability() {
+    async fetchAvailability(targetExam = this.activeExam) {
       try {
-        const res = await fetch(`/api/exams/${this.activeExam}/questions/availability`, { headers: this.getAuthHeaders() });
+        const res = await fetch(`/api/exams/${targetExam}/questions/availability`, { headers: this.getAuthHeaders() });
         if (res.ok) {
-          this.inventoryData = await res.json();
-          this.render();
+          const data = await res.json();
+          this.inventoryCache[targetExam] = data;
+          if (this.activeExam === targetExam) {
+            this.inventoryData = data;
+            this.render();
+          }
         }
       } catch (_) {}
     }
 
-    async fetchQotd() {
+    async fetchQotd(targetExam = this.activeExam) {
       try {
-        const res = await fetch(`/api/exams/qotd?exam=${this.activeExam}`, { headers: this.getAuthHeaders() });
+        const res = await fetch(`/api/exams/qotd?exam=${targetExam}`, { headers: this.getAuthHeaders() });
         if (res.ok) {
           const data = await res.json();
           if (data.ok) {
-            this.qotdData = data.question;
-            this.qotdSelectedOption = null;
-            this.qotdSubmitted = false;
-            this.qotdAnswerRevealed = false;
-            this.renderQotd();
+            this.qotdCache[targetExam] = data.question;
+            if (this.activeExam === targetExam) {
+              this.qotdData = data.question;
+              this.qotdSelectedOption = null;
+              this.qotdSubmitted = false;
+              this.qotdAnswerRevealed = false;
+              this.renderQotd();
+            }
           }
         }
       } catch (_) {}
@@ -134,9 +167,19 @@
       if (examId !== 'gate-xl' && examId !== 'csir-net') return;
       this.activeExam = examId;
       this.currentMode = 'dashboard';
-      this.fetchSyllabus();
-      this.fetchAvailability();
-      this.fetchQotd();
+
+      // Instantly hydrate with cached syllabus and inventory data for zero-latency UI update
+      this.syllabusData = this.syllabusCache[examId] || null;
+      this.inventoryData = this.inventoryCache[examId] || null;
+      this.qotdData = this.qotdCache[examId] || null;
+
+      // Render immediately so user sees the active tab and units switch instantly
+      this.render();
+
+      // Revalidate in background to keep data fresh
+      this.fetchSyllabus(examId);
+      this.fetchAvailability(examId);
+      this.fetchQotd(examId);
     }
 
     // --------------------------------------------------------------------------
@@ -1106,7 +1149,7 @@
         });
       });
 
-      // Individual GATE subject checkboxes (for multi-select pairing)
+      // Individual GATE subject checkboxes & card click (for multi-select pairing)
       container.querySelectorAll('.gate-card-check').forEach(chk => {
         chk.addEventListener('change', (e) => {
           e.stopPropagation();
@@ -1118,6 +1161,23 @@
             if (this.selectedGateSubjects.size === 0) {
               this.selectedGateSubjects.add('XL-S');
             }
+          }
+          this.render();
+        });
+      });
+
+      container.querySelectorAll('.gate-subject-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('button, a, input, label')) return;
+          const code = card.getAttribute('data-gate-subject');
+          if (!code) return;
+          if (this.selectedGateSubjects.has(code)) {
+            this.selectedGateSubjects.delete(code);
+            if (this.selectedGateSubjects.size === 0) {
+              this.selectedGateSubjects.add('XL-S');
+            }
+          } else {
+            this.selectedGateSubjects.add(code);
           }
           this.render();
         });
@@ -2134,20 +2194,32 @@
         });
       });
 
-      // Option click selects radio/checkbox
+      // Option click selects radio/checkbox reliably across label and input clicks
       container.querySelectorAll('.exam-option-item').forEach(label => {
-        label.addEventListener('click', (e) => {
-          const radio = label.querySelector('input[type="radio"]');
-          const checkbox = label.querySelector('input[type="checkbox"]');
-          if (radio) {
-            radio.checked = true;
-            container.querySelectorAll('.exam-option-item').forEach(l => l.classList.remove('selected'));
-            label.classList.add('selected');
+        const inp = label.querySelector('input[type="radio"], input[type="checkbox"]');
+        if (inp) {
+          inp.addEventListener('change', () => {
+            if (inp.type === 'radio') {
+              container.querySelectorAll('.exam-option-item').forEach(l => l.classList.remove('selected'));
+              if (inp.checked) label.classList.add('selected');
+            } else {
+              label.classList.toggle('selected', inp.checked);
+            }
             this.saveCurrentAnswer();
             this.updatePaletteButton(this.currentQuestionIdx);
-          } else if (checkbox && e.target !== checkbox) {
-            checkbox.checked = !checkbox.checked;
-            label.classList.toggle('selected', checkbox.checked);
+          });
+        }
+
+        label.addEventListener('click', (e) => {
+          if (inp) {
+            if (inp.type === 'radio') {
+              inp.checked = true;
+              container.querySelectorAll('.exam-option-item').forEach(l => l.classList.remove('selected'));
+              label.classList.add('selected');
+            } else if (e.target !== inp) {
+              inp.checked = !inp.checked;
+              label.classList.toggle('selected', inp.checked);
+            }
             this.saveCurrentAnswer();
             this.updatePaletteButton(this.currentQuestionIdx);
           }

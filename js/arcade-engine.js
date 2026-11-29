@@ -25,6 +25,16 @@
 (function () {
   'use strict';
 
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
   // --- 1. Sound Synthesizer (Pure Web Audio API, Zero External Assets) ---
   class ArcadeAudio {
     constructor() {
@@ -3306,12 +3316,40 @@
     }
 
     setupDOMEventHandlers() {
-      // Connect game launch cards in lobby
-      document.querySelectorAll('[data-arcade-launch]').forEach((card) => {
-        card.addEventListener('click', () => {
-          const gameId = card.getAttribute('data-arcade-launch');
-          if (gameId) this.launchGame(gameId);
+      if (this._domWired) return;
+      this._domWired = true;
+
+      // Event delegation on Arcade view for robust card launch & back buttons
+      const arcadeRoot = document.getElementById('view-arcade') || document.body;
+      if (arcadeRoot) {
+        arcadeRoot.addEventListener('click', (e) => {
+          // If clicked on Back to Lobby inside arena
+          const backToLobby = e.target.closest('#arcadeBackToLobbyBtn, .arcade-lobby-back-btn, #victoryBackBtn');
+          if (backToLobby) {
+            e.preventDefault();
+            e.stopPropagation();
+            this.showLobby();
+            return;
+          }
+
+          // If clicked on game launch card or any child inside it (Play button, title, icon)
+          const card = e.target.closest('[data-arcade-launch]');
+          if (card) {
+            const lobby = document.getElementById('arcadeLobbyView');
+            if (!this.activeGameId || (lobby && lobby.style.display !== 'none')) {
+              const gameId = card.getAttribute('data-arcade-launch');
+              if (gameId) {
+                e.preventDefault();
+                this.launchGame(gameId);
+              }
+            }
+          }
         });
+      }
+
+      // Ensure cards display pointer cursor
+      document.querySelectorAll('[data-arcade-launch]').forEach((card) => {
+        card.style.cursor = 'pointer';
       });
 
       // Sound toggle

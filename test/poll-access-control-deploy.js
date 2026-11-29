@@ -17,30 +17,30 @@ function checkEndpoint(path, expectedStatus = 200) {
 }
 
 async function pollDeploy() {
-  console.log('⏳ Polling Render production deployment for Global Access Control lockdown...');
+  console.log('⏳ Polling Render production deployment for Front-Page Login Redirect & Portal...');
   const maxAttempts = 60; // 5 minutes max
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    const [indexRes, resourcesRes, apiRes] = await Promise.all([
+    const [indexRes, loginRes, resourcesRes] = await Promise.all([
       checkEndpoint('/'),
-      checkEndpoint('/resources'),
-      checkEndpoint('/api/profile', 401)
+      checkEndpoint('/login'),
+      checkEndpoint('/resources')
     ]);
 
-    const hasAuthGateOverlay = indexRes.body.includes('id="authGateLoadingOverlay"');
-    const hasDashboardHidden = indexRes.body.includes('id="view-dashboard" class="app-view" style="display: none;"');
-    const hasResourcesAuthGuard = resourcesRes.body.includes('biobuddy_pending_nav');
-    const apiRejected401 = apiRes.status === 401;
+    const hasIndexHeadGuard = indexRes.body.includes("window.location.replace('/login')");
+    const noVerificationText = !indexRes.body.includes('Verifying Academic Session...');
+    const hasLoginPortal = loginRes.status === 200 && loginRes.body.includes('authGoogleBtn') && loginRes.body.includes('login-portal-card');
+    const hasResourcesRedirect = resourcesRes.body.includes("window.location.replace('/login')");
 
-    if (hasAuthGateOverlay && hasDashboardHidden && hasResourcesAuthGuard && apiRejected401) {
+    if (hasIndexHeadGuard && noVerificationText && hasLoginPortal && hasResourcesRedirect) {
       console.log(`\n🎉 Render deployment LIVE and verified at attempt ${attempt}!`);
-      console.log('  - Root index.html: contains #authGateLoadingOverlay and hidden dashboard');
-      console.log('  - Standalone /resources: contains synchronous auth redirect guard');
-      console.log('  - Protected /api/profile: rejects unauthenticated requests with HTTP 401');
+      console.log('  - Root /: contains synchronous <head> redirect to /login and 0 verification text');
+      console.log('  - Login /login: HTTP 200 with dedicated login portal and Google Sign-In');
+      console.log('  - Resources /resources: redirects unauthenticated users to /login');
       return true;
     }
 
-    process.stdout.write(`Attempt ${attempt}/${maxAttempts}: waiting for deployment build to finish... [index: ${hasAuthGateOverlay ? '✅' : '⏳'}, resources: ${hasResourcesAuthGuard ? '✅' : '⏳'}, api401: ${apiRejected401 ? '✅' : '⏳'}]\r`);
+    process.stdout.write(`Attempt ${attempt}/${maxAttempts}: waiting for deployment build... [headGuard: ${hasIndexHeadGuard ? '✅' : '⏳'}, noText: ${noVerificationText ? '✅' : '⏳'}, login200: ${hasLoginPortal ? '✅' : '⏳'}]\r`);
     await new Promise(r => setTimeout(r, 6000));
   }
 

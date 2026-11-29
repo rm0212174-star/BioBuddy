@@ -840,7 +840,7 @@ function getCorsHeaders(req) {
   
   let allowedOrigin = '';
   
-  if (originClean === 'http://localhost:3000' || originClean === 'http://127.0.0.1:3000') {
+  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(originClean)) {
     allowedOrigin = origin;
   } else if (appOrigin && originClean === appOrigin) {
     allowedOrigin = origin;

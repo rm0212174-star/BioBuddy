@@ -20,14 +20,19 @@
               var parsed = JSON.parse(raw);
               var sess = parsed.currentSession || parsed;
               var u = sess && (sess.user || parsed.user);
-              if (u && (u.email_confirmed_at || u.confirmed_at || (u.app_metadata && u.app_metadata.provider === 'google') || (u.user_metadata && (u.user_metadata.email_verified || u.user_metadata.iss)))) {
-                var pending = sessionStorage.getItem('biobuddy_pending_nav');
-                if (pending && pending !== '/login' && pending !== '#login') {
-                  window.location.replace(pending);
-                } else {
-                  window.location.replace('/dashboard');
+              var tok = (sess && (sess.access_token || sess.token)) || parsed.access_token;
+              if (u && tok) {
+                var meta = u.user_metadata || u.raw_user_meta_data;
+                var isExplicitlyUnverified = meta && (meta.email_verified === false || meta.email_verified === 'false');
+                if (!isExplicitlyUnverified) {
+                  var pending = sessionStorage.getItem('biobuddy_pending_nav');
+                  if (pending && pending !== '/login' && pending !== '#login') {
+                    window.location.replace(pending);
+                  } else {
+                    window.location.replace('/dashboard');
+                  }
+                  return;
                 }
-                return;
               }
             }
           }
