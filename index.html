@@ -86,6 +86,7 @@
 
   <!-- BioBuddy Stylesheet -->
   <link rel="stylesheet" href="css/style.css?v=3.6.0">
+  <link rel="stylesheet" href="css/study-material.css?v=1.0.0">
 
   <!-- KaTeX for Scientific Formula and Equation Rendering (non-render-blocking) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" media="print" onload="this.media='all'">
@@ -203,6 +204,13 @@
               <a href="#dashboard" class="nav-link active" data-nav="dashboard">
                 <span class="nav-icon" data-lucide="layout-dashboard" aria-hidden="true"></span>
                 <span class="nav-label">Dashboard</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="#study-material" class="nav-link" id="sidebarStudyMaterialLink" data-nav="study-material" title="Postgraduate MSc Biotechnology Study Material Library">
+                <span class="nav-icon" data-lucide="graduation-cap" aria-hidden="true"></span>
+                <span class="nav-label">Study Material</span>
+                <span class="nav-badge" style="background:#e0e7ff; color:#4338ca; font-weight:700;">24 Subjects</span>
               </a>
             </li>
             <li class="nav-item">
@@ -1019,6 +1027,11 @@
           </section>
 
         </div> <!-- /#view-dashboard -->
+
+        <!-- ===================================================================
+             VIEW: MASTER MSc BIOTECHNOLOGY STUDY MATERIAL LIBRARY
+             =================================================================== -->
+        <div id="view-study-material" class="app-view" style="display: none;"></div>
 
         <!-- ===================================================================
              VIEW 2: LAB EQUIPMENT LIBRARY (Exactly 22 Instruments)
@@ -1882,7 +1895,7 @@
                     <ul style="padding-left:1.2rem; font-size:0.84rem; color:var(--text-secondary); line-height:1.6; margin:0 0 1rem;">
                       <li><strong>Duration:</strong> 5 to 6 years (Year 1 includes coursework, teaching assistantship, and 3 lab rotations).</li>
                       <li><strong>Tuition:</strong> 100% tuition waiver covered by graduate department.</li>
-                      <li><strong>Stipend:</strong> $30,000 to $44,000/year living stipend (via Teaching Assistantship or Research Assistantship).</li>
+                      <li><strong>Stipend:</strong> USD 30,000 to 44,000/year living stipend (via Teaching Assistantship or Research Assistantship).</li>
                       <li><strong>Admission:</strong> Centralized graduate school applications, 3 strong letters of recommendation, and TOEFL/IELTS.</li>
                     </ul>
                   </div>
@@ -4119,6 +4132,9 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
   <script src="js/pdf.min.js?v=3.11.174"></script>
   <script src="js/exam-prep.js?v=3.0.0"></script>
   <script src="js/admin-dashboard.js?v=3.4.0"></script>
+  <script src="js/study-material/curriculum-data.js?v=1.0.0"></script>
+  <script src="js/study-material/chapters-content.js?v=1.0.0"></script>
+  <script src="js/study-material/study-material-engine.js?v=1.0.0"></script>
   <script src="js/app.js?v=3.9.3"></script>
   <script>
     if ('serviceWorker' in navigator) {

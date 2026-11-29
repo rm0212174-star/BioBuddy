@@ -76,8 +76,13 @@ document.addEventListener('DOMContentLoaded', () => {
     eln: document.getElementById('view-eln'),
     examPrep: document.getElementById('view-exam-prep'),
     bioinformatics: document.getElementById('view-bioinformatics'),
+    studyMaterial: document.getElementById('view-study-material'),
     admin: document.getElementById('view-admin')
   };
+  views['studyMaterial'] = views.studyMaterial;
+  views['study-material'] = views.studyMaterial;
+  views['study-notes'] = views.studyMaterial;
+  views['msc-notes'] = views.studyMaterial;
   views['login'] = views.login;
   views['signin'] = views.login;
   views['sign-in'] = views.login;
@@ -443,6 +448,8 @@ document.addEventListener('DOMContentLoaded', () => {
       viewName === 'tree-viewer'
     ) {
       viewName = 'bioinformatics';
+    } else if (viewName === 'study-material' || viewName === 'studyMaterial' || viewName === 'study-notes' || viewName === 'msc-notes') {
+      viewName = 'studyMaterial';
     } else if (viewName === 'admin-dashboard' || viewName === 'adminDashboard' || viewName === 'analytics') {
       viewName = 'admin';
     }
@@ -585,6 +592,20 @@ document.addEventListener('DOMContentLoaded', () => {
           if (window.location.hash !== targetHash) {
             window.history.pushState(null, '', targetHash);
           }
+        } else if (viewName === 'studyMaterial') {
+          let targetHash = '#study-material';
+          if (payload) {
+            if (typeof payload === 'string') {
+              targetHash = `#study-material/${payload}`;
+            } else if (payload.subjectId && payload.chapterId) {
+              targetHash = `#study-material/${payload.subjectId}/${payload.chapterId}`;
+            } else if (payload.subjectId) {
+              targetHash = `#study-material/${payload.subjectId}`;
+            }
+          }
+          if (window.location.hash !== targetHash) {
+            window.history.pushState(null, '', targetHash);
+          }
         }
       } catch (e) {}
     } else if (isBackAction && viewName === 'dashboard' && window.location.hash && window.location.hash !== '#dashboard') {
@@ -613,6 +634,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const navTarget = link.getAttribute('data-nav');
       if (
         (viewName === 'dashboard' && navTarget === 'dashboard') ||
+        ((viewName === 'studyMaterial') && (navTarget === 'study-material' || navTarget === 'studyMaterial')) ||
         ((viewName === 'equipment' || viewName === 'equipmentDetail') && (navTarget === 'equipment' || navTarget === 'lab-equipment')) ||
         ((viewName === 'diagrams' || viewName === 'diagramDetail') && (navTarget === 'diagrams' || navTarget === 'diagram-library' || navTarget === 'scientific-diagrams')) ||
         ((viewName === 'questionBank' || viewName === 'quiz') && navTarget === 'question-bank') ||
@@ -686,6 +708,34 @@ document.addEventListener('DOMContentLoaded', () => {
         if (views.dashboard) views.dashboard.style.display = 'block';
         if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Dashboard';
         refreshDashboardWidgets();
+        break;
+
+      case 'studyMaterial':
+      case 'study-material':
+        if (views.studyMaterial) views.studyMaterial.style.display = 'block';
+        if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'MSc Study Material';
+        if (window.BioBuddyStudyMaterial) {
+          if (payload) {
+            if (typeof payload === 'string') {
+              const parts = payload.split('/').filter(Boolean);
+              if (parts.length >= 2) {
+                window.BioBuddyStudyMaterial.openChapter(parts[0], parts[1]);
+              } else if (parts.length === 1) {
+                window.BioBuddyStudyMaterial.openSubject(parts[0]);
+              } else {
+                window.BioBuddyStudyMaterial.renderHub();
+              }
+            } else if (payload.subjectId && payload.chapterId) {
+              window.BioBuddyStudyMaterial.openChapter(payload.subjectId, payload.chapterId);
+            } else if (payload.subjectId) {
+              window.BioBuddyStudyMaterial.openSubject(payload.subjectId);
+            } else {
+              window.BioBuddyStudyMaterial.renderHub();
+            }
+          } else {
+            window.BioBuddyStudyMaterial.renderHub();
+          }
+        }
         break;
 
       case 'equipment':
@@ -7482,6 +7532,7 @@ Please provide a rigorous biological interpretation of this experimental dataset
 
       e.preventDefault();
       if (target === 'dashboard') switchView('dashboard');
+      else if (target === 'study-material' || target === 'studyMaterial') switchView('studyMaterial');
       else if (target === 'equipment' || target === 'lab-equipment') switchView('equipment');
       else if (target === 'diagrams' || target === 'diagram-library' || target === 'scientific-diagrams') switchView('diagrams');
       else if (target === 'question-bank') switchView('questionBank');
@@ -7528,6 +7579,9 @@ Please provide a rigorous biological interpretation of this experimental dataset
     if (dest === 'diagrams' || dest === 'diagram-library' || dest === 'scientific-diagrams') {
       e.preventDefault();
       switchView('diagrams');
+    } else if (dest === 'study-material' || dest === 'studyMaterial' || dest === 'study-notes' || dest === 'msc-notes') {
+      e.preventDefault();
+      switchView('studyMaterial');
     } else if (dest === 'equipment' || dest === 'lab-equipment') {
       e.preventDefault();
       switchView('equipment');
@@ -8024,6 +8078,20 @@ Please provide a rigorous biological interpretation of this experimental dataset
         sub = 'csir-net';
       }
       switchView('examPrep', sub);
+      return;
+    }
+
+    if (lower === 'study-material' || lower === 'studymaterial' || lower === 'study-notes' || lower === 'msc-notes' || lower.startsWith('study-material/')) {
+      let subPayload = null;
+      if (raw.includes('/')) {
+        const parts = raw.split('/').slice(1);
+        if (parts.length >= 2) {
+          subPayload = { subjectId: parts[0], chapterId: parts[1] };
+        } else if (parts.length === 1) {
+          subPayload = parts[0];
+        }
+      }
+      switchView('studyMaterial', subPayload);
       return;
     }
 
