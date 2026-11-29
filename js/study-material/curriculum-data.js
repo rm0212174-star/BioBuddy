@@ -1218,7 +1218,7 @@
   },
   {
     "id": "plant-biotechnology",
-    "name": "Plant Biotechnology (PBT)",
+    "name": "Plant Biotechnology",
     "category": "Agricultural & Environmental",
     "icon": "🌱",
     "color": "#16a34a",
@@ -1503,7 +1503,7 @@
   },
   {
     "id": "industrial-biotechnology",
-    "name": "Industrial Biotechnology (IBT)",
+    "name": "Industrial Biotechnology",
     "category": "Applied & Industrial",
     "icon": "🏭",
     "color": "#b45309",

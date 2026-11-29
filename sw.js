@@ -2,6 +2,7 @@ const CACHE_NAME = 'biobuddy-cache-v18';
 const urlsToCache = [
   '/',
   '/index.html',
+  '/study-material',
   '/about',
   '/about.html',
   '/library',
@@ -201,6 +202,8 @@ self.addEventListener('fetch', event => {
                 cached = (await caches.match('/library')) || (await caches.match('/library/index.html'));
               } else if (path === '/resources') {
                 cached = (await caches.match('/resources')) || (await caches.match('/resources.html'));
+              } else if (path === '/study-material' || path.startsWith('/study-material/')) {
+                cached = (await caches.match('/index.html')) || (await caches.match('/'));
               } else if (path === '/contact') {
                 cached = (await caches.match('/contact')) || (await caches.match('/contact.html'));
               } else if (path.startsWith('/library/')) {

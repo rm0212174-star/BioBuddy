@@ -349,15 +349,238 @@
     });
   }
 
-  // Open Subject (defaults to first chapter)
+  // Open Subject Dedicated Page
   function openSubject(subjectId) {
+    renderSubjectPage(subjectId);
+  }
+
+  // Render Dedicated Subject Page
+  function renderSubjectPage(subjectId) {
+    const container = document.getElementById('view-study-material');
+    if (!container) return;
+
     const subject = getSubject(subjectId);
-    if (!subject || !subject.units || !subject.units[0]) {
+    if (!subject) {
       renderHub();
       return;
     }
-    const firstChapter = subject.units[0].chapters[0];
-    openChapter(subject.id, firstChapter ? firstChapter.id : null);
+
+    currentSubjectId = subject.id;
+
+    // Update URL hash
+    if (window.history && typeof window.history.pushState === 'function') {
+      try {
+        const targetHash = `#study-material/${subject.id}`;
+        if (window.location.hash !== targetHash) {
+          window.history.pushState(null, '', targetHash);
+        }
+      } catch (_) {}
+    }
+
+    const progress = getProgress();
+    const subjectPct = getSubjectProgressPct(subject);
+
+    let totalChapters = 0;
+    let completedCount = 0;
+    let firstChapterId = null;
+
+    (subject.units || []).forEach(unit => {
+      (unit.chapters || []).forEach(ch => {
+        totalChapters++;
+        if (progress[ch.id]) completedCount++;
+        if (!firstChapterId) firstChapterId = ch.id;
+      });
+    });
+
+    container.innerHTML = `
+      <div class="sm-container sm-subject-page">
+        <!-- Breadcrumb & Back Row -->
+        <nav class="sm-subject-nav" aria-label="Breadcrumb">
+          <button type="button" class="btn btn-sm btn-secondary sm-back-hub-btn" id="smSubjectBackHubBtn">
+            <i data-lucide="arrow-left"></i> All 24 Subjects
+          </button>
+          <div class="sm-breadcrumbs">
+            <a href="javascript:void(0)" class="sm-crumb-link sm-back-hub-link">Study Material</a>
+            <span class="sm-crumb-sep">&rsaquo;</span>
+            <span class="sm-crumb-cat">${subject.category}</span>
+            <span class="sm-crumb-sep">&rsaquo;</span>
+            <span class="sm-crumb-current">${subject.name}</span>
+          </div>
+        </nav>
+
+        <!-- Subject Hero Banner -->
+        <header class="sm-subject-hero" style="border-left: 5px solid ${subject.color || 'var(--color-primary)'};">
+          <div class="sm-subject-hero-top">
+            <div class="sm-subject-hero-icon" style="background:${(subject.color || '#0d9488')}15; color:${subject.color || '#0d9488'};">${subject.icon || '🧬'}</div>
+            <div class="sm-subject-hero-meta">
+              <span class="sm-subject-cat-tag">${subject.category}</span>
+              <h1 class="sm-subject-hero-title">${subject.name}</h1>
+              <p class="sm-subject-hero-desc">${subject.overview || subject.shortDescription}</p>
+            </div>
+          </div>
+
+          <!-- Metrics & Actions Bar -->
+          <div class="sm-subject-stats-bar">
+            <div class="sm-subject-stat-item">
+              <i data-lucide="layers"></i>
+              <div>
+                <span class="sm-stat-num">${(subject.units || []).length} Units</span>
+                <span class="sm-stat-sub">Syllabus Scope</span>
+              </div>
+            </div>
+            <div class="sm-subject-stat-item">
+              <i data-lucide="book-open"></i>
+              <div>
+                <span class="sm-stat-num">${totalChapters} Chapters</span>
+                <span class="sm-stat-sub">Postgraduate Level</span>
+              </div>
+            </div>
+            <div class="sm-subject-stat-item">
+              <i data-lucide="check-circle-2"></i>
+              <div>
+                <span class="sm-stat-num">${completedCount} / ${totalChapters} (${subjectPct}%)</span>
+                <span class="sm-stat-sub">Read Completion</span>
+              </div>
+            </div>
+            <div class="sm-subject-hero-actions">
+              <button type="button" class="btn btn-primary sm-start-reading-btn" data-subject="${subject.id}" data-chapter="${firstChapterId}">
+                <i data-lucide="book-open"></i> ${subjectPct > 0 ? 'Resume Reading' : 'Start Chapter 1'}
+              </button>
+              <button type="button" class="btn btn-secondary sm-practice-btn" data-qb="${subject.linkedQuestionBankId || subject.id}">
+                <i data-lucide="pen-tool"></i> Practice MCQs
+              </button>
+              <button type="button" class="btn btn-secondary sm-ai-btn" data-subject-name="${subject.name}">
+                <i data-lucide="bot"></i> Ask AI Tutor
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <!-- Recommended Textbooks (if any) -->
+        ${subject.recommendedTextbooks && subject.recommendedTextbooks.length > 0 ? `
+          <section class="sm-textbooks-card">
+            <h3 class="sm-section-heading">
+              <i data-lucide="book-marked"></i> Recommended Standard Textbooks & Reference Works
+            </h3>
+            <ul class="sm-textbook-list">
+              ${subject.recommendedTextbooks.map(tb => `
+                <li class="sm-textbook-item">
+                  <i data-lucide="bookmark"></i>
+                  <span>${tb}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </section>
+        ` : ''}
+
+        <!-- Syllabus Units & Chapters -->
+        <section class="sm-syllabus-section">
+          <div class="sm-syllabus-section-header">
+            <h2 class="sm-section-heading-lg">
+              <i data-lucide="list-tree"></i> Units & Chapters Curriculum Breakdown
+            </h2>
+            <span class="sm-syllabus-subtitle">Select any chapter below to begin comprehensive study</span>
+          </div>
+
+          <div class="sm-units-stack">
+            ${(subject.units || []).map(unit => {
+              return `
+                <div class="sm-unit-box" id="unit-${unit.id}">
+                  <div class="sm-unit-box-header">
+                    <div class="sm-unit-badge">Unit ${unit.unitNumber}</div>
+                    <h3 class="sm-unit-box-title">${unit.title}</h3>
+                  </div>
+                  ${unit.overview ? `<p class="sm-unit-box-overview">${unit.overview}</p>` : ''}
+
+                  <div class="sm-chapters-grid">
+                    ${(unit.chapters || []).map(ch => {
+                      const isChDone = Boolean(progress[ch.id]);
+                      return `
+                        <div class="sm-chapter-card ${isChDone ? 'completed' : ''}">
+                          <div class="sm-chapter-card-top">
+                            <div class="sm-chapter-num-badge">Chapter ${ch.chapterNumber}</div>
+                            ${isChDone ? '<span class="sm-ch-status done"><i data-lucide="check"></i> Completed</span>' : '<span class="sm-ch-status pending"><i data-lucide="clock"></i> ' + (ch.readingTimeMin || 30) + ' min</span>'}
+                          </div>
+                          <h4 class="sm-chapter-card-title">${ch.title}</h4>
+                          <p class="sm-chapter-card-summary">${ch.shortSummary || ''}</p>
+                          ${ch.keyTerms && ch.keyTerms.length ? `
+                            <div class="sm-chapter-tags">
+                              ${ch.keyTerms.slice(0, 4).map(term => `<span class="sm-tag">${term}</span>`).join('')}
+                            </div>
+                          ` : ''}
+                          <div class="sm-chapter-card-footer">
+                            <button type="button" class="btn btn-sm btn-primary sm-read-chapter-btn" data-subject="${subject.id}" data-chapter="${ch.id}">
+                              Read Chapter <i data-lucide="arrow-right"></i>
+                            </button>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      </div>
+    `;
+
+    attachSubjectPageListeners(subject);
+
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons();
+    }
+
+    try {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (_) {}
+  }
+
+  // Attach Subject Page Event Listeners
+  function attachSubjectPageListeners(subject) {
+    document.querySelectorAll('.sm-back-hub-btn, .sm-back-hub-link').forEach(btn => {
+      btn.addEventListener('click', () => {
+        renderHub();
+        if (window.history && typeof window.history.pushState === 'function') {
+          try {
+            window.history.pushState(null, '', '#study-material');
+          } catch (_) {}
+        }
+      });
+    });
+
+    document.querySelectorAll('.sm-start-reading-btn, .sm-read-chapter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const subId = btn.getAttribute('data-subject');
+        const chId = btn.getAttribute('data-chapter');
+        openChapter(subId, chId);
+      });
+    });
+
+    document.querySelectorAll('.sm-practice-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const qbId = btn.getAttribute('data-qb');
+        if (window.switchView) {
+          window.switchView('questionBank', qbId);
+        }
+      });
+    });
+
+    document.querySelectorAll('.sm-ai-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const subName = btn.getAttribute('data-subject-name');
+        if (window.switchView) {
+          window.switchView('askAi');
+          setTimeout(() => {
+            const aiInput = document.getElementById('aiChatInput') || document.querySelector('.ai-chat-input');
+            if (aiInput) {
+              aiInput.value = `Can you provide a detailed postgraduate explanation of core mechanisms in ${subName}?`;
+              aiInput.focus();
+            }
+          }, 300);
+        }
+      });
+    });
   }
 
   // Open Chapter in Reader Mode
@@ -415,9 +638,14 @@
         <div class="sm-reader-layout">
           <!-- Left Sidebar Syllabus Accordion -->
           <aside class="sm-reader-sidebar">
-            <button type="button" class="btn btn-sm btn-secondary sm-back-hub-btn" style="width:100%; margin-bottom:1rem;">
-              &larr; All 24 Subjects
-            </button>
+            <div style="display:flex; gap:0.5rem; margin-bottom:1rem;">
+              <button type="button" class="btn btn-sm btn-secondary sm-back-subject-btn" data-subject="${info.subject.id}" style="flex:1;">
+                &larr; Subject
+              </button>
+              <button type="button" class="btn btn-sm btn-secondary sm-back-hub-btn" style="flex:1;">
+                All 24
+              </button>
+            </div>
             <div style="margin-bottom:1rem;">
               <span class="sm-subject-cat-tag">${info.subject.category}</span>
               <h2 class="sm-sidebar-subject-title">${info.subject.name}</h2>
@@ -461,7 +689,7 @@
               <div style="display:flex; align-items:center; gap:0.5rem; font-size:0.85rem; color:var(--text-muted); flex-wrap:wrap;">
                 <a href="javascript:void(0)" class="sm-back-hub-link" style="color:var(--color-primary); text-decoration:none; font-weight:700;">Study Material</a>
                 <span>&rsaquo;</span>
-                <span>${info.subject.name}</span>
+                <a href="javascript:void(0)" class="sm-back-subject-link" data-subject="${info.subject.id}" style="color:var(--color-primary); text-decoration:none; font-weight:700;">${info.subject.name}</a>
                 <span>&rsaquo;</span>
                 <span>Unit ${info.unit.unitNumber}</span>
               </div>
@@ -680,6 +908,14 @@
       });
     });
 
+    // Back to subject buttons
+    document.querySelectorAll('.sm-back-subject-btn, .sm-back-subject-link').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const subId = btn.getAttribute('data-subject') || info.subject.id;
+        openSubject(subId);
+      });
+    });
+
     // Sidebar chapter links
     document.querySelectorAll('.sm-chapter-link').forEach(link => {
       link.addEventListener('click', () => {
@@ -797,6 +1033,7 @@
   // Public Interface
   window.BioBuddyStudyMaterial = {
     renderHub,
+    renderSubjectPage,
     openSubject,
     openChapter,
     init: function () {
