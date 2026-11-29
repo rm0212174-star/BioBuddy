@@ -23,15 +23,7 @@
 }
 
 .sm-hub-header::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 280px;
-  height: 100%;
-  background: radial-gradient(circle at top right, var(--color-primary-subtle), transparent 70%);
-  pointer-events: none;
-  opacity: 0.6;
+  display: none;
 }
 
 .sm-header-badge {
@@ -1320,4 +1312,128 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
+}
+
+/* ==========================================================================
+   Dark & Night Theme Refinements for Study Material
+   ========================================================================== */
+
+[data-theme="night"] .sm-hub-header,
+[data-theme="dark"] .sm-hub-header,
+[data-theme="night"] .sm-metric-card,
+[data-theme="dark"] .sm-metric-card,
+[data-theme="night"] .sm-continue-card,
+[data-theme="dark"] .sm-continue-card,
+[data-theme="night"] .sm-subject-card,
+[data-theme="dark"] .sm-subject-card,
+[data-theme="night"] .sm-subject-hero,
+[data-theme="dark"] .sm-subject-hero,
+[data-theme="night"] .sm-unit-box,
+[data-theme="dark"] .sm-unit-box,
+[data-theme="night"] .sm-chapter-card,
+[data-theme="dark"] .sm-chapter-card,
+[data-theme="night"] .sm-textbooks-card,
+[data-theme="dark"] .sm-textbooks-card,
+[data-theme="night"] .sm-reader-sidebar,
+[data-theme="dark"] .sm-reader-sidebar,
+[data-theme="night"] .sm-reader-main,
+[data-theme="dark"] .sm-reader-main {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+[data-theme="night"] .sm-search-input,
+[data-theme="dark"] .sm-search-input {
+  background-color: #172033;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+[data-theme="night"] .sm-category-pill,
+[data-theme="dark"] .sm-category-pill {
+  background-color: #172033;
+  border-color: #334155;
+  color: #94a3b8;
+}
+
+[data-theme="night"] .sm-category-pill.active,
+[data-theme="dark"] .sm-category-pill.active {
+  background-color: #14b8a6;
+  border-color: #14b8a6;
+  color: #0f172a;
+}
+
+[data-theme="night"] .sm-tag,
+[data-theme="dark"] .sm-tag,
+[data-theme="night"] .sm-textbook-item,
+[data-theme="dark"] .sm-textbook-item {
+  background-color: #172033;
+  border-color: #334155;
+  color: #cbd5e1;
+}
+
+[data-theme="night"] .sm-subject-hero-icon,
+[data-theme="dark"] .sm-subject-hero-icon,
+[data-theme="night"] .sm-subject-icon,
+[data-theme="dark"] .sm-subject-icon,
+[data-theme="night"] .sm-metric-icon,
+[data-theme="dark"] .sm-metric-icon {
+  background-color: #172033;
+  border-color: #334155;
+}
+
+[data-theme="night"] .sm-progress-bar-bg,
+[data-theme="dark"] .sm-progress-bar-bg {
+  background-color: #172033;
+}
+
+[data-theme="night"] .sm-progress-bar-fill,
+[data-theme="dark"] .sm-progress-bar-fill {
+  background: #14b8a6;
+}
+
+[data-theme="night"] .sm-hub-title,
+[data-theme="dark"] .sm-hub-title,
+[data-theme="night"] .sm-subject-name,
+[data-theme="dark"] .sm-subject-name,
+[data-theme="night"] .sm-subject-hero-title,
+[data-theme="dark"] .sm-subject-hero-title,
+[data-theme="night"] .sm-unit-box-title,
+[data-theme="dark"] .sm-unit-box-title,
+[data-theme="night"] .sm-chapter-card-title,
+[data-theme="dark"] .sm-chapter-card-title,
+[data-theme="night"] .sm-chapter-title,
+[data-theme="dark"] .sm-chapter-title,
+[data-theme="night"] .sm-section-heading,
+[data-theme="dark"] .sm-section-heading,
+[data-theme="night"] .sm-section-heading-lg,
+[data-theme="dark"] .sm-section-heading-lg {
+  color: #f8fafc !important;
+}
+
+[data-theme="night"] .sm-hub-subtitle,
+[data-theme="dark"] .sm-hub-subtitle,
+[data-theme="night"] .sm-subject-desc,
+[data-theme="dark"] .sm-subject-desc,
+[data-theme="night"] .sm-subject-hero-desc,
+[data-theme="dark"] .sm-subject-hero-desc,
+[data-theme="night"] .sm-unit-box-overview,
+[data-theme="dark"] .sm-unit-box-overview,
+[data-theme="night"] .sm-chapter-card-summary,
+[data-theme="dark"] .sm-chapter-card-summary,
+[data-theme="night"] .sm-chapter-body,
+[data-theme="dark"] .sm-chapter-body {
+  color: #cbd5e1;
+}
+
+[data-theme="night"] .sm-metric-label,
+[data-theme="dark"] .sm-metric-label,
+[data-theme="night"] .sm-stat-sub,
+[data-theme="dark"] .sm-stat-sub,
+[data-theme="night"] .sm-syllabus-subtitle,
+[data-theme="dark"] .sm-syllabus-subtitle,
+[data-theme="night"] .sm-chapter-num-badge,
+[data-theme="dark"] .sm-chapter-num-badge {
+  color: #94a3b8 !important;
 }

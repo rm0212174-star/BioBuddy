@@ -16,12 +16,12 @@
   --safe-area-left: env(safe-area-inset-left, 0px);
   --safe-area-right: env(safe-area-inset-right, 0px);
 
-  /* Primary Biotech Palette (Teal / Emerald / Deep Slate) */
-  --color-primary: #0d9488;          /* Biotech Teal */
-  --color-primary-hover: #0f766e;
-  --color-primary-light: #f0fdfa;
-  --color-primary-subtle: #ccfbf1;
-  --color-primary-border: #99f6e4;
+  /* Primary Biotech Palette (Restrained Professional Teal Accent) */
+  --color-primary: #0f9f91;          /* Restrained Professional Teal Accent */
+  --color-primary-hover: #0d8276;
+  --color-primary-light: #f0fdf9;
+  --color-primary-subtle: #ccfbf0;
+  --color-primary-border: #99f6e0;
 
   --color-accent: #0284c7;           /* Science Cyan/Blue */
   --color-accent-light: #f0f9ff;
@@ -36,30 +36,30 @@
   --color-amber: #d97706;            /* Alert / Status Amber */
   --color-amber-light: #fffbeb;
 
-  /* Neutrals & Surfaces */
+  /* Neutrals & Surfaces - Light Mode (Academic Specification) */
   --bg-app: #f8fafc;                 /* Main workspace background */
   --bg-surface: #ffffff;             /* Card and panel background */
-  --bg-subtle: #f1f5f9;              /* Secondary backgrounds */
+  --bg-subtle: #f1f5f9;              /* Secondary surfaces */
   --bg-hover: rgba(15, 23, 42, 0.04);/* Interactive hover state */
   --bg-sidebar: #ffffff;             /* Clean sidebar surface */
 
-  /* Typography Colors */
-  --text-main: #0f172a;              /* Primary text - Deep Slate */
-  --text-secondary: #475569;         /* Body & subtitle text */
-  --text-muted: #64748b;             /* Captions & helper text */
+  /* Typography Colors - Light Mode (Academic Specification) */
+  --text-main: #172033;              /* Main headings */
+  --text-secondary: #475569;         /* Body text */
+  --text-muted: #64748b;             /* Secondary text */
   --text-light: #94a3b8;             /* Icons & subtle indicators */
 
-  /* Borders & Dividers */
+  /* Borders & Dividers - Light Mode */
   --border-subtle: #f1f5f9;
-  --border-color: #e2e8f0;
+  --border-color: #e2e8f0;           /* Subtle borders */
   --border-strong: #cbd5e1;
 
-  /* Shadows (Engineered for clean, crisp EdTech SaaS look) */
-  --shadow-xs: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
-  --shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
-  --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
-  --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.03);
-  --shadow-hover: 0 12px 20px -3px rgba(13, 148, 136, 0.12), 0 4px 6px -4px rgba(15, 23, 42, 0.05);
+  /* Shadows (Subtle, crisp, minimal shadows - no heavy drop-shadows) */
+  --shadow-xs: 0 1px 2px 0 rgba(15, 23, 42, 0.03);
+  --shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.03);
+  --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.04), 0 2px 4px -2px rgba(15, 23, 42, 0.02);
+  --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.05), 0 4px 6px -4px rgba(15, 23, 42, 0.02);
+  --shadow-hover: 0 4px 12px 0 rgba(15, 23, 42, 0.06);
 
   /* Layout Dimensions */
   --sidebar-width: 270px;
@@ -796,8 +796,8 @@ ul, ol {
    7. WELCOME HERO SECTION
    -------------------------------------------------------------------------- */
 .welcome-hero {
-  background: linear-gradient(135deg, #ffffff 0%, #f0fdfa 60%, #e0f2fe 100%);
-  border: 1px solid var(--color-primary-border);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
   border-radius: var(--radius-xl);
   padding: 2.25rem 2.5rem;
   margin-bottom: 2rem;
@@ -808,23 +808,14 @@ ul, ol {
 
 /* Subtle Biotech Molecular / DNA Decorative Element */
 .hero-deco-bg {
-  position: absolute;
-  top: -10%;
-  right: -2%;
-  width: 380px;
-  height: 380px;
-  opacity: 0.08;
-  pointer-events: none;
-  background-image: radial-gradient(#0d9488 2px, transparent 2px), radial-gradient(#0284c7 2px, transparent 2px);
-  background-size: 24px 24px;
-  background-position: 0 0, 12px 12px;
+  display: none;
 }
 
 .hero-dna-icon {
   position: absolute;
   right: 2.5rem;
   bottom: 1.5rem;
-  opacity: 0.12;
+  opacity: 0.15;
   pointer-events: none;
   width: 140px;
   height: 140px;
@@ -1020,21 +1011,21 @@ ul, ol {
   align-items: center;
   gap: 0.5rem;
   padding: 0.8rem 1.4rem;
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
+  background: var(--color-primary);
   color: #ffffff;
-  border: none;
+  border: 1px solid transparent;
   border-radius: var(--radius-md);
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
   transition: all var(--transition-fast);
   white-space: nowrap;
-  box-shadow: 0 2px 4px rgba(13, 148, 136, 0.2);
+  box-shadow: var(--shadow-xs);
 }
 
 .search-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 10px rgba(13, 148, 136, 0.3);
+  background: var(--color-primary-hover);
+  box-shadow: var(--shadow-sm);
 }
 
 .search-btn:active {
@@ -2648,21 +2639,22 @@ ul, ol {
    16. THREE VISUAL THEMES (Light, Study, Night)
    ========================================================================== */
 
-/* Study Mode: Warm cream, sepia, comfortable reading contrast */
-[data-theme="study"] {
+/* Study Mode: Warm academic sepia, comfortable reading contrast */
+[data-theme="study"],
+.study-theme {
   color-scheme: light;
-  --bg-app: #fcf9f2;
+  --bg-app: #faf7f2;
   --bg-surface: #fffdf9;
-  --bg-subtle: #f4ecdf;
+  --bg-subtle: #f3ece2;
   --bg-hover: rgba(56, 46, 41, 0.05);
-  --bg-sidebar: #faf4e8;
-  --text-main: #382e29;
-  --text-secondary: #5c4f46;
-  --text-muted: #857468;
-  --text-light: #ab9b8e;
-  --border-subtle: #f0e6d6;
-  --border-color: #e5dac7;
-  --border-strong: #d2c3ac;
+  --bg-sidebar: #faf5ed;
+  --text-main: #2c2420;
+  --text-secondary: #4d423d;
+  --text-muted: #786b63;
+  --text-light: #a6988f;
+  --border-subtle: #efe7dc;
+  --border-color: #e5dcd2;
+  --border-strong: #d5c8ba;
   --color-primary: #8a5836;
   --color-primary-hover: #734526;
   --color-primary-light: #f6ecdf;
@@ -2682,13 +2674,13 @@ ul, ol {
 
   /* Toast Notification Tokens - Study Mode */
   --toast-bg: #fffdf9;
-  --toast-text: #382e29;
-  --toast-border: #e5dac7;
-  --toast-shadow: 0 10px 25px -4px rgba(56, 46, 41, 0.16), 0 6px 12px -2px rgba(138, 88, 54, 0.10);
+  --toast-text: #2c2420;
+  --toast-border: #e5dcd2;
+  --toast-shadow: 0 10px 25px -4px rgba(56, 46, 41, 0.16);
   --toast-icon-color: #8a5836;
-  --toast-close-color: #857468;
-  --toast-close-hover-bg: #f4ecdf;
-  --toast-close-hover-color: #382e29;
+  --toast-close-color: #786b63;
+  --toast-close-hover-bg: #f3ece2;
+  --toast-close-hover-color: #2c2420;
 }
 
 [data-theme="night"],
@@ -2696,24 +2688,25 @@ ul, ol {
 .night-theme,
 .dark-theme {
   color-scheme: dark;
-  --bg-app: #080d1a;
-  --bg-surface: #0f172a;
-  --bg-subtle: #1e293b;
-  --bg-hover: rgba(255, 255, 255, 0.06);
-  --bg-sidebar: #0b1222;
-  --text-main: #f8fafc;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
-  --text-light: #64748b;
-  --border-subtle: #162032;
-  --border-color: #1e293b;
-  --border-strong: #334155;
-  --color-primary: #0d9488;
-  --color-primary-hover: #0f766e;
-  --color-primary-accent: #2dd4bf;
-  --color-primary-light: #112830;
-  --color-primary-subtle: #133a44;
-  --color-primary-border: #134e4a;
+  /* Dark Mode Academic Specification (Exact User System) */
+  --bg-app: #0f172a;                 /* Main background: #0F172A */
+  --bg-surface: #1e293b;             /* Primary card background: #1E293B */
+  --bg-subtle: #172033;              /* Secondary surfaces: #172033 */
+  --bg-hover: rgba(255, 255, 255, 0.05);
+  --bg-sidebar: #0f172a;             /* Sidebar matches dark canvas */
+  --text-main: #f8fafc;              /* Main headings: #F8FAFC */
+  --text-secondary: #cbd5e1;         /* Body text: #CBD5E1 */
+  --text-muted: #94a3b8;             /* Secondary text: #94A3B8 */
+  --text-light: #64748b;             /* Icons & subtle indicators */
+  --border-subtle: #172033;
+  --border-color: #334155;           /* Borders: #334155 */
+  --border-strong: #475569;
+  --color-primary: #14b8a6;          /* Accent: Restrained teal #14B8A6 */
+  --color-primary-hover: #0d9488;
+  --color-primary-accent: #14b8a6;
+  --color-primary-light: #132e35;
+  --color-primary-subtle: rgba(20, 184, 166, 0.15);
+  --color-primary-border: #1e4d4f;
   --color-accent: #38bdf8;
   --color-accent-light: #0c2738;
   --color-accent-subtle: #10384f;
@@ -2723,50 +2716,58 @@ ul, ol {
   --color-purple-light: rgba(168, 85, 247, 0.16);
   --color-amber: #f59e0b;
   --color-amber-light: rgba(245, 158, 11, 0.16);
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+  --shadow-hover: 0 4px 12px 0 rgba(0, 0, 0, 0.35);
 
-  /* Toast Notification Tokens - Night Mode */
-  --toast-bg: #111a2e;
+  /* Toast Notification Tokens - Dark Mode */
+  --toast-bg: #1e293b;
   --toast-text: #f8fafc;
   --toast-border: #334155;
-  --toast-shadow: 0 14px 30px -4px rgba(0, 0, 0, 0.75), 0 4px 16px rgba(20, 184, 166, 0.22);
-  --toast-icon-color: #2dd4bf;
+  --toast-shadow: 0 10px 25px -4px rgba(0, 0, 0, 0.6);
+  --toast-icon-color: #14b8a6;
   --toast-close-color: #94a3b8;
-  --toast-close-hover-bg: #1e293b;
+  --toast-close-hover-bg: #172033;
   --toast-close-hover-color: #f8fafc;
 }
 
 /* Theme Adaptations for Welcome Hero Banner & Surface Accents */
 [data-theme="study"] .welcome-hero {
-  background: linear-gradient(135deg, #fffdf9 0%, #f6ecdf 60%, #eddcc8 100%);
-  border-color: var(--color-primary-border);
+  background: var(--bg-surface);
+  border-color: var(--border-color);
 }
 
 [data-theme="study"] .hero-tag {
-  background: var(--bg-surface);
-  border-color: var(--color-primary-border);
+  background: var(--bg-subtle);
+  border-color: var(--border-color);
+  color: var(--color-primary);
 }
 
 [data-theme="study"] .hero-chip {
-  background: rgba(255, 253, 249, 0.85);
+  background: var(--bg-subtle);
   border-color: var(--border-color);
+  color: var(--text-secondary);
 }
 
-[data-theme="night"] .welcome-hero {
-  background: linear-gradient(135deg, #0f172a 0%, #112830 60%, #0c2738 100%);
-  border-color: var(--color-primary-border);
-}
-
-[data-theme="night"] .hero-tag {
+[data-theme="night"] .welcome-hero,
+[data-theme="dark"] .welcome-hero {
   background: #1e293b;
-  border-color: var(--color-primary-border);
-  color: #2dd4bf;
+  border-color: #334155;
 }
 
-[data-theme="night"] .hero-chip {
-  background: rgba(30, 41, 59, 0.85);
-  border-color: var(--border-color);
+[data-theme="night"] .hero-tag,
+[data-theme="dark"] .hero-tag {
+  background: #172033;
+  border-color: #334155;
+  color: #14b8a6;
+}
+
+[data-theme="night"] .hero-chip,
+[data-theme="dark"] .hero-chip {
+  background: #172033;
+  border-color: #334155;
+  color: #cbd5e1;
 }
 
 [data-theme="night"] .hero-dna-icon {
@@ -3021,99 +3022,104 @@ ul, ol {
   border: 1px solid #c7e0d3;
 }
 
-/* Stat Metric Icons */
+/* Stat Metric Icons - Clean Professional Palette */
 .stat-icon-gold {
-  background: #fef3c7;
+  background: var(--bg-subtle);
   color: #b45309;
-  border-color: #fde68a;
+  border-color: var(--border-color);
 }
 .stat-icon-teal {
-  background: var(--color-primary-light);
+  background: var(--bg-subtle);
   color: var(--color-primary);
-  border-color: var(--color-primary-border);
+  border-color: var(--border-color);
 }
 .stat-icon-emerald {
-  background: #ecfdf5;
+  background: var(--bg-subtle);
   color: #059669;
-  border-color: #a7f3d0;
+  border-color: var(--border-color);
 }
 .stat-icon-cyan {
-  background: var(--color-accent-light);
+  background: var(--bg-subtle);
   color: var(--color-accent);
-  border-color: var(--color-accent-subtle);
+  border-color: var(--border-color);
 }
 .stat-icon-flame {
-  background: #fff7ed;
+  background: var(--bg-subtle);
   color: #c2410c;
-  border-color: #ffedd5;
+  border-color: var(--border-color);
 }
 
-[data-theme="night"] .stat-icon-gold {
-  background: rgba(245, 158, 11, 0.18);
+[data-theme="night"] .stat-icon-gold,
+[data-theme="dark"] .stat-icon-gold {
+  background: #172033;
   color: #fbbf24;
-  border-color: rgba(245, 158, 11, 0.35);
+  border-color: #334155;
 }
-[data-theme="night"] .stat-icon-teal {
-  background: rgba(20, 184, 166, 0.18);
-  color: #2dd4bf;
-  border-color: rgba(20, 184, 166, 0.35);
+[data-theme="night"] .stat-icon-teal,
+[data-theme="dark"] .stat-icon-teal {
+  background: #172033;
+  color: #14b8a6;
+  border-color: #334155;
 }
-[data-theme="night"] .stat-icon-emerald {
-  background: rgba(16, 185, 129, 0.18);
+[data-theme="night"] .stat-icon-emerald,
+[data-theme="dark"] .stat-icon-emerald {
+  background: #172033;
   color: #34d399;
-  border-color: rgba(16, 185, 129, 0.35);
+  border-color: #334155;
 }
-[data-theme="night"] .stat-icon-cyan {
-  background: rgba(56, 189, 248, 0.18);
+[data-theme="night"] .stat-icon-cyan,
+[data-theme="dark"] .stat-icon-cyan {
+  background: #172033;
   color: #38bdf8;
-  border-color: rgba(56, 189, 248, 0.35);
+  border-color: #334155;
 }
-[data-theme="night"] .stat-icon-flame {
-  background: rgba(249, 115, 22, 0.18);
+[data-theme="night"] .stat-icon-flame,
+[data-theme="dark"] .stat-icon-flame {
+  background: #172033;
   color: #fb923c;
-  border-color: rgba(249, 115, 22, 0.35);
+  border-color: #334155;
 }
 
 [data-theme="study"] .stat-icon-gold {
-  background: #faeedb;
+  background: var(--bg-subtle);
   color: #8b5522;
-  border-color: #ebd3b6;
+  border-color: var(--border-color);
 }
 [data-theme="study"] .stat-icon-emerald {
-  background: #e5f1ea;
+  background: var(--bg-subtle);
   color: #1e6b47;
-  border-color: #c7e0d3;
+  border-color: var(--border-color);
 }
 [data-theme="study"] .stat-icon-flame {
-  background: #faede6;
+  background: var(--bg-subtle);
   color: #9c3f1c;
-  border-color: #ebd0c4;
+  border-color: var(--border-color);
 }
 
-/* Scientific Game Mode Icons */
-.game-icon-gold { background: #fef3c7; color: #b45309; border-color: #fde68a; }
-.game-icon-emerald { background: #ecfdf5; color: #059669; border-color: #a7f3d0; }
-.game-icon-teal { background: var(--color-primary-light); color: var(--color-primary); border-color: var(--color-primary-border); }
-.game-icon-cyan { background: var(--color-accent-light); color: var(--color-accent); border-color: var(--color-accent-subtle); }
-.game-icon-purple { background: #f5f3ff; color: #7c3aed; border-color: #ddd6fe; }
-.game-icon-sky { background: #e0f2fe; color: #0284c7; border-color: #bae6fd; }
-.game-icon-coral { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
-.game-icon-orange { background: #fff7ed; color: #ea580c; border-color: #fed7aa; }
+/* Scientific Game Mode Icons - Refined Academic Styling */
+.game-icon-gold { background: var(--bg-subtle); color: #b45309; border-color: var(--border-color); }
+.game-icon-emerald { background: var(--bg-subtle); color: #059669; border-color: var(--border-color); }
+.game-icon-teal { background: var(--bg-subtle); color: var(--color-primary); border-color: var(--border-color); }
+.game-icon-cyan { background: var(--bg-subtle); color: var(--color-accent); border-color: var(--border-color); }
+.game-icon-purple { background: var(--bg-subtle); color: #7c3aed; border-color: var(--border-color); }
+.game-icon-sky { background: var(--bg-subtle); color: #0284c7; border-color: var(--border-color); }
+.game-icon-coral { background: var(--bg-subtle); color: #dc2626; border-color: var(--border-color); }
+.game-icon-orange { background: var(--bg-subtle); color: #ea580c; border-color: var(--border-color); }
 
-[data-theme="night"] .game-icon-gold { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); }
-[data-theme="night"] .game-icon-emerald { background: rgba(16, 185, 129, 0.18); color: #34d399; border-color: rgba(16, 185, 129, 0.35); }
-[data-theme="night"] .game-icon-teal { background: rgba(20, 184, 166, 0.18); color: #2dd4bf; border-color: rgba(20, 184, 166, 0.35); }
-[data-theme="night"] .game-icon-cyan { background: rgba(56, 189, 248, 0.18); color: #38bdf8; border-color: rgba(56, 189, 248, 0.35); }
-[data-theme="night"] .game-icon-purple { background: rgba(124, 58, 237, 0.18); color: #c084fc; border-color: rgba(124, 58, 237, 0.35); }
-[data-theme="night"] .game-icon-sky { background: rgba(2, 132, 199, 0.18); color: #38bdf8; border-color: rgba(2, 132, 199, 0.35); }
-[data-theme="night"] .game-icon-coral { background: rgba(220, 38, 38, 0.18); color: #f87171; border-color: rgba(220, 38, 38, 0.35); }
-[data-theme="night"] .game-icon-orange { background: rgba(234, 88, 12, 0.18); color: #fb923c; border-color: rgba(234, 88, 12, 0.35); }
+[data-theme="night"] .game-icon-gold, [data-theme="dark"] .game-icon-gold { background: #172033; color: #fbbf24; border-color: #334155; }
+[data-theme="night"] .game-icon-emerald, [data-theme="dark"] .game-icon-emerald { background: #172033; color: #34d399; border-color: #334155; }
+[data-theme="night"] .game-icon-teal, [data-theme="dark"] .game-icon-teal { background: #172033; color: #14b8a6; border-color: #334155; }
+[data-theme="night"] .game-icon-cyan, [data-theme="dark"] .game-icon-cyan { background: #172033; color: #38bdf8; border-color: #334155; }
+[data-theme="night"] .game-icon-purple, [data-theme="dark"] .game-icon-purple { background: #172033; color: #c084fc; border-color: #334155; }
+[data-theme="night"] .game-icon-sky, [data-theme="dark"] .game-icon-sky { background: #172033; color: #38bdf8; border-color: #334155; }
+[data-theme="night"] .game-icon-coral, [data-theme="dark"] .game-icon-coral { background: #172033; color: #f87171; border-color: #334155; }
+[data-theme="night"] .game-icon-orange, [data-theme="dark"] .game-icon-orange { background: #172033; color: #fb923c; border-color: #334155; }
 
-[data-theme="study"] .game-icon-gold { background: #faeedb; color: #8b5522; border-color: #ebd3b6; }
-[data-theme="study"] .game-icon-emerald { background: #e5f1ea; color: #1e6b47; border-color: #c7e0d3; }
-[data-theme="study"] .game-icon-purple { background: #f0ebfa; color: #6b46c1; border-color: #ddcfed; }
-[data-theme="study"] .game-icon-coral { background: #faede6; color: #9c3f1c; border-color: #ebd0c4; }
-[data-theme="study"] .game-icon-orange { background: #fbf2e5; color: #934c11; border-color: #edd9bf; }
+[data-theme="study"] .game-icon-gold { background: var(--bg-subtle); color: #8b5522; border-color: var(--border-color); }
+[data-theme="study"] .game-icon-emerald { background: var(--bg-subtle); color: #1e6b47; border-color: var(--border-color); }
+[data-theme="study"] .game-icon-purple { background: var(--bg-subtle); color: #6b46c1; border-color: var(--border-color); }
+[data-theme="study"] .game-icon-coral { background: var(--bg-subtle); color: #9c3f1c; border-color: var(--border-color); }
+[data-theme="study"] .game-icon-orange { background: var(--bg-subtle); color: #934c11; border-color: var(--border-color); }
 
 /* Leaderboard Notice Banner */
 .leaderboard-notice-banner {
@@ -4394,9 +4400,22 @@ ul, ol {
 }
 
 .podium-pillar-card.rank-1-pillar {
-  border-color: #fde68a;
-  background: linear-gradient(180deg, #fffbeb 0%, var(--bg-surface) 100%);
-  transform: translateY(-10px);
+  border-color: var(--color-primary);
+  background: var(--bg-surface);
+  transform: translateY(-8px);
+  box-shadow: var(--shadow-md);
+}
+
+[data-theme="night"] .podium-pillar-card,
+[data-theme="dark"] .podium-pillar-card {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+[data-theme="night"] .podium-pillar-card.rank-1-pillar,
+[data-theme="dark"] .podium-pillar-card.rank-1-pillar {
+  background: #1e293b;
+  border-color: #14b8a6;
 }
 
 .podium-large-avatar {
@@ -7843,16 +7862,18 @@ ul, ol {
 
 /* Arcade Lobby Hero */
 .arcade-hero {
-  background: linear-gradient(135deg, #f0fdfa 0%, #e0f2fe 50%, #f5f3ff 100%);
+  background: var(--bg-surface);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-xl);
-  padding: 2.5rem 2rem;
+  padding: 2.25rem 2rem;
   margin-bottom: 2rem;
+  box-shadow: var(--shadow-sm);
 }
 
-[data-theme="night"] .arcade-hero {
-  background: linear-gradient(135deg, #091e24 0%, #0d2238 50%, #171133 100%);
-  border-color: #1e293b;
+[data-theme="night"] .arcade-hero,
+[data-theme="dark"] .arcade-hero {
+  background: #1e293b;
+  border-color: #334155;
 }
 
 .arcade-stats-bar {
@@ -15335,35 +15356,30 @@ table, .comparison-matrix-table, .opportunity-table {
 
 /* Official Exam Hero Banner */
 .exam-hero-card {
-  border-radius: 18px;
+  border-radius: var(--radius-xl);
   padding: 1.75rem 2.25rem;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.18);
-  color: #ffffff;
+  box-shadow: var(--shadow-sm);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-left: 5px solid var(--color-primary);
+  color: var(--text-main);
   display: flex;
   flex-direction: column;
   gap: 1.15rem;
 }
 
 .exam-hero-card::after {
-  content: "";
-  position: absolute;
-  top: -80px;
-  right: -80px;
-  width: 260px;
-  height: 260px;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.2) 0%, transparent 70%);
-  border-radius: 50%;
-  pointer-events: none;
+  display: none;
 }
 
 .exam-theme-gate {
-  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #0284c7 100%);
+  border-left-color: var(--color-primary);
 }
 
 .exam-theme-csir {
-  background: linear-gradient(135deg, #0f766e 0%, #0d9488 55%, #0284c7 100%);
+  border-left-color: var(--color-primary);
 }
 
 .exam-hero-meta {
@@ -19912,30 +19928,79 @@ textarea:focus {
   color: #ffffff !important;
 }
 
+[data-theme="night"] .btn-primary,
 [data-theme="night"] .btn-sm.primary,
 [data-theme="night"] .btn-sm.btn-primary,
 [data-theme="night"] .excel-toolbar .btn-sm.primary,
 [data-theme="night"] .graph-data-controls .btn-sm.primary,
+[data-theme="night"] .search-btn,
+[data-theme="night"] .category-tab-btn.active,
+[data-theme="night"] .qbank-start-btn,
+[data-theme="night"] .career-module-tab.active,
+[data-theme="night"] .guidance-subtab-btn.active,
+[data-theme="night"] .arcade-play-btn,
+[data-theme="night"] .lb-tab-btn.active,
+[data-theme="night"] .continue-resume-btn,
+[data-theme="night"] .btn-seq-op.primary,
+[data-theme="night"] .ai-send-btn,
+[data-theme="night"] .btn-gate-direct-practice,
+[data-theme="night"] .btn-direct-mock,
+[data-theme="night"] #btnSubmitQotdAnswer,
+[data-theme="dark"] .btn-primary,
 [data-theme="dark"] .btn-sm.primary,
 [data-theme="dark"] .btn-sm.btn-primary,
 [data-theme="dark"] .excel-toolbar .btn-sm.primary,
-[data-theme="dark"] .graph-data-controls .btn-sm.primary {
-  background: var(--color-primary, #0d9488) !important;
-  border-color: var(--color-primary, #0d9488) !important;
-  color: #ffffff !important;
+[data-theme="dark"] .graph-data-controls .btn-sm.primary,
+[data-theme="dark"] .search-btn,
+[data-theme="dark"] .category-tab-btn.active,
+[data-theme="dark"] .qbank-start-btn,
+[data-theme="dark"] .career-module-tab.active,
+[data-theme="dark"] .guidance-subtab-btn.active,
+[data-theme="dark"] .arcade-play-btn,
+[data-theme="dark"] .lb-tab-btn.active,
+[data-theme="dark"] .continue-resume-btn,
+[data-theme="dark"] .btn-seq-op.primary,
+[data-theme="dark"] .ai-send-btn,
+[data-theme="dark"] .btn-gate-direct-practice,
+[data-theme="dark"] .btn-direct-mock,
+[data-theme="dark"] #btnSubmitQotdAnswer {
+  background: var(--color-primary, #14b8a6) !important;
+  border-color: var(--color-primary, #14b8a6) !important;
+  color: #0f172a !important;
+  font-weight: 700 !important;
 }
 
+[data-theme="night"] .btn-primary:hover,
 [data-theme="night"] .btn-sm.primary:hover,
 [data-theme="night"] .btn-sm.btn-primary:hover,
 [data-theme="night"] .excel-toolbar .btn-sm.primary:hover,
 [data-theme="night"] .graph-data-controls .btn-sm.primary:hover,
+[data-theme="night"] .search-btn:hover,
+[data-theme="night"] .qbank-start-btn:hover,
+[data-theme="night"] .arcade-play-btn:hover,
+[data-theme="night"] .continue-resume-btn:hover,
+[data-theme="night"] .btn-seq-op.primary:hover,
+[data-theme="night"] .ai-send-btn:hover,
+[data-theme="night"] .btn-gate-direct-practice:hover,
+[data-theme="night"] .btn-direct-mock:hover,
+[data-theme="night"] #btnSubmitQotdAnswer:hover,
+[data-theme="dark"] .btn-primary:hover,
 [data-theme="dark"] .btn-sm.primary:hover,
 [data-theme="dark"] .btn-sm.btn-primary:hover,
 [data-theme="dark"] .excel-toolbar .btn-sm.primary:hover,
-[data-theme="dark"] .graph-data-controls .btn-sm.primary:hover {
-  background: var(--color-primary-hover, #0f766e) !important;
-  border-color: var(--color-primary-hover, #0f766e) !important;
-  color: #ffffff !important;
+[data-theme="dark"] .graph-data-controls .btn-sm.primary:hover,
+[data-theme="dark"] .search-btn:hover,
+[data-theme="dark"] .qbank-start-btn:hover,
+[data-theme="dark"] .arcade-play-btn:hover,
+[data-theme="dark"] .continue-resume-btn:hover,
+[data-theme="dark"] .btn-seq-op.primary:hover,
+[data-theme="dark"] .ai-send-btn:hover,
+[data-theme="dark"] .btn-gate-direct-practice:hover,
+[data-theme="dark"] .btn-direct-mock:hover,
+[data-theme="dark"] #btnSubmitQotdAnswer:hover {
+  background: var(--color-primary-hover, #2dd4bf) !important;
+  border-color: var(--color-primary-hover, #2dd4bf) !important;
+  color: #0f172a !important;
 }
 
 /* Exam Prep Hero Buttons in Night Mode */
