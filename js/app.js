@@ -7603,6 +7603,8 @@ Please provide a rigorous biological interpretation of this experimental dataset
       else if (target === 'question-bank') switchView('questionBank');
       else if (target === 'exam-prep' || target === 'exam-preparation' || target === 'gate-xl' || target === 'csir-net') switchView('examPrep');
       else if (target === 'research-finder') switchView('researchFinder');
+      else if (target === 'arcade' || target === 'puzzle-arcade') switchView('arcade');
+      else if (target === 'career' || target === 'career-opportunities' || target === 'career-hub') switchView('career');
       else if (target === 'bioinformatics' || target === 'bioinformatics-hub') switchView('bioinformatics');
       else if (target === 'sequence-lab' || target === 'sequences' || target === 'fasta' || target === 'blast') switchView('sequenceLab');
       else if (target === 'graph-studio' || target === 'graphs' || target === 'charts' || target === 'plot') switchView('graphStudio');

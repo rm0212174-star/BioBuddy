@@ -168,6 +168,8 @@ async function runAudit() {
       { hash: '#eln', viewId: 'view-eln', label: 'Lab Notebook (ELN)' },
       { hash: '#research-finder', viewId: 'view-research-finder', label: 'Research Finder' },
       { hash: '#arcade', viewId: 'view-arcade', label: 'Puzzle Arcade' },
+      { hash: '#career', viewId: 'view-career', label: 'Career & Opportunities' },
+      { hash: '#bioinformatics', viewId: 'view-bioinformatics', label: 'Bioinformatics Hub' },
       { hash: '#equipment', viewId: 'view-equipment', label: 'Lab Equipment' },
       { hash: '#diagrams', viewId: 'view-diagrams', label: 'Scientific Diagrams' },
       { hash: '#ask-ai', viewId: 'view-ask-ai', label: 'AI Assistant' },
@@ -186,6 +188,57 @@ async function runAudit() {
       `);
       if (visible) pass(`${mod.label} (${mod.hash}) opens and renders`);
       else fail(`${mod.label} (${mod.hash}) did not become visible`, new Error(`#${mod.viewId} hidden`));
+    }
+
+    // Click EVERY SPA sidebar link directly to verify navLinks handler
+    const sidebarChecks = [
+      { nav: 'equipment', viewId: 'view-equipment', label: 'Sidebar -> Lab Equipment' },
+      { nav: 'diagrams', viewId: 'view-diagrams', label: 'Sidebar -> Scientific Diagrams' },
+      { nav: 'study-material', viewId: 'view-study-material', label: 'Sidebar -> Study Material' },
+      { nav: 'question-bank', viewId: 'view-question-bank', label: 'Sidebar -> Question Bank' },
+      { nav: 'exam-prep', viewId: 'view-exam-prep', label: 'Sidebar -> Exam Preparation' },
+      { nav: 'research-finder', viewId: 'view-research-finder', label: 'Sidebar -> Research Finder' },
+      { nav: 'arcade', viewId: 'view-arcade', label: 'Sidebar -> Puzzle Arcade' },
+      { nav: 'career', viewId: 'view-career', label: 'Sidebar -> Career & Opportunities' },
+      { nav: 'ask-ai', viewId: 'view-ask-ai', label: 'Sidebar -> Ask BioBuddy AI' },
+      { nav: 'bioinformatics', viewId: 'view-bioinformatics', label: 'Sidebar -> Bioinformatics Hub' },
+      { nav: 'sequence-lab', viewId: 'view-sequence-lab', label: 'Sidebar -> Sequence Lab' },
+      { nav: 'graph-studio', viewId: 'view-graph-studio', label: 'Sidebar -> Graph Studio' },
+      { nav: 'bio-excel', viewId: 'view-bio-excel', label: 'Sidebar -> BioExcel' },
+      { nav: 'multiomics', viewId: 'view-multiomics', label: 'Sidebar -> Multiomics Studio' },
+      { nav: 'eln', viewId: 'view-eln', label: 'Sidebar -> Lab Notebook (ELN)' },
+      { nav: 'leaderboard', viewId: 'view-leaderboard', label: 'Sidebar -> Leaderboard' },
+      { nav: 'profile', viewId: 'view-profile', label: 'Sidebar -> Student Profile' },
+      { nav: 'dashboard', viewId: 'view-dashboard', label: 'Sidebar -> Dashboard' }
+    ];
+    for (const sc of sidebarChecks) {
+      await evaluate(`var el = document.querySelector('#sidebar .nav-link[data-nav="${sc.nav}"]'); if (el) { el.scrollIntoView({block:'center'}); el.click(); }`);
+      await new Promise(r => setTimeout(r, 300));
+      const ok = await evaluate(`var v = document.getElementById("${sc.viewId}"); Boolean(v && getComputedStyle(v).display !== "none")`);
+      if (ok) pass(`${sc.label} opens via sidebar click`);
+      else fail(`${sc.label} did not open via sidebar click`);
+    }
+
+    // Click EVERY Dashboard quick-hub shortcut button and return via Back to Dashboard
+    const dockChecks = [
+      { id: 'dockArcadeBtn', viewId: 'view-arcade', label: 'Dock -> Puzzle Arcade' },
+      { id: 'dockCareerBtn', viewId: 'view-career', label: 'Dock -> Career Hub' },
+      { id: 'dockBioinformaticsBtn', viewId: 'view-bioinformatics', label: 'Dock -> Bioinformatics Hub' },
+      { id: 'dockSequenceLabBtn', viewId: 'view-sequence-lab', label: 'Dock -> Sequence Lab' },
+      { id: 'dockGraphStudioBtn', viewId: 'view-graph-studio', label: 'Dock -> Graph Studio' },
+      { id: 'dockBioExcelBtn', viewId: 'view-bio-excel', label: 'Dock -> BioExcel' },
+      { id: 'dockExamPrepBtn', viewId: 'view-exam-prep', label: 'Dock -> Exam Prep' },
+      { id: 'dockMultiomicsBtn', viewId: 'view-multiomics', label: 'Dock -> Multiomics' },
+      { id: 'dockElnBtn', viewId: 'view-eln', label: 'Dock -> Lab Notebook' }
+    ];
+    for (const dc of dockChecks) {
+      await evaluate('window.navigateToDashboard && window.navigateToDashboard()');
+      await new Promise(r => setTimeout(r, 250));
+      await evaluate(`var b = document.getElementById("${dc.id}"); if (b) b.click();`);
+      await new Promise(r => setTimeout(r, 350));
+      const ok = await evaluate(`var v = document.getElementById("${dc.viewId}"); Boolean(v && getComputedStyle(v).display !== "none")`);
+      if (ok) pass(`${dc.label} opens via dashboard shortcut`);
+      else fail(`${dc.label} did not open via dashboard shortcut`);
     }
 
     // Verify Study Material 24 subjects & Question Bank 24 subjects in DOM
