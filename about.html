@@ -452,14 +452,6 @@
           <span>Learning Library</span>
         </a>
       </div>
-      <!-- replaced: 
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="19" y1="12" x2="5" y2="12"></line>
-          <polyline points="12 19 5 12 12 5"></polyline>
-        </svg>
-        <span>Back to BioBuddy</span>
-      </a>
-
       <div class="theme-toggle-group" role="group" aria-label="Theme selector">
         <button type="button" class="theme-pill-btn" data-set-theme="light">Light</button>
         <button type="button" class="theme-pill-btn" data-set-theme="study">Study</button>
@@ -658,5 +650,21 @@
     })();
   </script>
 
+  <!-- Reliable Back to BioBuddy Navigation Controller -->
+  <script>
+    (function() {
+      var backBtn = document.querySelector('a[href="/dashboard"]');
+      if (backBtn) {
+        var isNavigating = false;
+        function goDashboard(e) {
+          if (e) { e.preventDefault(); e.stopPropagation(); }
+          if (isNavigating) return;
+          isNavigating = true;
+          window.location.assign('/dashboard');
+        }
+        backBtn.addEventListener('click', goDashboard);
+      }
+    })();
+  </script>
 </body>
 </html>

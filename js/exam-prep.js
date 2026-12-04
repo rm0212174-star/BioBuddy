@@ -30,7 +30,14 @@
 
   class ExamPreparationController {
     constructor() {
-      this.activeExam = 'gate-xl'; // 'gate-xl' or 'csir-net'
+      let savedExam = 'gate-xl';
+      try {
+        if (typeof localStorage !== 'undefined') {
+          const stored = localStorage.getItem('biobuddy_active_exam');
+          if (stored === 'gate-xl' || stored === 'csir-net') savedExam = stored;
+        }
+      } catch (_) {}
+      this.activeExam = savedExam; // 'gate-xl' or 'csir-net'
       this.currentMode = 'dashboard'; // 'dashboard', 'arena', 'results'
       this.syllabusData = null;
       this.inventoryData = null;
@@ -167,6 +174,15 @@
       if (examId !== 'gate-xl' && examId !== 'csir-net') return;
       this.activeExam = examId;
       this.currentMode = 'dashboard';
+
+      try {
+        if (typeof localStorage !== 'undefined') {
+          localStorage.setItem('biobuddy_active_exam', examId);
+        }
+        if (typeof window !== 'undefined' && window.location && window.location.hash.startsWith('#exam-prep') && window.history && typeof window.history.replaceState === 'function') {
+          window.history.replaceState(null, '', `#exam-prep/${examId}`);
+        }
+      } catch (_) {}
 
       // Instantly hydrate with cached syllabus and inventory data for zero-latency UI update
       this.syllabusData = this.syllabusCache[examId] || null;

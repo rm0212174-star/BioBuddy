@@ -951,7 +951,7 @@
       <div class="topbar-actions">
         <a href="/resources" class="nav-btn">Study Guides</a>
         <a href="/about" class="nav-btn">About</a>
-        <a href="/index.html#view-dashboard" class="nav-btn">Dashboard</a>
+        <a href="/dashboard" class="nav-btn">Dashboard</a>
 
         <!-- Theme Toggle -->
         <div class="theme-toggle-group" role="group" aria-label="Theme Selector">
@@ -1430,6 +1430,20 @@
         });
       });
     });
+  </script>
+  <script>
+    (function() {
+      var backBtn = document.querySelector('a[href="/dashboard"]');
+      if (backBtn) {
+        var isNavigating = false;
+        backBtn.addEventListener('click', function(e) {
+          if (e) { e.preventDefault(); e.stopPropagation(); }
+          if (isNavigating) return;
+          isNavigating = true;
+          window.location.assign('/dashboard');
+        });
+      }
+    })();
   </script>
 </body>
 </html>
