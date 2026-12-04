@@ -16,17 +16,39 @@
   <!-- Google AdSense Verification & Script -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2898509186877238" crossorigin="anonymous"></script>
 
+  <script src="/js/theme-engine.js?v=4.2.0"></script>
   <style>
     :root {
       --primary: #10b981;
       --primary-dark: #059669;
       --primary-light: #d1fae5;
-      --text-main: #0f172a;
+      --text-main: #172033;
       --text-muted: #64748b;
       --bg-page: #f8fafc;
       --bg-card: #ffffff;
       --border-card: #e2e8f0;
       --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+    [data-theme="study"] {
+      --primary: #8a5836;
+      --primary-dark: #734526;
+      --primary-light: #f6ecdf;
+      --text-main: #2c2420;
+      --text-muted: #786b63;
+      --bg-page: #faf7f2;
+      --bg-card: #fffdf9;
+      --border-card: #e5dcd2;
+    }
+    [data-theme="night"], [data-theme="dark"] {
+      color-scheme: dark;
+      --primary: #2dd4bf;
+      --primary-dark: #14b8a6;
+      --primary-light: #101010;
+      --text-main: #ffffff;
+      --text-muted: #a1a1aa;
+      --bg-page: #050505;
+      --bg-card: #141414;
+      --border-card: #292929;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -124,7 +146,7 @@
 </head>
 <body>
   <div class="legal-container">
-    <a href="/dashboard" class="nav-back">&larr; Back to BioBuddy Platform</a>
+    <a href="/dashboard" id="btnBackToBioBuddy" class="nav-back" aria-label="Back">&larr; Back</a>
     
     <div class="header-branding">
       <img src="/assets/icons/biobuddy-logo.png" alt="BioBuddy Logo" class="header-logo">

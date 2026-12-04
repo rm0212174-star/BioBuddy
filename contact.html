@@ -101,32 +101,35 @@
       --shadow-md: 0 4px 6px -1px rgba(56, 46, 41, 0.07);
     }
 
-    /* Night Mode Theme Tokens */
+    /* Night Mode Theme Tokens (True Black AMOLED) */
     [data-theme="night"],
-    [data-theme="dark"] {
+    [data-theme="dark"],
+    .night-theme,
+    .dark-theme {
       color-scheme: dark;
-      --bg-app: #080d1a;
-      --bg-surface: #0f172a;
-      --bg-subtle: #1e293b;
+      --bg-app: #050505;
+      --bg-surface: #141414;
+      --bg-subtle: #101010;
+      --bg-card: #141414;
       --bg-hover: rgba(255, 255, 255, 0.06);
-      --text-main: #f8fafc;
-      --text-secondary: #cbd5e1;
-      --text-muted: #94a3b8;
-      --text-light: #64748b;
-      --border-subtle: #162032;
-      --border-color: #1e293b;
-      --border-strong: #334155;
-      --color-primary: #0d9488;
-      --color-primary-hover: #14b8a6;
-      --color-primary-light: #112830;
-      --color-primary-subtle: #133a44;
-      --color-primary-border: #134e4a;
-      --color-accent: #38bdf8;
-      --color-accent-light: #0c2738;
-      --color-accent-subtle: #10384f;
-      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
-      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
-      --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.6);
+      --text-main: #FFFFFF;
+      --text-secondary: #D1D5DB;
+      --text-muted: #A1A1AA;
+      --text-light: #71717A;
+      --border-subtle: #1c1c1c;
+      --border-color: #292929;
+      --border-strong: #383838;
+      --color-primary: #2DD4BF;
+      --color-primary-hover: #14B8A6;
+      --color-primary-light: #101010;
+      --color-primary-subtle: rgba(45, 212, 191, 0.12);
+      --color-primary-border: #292929;
+      --color-accent: #5EEAD4;
+      --color-accent-light: #101010;
+      --color-accent-subtle: rgba(94, 234, 212, 0.12);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.7);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.8);
+      --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.9);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -444,12 +447,12 @@
     
     <!-- Top Utility Bar: Back to BioBuddy & Theme Switcher -->
     <header class="contact-topbar" role="banner">
-      <a href="/dashboard" class="nav-back" aria-label="Return to BioBuddy Homepage">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <a href="/dashboard" id="btnBackToBioBuddy" class="nav-back" aria-label="Back">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="19" y1="12" x2="5" y2="12"></line>
           <polyline points="12 19 5 12 12 5"></polyline>
         </svg>
-        <span>Back to BioBuddy</span>
+        <span>Back</span>
       </a>
 
       <!-- Direct Theme Switcher (Light, Study, Night) -->
@@ -574,10 +577,29 @@
           try {
             localStorage.setItem('biobuddy_theme', targetTheme);
             localStorage.setItem('biobuddy_academic_theme', targetTheme);
+            localStorage.setItem('biobuddy_theme_v2', targetTheme);
           } catch (e) {}
           syncThemeButtons(targetTheme);
         });
       });
+
+      var backBtn = document.getElementById('btnBackToBioBuddy') || document.querySelector('.nav-back');
+      if (backBtn) {
+        var isNav = false;
+        backBtn.addEventListener('click', function(e) {
+          if (e) { e.preventDefault(); e.stopPropagation(); }
+          if (isNav) return;
+          isNav = true;
+          try {
+            var ref = document.referrer || '';
+            if (ref && ref.indexOf(window.location.origin) === 0 && ref.indexOf('/login') === -1 && ref !== window.location.href && window.history.length > 1) {
+              window.history.back();
+              return;
+            }
+          } catch (_) {}
+          window.location.assign('/dashboard');
+        });
+      }
     })();
   </script>
 

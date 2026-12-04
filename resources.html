@@ -617,12 +617,12 @@
     
     <!-- Top Utility Bar -->
     <header class="resources-topbar" role="banner">
-      <a href="/dashboard" id="btnBackToBioBuddy" class="nav-back" role="button" aria-label="Back to BioBuddy Dashboard">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <a href="/dashboard" id="btnBackToBioBuddy" class="nav-back" role="button" aria-label="Back">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="19" y1="12" x2="5" y2="12"></line>
           <polyline points="12 19 5 12 12 5"></polyline>
         </svg>
-        <span>Back to BioBuddy</span>
+        <span>Back</span>
       </a>
 
       <div class="theme-toggle-group" role="group" aria-label="Theme selector">
@@ -2028,7 +2028,14 @@ R² Coefficient:   0.9992 (High linearity within 0 - 25 µg/mL dynamic range)</c
           if (isNavigating) return;
           isNavigating = true;
 
-          // Directly navigate to dashboard; preserves user authentication session
+          // Navigate to previous valid in-app page or dashboard; preserves user authentication session
+          try {
+            var ref = document.referrer || '';
+            if (ref && ref.indexOf(window.location.origin) === 0 && ref.indexOf('/login') === -1 && ref !== window.location.href && window.history.length > 1) {
+              window.history.back();
+              return;
+            }
+          } catch (_) {}
           window.location.assign('/dashboard');
         }
         backBtn.addEventListener('click', navigateToDashboard);

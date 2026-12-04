@@ -125,7 +125,7 @@
   <!-- BioBuddy Standard Theme & Global Stylesheets (Theme stylesheet loaded last for highest cascade precedence) -->
   <link rel="stylesheet" href="css/style.css?v=4.1.0">
   <link rel="stylesheet" href="css/study-material.css?v=4.1.0">
-  <link rel="stylesheet" href="css/theme.css?v=4.2.0">
+  <link rel="stylesheet" href="css/theme.css?v=4.3.0">
 
   <!-- KaTeX for Scientific Formula and Equation Rendering (non-render-blocking) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" media="print" onload="this.media='all'">
@@ -1090,12 +1090,12 @@
              =================================================================== -->
         <div id="view-equipment" class="app-view" style="display: none;">
           <div class="view-header-back-bar">
-            <button type="button" class="back-btn view-back-btn btn-back-dashboard" data-action="back-dashboard" data-back-to="dashboard">
+            <button type="button" class="back-btn view-back-btn" data-action="back-parent" aria-label="Back">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="19" y1="12" x2="5" y2="12"></line>
                 <polyline points="12 19 5 12 12 5"></polyline>
               </svg>
-              <span>Back to Dashboard</span>
+              <span>Back</span>
             </button>
           </div>
 
@@ -1148,14 +1148,14 @@
         <div id="view-equipment-detail" class="app-view" style="display: none;">
           <div class="view-header-back-bar">
             <div class="view-header-back-row" style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-              <button type="button" class="back-btn view-back-btn btn-back-dashboard" data-action="back-dashboard" data-back-to="dashboard" title="Back to Dashboard">
+              <button type="button" class="back-btn view-back-btn" data-action="back-parent" aria-label="Back">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <rect x="3" y="3" width="7" height="7"></rect>
                   <rect x="14" y="3" width="7" height="7"></rect>
                   <rect x="14" y="14" width="7" height="7"></rect>
                   <rect x="3" y="14" width="7" height="7"></rect>
                 </svg>
-                <span>Back to Dashboard</span>
+                <span>Back</span>
               </button>
               <button type="button" class="back-btn btn-back-parent" id="equipmentBackBtn" data-action="back-parent" data-back-to="equipment" title="Back to Lab Equipment">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1177,12 +1177,12 @@
              =================================================================== -->
         <div id="view-diagrams" class="app-view" style="display: none;">
           <div class="view-header-back-bar">
-            <button type="button" class="back-btn view-back-btn btn-back-dashboard" data-action="back-dashboard" data-back-to="dashboard">
+            <button type="button" class="back-btn view-back-btn" data-action="back-parent" aria-label="Back">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="19" y1="12" x2="5" y2="12"></line>
                 <polyline points="12 19 5 12 12 5"></polyline>
               </svg>
-              <span>Back to Dashboard</span>
+              <span>Back</span>
             </button>
           </div>
 
@@ -1239,14 +1239,14 @@
         <div id="view-diagram-detail" class="app-view" style="display: none;">
           <div class="view-header-back-bar" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
             <div class="view-header-back-row" style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-              <button type="button" class="back-btn view-back-btn btn-back-dashboard" data-action="back-dashboard" data-back-to="dashboard" title="Back to Dashboard">
+              <button type="button" class="back-btn view-back-btn" data-action="back-parent" aria-label="Back">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <rect x="3" y="3" width="7" height="7"></rect>
                   <rect x="14" y="3" width="7" height="7"></rect>
                   <rect x="14" y="14" width="7" height="7"></rect>
                   <rect x="3" y="14" width="7" height="7"></rect>
                 </svg>
-                <span>Back to Dashboard</span>
+                <span>Back</span>
               </button>
               <button type="button" class="back-btn btn-back-parent" id="diagramDetailBackBtn" data-action="back-parent" data-back-to="diagrams" title="Back to Diagram Library">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1271,12 +1271,12 @@
              =================================================================== -->
         <div id="view-question-bank" class="app-view" style="display: none;">
           <div class="view-header-back-bar">
-            <button type="button" class="back-btn view-back-btn btn-back-dashboard" data-action="back-dashboard" data-back-to="dashboard">
+            <button type="button" class="back-btn view-back-btn" data-action="back-parent" aria-label="Back">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="19" y1="12" x2="5" y2="12"></line>
                 <polyline points="12 19 5 12 12 5"></polyline>
               </svg>
-              <span>Back to Dashboard</span>
+              <span>Back</span>
             </button>
           </div>
 
@@ -1322,14 +1322,14 @@
         <div id="view-quiz" class="app-view" style="display: none;">
           <div class="view-header-back-bar">
             <div class="view-header-back-row" style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-              <button type="button" class="back-btn view-back-btn btn-back-dashboard" data-action="back-dashboard" data-back-to="dashboard" title="Back to Dashboard">
+              <button type="button" class="back-btn view-back-btn" data-action="back-parent" aria-label="Back">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <rect x="3" y="3" width="7" height="7"></rect>
                   <rect x="14" y="3" width="7" height="7"></rect>
                   <rect x="14" y="14" width="7" height="7"></rect>
                   <rect x="3" y="14" width="7" height="7"></rect>
                 </svg>
-                <span>Back to Dashboard</span>
+                <span>Back</span>
               </button>
               <button type="button" class="back-btn btn-back-parent" id="quizExitBtn" data-action="back-parent" data-back-to="questionBank" title="Back to Question Bank">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1476,12 +1476,12 @@
              =================================================================== -->
         <div id="view-research-finder" class="app-view" style="display: none;">
           <div class="view-header-back-bar">
-            <button type="button" class="back-btn view-back-btn btn-back-dashboard" data-action="back-dashboard" data-back-to="dashboard">
+            <button type="button" class="back-btn view-back-btn" data-action="back-parent" aria-label="Back">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="19" y1="12" x2="5" y2="12"></line>
                 <polyline points="12 19 5 12 12 5"></polyline>
               </svg>
-              <span>Back to Dashboard</span>
+              <span>Back</span>
             </button>
           </div>
 
@@ -1605,12 +1605,12 @@
              =================================================================== -->
         <div id="view-arcade" class="app-view" style="display: none;">
           <div class="view-header-back-bar">
-            <button type="button" class="back-btn view-back-btn btn-back-dashboard" data-action="back-dashboard" data-back-to="dashboard">
+            <button type="button" class="back-btn view-back-btn" data-action="back-parent" aria-label="Back">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="19" y1="12" x2="5" y2="12"></line>
                 <polyline points="12 19 5 12 12 5"></polyline>
               </svg>
-              <span>Back to Dashboard</span>
+              <span>Back</span>
             </button>
           </div>
 
@@ -1757,12 +1757,12 @@
              =================================================================== -->
         <div id="view-career" class="app-view" style="display: none;">
           <div class="view-header-back-bar">
-            <button type="button" class="back-btn view-back-btn btn-back-dashboard" data-action="back-dashboard" data-back-to="dashboard">
+            <button type="button" class="back-btn view-back-btn" data-action="back-parent" aria-label="Back">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="19" y1="12" x2="5" y2="12"></line>
                 <polyline points="12 19 5 12 12 5"></polyline>
               </svg>
-              <span>Back to Dashboard</span>
+              <span>Back</span>
             </button>
           </div>
 
@@ -2156,12 +2156,12 @@
              =================================================================== -->
         <div id="view-bioinformatics" class="app-view" style="display: none;">
           <div class="view-header-back-bar">
-            <button type="button" class="back-btn view-back-btn btn-back-dashboard" data-action="back-dashboard" data-back-to="dashboard">
+            <button type="button" class="back-btn view-back-btn" data-action="back-parent" aria-label="Back">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="19" y1="12" x2="5" y2="12"></line>
                 <polyline points="12 19 5 12 12 5"></polyline>
               </svg>
-              <span>Back to Dashboard</span>
+              <span>Back</span>
             </button>
           </div>
 
@@ -2439,7 +2439,7 @@
              =================================================================== -->
         <div id="view-sequence-lab" class="app-view" style="display: none;">
           <div class="view-header-back-bar">
-            <button type="button" class="back-btn view-back-btn btn-back-dashboard" data-action="back-dashboard" data-back-to="dashboard">
+            <button type="button" class="back-btn view-back-btn" data-action="back-parent" aria-label="Back">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="19" y1="12" x2="5" y2="12"></line>
                 <polyline points="12 19 5 12 12 5"></polyline>
@@ -2620,7 +2620,7 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
         <div id="view-graph-studio" class="app-view" style="display: none;">
           <div class="view-header-back-bar gs-header-bar">
             <div class="view-header-back-row">
-              <button type="button" class="back-btn view-back-btn" data-back-to="dashboard">
+              <button type="button" class="back-btn view-back-btn" data-action="back-parent" aria-label="Back">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <line x1="19" y1="12" x2="5" y2="12"></line>
                   <polyline points="12 19 5 12 12 5"></polyline>
@@ -2790,7 +2790,7 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
              =================================================================== -->
         <div id="view-bio-excel" class="app-view" style="display: none;">
           <div class="view-header-back-bar">
-            <button type="button" class="back-btn view-back-btn btn-back-dashboard" data-action="back-dashboard" data-back-to="dashboard">
+            <button type="button" class="back-btn view-back-btn" data-action="back-parent" aria-label="Back">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="19" y1="12" x2="5" y2="12"></line>
                 <polyline points="12 19 5 12 12 5"></polyline>
@@ -3013,12 +3013,12 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
         <div id="view-ask-ai" class="app-view" style="display: none;">
           <div class="view-header-back-bar">
             <div class="view-header-back-row">
-              <button type="button" class="back-btn view-back-btn" data-back-to="dashboard">
+              <button type="button" class="back-btn view-back-btn" data-action="back-parent" aria-label="Back">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <line x1="19" y1="12" x2="5" y2="12"></line>
                   <polyline points="12 19 5 12 12 5"></polyline>
                 </svg>
-                <span>Back to Dashboard</span>
+                <span>Back</span>
               </button>
             </div>
             <div class="view-header-title-wrap">
@@ -3188,12 +3188,12 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
              =================================================================== -->
         <div id="view-leaderboard" class="app-view" style="display: none;">
           <div class="view-header-back-bar">
-            <button type="button" class="back-btn view-back-btn btn-back-dashboard" data-action="back-dashboard" data-back-to="dashboard">
+            <button type="button" class="back-btn view-back-btn" data-action="back-parent" aria-label="Back">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="19" y1="12" x2="5" y2="12"></line>
                 <polyline points="12 19 5 12 12 5"></polyline>
               </svg>
-              <span>Back to Dashboard</span>
+              <span>Back</span>
             </button>
           </div>
 
@@ -3277,12 +3277,12 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
         <div id="view-profile" class="app-view" style="display: none;">
           <div class="view-header-back-bar">
             <div class="view-header-back-row">
-              <button type="button" class="back-btn view-back-btn" data-back-to="dashboard">
+              <button type="button" class="back-btn view-back-btn" data-action="back-parent" aria-label="Back">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <line x1="19" y1="12" x2="5" y2="12"></line>
                   <polyline points="12 19 5 12 12 5"></polyline>
                 </svg>
-                <span>Back to Dashboard</span>
+                <span>Back</span>
               </button>
             </div>
             <div class="view-header-title-wrap">
@@ -3427,12 +3427,12 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
              =================================================================== -->
         <div id="view-multiomics" class="app-view" style="display: none;">
           <div class="view-header-back-row">
-            <button type="button" class="back-btn view-back-btn" data-back-to="dashboard">
+            <button type="button" class="back-btn view-back-btn" data-action="back-parent" aria-label="Back">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="19" y1="12" x2="5" y2="12"></line>
                 <polyline points="12 19 5 12 12 5"></polyline>
               </svg>
-              <span>Back to Dashboard</span>
+              <span>Back</span>
             </button>
           </div>
 
@@ -3656,12 +3656,12 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
              =================================================================== -->
         <div id="view-eln" class="app-view" style="display: none;">
           <div class="view-header-back-row">
-            <button type="button" class="back-btn view-back-btn" data-back-to="dashboard">
+            <button type="button" class="back-btn view-back-btn" data-action="back-parent" aria-label="Back">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="19" y1="12" x2="5" y2="12"></line>
                 <polyline points="12 19 5 12 12 5"></polyline>
               </svg>
-              <span>Back to Dashboard</span>
+              <span>Back</span>
             </button>
           </div>
 
@@ -4168,7 +4168,7 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
   <script src="js/questions/nanobiotechnology.js?v=2.5.0"></script>
   <script src="js/questions/advanced-molecular-biology.js?v=2.5.0"></script>
   <script src="js/research-service.js?v=2.2.0"></script>
-  <script src="js/arcade-engine.js?v=2.3.0"></script>
+  <script src="js/arcade-engine.js?v=2.4.0"></script>
   <script src="js/career-data.js?v=2.3.0"></script>
   <script src="js/career-engine.js?v=2.3.0"></script>
   <script src="js/sequence-lab.js?v=2.6.0"></script>
@@ -4182,7 +4182,7 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
   <script src="js/exam-data.js?v=3.0.0"></script>
   <script src="js/scientific-calculator.js?v=3.0.0"></script>
   <script src="js/pdf.min.js?v=3.11.174"></script>
-  <script src="js/exam-prep.js?v=3.1.0"></script>
+  <script src="js/exam-prep.js?v=3.2.0"></script>
   <script src="js/admin-dashboard.js?v=3.4.0"></script>
   <script src="js/study-material/curriculum-data.js?v=2.0.0"></script>
   <script src="js/study-material/chapters-content.js?v=2.0.0"></script>

@@ -441,12 +441,12 @@
     <!-- Top Utility Navigation -->
     <header class="about-topbar" role="banner">
       <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-        <a href="/dashboard" class="nav-back">
+        <a href="/dashboard" id="btnBackToBioBuddy" class="nav-back" aria-label="Back">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;">
             <line x1="19" y1="12" x2="5" y2="12"></line>
             <polyline points="12 19 5 12 12 5"></polyline>
           </svg>
-          <span>BioBuddy App</span>
+          <span>Back</span>
         </a>
         <a href="/library" class="nav-back">
           <span>Learning Library</span>
@@ -660,6 +660,13 @@
           if (e) { e.preventDefault(); e.stopPropagation(); }
           if (isNavigating) return;
           isNavigating = true;
+          try {
+            var ref = document.referrer || '';
+            if (ref && ref.indexOf(window.location.origin) === 0 && ref.indexOf('/login') === -1 && ref !== window.location.href && window.history.length > 1) {
+              window.history.back();
+              return;
+            }
+          } catch (_) {}
           window.location.assign('/dashboard');
         }
         backBtn.addEventListener('click', goDashboard);

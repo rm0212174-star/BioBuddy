@@ -175,7 +175,7 @@
     --color-primary-border: #dec7ab;
   }
 
-  [data-theme="night"] {
+  [data-theme="night"], [data-theme="dark"] {
     color-scheme: dark;
     --bg-app: #050505;
     --bg-surface: #141414;
@@ -961,7 +961,7 @@
       <div class="topbar-actions">
         <a href="/resources" class="nav-btn">Study Guides</a>
         <a href="/about" class="nav-btn">About</a>
-        <a href="/dashboard" class="nav-btn">Dashboard</a>
+        <a href="/dashboard" class="nav-btn nav-back" aria-label="Back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg><span>Back</span></a>
 
         <!-- Theme Toggle -->
         <div class="theme-toggle-group" role="group" aria-label="Theme Selector">
@@ -1450,7 +1450,7 @@
           if (e) { e.preventDefault(); e.stopPropagation(); }
           if (isNavigating) return;
           isNavigating = true;
-          window.location.assign('/dashboard');
+          try { var ref = document.referrer || String(); if (ref && ref.indexOf(window.location.origin) === 0 && ref.indexOf('/login') === -1 && ref !== window.location.href && window.history.length > 1) { window.history.back(); return; } } catch (_) {} window.location.assign('/dashboard');
         });
       }
     })();

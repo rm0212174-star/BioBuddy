@@ -460,14 +460,16 @@ async function runTestSuite() {
     assert.strictEqual(resultsOpen, true, 'Exam results view must render with scored breakdown');
     console.log('  PASS: Test successfully submitted and scored on server');
 
-    // Click "Back to Dashboard" from results
-    console.log('Clicking "Back to Dashboard" from exam results...');
-    await evaluate('document.getElementById("btnResultsBackMainDashboard").click()');
-    await new Promise(r => setTimeout(r, 1000));
+    // Click "Back" from results -> returns to Exam Prep hub, then Back -> Dashboard
+    console.log('Clicking "Back" from exam results...');
+    await evaluate('document.getElementById("btnResultsBackDashboard").click()');
+    await new Promise(r => setTimeout(r, 600));
+    await evaluate('document.querySelector("#view-exam-prep .view-back-btn").click()');
+    await new Promise(r => setTimeout(r, 800));
 
     const backAtDash = await evaluate('document.getElementById("view-dashboard").style.display !== "none"');
     assert.strictEqual(backAtDash, true, 'Must return cleanly to #dashboard');
-    console.log('  PASS: "Back to Dashboard" from exam results navigates to dashboard');
+    console.log('  PASS: "Back" from exam results -> Exam Prep -> Dashboard');
 
     // 3e. Navigate to Puzzle Arcade (#arcade)
     console.log('\nTesting Puzzle Arcade (#arcade)...');
@@ -514,9 +516,9 @@ async function runTestSuite() {
       console.log(`  PASS: Game ${g} launched and returned cleanly to lobby`);
     }
 
-    // Click "Back to Dashboard" from Arcade top bar
-    console.log('Clicking "Back to Dashboard" from Arcade...');
-    await evaluate('document.querySelector("#view-arcade .btn-back-dashboard").click()');
+    // Click "Back" from Arcade top bar
+    console.log('Clicking "Back" from Arcade...');
+    await evaluate('document.querySelector("#view-arcade .view-back-btn").click()');
     await new Promise(r => setTimeout(r, 800));
 
     const returnedToDashFromArcade = await evaluate('document.getElementById("view-dashboard").style.display !== "none"');

@@ -333,16 +333,18 @@ async function runAudit() {
       if (landed) pass(`Standalone page ${pagePath} loads for authenticated scholar`);
       else fail(`Standalone page ${pagePath} redirected unexpectedly`);
 
-      // Click Back button using real CDP mouse click
+      // Click Back button using real CDP mouse click & verify label === 'Back'
       const btnRect = await evaluate(`
         (function() {
           var b = document.getElementById("btnBackToBioBuddy") || document.querySelector('a[href="/dashboard"], a.nav-back');
           if (!b) return null;
           b.scrollIntoView({ block: 'center' });
           var r = b.getBoundingClientRect();
-          return { href: b.getAttribute("href") || b.id, x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height };
+          return { href: b.getAttribute("href") || b.id, text: (b.innerText || '').trim(), x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height };
         })()
       `);
+      if (btnRect && btnRect.text === 'Back') pass(`Standardised Back label verified on ${pagePath}`);
+      else fail(`Back label mismatch on ${pagePath}`, new Error(JSON.stringify(btnRect)));
       if (btnRect) {
         await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: btnRect.x, y: btnRect.y });
         await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: btnRect.x, y: btnRect.y, button: 'left', clickCount: 1 });
@@ -354,6 +356,32 @@ async function runAudit() {
       if (backOk) pass(`Back button on ${pagePath} returns cleanly to BioBuddy Dashboard`);
       else fail(`Back button on ${pagePath} failed`, new Error(`clicked=${JSON.stringify(btnRect)}, after=${afterHref}`));
     }
+
+    // 4b. Verify Global Theme Consistency (Light, Study, True-Black Night) across SPA & Standalone
+    console.log('\n--- 4b. Global Theme Consistency (Light, Study, True-Black Night) ---');
+    await send('Page.navigate', { url: 'http://127.0.0.1:4029/dashboard' });
+    await new Promise(r => setTimeout(r, 1500));
+    for (const theme of ['light', 'study', 'night']) {
+      await evaluate(`window.BioBuddyTheme ? window.BioBuddyTheme.setTheme("${theme}") : document.documentElement.setAttribute("data-theme", "${theme}")`);
+      await new Promise(r => setTimeout(r, 250));
+      const bg = await evaluate('getComputedStyle(document.body).backgroundColor');
+      if (theme === 'night' && bg === 'rgb(5, 5, 5)') pass(`SPA Night theme uses True Black (${bg})`);
+      else if (theme === 'light' && bg === 'rgb(248, 250, 252)') pass(`SPA Light theme uses clean light (${bg})`);
+      else if (theme === 'study' && bg === 'rgb(250, 247, 242)') pass(`SPA Study theme uses warm sepia (${bg})`);
+      else fail(`SPA ${theme} theme unexpected bg: ${bg}`);
+    }
+    // Verify Night theme persists across refresh & on /contact (no bluish #080d1a)
+    await send('Page.reload');
+    await new Promise(r => setTimeout(r, 1500));
+    const persistedTheme = await evaluate('document.documentElement.getAttribute("data-theme")');
+    if (persistedTheme === 'night') pass('Selected Night theme persists across SPA reload');
+    else fail(`Theme did not persist across reload: ${persistedTheme}`);
+
+    await send('Page.navigate', { url: 'http://127.0.0.1:4029/contact' });
+    await new Promise(r => setTimeout(r, 1200));
+    const contactNightBg = await evaluate('getComputedStyle(document.body).backgroundColor');
+    if (contactNightBg === 'rgb(5, 5, 5)') pass(`Contact page Night theme uses True Black (${contactNightBg})`);
+    else fail(`Contact page Night theme unexpected bg: ${contactNightBg}`);
 
     console.log('\n--- 5. Mobile (390x844) & Tablet (768x1024) Responsive Layout & Overflow Audit ---');
     await send('Page.navigate', { url: 'http://127.0.0.1:4029/dashboard' });

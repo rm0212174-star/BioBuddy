@@ -2024,7 +2024,7 @@
           <div class="arcade-game-container">
             <div class="arcade-header-bar">
               <button type="button" class="back-btn arcade-lobby-back-btn" id="arcadeBackToLobbyBtn">
-                &larr; Back to Arcade Lobby
+                &larr; Back
               </button>
               <div class="arcade-title-group">
                 <span class="arcade-badge-mode"><i data-lucide="search" class="btn-icon"></i> Name Detective</span>
@@ -2051,7 +2051,7 @@
         <div class="arcade-game-container">
           <div class="arcade-header-bar">
             <button type="button" class="back-btn arcade-lobby-back-btn" id="arcadeBackToLobbyBtn">
-              &larr; Back to Arcade Lobby
+              &larr; Back
             </button>
             <div class="arcade-title-group">
               <span class="arcade-badge-mode"><i data-lucide="search" class="btn-icon"></i> Name Detective</span>
@@ -2334,7 +2334,7 @@
           <div class="arcade-game-container">
             <div class="arcade-header-bar">
               <button type="button" class="back-btn arcade-lobby-back-btn" id="arcadeBackToLobbyBtn">
-                &larr; Back to Arcade Lobby
+                &larr; Back
               </button>
               <div class="arcade-title-group">
                 <span class="arcade-badge-mode"><i data-lucide="puzzle" class="btn-icon"></i> Unscramble the Word</span>
@@ -2354,7 +2354,7 @@
         <div class="arcade-game-container">
           <div class="arcade-header-bar">
             <button type="button" class="back-btn arcade-lobby-back-btn" id="arcadeBackToLobbyBtn">
-              &larr; Back to Arcade Lobby
+              &larr; Back
             </button>
             <div class="arcade-title-group">
               <span class="arcade-badge-mode"><i data-lucide="puzzle" class="btn-icon"></i> Unscramble the Word</span>
@@ -2628,7 +2628,7 @@
           <div class="arcade-game-container">
             <div class="arcade-header-bar">
               <button type="button" class="back-btn arcade-lobby-back-btn" id="arcadeBackToLobbyBtn">
-                &larr; Back to Arcade Lobby
+                &larr; Back
               </button>
               <div class="arcade-title-group">
                 <span class="arcade-badge-mode"><i data-lucide="link" class="btn-icon"></i> Match &amp; Connect</span>
@@ -2646,7 +2646,7 @@
         <div class="arcade-game-container">
           <div class="arcade-header-bar">
             <button type="button" class="back-btn arcade-lobby-back-btn" id="arcadeBackToLobbyBtn">
-              &larr; Back to Arcade Lobby
+              &larr; Back
             </button>
             <div class="arcade-title-group">
               <span class="arcade-badge-mode"><i data-lucide="link" class="btn-icon"></i> Match &amp; Connect</span>
@@ -2792,7 +2792,7 @@
           <div class="arcade-game-container">
             <div class="arcade-header-bar">
               <button type="button" class="back-btn arcade-lobby-back-btn" id="arcadeBackToLobbyBtn">
-                &larr; Back to Arcade Lobby
+                &larr; Back
               </button>
               <div class="arcade-title-group">
                 <span class="arcade-badge-mode" style="background:rgba(239,68,68,0.15); color:#ef4444;"><i data-lucide="shield-alert" class="btn-icon"></i> Escape the Lab</span>
@@ -2813,7 +2813,7 @@
         <div class="arcade-game-container">
           <div class="arcade-header-bar">
             <button type="button" class="back-btn arcade-lobby-back-btn" id="arcadeBackToLobbyBtn">
-              &larr; Back to Arcade Lobby
+              &larr; Back
             </button>
             <div class="arcade-title-group">
               <span class="arcade-badge-mode" style="background:rgba(239,68,68,0.15); color:#ef4444;"><i data-lucide="shield-alert" class="btn-icon"></i> Escape the Lab</span>
@@ -3003,7 +3003,7 @@
           <div class="arcade-game-container">
             <div class="arcade-header-bar">
               <button type="button" class="back-btn arcade-lobby-back-btn" id="arcadeBackToLobbyBtn">
-                &larr; Back to Arcade Lobby
+                &larr; Back
               </button>
               <div class="arcade-title-group">
                 <span class="arcade-badge-mode" style="background:rgba(245,158,11,0.15); color:#d97706;"><i data-lucide="flame" class="btn-icon"></i> Daily Puzzle Challenge</span>
@@ -3023,7 +3023,7 @@
         <div class="arcade-game-container">
           <div class="arcade-header-bar">
             <button type="button" class="back-btn arcade-lobby-back-btn" id="arcadeBackToLobbyBtn">
-              &larr; Back to Arcade Lobby
+              &larr; Back
             </button>
             <div class="arcade-title-group">
               <span class="arcade-badge-mode" style="background:rgba(245,158,11,0.15); color:#d97706;"><i data-lucide="flame" class="btn-icon"></i> Daily Puzzle Challenge</span>
@@ -3164,7 +3164,7 @@
         <div class="arcade-game-container">
           <div class="arcade-header-bar">
             <button type="button" class="back-btn arcade-lobby-back-btn" id="arcadeBackToLobbyBtn">
-              &larr; Back to Arcade Lobby
+              &larr; Back
             </button>
             <div class="arcade-title-group">
               <span class="arcade-badge-mode" style="background:#ecfdf5; color:#059669;"><i data-lucide="git-commit" class="btn-icon"></i> Metabolic Navigator Challenge</span>
@@ -3280,7 +3280,7 @@
               <div class="arcade-game-container">
                 <div class="arcade-header-bar">
                   <button type="button" class="back-btn arcade-lobby-back-btn" id="arcadeBackToLobbyBtn">
-                    &larr; Back to Arcade Lobby
+                    &larr; Back
                   </button>
                   <div class="arcade-title-group">
                     <span class="arcade-badge-mode" style="background:#ecfdf5; color:#059669;"><i data-lucide="git-commit" class="btn-icon"></i> Metabolic Navigator Unlocked</span>

@@ -1024,3 +1024,84 @@ p, span, li, dt, dd {
   background: #181818 !important;
   color: #FFFFFF !important;
 }
+
+/* ==========================================================================
+   5. UNIFIED CANONICAL BACK BUTTON SYSTEM ACROSS ALL PAGES & THEMES
+   ========================================================================== */
+.view-back-btn,
+.back-btn,
+.universal-top-back-btn,
+.nav-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  height: 36px;
+  padding: 0 0.95rem;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  box-shadow: var(--shadow-xs);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.view-back-btn svg,
+.back-btn svg,
+.universal-top-back-btn svg,
+.nav-back svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.view-back-btn:hover,
+.back-btn:hover,
+.universal-top-back-btn:hover,
+.nav-back:hover {
+  background: var(--color-primary-light);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  transform: translateX(-2px);
+}
+
+.view-back-btn:focus-visible,
+.back-btn:focus-visible,
+.universal-top-back-btn:focus-visible,
+.nav-back:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+[data-theme="night"] .view-back-btn,
+[data-theme="dark"] .view-back-btn,
+[data-theme="night"] .back-btn,
+[data-theme="dark"] .back-btn,
+[data-theme="night"] .universal-top-back-btn,
+[data-theme="dark"] .universal-top-back-btn,
+[data-theme="night"] .nav-back,
+[data-theme="dark"] .nav-back {
+  background: #141414 !important;
+  border-color: #292929 !important;
+  color: #FFFFFF !important;
+}
+
+[data-theme="night"] .view-back-btn:hover,
+[data-theme="dark"] .view-back-btn:hover,
+[data-theme="night"] .back-btn:hover,
+[data-theme="dark"] .back-btn:hover,
+[data-theme="night"] .universal-top-back-btn:hover,
+[data-theme="dark"] .universal-top-back-btn:hover,
+[data-theme="night"] .nav-back:hover,
+[data-theme="dark"] .nav-back:hover {
+  background: #181818 !important;
+  border-color: #2DD4BF !important;
+  color: #2DD4BF !important;
+}
