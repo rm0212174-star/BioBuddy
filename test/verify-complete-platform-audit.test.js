@@ -272,8 +272,8 @@ async function runAudit() {
       await new Promise(r => setTimeout(r, 300));
     }
 
-    console.log('\n--- 4. Standalone Pages & Back Buttons (/about, /resources, /library) ---');
-    for (const pagePath of ['/about', '/resources', '/library']) {
+    console.log('\n--- 4. Standalone Pages, Back Buttons & Browser History (/about, /resources, /library, /library/pcr, /contact) ---');
+    for (const pagePath of ['/about', '/resources', '/library', '/library/pcr', '/contact']) {
       await send('Page.navigate', { url: `http://127.0.0.1:4029${pagePath}` });
       await new Promise(r => setTimeout(r, 1200));
       const landed = await evaluate(`window.location.pathname === "${pagePath}"`);
@@ -305,6 +305,36 @@ async function runAudit() {
     console.log('\n--- 5. Mobile (390x844) & Tablet (768x1024) Responsive Layout & Overflow Audit ---');
     await send('Page.navigate', { url: 'http://127.0.0.1:4029/dashboard' });
     await new Promise(r => setTimeout(r, 1500));
+
+    // Verify browser Back & Forward navigation between #exam-prep and #arcade
+    await evaluate('window.location.hash = "#exam-prep"');
+    await new Promise(r => setTimeout(r, 400));
+    await evaluate('window.location.hash = "#arcade"');
+    await new Promise(r => setTimeout(r, 400));
+    await evaluate('window.history.back()');
+    await new Promise(r => setTimeout(r, 500));
+    const backHistOk = await evaluate('window.location.hash.includes("exam-prep") && getComputedStyle(document.getElementById("view-exam-prep")).display !== "none"');
+    if (backHistOk) pass('Browser history.back() returns from #arcade to #exam-prep');
+    else fail('Browser history.back() failed');
+
+    await evaluate('window.history.forward()');
+    await new Promise(r => setTimeout(r, 500));
+    const fwdHistOk = await evaluate('window.location.hash.includes("arcade") && getComputedStyle(document.getElementById("view-arcade")).display !== "none"');
+    if (fwdHistOk) pass('Browser history.forward() advances from #exam-prep to #arcade');
+    else fail('Browser history.forward() failed');
+
+    // Verify clicking actual sidebar .nav-item[data-view="studyMaterial"] & [data-view="examPrep"]
+    await evaluate('var n = document.querySelector(".nav-item[data-view=\'studyMaterial\'], [data-nav=\'study-material\']"); if (n) n.click();');
+    await new Promise(r => setTimeout(r, 500));
+    const sidebarSmOk = await evaluate('getComputedStyle(document.getElementById("view-study-material")).display !== "none"');
+    if (sidebarSmOk) pass('Sidebar Study Material button click opens Study Material view');
+    else fail('Sidebar Study Material button click failed');
+
+    await evaluate('var n = document.querySelector(".nav-item[data-view=\'examPrep\'], [data-nav=\'exam-prep\']"); if (n) n.click();');
+    await new Promise(r => setTimeout(r, 500));
+    const sidebarEpOk = await evaluate('getComputedStyle(document.getElementById("view-exam-prep")).display !== "none"');
+    if (sidebarEpOk) pass('Sidebar Exam Prep button click opens Exam Prep view');
+    else fail('Sidebar Exam Prep button click failed');
     for (const vp of [
       { name: 'Mobile (390x844)', width: 390, height: 844, mobile: true },
       { name: 'Tablet (768x1024)', width: 768, height: 1024, mobile: true }

@@ -171,7 +171,7 @@ self.addEventListener('fetch', event => {
   // Never intercept or cache third-party auth, Google Identity Services, or Supabase traffic
   if (event.request.url.includes('accounts.google.com') || event.request.url.includes('supabase.co')) return;
   // Never intercept or cache authentication scripts, core app logic, scientific workspace tools, AI assistant, scientific renderer, or admin dashboard to guarantee real-time updates and prevent stale logic
-  if (event.request.url.includes('auth-supabase.js') || event.request.url.includes('admin-dashboard.js') || event.request.url.includes('app.js') || event.request.url.includes('sequence-lab.js') || event.request.url.includes('graph-studio.js') || event.request.url.includes('bio-excel.js') || event.request.url.includes('ai-assistant.js') || event.request.url.includes('scientific-renderer.js') || event.request.url.includes('/css/') || event.request.url.includes('theme-engine.js')) return;
+  if (event.request.url.includes('auth-supabase.js') || event.request.url.includes('admin-dashboard.js') || event.request.url.includes('app.js') || event.request.url.includes('exam-prep.js') || event.request.url.includes('arcade-engine.js') || event.request.url.includes('sequence-lab.js') || event.request.url.includes('graph-studio.js') || event.request.url.includes('bio-excel.js') || event.request.url.includes('ai-assistant.js') || event.request.url.includes('scientific-renderer.js') || event.request.url.includes('/css/') || event.request.url.includes('theme-engine.js')) return;
   // Never intercept sitemaps, robots.txt, ads.txt, XML documents, Contact Us page, or uploaded avatars
   if (
     event.request.url.includes('/sitemap.xml') ||
