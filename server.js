@@ -3524,7 +3524,9 @@ function upsertScholarInRegistry(scholarInfo) {
       emailVerified: scholarInfo.emailVerified !== undefined ? Boolean(scholarInfo.emailVerified) : Boolean(item.emailVerified),
       name: (scholarInfo.name && scholarInfo.name !== 'Student') ? scholarInfo.name : (item.name || scholarInfo.name || 'Student'),
       username: (scholarInfo.username && scholarInfo.username !== 'scholar') ? scholarInfo.username : (item.username || scholarInfo.username || 'scholar'),
-      avatar: (scholarInfo.avatar && scholarInfo.avatar !== '👩‍🔬') ? scholarInfo.avatar : (item.avatar || '👩‍🔬'),
+      avatar: (scholarInfo.forceAvatarReset || scholarInfo.avatar === 'user')
+        ? '👩‍🔬'
+        : ((scholarInfo.avatar && scholarInfo.avatar !== '👩‍🔬') ? scholarInfo.avatar : (item.avatar || '👩‍🔬')),
       lastActive: scholarInfo.lastActive || item.lastActive || nowIso,
       lifetimePoints: Math.max(Number(item.lifetimePoints || 0), Number(scholarInfo.lifetimePoints || 0)),
       weeklyPoints: Math.max(Number(item.weeklyPoints || 0), Number(scholarInfo.weeklyPoints || 0)),
@@ -3915,7 +3917,8 @@ async function handleProfileSync(req, res) {
     emailVerified: verified,
     name: scholarName,
     username: resolveCleanScholarUsername(rawUsername, email),
-    avatar,
+    avatar: (avatar === 'user') ? '👩‍🔬' : avatar,
+    forceAvatarReset: Boolean(body.forceAvatarReset || body.avatar === 'user'),
     createdAt: user.created_at || body.createdAt || new Date().toISOString(),
     createdAtDisplay: formatIstDateTime(user.created_at || body.createdAt),
     lastActive: user.last_sign_in_at || new Date().toISOString(),
@@ -3926,6 +3929,22 @@ async function handleProfileSync(req, res) {
   };
 
   upsertScholarInRegistry(scholarRecord);
+
+  if (process.env.NODE_ENV === 'test' && Array.isArray(testDatabaseStore.profiles)) {
+    const pIdx = testDatabaseStore.profiles.findIndex(x => x.id === uid);
+    if (pIdx >= 0) {
+      testDatabaseStore.profiles[pIdx].avatar = scholarRecord.avatar;
+      testDatabaseStore.profiles[pIdx].display_name = scholarRecord.name;
+    } else {
+      testDatabaseStore.profiles.push({
+        id: uid,
+        email,
+        display_name: scholarRecord.name,
+        username: scholarRecord.username,
+        avatar: scholarRecord.avatar
+      });
+    }
+  }
 
   // Background sync to Supabase table if configured
   const config = getSupabaseConfig();
@@ -3994,7 +4013,7 @@ async function handleProfileGet(req, res) {
 
   const meta = user.user_metadata || user.raw_user_meta_data || {};
   const email = user.email || cloudProf?.email || scholar?.email || '';
-  let avatar = resolveScholarAvatar(cloudProf?.avatar, scholar?.avatar, meta);
+  let avatar = resolveScholarAvatar(cloudProf?.avatar || cloudProf?.avatar_url, scholar?.avatar, meta);
 
   // Auto-migrate if avatar in cloud or registry is base64 data URL
   if (avatar && typeof avatar === 'string' && avatar.startsWith('data:image/')) {
@@ -4116,8 +4135,47 @@ async function ensureSupabaseStorageBucket(config) {
 }
 
 /**
- * Persists an avatar image to local filesystem backup and Supabase Storage.
- * Returns { ok: true, avatarUrl } or { ok: false, status, error, message }.
+ * Deletes stored avatar files for a user from Supabase Storage (optionally keeping one active path).
+ */
+async function deleteUserStorageAvatars(targetUserId, config, token = null, keepObjectPath = null) {
+  if (!config || !config.configured || !config.url || !(config.serviceRoleKey || config.anonKey)) return;
+  const storageKey = config.serviceRoleKey || config.anonKey;
+  const storageToken = config.serviceRoleKey || token || config.anonKey;
+  try {
+    const listRes = await fetch(`${config.url}/storage/v1/object/list/avatars`, {
+      method: 'POST',
+      headers: {
+        'apikey': storageKey,
+        'Authorization': `Bearer ${storageToken}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ prefix: `${targetUserId}/`, limit: 50, offset: 0 })
+    });
+    if (!listRes.ok) return;
+    const files = await listRes.json().catch(() => []);
+    if (!Array.isArray(files) || files.length === 0) return;
+
+    const pathsToRemove = files
+      .map(f => `${targetUserId}/${f.name}`)
+      .filter(p => p && (!keepObjectPath || p !== keepObjectPath));
+
+    if (pathsToRemove.length === 0) return;
+
+    await fetch(`${config.url}/storage/v1/object/avatars`, {
+      method: 'DELETE',
+      headers: {
+        'apikey': storageKey,
+        'Authorization': `Bearer ${storageToken}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ prefixes: pathsToRemove })
+    }).catch(() => {});
+  } catch (_) {}
+}
+
+/**
+ * Persists an avatar image to Supabase Storage (primary persistent store) and local backup.
+ * Returns { ok: true, avatarUrl, objectPath } or { ok: false, status, error, message }.
  */
 async function persistAvatarDataUrl(targetUserId, rawAvatar, config, token = null) {
   if (!rawAvatar || typeof rawAvatar !== 'string') {
@@ -4148,31 +4206,20 @@ async function persistAvatarDataUrl(targetUserId, rawAvatar, config, token = nul
   }
 
   const ext = mimeType === 'image/png' ? 'png' : (mimeType === 'image/webp' ? 'webp' : 'jpg');
-  const filename = `avatar.${ext}`;
   const timestamp = Date.now();
+  const filename = `avatar-${timestamp}.${ext}`;
+  const objectPath = `${targetUserId}/${filename}`;
   let persistentAvatarUrl = null;
-
-  // Step 1: Save local backup copy in assets/avatars
   let savedLocalPath = null;
-  try {
-    const avatarsDir = path.join(__dirname, 'assets', 'avatars');
-    if (!fs.existsSync(avatarsDir)) {
-      fs.mkdirSync(avatarsDir, { recursive: true });
-    }
-    savedLocalPath = path.join(avatarsDir, `${targetUserId}.${ext}`);
-    fs.writeFileSync(savedLocalPath, buffer);
-    persistentAvatarUrl = `/assets/avatars/${targetUserId}.${ext}?v=${timestamp}`;
-  } catch (err) {
-    console.warn('[Avatar] Local filesystem save error:', err.message);
-  }
 
-  // Step 2: Upload to Supabase Storage if configured
-  if (config && config.configured && config.url && (config.serviceRoleKey || config.anonKey)) {
+  const isCloudConfigured = Boolean(config && config.configured && config.url && (config.serviceRoleKey || config.anonKey));
+
+  // Step 1: Upload to Supabase Storage when configured (authoritative persistent store)
+  if (isCloudConfigured && process.env.NODE_ENV !== 'test') {
     const storageKey = config.serviceRoleKey || config.anonKey;
     const storageToken = config.serviceRoleKey || token || config.anonKey;
     try {
       await ensureSupabaseStorageBucket(config);
-      const objectPath = `${targetUserId}/${filename}`;
       const uploadRes = await fetch(`${config.url}/storage/v1/object/avatars/${objectPath}`, {
         method: 'POST',
         headers: {
@@ -4185,13 +4232,40 @@ async function persistAvatarDataUrl(targetUserId, rawAvatar, config, token = nul
       });
 
       if (uploadRes.ok) {
-        persistentAvatarUrl = `${config.url}/storage/v1/object/public/avatars/${objectPath}?v=${timestamp}`;
+        persistentAvatarUrl = `${config.url}/storage/v1/object/public/avatars/${objectPath}`;
+        // Clean up older avatar objects for this user asynchronously
+        deleteUserStorageAvatars(targetUserId, config, token, objectPath).catch(() => {});
       } else {
         const errText = await uploadRes.text().catch(() => '');
-        console.warn(`[Storage] Upload returned HTTP ${uploadRes.status}:`, errText);
+        console.error(`[Storage] Upload returned HTTP ${uploadRes.status}:`, errText);
+        return {
+          ok: false,
+          status: uploadRes.status || 500,
+          error: 'STORAGE_UPLOAD_FAILED',
+          message: `Failed to upload profile picture to Supabase Storage (HTTP ${uploadRes.status}). ${errText || ''}`.trim()
+        };
       }
     } catch (sErr) {
-      console.warn('[Storage] Supabase upload failed:', sErr.message);
+      console.error('[Storage] Supabase upload failed:', sErr.message);
+      return {
+        ok: false,
+        status: 502,
+        error: 'STORAGE_NETWORK_ERROR',
+        message: `Network error uploading profile picture to Supabase Storage: ${sErr.message}`
+      };
+    }
+  } else {
+    // Local/Test fallback when Supabase Storage is not active
+    try {
+      const avatarsDir = path.join(__dirname, 'assets', 'avatars');
+      if (!fs.existsSync(avatarsDir)) {
+        fs.mkdirSync(avatarsDir, { recursive: true });
+      }
+      savedLocalPath = path.join(avatarsDir, `${targetUserId}.${ext}`);
+      fs.writeFileSync(savedLocalPath, buffer);
+      persistentAvatarUrl = `/assets/avatars/${targetUserId}.${ext}?v=${timestamp}`;
+    } catch (err) {
+      console.warn('[Avatar] Local filesystem save error:', err.message);
     }
   }
 
@@ -4199,7 +4273,7 @@ async function persistAvatarDataUrl(targetUserId, rawAvatar, config, token = nul
     return { ok: false, status: 500, error: 'STORAGE_FAILED', message: 'Failed to persist image to storage. Please try again.' };
   }
 
-  return { ok: true, avatarUrl: persistentAvatarUrl, ext, localPath: savedLocalPath };
+  return { ok: true, avatarUrl: persistentAvatarUrl, objectPath, ext, localPath: savedLocalPath };
 }
 
 /**
@@ -4416,9 +4490,20 @@ async function handleProfileAvatar(req, res) {
     const studentName = scholar?.name || user.user_metadata?.full_name || 'Scholar';
     const studentUsername = scholar?.username || user.user_metadata?.username || (studentEmail ? studentEmail.split('@')[0] : 'scholar');
 
-    // 1. Revert avatar in Supabase profiles
+    // 1. Delete stored avatar objects from Supabase Storage & local backup
+    if (config.configured && config.url && process.env.NODE_ENV !== 'test') {
+      await deleteUserStorageAvatars(targetUserId, config, token, null);
+    }
+    try {
+      for (const ext of ['jpg', 'jpeg', 'png', 'webp']) {
+        const localFile = path.join(__dirname, 'assets', 'avatars', `${targetUserId}.${ext}`);
+        if (fs.existsSync(localFile)) fs.unlinkSync(localFile);
+      }
+    } catch (_) {}
+
+    // 2. Revert avatar in Supabase profiles
     if (config.configured && config.url) {
-      await syncProfileRowToCloud(config, token, {
+      const rmDbRes = await syncProfileRowToCloud(config, token, {
         id: targetUserId,
         email: studentEmail,
         display_name: studentName,
@@ -4426,15 +4511,28 @@ async function handleProfileAvatar(req, res) {
         avatar: '👩‍🔬',
         updated_at: new Date().toISOString()
       });
+      if (!rmDbRes.ok && process.env.NODE_ENV !== 'test') {
+        return sendJson(req, res, 500, {
+          ok: false,
+          error: 'DATABASE_UPDATE_FAILED',
+          message: 'Failed to remove profile picture from student profile record in database.',
+          databaseError: rmDbRes
+        });
+      }
     }
 
-    // 2. Revert in persistent registry
-    if (scholar) {
-      scholar.avatar = '👩‍🔬';
-      upsertScholarInRegistry(scholar);
-    }
+    // 3. Revert in persistent registry with explicit forceAvatarReset
+    upsertScholarInRegistry({
+      id: targetUserId,
+      email: studentEmail,
+      name: studentName,
+      username: studentUsername,
+      avatar: '👩‍🔬',
+      forceAvatarReset: true,
+      lastActive: new Date().toISOString()
+    });
 
-    // 3. Revert in test store if in test environment
+    // 4. Revert in test store if in test environment
     if (process.env.NODE_ENV === 'test' && Array.isArray(testDatabaseStore.profiles)) {
       const p = testDatabaseStore.profiles.find(x => x.id === targetUserId);
       if (p) p.avatar = '👩‍🔬';
@@ -4479,13 +4577,16 @@ async function handleProfileAvatar(req, res) {
       avatar: persistentAvatarUrl,
       updated_at: new Date().toISOString()
     });
-    if (!dbDiagnosticResult.ok && config.serviceRoleKey && process.env.NODE_ENV !== 'test') {
+    if (!dbDiagnosticResult.ok && process.env.NODE_ENV !== 'test') {
       console.error(`[Avatar] Failed to persist profile avatar in database for ${targetUserId}: Status ${dbDiagnosticResult.status}, Code ${dbDiagnosticResult.code}, Message: ${dbDiagnosticResult.message}, Hint: ${dbDiagnosticResult.hint}`);
       dbUpdateSuccess = false;
     }
   }
 
   if (!dbUpdateSuccess) {
+    if (persistResult.objectPath) {
+      deleteUserStorageAvatars(targetUserId, config, token, null).catch(() => {});
+    }
     if (persistResult.localPath && fs.existsSync(persistResult.localPath)) {
       try { fs.unlinkSync(persistResult.localPath); } catch (_) {}
     }
@@ -5228,7 +5329,7 @@ async function fetchUnifiedStudentData(config, adminToken) {
         const email = u.email || prof.email || reg.email || 'scholar@biobuddy.edu';
         const rawName = prof.display_name || meta.full_name || meta.name || reg.name || (email ? email.split('@')[0] : 'Student');
         const rawUsername = prof.username || reg.username || (email ? email.split('@')[0] : 'scholar');
-        const avatar = resolveScholarAvatar(prof.avatar, reg.avatar, meta);
+        const avatar = resolveScholarAvatar(prof.avatar || prof.avatar_url, reg.avatar, meta);
         const verified = isUserEmailVerified(u);
         const lastActive = u.last_sign_in_at || prog.updated_at || prog.last_active_date || prof.updated_at || u.created_at;
 

@@ -4850,8 +4850,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnRemovePhoto = document.getElementById('btnRemovePhoto');
   const btnCancelProfile = document.getElementById('btnCancelProfile');
 
+  let isUploadingAvatar = false;
+
   if (btnUploadPhoto && profilePhotoInput) {
     btnUploadPhoto.addEventListener('keydown', (e) => {
+      if (isUploadingAvatar) {
+        e.preventDefault();
+        return;
+      }
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         profilePhotoInput.click();
@@ -4859,6 +4865,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     profilePhotoInput.addEventListener('change', (e) => {
+      if (isUploadingAvatar) {
+        profilePhotoInput.value = '';
+        return;
+      }
       const file = e.target.files && e.target.files[0];
       if (!file) return;
 
@@ -4874,6 +4884,18 @@ document.addEventListener('DOMContentLoaded', () => {
         profilePhotoInput.value = '';
         return;
       }
+
+      isUploadingAvatar = true;
+      btnUploadPhoto.style.pointerEvents = 'none';
+      btnUploadPhoto.style.opacity = '0.6';
+      if (btnRemovePhoto) btnRemovePhoto.disabled = true;
+
+      const finishUploadState = () => {
+        isUploadingAvatar = false;
+        btnUploadPhoto.style.pointerEvents = '';
+        btnUploadPhoto.style.opacity = '';
+        if (btnRemovePhoto) btnRemovePhoto.disabled = false;
+      };
 
       const reader = new FileReader();
       reader.onload = (loadEvt) => {
@@ -4893,14 +4915,17 @@ document.addEventListener('DOMContentLoaded', () => {
             let persistedAvatar = compressed;
             if (window.BioBuddyAuth && typeof window.BioBuddyAuth.uploadAvatar === 'function' && window.BioBuddyAuth.isAuthenticated()) {
               try {
-                showToast('Uploading profile photo...', '⏳', 1500);
+                showToast('Uploading & saving profile photo...', '⏳', 2000);
                 const uploadRes = await window.BioBuddyAuth.uploadAvatar(compressed);
                 if (uploadRes && uploadRes.avatarUrl) {
                   persistedAvatar = uploadRes.avatarUrl;
+                } else {
+                  throw new Error('Storage upload did not return a persistent URL.');
                 }
               } catch (upErr) {
                 console.error('[Profile] Upload error:', upErr);
-                showToast(upErr.message || 'Failed to upload photo to storage.', '⚠️', 3500);
+                showToast(upErr.message || 'Failed to upload photo to storage.', '⚠️', 4500);
+                finishUploadState();
                 return;
               }
             }
@@ -4908,21 +4933,25 @@ document.addEventListener('DOMContentLoaded', () => {
             if (gamification) {
               gamification.profile.avatar = persistedAvatar;
               gamification.saveProfile();
-              if (window.BioBuddyAuth && window.BioBuddyAuth.isAuthenticated()) {
-                window.BioBuddyAuth.syncProfileToCloud(gamification.profile).catch(() => {});
-              }
               renderProfile();
               refreshTopbarProfile();
-              showToast('Profile photo updated successfully!', '📷', 2500);
+              showToast('Profile photo saved permanently!', '📷', 2500);
             }
           } catch (err) {
             showToast('Failed to process image. Please try another file.', '⚠️', 3000);
+          } finally {
+            finishUploadState();
           }
         };
         img.onerror = () => {
           showToast('Failed to load image file.', '⚠️', 3000);
+          finishUploadState();
         };
         img.src = loadEvt.target.result;
+      };
+      reader.onerror = () => {
+        showToast('Failed to read image file.', '⚠️', 3000);
+        finishUploadState();
       };
       reader.readAsDataURL(file);
       profilePhotoInput.value = '';
@@ -4931,22 +4960,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (btnRemovePhoto) {
     btnRemovePhoto.addEventListener('click', async () => {
-      if (!gamification) return;
-      if (window.BioBuddyAuth && typeof window.BioBuddyAuth.removeAvatar === 'function' && window.BioBuddyAuth.isAuthenticated()) {
-        try {
+      if (!gamification || isUploadingAvatar) return;
+      isUploadingAvatar = true;
+      btnRemovePhoto.disabled = true;
+      try {
+        if (window.BioBuddyAuth && typeof window.BioBuddyAuth.removeAvatar === 'function' && window.BioBuddyAuth.isAuthenticated()) {
           await window.BioBuddyAuth.removeAvatar();
-        } catch (rmErr) {
-          console.warn('[Profile] Remove avatar error:', rmErr);
         }
+        gamification.profile.avatar = '👩‍🔬';
+        gamification.saveProfile();
+        renderProfile();
+        refreshTopbarProfile();
+        showToast('Profile photo removed. Reverted to default avatar.', '👤', 2000);
+      } catch (rmErr) {
+        console.warn('[Profile] Remove avatar error:', rmErr);
+        showToast(rmErr?.message || 'Failed to remove profile photo from storage.', '⚠️', 3500);
+      } finally {
+        isUploadingAvatar = false;
+        btnRemovePhoto.disabled = false;
       }
-      gamification.profile.avatar = 'user';
-      gamification.saveProfile();
-      if (window.BioBuddyAuth && window.BioBuddyAuth.isAuthenticated()) {
-        window.BioBuddyAuth.syncProfileToCloud(gamification.profile).catch(() => {});
-      }
-      renderProfile();
-      refreshTopbarProfile();
-      showToast('Profile photo removed. Reverted to default avatar.', '👤', 2000);
     });
   }
 

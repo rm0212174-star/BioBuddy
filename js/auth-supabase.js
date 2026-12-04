@@ -1219,6 +1219,9 @@
         ]);
 
         let mergedProfile = profRes && profRes.data ? profRes.data : null;
+        if (mergedProfile && !mergedProfile.avatar && mergedProfile.avatar_url) {
+          mergedProfile.avatar = mergedProfile.avatar_url;
+        }
         const srvProfile = srvRes && srvRes.ok ? srvRes.profile : null;
 
         if (srvProfile) {
@@ -1274,7 +1277,7 @@
           email: (this.user && this.user.email) ? this.user.email : '',
           display_name: profile.displayName || 'Scholar',
           username: profile.username || 'scholar',
-          avatar: profile.avatar || '👩‍🔬',
+          avatar: (profile.avatar && profile.avatar !== 'user') ? profile.avatar : '👩‍🔬',
           bio: profile.bio || '',
           course: profile.course || '',
           institution: profile.institution || '',
@@ -1376,7 +1379,12 @@
         let errMessage = 'Failed to upload photo';
         try {
           const errData = await res.json();
-          if (errData && errData.message) errMessage = errData.message;
+          if (errData && errData.message) {
+            errMessage = errData.message;
+            if (errData.databaseError && errData.databaseError.message) {
+              errMessage += ` (${errData.databaseError.code || errData.databaseError.httpStatus}: ${errData.databaseError.message})`;
+            }
+          }
         } catch (_) {}
         throw new Error(errMessage);
       }
