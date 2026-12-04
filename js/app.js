@@ -4853,9 +4853,21 @@ document.addEventListener('DOMContentLoaded', () => {
   let isUploadingAvatar = false;
 
   if (btnUploadPhoto && profilePhotoInput) {
+    profilePhotoInput.addEventListener('click', (e) => {
+      if (isUploadingAvatar) {
+        e.preventDefault();
+        return;
+      }
+      profilePhotoInput.value = '';
+    });
+
     btnUploadPhoto.addEventListener('click', (e) => {
-      e.preventDefault();
-      if (isUploadingAvatar) return;
+      // If click hit the button itself (e.g. keyboard/programmatic .click()) rather than the overlay input, forward directly
+      if (e.target === profilePhotoInput) return;
+      if (isUploadingAvatar) {
+        e.preventDefault();
+        return;
+      }
       profilePhotoInput.value = '';
       profilePhotoInput.click();
     });

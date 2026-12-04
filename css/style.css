@@ -4860,6 +4860,19 @@ ul, ol {
   opacity: 0 !important;
 }
 
+.profile-file-input-overlay {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  opacity: 0 !important;
+  cursor: pointer !important;
+  z-index: 2 !important;
+  font-size: 100px !important;
+}
+
 .profile-photo-actions {
   display: flex;
   gap: 0.4rem;
