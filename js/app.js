@@ -4853,6 +4853,13 @@ document.addEventListener('DOMContentLoaded', () => {
   let isUploadingAvatar = false;
 
   if (btnUploadPhoto && profilePhotoInput) {
+    btnUploadPhoto.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (isUploadingAvatar) return;
+      profilePhotoInput.value = '';
+      profilePhotoInput.click();
+    });
+
     btnUploadPhoto.addEventListener('keydown', (e) => {
       if (isUploadingAvatar) {
         e.preventDefault();

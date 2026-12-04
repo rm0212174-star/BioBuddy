@@ -4858,7 +4858,6 @@ ul, ol {
   white-space: nowrap !important;
   border: 0 !important;
   opacity: 0 !important;
-  pointer-events: none !important;
 }
 
 .profile-photo-actions {
