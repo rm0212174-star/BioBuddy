@@ -1437,3 +1437,99 @@
 [data-theme="dark"] .sm-chapter-num-badge {
   color: #94a3b8 !important;
 }
+
+/* ==========================================================================
+   MOBILE RESPONSIVE OVERFLOW & ALIGNMENT FIXES (<= 768px)
+   Placed at end of stylesheet so later rules never override mobile grid/card sizing.
+   ========================================================================== */
+.sm-unit-box,
+.sm-chapter-card,
+.sm-subject-card,
+.sm-subject-hero,
+.sm-textbooks-card,
+.sm-reader-main,
+.sm-reader-sidebar {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+@media (max-width: 768px) {
+  .sm-container {
+    padding: 0 0.75rem 2.5rem;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .sm-subject-page,
+  .sm-units-accordion,
+  .sm-subject-hero,
+  .sm-unit-box,
+  .sm-chapter-card,
+  .sm-subject-card,
+  .sm-textbooks-card {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .sm-subjects-grid,
+  .sm-chapters-grid,
+  .sm-metrics-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .sm-unit-box,
+  .sm-chapter-card {
+    padding: 1rem;
+  }
+
+  .sm-unit-box-title,
+  .sm-unit-box-overview,
+  .sm-chapter-card-title,
+  .sm-chapter-card-summary,
+  .sm-subject-title,
+  .sm-subject-hero-title,
+  .sm-chapter-title {
+    overflow-wrap: break-word;
+    word-break: break-word;
+    max-width: 100%;
+  }
+
+  .sm-chapter-card-top,
+  .sm-chapter-card-footer {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .sm-chapter-terms {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
+  .sm-chapter-term {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+
+  .sm-chapter-body,
+  .sm-chapter-body p,
+  .sm-chapter-body li {
+    overflow-wrap: break-word;
+    word-break: break-word;
+    max-width: 100%;
+  }
+
+  .sm-academic-table,
+  .sm-chapter-body table,
+  .sm-chapter-body pre,
+  .sm-math-display {
+    display: block;
+    overflow-x: auto;
+    max-width: 100%;
+  }
+}
