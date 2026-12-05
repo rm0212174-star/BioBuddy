@@ -120,10 +120,10 @@
   <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
   
   <!-- Central Theme Engine (Immediate execution to prevent FOUC) -->
-  <script src="js/theme-engine.js?v=4.2.0"></script>
+  <script src="js/theme-engine.js?v=4.2.1"></script>
 
   <!-- BioBuddy Standard Theme & Global Stylesheets (Theme stylesheet loaded last for highest cascade precedence) -->
-  <link rel="stylesheet" href="css/style.css?v=4.3.0">
+  <link rel="stylesheet" href="css/style.css?v=4.3.1">
   <link rel="stylesheet" href="css/study-material.css?v=4.1.0">
   <link rel="stylesheet" href="css/theme.css?v=4.3.0">
 
@@ -3299,10 +3299,12 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
             <div class="profile-sidebar-card">
               <div class="profile-avatar-giant" id="profileAvatarBig"><i data-lucide="user" style="width:48px; height:48px;"></i></div>
               <div class="profile-photo-actions" style="display:flex; gap:0.4rem; justify-content:center; margin-top:0.4rem; margin-bottom:0.75rem; flex-wrap:wrap;">
-                <button type="button" class="ai-btn-sm profile-upload-btn" id="btnUploadPhoto" title="Upload avatar photo from device (JPG, PNG, WebP)" style="position:relative; overflow:hidden; cursor:pointer; display:inline-flex; align-items:center;">
-                  <i data-lucide="camera" class="btn-icon"></i> Upload Photo
+                <div class="profile-upload-wrap" style="position:relative; display:inline-flex; overflow:hidden;">
+                  <button type="button" class="ai-btn-sm profile-upload-btn" id="btnUploadPhoto" title="Upload avatar photo from device (JPG, PNG, WebP)" style="cursor:pointer; display:inline-flex; align-items:center;">
+                    <i data-lucide="camera" class="btn-icon"></i> Upload Photo
+                  </button>
                   <input type="file" id="profilePhotoInput" accept="image/jpeg,image/png,image/webp" class="profile-file-input-overlay" aria-label="Upload profile photo" tabindex="-1">
-                </button>
+                </div>
                 <button type="button" class="ai-btn-sm" id="btnRemovePhoto" title="Remove custom photo and use icon avatar" style="display:none;">
                   <i data-lucide="trash-2" class="btn-icon"></i> Remove
                 </button>
@@ -4187,7 +4189,7 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
   <script src="js/study-material/curriculum-data.js?v=2.0.0"></script>
   <script src="js/study-material/chapters-content.js?v=2.0.0"></script>
   <script src="js/study-material/study-material-engine.js?v=2.0.0"></script>
-  <script src="js/app.js?v=3.9.8"></script>
+  <script src="js/app.js?v=3.9.9"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {

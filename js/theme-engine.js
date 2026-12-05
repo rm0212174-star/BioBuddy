@@ -89,7 +89,7 @@
     // Intercept clicks on any element with data-set-theme, data-theme or .theme-pill-btn
     document.addEventListener('click', function(e) {
       var btn = e.target.closest('.theme-pill-btn, [data-set-theme], [data-theme], .theme-toggle-btn');
-      if (!btn) return;
+      if (!btn || btn === document.documentElement || btn === document.body) return;
 
       var target = btn.getAttribute('data-set-theme') || btn.getAttribute('data-theme');
       if (target) {
