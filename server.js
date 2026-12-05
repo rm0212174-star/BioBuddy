@@ -3642,16 +3642,6 @@ async function syncProfileRowToCloud(config, token, profileData) {
     }
   }
 
-  // Strategy 3: Anon key fallback
-  if (config.anonKey && config.anonKey.trim()) {
-    const aKey = config.anonKey.trim();
-    authStrategies.push({
-      label: 'anon_key',
-      apikey: aKey,
-      token: aKey
-    });
-  }
-
   if (authStrategies.length === 0) {
     return {
       ok: false,
@@ -3726,9 +3716,11 @@ async function syncProfileRowToCloud(config, token, profileData) {
             [colName]: profileData.avatar,
             updated_at: profileData.updated_at || new Date().toISOString()
           };
-          if (profileData.display_name) patchPayload.display_name = profileData.display_name;
-          if (profileData.username) patchPayload.username = profileData.username;
-          if (profileData.email) patchPayload.email = profileData.email;
+          if (!profileData.avatarOnly) {
+            if (profileData.display_name) patchPayload.display_name = profileData.display_name;
+            if (profileData.username) patchPayload.username = profileData.username;
+            if (profileData.email) patchPayload.email = profileData.email;
+          }
 
           const patchRes = await fetch(`${config.url}/rest/v1/profiles?id=eq.${encodeURIComponent(targetId)}`, {
             method: 'PATCH',
@@ -4524,6 +4516,7 @@ async function handleProfileAvatar(req, res) {
         display_name: studentName,
         username: studentUsername,
         avatar: '👩‍🔬',
+        avatarOnly: true,
         updated_at: new Date().toISOString()
       });
       if (!rmDbRes.ok && process.env.NODE_ENV !== 'test') {
@@ -4591,6 +4584,7 @@ async function handleProfileAvatar(req, res) {
       display_name: studentName,
       username: studentUsername,
       avatar: persistentAvatarUrl,
+      avatarOnly: true,
       updated_at: new Date().toISOString()
     });
     if (!dbDiagnosticResult.ok && process.env.NODE_ENV !== 'test') {
