@@ -1310,6 +1310,9 @@
           if (data && data.serverTime) {
             this.serverOffsetMs = data.serverTime - Date.now();
             this.lastSyncDate = data.periodKey;
+            if (Array.isArray(data.dailyQuestions) && data.dailyQuestions.length > 0) {
+              this.serverDailyQuestions = { periodKey: data.periodKey, questions: data.dailyQuestions };
+            }
             this.updateHubStats();
           }
         }
@@ -1398,7 +1401,7 @@
           unscramble: 10,
           matchConnect: 10,
           escapeLab: 5, // Established intentional limit
-          dailyChallenge: 10
+          dailyChallenge: 20
         };
 
         challenges[gameId] = {
@@ -2927,65 +2930,62 @@
     }
 
     // --------------------------------------------------------------------------
-    // GAME 5: DAILY PUZZLE CHALLENGE (10 Rapid-Fire Sequential Puzzles)
+    // GAME 5: DAILY SCIENCE CHALLENGE (20 Multidisciplinary Questions, IST Reset)
     // --------------------------------------------------------------------------
+    getDailyScienceQuestionsForPeriod(periodKey) {
+      if (this.manager.serverDailyQuestions &&
+          this.manager.serverDailyQuestions.periodKey === periodKey &&
+          Array.isArray(this.manager.serverDailyQuestions.questions) &&
+          this.manager.serverDailyQuestions.questions.length > 0) {
+        return this.manager.serverDailyQuestions.questions;
+      }
+      if (typeof window !== 'undefined' && window.BioBuddyArcadeDailyRotation &&
+          typeof window.BioBuddyArcadeDailyRotation.getDailyScienceSet === 'function') {
+        return window.BioBuddyArcadeDailyRotation.getDailyScienceSet(periodKey);
+      }
+      if (typeof require === 'function') {
+        try {
+          const rot = require('./arcade-daily/daily-rotation.js');
+          if (rot && typeof rot.getDailyScienceSet === 'function') {
+            return rot.getDailyScienceSet(periodKey);
+          }
+        } catch (_) {}
+      }
+      // Fallback to existing mystery/anagram pool if daily-rotation module is absent
+      const { items: mysteries } = deterministicSelect(this.data.nameDetective, 5, periodKey, 'dailyMystery', 'shared');
+      return mysteries.map((m, idx) => ({
+        id: `dm_${m.id}`,
+        category: 'Biotechnology & Life Sciences',
+        topic: m.category || 'Science',
+        difficulty: 'Medium',
+        question: `Identify this entity (${m.category}): ${m.clues[0]}`,
+        options: [m.name, 'ATP Synthase', 'DNA Ligase', 'Ribosome'],
+        correct: 0,
+        explanation: m.clues[1] || m.clues[0],
+        reference: 'BioBuddy Arcade Core Bank'
+      }));
+    }
+
     initDailyChallenge() {
       const periodKey = this.manager.getCanonicalDate();
       const studentId = this.manager.getStudentId();
       const progress = this.manager.getDailyChallengeProgress('dailyChallenge', periodKey, studentId);
-
-      // Deterministically select 5 mysteries + 5 anagrams = 10 questions total
-      const { items: mysteries } = deterministicSelect(this.data.nameDetective, 5, periodKey, 'dailyMystery', studentId);
-      const { items: scrambles } = deterministicSelect(this.data.unscrambleWords, 5, periodKey, 'dailyScramble', studentId);
-
-      // Build 10 interleaved challenges
-      const challenges = [];
-      for (let i = 0; i < 5; i++) {
-        const m = mysteries[i];
-        challenges.push({
-          type: 'mystery',
-          id: `dm_${m.id}`,
-          title: `Daily Mystery #${i + 1}`,
-          category: m.category,
-          clue: m.clues[0],
-          secondClue: m.clues[1],
-          answer: m.name,
-          aliases: m.aliases || []
-        });
-
-        const s = scrambles[i];
-        const origWord = s.word.toUpperCase();
-        let letters = origWord.split('');
-        const seed = hashString(`${periodKey}:dailyScramble:${origWord}`);
-        for (let k = letters.length - 1; k > 0; k--) {
-          const j = Math.floor(((seed * (k + 1) * 31) % 1000) / 1000 * (k + 1));
-          const temp = letters[k];
-          letters[k] = letters[j];
-          letters[j] = temp;
-        }
-        if (letters.join('') === origWord) letters.reverse();
-
-        challenges.push({
-          type: 'scramble',
-          id: `ds_${s.word}`,
-          title: `Daily Anagram #${i + 1}`,
-          category: s.category,
-          scrambled: letters.join(' '),
-          scrambledLetters: letters.join(' '),
-          definition: s.definition,
-          targetWord: origWord,
-          origWord
-        });
+      const questions = this.getDailyScienceQuestionsForPeriod(periodKey);
+      if (questions.length > 0 && progress.totalLimit !== questions.length) {
+        progress.totalLimit = questions.length;
       }
 
-      const activeIdx = Math.min(progress.completedCount, challenges.length - 1);
-      const currentChallenge = challenges[activeIdx];
+      const answeredCount = Object.keys(progress.answers || {}).length;
+      const activeIdx = Math.min(Math.max(answeredCount, progress.completedCount || 0), Math.max(0, questions.length - 1));
+      const currentChallenge = questions[activeIdx];
 
       this.gameSession = {
-        challenges,
+        challenges: questions,
         currentIndex: activeIdx,
         currentChallenge,
-        progress
+        progress,
+        awaitingNext: false,
+        lastSelectedIdx: null
       };
 
       this.renderDailyChallengeUI();
@@ -2997,8 +2997,29 @@
 
       const session = this.gameSession;
       const progress = session.progress;
+      const questions = session.challenges || [];
+      const answeredMap = progress.answers || {};
+      const answeredTotal = Object.keys(answeredMap).length;
+      const correctTotal = Object.values(answeredMap).filter(a => a && a.solved).length;
 
       if (progress.isCompleted) {
+        const reviewHtml = questions.map((q, idx) => {
+          const rec = answeredMap[q.id];
+          const isOk = rec && rec.solved;
+          return `
+            <div style="padding:0.9rem 1rem; border:1px solid var(--border-color); border-radius:10px; background:var(--bg-surface); text-align:left;">
+              <div style="display:flex; justify-content:space-between; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.35rem; font-size:0.78rem;">
+                <span style="font-weight:700; color:var(--color-primary);">Q${idx + 1} • ${q.category} (${q.difficulty})</span>
+                <span style="font-weight:700; color:${isOk ? '#16a34a' : '#ef4444'};">${isOk ? 'Correct (+20 XP)' : 'Incorrect (0 XP)'}</span>
+              </div>
+              <div style="font-weight:600; color:var(--text-main); margin-bottom:0.35rem; font-size:0.92rem;">${q.question}</div>
+              <div style="font-size:0.84rem; color:#059669; font-weight:600; margin-bottom:0.25rem;">Answer: ${q.options[q.correct]}</div>
+              <div style="font-size:0.82rem; color:var(--text-secondary); line-height:1.5;">${q.explanation}</div>
+              <div style="font-size:0.76rem; color:var(--text-muted); margin-top:0.25rem;">Source: ${q.reference || 'Verified Science Reference'}</div>
+            </div>
+          `;
+        }).join('');
+
         arena.innerHTML = `
           <div class="arcade-game-container">
             <div class="arcade-header-bar">
@@ -3006,10 +3027,16 @@
                 &larr; Back
               </button>
               <div class="arcade-title-group">
-                <span class="arcade-badge-mode" style="background:rgba(245,158,11,0.15); color:#d97706;"><i data-lucide="flame" class="btn-icon"></i> Daily Puzzle Challenge</span>
+                <span class="arcade-badge-mode" style="background:rgba(245,158,11,0.15); color:#d97706;"><i data-lucide="flame" class="btn-icon"></i> Daily Science Challenge</span>
               </div>
             </div>
-            ${this.renderDailyVictory('Daily 10-Question Puzzle Challenge', progress)}
+            ${this.renderDailyVictory('Daily 20-Question Science Challenge', progress)}
+            <div style="max-width:780px; margin:1.5rem auto 0; display:flex; flex-direction:column; gap:0.75rem;">
+              <h4 style="font-size:1.05rem; font-weight:800; color:var(--text-main); margin:0;">
+                Review Today's ${questions.length} Questions (${correctTotal}/${questions.length} Correct)
+              </h4>
+              ${reviewHtml}
+            </div>
           </div>
         `;
         if (window.BioBuddyIcons) window.BioBuddyIcons.render(arena);
@@ -3018,6 +3045,13 @@
       }
 
       const c = session.currentChallenge;
+      const diffColors = {
+        Easy: 'background:rgba(16,185,129,0.14); color:#059669;',
+        Medium: 'background:rgba(245,158,11,0.15); color:#d97706;',
+        Hard: 'background:rgba(239,68,68,0.14); color:#dc2626;'
+      };
+      const letters = ['A', 'B', 'C', 'D'];
+      const alreadyAnsweredThis = Boolean(answeredMap[c.id]) || session.awaitingNext;
 
       arena.innerHTML = `
         <div class="arcade-game-container">
@@ -3026,62 +3060,64 @@
               &larr; Back
             </button>
             <div class="arcade-title-group">
-              <span class="arcade-badge-mode" style="background:rgba(245,158,11,0.15); color:#d97706;"><i data-lucide="flame" class="btn-icon"></i> Daily Puzzle Challenge</span>
-              <span class="arcade-tag-cat">Puzzle ${session.currentIndex + 1} of ${progress.totalLimit} • ${c.category}</span>
+              <span class="arcade-badge-mode" style="background:rgba(245,158,11,0.15); color:#d97706;"><i data-lucide="flame" class="btn-icon"></i> Daily Science Challenge</span>
+              <span class="arcade-tag-cat">${progress.periodKey} (IST) • Question ${session.currentIndex + 1} of ${questions.length}</span>
             </div>
             <div class="arcade-score-badge">
-              Reward: +20 XP / Puzzle
+              Score: ${progress.score} XP • ${correctTotal}/${answeredTotal} Correct
             </div>
           </div>
 
-          ${this.renderDailyStatusBar('dailyChallenge', progress)}
+          ${this.renderDailyStatusBar('dailyChallenge', { ...progress, completedCount: answeredTotal, totalLimit: questions.length })}
 
-          <div class="daily-challenges-wrapper" style="grid-template-columns: 1fr; max-width:680px; margin:1.5rem auto;">
-            ${c.type === 'mystery' ? `
-              <div class="daily-challenge-card">
-                <span class="arcade-badge-mode"><i data-lucide="search" class="btn-icon"></i> ${c.title}: Mystery Entity</span>
-                <h3 class="daily-challenge-heading">Category: <span>${c.category}</span></h3>
-                <p class="daily-challenge-clue">Primary Clue: <em>${c.clue}</em></p>
-                <p class="daily-challenge-clue" style="font-size:0.85rem; color:var(--text-muted);">Bonus Clue: <em>${c.secondClue}</em></p>
-                <form id="dailyChallengeForm" class="arcade-inline-form daily-challenge-form">
-                  <input
-                    type="text"
-                    id="dailyChallengeInput"
-                    class="escape-terminal-input daily-challenge-input"
-                    placeholder="Enter entity name or common alias..."
-                    autocomplete="off"
-                    required
-                  />
-                  <button type="submit" class="rf-search-btn daily-challenge-btn">
-                    Submit Solution &rarr;
-                  </button>
-                </form>
-                <div id="dailyChallengeFeedback" style="margin-top:0.5rem; font-size:0.88rem;"></div>
+          <div class="daily-challenges-wrapper" style="grid-template-columns: 1fr; max-width:740px; margin:1.25rem auto;">
+            <div class="daily-challenge-card" style="width:100%; box-sizing:border-box;">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+                <span class="arcade-badge-mode">${c.category} • ${c.topic || 'Science'}</span>
+                <span style="font-size:0.76rem; font-weight:800; padding:0.2rem 0.6rem; border-radius:9999px; ${diffColors[c.difficulty] || diffColors.Medium}">${c.difficulty}</span>
               </div>
-            ` : `
-              <div class="daily-challenge-card">
-                <span class="arcade-badge-mode"><i data-lucide="shuffle" class="btn-icon"></i> ${c.title}: Scientific Anagram</span>
-                <div class="daily-challenge-scramble-wrap">
-                  <span class="daily-scramble-label">Scrambled Letters:</span>
-                  <div class="daily-scrambled-letters">${c.scrambled}</div>
-                </div>
-                <p class="daily-challenge-clue">Definition: <em>${c.definition}</em></p>
-                <form id="dailyChallengeForm" class="arcade-inline-form daily-challenge-form">
-                  <input
-                    type="text"
-                    id="dailyChallengeInput"
-                    class="escape-terminal-input daily-challenge-input"
-                    placeholder="Unscramble the biological term..."
-                    autocomplete="off"
-                    required
-                  />
-                  <button type="submit" class="rf-search-btn daily-challenge-btn">
-                    Submit Solution &rarr;
-                  </button>
-                </form>
-                <div id="dailyChallengeFeedback" style="margin-top:0.5rem; font-size:0.88rem;"></div>
+              <h3 style="font-size:1.08rem; font-weight:700; color:var(--text-main); line-height:1.5; margin:0 0 1rem 0;">
+                ${session.currentIndex + 1}. ${c.question}
+              </h3>
+              <div id="dailyChallengeOptionsGrid" style="display:flex; flex-direction:column; gap:0.6rem;">
+                ${(c.options || []).map((opt, i) => {
+                  let styleExtra = 'background:var(--bg-subtle); border:1px solid var(--border-color); color:var(--text-main);';
+                  if (alreadyAnsweredThis) {
+                    if (i === c.correct) {
+                      styleExtra = 'background:rgba(16,185,129,0.15); border:1.5px solid #10b981; color:var(--text-main); font-weight:700;';
+                    } else if (i === session.lastSelectedIdx && i !== c.correct) {
+                      styleExtra = 'background:rgba(239,68,68,0.14); border:1.5px solid #ef4444; color:var(--text-main);';
+                    }
+                  }
+                  return `
+                    <button
+                      type="button"
+                      class="daily-mcq-option-btn"
+                      data-opt-idx="${i}"
+                      ${alreadyAnsweredThis ? 'disabled' : ''}
+                      style="width:100%; text-align:left; padding:0.8rem 1rem; border-radius:10px; cursor:${alreadyAnsweredThis ? 'default' : 'pointer'}; font-size:0.92rem; line-height:1.45; display:flex; align-items:flex-start; gap:0.65rem; box-sizing:border-box; ${styleExtra}"
+                    >
+                      <span style="font-weight:800; color:var(--color-primary); flex-shrink:0;">${letters[i]}.</span>
+                      <span style="flex:1; overflow-wrap:break-word;">${opt}</span>
+                    </button>
+                  `;
+                }).join('')}
               </div>
-            `}
+              <div id="dailyChallengeFeedback" style="margin-top:1rem;">
+                ${alreadyAnsweredThis ? `
+                  <div style="padding:0.9rem 1rem; border-radius:10px; border:1px solid var(--border-color); background:var(--bg-app);">
+                    <div style="font-weight:800; margin-bottom:0.35rem; color:${session.lastSelectedIdx === c.correct ? '#16a34a' : '#ef4444'};">
+                      ${session.lastSelectedIdx === c.correct ? '✓ Correct! (+20 XP)' : `✗ Incorrect — Correct Answer: ${letters[c.correct]}. ${c.options[c.correct]}`}
+                    </div>
+                    <p style="margin:0 0 0.4rem 0; font-size:0.88rem; color:var(--text-secondary); line-height:1.55;">${c.explanation}</p>
+                    <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:0.75rem;">Reference: ${c.reference || 'Verified Science Source'}</div>
+                    <button type="button" class="rf-search-btn" id="btnDailyNextQuestion" style="width:100%; justify-content:center;">
+                      ${session.currentIndex + 1 < questions.length ? 'Next Question &rarr;' : 'Finish &amp; View Results &rarr;'}
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
           </div>
         </div>
       `;
@@ -3094,39 +3130,43 @@
       const backBtn = document.getElementById('arcadeBackToLobbyBtn');
       if (backBtn) backBtn.addEventListener('click', () => this.showLobby());
 
-      const form = document.getElementById('dailyChallengeForm');
-      if (form) {
-        form.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const input = document.getElementById('dailyChallengeInput');
-          const val = (input ? input.value : '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+      const optBtns = document.querySelectorAll('.daily-mcq-option-btn');
+      optBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (this.gameSession.awaitingNext) return;
+          const idx = Number(btn.getAttribute('data-opt-idx'));
           const c = this.gameSession.currentChallenge;
-
-          let isMatch = false;
-          if (c.type === 'mystery') {
-            const normTarget = c.answer.toLowerCase().replace(/[^a-z0-9]/g, '');
-            isMatch = val === normTarget || (c.aliases || []).some((a) => a.toLowerCase().replace(/[^a-z0-9]/g, '') === val);
-          } else {
-            const normTarget = c.targetWord.toLowerCase().replace(/[^a-z0-9]/g, '');
-            isMatch = val === normTarget;
-          }
+          const isMatch = idx === c.correct;
 
           if (isMatch) {
             this.manager.audio.success();
-            this.manager.recordDailyQuestionAnswer('dailyChallenge', c.id, true, 20);
-
-            if (this.gameSession.currentIndex + 1 < this.gameSession.challenges.length) {
-              this.initDailyChallenge();
-            } else {
-              this.manager.audio.fanfare();
-              this.renderDailyChallengeUI();
-            }
           } else {
             this.manager.audio.error();
-            const fb = document.getElementById('dailyChallengeFeedback');
-            if (fb) {
-              fb.innerHTML = `<span style="color:#ef4444; display:flex; align-items:center; gap:0.4rem;"><i data-lucide="x-circle" class="btn-icon"></i> Incorrect guess. Review the clue and try again!</span>`;
-            }
+          }
+
+          this.manager.recordDailyQuestionAnswer('dailyChallenge', c.id, isMatch, 20);
+          this.gameSession.awaitingNext = true;
+          this.gameSession.lastSelectedIdx = idx;
+          this.renderDailyChallengeUI();
+        });
+      });
+
+      const nextBtn = document.getElementById('btnDailyNextQuestion');
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          const questions = this.gameSession.challenges || [];
+          const nextIdx = this.gameSession.currentIndex + 1;
+          if (nextIdx < questions.length && !this.gameSession.progress.isCompleted) {
+            this.gameSession.currentIndex = nextIdx;
+            this.gameSession.currentChallenge = questions[nextIdx];
+            this.gameSession.awaitingNext = false;
+            this.gameSession.lastSelectedIdx = null;
+            this.renderDailyChallengeUI();
+          } else {
+            this.manager.audio.fanfare();
+            this.gameSession.progress.isCompleted = true;
+            this.manager.saveDailyChallengeProgress('dailyChallenge', this.gameSession.progress);
+            this.renderDailyChallengeUI();
           }
         });
       }

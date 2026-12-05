@@ -26,6 +26,7 @@ const BioBuddyExamServer = require('./js/exam-server.js');
 const serverExamService = new BioBuddyExamServer({ rootDir: __dirname });
 const { BioBuddyAchievementsService } = require('./js/achievements-service.js');
 const serverAchievementsService = new BioBuddyAchievementsService({ rootDir: __dirname });
+const arcadeDailyRotation = require('./js/arcade-daily/daily-rotation.js');
 
 // --- 1. Automatic .env file loader (Pure Node.js) ---
 function loadDotEnv(envFilePath) {
@@ -234,7 +235,7 @@ const ARCADE_GAMES_CONFIG = {
   unscramble: { dailyLimit: 10, maxScore: 2500, name: 'Unscramble the Word', category: 'Anagrams' },
   matchConnect: { dailyLimit: 10, maxScore: 500, name: 'Match & Connect', category: 'Pairs' },
   escapeLab: { dailyLimit: 5, maxScore: 500, name: 'Escape the Lab', category: 'Escape Room', establishedLimit: true },
-  dailyChallenge: { dailyLimit: 10, maxScore: 200, name: 'Daily Puzzle Challenge', category: 'Daily Streak' }
+  dailyChallenge: { dailyLimit: 20, maxScore: 400, name: 'Daily Science Challenge', category: 'Daily Multidisciplinary' }
 };
 
 const arcadeDailyCompletions = new Map();
@@ -246,6 +247,7 @@ async function handleArcadeDaily(req, res) {
 
   const now = new Date();
   const resetInfo = getIstMidnightInfo(now);
+  const dailyQuestions = arcadeDailyRotation.getDailyScienceSet(resetInfo.periodKey);
 
   sendJson(req, res, 200, {
     ok: true,
@@ -257,7 +259,10 @@ async function handleArcadeDaily(req, res) {
     secondsUntilReset: resetInfo.secondsUntilMidnight,
     secondsUntilMidnight: resetInfo.secondsUntilMidnight,
     formattedCountdown: resetInfo.formattedCountdown,
-    games: ARCADE_GAMES_CONFIG
+    games: ARCADE_GAMES_CONFIG,
+    questionCount: dailyQuestions.length,
+    bankSize: arcadeDailyRotation.ALL_QUESTIONS.length,
+    dailyQuestions
   });
 }
 
