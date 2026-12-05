@@ -1383,6 +1383,8 @@
             errMessage = errData.message;
             if (errData.databaseError && errData.databaseError.message) {
               errMessage += ` (${errData.databaseError.code || errData.databaseError.httpStatus}: ${errData.databaseError.message})`;
+            } else if (errData.storageError && errData.storageError.code && !errMessage.includes(errData.storageError.code)) {
+              errMessage += ` (${errData.storageError.code})`;
             }
           }
         } catch (_) {}

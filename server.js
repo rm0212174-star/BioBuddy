@@ -16,6 +16,7 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
 const { GoogleGenAI } = require('@google/genai');
 const BioBuddyResearchService = require('./js/research-service.js');
 const serverResearchService = new BioBuddyResearchService();
@@ -4207,7 +4208,8 @@ async function persistAvatarDataUrl(targetUserId, rawAvatar, config, token = nul
 
   const ext = mimeType === 'image/png' ? 'png' : (mimeType === 'image/webp' ? 'webp' : 'jpg');
   const timestamp = Date.now();
-  const filename = `avatar-${timestamp}.${ext}`;
+  const uniqueSuffix = crypto.randomBytes(4).toString('hex');
+  const filename = `avatar-${timestamp}-${uniqueSuffix}.${ext}`;
   const objectPath = `${targetUserId}/${filename}`;
   let persistentAvatarUrl = null;
   let savedLocalPath = null;
@@ -4219,14 +4221,15 @@ async function persistAvatarDataUrl(targetUserId, rawAvatar, config, token = nul
     const storageKey = config.serviceRoleKey || config.anonKey;
     const storageToken = config.serviceRoleKey || token || config.anonKey;
     try {
-      await ensureSupabaseStorageBucket(config);
+      if (config.serviceRoleKey) {
+        await ensureSupabaseStorageBucket(config);
+      }
       const uploadRes = await fetch(`${config.url}/storage/v1/object/avatars/${objectPath}`, {
         method: 'POST',
         headers: {
           'apikey': storageKey,
           'Authorization': `Bearer ${storageToken}`,
-          'Content-Type': mimeType,
-          'x-upsert': 'true'
+          'Content-Type': mimeType
         },
         body: buffer
       });
@@ -4237,12 +4240,24 @@ async function persistAvatarDataUrl(targetUserId, rawAvatar, config, token = nul
         deleteUserStorageAvatars(targetUserId, config, token, objectPath).catch(() => {});
       } else {
         const errText = await uploadRes.text().catch(() => '');
-        console.error(`[Storage] Upload returned HTTP ${uploadRes.status}:`, errText);
+        let parsedErr = null;
+        try { parsedErr = errText ? JSON.parse(errText) : null; } catch (_) {}
+        const errCode = parsedErr?.code || parsedErr?.error || 'STORAGE_UPLOAD_FAILED';
+        const errDetail = parsedErr?.message || errText || `HTTP ${uploadRes.status}`;
+        console.error(`[Storage] Upload returned HTTP ${uploadRes.status} (${errCode}):`, errDetail);
         return {
           ok: false,
           status: uploadRes.status || 500,
           error: 'STORAGE_UPLOAD_FAILED',
-          message: `Failed to upload profile picture to Supabase Storage (HTTP ${uploadRes.status}). ${errText || ''}`.trim()
+          message: `Supabase Storage upload failed (${errCode}): ${errDetail}`,
+          storageError: {
+            httpStatus: uploadRes.status,
+            code: errCode,
+            error: parsedErr?.error || null,
+            message: errDetail,
+            bucket: 'avatars',
+            objectPath
+          }
         };
       }
     } catch (sErr) {
@@ -4554,7 +4569,8 @@ async function handleProfileAvatar(req, res) {
     return sendJson(req, res, persistResult?.status || 400, {
       ok: false,
       error: persistResult?.error || 'STORAGE_FAILED',
-      message: persistResult?.message || 'Failed to persist image to storage. Please try again.'
+      message: persistResult?.message || 'Failed to persist image to storage. Please try again.',
+      ...(persistResult?.storageError ? { storageError: persistResult.storageError } : {})
     });
   }
 
