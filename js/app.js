@@ -1720,7 +1720,7 @@ document.addEventListener('DOMContentLoaded', () => {
         aiInputText.placeholder = "You've used all 10 AI questions for today. Your allowance will renew tomorrow.";
       } else if (!isAiGenerating) {
         aiInputText.disabled = false;
-        aiInputText.placeholder = "Ask any science or research question...";
+        aiInputText.placeholder = "";
       }
     }
 
