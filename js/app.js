@@ -5356,6 +5356,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // Listen to biobuddy:profileSynced event so desktop & mobile UI refresh immediately after cloud sync
+  window.addEventListener('biobuddy:profileSynced', () => {
+    refreshTopbarProfile();
+    refreshDashboardWidgets();
+    renderProfile();
+  });
+
   // Listen to biobuddy:pointsUpdated event for real-time header and widget sync
   window.addEventListener('biobuddy:pointsUpdated', (e) => {
     refreshTopbarProfile();

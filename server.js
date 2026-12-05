@@ -4006,7 +4006,10 @@ async function handleProfileGet(req, res) {
 
   const meta = user.user_metadata || user.raw_user_meta_data || {};
   const email = user.email || cloudProf?.email || scholar?.email || '';
-  let avatar = resolveScholarAvatar(cloudProf?.avatar || cloudProf?.avatar_url, scholar?.avatar, meta);
+  const cloudExplicitDefault = cloudProf && cloudProf.avatar === '👩‍🔬';
+  let avatar = cloudExplicitDefault
+    ? '👩‍🔬'
+    : resolveScholarAvatar(cloudProf?.avatar || cloudProf?.avatar_url, scholar?.avatar, meta);
 
   // Auto-migrate if avatar in cloud or registry is base64 data URL
   if (avatar && typeof avatar === 'string' && avatar.startsWith('data:image/')) {

@@ -1139,6 +1139,9 @@
               gamificationInstance.renderTopbarChip();
             }
             if (typeof root.dispatchEvent === 'function' && typeof CustomEvent !== 'undefined') {
+              root.dispatchEvent(new CustomEvent('biobuddy:profileSynced', {
+                detail: { profile: authenticProfile }
+              }));
               root.dispatchEvent(new CustomEvent('biobuddy:pointsUpdated', {
                 detail: { pointsAdded: 0, newTotal: authenticProfile.lifetimePoints, reason: 'Cloud Sync on Login' }
               }));
@@ -1236,13 +1239,20 @@
               interests: srvProfile.interests || ''
             };
           } else {
+            const dbAvatar = mergedProfile.avatar;
+            const dbHasCustom = dbAvatar && (
+              dbAvatar.startsWith('data:image/') ||
+              dbAvatar.startsWith('http') ||
+              dbAvatar.startsWith('/assets/') ||
+              dbAvatar.startsWith('assets/')
+            );
             const srvIsCustom = srvProfile.avatar && (
               srvProfile.avatar.startsWith('data:image/') ||
               srvProfile.avatar.startsWith('http') ||
               srvProfile.avatar.startsWith('/assets/') ||
               srvProfile.avatar.startsWith('assets/')
             );
-            if (srvIsCustom) {
+            if (!dbHasCustom && srvIsCustom && dbAvatar !== '👩‍🔬') {
               mergedProfile.avatar = srvProfile.avatar;
             }
           }
