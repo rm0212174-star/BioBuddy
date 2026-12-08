@@ -18,6 +18,7 @@ BioBuddy-Backup/
 BioBuddy-Backup*/
 backup_*
 */backup_*
+data/*.json
 
 # Operating System files & temporary test directories
 .DS_Store
@@ -28,4 +29,3 @@ Thumbs.db
 # Uploaded avatars
 assets/avatars/*
 !assets/avatars/.gitkeep
-!assets/avatars/d4f7f982-0f29-44a5-b440-b4c885fcd8f8.jpg
