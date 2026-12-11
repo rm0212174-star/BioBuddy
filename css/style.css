@@ -15556,9 +15556,9 @@ table, .comparison-matrix-table, .opportunity-table {
   border-radius: 9999px;
   font-size: 0.78rem;
   font-weight: 650;
-  background: rgba(255, 255, 255, 0.18);
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  color: #ffffff;
+  background: var(--bg-card, rgba(15, 23, 42, 0.06));
+  border: 1px solid var(--border-color, rgba(15, 23, 42, 0.14));
+  color: var(--text-main);
   backdrop-filter: blur(6px);
 }
 
@@ -15568,18 +15568,21 @@ table, .comparison-matrix-table, .opportunity-table {
 }
 
 .chip-calc-allowed {
-  background: rgba(16, 185, 129, 0.3);
-  border-color: rgba(16, 185, 129, 0.5);
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.45);
+  color: var(--text-main);
 }
 
 .chip-calc-none {
-  background: rgba(239, 68, 68, 0.3);
-  border-color: rgba(239, 68, 68, 0.5);
+  background: rgba(239, 68, 68, 0.16);
+  border-color: rgba(239, 68, 68, 0.45);
+  color: var(--text-main);
 }
 
 .chip-verified-count {
-  background: rgba(245, 158, 11, 0.3);
-  border-color: rgba(245, 158, 11, 0.5);
+  background: rgba(245, 158, 11, 0.18);
+  border-color: rgba(245, 158, 11, 0.45);
+  color: var(--text-main);
 }
 
 .exam-hero-title {
@@ -15587,14 +15590,14 @@ table, .comparison-matrix-table, .opportunity-table {
   font-weight: 850;
   margin: 0;
   line-height: 1.25;
-  color: #ffffff;
+  color: var(--text-main);
   letter-spacing: -0.01em;
 }
 
 .exam-hero-desc {
   font-size: 0.96rem;
   line-height: 1.65;
-  color: rgba(255, 255, 255, 0.94);
+  color: var(--text-muted);
   max-width: 880px;
   margin: 0;
 }
@@ -15615,18 +15618,18 @@ table, .comparison-matrix-table, .opportunity-table {
   border-radius: 10px;
   font-size: 0.86rem;
   font-weight: 700;
-  background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.32);
-  color: #ffffff;
+  background: var(--bg-card, rgba(15, 23, 42, 0.06));
+  border: 1px solid var(--border-color, rgba(15, 23, 42, 0.18));
+  color: var(--text-main);
   text-decoration: none;
   transition: all 0.2s ease;
   min-height: 44px;
 }
 
 .exam-official-link:hover {
-  background: rgba(255, 255, 255, 0.26);
-  border-color: rgba(255, 255, 255, 0.55);
-  color: #ffffff;
+  background: var(--bg-soft, rgba(16, 185, 129, 0.1));
+  border-color: var(--color-primary, #10b981);
+  color: var(--text-main);
   transform: translateY(-1px);
 }
 
@@ -19351,44 +19354,47 @@ textarea:focus {
 
 /* Hero Action Buttons in BioBuddy Exam Prep */
 .btn-hero-mock {
-  background: #ffffff !important;
-  color: var(--color-primary, #0d9488) !important;
-  border: 1.5px solid #ffffff !important;
+  background: var(--color-primary, #10b981) !important;
+  color: #ffffff !important;
+  border: 1.5px solid var(--color-primary, #10b981) !important;
   font-weight: 800 !important;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15) !important;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25) !important;
 }
 
 .btn-hero-mock:hover {
-  background: #f0fdfa !important;
-  color: var(--color-primary-hover, #0f766e) !important;
+  background: var(--color-primary-hover, #059669) !important;
+  color: #ffffff !important;
+  border-color: var(--color-primary-hover, #059669) !important;
   transform: translateY(-2px);
 }
 
 .btn-hero-syllabus {
-  background: rgba(255, 255, 255, 0.16) !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.45) !important;
-  color: #ffffff !important;
+  background: var(--bg-card, var(--bg-surface)) !important;
+  border: 1.5px solid var(--border-color, rgba(15, 23, 42, 0.2)) !important;
+  color: var(--text-main) !important;
   font-weight: 700 !important;
   backdrop-filter: blur(4px);
 }
 
 .btn-hero-syllabus:hover {
-  background: rgba(255, 255, 255, 0.28) !important;
-  border-color: rgba(255, 255, 255, 0.75) !important;
+  background: var(--bg-soft, rgba(16, 185, 129, 0.08)) !important;
+  border-color: var(--color-primary, #10b981) !important;
+  color: var(--text-main) !important;
   transform: translateY(-2px);
 }
 
 .btn-hero-filter {
-  background: rgba(255, 255, 255, 0.22) !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.55) !important;
-  color: #ffffff !important;
+  background: var(--bg-card, var(--bg-surface)) !important;
+  border: 1.5px solid var(--border-color, rgba(15, 23, 42, 0.2)) !important;
+  color: var(--text-main) !important;
   font-weight: 700 !important;
   backdrop-filter: blur(4px);
 }
 
 .btn-hero-filter:hover {
-  background: rgba(255, 255, 255, 0.35) !important;
-  border-color: #ffffff !important;
+  background: var(--bg-soft, rgba(16, 185, 129, 0.08)) !important;
+  border-color: var(--color-primary, #10b981) !important;
+  color: var(--text-main) !important;
   transform: translateY(-2px);
 }
 
