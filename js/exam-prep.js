@@ -51,6 +51,7 @@
       this.qotdSelectedOption = null;
       this.qotdSubmitted = false;
       this.lastResult = null;
+      this.entitlementSummary = null;
 
       // In-memory cache per exam to allow instantaneous, zero-lag switching
       this.syllabusCache = {};
@@ -90,6 +91,7 @@
       this.fetchSyllabus();
       this.fetchAvailability();
       this.fetchQotd();
+      this.refreshEntitlements();
     }
 
     getAuthHeaders(extraHeaders = {}) {
@@ -196,6 +198,55 @@
       this.fetchSyllabus(examId);
       this.fetchAvailability(examId);
       this.fetchQotd(examId);
+      this.refreshEntitlements();
+    }
+
+    async refreshEntitlements() {
+      try {
+        const res = await fetch('/api/payments/entitlements', {
+          headers: this.getAuthHeaders()
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        if (data && data.ok) {
+          this.entitlementSummary = data;
+          const badgeEl = document.getElementById('customPracticePassBadge');
+          if (badgeEl) {
+            const active = this.hasActiveCustomPass(this.activeExam);
+            badgeEl.textContent = active ? 'Pass Active Today' : '₹20/day';
+            badgeEl.classList.toggle('is-active', active);
+          }
+          return data;
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    hasActiveCustomPass(examId = this.activeExam) {
+      const pass = this.entitlementSummary && this.entitlementSummary.passes && this.entitlementSummary.passes[examId];
+      if (!pass || !pass.active || !pass.entitlement) return false;
+      return pass.entitlement.status === 'active';
+    }
+
+    loadRazorpayCheckoutScript() {
+      if (typeof window !== 'undefined' && typeof window.Razorpay === 'function') {
+        return Promise.resolve(true);
+      }
+      return new Promise((resolve) => {
+        const existing = document.querySelector('script[data-razorpay-checkout="true"]');
+        if (existing) {
+          existing.addEventListener('load', () => resolve(typeof window.Razorpay === 'function'), { once: true });
+          existing.addEventListener('error', () => resolve(false), { once: true });
+          return;
+        }
+        const script = document.createElement('script');
+        script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+        script.async = true;
+        script.setAttribute('data-razorpay-checkout', 'true');
+        script.onload = () => resolve(typeof window.Razorpay === 'function');
+        script.onerror = () => resolve(false);
+        document.head.appendChild(script);
+      });
     }
 
     // --------------------------------------------------------------------------
@@ -238,6 +289,7 @@
         yearEnd: params.yearEnd || 2026,
         difficulty: params.difficulty || 'All',
         sourceMode: params.sourceMode || 'all',
+        isCustomPractice: Boolean(params.isCustomPractice),
         userId: (root.BioBuddyAuth && root.BioBuddyAuth.user) ? root.BioBuddyAuth.user.id : 'student_user'
       };
 
@@ -258,6 +310,10 @@
         toast.remove();
 
         if (!res.ok || !data.ok) {
+          if (res.status === 402 && data.error === 'CUSTOM_PRACTICE_PASS_REQUIRED') {
+            this.openCustomPracticePaywallModal(params);
+            return;
+          }
           const errMsg = data.message || 'No eligible questions found matching criteria. Please check your filters.';
           if (typeof root.showToast === 'function') {
             root.showToast(`Could not start practice test: ${errMsg}`, '⚠️', 4500);
@@ -385,6 +441,7 @@
                 </button>
                 <button type="button" class="btn btn-outline btn-hero-filter" id="heroCustomFilterBtn">
                   <span data-lucide="sliders" class="btn-icon"></span> Custom Practice Options
+                  <span class="custom-pass-pill ${this.hasActiveCustomPass(this.activeExam) ? 'is-active' : ''}" id="customPracticePassBadge">${this.hasActiveCustomPass(this.activeExam) ? 'Pass Active Today' : '₹20/day'}</span>
                 </button>
               </div>
             </div>
@@ -1114,7 +1171,7 @@
       if (btnHeroSyllabus) btnHeroSyllabus.addEventListener('click', () => this.openSyllabusModal());
 
       const btnHeroFilter = container.querySelector('#heroCustomFilterBtn');
-      if (btnHeroFilter) btnHeroFilter.addEventListener('click', () => this.openCustomFilterModal());
+      if (btnHeroFilter) btnHeroFilter.addEventListener('click', () => this.openCustomPracticeEntry());
 
       // Modes Grid buttons
       container.querySelectorAll('.btn-direct-mock').forEach(btn => {
@@ -1571,6 +1628,238 @@
       updateModalContent();
     }
 
+    async openCustomPracticeEntry(initialParams = {}) {
+      await this.refreshEntitlements();
+      if (this.hasActiveCustomPass(this.activeExam)) {
+        this.openCustomFilterModal(initialParams);
+      } else {
+        this.openCustomPracticePaywallModal(initialParams);
+      }
+    }
+
+    openCustomPracticePaywallModal(initialParams = {}) {
+      const isGate = this.activeExam === 'gate-xl';
+      const existing = document.getElementById('customPracticePaywallOverlay');
+      if (existing) existing.remove();
+
+      const examTitle = isGate ? 'GATE XL CUSTOM PRACTICE' : 'CSIR-UGC NET CUSTOM PRACTICE';
+      const examInclude = isGate ? 'GATE XL Custom Practice.' : 'CSIR Custom Practice.';
+      const validUntilDisplay = (this.entitlementSummary && this.entitlementSummary.validUntilIstDisplay)
+        ? `Until 12:00 AM IST tonight (${this.entitlementSummary.validUntilIstDisplay})`
+        : 'Until 12:00 AM IST tonight.';
+
+      const overlay = document.createElement('div');
+      overlay.className = 'exam-modal-overlay';
+      overlay.id = 'customPracticePaywallOverlay';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.setAttribute('aria-labelledby', 'paywallModalTitle');
+
+      overlay.innerHTML = `
+        <div class="custom-filter-modal-card paywall-modal-card">
+          <div class="filter-modal-header">
+            <div class="filter-header-text">
+              <div class="filter-modal-badge">
+                <span data-lucide="sparkles" class="btn-icon"></span>
+                <span class="badge-exam-name">Daily Practice Pass</span>
+              </div>
+              <h2 class="filter-modal-title" id="paywallModalTitle">${examTitle}</h2>
+              <p class="filter-modal-subtitle">Separate daily pass for ${isGate ? 'GATE Life Sciences (XL)' : 'CSIR-UGC NET Life Sciences'} Custom Practice. Regular mocks, PYQs, and subject drills remain free.</p>
+            </div>
+            <button type="button" class="btn-close-modal" id="btnClosePaywallModal" aria-label="Close modal">&times;</button>
+          </div>
+
+          <div class="paywall-modal-body">
+            <div class="paywall-price-card">
+              <div class="paywall-price-row">
+                <div>
+                  <span class="paywall-pass-label">Daily Practice Pass</span>
+                  <div class="paywall-price-amount">₹20 <span class="paywall-price-unit">/ day</span></div>
+                </div>
+                <span class="paywall-no-renew-badge">No auto-renewal</span>
+              </div>
+
+              <div class="paywall-includes-block">
+                <div class="paywall-includes-heading">Access includes:</div>
+                <ul class="paywall-includes-list">
+                  <li><span data-lucide="check-circle-2" class="paywall-check-icon"></span><span>${examInclude}</span></li>
+                  <li><span data-lucide="check-circle-2" class="paywall-check-icon"></span><span>Custom question selection.</span></li>
+                  <li><span data-lucide="check-circle-2" class="paywall-check-icon"></span><span>Difficulty selection.</span></li>
+                  <li><span data-lucide="check-circle-2" class="paywall-check-icon"></span><span>Topic selection.</span></li>
+                  <li><span data-lucide="check-circle-2" class="paywall-check-icon"></span><span>Practice results and explanations.</span></li>
+                </ul>
+              </div>
+
+              <div class="paywall-validity-box">
+                <span data-lucide="clock" class="paywall-clock-icon"></span>
+                <div>
+                  <strong>Validity:</strong> ${validUntilDisplay}
+                  <div class="paywall-validity-note">Each calendar day (Asia/Kolkata IST) requires a separate ₹20 pass. Purchasing ${isGate ? 'GATE XL' : 'CSIR-UGC NET'} unlocks only ${isGate ? 'GATE XL' : 'CSIR-UGC NET'} Custom Practice.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="paywall-status-banner" id="paywallStatusBanner" style="display:none;" role="status" aria-live="polite"></div>
+
+            <div class="paywall-actions-row">
+              <button type="button" class="btn btn-secondary" id="btnCancelPaywallModal">Keep Practicing Free Modes</button>
+              <button type="button" class="btn btn-primary paywall-pay-btn" id="btnPayCustomPracticePass">
+                <span data-lucide="shield-check" class="btn-icon"></span>
+                <span>Pay ₹20 and Start Practice</span>
+              </button>
+            </div>
+
+            <div class="paywall-methods-note">
+              Supports UPI, Google Pay, PhonePe, Debit Cards, Credit Cards &amp; NetBanking via Razorpay.
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(overlay);
+      if (typeof root.lucide !== 'undefined' && root.lucide.createIcons) {
+        root.lucide.createIcons({ root: overlay });
+      }
+
+      const closeModal = () => overlay.remove();
+      overlay.querySelector('#btnClosePaywallModal')?.addEventListener('click', closeModal);
+      overlay.querySelector('#btnCancelPaywallModal')?.addEventListener('click', closeModal);
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) closeModal();
+      });
+
+      const statusBanner = overlay.querySelector('#paywallStatusBanner');
+      const payBtn = overlay.querySelector('#btnPayCustomPracticePass');
+      const showStatus = (msg, kind = 'info') => {
+        if (!statusBanner) return;
+        statusBanner.style.display = 'block';
+        statusBanner.className = `paywall-status-banner is-${kind}`;
+        statusBanner.textContent = msg;
+      };
+
+      if (payBtn) {
+        payBtn.addEventListener('click', async () => {
+          if (payBtn.disabled) return;
+          payBtn.disabled = true;
+          const origHtml = payBtn.innerHTML;
+          payBtn.innerHTML = '<span>Initializing Secure Checkout...</span>';
+          if (statusBanner) statusBanner.style.display = 'none';
+
+          try {
+            const orderRes = await fetch('/api/payments/create-order', {
+              method: 'POST',
+              headers: this.getAuthHeaders({ 'Content-Type': 'application/json' }),
+              body: JSON.stringify({ examType: this.activeExam })
+            });
+            const orderData = await orderRes.json().catch(() => ({}));
+
+            if (!orderRes.ok || !orderData.ok) {
+              showStatus(orderData.message || 'Could not initialize payment order.', 'error');
+              payBtn.disabled = false;
+              payBtn.innerHTML = origHtml;
+              return;
+            }
+
+            if (orderData.alreadyActive) {
+              await this.refreshEntitlements();
+              closeModal();
+              this.openCustomFilterModal(initialParams);
+              return;
+            }
+
+            const sdkLoaded = await this.loadRazorpayCheckoutScript();
+            if (!sdkLoaded || typeof window.Razorpay !== 'function') {
+              showStatus('Unable to load Razorpay Checkout right now. Please check your internet connection and retry.', 'error');
+              payBtn.disabled = false;
+              payBtn.innerHTML = origHtml;
+              return;
+            }
+
+            const rzp = new window.Razorpay({
+              key: orderData.keyId,
+              amount: orderData.amount,
+              currency: orderData.currency || 'INR',
+              name: 'BioBuddy',
+              description: `${orderData.productName} — Daily Pass (Valid until 12:00 AM IST)`,
+              order_id: orderData.orderId,
+              prefill: orderData.prefill || {},
+              notes: {
+                exam_type: this.activeExam,
+                ist_date: orderData.istDate
+              },
+              theme: { color: '#10b981' },
+              modal: {
+                ondismiss: async () => {
+                  await fetch('/api/payments/cancel', {
+                    method: 'POST',
+                    headers: this.getAuthHeaders({ 'Content-Type': 'application/json' }),
+                    body: JSON.stringify({ orderId: orderData.orderId, status: 'cancelled' })
+                  }).catch(() => {});
+                  showStatus('Checkout was closed before payment completed. Custom Practice remains locked.', 'warning');
+                  payBtn.disabled = false;
+                  payBtn.innerHTML = origHtml;
+                }
+              },
+              handler: async (response) => {
+                showStatus('Verifying payment with server...', 'info');
+                try {
+                  const verifyRes = await fetch('/api/payments/verify', {
+                    method: 'POST',
+                    headers: this.getAuthHeaders({ 'Content-Type': 'application/json' }),
+                    body: JSON.stringify({
+                      razorpay_order_id: response.razorpay_order_id,
+                      razorpay_payment_id: response.razorpay_payment_id,
+                      razorpay_signature: response.razorpay_signature
+                    })
+                  });
+                  const verifyData = await verifyRes.json().catch(() => ({}));
+                  if (!verifyRes.ok || !verifyData.ok) {
+                    const kind = verifyRes.status === 202 ? 'warning' : 'error';
+                    showStatus(verifyData.message || 'Payment verification did not complete. Access remains locked.', kind);
+                    payBtn.disabled = false;
+                    payBtn.innerHTML = origHtml;
+                    return;
+                  }
+
+                  await this.refreshEntitlements();
+                  if (typeof root.refreshMyPracticePasses === 'function') {
+                    root.refreshMyPracticePasses();
+                  }
+                  closeModal();
+                  if (typeof root.showToast === 'function') {
+                    root.showToast(`Daily Pass unlocked! Valid until ${verifyData.expiresAtIstDisplay || '12:00 AM IST tonight'}.`, '✅', 5000);
+                  }
+                  this.openCustomFilterModal(initialParams);
+                } catch (err) {
+                  showStatus('Network error during server verification: ' + err.message, 'error');
+                  payBtn.disabled = false;
+                  payBtn.innerHTML = origHtml;
+                }
+              }
+            });
+
+            rzp.on('payment.failed', async (failResp) => {
+              const reason = (failResp && failResp.error && failResp.error.description) || 'Payment failed';
+              await fetch('/api/payments/cancel', {
+                method: 'POST',
+                headers: this.getAuthHeaders({ 'Content-Type': 'application/json' }),
+                body: JSON.stringify({ orderId: orderData.orderId, status: 'failed', reason })
+              }).catch(() => {});
+              showStatus(`Payment failed: ${reason}. Custom Practice remains locked.`, 'error');
+              payBtn.disabled = false;
+              payBtn.innerHTML = origHtml;
+            });
+
+            rzp.open();
+          } catch (err) {
+            showStatus('Network error: ' + err.message, 'error');
+            payBtn.disabled = false;
+            payBtn.innerHTML = origHtml;
+          }
+        });
+      }
+    }
+
     // --------------------------------------------------------------------------
     // OPTIONAL CUSTOM PRACTICE FILTER MODAL (1-SCREEN REPLACEMENT FOR 9-STEP WIZARD)
     // --------------------------------------------------------------------------
@@ -1995,6 +2284,7 @@
           sourceMode,
           yearStart,
           yearEnd,
+          isCustomPractice: true,
           ...initialParams
         });
       });
@@ -2005,7 +2295,7 @@
       if (options.mode === 'full_mock') {
         this.launchDirectTest({ mode: 'full_mock' });
       } else {
-        this.openCustomFilterModal(options);
+        this.openCustomPracticeEntry(options);
       }
     }
 

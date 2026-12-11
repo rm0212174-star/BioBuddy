@@ -27,6 +27,11 @@ const serverExamService = new BioBuddyExamServer({ rootDir: __dirname });
 const { BioBuddyAchievementsService } = require('./js/achievements-service.js');
 const serverAchievementsService = new BioBuddyAchievementsService({ rootDir: __dirname });
 const arcadeDailyRotation = require('./js/arcade-daily/daily-rotation.js');
+const { BioBuddyPaymentService, normalizeExamType } = require('./js/payment-service.js');
+const serverPaymentService = new BioBuddyPaymentService({
+  rootDir: __dirname,
+  getSupabaseConfig: () => getSupabaseConfig()
+});
 
 // --- 1. Automatic .env file loader (Pure Node.js) ---
 function loadDotEnv(envFilePath) {
@@ -6408,6 +6413,26 @@ async function handleExamCustomTestGenerate(req, res) {
   if (auth && (auth.user.sub || auth.user.id)) {
     userCtx.userId = auth.user.sub || auth.user.id;
   }
+
+  // Daily Paid Custom Practice Gate (CSIR-UGC NET & GATE XL separately, expires midnight IST)
+  // Regular practice (full_mock, subject_wise, multi_subject, PYQ, rapid sprint) remains 100% free.
+  const isCustomPractice = body.isCustomPractice === true || body.mode === 'custom_practice';
+  if (isCustomPractice) {
+    const examType = normalizeExamType(body.exam);
+    if (!examType) {
+      return sendJson(req, res, 400, { ok: false, error: 'INVALID_EXAM_TYPE', message: 'Invalid exam type for Custom Practice.' });
+    }
+    const activePass = await serverPaymentService.getActiveEntitlement(userCtx.userId, examType);
+    if (!activePass) {
+      return sendJson(req, res, 402, {
+        ok: false,
+        error: 'CUSTOM_PRACTICE_PASS_REQUIRED',
+        examType,
+        message: 'An active ₹20 Daily Practice Pass (valid until 12:00 AM IST tonight) is required for Custom Practice.'
+      });
+    }
+  }
+
   const result = serverExamService.generateCustomTest({
     ...body,
     clientIp: userCtx.clientIp,
@@ -6624,6 +6649,125 @@ async function handleExamHistory(req, res, parsedUrl) {
   return sendJson(req, res, 200, { ok: true, userId: userCtx.userId, history });
 }
 
+function readRawRequestBody(req, maxBytes = 1024 * 1024) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let total = 0;
+    req.on('data', (chunk) => {
+      total += chunk.length;
+      if (total > maxBytes) {
+        reject(new Error('PAYLOAD_TOO_LARGE'));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
+}
+
+async function handlePaymentEntitlements(req, res) {
+  const auth = await authenticateUserRequest(req, res);
+  if (!auth) return;
+  const userId = auth.user.sub || auth.user.id;
+  const summary = await serverPaymentService.getStudentEntitlementSummary(userId);
+  return sendJson(req, res, 200, summary);
+}
+
+async function handlePaymentHistory(req, res) {
+  const auth = await authenticateUserRequest(req, res);
+  if (!auth) return;
+  const userId = auth.user.sub || auth.user.id;
+  const history = await serverPaymentService.getStudentHistory(userId);
+  return sendJson(req, res, history.statusCode || 200, history);
+}
+
+async function handlePaymentCreateOrder(req, res) {
+  const auth = await authenticateUserRequest(req, res);
+  if (!auth) return;
+  let body = {};
+  try {
+    body = await parseJsonBody(req);
+  } catch (_) {
+    return sendJson(req, res, 400, { ok: false, error: 'INVALID_JSON', message: 'Request body must be valid JSON.' });
+  }
+  const userId = auth.user.sub || auth.user.id;
+  const userEmail = auth.user.email || '';
+  const meta = auth.user.user_metadata || {};
+  const userName = meta.full_name || meta.name || meta.display_name || (userEmail ? userEmail.split('@')[0] : 'Scholar');
+
+  const result = await serverPaymentService.createOrder({
+    userId,
+    userEmail,
+    userName,
+    examType: body.examType || body.exam
+  });
+  return sendJson(req, res, result.statusCode || (result.ok ? 200 : 400), result);
+}
+
+async function handlePaymentVerify(req, res) {
+  const auth = await authenticateUserRequest(req, res);
+  if (!auth) return;
+  let body = {};
+  try {
+    body = await parseJsonBody(req);
+  } catch (_) {
+    return sendJson(req, res, 400, { ok: false, error: 'INVALID_JSON', message: 'Request body must be valid JSON.' });
+  }
+  const userId = auth.user.sub || auth.user.id;
+  const result = await serverPaymentService.verifyPayment({
+    userId,
+    orderId: body.razorpay_order_id || body.orderId,
+    paymentId: body.razorpay_payment_id || body.paymentId,
+    signature: body.razorpay_signature || body.signature
+  });
+  return sendJson(req, res, result.statusCode || (result.ok ? 200 : 400), result);
+}
+
+async function handlePaymentCancel(req, res) {
+  const auth = await authenticateUserRequest(req, res);
+  if (!auth) return;
+  let body = {};
+  try {
+    body = await parseJsonBody(req);
+  } catch (_) {
+    return sendJson(req, res, 400, { ok: false, error: 'INVALID_JSON', message: 'Request body must be valid JSON.' });
+  }
+  const userId = auth.user.sub || auth.user.id;
+  const result = await serverPaymentService.markOrderCancelledOrFailed({
+    userId,
+    orderId: body.razorpay_order_id || body.orderId,
+    status: body.status || 'cancelled',
+    reason: body.reason || ''
+  });
+  return sendJson(req, res, result.statusCode || (result.ok ? 200 : 400), result);
+}
+
+async function handlePaymentWebhook(req, res) {
+  let rawBody;
+  try {
+    rawBody = await readRawRequestBody(req, 1024 * 1024);
+  } catch (err) {
+    return sendJson(req, res, 413, { ok: false, error: 'PAYLOAD_TOO_LARGE', message: 'Webhook payload too large.' });
+  }
+  const signature = req.headers['x-razorpay-signature'] || '';
+  const eventId = req.headers['x-razorpay-event-id'] || '';
+  const result = await serverPaymentService.handleWebhook({
+    rawBody,
+    signature: Array.isArray(signature) ? signature[0] : signature,
+    eventId: Array.isArray(eventId) ? eventId[0] : eventId
+  });
+  return sendJson(req, res, result.statusCode || (result.ok ? 200 : 400), result);
+}
+
+async function handleAdminPayments(req, res) {
+  const adminAuth = await authenticateAdminRequest(req, res);
+  if (!adminAuth) return;
+  const analytics = await serverPaymentService.getAdminAnalytics();
+  return sendJson(req, res, 200, analytics);
+}
+
 
 /**
  * BLAST Backend Proxy Routes:
@@ -6828,6 +6972,8 @@ const BLOCKED_FILENAMES = new Set([
   'server.js',
   'quiz-server.js',
   'exam-server.js',
+  'payment-service.js',
+  'payments-store.json',
   'exam-questions-gate.js',
   'exam-questions-csir.js',
   'package.json',
@@ -7256,6 +7402,35 @@ const server = http.createServer((req, res) => {
     return handleAdminDbDiagnostics(req, res);
   }
 
+  if (pathname === '/api/admin/payments' && method === 'GET') {
+    return handleAdminPayments(req, res);
+  }
+
+  // Daily Paid Custom Practice Payment & Entitlement Routes
+  if (pathname === '/api/payments/entitlements' && method === 'GET') {
+    return handlePaymentEntitlements(req, res);
+  }
+
+  if (pathname === '/api/payments/history' && method === 'GET') {
+    return handlePaymentHistory(req, res);
+  }
+
+  if (pathname === '/api/payments/create-order' && method === 'POST') {
+    return handlePaymentCreateOrder(req, res);
+  }
+
+  if (pathname === '/api/payments/verify' && method === 'POST') {
+    return handlePaymentVerify(req, res);
+  }
+
+  if (pathname === '/api/payments/cancel' && method === 'POST') {
+    return handlePaymentCancel(req, res);
+  }
+
+  if (pathname === '/api/payments/webhook' && method === 'POST') {
+    return handlePaymentWebhook(req, res);
+  }
+
   // Student Profile Registration & Real-Time Sync Route
   if ((pathname === '/api/profile/sync' || pathname === '/api/auth/register-profile') && method === 'POST') {
     return handleProfileSync(req, res);
@@ -7523,5 +7698,6 @@ module.exports = {
   isUserEmailVerified,
   syncProfileRowToCloud,
   probeDatabaseSchemaAndPermissions,
-  handleAdminDbDiagnostics
+  handleAdminDbDiagnostics,
+  serverPaymentService
 };

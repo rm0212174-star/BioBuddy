@@ -4828,7 +4828,101 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       })
       .catch(() => {});
+
+    if (typeof window.refreshMyPracticePasses === 'function') {
+      window.refreshMyPracticePasses();
+    }
   }
+
+  async function refreshMyPracticePasses() {
+    const container = document.getElementById('myPracticePassesContent');
+    const summaryBadge = document.getElementById('myPracticePassesSummaryBadge');
+    if (!container) return;
+
+    const isAuth = Boolean(window.BioBuddyAuth && window.BioBuddyAuth.isAuthenticated());
+    const token = window.BioBuddyAuth && window.BioBuddyAuth.session && window.BioBuddyAuth.session.access_token;
+    if (!isAuth || !token) {
+      if (summaryBadge) summaryBadge.textContent = 'Sign in required';
+      container.innerHTML = '<p style="font-size:0.85rem; color:var(--text-muted); margin:0;">Sign in to view your CSIR-UGC NET and GATE XL Custom Practice passes.</p>';
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/payments/history', {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      if (!res.ok) {
+        container.innerHTML = '<p style="font-size:0.85rem; color:var(--text-muted); margin:0;">Unable to load practice passes right now.</p>';
+        return;
+      }
+      const data = await res.json();
+      if (!data || !data.ok) return;
+
+      const active = Array.isArray(data.activePasses) ? data.activePasses : [];
+      const expired = Array.isArray(data.expiredPasses) ? data.expiredPasses : [];
+      const recent = Array.isArray(data.recentPayments) ? data.recentPayments : [];
+
+      if (summaryBadge) {
+        summaryBadge.textContent = active.length > 0 ? `${active.length} Active Today` : 'No Active Pass';
+      }
+
+      const renderPassCard = (p, isExpired) => `
+        <div class="practice-pass-item ${isExpired ? 'is-expired' : 'is-active'}">
+          <div class="practice-pass-top">
+            <strong class="practice-pass-title">${escapeHtml(p.examName)}</strong>
+            <span class="practice-pass-status ${isExpired ? 'status-expired' : 'status-active'}">${isExpired ? 'Expired' : 'Active Today'}</span>
+          </div>
+          <div class="practice-pass-meta">
+            <span>Amount: <strong>₹${escapeHtml(String(p.amountInr || 20))}</strong></span>
+            <span>Status: <strong>${escapeHtml(p.paymentStatus || 'captured')}</strong></span>
+            <span>Paid: ${escapeHtml(p.paidAtIstDisplay || p.istDate || '')}</span>
+            <span>Expires: ${escapeHtml(p.expiresAtIstDisplay || '')}</span>
+            <span class="practice-pass-ref">Ref: <code>${escapeHtml(p.transactionReference || '')}</code></span>
+          </div>
+        </div>
+      `;
+
+      let html = '';
+      html += '<div class="practice-passes-group"><h4 class="practice-passes-subheading">Active Passes</h4>';
+      if (active.length === 0) {
+        html += '<p class="practice-passes-empty">No active Custom Practice pass for today. Regular practice modes remain free.</p>';
+      } else {
+        html += `<div class="practice-passes-list">${active.map(p => renderPassCard(p, false)).join('')}</div>`;
+      }
+      html += '</div>';
+
+      html += '<div class="practice-passes-group"><h4 class="practice-passes-subheading">Expired Passes</h4>';
+      if (expired.length === 0) {
+        html += '<p class="practice-passes-empty">No expired passes yet.</p>';
+      } else {
+        html += `<div class="practice-passes-list">${expired.map(p => renderPassCard(p, true)).join('')}</div>`;
+      }
+      html += '</div>';
+
+      const nonCaptured = recent.filter(r => r.paymentStatus !== 'captured');
+      if (nonCaptured.length > 0) {
+        html += '<div class="practice-passes-group"><h4 class="practice-passes-subheading">Recent Pending / Failed Attempts</h4>';
+        html += `<div class="practice-passes-list">${nonCaptured.slice(0, 5).map(r => `
+          <div class="practice-pass-item is-expired">
+            <div class="practice-pass-top">
+              <strong class="practice-pass-title">${escapeHtml(r.examName)}</strong>
+              <span class="practice-pass-status status-expired">${escapeHtml(r.paymentStatus)}</span>
+            </div>
+            <div class="practice-pass-meta">
+              <span>Amount: ₹${escapeHtml(String(r.amountInr || 20))}</span>
+              <span>Date: ${escapeHtml(r.createdAtIstDisplay || r.istDate || '')}</span>
+              <span class="practice-pass-ref">Ref: <code>${escapeHtml(r.transactionReference || '')}</code></span>
+            </div>
+          </div>
+        `).join('')}</div></div>`;
+      }
+
+      container.innerHTML = html;
+    } catch (_) {
+      container.innerHTML = '<p style="font-size:0.85rem; color:var(--text-muted); margin:0;">Could not load practice passes.</p>';
+    }
+  }
+  window.refreshMyPracticePasses = refreshMyPracticePasses;
 
   // Avatar Presets Click
   document.querySelectorAll('.avatar-preset-btn').forEach((btn) => {

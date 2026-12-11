@@ -340,7 +340,7 @@
 
       this.loading = true;
       try {
-        const [statsRes, studentsRes, healthRes] = await Promise.all([
+        const [statsRes, studentsRes, healthRes, paymentsRes] = await Promise.all([
           fetch('/api/admin/stats', {
             headers: { 'Authorization': `Bearer ${token}` }
           }),
@@ -348,6 +348,9 @@
             headers: { 'Authorization': `Bearer ${token}` }
           }),
           fetch('/api/admin/health', {
+            headers: { 'Authorization': `Bearer ${token}` }
+          }),
+          fetch('/api/admin/payments', {
             headers: { 'Authorization': `Bearer ${token}` }
           })
         ]);
@@ -366,6 +369,10 @@
         if (healthRes.ok) {
           const healthData = await healthRes.json();
           if (healthData.ok) this.health = healthData.health;
+        }
+        if (paymentsRes && paymentsRes.ok) {
+          const payData = await paymentsRes.json();
+          if (payData.ok) this.paymentsAnalytics = payData;
         }
         this.error = null;
       } catch (err) {
@@ -875,6 +882,9 @@
             </div>
           </section>
 
+          <!-- Section 4b: Daily Practice Pass Payments -->
+          ${this.renderPaymentsSection()}
+
           <!-- Section 5: Operational Diagnostics & Infrastructure Health -->
           <section class="admin-section" aria-labelledby="heading-health">
             <div class="admin-section-header">
@@ -1088,6 +1098,104 @@
           </div>
         `;
       }).join('');
+    }
+
+    renderPaymentsSection() {
+      const pa = this.paymentsAnalytics || {};
+      const sum = pa.summary || {
+        totalSuccessfulPayments: 0,
+        totalRevenueInr: 0,
+        csirPassPurchases: 0,
+        gatePassPurchases: 0,
+        failedTransactions: 0,
+        pendingTransactions: 0
+      };
+      const records = Array.isArray(pa.records) ? pa.records : [];
+      const gwMode = pa.gatewayMode || 'unconfigured';
+      const gwLabel = gwMode === 'live'
+        ? 'Razorpay Live Mode'
+        : (gwMode === 'test' || gwMode === 'test_simulation' ? 'Razorpay Test Mode' : 'Gateway Credentials Needed');
+
+      return `
+        <section class="admin-section" aria-labelledby="heading-payments">
+          <div class="admin-section-header">
+            <div>
+              <h2 class="admin-section-title" id="heading-payments">
+                <i data-lucide="credit-card" class="section-icon"></i>
+                Daily Custom Practice Payments
+              </h2>
+              <p class="admin-section-desc">Verified ₹20/day pass purchases for CSIR-UGC NET and GATE XL Custom Practice (failed, pending, and duplicate webhook events are excluded from revenue).</p>
+            </div>
+            <span class="badge ${gwMode === 'live' ? 'badge-success' : 'badge-info'}">${escapeHtml(gwLabel)}</span>
+          </div>
+
+          <div class="admin-kpi-grid">
+            <div class="admin-kpi-card">
+              <div class="kpi-label">Total Successful Payments</div>
+              <div class="kpi-value">${escapeHtml(String(sum.totalSuccessfulPayments || 0))}</div>
+            </div>
+            <div class="admin-kpi-card">
+              <div class="kpi-label">Total Revenue Collected</div>
+              <div class="kpi-value">₹${escapeHtml(String(sum.totalRevenueInr || 0))}</div>
+            </div>
+            <div class="admin-kpi-card">
+              <div class="kpi-label">CSIR Pass Purchases</div>
+              <div class="kpi-value">${escapeHtml(String(sum.csirPassPurchases || 0))}</div>
+            </div>
+            <div class="admin-kpi-card">
+              <div class="kpi-label">GATE Pass Purchases</div>
+              <div class="kpi-value">${escapeHtml(String(sum.gatePassPurchases || 0))}</div>
+            </div>
+            <div class="admin-kpi-card">
+              <div class="kpi-label">Failed Transactions</div>
+              <div class="kpi-value">${escapeHtml(String(sum.failedTransactions || 0))}</div>
+            </div>
+            <div class="admin-kpi-card">
+              <div class="kpi-label">Pending Transactions</div>
+              <div class="kpi-value">${escapeHtml(String(sum.pendingTransactions || 0))}</div>
+            </div>
+          </div>
+
+          <div class="admin-table-wrapper" style="margin-top:1rem;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Exam Pass</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>IST Date</th>
+                  <th>Transaction Reference</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${records.length === 0 ? `
+                  <tr class="admin-table-empty-row">
+                    <td colspan="6" class="admin-table-empty">No Custom Practice payment records yet.</td>
+                  </tr>
+                ` : records.slice(0, 25).map(r => {
+                  const statusBadgeClass = r.paymentStatus === 'captured'
+                    ? 'badge-success'
+                    : (r.paymentStatus === 'failed' || r.paymentStatus === 'cancelled' ? 'badge-danger' : 'badge-warning');
+                  return `
+                    <tr>
+                      <td data-label="Student">
+                        <div style="font-weight:600;">${escapeHtml(r.studentName || 'Scholar')}</div>
+                        <div style="font-size:0.76rem; color:var(--text-muted);">${escapeHtml(r.studentEmail || r.userId || '')}</div>
+                      </td>
+                      <td data-label="Exam Pass">${escapeHtml(r.examName || r.examType)}</td>
+                      <td data-label="Amount">₹${escapeHtml(String(r.amountInr || 20))}</td>
+                      <td data-label="Status"><span class="badge ${statusBadgeClass}">${escapeHtml(r.paymentStatus)}</span></td>
+                      <td data-label="IST Date">${escapeHtml(r.createdAtIstDisplay || r.istDate || '')}</td>
+                      <td data-label="Transaction Reference"><code>${escapeHtml(r.transactionReference || '')}</code></td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `;
     }
 
     /**
