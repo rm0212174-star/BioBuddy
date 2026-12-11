@@ -417,6 +417,10 @@
                   <span data-lucide="${spec.calculatorPermitted ? 'calculator' : 'ban'}" class="chip-icon"></span>
                   ${spec.calculatorPermitted ? 'Virtual Calculator Permitted' : 'Calculator Not Allowed'}
                 </span>
+                <span class="hero-chip-pill">
+                  <span data-lucide="calendar" class="chip-icon"></span>
+                  Question Bank: 2020–2025 (Official PYQs 2021–2024 + Exam-Pattern Practice)
+                </span>
               </div>
 
               <h2 class="exam-hero-title" id="examHeroTitle">${spec.name || (isGate ? 'GATE Life Sciences (XL)' : 'CSIR-UGC NET Life Sciences')}</h2>
