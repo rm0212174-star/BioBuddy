@@ -163,9 +163,11 @@ async function runTests() {
       }
     });
 
-    await test('Static serving of payment-service.js is blocked (404)', async () => {
-      const res = await request('GET', '/js/payment-service.js');
-      assert.strictEqual(res.status, 404);
+    await test('Static serving of payment-service.js and supabase-payments-migration.sql is blocked (404)', async () => {
+      const res1 = await request('GET', '/js/payment-service.js');
+      assert.strictEqual(res1.status, 404);
+      const res2 = await request('GET', '/supabase-payments-migration.sql');
+      assert.strictEqual(res2.status, 404);
     });
 
     await test('Normal free practice (full_mock & subject_wise) remains 100% free without pass', async () => {

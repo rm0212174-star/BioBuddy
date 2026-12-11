@@ -6416,7 +6416,7 @@ async function handleExamCustomTestGenerate(req, res) {
 
   // Daily Paid Custom Practice Gate (CSIR-UGC NET & GATE XL separately, expires midnight IST)
   // Regular practice (full_mock, subject_wise, multi_subject, PYQ, rapid sprint) remains 100% free.
-  const isCustomPractice = body.isCustomPractice === true || body.mode === 'custom_practice';
+  const isCustomPractice = body.isCustomPractice === true || body.mode === 'custom_practice' || (Boolean(body.difficulty) && body.difficulty !== 'All');
   if (isCustomPractice) {
     const examType = normalizeExamType(body.exam);
     if (!examType) {

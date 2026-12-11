@@ -39,7 +39,8 @@
     "test:ai-lifecycle": "node test/verify-ai-request-lifecycle.test.js",
     "test:gemini-flash-lite": "node test/verify-gemini-2.5-flash-lite-and-allowance.test.js",
     "test:adsense": "node test/verify-adsense-educational-content.test.js",
-    "test:library": "node test/verify-learning-library.test.js"
+    "test:library": "node test/verify-learning-library.test.js",
+    "test:payments": "node test/daily-paid-custom-practice.test.js"
   },
   "engines": {
     "node": ">=18.0.0"
