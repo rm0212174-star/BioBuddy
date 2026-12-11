@@ -417,10 +417,6 @@
                   <span data-lucide="${spec.calculatorPermitted ? 'calculator' : 'ban'}" class="chip-icon"></span>
                   ${spec.calculatorPermitted ? 'Virtual Calculator Permitted' : 'Calculator Not Allowed'}
                 </span>
-                <span class="hero-chip-pill chip-verified-count">
-                  <span data-lucide="database" class="chip-icon"></span>
-                  ${totalLiveQuestions} Unique Questions (${verifiedCount} Verified PYQs)
-                </span>
               </div>
 
               <h2 class="exam-hero-title" id="examHeroTitle">${spec.name || (isGate ? 'GATE Life Sciences (XL)' : 'CSIR-UGC NET Life Sciences')}</h2>
