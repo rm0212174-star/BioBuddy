@@ -4608,5 +4608,6 @@
   }
 ];
 
-  return GATE_XL_QUESTIONS;
+  const extraGate = (typeof require === 'function') ? require('./exam-questions-gate-extra.js') : [];
+  return GATE_XL_QUESTIONS.concat(extraGate);
 });

@@ -2409,5 +2409,6 @@
   }
 ];
 
-  return CSIR_NET_QUESTIONS;
+  const extraCsir = (typeof require === 'function') ? require('./exam-questions-csir-extra.js') : [];
+  return CSIR_NET_QUESTIONS.concat(extraCsir);
 });
