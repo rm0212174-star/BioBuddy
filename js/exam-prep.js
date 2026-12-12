@@ -413,9 +413,9 @@
                   <span data-lucide="target" class="chip-icon"></span>
                   Total Marks: ${spec.totalMarks || (isGate ? 100 : 200)}
                 </span>
-                <span class="hero-chip-pill ${spec.calculatorPermitted ? 'chip-calc-allowed' : 'chip-calc-none'}">
-                  <span data-lucide="${spec.calculatorPermitted ? 'calculator' : 'ban'}" class="chip-icon"></span>
-                  ${spec.calculatorPermitted ? 'Virtual Calculator Permitted' : 'Calculator Not Allowed'}
+                <span class="hero-chip-pill ${(spec.calculatorPermitted !== undefined ? spec.calculatorPermitted : isGate) ? 'chip-calc-allowed' : 'chip-calc-none'}">
+                  <span data-lucide="${(spec.calculatorPermitted !== undefined ? spec.calculatorPermitted : isGate) ? 'calculator' : 'ban'}" class="chip-icon"></span>
+                  ${(spec.calculatorPermitted !== undefined ? spec.calculatorPermitted : isGate) ? 'Virtual Calculator Permitted' : 'Calculator Not Allowed'}
                 </span>
                 <span class="hero-chip-pill">
                   <span data-lucide="calendar" class="chip-icon"></span>
