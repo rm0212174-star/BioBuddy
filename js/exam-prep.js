@@ -402,24 +402,20 @@
             <div class="exam-hero-content">
               <div class="exam-hero-meta">
                 <span class="hero-chip-pill">
-                  <span data-lucide="shield-check" class="chip-icon"></span>
-                  ${isGate ? 'IIT Guwahati GATE 2026 Benchmark' : 'CSIR-HRDG / NTA Benchmark Standard'}
-                </span>
-                <span class="hero-chip-pill">
                   <span data-lucide="clock" class="chip-icon"></span>
-                  Duration: ${spec.durationMinutes || 180} Mins
+                  ${spec.durationMinutes || 180} Mins
                 </span>
                 <span class="hero-chip-pill">
                   <span data-lucide="target" class="chip-icon"></span>
-                  Total Marks: ${spec.totalMarks || (isGate ? 100 : 200)}
+                  ${spec.totalMarks || (isGate ? 100 : 200)} Marks
                 </span>
                 <span class="hero-chip-pill ${(spec.calculatorPermitted !== undefined ? spec.calculatorPermitted : isGate) ? 'chip-calc-allowed' : 'chip-calc-none'}">
                   <span data-lucide="${(spec.calculatorPermitted !== undefined ? spec.calculatorPermitted : isGate) ? 'calculator' : 'ban'}" class="chip-icon"></span>
-                  ${(spec.calculatorPermitted !== undefined ? spec.calculatorPermitted : isGate) ? 'Virtual Calculator Permitted' : 'Calculator Not Allowed'}
+                  ${(spec.calculatorPermitted !== undefined ? spec.calculatorPermitted : isGate) ? 'Calculator Allowed' : 'No Calculator'}
                 </span>
                 <span class="hero-chip-pill">
                   <span data-lucide="calendar" class="chip-icon"></span>
-                  Question Bank: 2020–2025 (Official PYQs 2021–2024 + Exam-Pattern Practice)
+                  2020–2025 Bank (PYQs 2021–24)
                 </span>
               </div>
 
@@ -427,8 +423,8 @@
               
               <p class="exam-hero-desc">
                 ${isGate
-                  ? 'Comprehensive preparation for Graduate Aptitude Test in Engineering (GATE XL). Practice compulsory General Aptitude (15 marks), Chemistry XL-P (25 marks), and 5 optional sections (XL-Q Biochemistry, XL-R Botany, XL-S Microbiology, XL-T Zoology, XL-U Food Technology) with GATE scientific calculator.'
-                  : 'Rigorous preparation for Joint CSIR-UGC NET Life Sciences mapped to all 13 official syllabus units across Part A (General Science & Aptitude), Part B (Core Subject MCQs), and Part C (Higher-Order Analytical Problem Solving) with official 25% negative marking rules.'
+                  ? 'Master General Aptitude, Chemistry (XL-P), and your chosen optional sections (Biochemistry, Botany, Microbiology, Zoology, Food Tech) with a built-in scientific calculator.'
+                  : 'Master all 13 official Life Sciences units across Part A, Part B, and analytical Part C with official 25% negative marking rules.'
                 }
               </p>
 

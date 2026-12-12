@@ -24031,14 +24031,21 @@ textarea:focus {
 .custom-pass-pill {
   display: inline-flex;
   align-items: center;
-  padding: 0.14rem 0.5rem;
+  padding: 0.16rem 0.55rem;
   border-radius: 999px;
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: 0.72rem;
+  font-weight: 750;
   margin-left: 0.35rem;
-  background: rgba(16, 185, 129, 0.14);
-  color: var(--color-primary, #10b981);
-  border: 1px solid rgba(16, 185, 129, 0.35);
+  background: rgba(16, 185, 129, 0.18);
+  color: #059669;
+  border: 1px solid rgba(16, 185, 129, 0.45);
+}
+
+[data-theme="dark"] .custom-pass-pill,
+[data-theme="night"] .custom-pass-pill {
+  background: rgba(16, 185, 129, 0.22);
+  color: #34d399;
+  border-color: rgba(52, 211, 153, 0.5);
 }
 
 .custom-pass-pill.is-active {
