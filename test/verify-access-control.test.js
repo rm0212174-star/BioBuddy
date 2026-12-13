@@ -310,29 +310,37 @@ async function runTestSuite() {
     });
 
     // --------------------------------------------------------------------------
-    // 7. STANDALONE LEARNING LIBRARY AUTH GUARD AUDIT
+    // 7. PUBLIC EDUCATIONAL LIBRARY & ADSENSE POLICY COMPLIANCE AUDIT
     // --------------------------------------------------------------------------
-    console.log('\n--- 7. Standalone Learning Library Auth Guards ---');
+    console.log('\n--- 7. Public Educational Library & AdSense Policy Guards ---');
+
+    ['index.html', 'login.html', 'about.html', 'contact.html', 'privacy.html', 'terms.html'].forEach(file => {
+      it(`${file} does NOT load Google AdSense script (no ads on app/auth/utility screens)`, () => {
+        const content = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+        assert.ok(!/googlesyndication|adsbygoogle/.test(content), `${file} must not load AdSense`);
+      });
+    });
+
+    it('login.html includes noindex robots meta tag', () => {
+      const loginHtml = fs.readFileSync(path.join(__dirname, '../login.html'), 'utf8');
+      assert.ok(/name=["']robots["'][^>]*noindex/i.test(loginHtml), 'login.html must include noindex');
+    });
 
     const resHtml = fs.readFileSync(path.join(__dirname, '../resources.html'), 'utf8');
-    it('resources.html contains synchronous auth check and redirect to /login', () => {
-      assert.ok(resHtml.includes('function hasValidSession()'), 'resources.html must have hasValidSession');
-      assert.ok(resHtml.includes("window.location.replace('/login');"), 'Must redirect unauthenticated visitor to /login');
-      assert.ok(resHtml.includes("sessionStorage.setItem('biobuddy_pending_nav'"), 'Must save pending path');
+    it('resources.html is publicly crawlable without login redirect for SEO & AdSense', () => {
+      assert.ok(!resHtml.includes("window.location.replace('/login');"), 'resources.html must not redirect to /login');
     });
 
     const libHtml = fs.readFileSync(path.join(__dirname, '../library.html'), 'utf8');
-    it('library.html contains synchronous auth check and redirect to /login', () => {
-      assert.ok(libHtml.includes('function hasValidSession()'), 'library.html must have hasValidSession');
-      assert.ok(libHtml.includes("window.location.replace('/login');"), 'Must redirect unauthenticated visitor to /login');
+    it('library.html is publicly crawlable without login redirect for SEO & AdSense', () => {
+      assert.ok(!libHtml.includes("window.location.replace('/login');"), 'library.html must not redirect to /login');
     });
 
     const libFiles = fs.readdirSync(path.join(__dirname, '../library')).filter(f => f.endsWith('.html'));
     libFiles.forEach(file => {
-      it(`library/${file} contains synchronous auth check and redirect to /login`, () => {
+      it(`library/${file} is publicly crawlable without login redirect`, () => {
         const content = fs.readFileSync(path.join(__dirname, '../library', file), 'utf8');
-        assert.ok(content.includes('function hasValidSession()'), `${file} must contain hasValidSession`);
-        assert.ok(content.includes("window.location.replace('/login');"), `${file} must redirect to /login`);
+        assert.ok(!content.includes("window.location.replace('/login');"), `${file} must not redirect to /login`);
       });
     });
 

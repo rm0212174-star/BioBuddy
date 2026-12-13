@@ -1,4 +1,12 @@
 User-agent: *
 Allow: /
+Allow: /library
+Allow: /resources
+Allow: /about
+Allow: /contact
+Disallow: /api/
+Disallow: /login
+Disallow: /admin
+Disallow: /profile
 
 Sitemap: https://biobuddy-2wq3.onrender.com/sitemap.xml
