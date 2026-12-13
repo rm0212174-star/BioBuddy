@@ -592,16 +592,16 @@
     "marks": 1,
     "negativeMarks": 0.33,
     "difficulty": "Easy",
-    "topic": "Verbal Aptitude - Vocabulary & Antonyms",
-    "question": "Select the word that is most opposite in meaning to \"CANDID\":",
+    "topic": "Verbal Reasoning - Scientific Precision",
+    "question": "In a peer-reviewed manuscript: \"Although the preliminary assay showed promising enzyme inhibition, the severe off-target cytotoxicity of the lead compound _____ its immediate clinical advancement.\" Which word best fits?",
     "options": [
-      "Frank",
-      "Deceitful",
-      "Blunt",
-      "Guileless"
+      "precluded",
+      "facilitated",
+      "corroborated",
+      "accelerated"
     ],
-    "correct": 1,
-    "explanation": "Candid means truthful, straightforward and frank. Its direct antonym is deceitful (misleading, dishonest).",
+    "correct": 0,
+    "explanation": "\"Although\" introduces a contrast: promising efficacy is offset by toxicity that prevented (\"precluded\") clinical advancement.",
     "source": "Original BioBuddy Practice - General Aptitude",
     "verificationStatus": "original_practice",
     "entitlement": "free"
@@ -618,16 +618,16 @@
     "marks": 1,
     "negativeMarks": 0.33,
     "difficulty": "Easy",
-    "topic": "Verbal Aptitude - Analogies",
-    "question": "Find the matching analogy: CATALYST : REACTION ::",
+    "topic": "Logical Analogy - Biochemical Relationships",
+    "question": "Select the pair that exhibits the same functional relationship as ALLOSTERIC INHIBITOR : ENZYME ::",
     "options": [
-      "Inhibitor : Speed",
-      "Promoter : Acceptance",
-      "Adjuvant : Immune response",
-      "Solvent : Solute"
+      "Repressor : Operator",
+      "Substrate : Product",
+      "Cofactor : Buffer",
+      "Solvent : Precipitate"
     ],
-    "correct": 2,
-    "explanation": "A catalyst enhances the rate of a chemical reaction without being consumed; an adjuvant enhances the immune response to an antigen.",
+    "correct": 0,
+    "explanation": "An allosteric inhibitor binds a regulatory site to downregulate enzyme activity, just as a transcriptional repressor binds an operator to downregulate gene transcription.",
     "source": "Original BioBuddy Practice - General Aptitude",
     "verificationStatus": "original_practice",
     "entitlement": "free"
@@ -644,16 +644,16 @@
     "marks": 1,
     "negativeMarks": 0.33,
     "difficulty": "Easy",
-    "topic": "Verbal Aptitude - Grammar & Usage",
-    "question": "Choose the grammatically correct sentence:",
+    "topic": "Scientific Writing & Subject-Verb Agreement",
+    "question": "Identify the grammatically and scientifically unambiguous sentence for a Methods section:",
     "options": [
-      "The data indicates that the mutant strain grows more faster than wild type.",
-      "The data indicate that the mutant strain grows faster than the wild type.",
-      "The datas indicate that the mutant strain grows more fast than wild type.",
-      "The data indicates that the mutant strain grow fastest then wild type."
+      "Neither the wild-type controls nor the knockout mutant exhibited detectable luminescence after 24 hours.",
+      "Neither the wild-type controls nor the knockout mutant were exhibiting detectable luminescence after 24 hours.",
+      "Each of the three biological replicates were normalized against GAPDH expression.",
+      "The data from the flow cytometer clearly shows that apoptosis occurred."
     ],
-    "correct": 1,
-    "explanation": "\"Data\" is strictly plural in formal scientific contexts (singular \"datum\"), agreeing with plural verb \"indicate\". \"More faster\" is a double comparative error. \"Faster than\" is grammatically sound.",
+    "correct": 0,
+    "explanation": "With \"neither ... nor\", the verb agrees with the closer noun (\"mutant\", singular -> \"exhibited\"); \"each\" takes singular \"was\", and \"data\" (plural) takes \"show\".",
     "source": "Original BioBuddy Practice - General Aptitude",
     "verificationStatus": "original_practice",
     "entitlement": "free"
@@ -670,16 +670,16 @@
     "marks": 1,
     "negativeMarks": 0.33,
     "difficulty": "Easy",
-    "topic": "Verbal Aptitude - Critical Reasoning",
-    "question": "Statement: \"All enzymes are catalysts, but not all catalysts are proteins.\"\nWhich of the following logically follows from this statement?",
+    "topic": "Deductive Logic - Set Inclusion",
+    "question": "Premise 1: All ribozymes are catalytic RNA molecules. Premise 2: No catalytic RNA molecule requires a protein subunit for phosphodiester bond chemistry in vitro. Which statement MUST be true?",
     "options": [
-      "All proteins are enzymes.",
-      "Some non-protein molecules, such as ribozymes, can function as catalysts.",
-      "Enzymes cannot function without protein cofactors.",
-      "Catalysts never consist of nucleic acids."
+      "No ribozyme requires a protein subunit for phosphodiester bond chemistry in vitro",
+      "All RNA molecules are ribozymes",
+      "Some proteins are ribozymes",
+      "Ribozymes cannot bind proteins in vivo"
     ],
-    "correct": 1,
-    "explanation": "Since enzymes are catalysts and not all catalysts are proteins, catalytic RNA molecules (ribozymes) or inorganic metals illustrate catalysts that are not proteins.",
+    "correct": 0,
+    "explanation": "By universal syllogism (All A are B; No B is C => No A is C), every ribozyme shares the property of not requiring protein for in vitro catalysis.",
     "source": "Original BioBuddy Practice - General Aptitude",
     "verificationStatus": "original_practice",
     "entitlement": "free"
@@ -696,16 +696,16 @@
     "marks": 1,
     "negativeMarks": 0.33,
     "difficulty": "Easy",
-    "topic": "Verbal Aptitude - Sentence Completion",
-    "question": "Complete the sentence: \"The researcher’s conclusions were so _______ that even the most skeptical peer reviewers found no room for _______.\"",
+    "topic": "Critical Reasoning - Experimental Controls",
+    "question": "A student observes green fluorescence in HeLa cells transfected with a GFP-Mito plasmid and concludes that the fusion protein localizes exclusively to mitochondria. What essential control is missing?",
     "options": [
-      "vague, ambiguity",
-      "meticulous, contention",
-      "cursory, rebuttal",
-      "dogmatic, validation"
+      "Co-staining with a validated mitochondrial marker (e.g., MitoTracker) and imaging untransfected/empty-vector cells for autofluorescence",
+      "Measuring cell absorbance at 260 nm",
+      "Running SDS-PAGE without boiling",
+      "Replacing the microscope objective with a 4x lens"
     ],
-    "correct": 1,
-    "explanation": "\"Meticulous\" (thorough, precise) pairs logically with \"contention\" (disagreement or debate), meaning the conclusions left no room for dispute.",
+    "correct": 0,
+    "explanation": "Subcellular localization claims require co-localization with an organelle-specific marker and negative controls for background autofluorescence.",
     "source": "Original BioBuddy Practice - General Aptitude",
     "verificationStatus": "original_practice",
     "entitlement": "free"
@@ -748,16 +748,16 @@
     "marks": 1,
     "negativeMarks": 0.33,
     "difficulty": "Easy",
-    "topic": "Verbal Aptitude - Idioms & Phrases",
-    "question": "The phrase \"to take with a grain of salt\" most closely means:",
+    "topic": "Data Interpretation - Percent Error",
+    "question": "A student prepares a 50 mM Tris buffer instead of the intended 40 mM buffer. What is the percentage error in concentration relative to the target value?",
     "options": [
-      "To accept something unconditionally",
-      "To view something with skepticism and not accept it as completely true",
-      "To enhance the biological flavor of an assay",
-      "To discard data immediately as fraudulent"
+      "+25%",
+      "+20%",
+      "+10%",
+      "-20%"
     ],
-    "correct": 1,
-    "explanation": "To take something with a grain of salt means to maintain skepticism and evaluate information critically rather than accepting it blindly.",
+    "correct": 0,
+    "explanation": "Percent error = ((50 - 40) / 40) * 100 = (10 / 40) * 100 = +25%.",
     "source": "Original BioBuddy Practice - General Aptitude",
     "verificationStatus": "original_practice",
     "entitlement": "free"
@@ -774,16 +774,16 @@
     "marks": 1,
     "negativeMarks": 0.33,
     "difficulty": "Easy",
-    "topic": "Verbal Aptitude - Error Spotting",
-    "question": "Identify the segment with an error: \"The group of researchers [A] / have submitted [B] / their manuscript [C] / to the journal [D].\"",
+    "topic": "Quantitative Reasoning - Serial Dilution",
+    "question": "A 10 mg/mL antibody stock is subjected to two consecutive 1:10 serial dilutions. What is the final antibody concentration (in ug/mL)?",
     "options": [
-      "[A]",
-      "[B]",
-      "[C]",
-      "[D]"
+      "100 ug/mL",
+      "10 ug/mL",
+      "1,000 ug/mL",
+      "1 ug/mL"
     ],
-    "correct": 1,
-    "explanation": "The subject is \"The group\" (singular collective noun), so the verb should be \"has submitted\" rather than \"have submitted\".",
+    "correct": 0,
+    "explanation": "10 mg/mL = 10,000 ug/mL. Two 1:10 dilutions divide concentration by 100: 10,000 / 100 = 100 ug/mL.",
     "source": "Original BioBuddy Practice - General Aptitude",
     "verificationStatus": "original_practice",
     "entitlement": "free"
@@ -1006,16 +1006,16 @@
     "marks": 1,
     "negativeMarks": 0.33,
     "difficulty": "Moderate",
-    "topic": "Spatial Aptitude - Rotations & Symmetry",
-    "question": "A 2D regular hexagon has how many axes of reflectional symmetry?",
+    "topic": "Spatial Aptitude - Crystallographic Symmetry",
+    "question": "A planar homohexameric protein ring (such as Rho helicase) has 6 identical subunits arranged with C6 rotational symmetry. What is the smallest non-zero angle of rotation in the ring plane that maps the complex onto itself?",
     "options": [
-      "3",
-      "4",
-      "6",
-      "12"
+      "60 degrees",
+      "120 degrees",
+      "90 degrees",
+      "30 degrees"
     ],
-    "correct": 2,
-    "explanation": "A regular n-gon has exactly n axes of reflectional symmetry (3 passing through opposite vertices and 3 through midpoints of opposite sides). For a hexagon, n = 6.",
+    "correct": 0,
+    "explanation": "For C_n rotational symmetry, the minimum self-mapping angle is 360 / n = 360 / 6 = 60 degrees.",
     "source": "Original BioBuddy Practice - General Aptitude",
     "verificationStatus": "original_practice",
     "entitlement": "free"
@@ -1032,16 +1032,16 @@
     "marks": 1,
     "negativeMarks": 0.33,
     "difficulty": "Moderate",
-    "topic": "Analytical Aptitude - Syllogisms",
-    "question": "Given the premises:\n1. All mammals are warm-blooded.\n2. All dolphins are mammals.\nWhich conclusion is validly drawn?",
+    "topic": "Analytical Reasoning - PCR Troubleshooting",
+    "question": "Four PCR tubes (1-4) yield amplicons in Tube 1 (template + primers + Taq) and Tube 4 (no-template water control + primers + Taq), while Tube 2 (no primers) and Tube 3 (no Taq) yield no band. What is the most likely cause?",
     "options": [
-      "Some dolphins are cold-blooded.",
-      "All dolphins are warm-blooded.",
-      "All warm-blooded animals are dolphins.",
-      "No warm-blooded animals are mammals."
+      "Template DNA contamination in the water, buffer, dNTPs, or primer stock",
+      "Taq polymerase is completely inactive",
+      "Annealing temperature is too high",
+      "Primer concentration is zero"
     ],
-    "correct": 1,
-    "explanation": "By classical categorical syllogism (Barbara: AAA-1): All M are P, All S are M => All S are P. Therefore, all dolphins are warm-blooded.",
+    "correct": 0,
+    "explanation": "A band in the No-Template Control (NTC, Tube 4) indicates carryover DNA contamination in shared reagents.",
     "source": "Original BioBuddy Practice - General Aptitude",
     "verificationStatus": "original_practice",
     "entitlement": "free"
@@ -1058,16 +1058,16 @@
     "marks": 1,
     "negativeMarks": 0.33,
     "difficulty": "Moderate",
-    "topic": "Verbal Aptitude - Word Substitution",
-    "question": "Which word best replaces the phrase: \"Very attentive to and concerned about accuracy and detail\"?",
+    "topic": "Quantitative Data - Cumulative Yield",
+    "question": "Purification Step 1 recovers 80% of total enzyme activity, and Step 2 recovers 75% of the activity from Step 1. What is the overall percentage yield across both steps?",
     "options": [
-      "Fastidious",
-      "Incongruous",
-      "Spurious",
-      "Innocuous"
+      "60%",
+      "77.5%",
+      "55%",
+      "65%"
     ],
     "correct": 0,
-    "explanation": "Fastidious means \"Very attentive to and concerned about accuracy and detail\". A common synonym is Meticulous.",
+    "explanation": "Cumulative yield = 0.80 * 0.75 = 0.60 = 60%.",
     "source": "Original BioBuddy Practice - General Aptitude",
     "verificationStatus": "original_practice",
     "entitlement": "free"
