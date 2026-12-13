@@ -210,9 +210,11 @@ async function run() {
   await test('Static security: expansion question bank files return 404 over HTTP', async () => {
     const blocked = [
       '/js/exam-questions-gate-extra-50.js',
+      '/js/exam-questions-gate-upgrade.js',
       '/js/exam-questions-csir-50-a.js',
       '/js/exam-questions-csir-50-b.js',
-      '/js/exam-questions-csir-50-c.js'
+      '/js/exam-questions-csir-50-c.js',
+      '/js/exam-questions-csir-parta-upgrade.js'
     ];
     for (const p of blocked) {
       const res = await makeRequest('GET', p);
