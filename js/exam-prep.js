@@ -292,6 +292,7 @@
     // 1-CLICK DIRECT TEST LAUNCHER (ZERO FRICTION)
     // --------------------------------------------------------------------------
     async launchDirectTest(params = {}) {
+      this.lastLaunchParams = Object.assign({}, params, { exam: this.activeExam });
       const isGate = this.activeExam === 'gate-xl';
       const mode = params.mode || (params.subjectCodes && params.subjectCodes.length > 1 ? 'multi_subject' : 'subject_wise');
 
@@ -1216,15 +1217,25 @@
         });
       }
 
-      // Individual GATE subject direct practice buttons
+      // Individual GATE subject direct practice buttons -> open 10/20/30/50 selector modal
       container.querySelectorAll('.btn-gate-direct-practice').forEach(btn => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
           const code = btn.getAttribute('data-gate-code');
-          this.launchDirectTest({
-            mode: 'subject_wise',
-            subjectCodes: [code],
-            questionCount: 10
+          const secMeta = (this.statsData && this.statsData.gate && Array.isArray(this.statsData.gate.sections))
+            ? this.statsData.gate.sections.find(s => s.code === code)
+            : null;
+          const avail = secMeta && secMeta.total ? secMeta.total : 50;
+          const title = secMeta ? `${code}: ${secMeta.name}` : code;
+          this.openSubjectPracticeModal({
+            title,
+            subtitle: 'GATE XL Individual Subject Practice',
+            availableCount: avail,
+            launchParams: {
+              mode: 'subject_wise',
+              subjectCodes: [code],
+              isCustomPractice: false
+            }
           });
         });
       });
@@ -1272,28 +1283,120 @@
         });
       });
 
-      // CSIR Part A direct practice
+      // CSIR Part A direct practice -> open 10/20/30/50 selector modal
       const btnPartA = container.querySelector('.btn-csir-direct-part-a');
       if (btnPartA) {
         btnPartA.addEventListener('click', () => {
-          this.launchDirectTest({
-            mode: 'subject_wise',
-            units: ['part-a'],
-            questionCount: 10
+          const unitMeta = (this.statsData && this.statsData.csir && Array.isArray(this.statsData.csir.units))
+            ? this.statsData.csir.units.find(u => u.id === 'part-a')
+            : null;
+          const avail = unitMeta && unitMeta.total ? unitMeta.total : 50;
+          this.openSubjectPracticeModal({
+            title: 'Part A: General Aptitude & Quantitative Reasoning',
+            subtitle: 'CSIR-UGC NET Part A Practice',
+            availableCount: avail,
+            launchParams: {
+              mode: 'subject_wise',
+              units: ['part-a'],
+              isCustomPractice: false
+            }
           });
         });
       }
 
-      // Individual CSIR unit direct practice buttons
+      // Individual CSIR unit direct practice buttons -> open 10/20/30/50 selector modal
       container.querySelectorAll('.btn-csir-direct-unit').forEach(btn => {
         btn.addEventListener('click', () => {
           const code = btn.getAttribute('data-unit-code');
-          this.launchDirectTest({
-            mode: 'subject_wise',
-            units: [code],
-            questionCount: 10
+          const unitMeta = (this.statsData && this.statsData.csir && Array.isArray(this.statsData.csir.units))
+            ? this.statsData.csir.units.find(u => u.id === code)
+            : null;
+          const avail = unitMeta && unitMeta.total ? unitMeta.total : 50;
+          const label = unitMeta ? `${unitMeta.code || code}: ${unitMeta.title || ''}` : code.replace('unit-', 'Unit ');
+          this.openSubjectPracticeModal({
+            title: label,
+            subtitle: 'CSIR-UGC NET Unit Practice',
+            availableCount: avail,
+            launchParams: {
+              mode: 'subject_wise',
+              units: [code],
+              isCustomPractice: false
+            }
           });
         });
+      });
+    }
+
+    openSubjectPracticeModal(opts = {}) {
+      const existing = document.getElementById('subjectPracticeCountModal');
+      if (existing) existing.remove();
+
+      const available = Number(opts.availableCount) || 50;
+      const counts = [10, 20, 30, 50];
+      let selectedCount = available >= 50 ? 50 : (counts.filter(c => c <= available).pop() || 10);
+
+      const overlay = document.createElement('div');
+      overlay.id = 'subjectPracticeCountModal';
+      overlay.className = 'exam-modal-overlay';
+      overlay.innerHTML = `
+        <div class="exam-modal-card" style="max-width:480px; width:92%; padding:1.5rem;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.75rem; margin-bottom:1rem;">
+            <div>
+              <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em; opacity:0.75; margin-bottom:0.25rem;">${this.escapeHtml(opts.subtitle || 'Subject Practice Session')}</div>
+              <h3 style="margin:0; font-size:1.15rem; line-height:1.35;">${this.escapeHtml(opts.title || 'Practice Session')}</h3>
+            </div>
+            <button type="button" class="exam-modal-close-btn" id="btnCloseSubjectPracticeModal" aria-label="Close">&times;</button>
+          </div>
+          <p style="font-size:0.88rem; opacity:0.85; margin:0 0 1rem 0;">
+            Choose how many randomized non-repeating questions you want in this free practice session (${available}+ questions available):
+          </p>
+          <div id="subjectPracticeCountGrid" style="display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:0.55rem; margin-bottom:1.25rem;">
+            ${counts.map(c => {
+              const disabled = c > available;
+              const active = c === selectedCount;
+              return `
+                <button type="button" class="subject-count-pill ${active ? 'active' : ''}" data-qcount="${c}" ${disabled ? 'disabled' : ''}
+                  style="padding:0.7rem 0.4rem; border-radius:10px; border:1.5px solid ${active ? 'var(--accent-primary, #10b981)' : 'var(--border-color, rgba(148,163,184,0.3))'};
+                  background:${active ? 'var(--accent-soft, rgba(16,185,129,0.14))' : 'transparent'}; font-weight:700; font-size:0.95rem; cursor:${disabled ? 'not-allowed' : 'pointer'}; color:inherit;">
+                  ${c}<span style="display:block; font-size:0.72rem; font-weight:500; opacity:0.8;">Qs</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:0.6rem; flex-wrap:wrap;">
+            <button type="button" class="btn-secondary-glass" id="btnCancelSubjectPracticeModal">Cancel</button>
+            <button type="button" class="btn-primary-glow" id="btnStartSubjectPracticeModal">Start ${selectedCount}-Question Practice &rarr;</button>
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(overlay);
+
+      const closeModal = () => overlay.remove();
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) closeModal();
+      });
+      overlay.querySelector('#btnCloseSubjectPracticeModal').addEventListener('click', closeModal);
+      overlay.querySelector('#btnCancelSubjectPracticeModal').addEventListener('click', closeModal);
+
+      const startBtn = overlay.querySelector('#btnStartSubjectPracticeModal');
+      overlay.querySelectorAll('.subject-count-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          if (pill.disabled) return;
+          selectedCount = Number(pill.getAttribute('data-qcount'));
+          overlay.querySelectorAll('.subject-count-pill').forEach(p => {
+            const isSel = Number(p.getAttribute('data-qcount')) === selectedCount;
+            p.classList.toggle('active', isSel);
+            p.style.borderColor = isSel ? 'var(--accent-primary, #10b981)' : 'var(--border-color, rgba(148,163,184,0.3))';
+            p.style.background = isSel ? 'var(--accent-soft, rgba(16,185,129,0.14))' : 'transparent';
+          });
+          startBtn.textContent = `Start ${selectedCount}-Question Practice \u2192`;
+        });
+      });
+
+      startBtn.addEventListener('click', () => {
+        closeModal();
+        this.launchDirectTest(Object.assign({}, opts.launchParams, { questionCount: selectedCount }));
       });
     }
 
@@ -2877,6 +2980,7 @@
               <p class="results-meta">Completed on ${new Date(s.completedAt).toLocaleString()} · Duration: ${Math.round(s.durationSeconds / 60)} mins</p>
             </div>
             <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+              <button type="button" class="btn-primary-glow" id="btnResultsRetryPractice">&#8635; Retry with New Randomized Set</button>
               <button type="button" class="back-btn view-back-btn" id="btnResultsBackDashboard" aria-label="Back">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <line x1="19" y1="12" x2="5" y2="12"></line>
@@ -2977,6 +3081,14 @@
           </div>
         </div>
       `;
+
+      const btnRetry = container.querySelector('#btnResultsRetryPractice');
+      if (btnRetry) {
+        btnRetry.addEventListener('click', () => {
+          const retryParams = this.lastLaunchParams || { mode: 'subject_wise', questionCount: 50, isCustomPractice: false };
+          this.launchDirectTest(retryParams);
+        });
+      }
 
       const btnBack = container.querySelector('#btnResultsBackDashboard');
       if (btnBack) btnBack.addEventListener('click', () => {

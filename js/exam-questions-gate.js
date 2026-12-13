@@ -4609,5 +4609,6 @@
 ];
 
   const extraGate = (typeof require === 'function') ? require('./exam-questions-gate-extra.js') : [];
-  return GATE_XL_QUESTIONS.concat(extraGate);
+  const extraGate50 = (typeof require === 'function') ? require('./exam-questions-gate-extra-50.js') : [];
+  return GATE_XL_QUESTIONS.concat(extraGate, extraGate50);
 });

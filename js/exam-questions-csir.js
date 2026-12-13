@@ -2410,5 +2410,8 @@
 ];
 
   const extraCsir = (typeof require === 'function') ? require('./exam-questions-csir-extra.js') : [];
-  return CSIR_NET_QUESTIONS.concat(extraCsir);
+  const extraCsir50A = (typeof require === 'function') ? require('./exam-questions-csir-50-a.js') : [];
+  const extraCsir50B = (typeof require === 'function') ? require('./exam-questions-csir-50-b.js') : [];
+  const extraCsir50C = (typeof require === 'function') ? require('./exam-questions-csir-50-c.js') : [];
+  return CSIR_NET_QUESTIONS.concat(extraCsir, extraCsir50A, extraCsir50B, extraCsir50C);
 });
