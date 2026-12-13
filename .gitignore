@@ -29,3 +29,6 @@ Thumbs.db
 # Uploaded avatars
 assets/avatars/*
 !assets/avatars/.gitkeep
+
+# Razorpay downloaded key backups (never commit secrets)
+rzp-key*.csv
