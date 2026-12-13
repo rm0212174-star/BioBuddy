@@ -1365,16 +1365,16 @@
               const active = c === selectedCount;
               return `
                 <button type="button" class="subject-count-pill ${active ? 'active' : ''}" data-qcount="${c}" ${disabled ? 'disabled' : ''}
-                  style="padding:0.7rem 0.4rem; border-radius:10px; border:1.5px solid ${active ? 'var(--accent-primary, #10b981)' : 'var(--border-color, rgba(148,163,184,0.3))'};
-                  background:${active ? 'var(--accent-soft, rgba(16,185,129,0.14))' : 'transparent'}; font-weight:700; font-size:0.95rem; cursor:${disabled ? 'not-allowed' : 'pointer'}; color:inherit;">
+                  style="padding:0.7rem 0.4rem; border-radius:10px; border:1.5px solid ${active ? 'var(--accent-primary, #e2e8f0)' : 'var(--border-color, rgba(148,163,184,0.3))'};
+                  background:${active ? 'var(--accent-soft, rgba(255,255,255,0.12))' : 'transparent'}; font-weight:700; font-size:0.95rem; cursor:${disabled ? 'not-allowed' : 'pointer'}; color:inherit;">
                   ${c}<span style="display:block; font-size:0.72rem; font-weight:500; opacity:0.8;">Qs</span>
                 </button>
               `;
             }).join('')}
           </div>
-          <div style="display:flex; justify-content:flex-end; gap:0.6rem; flex-wrap:wrap;">
-            <button type="button" class="btn-secondary-glass" id="btnCancelSubjectPracticeModal">Cancel</button>
-            <button type="button" class="btn-primary-glow" id="btnStartSubjectPracticeModal">Start ${selectedCount}-Question Practice &rarr;</button>
+          <div style="display:flex; justify-content:flex-end; gap:0.65rem; flex-wrap:wrap; margin-top:0.25rem;">
+            <button type="button" class="btn btn-outline btn-sm" id="btnCancelSubjectPracticeModal" style="padding:0.55rem 1rem;">Cancel</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnStartSubjectPracticeModal" style="padding:0.55rem 1.15rem; font-weight:600;">Start ${selectedCount}-Question Practice &rarr;</button>
           </div>
         </div>
       `;
@@ -1396,8 +1396,8 @@
           overlay.querySelectorAll('.subject-count-pill').forEach(p => {
             const isSel = Number(p.getAttribute('data-qcount')) === selectedCount;
             p.classList.toggle('active', isSel);
-            p.style.borderColor = isSel ? 'var(--accent-primary, #10b981)' : 'var(--border-color, rgba(148,163,184,0.3))';
-            p.style.background = isSel ? 'var(--accent-soft, rgba(16,185,129,0.14))' : 'transparent';
+            p.style.borderColor = isSel ? 'var(--accent-primary, #e2e8f0)' : 'var(--border-color, rgba(148,163,184,0.3))';
+            p.style.background = isSel ? 'var(--accent-soft, rgba(255,255,255,0.12))' : 'transparent';
           });
           startBtn.textContent = `Start ${selectedCount}-Question Practice \u2192`;
         });
@@ -2989,7 +2989,7 @@
               <p class="results-meta">Completed on ${new Date(s.completedAt).toLocaleString()} · Duration: ${Math.round(s.durationSeconds / 60)} mins</p>
             </div>
             <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
-              <button type="button" class="btn-primary-glow" id="btnResultsRetryPractice">&#8635; Retry with New Randomized Set</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btnResultsRetryPractice">&#8635; Retry with New Randomized Set</button>
               <button type="button" class="back-btn view-back-btn" id="btnResultsBackDashboard" aria-label="Back">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <line x1="19" y1="12" x2="5" y2="12"></line>
