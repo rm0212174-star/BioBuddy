@@ -1327,6 +1327,15 @@
       });
     }
 
+    escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     openSubjectPracticeModal(opts = {}) {
       const existing = document.getElementById('subjectPracticeCountModal');
       if (existing) existing.remove();
@@ -1339,13 +1348,13 @@
       overlay.id = 'subjectPracticeCountModal';
       overlay.className = 'exam-modal-overlay';
       overlay.innerHTML = `
-        <div class="exam-modal-card" style="max-width:480px; width:92%; padding:1.5rem;">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.75rem; margin-bottom:1rem;">
+        <div class="exam-confirm-card" style="max-width:480px; width:92%; padding:1.5rem;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.75rem;">
             <div>
               <div style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.05em; opacity:0.75; margin-bottom:0.25rem;">${this.escapeHtml(opts.subtitle || 'Subject Practice Session')}</div>
               <h3 style="margin:0; font-size:1.15rem; line-height:1.35;">${this.escapeHtml(opts.title || 'Practice Session')}</h3>
             </div>
-            <button type="button" class="exam-modal-close-btn" id="btnCloseSubjectPracticeModal" aria-label="Close">&times;</button>
+            <button type="button" id="btnCloseSubjectPracticeModal" aria-label="Close" style="background:transparent; border:none; font-size:1.5rem; line-height:1; cursor:pointer; color:inherit; padding:0.25rem;">&times;</button>
           </div>
           <p style="font-size:0.88rem; opacity:0.85; margin:0 0 1rem 0;">
             Choose how many randomized non-repeating questions you want in this free practice session (${available}+ questions available):
