@@ -603,9 +603,9 @@ p, span, li, dt, dd {
   color: #F5F5F5 !important;
 }
 
-/* Button labels: #FFFFFF (and black #050505 on teal primary button) */
-[data-theme="night"] button:not(.btn-primary):not(.search-btn):not(.ai-send-btn):not(.theme-pill-btn.active),
-[data-theme="dark"] button:not(.btn-primary):not(.search-btn):not(.ai-send-btn):not(.theme-pill-btn.active) {
+/* Button labels: #FFFFFF (and black #050505 on teal primary button / dark text on white Google sign-in button) */
+[data-theme="night"] button:not(.btn-primary):not(.search-btn):not(.ai-send-btn):not(.theme-pill-btn.active):not(.btn-google-sign-in):not(.btn-google-auth),
+[data-theme="dark"] button:not(.btn-primary):not(.search-btn):not(.ai-send-btn):not(.theme-pill-btn.active):not(.btn-google-sign-in):not(.btn-google-auth) {
   color: #FFFFFF !important;
 }
 

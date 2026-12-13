@@ -58,7 +58,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
   <!-- Core Theme & Layout Styles -->
-  <link rel="stylesheet" href="css/theme.css?v=4.2.0">
+  <link rel="stylesheet" href="css/theme.css?v=4.2.1">
   <link rel="stylesheet" href="css/style.css?v=4.2.0">
 
   <style>
@@ -178,7 +178,7 @@
       justify-content: center;
       gap: 0.875rem;
       background-color: #ffffff;
-      color: #1f2937;
+      color: #1f2937 !important;
       border: 1px solid #d1d5db;
       border-radius: 10px;
       font-size: 1rem;
@@ -186,6 +186,11 @@
       cursor: pointer;
       transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-google-sign-in span,
+    #authGoogleBtnText {
+      color: #1f2937 !important;
     }
 
     .btn-google-sign-in:hover:not(:disabled) {
