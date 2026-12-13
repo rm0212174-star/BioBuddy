@@ -123,6 +123,30 @@
       return headers;
     }
 
+    async fetchWithAuth(url, options = {}) {
+      if (typeof window !== 'undefined' && window.BioBuddyAuth && typeof window.BioBuddyAuth.authorizedFetch === 'function') {
+        const res = await window.BioBuddyAuth.authorizedFetch(url, {
+          ...options,
+          headers: this.getAuthHeaders(options.headers || {})
+        });
+        if (res.status === 401) {
+          if (typeof root.showToast === 'function') {
+            root.showToast('Your session expired. Please sign in again.', '🔒', 4000);
+          }
+          setTimeout(() => {
+            if (typeof window !== 'undefined' && window.location) {
+              window.location.replace('/login?reason=session_expired');
+            }
+          }, 900);
+        }
+        return res;
+      }
+      return fetch(url, {
+        ...options,
+        headers: this.getAuthHeaders(options.headers || {})
+      });
+    }
+
     async fetchSyllabus(targetExam = this.activeExam) {
       try {
         const res = await fetch(`/api/exams/${targetExam}/syllabus`, { headers: this.getAuthHeaders() });
@@ -203,9 +227,7 @@
 
     async refreshEntitlements() {
       try {
-        const res = await fetch('/api/payments/entitlements', {
-          headers: this.getAuthHeaders()
-        });
+        const res = await this.fetchWithAuth('/api/payments/entitlements');
         if (!res.ok) return null;
         const data = await res.json();
         if (data && data.ok) {
@@ -300,9 +322,9 @@
       document.body.appendChild(toast);
 
       try {
-        const res = await fetch('/api/exams/custom-test/generate', {
+        const res = await this.fetchWithAuth('/api/exams/custom-test/generate', {
           method: 'POST',
-          headers: this.getAuthHeaders({ 'Content-Type': 'application/json' }),
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
 
@@ -1742,9 +1764,9 @@
           if (statusBanner) statusBanner.style.display = 'none';
 
           try {
-            const orderRes = await fetch('/api/payments/create-order', {
+            const orderRes = await this.fetchWithAuth('/api/payments/create-order', {
               method: 'POST',
-              headers: this.getAuthHeaders({ 'Content-Type': 'application/json' }),
+              headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ examType: this.activeExam })
             });
             const orderData = await orderRes.json().catch(() => ({}));
@@ -1799,9 +1821,9 @@
               handler: async (response) => {
                 showStatus('Verifying payment with server...', 'info');
                 try {
-                  const verifyRes = await fetch('/api/payments/verify', {
+                  const verifyRes = await this.fetchWithAuth('/api/payments/verify', {
                     method: 'POST',
-                    headers: this.getAuthHeaders({ 'Content-Type': 'application/json' }),
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                       razorpay_order_id: response.razorpay_order_id,
                       razorpay_payment_id: response.razorpay_payment_id,
@@ -2719,9 +2741,9 @@
       if (!att) return;
 
       try {
-        await fetch(`/api/exams/attempts/${att.attemptId}/answer`, {
+        await this.fetchWithAuth(`/api/exams/attempts/${att.attemptId}/answer`, {
           method: 'POST',
-          headers: this.getAuthHeaders({ 'Content-Type': 'application/json' }),
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             sessionToken: att.sessionToken,
             questionIndex,
@@ -2809,9 +2831,9 @@
       if (!att) return;
 
       try {
-        const res = await fetch(`/api/exams/attempts/${att.attemptId}/submit`, {
+        const res = await this.fetchWithAuth(`/api/exams/attempts/${att.attemptId}/submit`, {
           method: 'POST',
-          headers: this.getAuthHeaders({ 'Content-Type': 'application/json' }),
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ sessionToken: att.sessionToken })
         });
 
@@ -2823,9 +2845,7 @@
         }
 
         // Fetch post-submission review
-        const revRes = await fetch(`/api/exams/attempts/${att.attemptId}/review?sessionToken=${att.sessionToken}`, {
-          headers: this.getAuthHeaders()
-        });
+        const revRes = await this.fetchWithAuth(`/api/exams/attempts/${att.attemptId}/review?sessionToken=${att.sessionToken}`);
         const revData = await revRes.json();
 
         if (this.calculator) this.calculator.hide();

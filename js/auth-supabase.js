@@ -33,6 +33,7 @@
       this.gisInitialized = false;
       this.gisPrompted = false;
       this.gisInitPromise = null;
+      this._refreshPromise = null;
 
       // Synchronously restore existing session from localStorage to eliminate async startup race conditions
       this._restoreSessionSynchronously();
@@ -215,10 +216,16 @@
                 } else {
                   console.warn('[BioBuddy Auth] Unverified Google email on session check; signing out safely.');
                   try { await this.client.auth.signOut(); } catch (_) {}
+                  this._clearAuthStorage();
                   this.session = null;
                   this.user = null;
                   this.oauthError = 'Access Denied: Your Google account email is not verified. Please verify your email with Google or sign in with a verified account.';
                 }
+              } else if (!sessionErr && sessionData && !sessionData.session) {
+                // Supabase explicitly reports no active session (e.g., revoked or expired refresh token)
+                this._clearAuthStorage();
+                this.session = null;
+                this.user = null;
               }
 
               // Listen for real-time auth changes
@@ -384,6 +391,169 @@
         this._restoreSessionSynchronously();
       }
       return (this.session && this.session.access_token) ? this.session.access_token : null;
+    }
+
+    _decodeJwtExpMs(token) {
+      if (!token || typeof token !== 'string') return null;
+      try {
+        const parts = token.split('.');
+        if (parts.length < 2) return null;
+        let b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4) b64 += '=';
+        const json = (typeof atob === 'function')
+          ? atob(b64)
+          : Buffer.from(b64, 'base64').toString('utf8');
+        const payload = JSON.parse(json);
+        return typeof payload.exp === 'number' ? payload.exp * 1000 : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    isTokenExpiringSoon(token, bufferSeconds = 60) {
+      if (!token) return true;
+      const expMs = this._decodeJwtExpMs(token);
+      if (!expMs) return false; // Non-JWT mock tokens in tests
+      return expMs <= (Date.now() + bufferSeconds * 1000);
+    }
+
+    _persistSessionToStorage(session) {
+      if (!session || typeof root === 'undefined' || !root.localStorage) return;
+      try {
+        let targetKey = null;
+        for (let i = 0; i < root.localStorage.length; i++) {
+          const k = root.localStorage.key(i);
+          if (k && k.startsWith('sb-') && k.endsWith('-auth-token')) {
+            targetKey = k;
+            break;
+          }
+        }
+        if (!targetKey && this.config && this.config.url) {
+          const m = this.config.url.match(/^https?:\/\/([a-z0-9-]+)\.supabase\.co/i);
+          if (m) targetKey = `sb-${m[1]}-auth-token`;
+        }
+        if (targetKey) {
+          root.localStorage.setItem(targetKey, JSON.stringify(session));
+        }
+      } catch (_) {}
+    }
+
+    _clearAuthStorage() {
+      try {
+        if (typeof root !== 'undefined' && root.localStorage) {
+          const toRemove = [];
+          for (let i = 0; i < root.localStorage.length; i++) {
+            const k = root.localStorage.key(i);
+            if (!k) continue;
+            if (
+              (k.startsWith('sb-') && (k.endsWith('-auth-token') || k.includes('code-verifier'))) ||
+              k === 'supabase.auth.token' ||
+              k === 'biobuddy_scholar_profile' ||
+              k === 'biobuddy_last_sync'
+            ) {
+              toRemove.push(k);
+            }
+          }
+          toRemove.forEach((k) => root.localStorage.removeItem(k));
+        }
+      } catch (_) {}
+      try {
+        if (typeof root !== 'undefined' && root.sessionStorage) {
+          root.sessionStorage.removeItem('biobuddy_pending_nav');
+          root.sessionStorage.removeItem('biobuddy_pending_protected_nav');
+          root.sessionStorage.removeItem('biobuddy_google_nonce');
+        }
+      } catch (_) {}
+    }
+
+    async getValidAccessToken(forceRefresh = false) {
+      const currentToken = this.getToken();
+      if (currentToken && !forceRefresh && !this.isTokenExpiringSoon(currentToken, 60)) {
+        return currentToken;
+      }
+
+      if (this._refreshPromise) {
+        return this._refreshPromise;
+      }
+
+      this._refreshPromise = (async () => {
+        try {
+          await this.ensureInitialized();
+
+          // Re-check after init (getSession inside init may already have refreshed)
+          const postInitToken = this.getToken();
+          if (postInitToken && !forceRefresh && !this.isTokenExpiringSoon(postInitToken, 60)) {
+            return postInitToken;
+          }
+
+          if (this.client && this.client.auth) {
+            const { data, error } = await this.client.auth.refreshSession();
+            if (!error && data && data.session && data.session.access_token) {
+              this.session = data.session;
+              this.user = data.session.user || this.user;
+              this._persistSessionToStorage(data.session);
+              this._dispatchAuthChange('TOKEN_REFRESHED');
+              return data.session.access_token;
+            }
+          } else if (this.config && this.config.url && this.config.anonKey && this.session && this.session.refresh_token) {
+            const res = await fetch(`${this.config.url}/auth/v1/token?grant_type=refresh_token`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'apikey': this.config.anonKey
+              },
+              body: JSON.stringify({ refresh_token: this.session.refresh_token })
+            });
+            if (res.ok) {
+              const refreshed = await res.json();
+              if (refreshed && refreshed.access_token) {
+                this.session = refreshed;
+                this.user = refreshed.user || this.user;
+                this._persistSessionToStorage(refreshed);
+                this._dispatchAuthChange('TOKEN_REFRESHED');
+                return refreshed.access_token;
+              }
+            }
+          }
+
+          // Refresh failed or refresh token expired/revoked
+          if (currentToken && !this.isTokenExpiringSoon(currentToken, 0) && !forceRefresh) {
+            return currentToken;
+          }
+
+          await this.signOut();
+          return null;
+        } catch (err) {
+          console.warn('[BioBuddy Auth] Token refresh failed:', err.message);
+          if (currentToken && !this.isTokenExpiringSoon(currentToken, 0) && !forceRefresh) {
+            return currentToken;
+          }
+          await this.signOut();
+          return null;
+        } finally {
+          this._refreshPromise = null;
+        }
+      })();
+
+      return this._refreshPromise;
+    }
+
+    async authorizedFetch(url, options = {}) {
+      const token = await this.getValidAccessToken(false);
+      const buildHeaders = (tok) => {
+        const h = { ...(options.headers || {}) };
+        if (tok) h['Authorization'] = `Bearer ${tok}`;
+        return h;
+      };
+
+      let res = await fetch(url, { ...options, headers: buildHeaders(token) });
+      if (res.status === 401) {
+        const freshToken = await this.getValidAccessToken(true);
+        if (freshToken && freshToken !== token) {
+          res = await fetch(url, { ...options, headers: buildHeaders(freshToken) });
+        }
+      }
+      return res;
     }
 
     getOAuthError() {
@@ -994,8 +1164,11 @@
     async signOut() {
       if (this.isConfigured() && this.client) {
         try {
-          await this.client.auth.signOut();
+          await this.client.auth.signOut({ scope: 'global' });
         } catch (e) {
+          try {
+            await this.client.auth.signOut();
+          } catch (_) {}
           console.warn('[BioBuddy Auth] Error signing out from Supabase:', e);
         }
       }
@@ -1003,7 +1176,9 @@
       this.session = null;
       this.user = null;
       this.gisPrompted = false;
+      this._refreshPromise = null;
       this.clearAuthNonce();
+      this._clearAuthStorage();
 
       // Disable GIS auto-select on sign-out to prevent immediate re-authentication
       const googleObj = (typeof root !== 'undefined' && root.google) || (typeof google !== 'undefined' ? google : null);

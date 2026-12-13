@@ -27,8 +27,25 @@
                 var meta = u.user_metadata || u.raw_user_meta_data;
                 var isExplicitlyUnverified = meta && (meta.email_verified === false || meta.email_verified === 'false');
                 if (!isExplicitlyUnverified) {
-                  isAuth = true;
-                  break;
+                  var refTok = (sess && sess.refresh_token) || parsed.refresh_token;
+                  var expOk = true;
+                  if (!refTok) {
+                    try {
+                      var jp = tok.split('.');
+                      if (jp.length >= 2) {
+                        var b64 = jp[1].replace(/-/g, '+').replace(/_/g, '/');
+                        while (b64.length % 4) b64 += '=';
+                        var dec = JSON.parse(atob(b64));
+                        if (dec && typeof dec.exp === 'number' && dec.exp * 1000 <= Date.now()) {
+                          expOk = false;
+                        }
+                      }
+                    } catch (_) {}
+                  }
+                  if (expOk) {
+                    isAuth = true;
+                    break;
+                  }
                 }
               }
             }
@@ -36,8 +53,7 @@
         }
       } catch (e) {}
 
-      if (!isAuth) {
-        // Unauthenticated visitor: preserve requested destination and redirect immediately to /login
+      function redirectToLogin() {
         try {
           var p = window.location.pathname;
           if (p && p !== '/' && p !== '/index.html' && p !== '/dashboard') {
@@ -48,6 +64,32 @@
         } catch (_) {}
         window.location.replace('/login');
       }
+
+      if (!isAuth) {
+        redirectToLogin();
+      }
+
+      // Prevent browser Back button (bfcache) from showing protected content after logout
+      window.addEventListener('pageshow', function(ev) {
+        if (ev && ev.persisted) {
+          var stillHasToken = false;
+          try {
+            for (var j = 0; j < localStorage.length; j++) {
+              var lk = localStorage.key(j);
+              if (lk && ((lk.indexOf('sb-') === 0 && lk.indexOf('-auth-token') !== -1) || lk === 'supabase.auth.token')) {
+                var lv = localStorage.getItem(lk);
+                if (lv && lv.indexOf('access_token') !== -1) {
+                  stillHasToken = true;
+                  break;
+                }
+              }
+            }
+          } catch (_) {}
+          if (!stillHasToken) {
+            window.location.replace('/login');
+          }
+        }
+      });
     })();
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content">
@@ -123,8 +165,8 @@
   <script src="js/theme-engine.js?v=4.2.1"></script>
 
   <!-- BioBuddy Standard Theme & Global Stylesheets (Theme stylesheet loaded last for highest cascade precedence) -->
-  <link rel="stylesheet" href="css/style.css?v=4.3.6">
-  <link rel="stylesheet" href="css/study-material.css?v=4.1.1">
+  <link rel="stylesheet" href="css/style.css?v=4.3.7">
+  <link rel="stylesheet" href="css/study-material.css?v=4.1.2">
   <link rel="stylesheet" href="css/theme.css?v=4.3.0">
 
   <!-- KaTeX for Scientific Formula and Equation Rendering (non-render-blocking) -->
@@ -4151,7 +4193,7 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <!-- Supabase Cloud Auth & Database Client -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/auth-supabase.js?v=2.7.4"></script>
+  <script src="js/auth-supabase.js?v=2.7.5"></script>
   <script src="js/gamification.js?v=2.1.0"></script>
   <script src="js/equipment-data.js?v=2.1.0"></script>
   <script src="js/diagrams-data.js?v=2.1.0"></script>
@@ -4201,7 +4243,7 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
   <script src="js/exam-data.js?v=3.0.0"></script>
   <script src="js/scientific-calculator.js?v=3.0.0"></script>
   <script src="js/pdf.min.js?v=3.11.174"></script>
-  <script src="js/exam-prep.js?v=3.2.3"></script>
+  <script src="js/exam-prep.js?v=3.2.4"></script>
   <script src="js/admin-dashboard.js?v=3.4.0"></script>
   <script src="js/study-material/curriculum-data.js?v=2.0.0"></script>
   <script src="js/study-material/chapters-content.js?v=2.0.0"></script>
@@ -4212,7 +4254,7 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
   <script src="js/study-material/chapters-pack-med-imm.js?v=2.1.0"></script>
   <script src="js/study-material/chapters-pack-app-agri.js?v=2.1.0"></script>
   <script src="js/study-material/study-material-engine.js?v=2.0.0"></script>
-  <script src="js/app.js?v=3.9.11"></script>
+  <script src="js/app.js?v=3.9.12"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {

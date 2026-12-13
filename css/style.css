@@ -24371,3 +24371,282 @@ textarea:focus {
     text-align: center;
   }
 }
+
+/* ============================================================================
+   DARK / NIGHT MODE — PROFESSIONAL MONOCHROME WHITE & CHARCOAL SYSTEM
+   Applies ONLY to [data-theme="night"] / [data-theme="dark"] / .night-theme.
+   Light Mode and Study Mode remain completely untouched.
+   ============================================================================ */
+[data-theme="night"],
+[data-theme="dark"],
+.night-theme,
+.dark-theme {
+  --bg-app: #09090b;
+  --bg-surface: #141417;
+  --bg-card: #18181b;
+  --bg-subtle: #1e1e24;
+  --bg-soft: #1a1a20;
+  --bg-hover: rgba(255, 255, 255, 0.06);
+  --bg-sidebar: #0c0c0f;
+  --text-main: #f4f4f5;
+  --text-secondary: #d4d4d8;
+  --text-muted: #a1a1aa;
+  --text-light: #d4d4d8;
+  --border-subtle: #27272a;
+  --border-color: #2e2e36;
+  --border-strong: #3f3f46;
+  --color-primary: #e4e4e7;
+  --color-primary-hover: #ffffff;
+  --color-primary-accent: #e4e4e7;
+  --color-primary-light: #27272a;
+  --color-primary-subtle: rgba(255, 255, 255, 0.08);
+  --color-primary-border: #3f3f46;
+  --color-emerald: #e4e4e7;
+  --color-emerald-light: rgba(255, 255, 255, 0.08);
+  --toast-bg: #141417;
+  --toast-text: #f4f4f5;
+  --toast-border: #3f3f46;
+  --toast-icon-color: #f4f4f5;
+}
+
+/* Monochrome White/Light-Gray Icons across Dashboard, Sidebar, Bottom Nav, Lab, Career Hub & Library */
+[data-theme="night"] .nav-icon,
+[data-theme="dark"] .nav-icon,
+[data-theme="night"] .nav-icon svg,
+[data-theme="dark"] .nav-icon svg,
+[data-theme="night"] .mobile-bottom-item svg,
+[data-theme="dark"] .mobile-bottom-item svg,
+[data-theme="night"] .feature-card-icon,
+[data-theme="dark"] .feature-card-icon,
+[data-theme="night"] .card-icon,
+[data-theme="dark"] .card-icon,
+[data-theme="night"] .career-card-icon,
+[data-theme="dark"] .career-card-icon,
+[data-theme="night"] .section-icon,
+[data-theme="dark"] .section-icon,
+[data-theme="night"] .badge-icon,
+[data-theme="dark"] .badge-icon,
+[data-theme="night"] .chip-icon,
+[data-theme="dark"] .chip-icon,
+[data-theme="night"] .mode-card-icon,
+[data-theme="dark"] .mode-card-icon,
+[data-theme="night"] .stat-icon,
+[data-theme="dark"] .stat-icon,
+[data-theme="night"] .equipment-icon,
+[data-theme="dark"] .equipment-icon,
+[data-theme="night"] .diagram-icon,
+[data-theme="dark"] .diagram-icon,
+[data-theme="night"] .paywall-check-icon,
+[data-theme="dark"] .paywall-check-icon,
+[data-theme="night"] .paywall-clock-icon,
+[data-theme="dark"] .paywall-clock-icon {
+  color: #e4e4e7 !important;
+  stroke: currentColor;
+}
+
+/* Active Sidebar Navigation: Neutral Charcoal with White Icon & Text */
+[data-theme="night"] .nav-link.active,
+[data-theme="dark"] .nav-link.active {
+  background-color: #27272a !important;
+  color: #ffffff !important;
+  border-color: #3f3f46 !important;
+  box-shadow: none !important;
+}
+
+[data-theme="night"] .nav-link.active .nav-icon,
+[data-theme="dark"] .nav-link.active .nav-icon,
+[data-theme="night"] .nav-link.active svg,
+[data-theme="dark"] .nav-link.active svg {
+  color: #ffffff !important;
+}
+
+[data-theme="night"] .nav-badge,
+[data-theme="dark"] .nav-badge {
+  background: #27272a !important;
+  color: #e4e4e7 !important;
+  border: 1px solid #3f3f46 !important;
+}
+
+/* Mobile Bottom Navigation: Charcoal & Monochrome White/Gray */
+[data-theme="night"] .mobile-bottom-nav,
+[data-theme="dark"] .mobile-bottom-nav {
+  background: rgba(12, 12, 15, 0.96) !important;
+  border-top-color: #27272a !important;
+  box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.45) !important;
+}
+
+[data-theme="night"] .mobile-bottom-item,
+[data-theme="dark"] .mobile-bottom-item {
+  color: #a1a1aa !important;
+}
+
+[data-theme="night"] .mobile-bottom-item.active,
+[data-theme="dark"] .mobile-bottom-item.active {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-radius: 10px;
+}
+
+[data-theme="night"] .mobile-bottom-item.active svg,
+[data-theme="dark"] .mobile-bottom-item.active svg {
+  color: #ffffff !important;
+}
+
+/* Remove Green Neon Outlines, Glows & Accents on Cards, Career Hub, Hero & Badges */
+[data-theme="night"] .welcome-hero,
+[data-theme="dark"] .welcome-hero,
+[data-theme="night"] .career-hero-banner,
+[data-theme="dark"] .career-hero-banner,
+[data-theme="night"] .career-card,
+[data-theme="dark"] .career-card,
+[data-theme="night"] .career-role-card,
+[data-theme="dark"] .career-role-card,
+[data-theme="night"] .exam-hero-card,
+[data-theme="dark"] .exam-hero-card,
+[data-theme="night"] .dashboard-card,
+[data-theme="dark"] .dashboard-card,
+[data-theme="night"] .panel-card,
+[data-theme="dark"] .panel-card,
+[data-theme="night"] .equipment-card,
+[data-theme="dark"] .equipment-card,
+[data-theme="night"] .diagram-card,
+[data-theme="dark"] .diagram-card,
+[data-theme="night"] .qbank-card,
+[data-theme="dark"] .qbank-card,
+[data-theme="night"] .arcade-card,
+[data-theme="dark"] .arcade-card,
+[data-theme="night"] .exam-mode-card,
+[data-theme="dark"] .exam-mode-card,
+[data-theme="night"] .paywall-price-card,
+[data-theme="dark"] .paywall-price-card {
+  background: #141417 !important;
+  border-color: #2e2e36 !important;
+  box-shadow: none !important;
+}
+
+[data-theme="night"] .exam-hero-card,
+[data-theme="dark"] .exam-hero-card,
+[data-theme="night"] .exam-theme-gate,
+[data-theme="dark"] .exam-theme-gate,
+[data-theme="night"] .exam-theme-csir,
+[data-theme="dark"] .exam-theme-csir {
+  border-left-color: #52525b !important;
+}
+
+[data-theme="night"] .hero-tag,
+[data-theme="dark"] .hero-tag,
+[data-theme="night"] .exam-badge-tag,
+[data-theme="dark"] .exam-badge-tag,
+[data-theme="night"] .custom-pass-pill,
+[data-theme="dark"] .custom-pass-pill,
+[data-theme="night"] .mode-icon-wrapper,
+[data-theme="dark"] .mode-icon-wrapper,
+[data-theme="night"] .mode-icon-emerald,
+[data-theme="dark"] .mode-icon-emerald {
+  background: #27272a !important;
+  color: #e4e4e7 !important;
+  border-color: #3f3f46 !important;
+  box-shadow: none !important;
+}
+
+/* Primary Buttons & Active Tabs: Neutral Dark Charcoal with Readable White Text */
+[data-theme="night"] .btn-primary,
+[data-theme="dark"] .btn-primary,
+[data-theme="night"] .btn-sm.primary,
+[data-theme="dark"] .btn-sm.primary,
+[data-theme="night"] .btn-sm.btn-primary,
+[data-theme="dark"] .btn-sm.btn-primary,
+[data-theme="night"] .excel-toolbar .btn-sm.primary,
+[data-theme="dark"] .excel-toolbar .btn-sm.primary,
+[data-theme="night"] .graph-data-controls .btn-sm.primary,
+[data-theme="dark"] .graph-data-controls .btn-sm.primary,
+[data-theme="night"] .search-btn,
+[data-theme="dark"] .search-btn,
+[data-theme="night"] .category-tab-btn.active,
+[data-theme="dark"] .category-tab-btn.active,
+[data-theme="night"] .qbank-start-btn,
+[data-theme="dark"] .qbank-start-btn,
+[data-theme="night"] .career-module-tab.active,
+[data-theme="dark"] .career-module-tab.active,
+[data-theme="night"] .guidance-subtab-btn.active,
+[data-theme="dark"] .guidance-subtab-btn.active,
+[data-theme="night"] .arcade-play-btn,
+[data-theme="dark"] .arcade-play-btn,
+[data-theme="night"] .lb-tab-btn.active,
+[data-theme="dark"] .lb-tab-btn.active,
+[data-theme="night"] .continue-resume-btn,
+[data-theme="dark"] .continue-resume-btn,
+[data-theme="night"] .btn-seq-op.primary,
+[data-theme="dark"] .btn-seq-op.primary,
+[data-theme="night"] .ai-send-btn,
+[data-theme="dark"] .ai-send-btn,
+[data-theme="night"] .btn-gate-direct-practice,
+[data-theme="dark"] .btn-gate-direct-practice,
+[data-theme="night"] .btn-direct-mock,
+[data-theme="dark"] .btn-direct-mock,
+[data-theme="night"] .btn-hero-mock,
+[data-theme="dark"] .btn-hero-mock,
+[data-theme="night"] #btnSubmitQotdAnswer,
+[data-theme="dark"] #btnSubmitQotdAnswer,
+[data-theme="night"] .paywall-pay-btn,
+[data-theme="dark"] .paywall-pay-btn {
+  background: #27272a !important;
+  border: 1px solid #52525b !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+[data-theme="night"] .btn-primary:hover,
+[data-theme="dark"] .btn-primary:hover,
+[data-theme="night"] .search-btn:hover,
+[data-theme="dark"] .search-btn:hover,
+[data-theme="night"] .qbank-start-btn:hover,
+[data-theme="dark"] .qbank-start-btn:hover,
+[data-theme="night"] .arcade-play-btn:hover,
+[data-theme="dark"] .arcade-play-btn:hover,
+[data-theme="night"] .continue-resume-btn:hover,
+[data-theme="dark"] .continue-resume-btn:hover,
+[data-theme="night"] .ai-send-btn:hover,
+[data-theme="dark"] .ai-send-btn:hover,
+[data-theme="night"] .btn-gate-direct-practice:hover,
+[data-theme="dark"] .btn-gate-direct-practice:hover,
+[data-theme="night"] .btn-direct-mock:hover,
+[data-theme="dark"] .btn-direct-mock:hover,
+[data-theme="night"] .btn-hero-mock:hover,
+[data-theme="dark"] .btn-hero-mock:hover,
+[data-theme="night"] #btnSubmitQotdAnswer:hover,
+[data-theme="dark"] #btnSubmitQotdAnswer:hover,
+[data-theme="night"] .paywall-pay-btn:hover,
+[data-theme="dark"] .paywall-pay-btn:hover {
+  background: #3f3f46 !important;
+  border-color: #71717a !important;
+  color: #ffffff !important;
+}
+
+/* Preserve Semantic Status Colors (Errors, Warnings, Success) */
+[data-theme="night"] .badge-success,
+[data-theme="dark"] .badge-success,
+[data-theme="night"] .practice-pass-status.status-active,
+[data-theme="dark"] .practice-pass-status.status-active {
+  background: rgba(16, 185, 129, 0.16) !important;
+  color: #34d399 !important;
+  border-color: rgba(52, 211, 153, 0.35) !important;
+}
+
+[data-theme="night"] .badge-danger,
+[data-theme="dark"] .badge-danger,
+[data-theme="night"] .paywall-status-banner.is-error,
+[data-theme="dark"] .paywall-status-banner.is-error {
+  background: rgba(239, 68, 68, 0.16) !important;
+  color: #fca5a5 !important;
+  border-color: rgba(248, 113, 113, 0.35) !important;
+}
+
+[data-theme="night"] .badge-warning,
+[data-theme="dark"] .badge-warning,
+[data-theme="night"] .paywall-status-banner.is-warning,
+[data-theme="dark"] .paywall-status-banner.is-warning {
+  background: rgba(245, 158, 11, 0.16) !important;
+  color: #fcd34d !important;
+  border-color: rgba(251, 191, 36, 0.35) !important;
+}

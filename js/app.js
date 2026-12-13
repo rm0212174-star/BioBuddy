@@ -5391,6 +5391,7 @@ document.addEventListener('DOMContentLoaded', () => {
     pendingProtectedNavigation = null;
     try {
       sessionStorage.removeItem('biobuddy_pending_protected_nav');
+      sessionStorage.removeItem('biobuddy_pending_nav');
     } catch (_) {}
 
     if (window.BioBuddyAuth) {
@@ -5401,6 +5402,9 @@ document.addEventListener('DOMContentLoaded', () => {
     renderProfile();
     switchView('login');
     showToast('Signed out. Returned to Sign In screen.', '👋', 3000);
+    if (typeof window !== 'undefined' && window.location && typeof window.location.replace === 'function') {
+      window.location.replace('/login');
+    }
   }
 
   if (authSignOutBtn) {
@@ -5446,6 +5450,28 @@ document.addEventListener('DOMContentLoaded', () => {
       const isStillAuth = Boolean(window.BioBuddyAuth && window.BioBuddyAuth.isAuthenticated());
       if (!isStillAuth && PROTECTED_VIEWS.has(currentViewName)) {
         switchView('login');
+      }
+    }
+  });
+
+  // Cross-tab logout sync & bfcache (browser Back button) protection
+  window.addEventListener('storage', (e) => {
+    if (e && e.key && ((e.key.startsWith('sb-') && e.key.endsWith('-auth-token')) || e.key === 'supabase.auth.token') && !e.newValue) {
+      if (window.BioBuddyAuth) {
+        window.BioBuddyAuth.session = null;
+        window.BioBuddyAuth.user = null;
+      }
+      if (typeof window !== 'undefined' && window.location) {
+        window.location.replace('/login');
+      }
+    }
+  });
+
+  window.addEventListener('pageshow', (e) => {
+    if (e && e.persisted) {
+      const isStillAuth = Boolean(window.BioBuddyAuth && window.BioBuddyAuth.isAuthenticated());
+      if (!isStillAuth && typeof window !== 'undefined' && window.location) {
+        window.location.replace('/login');
       }
     }
   });
