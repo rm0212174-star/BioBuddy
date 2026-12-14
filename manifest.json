@@ -3,7 +3,7 @@
   "short_name": "BioBuddy",
   "id": "/",
   "description": "Academic Biotechnology & Life Sciences Learning Platform. Master lab equipment, verified diagrams, scholarly research, and practice curriculum.",
-  "start_url": "/index.html",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",

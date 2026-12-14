@@ -85,6 +85,21 @@ async function runStaticSecurityTests() {
       assert.ok(!res.body.includes('GEMINI_API_KEY'), 'Must not leak .env contents');
     });
 
+    await test('Serves /.well-known/assetlinks.json with 200 OK and JSON MIME type for Android TWA', async () => {
+      const res = await makeRequest('GET', '/.well-known/assetlinks.json');
+      assert.strictEqual(res.status, 200, `Expected 200, got ${res.status}`);
+      assert.ok((res.headers['content-type'] || '').includes('application/json'), 'Expected JSON content-type');
+      const parsed = JSON.parse(res.body);
+      assert.ok(Array.isArray(parsed) && parsed[0].target.package_name === 'com.biobuddy.app');
+    });
+
+    await test('Serves /delete-account with 200 OK and HTML MIME type for Play Store compliance', async () => {
+      const res = await makeRequest('GET', '/delete-account');
+      assert.strictEqual(res.status, 200, `Expected 200, got ${res.status}`);
+      assert.ok((res.headers['content-type'] || '').includes('text/html'), 'Expected HTML content-type');
+      assert.ok(res.body.includes('Account &amp; Data Deletion'));
+    });
+
     await test('Blocks access to .env variations (.env.example, .env.local) with 404', async () => {
       const resExample = await makeRequest('GET', '/.env.example');
       assert.strictEqual(resExample.status, 404, `Expected 404, got ${resExample.status}`);

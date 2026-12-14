@@ -6944,6 +6944,7 @@ const ALLOWED_ROOT_FILES = new Set([
   'privacy.html',
   'terms.html',
   'contact.html',
+  'delete-account.html',
   'manifest.json',
   'sw.js',
   'favicon.ico',
@@ -7112,6 +7113,8 @@ function serveStatic(req, res, parsedUrl) {
     normalizedPathname = '/terms.html';
   } else if (normalizedPathname === '/contact' || normalizedPathname === '/contact/') {
     normalizedPathname = '/contact.html';
+  } else if (normalizedPathname === '/delete-account' || normalizedPathname === '/delete-account/') {
+    normalizedPathname = '/delete-account.html';
   }
 
   // Strip leading slashes to prevent absolute path resolution issues
@@ -7140,7 +7143,8 @@ function serveStatic(req, res, parsedUrl) {
   const segments = relLower.split('/').filter(Boolean);
 
   // Check A: Block dotfiles and hidden directory segments (e.g. .env, .git, .gitignore, .github)
-  if (segments.some(seg => seg.startsWith('.'))) {
+  // Exception: explicitly allow /.well-known/assetlinks.json for Android TWA Digital Asset Links verification.
+  if (segments.some(seg => seg.startsWith('.')) && relLower !== '.well-known/assetlinks.json') {
     return sendStaticError(req, res, 404, 'Not Found');
   }
 
@@ -7167,15 +7171,16 @@ function serveStatic(req, res, parsedUrl) {
   }
 
   // Check F: Block non-manifest .json files (e.g. package.json, tsconfig.json)
-  if (ext === '.json' && relLower !== 'manifest.json') {
+  if (ext === '.json' && relLower !== 'manifest.json' && relLower !== '.well-known/assetlinks.json') {
     return sendStaticError(req, res, 404, 'Not Found');
   }
 
   // 6. Whitelist Validation for Public Files & Directories
   const isAllowedRootFile = segments.length <= 1 && ALLOWED_ROOT_FILES.has(segments[0] || '');
   const isAllowedPublicDir = segments.length >= 2 && ALLOWED_PUBLIC_DIRS.has(segments[0]);
+  const isAllowedAssetlinks = relLower === '.well-known/assetlinks.json';
 
-  if (!isAllowedRootFile && !isAllowedPublicDir) {
+  if (!isAllowedRootFile && !isAllowedPublicDir && !isAllowedAssetlinks) {
     // If not in allowed root files or allowed dirs, check if this is an SPA extensionless route
     if (!ext) {
       // Fallback to index.html for legitimate SPA routes

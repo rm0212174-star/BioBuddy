@@ -458,10 +458,11 @@
                 <button type="button" class="btn btn-secondary btn-hero-syllabus" id="heroViewSyllabusBtn">
                   <span data-lucide="file-text" class="btn-icon"></span> View Official Syllabus PDF
                 </button>
+                ${(!this.isAndroidTwa() || this.hasActiveCustomPass(this.activeExam)) ? `
                 <button type="button" class="btn btn-outline btn-hero-filter" id="heroCustomFilterBtn">
                   <span data-lucide="sliders" class="btn-icon"></span> Custom Practice Options
                   <span class="custom-pass-pill ${this.hasActiveCustomPass(this.activeExam) ? 'is-active' : ''}" id="customPracticePassBadge">${this.hasActiveCustomPass(this.activeExam) ? 'Pass Active Today' : '₹20/day'}</span>
-                </button>
+                </button>` : ''}
               </div>
             </div>
           </section>
@@ -1767,7 +1768,31 @@
       }
     }
 
+    isAndroidTwa() {
+      try {
+        if (root.location && typeof root.location.search === 'string') {
+          const sp = new URLSearchParams(root.location.search);
+          if (sp.get('source') === 'twa') {
+            sessionStorage.setItem('biobuddy_twa_app', '1');
+            return true;
+          }
+        }
+        if (sessionStorage.getItem('biobuddy_twa_app') === '1') return true;
+        if (document.referrer && document.referrer.startsWith('android-app://')) {
+          sessionStorage.setItem('biobuddy_twa_app', '1');
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    }
+
     openCustomPracticePaywallModal(initialParams = {}) {
+      if (this.isAndroidTwa()) {
+        if (typeof root.showToast === 'function') {
+          root.showToast('In-app purchases are not available in this Android version. All full mocks and 50-question subject practices are free.', 'ℹ️', 4500);
+        }
+        return;
+      }
       const isGate = this.activeExam === 'gate-xl';
       const existing = document.getElementById('customPracticePaywallOverlay');
       if (existing) existing.remove();
