@@ -634,7 +634,7 @@
 
                 <div class="gate-subject-footer">
                   <button type="button" class="btn btn-primary btn-sm btn-gate-direct-practice" data-gate-code="${s.code}">
-                    Start Practice (10 Qs) &rarr;
+                    Start Practice &rarr;
                   </button>
                   <button type="button" class="btn btn-outline btn-sm btn-view-section-syllabus" data-section-code="${s.code}">
                     Syllabus PDF
@@ -684,7 +684,7 @@
 
                   <div class="gate-subject-footer">
                     <button type="button" class="btn btn-primary btn-sm btn-gate-direct-practice" data-gate-code="${s.code}">
-                      Start Practice (10 Qs) &rarr;
+                      Start Practice &rarr;
                     </button>
                     <button type="button" class="btn btn-outline btn-sm btn-view-section-syllabus" data-section-code="${s.code}">
                       Syllabus

@@ -15940,12 +15940,16 @@ table, .comparison-matrix-table, .opportunity-table {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 .gate-badge-wrap {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 0.5rem;
+  min-width: 0;
 }
 
 .gate-code-badge {
@@ -15956,6 +15960,8 @@ table, .comparison-matrix-table, .opportunity-table {
   background: #eff6ff;
   color: #1d4ed8;
   border: 1px solid #bfdbfe;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .gate-verified-count-tag {
@@ -18289,7 +18295,7 @@ textarea:focus {
 
 .gate-compulsory-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 460px));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 460px));
   gap: 1.25rem;
   margin-bottom: 2rem;
   justify-content: start;
@@ -18316,6 +18322,8 @@ textarea:focus {
   background: var(--color-primary-light, #f0fdfa);
   color: var(--color-primary-hover, #0f766e);
   border: 1px solid var(--color-primary-border, #99f6e4);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .csir-part-a-card {
@@ -18474,6 +18482,8 @@ textarea:focus {
   background: var(--color-primary-light, #f0fdfa);
   color: var(--color-primary, #0d9488);
   border: 1px solid var(--color-primary-border, #99f6e4);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .gate-verified-count-tag {
@@ -18505,10 +18515,27 @@ textarea:focus {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: auto;
   padding-top: 0.85rem;
   border-top: 1px solid var(--border-color, #e2e8f0);
+}
+
+.gate-subject-footer .btn {
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.gate-subject-card {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.gate-verified-count-tag {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* Syllabus In-App Modal Overhaul */
