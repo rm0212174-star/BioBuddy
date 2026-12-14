@@ -301,13 +301,25 @@
     .login-legal-links {
       text-align: center;
       font-size: 0.8rem;
-      color: var(--text-secondary, #a1a1aa);
+      color: var(--text-secondary, #475569);
+      line-height: 1.8;
     }
 
     .login-legal-links a {
-      color: var(--link-color, #5eead4);
+      color: #0f766e;
+      font-weight: 500;
       text-decoration: none;
-      margin: 0 0.5rem;
+      margin: 0 0.35rem;
+      white-space: nowrap;
+    }
+
+    [data-theme="night"] .login-legal-links a,
+    [data-theme="dark"] .login-legal-links a {
+      color: #5eead4;
+    }
+
+    [data-theme="study"] .login-legal-links a {
+      color: #0f766e;
     }
 
     .login-legal-links a:hover {
