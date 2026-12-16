@@ -235,7 +235,9 @@
           const badgeEl = document.getElementById('customPracticePassBadge');
           if (badgeEl) {
             const active = this.hasActiveCustomPass(this.activeExam);
-            badgeEl.textContent = active ? 'Pass Active Today' : '₹20/day';
+            const pass = this.entitlementSummary && this.entitlementSummary.passes && this.entitlementSummary.passes[this.activeExam];
+            const isAdminBypass = Boolean(pass && pass.entitlement && pass.entitlement.source === 'admin_bypass');
+            badgeEl.textContent = isAdminBypass ? 'Admin Access' : (active ? 'Pass Active Today' : '₹20/day');
             badgeEl.classList.toggle('is-active', active);
           }
           return data;
@@ -461,7 +463,7 @@
                 ${(!this.isAndroidTwa() || this.hasActiveCustomPass(this.activeExam)) ? `
                 <button type="button" class="btn btn-outline btn-hero-filter" id="heroCustomFilterBtn">
                   <span data-lucide="sliders" class="btn-icon"></span> Custom Practice Options
-                  <span class="custom-pass-pill ${this.hasActiveCustomPass(this.activeExam) ? 'is-active' : ''}" id="customPracticePassBadge">${this.hasActiveCustomPass(this.activeExam) ? 'Pass Active Today' : '₹20/day'}</span>
+                  <span class="custom-pass-pill ${this.hasActiveCustomPass(this.activeExam) ? 'is-active' : ''}" id="customPracticePassBadge">${(this.entitlementSummary && this.entitlementSummary.passes && this.entitlementSummary.passes[this.activeExam] && this.entitlementSummary.passes[this.activeExam].entitlement && this.entitlementSummary.passes[this.activeExam].entitlement.source === 'admin_bypass') ? 'Admin Access' : (this.hasActiveCustomPass(this.activeExam) ? 'Pass Active Today' : '₹20/day')}</span>
                 </button>` : ''}
               </div>
             </div>

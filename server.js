@@ -4714,6 +4714,11 @@ function getAdminEmails() {
   );
 }
 
+function isAdminEmailAddress(email) {
+  if (!email || typeof email !== 'string') return false;
+  return getAdminEmails().has(email.trim().toLowerCase());
+}
+
 /**
  * Returns the exact UTC Date corresponding to midnight IST (UTC+5:30) 'daysAgo' days in past.
  */
@@ -6422,14 +6427,17 @@ async function handleExamCustomTestGenerate(req, res) {
     if (!examType) {
       return sendJson(req, res, 400, { ok: false, error: 'INVALID_EXAM_TYPE', message: 'Invalid exam type for Custom Practice.' });
     }
-    const activePass = await serverPaymentService.getActiveEntitlement(userCtx.userId, examType);
-    if (!activePass) {
-      return sendJson(req, res, 402, {
-        ok: false,
-        error: 'CUSTOM_PRACTICE_PASS_REQUIRED',
-        examType,
-        message: 'An active ₹20 Daily Practice Pass (valid until 12:00 AM IST tonight) is required for Custom Practice.'
-      });
+    const isAdminUser = isAdminEmailAddress(auth && auth.user ? auth.user.email : '');
+    if (!isAdminUser) {
+      const activePass = await serverPaymentService.getActiveEntitlement(userCtx.userId, examType);
+      if (!activePass) {
+        return sendJson(req, res, 402, {
+          ok: false,
+          error: 'CUSTOM_PRACTICE_PASS_REQUIRED',
+          examType,
+          message: 'An active ₹20 Daily Practice Pass (valid until 12:00 AM IST tonight) is required for Custom Practice.'
+        });
+      }
     }
   }
 
@@ -6672,6 +6680,12 @@ async function handlePaymentEntitlements(req, res) {
   if (!auth) return;
   const userId = auth.user.sub || auth.user.id;
   const summary = await serverPaymentService.getStudentEntitlementSummary(userId);
+  if (isAdminEmailAddress(auth.user.email)) {
+    summary.isAdminBypass = true;
+    summary.passes = summary.passes || {};
+    summary.passes['csir-net'] = { active: true, entitlement: { status: 'active', source: 'admin_bypass', examType: 'csir-net' } };
+    summary.passes['gate-xl'] = { active: true, entitlement: { status: 'active', source: 'admin_bypass', examType: 'gate-xl' } };
+  }
   return sendJson(req, res, 200, summary);
 }
 
