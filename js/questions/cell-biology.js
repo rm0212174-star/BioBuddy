@@ -17,17 +17,17 @@ window.BIOBUDDY_QUESTION_BANK["cell-biology"] = {
     "options": [
       "Rigid protein monolayer sandwiched between carbohydrates",
       "Phospholipid bilayer with embedded and peripheral proteins",
-      "Covalent polysaccharide matrix with interspersed sterols",
-      "Triglyceride polymer lattice with superficial glycoproteins"
+      "Covalent polysaccharide matrix with sterols",
+      "Triglyceride polymer lattice with glycoproteins"
     ],
     "correct": 1,
-    "explanation": "The Singer-Nicolson model depicts biological membranes as a fluid, two-dimensional bilayer of amphipathic phospholipids in which integral proteins are embedded and peripheral proteins are transiently associated.",
+    "explanation": "The Singer-Nicolson fluid mosaic model describes membranes as a fluid phospholipid bilayer containing integral and peripheral proteins.",
     "topic": "Membrane Transport",
     "difficulty": "Easy"
   },
   {
     "id": "CB-002",
-    "question": "Which phospholipid is predominantly restricted to the inner (cytoplasmic) leaflet of healthy plasma membranes and flips to the outer leaflet as an 'eat-me' signal during apoptosis?",
+    "question": "Which inner-leaflet phospholipid flips to the outer leaflet as an 'eat-me' signal in apoptosis?",
     "options": [
       "Phosphatidylcholine (PC)",
       "Phosphatidylethanolamine (PE)",
@@ -35,91 +35,91 @@ window.BIOBUDDY_QUESTION_BANK["cell-biology"] = {
       "Sphingomyelin (SM)"
     ],
     "correct": 2,
-    "explanation": "Phosphatidylserine is actively retained in the inner leaflet by ATP-dependent flippases. In apoptosis, flippase inactivation and scramblase activation expose PS on the cell surface, binding macrophage Annexin V receptors.",
+    "explanation": "Phosphatidylserine is normally restricted to the cytosolic leaflet by flippases; during apoptosis it flips outward to signal macrophages.",
     "topic": "Membrane Transport",
     "difficulty": "Easy"
   },
   {
     "id": "CB-003",
-    "question": "What is the primary effect of cholesterol on mammalian plasma membrane fluidity across varying temperatures?",
+    "question": "How does cholesterol affect mammalian plasma membrane fluidity across temperatures?",
     "options": [
-      "Buffers fluidity: decreases it at high temps, prevents freezing at low",
-      "Increases membrane fluidity uniformly across all temperatures",
-      "Permanently rigidifies phospholipids into an impermeable gel phase",
-      "Hydrolyzes fatty acid chains to generate hydrophilic channels"
+      "Buffers fluidity: reduces it at high temp, prevents freezing at low temp",
+      "Increases fluidity uniformly at all temperatures",
+      "Permanently locks phospholipids into a rigid gel",
+      "Hydrolyzes fatty acid chains to form pores"
     ],
     "correct": 0,
-    "explanation": "Cholesterol is a membrane fluidity buffer: its rigid steroid ring restricts fatty acid chain movement at warm temperatures (lowering fluidity), while preventing tight acyl packing at cold temperatures (preventing freezing).",
+    "explanation": "Cholesterol restricts phospholipid movement at warm temperatures and prevents tight packing (crystallization) at cold temperatures.",
     "topic": "Membrane Transport",
     "difficulty": "Easy"
   },
   {
     "id": "CB-004",
-    "question": "The Na+/K+ ATPase pump moves ions across the plasma membrane with what ratio per ATP used?",
+    "question": "The Na+/K+ ATPase pump moves ions across the plasma membrane in what ratio per ATP?",
     "options": [
-      "3 Na+ pumped in, 2 K+ pumped out",
-      "2 Na+ pumped out, 3 K+ pumped in",
-      "1 Na+ pumped out, 1 K+ pumped in",
-      "3 Na+ pumped out, 2 K+ pumped in"
+      "3 Na+ in, 2 K+ out",
+      "2 Na+ out, 3 K+ in",
+      "1 Na+ out, 1 K+ in",
+      "3 Na+ out, 2 K+ in"
     ],
     "correct": 3,
-    "explanation": "The P-type Na+/K+ ATPase hydrolyzes one ATP molecule to pump 3 sodium ions outward into the extracellular space and 2 potassium ions inward into the cytosol, establishing resting membrane potential.",
+    "explanation": "Each cycle hydrolyzes one ATP to export 3 Na+ ions and import 2 K+ ions against their concentration gradients.",
     "topic": "Membrane Transport",
     "difficulty": "Easy"
   },
   {
     "id": "CB-005",
-    "question": "Glucose uptake into intestinal epithelial cells across the apical brush border occurs via which transport mechanism?",
+    "question": "How is glucose absorbed across the apical membrane of intestinal epithelial cells?",
     "options": [
       "Secondary active transport via SGLT1 (Na+/glucose symporter)",
-      "Facilitated diffusion via GLUT2 uniporter across apical membranes",
-      "Primary active transport directly driven by ATP hydrolysis",
-      "Simple passive diffusion across the hydrophobic lipid bilayer"
+      "Facilitated diffusion via GLUT2 at the apical membrane",
+      "Primary active transport directly using ATP",
+      "Simple passive diffusion across the lipid bilayer"
     ],
     "correct": 0,
-    "explanation": "SGLT1 couples the downhill thermodynamic gradient of two Na+ ions (established by the basolateral Na+/K+ pump) to transport one glucose molecule uphill into enterocytes against its concentration gradient.",
+    "explanation": "SGLT1 couples the inward Na+ electrochemical gradient (maintained by Na+/K+ ATPase) to drive uphill glucose uptake.",
     "topic": "Membrane Transport",
     "difficulty": "Easy"
   },
   {
     "id": "CB-006",
-    "question": "Which family of membrane channel proteins is specifically responsible for the rapid, passive transport of water across biological membranes?",
+    "question": "Which family of channel proteins mediates rapid, passive transport of water across membranes?",
     "options": [
       "Voltage-gated sodium channels",
       "ABC transporters",
       "Connexins",
-      "Aquaporins (e.g. AQP1)"
+      "Aquaporins (e.g., AQP1)"
     ],
     "correct": 3,
-    "explanation": "Aquaporins are tetrameric hourglass-shaped channel proteins with a narrow selectivity filter (NPA motifs) that allows single-file passage of water molecules while completely excluding protons and ions.",
+    "explanation": "Aquaporins are specialized transmembrane water channels that allow rapid osmotic water flux while blocking ions and protons.",
     "topic": "Membrane Transport",
     "difficulty": "Easy"
   },
   {
     "id": "CB-007",
-    "question": "What distinguishes ABC (ATP-Binding Cassette) transporters such as P-glycoprotein (MDR1) from P-type ATPases?",
+    "question": "What distinguishes ABC transporters (like P-glycoprotein) from P-type ATPases?",
     "options": [
-      "Form a transient phosphorylated aspartate intermediate during transport",
-      "Possess two conserved nucleotide-binding domains without phosphoenzyme intermediate",
-      "Transport ions exclusively down their electrochemical gradient without ATP",
-      "Are localized strictly to the inner mitochondrial membrane for electron transport"
+      "ABC transporters form a phosphorylated aspartate intermediate",
+      "ABC transporters have two nucleotide-binding domains and no phosphoenzyme intermediate",
+      "ABC transporters move solutes passively without ATP",
+      "ABC transporters exist only in the inner mitochondrial membrane"
     ],
     "correct": 1,
-    "explanation": "Unlike P-type ATPases (which form a covalent phospho-aspartate intermediate), ABC transporters contain two cytoplasmic nucleotide-binding domains (NBDs) that dimerize upon ATP binding and dissociate upon hydrolysis to pump hydrophobic drugs and lipids.",
+    "explanation": "ABC transporters bind and hydrolyze ATP at two conserved ATP-binding cassettes to drive conformational transport without a phosphorylated intermediate.",
     "topic": "Membrane Transport",
     "difficulty": "Easy"
   },
   {
     "id": "CB-008",
-    "question": "Membrane lipid rafts are specialized microdomains having an enrichment of:",
+    "question": "Membrane lipid rafts are specialized microdomains enriched in:",
     "options": [
-      "Cardiolipin, phosphatidylglycerol, and porin channels",
-      "Triglycerides, free fatty acids, and peripheral actins",
+      "Cardiolipin, phosphatidylglycerol, and porins",
+      "Triglycerides, free fatty acids, and actin",
       "Cholesterol, sphingolipids, and GPI-anchored proteins",
-      "Unsaturated phosphatidylcholines and tubulin heterodimers"
+      "Unsaturated phosphatidylcholine and tubulin"
     ],
     "correct": 2,
-    "explanation": "Lipid rafts are liquid-ordered (Lo) plasma membrane nanodomains enriched in cholesterol, long saturated sphingolipids, and glycosylphosphatidylinositol (GPI)-anchored proteins, coordinating signal transduction.",
+    "explanation": "Cholesterol and saturated sphingolipids pack tightly together into ordered microdomains (lipid rafts) that concentrate signaling proteins.",
     "topic": "Membrane Transport",
     "difficulty": "Easy"
   },
@@ -133,13 +133,13 @@ window.BIOBUDDY_QUESTION_BANK["cell-biology"] = {
       "H+/K+ gastric ATPase"
     ],
     "correct": 2,
-    "explanation": "Ouabain and digitalis bind to the extracellular domain of the Na+/K+ ATPase, blocking K+ dephosphorylation and causing intracellular Na+ accumulation, which slows the Na+/Ca2+ exchanger and increases cardiac contractility.",
+    "explanation": "Cardiac glycosides bind the extracellular side of Na+/K+ ATPase, inhibiting K+ binding and indirectly increasing intracellular Ca2+ in heart muscle.",
     "topic": "Membrane Transport",
     "difficulty": "Easy"
   },
   {
     "id": "CB-010",
-    "question": "Which cellular junction provides direct chemical and electrical cytoplasmic coupling between adjacent animal cells?",
+    "question": "Which cell junction provides direct chemical and electrical coupling between animal cells?",
     "options": [
       "Gap junctions",
       "Hemidesmosomes",
@@ -147,55 +147,55 @@ window.BIOBUDDY_QUESTION_BANK["cell-biology"] = {
       "Desmosomes (macula adherens)"
     ],
     "correct": 0,
-    "explanation": "Gap junctions are composed of six connexin proteins forming a cylindrical hemichannel (connexon) that docks with an opposing connexon to create a ~1.5 nm hydrophilic pore permitting passage of ions and small molecules (<1 kDa).",
+    "explanation": "Gap junctions form connexon channels that connect the cytoplasm of adjacent cells, allowing ions and small molecules (<1 kDa) to pass.",
     "topic": "Membrane Transport",
     "difficulty": "Easy"
   },
   {
     "id": "CB-011",
-    "question": "Tight junctions in epithelial sheets prevent paracellular leakage of solutes and are primarily composed of:",
+    "question": "Tight junctions prevent paracellular leakage in epithelia and are mainly composed of:",
     "options": [
       "Selectins and CD44",
-      "Cadherins and Catenins",
-      "Integrins and Fibronectin",
-      "Claudins and Occludins"
+      "Cadherins and catenins",
+      "Integrins and fibronectin",
+      "Claudins and occludins"
     ],
     "correct": 3,
-    "explanation": "Tight junctions form continuous belt-like sealing strands around apical epithelial borders composed of transmembrane tetraspan proteins claudins and occludins anchored to ZO scaffold proteins.",
+    "explanation": "Claudins and occludins form sealing strands between adjacent epithelial cells, blocking solute diffusion through intercellular spaces.",
     "topic": "Membrane Transport",
     "difficulty": "Easy"
   },
   {
     "id": "CB-012",
-    "question": "Which type of endocytosis utilizes clathrin-coated pits and dynamin GTPase to internalize specific extracellular macromolecules such as LDL?",
+    "question": "Which endocytosis pathway uses clathrin-coated pits and dynamin to internalize LDL?",
     "options": [
-      "Caveolae-independent transcellular diffusion",
-      "Receptor-Mediated Endocytosis",
+      "Transcellular passive diffusion",
+      "Receptor-mediated endocytosis",
       "Phagocytosis",
       "Macropinocytosis"
     ],
     "correct": 1,
-    "explanation": "Receptor-mediated endocytosis recruits AP2 adaptor complexes and clathrin triskelions around cargo-loaded receptors. Dynamin GTPase assembles into a helical collar that pinches off the vesicle neck from the plasma membrane.",
+    "explanation": "Receptor-mediated endocytosis concentrates ligand-receptor complexes (like LDL-LDLR) into clathrin-coated pits pinched off by dynamin.",
     "topic": "Membrane Transport",
     "difficulty": "Easy"
   },
   {
     "id": "CB-013",
-    "question": "The fundamental repeating structural subunit of eukaryotic chromatin is the nucleosome, which consists of:",
+    "question": "What is the structure of a nucleosome, the basic repeating unit of eukaryotic chromatin?",
     "options": [
-      "Tetrameric histone core lacking any H2A or H2B subunits",
-      "~200 bp of DNA wrapped around an octamer of linker H1 histones",
-      "Single-stranded loop of DNA packaged with basic protamines",
+      "Tetrameric histone core without H2A or H2B",
+      "~200 bp of DNA wrapped around an octamer of H1 histones",
+      "Single-stranded DNA loop packaged with protamines",
       "~146 bp of DNA wrapped around an octamer of core histones"
     ],
     "correct": 3,
-    "explanation": "A nucleosome core particle consists of 147 base pairs of DNA wound in 1.65 left-handed superhelical turns around a histone octamer composed of two H2A-H2B heterodimers and one (H3-H4)2 heterotetramer.",
+    "explanation": "Each nucleosome core particle wraps ~146-147 bp of dsDNA around two copies each of histones H2A, H2B, H3, and H4.",
     "topic": "Nucleus & Chromatin",
     "difficulty": "Easy"
   },
   {
     "id": "CB-014",
-    "question": "Which linker histone binds the entry/exit sites of DNA on the nucleosome core particle to facilitate folding into higher-order 30-nm fibers?",
+    "question": "Which linker histone binds DNA entry/exit sites on the nucleosome to compact chromatin?",
     "options": [
       "Histone H2A",
       "Histone H1",
@@ -203,139 +203,139 @@ window.BIOBUDDY_QUESTION_BANK["cell-biology"] = {
       "Histone H3"
     ],
     "correct": 1,
-    "explanation": "Histone H1 is the linker histone. It binds the DNA at the entry and exit points of the nucleosome core and associates with linker DNA to stabilize the compact 30-nm chromatin fiber.",
+    "explanation": "Histone H1 binds linker DNA where it enters and exits the nucleosome core, stabilizing higher-order 30-nm chromatin folding.",
     "topic": "Nucleus & Chromatin",
     "difficulty": "Easy"
   },
   {
     "id": "CB-015",
-    "question": "Nuclear envelope architecture is maintained on its inner membrane surface by a filamentous protein meshwork termed the:",
+    "question": "Which filamentous protein meshwork supports the inner surface of the nuclear envelope?",
     "options": [
-      "Kinetochore protein plate linked to centromeric heterochromatin",
-      "Actin-spectrin cortex attached to transmembrane integrin dimers",
-      "Nuclear lamina meshwork composed of intermediate filament lamins",
-      "Centrosomal matrix surrounding a pair of orthogonal centrioles"
+      "Kinetochore plate linked to centromeres",
+      "Actin-spectrin cortex attached to integrins",
+      "Nuclear lamina composed of intermediate filament lamins",
+      "Centrosomal matrix around centrioles"
     ],
     "correct": 2,
-    "explanation": "The nuclear lamina is an intermediate filament meshwork formed by A-type and B-type lamins underlying the inner nuclear membrane, providing mechanical structural support and chromatin anchoring sites.",
+    "explanation": "Nuclear lamins (A/C and B) form the fibrous nuclear lamina beneath the inner nuclear membrane, giving the nucleus structural support.",
     "topic": "Nucleus & Chromatin",
     "difficulty": "Easy"
   },
   {
     "id": "CB-016",
-    "question": "Macromolecules exceeding ~40 kDa require which signal sequence to be actively transported from the cytoplasm into the nucleus?",
+    "question": "Which signal sequence directs proteins larger than ~40 kDa from the cytosol into the nucleus?",
     "options": [
-      "Nuclear Localization Signal",
-      "Mitochondrial targeting sequence (amphipathic helix)",
-      "Signal peptide with a hydrophobic core",
+      "Nuclear Localization Signal (NLS)",
+      "Mitochondrial amphipathic targeting sequence",
+      "Hydrophobic ER signal peptide",
       "Peroxisomal SKL tripeptide"
     ],
     "correct": 0,
-    "explanation": "Proteins destined for the nucleus display an NLS rich in basic amino acids (e.g., PKKKRKV in SV40 large T-antigen), recognized by importin-α/β heterodimers for transit through nuclear pore complexes.",
+    "explanation": "Basic-rich Nuclear Localization Signals (NLS) are recognized by importin receptors to ferry cargo through nuclear pore complexes.",
     "topic": "Nucleus & Chromatin",
     "difficulty": "Easy"
   },
   {
     "id": "CB-017",
-    "question": "Directionality of nuclear transport through Nuclear Pore Complexes is driven by the spatial concentration gradient of:",
+    "question": "What gradient drives the directionality of nuclear transport through Nuclear Pore Complexes?",
     "options": [
-      "NADH versus NAD+",
-      "Ran-GTP versus Ran-GDP",
-      "ATP versus ADP functional complex",
-      "Calcium ions"
+      "NADH vs NAD+",
+      "Ran-GTP vs Ran-GDP",
+      "ATP vs ADP",
+      "Calcium ion (Ca2+) gradient"
     ],
     "correct": 1,
-    "explanation": "Nuclear Ran-GEF (RCC1) maintains high Ran-GTP inside the nucleus, while cytoplasmic Ran-GAP stimulates GTP hydrolysis to maintain Ran-GDP in the cytosol. This gradient drives cargo dissociation from importins in the nucleus and exportin loading.",
+    "explanation": "High nuclear Ran-GTP (maintained by chromatin-bound RCC1) promotes cargo release from importins and assembly of exportin complexes.",
     "topic": "Nucleus & Chromatin",
     "difficulty": "Easy"
   },
   {
     "id": "CB-018",
-    "question": "The nucleolus is a non-membrane-bound nuclear sub-compartment dedicated to:",
+    "question": "What is the primary function of the nucleolus inside the eukaryotic nucleus?",
     "options": [
-      "DNA replication origin firing associated biological component",
-      "Lipid droplet storage associated biological component",
-      "Transcription of ribosomal RNA by RNA Polymerase I and assembly of ribosomal pre-subunits",
-      "Glycolytic ATP generation molecular component functional complex associated biological component"
+      "DNA replication origin firing",
+      "Lipid droplet storage",
+      "rRNA transcription by RNA Pol I and ribosome subunit assembly",
+      "Glycolytic ATP generation"
     ],
     "correct": 2,
-    "explanation": "The nucleolus surrounds tandem rDNA repeats (nucleolar organizer regions) and houses the transcription of 45S pre-rRNA by Pol I, rRNA snoRNA-guided modifications, and assembly with ribosomal proteins into pre-40S and pre-60S subunits.",
+    "explanation": "The nucleolus is a non-membrane-bound subcompartment where rRNA is transcribed and assembled with ribosomal proteins into pre-ribosomes.",
     "topic": "Nucleus & Chromatin",
     "difficulty": "Easy"
   },
   {
     "id": "CB-019",
-    "question": "Hutchinson-Gilford Progeria Syndrome is a lethal premature aging disorder caused by a de novo point mutation in which nuclear structural gene?",
+    "question": "Hutchinson-Gilford Progeria Syndrome is caused by a mutation in which nuclear lamina gene?",
     "options": [
-      "LMNA",
+      "LMNA (Lamin A/C)",
       "NUP98",
       "LMNB1",
       "H3F3A"
     ],
     "correct": 0,
-    "explanation": "A silent mutation (c.1824C>T) in the LMNA gene activates a cryptic splice donor site, creating a truncated prelamin A variant called progerin that permanently retains a toxic farnesyl anchor, disrupting nuclear envelope morphology.",
+    "explanation": "A splice-site mutation in LMNA produces truncated progerin, distorting nuclear envelope shape and causing premature aging.",
     "topic": "Nucleus & Chromatin",
     "difficulty": "Easy"
   },
   {
     "id": "CB-020",
-    "question": "Constitutive heterochromatin differs functionally from facultative heterochromatin because constitutive heterochromatin:",
+    "question": "How does constitutive heterochromatin differ from facultative heterochromatin?",
     "options": [
-      "Lacks histone proteins catalytic macromolecular complex",
-      "Contains actively transcribed housekeeping genes molecular component functional complex in macromolecular assemblies",
-      "Can be dynamically decondensed into active euchromatin in response to signals",
-      "Remains condensed and transcriptionally silent in all cell types throughout development"
+      "It lacks histone proteins",
+      "It contains actively transcribed housekeeping genes",
+      "It easily decondenses into euchromatin upon signaling",
+      "It stays condensed and silent in all cell types (e.g., centromeres)"
     ],
     "correct": 3,
-    "explanation": "Constitutive heterochromatin (pericentromeric and telomeric regions) contains repetitive satellite DNA that is irreversibly condensed and silent in all cell lineages. Facultative heterochromatin (e.g.",
+    "explanation": "Constitutive heterochromatin (at centromeres and telomeres) is permanently condensed, whereas facultative heterochromatin can reactivate.",
     "topic": "Nucleus & Chromatin",
     "difficulty": "Easy"
   },
   {
     "id": "CB-021",
-    "question": "What is the function of the Cajal body within the eukaryotic nucleus?",
+    "question": "What is the main function of Cajal bodies within the eukaryotic nucleus?",
     "options": [
-      "Biogenesis, maturation, and recycling of small nuclear ribonucleoproteins and snoRNPs",
-      "Mitochondrial DNA repair associated biological component",
-      "Lipid biosynthesis associated biological component",
-      "MRNA translation into histones molecular component functional complex associated biological component"
+      "Assembly and maturation of snRNPs and snoRNPs for splicing",
+      "Mitochondrial DNA repair",
+      "Phospholipid biosynthesis",
+      "Translation of histone mRNAs"
     ],
     "correct": 0,
-    "explanation": "Cajal bodies are nuclear sub-organelles rich in coilin and survival motor neuron (SMN) protein, serving as assembly centers for spliceosomal snRNPs and telomerase RNP complexes.",
+    "explanation": "Cajal bodies are nuclear subcompartments that coordinate modification and assembly of spliceosomal snRNPs and snoRNPs.",
     "topic": "Nucleus & Chromatin",
     "difficulty": "Easy"
   },
   {
     "id": "CB-022",
-    "question": "The nuclear pore complex (NPC) central channel is lined with which disordered proteins that form a selective hydrophobic permeability barrier?",
+    "question": "Which disordered proteins line the central channel of the Nuclear Pore Complex?",
     "options": [
       "Actin filaments",
       "Collagen fibers",
       "Tubulin dimers",
-      "FG-Nups"
+      "FG-repeat nucleoporins (FG-Nups)"
     ],
     "correct": 3,
-    "explanation": "FG-nucleoporins have natively unfolded domains rich in hydrophobic phenylalanine-glycine (FG) repeat motifs that form a dynamic hydrogel meshwork. Small molecules diffuse passively, while transport receptors (karyopherins) partition into FG repeats via hydrophobic interactions.",
+    "explanation": "Phenylalanine-glycine (FG) repeat nucleoporins form a selective meshwork in the pore channel that nuclear transport receptors traverse.",
     "topic": "Nucleus & Chromatin",
     "difficulty": "Easy"
   },
   {
     "id": "CB-023",
-    "question": "Which enzyme provides the export signal for nuclear export by exporting proteins bearing a Leucine-rich Nuclear Export Signal (NES)?",
+    "question": "Which transport receptor exports proteins carrying a leucine-rich Nuclear Export Signal (NES)?",
     "options": [
       "Importin-alpha",
       "CRM1 (Exportin-1)",
-      "Importin-beta functional complex",
+      "Importin-beta",
       "Karyopherin-alpha"
     ],
     "correct": 1,
-    "explanation": "CRM1 (Chromosomal Maintenance 1 / Exportin-1) binds hydrophobic leucine-rich nuclear export signals (NES) in cooperativity with Ran-GTP to translocate cargo through the nuclear pore complex into the cytosol.",
+    "explanation": "CRM1 (Exportin-1) binds NES-bearing cargo together with Ran-GTP in the nucleus and ferries them out to the cytoplasm.",
     "topic": "Nucleus & Chromatin",
     "difficulty": "Easy"
   },
   {
     "id": "CB-024",
-    "question": "Chromosomal territories in the interphase nucleus are organized into Topologically Associating Domains (TADs) constrained by which architectural loop-extrusion complex?",
+    "question": "Which two proteins organize interphase chromatin into Topologically Associating Domains (TADs)?",
     "options": [
       "Kinetochores and BubR1",
       "Histone H1 only",
@@ -343,69 +343,69 @@ window.BIOBUDDY_QUESTION_BANK["cell-biology"] = {
       "Condensin II only"
     ],
     "correct": 2,
-    "explanation": "TAD boundaries are formed by the loop-extrusion motor cohesin, which reels chromatin into loops until it encounters convergent boundary elements occupied by the zinc-finger insulator protein CTCF.",
+    "explanation": "Cohesin extrudes chromatin loops until stalled by CTCF bound at convergent boundary sites, forming insulated TADs.",
     "topic": "Nucleus & Chromatin",
     "difficulty": "Easy"
   },
   {
     "id": "CB-025",
-    "question": "Co-translational translocation of secretory and membrane proteins into the Rough Endoplasmic Reticulum (RER) is mediated by:",
+    "question": "What mediates co-translational translocation of secretory proteins into the Rough ER?",
     "options": [
-      "Direct diffusion through lipid bilayers associated biological component",
-      "Chaperone Hsp70 binding to C-terminal tails within cellular metabolic pathways",
-      "Signal Recognition Particle binding to an N-terminal hydrophobic signal sequence",
-      "Ubiquitin ligase targeting catalytic enzyme within cellular metabolic pathways"
+      "Simple diffusion across the ER bilayer",
+      "Hsp70 binding to C-terminal tails",
+      "Signal Recognition Particle (SRP) binding the N-terminal signal peptide",
+      "Ubiquitin ligase tagging"
     ],
     "correct": 2,
-    "explanation": "As the nascent polypeptide emerges from the ribosome, SRP binds the N-terminal hydrophobic signal peptide, pauses translation, and docks the ribosome-nascent chain complex onto the SRP receptor at the Sec61 translocon channel in the ER membrane.",
+    "explanation": "SRP binds the emerging hydrophobic signal peptide and docks the ribosome onto the SRP receptor and Sec61 translocon on the RER.",
     "topic": "Endomembrane System",
     "difficulty": "Easy"
   },
   {
     "id": "CB-026",
-    "question": "What core oligosaccharide precursor is transferred en bloc to asparagine residues (N-linked glycosylation) in the ER lumen?",
+    "question": "What core oligosaccharide is transferred to asparagine during N-linked glycosylation in the ER?",
     "options": [
-      "Glc3Man9GlcNAc2 from a dolichol pyrophosphate lipid carrier",
-      "Chitin polymer associated biological component",
-      "Branched sialic acid tetramer associated biological component",
-      "Single galactose residue from UDP-galactose associated biological component"
+      "Glc3Man9GlcNAc2 from dolichol pyrophosphate",
+      "Chitin polymer",
+      "Branched sialic acid tetramer",
+      "Single galactose from UDP-galactose"
     ],
     "correct": 0,
-    "explanation": "N-linked glycosylation begins in the ER lumen where oligosaccharyltransferase transfers a pre-assembled 14-sugar oligosaccharide (3 glucose, 9 mannose, 2 N-acetylglucosamine) from membrane-bound dolichol pyrophosphate to an Asn in the consensus motif Asn-X-Ser/Thr.",
+    "explanation": "Oligosaccharyltransferase transfers a preassembled 14-sugar Glc3Man9GlcNAc2 tree from dolichol-PP to Asn-X-Ser/Thr motifs.",
     "topic": "Endomembrane System",
     "difficulty": "Easy"
   },
   {
     "id": "CB-027",
-    "question": "Which ER-resident molecular chaperones participate in the calnexin/calreticulin quality control cycle to monitor glycoprotein folding?",
+    "question": "Which ER-resident lectin chaperones monitor glycoprotein folding in the ER lumen?",
     "options": [
       "SecA and SecB",
-      "GroEL and GroES functional complex",
+      "GroEL and GroES",
       "Hsp90 and Hsp60",
       "Calnexin and Calreticulin"
     ],
     "correct": 3,
-    "explanation": "Calnexin and calreticulin are lectin chaperones that bind monoglucosylated N-glycans on newly folded proteins. Glucosidase II removes the terminal glucose; if misfolded, UGGT re-glucosylates the glycan for re-folding.",
+    "explanation": "Membrane-bound calnexin and soluble calreticulin bind monoglucosylated N-glycans to retain folding intermediates until properly folded.",
     "topic": "Endomembrane System",
     "difficulty": "Easy"
   },
   {
     "id": "CB-028",
-    "question": "Endoplasmic Reticulum-Associated Degradation (ERAD) disposes of terminally misfolded glycoproteins by:",
+    "question": "How does ER-Associated Degradation (ERAD) eliminate terminally misfolded proteins?",
     "options": [
-      "Transporting them directly to lysosomes via secretory vesicles",
+      "Secreting them directly out of the cell",
       "Retrotranslocating them to the cytosol for proteasomal degradation",
-      "Packaging them into autophagosomes for vacuolar destruction",
-      "Refolding them inside the Golgi apparatus using chaperonins"
+      "Sending them to the Golgi for refolding",
+      "Packaging them into peroxisomes"
     ],
     "correct": 1,
-    "explanation": "Terminally misfolded lumenal ER proteins are retro-translocated across the ER membrane through derlin/Hrd1 complexes into the cytosol, polyubiquitinated by E3 ligases, and degraded by 26S proteasomes.",
+    "explanation": "Misfolded ER proteins are retrotranslocated back into the cytosol, polyubiquitinated, and degraded by the 26S proteasome.",
     "topic": "Endomembrane System",
     "difficulty": "Easy"
   },
   {
     "id": "CB-029",
-    "question": "Vesicle trafficking between the ER and Golgi apparatus uses specific coat protein complexes. Which coat mediates anterograde (ER -> cis-Golgi) transport?",
+    "question": "Which vesicle coat complex mediates anterograde transport from the ER to the cis-Golgi?",
     "options": [
       "Caveolin",
       "Clathrin",
@@ -413,13 +413,13 @@ window.BIOBUDDY_QUESTION_BANK["cell-biology"] = {
       "COPII"
     ],
     "correct": 3,
-    "explanation": "COPII coat complexes (Sar1, Sec23/24, Sec13/31) assemble at ER exit sites to bud vesicles for anterograde transport to the cis-Golgi. COPI coats mediate retrograde transport from Golgi back to ER.",
+    "explanation": "COPII-coated vesicles bud from ER exit sites to carry cargo forward to the cis-Golgi; COPI mediates retrograde Golgi-to-ER return.",
     "topic": "Endomembrane System",
     "difficulty": "Easy"
   },
   {
     "id": "CB-030",
-    "question": "Retrograde trafficking (Golgi -> ER) retrieves escaped ER-resident lumenal proteins possessing which C-terminal retrieval peptide signal?",
+    "question": "Which C-terminal peptide tag retrieves escaped lumenal ER proteins back from the Golgi?",
     "options": [
       "SKL",
       "KDEL (Lys-Asp-Glu-Leu)",
@@ -427,181 +427,181 @@ window.BIOBUDDY_QUESTION_BANK["cell-biology"] = {
       "Mannose-6-phosphate"
     ],
     "correct": 1,
-    "explanation": "Soluble ER proteins carry a C-terminal KDEL retrieval signal. KDEL receptors in the cis-Golgi bind KDEL in the slightly acidic Golgi lumen (pH 6.5) and package them into COPI vesicles that return them to the neutral ER (pH 7.2).",
+    "explanation": "The KDEL receptor in the cis-Golgi binds escaped soluble ER proteins bearing a C-terminal KDEL sequence and returns them via COPI vesicles.",
     "topic": "Endomembrane System",
     "difficulty": "Easy"
   },
   {
     "id": "CB-031",
-    "question": "Lysosomal acid hydrolases are specifically targeted to lysosomes by acquiring which protein modification after synthesis in the cis-Golgi?",
+    "question": "Which tag added in the cis-Golgi targets newly synthesized acid hydrolases to lysosomes?",
     "options": [
       "Farnesylation",
       "Polyubiquitination",
-      "Mannose-6-Phosphate",
+      "Mannose-6-Phosphate (M6P)",
       "GPI-anchor"
     ],
     "correct": 2,
-    "explanation": "In the cis-Golgi, GlcNAc phosphotransferase and uncovering enzyme tag lysosomal enzymes with Mannose-6-Phosphate (M6P). In the trans-Golgi network, M6P receptors bind these enzymes and package them into clathrin-coated vesicles routed to late endosomes/lysosomes.",
+    "explanation": "Mannose-6-phosphate residues on N-glycans are recognized by M6P receptors in the trans-Golgi network for delivery to late endosomes/lysosomes.",
     "topic": "Endomembrane System",
     "difficulty": "Easy"
   },
   {
     "id": "CB-032",
-    "question": "I-cell disease (Mucolipidosis Type II) is a fatal lysosomal storage disease resulting from a genetic deficiency in:",
+    "question": "I-cell disease (Mucolipidosis II) is caused by a deficiency in which enzyme?",
     "options": [
-      "GlcNAc phosphotransferase (lysosomal enzymes lack M6P tags)",
-      "Acid sphingomyelinase (sphingomyelin accumulates in tissues)",
-      "Glucocerebrosidase (glucosylceramide builds up in macrophages)",
-      "Hexosaminidase A (gangliosides accumulate in neural lysosomes)"
+      "GlcNAc phosphotransferase (failure to add M6P tags)",
+      "Acid sphingomyelinase",
+      "Glucocerebrosidase",
+      "Hexosaminidase A"
     ],
     "correct": 0,
-    "explanation": "Deficiency in UDP-GlcNAc:lysosomal enzyme N-acetylglucosaminyl-1-phosphotransferase prevents synthesis of M6P tags. Un-tagged acid hydrolases are default-secreted into the bloodstream, leaving lysosomes devoid of digestive enzymes.",
+    "explanation": "Without GlcNAc phosphotransferase, lysosomal hydrolases lack Mannose-6-phosphate tags and are mistakenly secreted outside the cell.",
     "topic": "Endomembrane System",
     "difficulty": "Easy"
   },
   {
     "id": "CB-033",
-    "question": "Lysosomes maintain an acidic internal pH (4.5–5.0) essential for acid hydrolase catalytic activity through the action of:",
+    "question": "How do lysosomes maintain their acidic internal pH (4.5-5.0) for hydrolase activity?",
     "options": [
       "Passive proton leak channels",
-      "V-type H+-ATPase",
+      "V-type H+-ATPase proton pumps",
       "Mitochondrial ATP synthase",
       "P-type Na+/K+ ATPase"
     ],
     "correct": 1,
-    "explanation": "V-type (vacuolar) H+-ATPases in the lysosomal membrane actively pump protons from the neutral cytosol (pH 7.2) into the lysosomal lumen using ATP hydrolysis, establishing an optimal acidic milieu (pH ~4.5-5.0).",
+    "explanation": "Vacuolar-type H+-ATPases hydrolyze cytosolic ATP to pump protons into the lysosomal lumen, keeping it acidic.",
     "topic": "Endomembrane System",
     "difficulty": "Easy"
   },
   {
     "id": "CB-034",
-    "question": "Vesicle fusion specificity and membrane docking are mediated by the pairing of which complementary protein families?",
+    "question": "Which complementary protein families mediate specific vesicle docking and membrane fusion?",
     "options": [
-      "COPI coatomers on transport vesicles and COPII on target membranes",
-      "Clathrin heavy chains on vesicles and adaptor proteins on targets",
-      "V-SNAREs on transport vesicles and t-SNAREs on target membranes",
-      "Cadherin dimers on vesicles and integrin heterodimers on targets"
+      "COPI on vesicles and COPII on targets",
+      "Clathrin on vesicles and adaptins on targets",
+      "v-SNAREs on vesicles and t-SNAREs on target membranes",
+      "Cadherins on vesicles and integrins on targets"
     ],
     "correct": 2,
-    "explanation": "Specific membrane fusion requires pairing of a v-SNARE (vesicle SNARE, e.g., synaptobrevin) with t-SNAREs (target SNAREs, e.g., syntaxin and SNAP-25) into a four-helix trans-SNARE bundle that pulls membranes together to drive lipid bilayer fusion.",
+    "explanation": "Coiled-coil pairing of vesicle v-SNAREs with target t-SNAREs pulls membranes together to drive lipid bilayer fusion.",
     "topic": "Endomembrane System",
     "difficulty": "Easy"
   },
   {
     "id": "CB-035",
-    "question": "Tetanus toxin and Botulinum neurotoxins act as zinc-dependent metalloproteases that paralyze neurotransmission by cleaving:",
+    "question": "Tetanus and Botulinum neurotoxins block neurotransmitter release by cleaving:",
     "options": [
       "SNARE proteins required for synaptic vesicle fusion",
-      "Voltage-gated calcium channels in presynaptic terminals",
-      "Nicotinic acetylcholine receptors on postsynaptic membranes",
-      "Actin microfilaments in the terminal synaptic cytoplasm"
+      "Voltage-gated calcium channels",
+      "Acetylcholine receptors on muscle",
+      "Actin filaments in the synapse"
     ],
     "correct": 0,
-    "explanation": "Both clostridial neurotoxins cleave specific SNARE proteins: tetanus toxin cleaves synaptobrevin/VAMP in inhibitory interneurons (spastic paralysis), while botulinum toxins cleave SNAP-25, syntaxin, or synaptobrevin at neuromuscular junctions (flaccid paralysis).",
+    "explanation": "These zinc metalloproteases specifically cleave SNARE proteins (synaptobrevin, SNAP-25, or syntaxin), preventing vesicle exocytosis.",
     "topic": "Endomembrane System",
     "difficulty": "Easy"
   },
   {
     "id": "CB-036",
-    "question": "Smooth Endoplasmic Reticulum (SER) is highly developed in hepatocytes and steroidogenic cells because it specializes in:",
+    "question": "Why is Smooth Endoplasmic Reticulum (SER) abundant in hepatocytes and steroid-producing cells?",
     "options": [
-      "Hydrolytic degradation of macromolecules at acidic physiological pH",
-      "Ribosomal protein synthesis, secretory sorting, and core N-glycosylation",
-      "ATP generation, oxidative phosphorylation, and fatty acid beta-oxidation",
-      "Lipid and steroid synthesis, calcium storage, and xenobiotic detoxification"
+      "It degrades macromolecules at acidic pH",
+      "It performs translation and N-glycosylation",
+      "It generates ATP via oxidative phosphorylation",
+      "It synthesizes lipids/steroids, stores Ca2+, and detoxifies drugs"
     ],
     "correct": 3,
-    "explanation": "The smooth ER lacks ribosomes and performs lipid/phospholipid/sterol synthesis, cytochrome P450-mediated drug detoxification, and stores intracellular Ca2+ (sarcoplasmic reticulum in muscle).",
+    "explanation": "SER houses lipid-biosynthetic enzymes, cytochrome P450 detoxification enzymes, and Ca2+ storage pumps.",
     "topic": "Endomembrane System",
     "difficulty": "Easy"
   },
   {
     "id": "CB-037",
-    "question": "The Unfolded Protein Response (UPR) is triggered during ER stress when BiP (GRP78) dissociates from which three transmembrane ER sensors?",
+    "question": "Which three ER transmembrane sensors initiate the Unfolded Protein Response (UPR)?",
     "options": [
       "PERK, IRE1, and ATF6",
       "Bax, Bak, and Bcl-2",
-      "Cdk1, Cdk2, and Cdk4",
+      "CDK1, CDK2, and CDK4",
       "Rac1, RhoA, and Cdc42"
     ],
     "correct": 0,
-    "explanation": "Under ER stress, accumulation of misfolded proteins titrates the chaperone BiP away from the ER luminal domains of PERK, IRE1, and ATF6, activating them to attenuate general translation and upregulate chaperones and ERAD components.",
+    "explanation": "When misfolded proteins titrate BiP (GRP78) away, PERK, IRE1, and ATF6 activate to slow translation and boost ER chaperones.",
     "topic": "Endomembrane System",
     "difficulty": "Easy"
   },
   {
     "id": "CB-038",
-    "question": "Tay-Sachs disease is an autosomal recessive lysosomal storage disorder caused by deficiency of which enzyme, leading to toxic GM2 ganglioside accumulation?",
+    "question": "Tay-Sachs disease results from deficiency of which lysosomal enzyme?",
     "options": [
       "Glucocerebrosidase",
-      "Α-Galactosidase A functional complex",
+      "Alpha-Galactosidase A",
       "Sphingomyelinase",
-      "Β-Hexosaminidase A"
+      "Beta-Hexosaminidase A"
     ],
     "correct": 3,
-    "explanation": "Mutation of the HEXA gene causes deficiency of β-Hexosaminidase A, preventing degradation of GM2 gangliosides in neuronal lysosomes and causing severe neurodegeneration, blindness, and a cherry-red retinal spot.",
+    "explanation": "Loss of beta-hexosaminidase A prevents GM2 ganglioside breakdown, causing toxic lipid accumulation in neuronal lysosomes.",
     "topic": "Endomembrane System",
     "difficulty": "Easy"
   },
   {
     "id": "CB-039",
-    "question": "The Endosymbiotic Theory posits that mitochondria and chloroplasts originated from:",
+    "question": "According to the Endosymbiotic Theory, mitochondria and chloroplasts evolved from:",
     "options": [
-      "Invaginations of the ancestral eukaryotic nuclear envelope membrane",
-      "Engulfed aerobic alpha-proteobacteria and cyanobacteria, respectively",
-      "Endocytosis of ancient archaeal methanogens and sulfur bacteria",
-      "Spontaneous self-assembly of primitive cellular endomembrane vesicles"
+      "Invaginations of the nuclear envelope",
+      "Engulfed aerobic alpha-proteobacteria and cyanobacteria",
+      "Ancient archaeal methanogens",
+      "Spontaneous assembly of ER vesicles"
     ],
     "correct": 1,
-    "explanation": "Mitochondria evolved from an ancestral α-proteobacterium engulfed by an archaeal host, while chloroplasts evolved from an engulfed cyanobacterium, as evidenced by circular genomes, 70S ribosomes, and double membranes.",
+    "explanation": "Mitochondria share ancestry with aerobic alpha-proteobacteria and chloroplasts with photosynthetic cyanobacteria.",
     "topic": "Mitochondria & Chloroplasts",
     "difficulty": "Easy"
   },
   {
     "id": "CB-040",
-    "question": "Which unusual diphosphatidylglycerol lipid accounts for ~20% of total lipid in the mitochondrial inner membrane and seals it against proton leakage?",
+    "question": "Which unique lipid makes up ~20% of the inner mitochondrial membrane and blocks proton leaks?",
     "options": [
-      "Sphingomyelin (ceramide phospholipid)",
-      "Phosphatidylcholine (lecithin)",
+      "Sphingomyelin",
+      "Phosphatidylcholine",
       "Cardiolipin (diphosphatidylglycerol)",
-      "Phosphatidylserine (acidic phospholipid)"
+      "Phosphatidylserine"
     ],
     "correct": 2,
-    "explanation": "Cardiolipin contains four fatty acyl chains and two phosphate groups. It is uniquely concentrated in the inner mitochondrial membrane, stabilizing respiratory supercomplexes and rendering the membrane impermeable to ions.",
+    "explanation": "Cardiolipin has four fatty acyl chains and stabilizes respiratory supercomplexes while making the inner membrane impermeable to H+.",
     "topic": "Mitochondria & Chloroplasts",
     "difficulty": "Easy"
   },
   {
     "id": "CB-041",
-    "question": "During oxidative phosphorylation, Complexes I, III, and IV of the electron transport chain pump protons into which compartment?",
+    "question": "During oxidative phosphorylation, Complexes I, III, and IV pump protons into which space?",
     "options": [
-      "Endoplasmic reticulum lumen functional complex",
+      "ER lumen",
       "Mitochondrial matrix",
       "Mitochondrial intermembrane space",
-      "Cytoplasm"
+      "Cytosol"
     ],
     "correct": 2,
-    "explanation": "Electron transport drives directional proton pumping from the matrix into the intermembrane space, creating a proton-motive force (electrochemical gradient: ΔΨ positive outside, ΔpH acidic outside).",
+    "explanation": "Protons are pumped from the matrix across the inner membrane into the intermembrane space, creating the electrochemical gradient.",
     "topic": "Mitochondria & Chloroplasts",
     "difficulty": "Easy"
   },
   {
     "id": "CB-042",
-    "question": "Peter Mitchell's Chemiosmotic Hypothesis explains that ATP synthesis by mitochondrial ATP synthase is directly driven by:",
+    "question": "In Peter Mitchell's Chemiosmotic Hypothesis, what directly powers mitochondrial ATP synthase?",
     "options": [
       "Proton-motive force across the inner mitochondrial membrane",
-      "Direct transfer of high-energy phosphate from succinyl-CoA",
-      "Conformational strain induced by mitochondrial matrix calcium",
-      "Substrate-level phosphorylation catalyzed by cytochrome c"
+      "Direct phosphate transfer from succinyl-CoA",
+      "Matrix calcium binding",
+      "Substrate-level phosphorylation by cytochrome c"
     ],
     "correct": 0,
-    "explanation": "Chemiosmosis demonstrates that energy released by electron transfer is stored as an electrochemical proton gradient (proton-motive force) across the inner membrane. Protons flowing back down this gradient through ATP synthase Fo rotate the c-ring, driving ATP synthesis in F1.",
+    "explanation": "Protons flowing back down their electrochemical gradient through the Fo rotor drive conformational ATP synthesis in the F1 head.",
     "topic": "Mitochondria & Chloroplasts",
     "difficulty": "Easy"
   },
   {
     "id": "CB-043",
-    "question": "Which respiratory chain complex transfers electrons from succinate to ubiquinone (coenzyme Q) without pumping protons across the inner membrane?",
+    "question": "Which electron transport complex oxidizes succinate to fumarate without pumping protons?",
     "options": [
       "Complex III (Cytochrome bc1)",
       "Complex I (NADH Dehydrogenase)",
@@ -609,83 +609,83 @@ window.BIOBUDDY_QUESTION_BANK["cell-biology"] = {
       "Complex II (Succinate Dehydrogenase)"
     ],
     "correct": 3,
-    "explanation": "Succinate dehydrogenase is an integral component of both the TCA cycle and electron transport chain (Complex II). It oxidizes succinate to fumarate and reduces ubiquinone via FAD and Fe-S clusters without pumping protons across the membrane.",
+    "explanation": "Complex II transfers electrons from succinate (via FAD) to ubiquinone (CoQ) but does not translocate protons across the inner membrane.",
     "topic": "Mitochondria & Chloroplasts",
     "difficulty": "Easy"
   },
   {
     "id": "CB-044",
-    "question": "Cyanide and carbon monoxide cause acute cellular asphyxiation by potently inhibiting which electron transport complex?",
+    "question": "Cyanide and carbon monoxide block cellular respiration by inhibiting which complex?",
     "options": [
       "Complex I (NADH Dehydrogenase)",
       "Complex IV (Cytochrome c Oxidase)",
       "Complex II (Succinate Dehydrogenase)",
-      "Complex III (Cytochrome bc1 Complex)"
+      "Complex III (Cytochrome bc1)"
     ],
     "correct": 1,
-    "explanation": "Cyanide (CN-) and carbon monoxide (CO) bind with high affinity to the heme a3-CuB binuclear center of Cytochrome c Oxidase (Complex IV), halting electron transfer to terminal molecular oxygen and halting ATP synthesis.",
+    "explanation": "Cyanide and CO bind the heme-copper center of Complex IV, halting electron transfer to O2 and collapsing ATP production.",
     "topic": "Mitochondria & Chloroplasts",
     "difficulty": "Easy"
   },
   {
     "id": "CB-045",
-    "question": "Chemical uncouplers such as 2,4-Dinitrophenol (DNP) stimulate oxygen consumption while abolishing ATP synthesis by:",
+    "question": "How do chemical uncouplers like 2,4-DNP increase O2 consumption while stopping ATP synthesis?",
     "options": [
-      "Preventing oxygen reduction at the binuclear center of complex IV",
-      "Binding the Fo subunit of ATP synthase to permanently jam rotation",
-      "Inhibiting electron transfer between complex III and cytochrome c",
-      "Transporting protons across the inner membrane, dissipating gradient as heat"
+      "Blocking oxygen reduction at Complex IV",
+      "Jamming the Fo rotor of ATP synthase",
+      "Inhibiting electron flow from Complex III to cytochrome c",
+      "Carrying protons across the inner membrane, releasing energy as heat"
     ],
     "correct": 3,
-    "explanation": "DNP is a lipophilic weak acid that binds protons in the intermembrane space, crosses the hydrophobic lipid bilayer, and releases them in the matrix. This dissipates the proton-motive force without generating ATP, releasing energy solely as heat.",
+    "explanation": "Uncouplers act as protonophores that dissipate the proton gradient as heat, decoupling electron transport from ATP synthase.",
     "topic": "Mitochondria & Chloroplasts",
     "difficulty": "Easy"
   },
   {
     "id": "CB-046",
-    "question": "In brown adipose tissue, non-shivering thermogenesis is mediated by which physiological mitochondrial uncoupling protein?",
+    "question": "Which uncoupling protein mediates non-shivering heat production in brown adipose tissue?",
     "options": [
       "UCP2",
       "Thermogenin (UCP1)",
       "Porin (VDAC)",
-      "Adenine Nucleotide Translocase"
+      "Adenine nucleotide translocase"
     ],
     "correct": 1,
-    "explanation": "Thermogenin (Uncoupling Protein 1 / UCP1) is an inner mitochondrial membrane proton channel abundant in brown adipose tissue that short-circuits the proton gradient to generate heat for thermoregulation in hibernators and human infants.",
+    "explanation": "UCP1 (thermogenin) lets protons re-enter the mitochondrial matrix without making ATP, generating heat to warm newborns and hibernators.",
     "topic": "Mitochondria & Chloroplasts",
     "difficulty": "Easy"
   },
   {
     "id": "CB-047",
-    "question": "Nuclear-encoded mitochondrial proteins are imported across outer and inner mitochondrial membranes via which translocase complexes?",
+    "question": "Which translocases import nuclear-encoded proteins across the outer and inner mitochondrial membranes?",
     "options": [
-      "Nuclear pore complex (outer membrane) and Ran-GTPase (inner membrane)",
-      "Sec61 translocon (outer membrane) and BiP chaperone (inner membrane)",
-      "TOM complex (outer membrane) and TIM complexes (inner membrane)",
-      "SNARE pairing complexes (outer membrane) and dynamin GTPase (inner)"
+      "Nuclear pore complex and Ran-GTPase",
+      "Sec61 translocon and BiP",
+      "TOM complex (outer) and TIM complexes (inner)",
+      "SNAREs and dynamin"
     ],
     "correct": 2,
-    "explanation": "Mitochondrial precursor proteins bearing an N-terminal amphipathic basic presequence pass through the Translocase of the Outer Membrane (TOM complex) and are pulled across the inner membrane by the TIM23 complex driven by membrane potential and mtHsp70 ATP hydrolysis.",
+    "explanation": "The TOM (Translocase of Outer Membrane) and TIM (Translocase of Inner Membrane) complexes import matrix and membrane proteins.",
     "topic": "Mitochondria & Chloroplasts",
     "difficulty": "Easy"
   },
   {
     "id": "CB-048",
-    "question": "In chloroplasts, the light-dependent photochemical reactions and ATP synthesis take place in the:",
+    "question": "Where do the light-dependent reactions and ATP synthesis occur in chloroplasts?",
     "options": [
       "Thylakoid membranes",
-      "Inner membrane envelope",
+      "Inner envelope membrane",
       "Stroma",
-      "Outer chloroplast envelope"
+      "Outer envelope membrane"
     ],
     "correct": 0,
-    "explanation": "Photosystems I and II, cytochrome b6f complexes, and chloroplast ATP synthases are embedded in thylakoid membranes (grana and stroma lamellae), pumping protons into the thylakoid lumen to drive ATP synthesis.",
+    "explanation": "Photosystems I and II, cytochrome b6f, and ATP synthase are embedded in thylakoid membranes; the Calvin cycle occurs in the stroma.",
     "topic": "Mitochondria & Chloroplasts",
     "difficulty": "Easy"
   },
   {
     "id": "CB-049",
-    "question": "During the light reactions of photosynthesis, photolysis of water that evolves O2 occurs at the Oxygen-Evolving Complex (Mn4CaO5 cluster) of:",
+    "question": "During photosynthesis, water splitting (photolysis) to produce O2 occurs at which complex?",
     "options": [
       "Photosystem I (P700)",
       "Photosystem II (P680)",
@@ -693,181 +693,181 @@ window.BIOBUDDY_QUESTION_BANK["cell-biology"] = {
       "Ferredoxin-NADP+ reductase"
     ],
     "correct": 1,
-    "explanation": "Photosystem II contains the catalytic Mn4CaO5 cluster. Photo-oxidation of P680 creates a potent oxidant (P680+) that extracts electrons from water: 2 H2O -> 4 H+ + 4 e- + O2, releasing protons into the thylakoid lumen.",
+    "explanation": "The Mn4CaO5 oxygen-evolving complex associated with Photosystem II oxidizes water to release O2, protons, and electrons.",
     "topic": "Mitochondria & Chloroplasts",
     "difficulty": "Easy"
   },
   {
     "id": "CB-050",
-    "question": "Cyclic photophosphorylation in chloroplasts generates:",
+    "question": "What does cyclic photophosphorylation in chloroplasts produce?",
     "options": [
-      "Both ATP and NADPH along with stoichiometric oxygen evolution",
-      "NADPH only, without generating ATP or evolving oxygen",
-      "ATP only, without producing NADPH or evolving oxygen",
-      "Oxygen and NADPH exclusively via water photolysis reactions"
+      "Both ATP and NADPH plus O2",
+      "NADPH only, without ATP or O2",
+      "ATP only, without NADPH or O2",
+      "O2 and NADPH only"
     ],
     "correct": 2,
-    "explanation": "In cyclic electron flow, electrons from ferredoxin cycle back through cytochrome b6f and plastocyanin to Photosystem I instead of moving to NADP+. This pumps protons to synthesize ATP without producing NADPH or splitting water.",
+    "explanation": "In cyclic electron flow around Photosystem I and cytochrome b6f, protons are pumped to make ATP without reducing NADP+ or splitting water.",
     "topic": "Mitochondria & Chloroplasts",
     "difficulty": "Easy"
   },
   {
     "id": "CB-051",
-    "question": "Mitochondrial DNA (mtDNA) is inherited in humans almost exclusively through:",
+    "question": "How is mitochondrial DNA (mtDNA) inherited in humans?",
     "options": [
-      "Maternal inheritance",
-      "X-linked recessive transmission",
-      "Mendelian biparental codominance",
+      "Maternal inheritance (via the egg)",
+      "X-linked recessive inheritance",
+      "Mendelian biparental inheritance",
       "Paternal inheritance (via sperm)"
     ],
     "correct": 0,
-    "explanation": "In humans, the ovum contributes vast cytoplasmic volume containing >100,000 mitochondria, whereas paternal mitochondria in the sperm flagellum are targeted for ubiquitin-mediated autophagy post-fertilization.",
+    "explanation": "Sperm mitochondria are eliminated after fertilization, so human mtDNA is inherited almost exclusively from the mother.",
     "topic": "Mitochondria & Chloroplasts",
     "difficulty": "Easy"
   },
   {
     "id": "CB-052",
-    "question": "Mitochondrial dynamic architecture is regulated by balanced fission and fusion events mediated by which large GTPases?",
+    "question": "Which large GTPases regulate mitochondrial fission and fusion?",
     "options": [
-      "RhoA GTPase (fission) and non-muscle myosin II (fusion)",
-      "Rab GTPases (fission) and clathrin adaptors (fusion)",
-      "Ran-GTP (fission) and nuclear transport factors (fusion)",
+      "RhoA (fission) and myosin II (fusion)",
+      "Rab GTPases (fission) and clathrin (fusion)",
+      "Ran-GTP (fission) and importins (fusion)",
       "Drp1 (fission) and Mfn1/Mfn2/Opa1 (fusion)"
     ],
     "correct": 3,
-    "explanation": "Mitochondrial outer membrane fusion is catalyzed by Mitofusins (Mfn1/Mfn2), and inner membrane fusion by OPA1. Mitochondrial fission is driven by cytosolic Drp1 (Dynamin-related protein 1), which oligomerizes into a constricting ring around the organelle.",
+    "explanation": "Cytosolic Drp1 constricts mitochondria for fission, while outer-membrane Mitofusins (Mfn1/2) and inner-membrane Opa1 mediate fusion.",
     "topic": "Mitochondria & Chloroplasts",
     "difficulty": "Easy"
   },
   {
     "id": "CB-053",
-    "question": "Microtubules are polar cylindrical polymers assembled from heterodimers of:",
+    "question": "Microtubules are polar hollow cylinders assembled from heterodimers of:",
     "options": [
-      "Α-tubulin and β-tubulin",
+      "Alpha-tubulin and beta-tubulin",
       "G-actin and F-actin",
-      "Vimentin and Desmin functional complex",
-      "Lamin A and Lamin B"
+      "Vimentin and desmin",
+      "Lamin A and lamin B"
     ],
     "correct": 0,
-    "explanation": "Microtubules are rigid hollow cylinders (~25 nm diameter) composed of 13 parallel protofilaments made of α-tubulin and β-tubulin heterodimers stacked in head-to-tail orientation, creating intrinsic structural polarity (+ and - ends).",
+    "explanation": "Alpha/beta-tubulin heterodimers polymerize head-to-tail into 13 protofilaments forming a polar microtubule with plus and minus ends.",
     "topic": "Cytoskeleton",
     "difficulty": "Easy"
   },
   {
     "id": "CB-054",
-    "question": "Microtubule 'dynamic instability' refers to the stochastic alternation between growing and shrinking phases governed by:",
+    "question": "What governs microtubule 'dynamic instability' (rapid switching between growth and shrinkage)?",
     "options": [
-      "Binding of kinesin motor proteins along the protofilament",
-      "Phosphorylation of tubulin by cyclin-dependent kinases",
-      "Calcium-dependent cleavage of alpha-beta tubulin dimers",
+      "Kinesin motor binding along protofilaments",
+      "Phosphorylation of tubulin by CDKs",
+      "Calcium-dependent cleavage of tubulin dimers",
       "Presence or loss of a stabilizing GTP-cap at the plus end"
     ],
     "correct": 3,
-    "explanation": "Β-tubulin binds GTP. As long as GTP-bound tubulin additions outpace GTP hydrolysis, a 'GTP cap' stabilizes the plus end.",
+    "explanation": "When GTP-tubulin adds faster than GTP hydrolyzes, a GTP-cap stabilizes growth; losing the cap triggers rapid depolymerization (catastrophe).",
     "topic": "Cytoskeleton",
     "difficulty": "Easy"
   },
   {
     "id": "CB-055",
-    "question": "Which molecular motor protein primarily transports vesicular cargo towards the plus (+) end of microtubules (anterograde transport towards cell periphery)?",
+    "question": "Which motor protein transports cargo primarily toward the plus (+) end of microtubules?",
     "options": [
       "Cofilin",
       "Kinesin",
       "Myosin II",
-      "Cytoplasmic Dynein"
+      "Cytoplasmic dynein"
     ],
     "correct": 1,
-    "explanation": "Conventional kinesin (Kinesin-1) is a plus-end-directed motor that walks processively toward microtubule plus ends (cell periphery / axon terminal). Dynein walks retrograde toward minus ends (cell center / centrosome).",
+    "explanation": "Most kinesins walk toward the microtubule plus end (cell periphery), whereas cytoplasmic dynein walks toward the minus end (cell center).",
     "topic": "Cytoskeleton",
     "difficulty": "Easy"
   },
   {
     "id": "CB-056",
-    "question": "What is the primary Microtubule-Organizing Center (MTOC) in animal cells that nucleates and anchors the minus (-) ends of microtubules?",
+    "question": "What is the primary Microtubule-Organizing Center (MTOC) in animal cells?",
     "options": [
-      "Basal body (anchoring axonemal microtubules with singlet rings)",
-      "Kinetochore (containing Ndc80 complex and centromeric histones)",
-      "Centrosome (containing centrioles and gamma-tubulin ring complexes)",
-      "Midbody (coordinating cytokinesis with contractile actomyosin rings)"
+      "Basal body",
+      "Kinetochore",
+      "Centrosome (with centrioles and gamma-TuRC)",
+      "Midbody"
     ],
     "correct": 2,
-    "explanation": "The centrosome contains a pair of orthogonal centrioles surrounded by pericentriolar material (PCM). Gamma-tubulin ring complexes (γ-TuRC) in the PCM act as templates nucleating the minus ends of microtubules.",
+    "explanation": "The centrosome contains gamma-tubulin ring complexes (gamma-TuRC) that nucleate microtubules and anchor their minus ends.",
     "topic": "Cytoskeleton",
     "difficulty": "Easy"
   },
   {
     "id": "CB-057",
-    "question": "Microfilaments (actin filaments) are two-stranded helical polymers assembled from globular subunits of:",
+    "question": "Microfilaments (actin filaments) are helical polymers assembled from monomers of:",
     "options": [
-      "Tubulin (binding GTP)",
+      "Tubulin (GTP-binding)",
       "Keratin",
-      "G-actin (binding ATP)",
-      "Neurofilament triplet proteins"
+      "G-actin (ATP-binding)",
+      "Neurofilament proteins"
     ],
     "correct": 2,
-    "explanation": "Actin filaments (F-actin, ~7 nm diameter) form from Globular actin (G-actin) monomers. Each monomer binds an ATP molecule; ATP hydrolysis occurs shortly after incorporation into the filament.",
+    "explanation": "Globular ATP-bound G-actin monomers polymerize into double-stranded helical F-actin microfilaments.",
     "topic": "Cytoskeleton",
     "difficulty": "Easy"
   },
   {
     "id": "CB-058",
-    "question": "The steady-state phenomenon where actin monomers add continuously to the plus (barbed) end while dissociating from the minus (pointed) end at equal rates is termed:",
+    "question": "What is 'treadmilling' in actin filaments?",
     "options": [
-      "Treadmilling",
-      "Catastrophe",
-      "Dynamic instability",
-      "Nucleation branching"
+      "Equal rates of monomer addition at the plus end and loss at the minus end",
+      "Sudden collapse of a microtubule",
+      "Dynamic instability driven by GTP",
+      "70-degree branching of actin filaments"
     ],
     "correct": 0,
-    "explanation": "Treadmilling occurs when the free G-actin concentration lies between the critical concentration of the plus end and the minus end. Monomers continuously add to the barbed end and dissociate from the pointed end while filament length remains constant.",
+    "explanation": "During treadmilling, filament length stays constant while ATP-G-actin adds at the barbed (+) end and ADP-actin leaves the pointed (-) end.",
     "topic": "Cytoskeleton",
     "difficulty": "Easy"
   },
   {
     "id": "CB-059",
-    "question": "Which actin-nucleating protein complex nucleates branched actin filament networks at 70° angles to drive lamellipodial protrusion in migrating cells?",
+    "question": "Which complex nucleates branched actin networks at 70° angles in lamellipodia?",
     "options": [
-      "Profilin (catalyzes ADP-to-ATP exchange on G-actin monomers)",
-      "Formin family (promotes unbranched linear actin filaments)",
-      "Cofilin (severs ADP-actin filaments to accelerate turnover)",
-      "Arp2/3 complex (nucleates branched networks at 70° angles)"
+      "Profilin",
+      "Formin",
+      "Cofilin",
+      "Arp2/3 complex"
     ],
     "correct": 3,
-    "explanation": "The Arp2/3 (Actin-Related Protein 2/3) complex mimics an actin dimer and binds the side of pre-existing actin filaments, nucleating new filaments at a characteristic 70° branch angle to push the leading edge forward in lamellipodia.",
+    "explanation": "The Arp2/3 complex binds existing actin filaments and nucleates daughter branches at a characteristic 70° angle to push the leading edge forward.",
     "topic": "Cytoskeleton",
     "difficulty": "Easy"
   },
   {
     "id": "CB-060",
-    "question": "Which chemotherapy drug stabilizes microtubules and prevents depolymerization, arresting cancer cells in mitotic metaphase?",
+    "question": "Which chemotherapy drug stabilizes microtubules and blocks depolymerization, arresting mitosis?",
     "options": [
       "Nocodazole",
       "Paclitaxel (Taxol)",
       "Vinblastine",
-      "Colchicine functional complex"
+      "Colchicine"
     ],
     "correct": 1,
-    "explanation": "Taxol binds along the interior of the β-tubulin subunit, stabilizing the microtubule polymer and preventing depolymerization. Cells cannot assemble a dynamic mitotic spindle and arrest irreversibly at the spindle assembly checkpoint.",
+    "explanation": "Paclitaxel binds beta-tubulin and hyper-stabilizes microtubules, preventing mitotic spindle disassembly and arresting cells in metaphase.",
     "topic": "Cytoskeleton",
     "difficulty": "Easy"
   },
   {
     "id": "CB-061",
-    "question": "Intermediate filaments differ fundamentally from microfilaments and microtubules because intermediate filaments:",
+    "question": "How do intermediate filaments differ fundamentally from microtubules and actin filaments?",
     "options": [
-      "Are assembled from globular monomers forming double-stranded helices",
-      "Exhibit dynamic instability driven by GTP cap hydrolysis",
-      "Serve as primary tracks for kinesin and dynein motor transport",
-      "Lack structural polarity and do not bind or hydrolyze nucleotides"
+      "They assemble from globular ATP-binding monomers",
+      "They show GTP-driven dynamic instability",
+      "They serve as tracks for kinesin and dynein",
+      "They lack structural polarity and do not bind nucleotides"
     ],
     "correct": 3,
-    "explanation": "Intermediate filaments (~10 nm) are composed of anti-parallel tetramers assembled into apolar non-polar protofilaments. They lack motor proteins and provide tensile mechanical resistance without nucleotide hydrolysis.",
+    "explanation": "Intermediate filaments form apolar, rope-like coiled-coil polymers that provide tensile strength without nucleotide hydrolysis or motor tracks.",
     "topic": "Cytoskeleton",
     "difficulty": "Easy"
   },
   {
     "id": "CB-062",
-    "question": "Which class of intermediate filaments is specifically expressed in epithelial cells to provide mechanical integrity and anchor to desmosomes?",
+    "question": "Which intermediate filament class is specific to epithelial cells and anchors to desmosomes?",
     "options": [
       "Desmin",
       "Keratins",
@@ -875,279 +875,279 @@ window.BIOBUDDY_QUESTION_BANK["cell-biology"] = {
       "Vimentin"
     ],
     "correct": 1,
-    "explanation": "Keratins (cytokeratins) form extensive cytoskeletal networks in epithelial tissues, forming transcellular rope-like networks anchored at desmosomes and hemidesmosomes to withstand mechanical shearing forces.",
+    "explanation": "Acidic and basic keratins form stress-bearing networks in epithelial cells and connect to desmosomes and hemidesmosomes.",
     "topic": "Cytoskeleton",
     "difficulty": "Easy"
   },
   {
     "id": "CB-063",
-    "question": "What is the structural arrangement of microtubules in eukaryotic motile cilia and flagella (axoneme)?",
+    "question": "What is the microtubule arrangement in motile eukaryotic cilia and flagella (axoneme)?",
     "options": [
-      "9 + 3 arrangement (9 outer triplets with three central singlets)",
-      "9 + 0 arrangement (9 outer doublets lacking central singlets)",
-      "9 + 2 arrangement (9 outer doublets and 2 central singlets)",
-      "12 + 2 arrangement (12 outer singlets with central doublet pairs)"
+      "9 + 3 (9 outer triplets + 3 central singlets)",
+      "9 + 0 (9 outer doublets, no central pair)",
+      "9 + 2 (9 outer doublets + 2 central singlets)",
+      "12 + 2 (12 outer singlets + 2 central doublets)"
     ],
     "correct": 2,
-    "explanation": "Motile cilia and flagellar axonemes feature a classic '9 + 2' architecture: nine outer doublet microtubules surrounding two central singlets, interconnected by nexin links and powered by axonemal dynein motor arms.",
+    "explanation": "Motile cilia and flagella feature a 9 + 2 axoneme where axonemal dynein slides outer doublets to generate bending.",
     "topic": "Cytoskeleton",
     "difficulty": "Easy"
   },
   {
     "id": "CB-064",
-    "question": "Primary (non-motile) cilia, which function as solitary sensory cellular antennae for Hedgehog signaling, have what microtubule architecture?",
+    "question": "What is the microtubule arrangement in primary (non-motile) sensory cilia?",
     "options": [
-      "9 + 0 arrangement (lacks central pair and dynein arms)",
-      "9 + 2 arrangement (possesses central pair and dynein arms)",
-      "8 + 1 arrangement (features eight doublets and one singlet)",
-      "7 + 0 arrangement (contains seven doublets with central hubs)"
+      "9 + 0 (9 outer doublets, no central pair)",
+      "9 + 2 (9 outer doublets + central pair)",
+      "8 + 1",
+      "7 + 0"
     ],
     "correct": 0,
-    "explanation": "Primary sensory cilia lack the central singlet pair and dynein arms (9 + 0 arrangement), rendering them non-motile. They serve as specialized sensory scaffolds coordinating developmental signaling pathways (e.g.",
+    "explanation": "Primary cilia lack the central pair and axonemal dynein (9 + 0) and act as sensory antennae for signaling such as Hedgehog.",
     "topic": "Cytoskeleton",
     "difficulty": "Easy"
   },
   {
     "id": "CB-065",
-    "question": "During skeletal muscle contraction, calcium ions initiate cross-bridge cycling by binding to which regulatory protein?",
+    "question": "During skeletal muscle contraction, Ca2+ initiates cross-bridge cycling by binding to:",
     "options": [
-      "Tropomyosin (directly exposing actin myosin-binding sites)",
-      "Troponin C (inducing a conformational shift in tropomyosin)",
-      "Myosin heavy chain (activating the ATPase catalytic head)",
-      "Calmodulin (activating myosin light chain kinase phosphorylation)"
+      "Tropomyosin directly",
+      "Troponin C, shifting tropomyosin off myosin-binding sites",
+      "Myosin heavy chain",
+      "Calmodulin"
     ],
     "correct": 1,
-    "explanation": "Ca2+ released from the sarcoplasmic reticulum binds Troponin C. This shifts the troponin-tropomyosin complex away from myosin-binding sites on the actin filament, allowing myosin heads to bind actin and execute power strokes.",
+    "explanation": "Ca2+ binds Troponin C, causing a conformational change that moves tropomyosin aside so myosin heads can bind actin.",
     "topic": "Cytoskeleton",
     "difficulty": "Easy"
   },
   {
     "id": "CB-066",
-    "question": "Which small Rho family GTPase promotes formation of actin stress fibers and focal adhesions in cultured cells?",
+    "question": "Which Rho-family GTPase promotes actin stress fibers and focal adhesions?",
     "options": [
-      "Cdc42 (promotes filopodia)",
-      "Rac1 (promotes lamellipodia)",
+      "Cdc42",
+      "Rac1",
       "RhoA",
       "Ras"
     ],
     "correct": 2,
-    "explanation": "Activation of RhoA stimulates ROCK kinase and formins, promoting bundled actomyosin stress fibers and focal adhesions. Rac1 promotes branched lamellipodial sheets, and Cdc42 promotes spike-like filopodia.",
+    "explanation": "RhoA drives stress fiber and focal adhesion assembly; Rac1 promotes lamellipodia and Cdc42 promotes filopodia.",
     "topic": "Cytoskeleton",
     "difficulty": "Easy"
   },
   {
     "id": "CB-067",
-    "question": "Progression through eukaryotic cell cycle phases is driven by heterodimeric complexes composed of:",
+    "question": "Progression through the eukaryotic cell cycle is driven by complexes of:",
     "options": [
-      "Cyclin-Dependent Kinases (CDKs) and regulatory Cyclin partners",
-      "Receptor Tyrosine Kinases (RTKs) and peptide growth factors",
-      "Heterotrimeric G-proteins and intracellular second messengers",
-      "Transcription factor dimers and chromatin remodeling complexes"
+      "Cyclin-Dependent Kinases (CDKs) and Cyclins",
+      "Receptor Tyrosine Kinases and growth factors",
+      "Heterotrimeric G-proteins and cAMP",
+      "Transcription factors and chromatin remodelers"
     ],
     "correct": 0,
-    "explanation": "CDKs are serine/threonine kinases whose catalytic activity depends on binding specific cyclin proteins whose expression and ubiquitin-mediated proteasomal destruction fluctuate periodically across the cell cycle.",
+    "explanation": "Periodic synthesis and degradation of regulatory cyclins activates partner CDKs to phosphorylate phase-specific substrates.",
     "topic": "Cell Cycle",
     "difficulty": "Easy"
   },
   {
     "id": "CB-068",
-    "question": "Which cyclin-CDK complex is primary for driving the G1-to-S phase transition (Restriction Point) in mammalian cells?",
+    "question": "Which cyclin-CDK complexes drive the G1-to-S phase transition in mammalian cells?",
     "options": [
       "Cyclin A-CDK1",
       "Cyclin H-CDK7",
-      "Cyclin B-CDK1 molecular component functional complex",
+      "Cyclin B-CDK1",
       "Cyclin D-CDK4/6 and Cyclin E-CDK2"
     ],
     "correct": 3,
-    "explanation": "Mitogenic signaling upregulates Cyclin D, which activates CDK4/6 to initiate phosphorylation of the retinoblastoma protein (pRb). Subsequent Cyclin E-CDK2 hyperphosphorylates pRb to release E2F transcription factors, committing cells to S phase.",
+    "explanation": "Cyclin D-CDK4/6 and Cyclin E-CDK2 phosphorylate pRb, releasing E2F to transcribe S-phase DNA replication genes.",
     "topic": "Cell Cycle",
     "difficulty": "Easy"
   },
   {
     "id": "CB-069",
-    "question": "How does the tumor suppressor protein pRb (Retinoblastoma) inhibit premature entry into S phase?",
+    "question": "How does the tumor suppressor pRb prevent premature entry into S phase?",
     "options": [
-      "Binding and sequestering E2F transcription factors when unphosphorylated",
-      "Directly phosphorylating and degrading Cyclin D/CDK4 complexes",
-      "Cleaving chromosomal DNA to initiate early apoptotic cascades",
-      "Ubiquitinating p53 to prevent cell cycle checkpoint arrest"
+      "By binding and inhibiting E2F transcription factors when unphosphorylated",
+      "By degrading Cyclin D/CDK4 complexes",
+      "By cleaving chromosomal DNA",
+      "By ubiquitinating p53"
     ],
     "correct": 0,
-    "explanation": "In hypophosphorylated form, pRb binds E2F and recruits histone deacetylases (HDACs) to repress E2F-responsive promoters. Phosphorylation by Cyclin D-CDK4/6 and Cyclin E-CDK2 releases active E2F to transcribe G1/S genes.",
+    "explanation": "Hypophosphorylated pRb sequesters E2F; phosphorylation by G1 CDKs releases E2F to drive S-phase gene expression.",
     "topic": "Cell Cycle",
     "difficulty": "Easy"
   },
   {
     "id": "CB-070",
-    "question": "In response to DNA double-strand breaks, ATM kinase phosphorylates p53, which upregulates transcription of which CDK inhibitor to arrest cells in G1?",
+    "question": "After DNA damage, p53 induces transcription of which CDK inhibitor to arrest cells in G1?",
     "options": [
-      "P16 (INK4a)",
-      "P27 (KIP1)",
-      "P57",
-      "P21 (CIP1/WAF1)"
+      "p16 (INK4a)",
+      "p27 (KIP1)",
+      "p57",
+      "p21 (CIP1/WAF1)"
     ],
     "correct": 3,
-    "explanation": "Phosphorylated p53 stabilizes and acts as a transcription factor for p21 (CDKN1A). The p21 protein binds and inhibits Cyclin E-CDK2 and Cyclin A-CDK2 complexes, arresting cells at the G1/S checkpoint to allow DNA repair.",
+    "explanation": "Activated p53 upregulates p21, which inhibits Cyclin E-CDK2 and Cyclin D-CDK4/6 to pause the cell cycle for DNA repair.",
     "topic": "Cell Cycle",
     "difficulty": "Easy"
   },
   {
     "id": "CB-071",
-    "question": "Maturation Promoting Factor (MPF), which drives cells from G2 phase into mitosis, consists of:",
+    "question": "Maturation Promoting Factor (MPF), which triggers G2-to-M entry, consists of:",
     "options": [
-      "Cyclin E complexed with CDK2",
-      "Cyclin B complexed with CDK1 (Cdc2)",
-      "Cyclin D complexed with CDK4 in macromolecular assemblies",
-      "Cyclin A complexed with CDK2"
+      "Cyclin E and CDK2",
+      "Cyclin B and CDK1 (Cdc2)",
+      "Cyclin D and CDK4",
+      "Cyclin A and CDK2"
     ],
     "correct": 1,
-    "explanation": "MPF is the Cyclin B-CDK1 complex. It accumulates during G2, is kept inactive by Wee1 kinase phosphorylation, and is abruptly activated at the G2/M transition by Cdc25 phosphatase dephosphorylation of Thr14/Tyr15.",
+    "explanation": "Active Cyclin B-CDK1 (MPF) phosphorylates lamins, condensins, and spindle proteins to initiate mitosis.",
     "topic": "Cell Cycle",
     "difficulty": "Easy"
   },
   {
     "id": "CB-072",
-    "question": "Which phosphatase removes inhibitory phosphorylation (Thr14 and Tyr15) on CDK1 to abruptly trigger mitotic entry?",
+    "question": "Which phosphatase removes inhibitory phosphates on CDK1 to trigger mitotic entry?",
     "options": [
       "PP2A",
       "CAK",
       "Cdc25",
-      "Wee1 functional complex"
+      "Wee1"
     ],
     "correct": 2,
-    "explanation": "Wee1 kinase places inhibitory phosphates on Thr14 and Tyr15 of CDK1. Cdc25 phosphatase removes these inhibitory phosphates, creating a positive feedback loop that rapidly activates Cyclin B-CDK1 at mitotic onset.",
+    "explanation": "Cdc25 phosphatase removes the inhibitory Thr14/Tyr15 phosphates placed by Wee1 kinase, rapidly activating Cyclin B-CDK1.",
     "topic": "Cell Cycle",
     "difficulty": "Easy"
   },
   {
     "id": "CB-073",
-    "question": "The Anaphase-Promoting Complex/Cyclosome (APC/C) triggers sister chromatid separation at the metaphase-to-anaphase transition by:",
+    "question": "How does the Anaphase-Promoting Complex (APC/C) trigger sister chromatid separation?",
     "options": [
-      "Degrading kinetochore Ndc80 complexes to detach spindle fibers",
-      "Directly phosphorylating Cohesin rings to trigger dissociation",
-      "Ubiquitinating Securin to release active Separase for Cohesin cleavage",
-      "Methylating centromeric histones to weaken chromatid cohesion"
+      "Degrading kinetochore Ndc80",
+      "Directly phosphorylating cohesin",
+      "Ubiquitinating Securin so Separase can cleave Cohesin",
+      "Methylating centromeric histones"
     ],
     "correct": 2,
-    "explanation": "APC/C-Cdc20 ubiquitinate securin for proteasomal degradation. Destruction of securin releases active separase protease, which cleaves the Scc1/Rad21 subunit of the cohesin ring, allowing sister chromatids to pull apart.",
+    "explanation": "APC/C-Cdc20 ubiquitinates Securin for proteasomal destruction, freeing Separase to cleave cohesin rings holding sister chromatids.",
     "topic": "Cell Cycle",
     "difficulty": "Easy"
   },
   {
     "id": "CB-074",
-    "question": "What is the function of the Spindle Assembly Checkpoint (SAC) during mitosis?",
+    "question": "What is the role of the Spindle Assembly Checkpoint (SAC) during mitosis?",
     "options": [
-      "Inhibits APC/C-Cdc20 until all kinetochores achieve proper biorientation",
-      "Degrades Cyclin B directly to accelerate cytokinesis completion",
-      "Phosphorylates lamins to trigger nuclear envelope reassembly",
-      "Stimulates centrosome duplication during the late S phase"
+      "Inhibits APC/C-Cdc20 until all kinetochores are properly attached",
+      "Degrades Cyclin B to speed up cytokinesis",
+      "Phosphorylates lamins to rebuild the nuclear envelope",
+      "Duplicates centrosomes in late S phase"
     ],
     "correct": 0,
-    "explanation": "Unattached kinetochores recruit Mad and Bub checkpoint proteins that assemble into the Mitotic Checkpoint Complex (MCC, Mad2-BubR1-Bub3-Cdc20). MCC inhibits APC/C until every single kinetochore is attached to opposing spindle poles under tension.",
+    "explanation": "Unattached kinetochores generate a 'wait-anaphase' signal that blocks Cdc20, preventing premature anaphase and aneuploidy.",
     "topic": "Cell Cycle",
     "difficulty": "Easy"
   },
   {
     "id": "CB-075",
-    "question": "During cytokinesis in animal cells, physical cleavage of the cytoplasm is executed by:",
+    "question": "During animal cell cytokinesis, what structure pinches the cell in two?",
     "options": [
-      "Cellulose microfibril ring deposited by rosettes in the cortex",
-      "Microtubule bundle formed by interpolar spindle fibers",
-      "Intermediate filament meshwork composed of Lamin B dimers",
-      "Contractile ring of actin filaments and non-muscle Myosin II"
+      "Cellulose microfibril ring",
+      "Interpolar microtubule bundle",
+      "Lamin B intermediate filament ring",
+      "Contractile ring of actin filaments and myosin II"
     ],
     "correct": 3,
-    "explanation": "In animal cells, cytokinesis is driven by an equatorial contractile ring containing actin filaments and non-muscle myosin II anchored to the plasma membrane. Purse-string constriction pinches the cell into two daughter cells.",
+    "explanation": "Non-muscle myosin II pulls on antiparallel actin filaments at the cleavage furrow to constrict and divide the cytoplasm.",
     "topic": "Cell Cycle",
     "difficulty": "Easy"
   },
   {
     "id": "CB-076",
-    "question": "Cytokinesis in higher plant cells differs from animal cells because plant cells:",
+    "question": "How does cytokinesis in higher plant cells differ from animal cells?",
     "options": [
-      "Form a cleavage furrow via an actomyosin contractile ring",
-      "Build a cell plate via the phragmoplast fusing Golgi-derived vesicles",
-      "Pinch inward using outer membrane dynamin-related GTPases",
-      "Degrade the middle lamella using extracellular pectinases"
+      "Plants form an actomyosin cleavage furrow",
+      "Plants build a cell plate via the phragmoplast fusing Golgi vesicles",
+      "Plants pinch inward using dynamin GTPases",
+      "Plants dissolve the middle lamella with pectinase"
     ],
     "correct": 1,
-    "explanation": "Rigid plant cell walls prevent cleavage furrow furrowing. Instead, plant cells assemble a microtubule array (phragmoplast) that guides Golgi-derived vesicles carrying cell wall precursors to the cell equator, fusing into a growing cell plate.",
+    "explanation": "Rigid plant cell walls prevent furrowing; instead, Golgi-derived vesicles fuse along the phragmoplast to form a new cell plate.",
     "topic": "Cell Cycle",
     "difficulty": "Easy"
   },
   {
     "id": "CB-077",
-    "question": "During meiosis, homologous chromosomes undergo synapsis and reciprocal genetic crossing over during which substage of Prophase I?",
+    "question": "During which substage of Meiosis Prophase I does genetic crossing over occur?",
     "options": [
       "Diplotene",
       "Zygotene",
-      "Leptotene functional complex",
+      "Leptotene",
       "Pachytene"
     ],
     "correct": 3,
-    "explanation": "Homolog alignment begins in Zygotene with synaptonemal complex assembly. In Pachytene, full synapsis is achieved and recombination nodules catalyze crossing over (chiasmata formation visible later in Diplotene).",
+    "explanation": "In pachytene, homologous chromosomes are fully synapsed via the synaptonemal complex and exchange segments by crossing over.",
     "topic": "Cell Cycle",
     "difficulty": "Easy"
   },
   {
     "id": "CB-078",
-    "question": "Which meiosis-specific cohesin subunit protects centromeric cohesion during Meiosis I to prevent premature sister chromatid separation until Meiosis II?",
+    "question": "Which meiosis-specific cohesin subunit is protected at centromeres during Meiosis I?",
     "options": [
-      "Rad21 cohesin subunit degraded by active Separase",
-      "Rec8 cohesin subunit protected by Shugoshin (Sgo1)",
-      "Smc1/Smc3 heterodimer phosphorylated by Plk1 kinase",
-      "CENP-A centromeric histone ubiquitinated by APC/C"
+      "Rad21",
+      "Rec8 (protected by Shugoshin)",
+      "Smc1/Smc3",
+      "CENP-A"
     ],
     "correct": 1,
-    "explanation": "In Meiosis I, cohesin on chromosome arms is cleaved by separase, but centromeric cohesin (containing Rec8) is shielded from cleavage by Shugoshin-PP2A complexes, ensuring sister chromatids remain together until Anaphase II.",
+    "explanation": "Shugoshin (Sgo1) protects centromeric Rec8 cohesin from Separase in Meiosis I so sister chromatids stay joined until Meiosis II.",
     "topic": "Cell Cycle",
     "difficulty": "Easy"
   },
   {
     "id": "CB-079",
-    "question": "Non-disjunction during Meiosis I results in gametes that are:",
+    "question": "Non-disjunction during Meiosis I produces gametes that are:",
     "options": [
-      "75% normal euploid gametes and 25% single-chromosome aneuploid gametes",
-      "50% normal diploid gametes and 50% completely nullisomic gametes",
-      "100% aneuploid gametes (50% trisomic and 50% monosomic after fertilization)",
-      "100% polyploid gametes containing duplicated diploid chromosome sets"
+      "75% normal and 25% aneuploid",
+      "50% normal diploid and 50% nullisomic",
+      "100% aneuploid (half n+1, half n-1)",
+      "100% polyploid"
     ],
     "correct": 2,
-    "explanation": "Failure of homologous chromosomes to separate during Meiosis I causes both homologs to move to one daughter cell, yielding two gametes with (n+1) and two with (n-1); all four resulting zygotes will be aneuploid.",
+    "explanation": "Failure of homologous chromosomes to separate in Meiosis I yields two n+1 gametes and two n-1 gametes—none are normal euploid.",
     "topic": "Cell Cycle",
     "difficulty": "Easy"
   },
   {
     "id": "CB-080",
-    "question": "Cellular senescence (the Hayflick limit) in normal somatic cells is triggered primarily by:",
+    "question": "What primarily triggers replicative senescence (the Hayflick limit) in normal somatic cells?",
     "options": [
-      "Critical telomere shortening activating a persistent p53/p21 DNA damage arrest",
-      "Mitochondrial membrane hyperpolarization triggering rapid ATP depletion",
-      "Excessive accumulation of unfolded proteins inside the rough ER lumen",
-      "Overexpression of telomerase reverse transcriptase causing genomic stress"
+      "Critical telomere shortening activating p53/p21 arrest",
+      "Mitochondrial hyperpolarization",
+      "ER unfolded protein accumulation",
+      "Overexpression of telomerase"
     ],
     "correct": 0,
-    "explanation": "Due to the end-replication problem and lack of telomerase in somatic cells, telomeres erode with successive divisions until critically short 'uncapped' telomeres mimic double-strand breaks, triggering persistent ATM-p53-p21 senescence arrest.",
+    "explanation": "After ~40-60 divisions without telomerase, uncapped shortened telomeres trigger a persistent DNA damage response via p53 and p21.",
     "topic": "Cell Cycle",
     "difficulty": "Easy"
   },
   {
     "id": "CB-081",
-    "question": "Apoptosis (programmed cell death) is characterized morphologically and biochemically by:",
+    "question": "Which features characterize apoptosis (programmed cell death)?",
     "options": [
-      "Cellular swelling, plasma membrane rupture, and acute inflammatory lysis",
+      "Cell swelling, membrane rupture, and inflammation",
       "Cell shrinkage, chromatin condensation, blebbing, and DNA laddering",
-      "Formation of multi-nucleated syncytia with vacuolar swelling",
-      "Extracellular collagen deposition with extensive tissue fibrosis"
+      "Multinucleated syncytia formation",
+      "Extracellular collagen fibrosis"
     ],
     "correct": 1,
-    "explanation": "Apoptosis is a clean, non-inflammatory suicide program involving cell shrinkage, nuclear pyknosis, caspase-activated DNase (CAD) cleavage into 180-200 bp nucleosomal fragments, and apoptotic body engulfment by phagocytes.",
+    "explanation": "Apoptosis is an orderly, non-inflammatory suicide featuring cell shrinkage, pyknosis, membrane blebbing, and caspase-activated DNA fragmentation.",
     "topic": "Apoptosis & Autophagy",
     "difficulty": "Easy"
   },
   {
     "id": "CB-082",
-    "question": "In the intrinsic (mitochondrial) apoptotic pathway, which pro-apoptotic proteins oligomerize to form pores in the outer mitochondrial membrane (MOMP)?",
+    "question": "In intrinsic apoptosis, which proteins form pores in the outer mitochondrial membrane?",
     "options": [
       "Bcl-2 and Bcl-xL",
       "Caspase-8 and Caspase-3",
@@ -1155,13 +1155,13 @@ window.BIOBUDDY_QUESTION_BANK["cell-biology"] = {
       "Fas and FADD"
     ],
     "correct": 2,
-    "explanation": "Activated by BH3-only proteins (Bid, Bim, Puma), multi-domain pro-apoptotic effector proteins Bax and Bak oligomerize in the outer mitochondrial membrane, inducing Mitochondrial Outer Membrane Permeabilization (MOMP).",
+    "explanation": "Pro-apoptotic Bax and Bak oligomerize to cause mitochondrial outer membrane permeabilization (MOMP), releasing cytochrome c.",
     "topic": "Apoptosis & Autophagy",
     "difficulty": "Easy"
   },
   {
     "id": "CB-083",
-    "question": "Mitochondrial release of which protein into the cytosol triggers assembly of the wheel-shaped Apoptosome complex?",
+    "question": "Which mitochondrial protein released into the cytosol triggers Apoptosome assembly?",
     "options": [
       "Cytochrome c",
       "Ubiquinone",
@@ -1169,27 +1169,27 @@ window.BIOBUDDY_QUESTION_BANK["cell-biology"] = {
       "Succinate dehydrogenase"
     ],
     "correct": 0,
-    "explanation": "Upon MOMP, Cytochrome c leaks into the cytosol and binds Apaf-1 (Apoptotic Protease Activating Factor-1) in the presence of dATP, assembling a heptameric apoptosome that recruits and activates pro-caspase-9.",
+    "explanation": "Cytosolic cytochrome c binds Apaf-1 and dATP to assemble the heptameric apoptosome.",
     "topic": "Apoptosis & Autophagy",
     "difficulty": "Easy"
   },
   {
     "id": "CB-084",
-    "question": "Which initiator caspase is activated within the apoptosome complex during intrinsic apoptosis?",
+    "question": "Which initiator caspase is activated within the apoptosome during intrinsic apoptosis?",
     "options": [
       "Caspase-3",
-      "Caspase-1 functional complex",
+      "Caspase-1",
       "Caspase-8",
       "Caspase-9"
     ],
     "correct": 3,
-    "explanation": "The apoptosome recruits pro-caspase-9 via CARD homotypic interactions, activating Caspase-9 by proximity-induced dimerization. Active Caspase-9 then proteolytically cleaves downstream executioner caspases (Caspase-3 and -7).",
+    "explanation": "The apoptosome recruits and activates procaspase-9, which in turn cleaves and activates executioner caspases-3 and -7.",
     "topic": "Apoptosis & Autophagy",
     "difficulty": "Easy"
   },
   {
     "id": "CB-085",
-    "question": "In the extrinsic apoptotic pathway, binding of FasL or TNF-α to cell surface death receptors triggers recruitment of which initiator caspase to DISC?",
+    "question": "In extrinsic apoptosis, binding of FasL or TNF-alpha to death receptors activates which caspase?",
     "options": [
       "Caspase-8",
       "Caspase-1",
@@ -1197,13 +1197,13 @@ window.BIOBUDDY_QUESTION_BANK["cell-biology"] = {
       "Caspase-12"
     ],
     "correct": 0,
-    "explanation": "Death receptor trimerization recruits the adaptor protein FADD, which recruits pro-caspase-8 to form the Death-Inducing Signaling Complex (DISC). Pro-caspase-8 undergoes proximity-induced self-cleavage into active Caspase-8.",
+    "explanation": "Ligand-bound death receptors recruit FADD and procaspase-8 to form the DISC, activating initiator Caspase-8.",
     "topic": "Apoptosis & Autophagy",
     "difficulty": "Easy"
   },
   {
     "id": "CB-086",
-    "question": "What is the primary downstream executioner caspase that cleaves structural and survival proteins (such as ICAD, PARP, and lamins) to execute apoptotic demolition?",
+    "question": "Which major executioner caspase cleaves structural proteins (PARP, lamins) in apoptosis?",
     "options": [
       "Caspase-9",
       "Caspase-8",
@@ -1211,13 +1211,13 @@ window.BIOBUDDY_QUESTION_BANK["cell-biology"] = {
       "Caspase-3"
     ],
     "correct": 3,
-    "explanation": "Caspase-3 is the central executioner caspase. Cleavage of ICAD (inhibitor of caspase-activated DNase) releases CAD to fragment chromosomal DNA, while cleavage of nuclear lamins and actin-gelsolin leads to nuclear collapse and blebbing.",
+    "explanation": "Caspase-3 is the primary executioner protease activated by both intrinsic and extrinsic pathways to dismantle the cell.",
     "topic": "Apoptosis & Autophagy",
     "difficulty": "Easy"
   },
   {
     "id": "CB-087",
-    "question": "Macroautophagy is a cellular degradation and recycling process characterized by the formation of double-membrane vesicles called:",
+    "question": "Macroautophagy engulfs cytoplasmic cargo inside double-membrane vesicles called:",
     "options": [
       "Peroxisomes",
       "Autophagosomes",
@@ -1225,189 +1225,189 @@ window.BIOBUDDY_QUESTION_BANK["cell-biology"] = {
       "Endosomes"
     ],
     "correct": 1,
-    "explanation": "In macroautophagy, an isolation membrane (phagophore) engulfs cytoplasmic organelles and protein aggregates, sealing into a double-membrane autophagosome that fuses with a lysosome to degrade its contents.",
+    "explanation": "Double-membrane autophagosomes sequester damaged organelles or proteins and fuse with lysosomes for degradation and recycling.",
     "topic": "Apoptosis & Autophagy",
     "difficulty": "Easy"
   },
   {
     "id": "CB-088",
-    "question": "Which lipid-conjugated protein is standardly used as a biomarker for autophagosome formation and flux (converting from cytosolic form I to membrane form II)?",
+    "question": "Which lipidated protein serves as a standard marker for autophagosome membranes?",
     "options": [
-      "Cytochrome c (released into the cytoplasm from mitochondria)",
-      "Caspase-3 (cleaved active executioner protease fragment)",
-      "LC3-II (lipidated form conjugated to phosphatidylethanolamine)",
-      "Annexin V (binding externalized phosphatidylserine lipids)"
+      "Cytochrome c",
+      "Cleaved Caspase-3",
+      "LC3-II (phosphatidylethanolamine-conjugated)",
+      "Annexin V"
     ],
     "correct": 2,
-    "explanation": "Upon autophagy induction, cytosolic LC3-I is conjugated to phosphatidylethanolamine (PE) to yield lipidated LC3-II, which inserts into the inner and outer autophagosomal membranes. LC3-II conversion is the universal marker of autophagosome abundance.",
+    "explanation": "Cytosolic LC3-I is conjugated to phosphatidylethanolamine to form LC3-II, which integrates into growing autophagosome membranes.",
     "topic": "Apoptosis & Autophagy",
     "difficulty": "Easy"
   },
   {
     "id": "CB-089",
-    "question": "The master nutrient-sensing serine/threonine kinase complex that potently suppresses autophagy under nutrient-rich conditions is:",
+    "question": "Which master nutrient-sensing kinase complex suppresses autophagy when nutrients are plentiful?",
     "options": [
-      "PKA (Cyclic AMP-Dependent Protein Kinase A complex)",
-      "AMPK (AMP-Activated Protein Kinase metabolic sensor)",
-      "MTORC1 (Mechanistic Target of Rapamycin Complex 1)",
-      "GSK-3beta (Glycogen Synthase Kinase 3 beta isoform)"
+      "PKA",
+      "AMPK",
+      "mTORC1",
+      "GSK-3beta"
     ],
     "correct": 2,
-    "explanation": "Under nutrient- and amino-acid-rich conditions, active mTORC1 phosphorylates the ULK1 kinase complex, inhibiting autophagy initiation. Under starvation or rapamycin treatment, mTORC1 is inactivated, de-repressing ULK1 to launch autophagy.",
+    "explanation": "Active mTORC1 phosphorylates and inhibits ULK1 to block autophagy during nutrient abundance; starvation inhibits mTORC1 and induces autophagy.",
     "topic": "Apoptosis & Autophagy",
     "difficulty": "Easy"
   },
   {
     "id": "CB-090",
-    "question": "Selective autophagic clearance of damaged, depolarized mitochondria to prevent oxidative stress is known as:",
+    "question": "What is the selective autophagic clearance of damaged mitochondria called?",
     "options": [
-      "Mitophagy (selective clearance mediated by PINK1 and Parkin)",
-      "Pexophagy (ubiquitin-mediated degradation of excess peroxisomes)",
-      "Xenophagy (lysosomal elimination of intracellular bacterial pathogens)",
-      "Ribophagy (selective catabolism of mature ribosomal subunits)"
+      "Mitophagy (mediated by PINK1 and Parkin)",
+      "Pexophagy",
+      "Xenophagy",
+      "Ribophagy"
     ],
     "correct": 0,
-    "explanation": "When mitochondria lose membrane potential, the kinase PINK1 accumulates on the outer mitochondrial membrane and recruits the E3 ubiquitin ligase Parkin, polyubiquitinating outer membrane proteins to recruit autophagic receptors for mitophagy.",
+    "explanation": "Depolarized mitochondria stabilize PINK1, which recruits Parkin to ubiquitinate outer-membrane proteins and target them for mitophagy.",
     "topic": "Apoptosis & Autophagy",
     "difficulty": "Easy"
   },
   {
     "id": "CB-091",
-    "question": "G-Protein-Coupled Receptors (GPCRs) span the plasma membrane with how many transmembrane α-helices?",
+    "question": "How many transmembrane alpha-helices do G-Protein-Coupled Receptors (GPCRs) contain?",
     "options": [
-      "Four transmembrane domains forming a central ion pore",
-      "Twelve transmembrane beta-barrel strands",
-      "Single membrane-spanning hydrophobic alpha-helix",
-      "Seven transmembrane alpha-helical segments"
+      "Four",
+      "Twelve",
+      "One",
+      "Seven"
     ],
     "correct": 3,
-    "explanation": "All GPCRs possess a conserved tertiary structure containing seven hydrophobic α-helices that span the plasma membrane, connected by three extracellular loops (ligand binding) and three intracellular loops (G-protein coupling).",
+    "explanation": "All GPCRs share a conserved seven-transmembrane (7-TM) alpha-helical serpentine architecture.",
     "topic": "Cell Signaling",
     "difficulty": "Easy"
   },
   {
     "id": "CB-092",
-    "question": "When an agonist binds a GPCR, the receptor acts as a Guanine Nucleotide Exchange Factor (GEF) by stimulating the heterotrimeric Gα subunit to:",
+    "question": "Upon ligand binding, a GPCR acts as a GEF to stimulate its G-alpha subunit to:",
     "options": [
-      "Hydrolyze GTP to GDP, stabilizing the inactive heterotrimer",
-      "Release bound GDP and bind GTP, dissociating from G-beta-gamma",
-      "Phosphorylate GDP to GTP via an intrinsic kinase activity",
-      "Covalently bind cyclic AMP to recruit protein kinase A"
+      "Hydrolyze GTP to GDP",
+      "Release GDP and bind GTP, dissociating from G-beta-gamma",
+      "Phosphorylate GDP directly to GTP",
+      "Bind cAMP to activate PKA"
     ],
     "correct": 1,
-    "explanation": "Ligand binding induces conformational change in the GPCR that opens the nucleotide-binding pocket of Gα, releasing GDP and binding GTP. This causes Gα-GTP to dissociate from the Gβγ dimer to engage downstream effectors.",
+    "explanation": "The activated GPCR catalyzes GDP-for-GTP exchange on G-alpha, causing G-alpha-GTP and G-beta-gamma to separate and signal.",
     "topic": "Cell Signaling",
     "difficulty": "Easy"
   },
   {
     "id": "CB-093",
-    "question": "Activation of the Gαs heterotrimeric subunit stimulates which plasma membrane enzyme, producing the second messenger cyclic AMP (cAMP)?",
+    "question": "Activation of the G-alpha-s subunit stimulates which enzyme to produce cyclic AMP (cAMP)?",
     "options": [
       "Phosphodiesterase",
       "Guanylyl cyclase",
       "Phospholipase C-beta",
-      "Adenylyl Cyclase"
+      "Adenylyl cyclase"
     ],
     "correct": 3,
-    "explanation": "Gαs binds and stimulates Adenylyl Cyclase, which converts ATP into cyclic AMP (cAMP) and pyrophosphate. cAMP then activates Protein Kinase A (PKA) by releasing its catalytic subunits from regulatory subunits.",
+    "explanation": "G-alpha-s activates plasma-membrane adenylyl cyclase, converting ATP into the second messenger cAMP to activate PKA.",
     "topic": "Cell Signaling",
     "difficulty": "Easy"
   },
   {
     "id": "CB-094",
-    "question": "Cholera toxin produced by Vibrio cholerae causes massive watery diarrhea by which biochemical mechanism?",
+    "question": "How does cholera toxin cause severe watery diarrhea?",
     "options": [
-      "ADP-ribosylates G-alpha-i, preventing inhibition of adenylate cyclase",
-      "ADP-ribosylates G-alpha-s, freezing it in an active GTP-bound state",
-      "Directly hydrolyzes cyclic AMP into 5'-AMP to block protein kinase A",
-      "Phosphorylates phospholipase C to trigger massive IP3 calcium release"
+      "It inhibits G-alpha-i",
+      "It ADP-ribosylates G-alpha-s, locking it in an active GTP-bound state",
+      "It hydrolyzes cAMP to 5'-AMP",
+      "It activates phospholipase C"
     ],
     "correct": 1,
-    "explanation": "Cholera toxin catalyzes ADP-ribosylation of an arginine on Gαs, abolishing its intrinsic GTPase activity. Constitutively active Gαs drives continuous high cAMP levels in enterocytes, opening CFTR chloride channels and causing massive secretory diarrhea.",
+    "explanation": "Locking G-alpha-s permanently active causes continuous cAMP production, opening CFTR Cl- channels and driving massive water efflux.",
     "topic": "Cell Signaling",
     "difficulty": "Easy"
   },
   {
     "id": "CB-095",
-    "question": "Activation of Gαq stimulates Phospholipase C-β (PLC-β) to hydrolyze membrane PIP2 into which two second messengers?",
+    "question": "G-alpha-q activates Phospholipase C-beta to cleave PIP2 into which two second messengers?",
     "options": [
-      "Cyclic GMP (cGMP) and Nitric Oxide synthase (NOS)",
-      "Cyclic AMP (cAMP) and Protein Kinase A (PKA)",
-      "Inositol 1,4,5-trisphosphate (IP3) and Diacylglycerol (DAG)",
-      "Phosphatidylinositol (3,4,5)-trisphosphate (PIP3) and Akt"
+      "cGMP and NO",
+      "cAMP and PKA",
+      "IP3 (inositol 1,4,5-trisphosphate) and DAG (diacylglycerol)",
+      "PIP3 and Akt"
     ],
     "correct": 2,
-    "explanation": "PLC-β hydrolyzes phosphatidylinositol 4,5-bisphosphate (PIP2) into soluble IP3 (which diffuses to open Ca2+ channels on the ER) and hydrophobic DAG (which stays in the membrane to activate Protein Kinase C / PKC along with Ca2+).",
+    "explanation": "IP3 releases Ca2+ from the ER while DAG stays in the membrane to activate Protein Kinase C (PKC).",
     "topic": "Cell Signaling",
     "difficulty": "Easy"
   },
   {
     "id": "CB-096",
-    "question": "Receptor Tyrosine Kinases (RTKs), such as the Epidermal Growth Factor Receptor (EGFR), initiate signaling cascades through ligand-induced:",
+    "question": "How do Receptor Tyrosine Kinases (RTKs, like EGFR) initiate signaling upon ligand binding?",
     "options": [
-      "Receptor dimerization and cross-autophosphorylation of tyrosines",
-      "Heterotrimeric G-protein activation and GTP-GDP exchange",
-      "Opening of an intrinsic ligand-gated calcium ion channel",
-      "Endocytosis and direct translocation into the nuclear matrix"
+      "Dimerization and cross-autophosphorylation of tyrosine residues",
+      "Heterotrimeric G-protein activation",
+      "Opening an intrinsic calcium channel",
+      "Direct translocation into the nucleus"
     ],
     "correct": 0,
-    "explanation": "Ligand binding (e.g. EGF) induces RTK dimerization, bringing cytoplasmic kinase domains together to trans-autophosphorylate specific tyrosine residues.",
+    "explanation": "Ligand binding brings two RTK monomers together, allowing their intracellular kinase domains to trans-autophosphorylate tyrosines.",
     "topic": "Cell Signaling",
     "difficulty": "Easy"
   },
   {
     "id": "CB-097",
-    "question": "Which conserved protein structural domain specifically recognizes and binds to phosphorylated tyrosine (pTyr) motifs on activated receptors?",
+    "question": "Which protein domain specifically recognizes and binds phosphotyrosine (pTyr) motifs?",
     "options": [
-      "SH3 domain (binds proline-rich sequences)",
+      "SH3 domain",
       "SH2 (Src Homology 2) domain",
       "PDZ domain",
-      "PH domain (binds PIP3)"
+      "PH domain"
     ],
     "correct": 1,
-    "explanation": "SH2 domains are modular ~100-amino-acid recognition folds that bind with high affinity and sequence selectivity to phosphorylated tyrosine residues within defined peptide motifs, recruiting adaptors like Grb2 to activated RTKs.",
+    "explanation": "SH2 domains dock onto specific phosphotyrosine motifs on activated RTKs to recruit downstream adaptors like Grb2.",
     "topic": "Cell Signaling",
     "difficulty": "Easy"
   },
   {
     "id": "CB-098",
-    "question": "In the canonical MAPK (ERK) pathway downstream of RTKs, what is the correct chronological sequence of protein activation?",
+    "question": "What is the correct order of activation in the canonical RTK-MAPK (ERK) pathway?",
     "options": [
-      "RTK -> ERK -> MEK -> Raf -> Ras associated biological component",
-      "RTK -> PI3K -> Akt -> Ras -> ERK associated biological component",
-      "RTK -> Grb2/SOS -> Ras-GTP -> Raf -> MEK -> ERK",
-      "RTK -> PKA -> PKC -> Ras -> MAPK associated biological component"
+      "RTK -> ERK -> MEK -> Raf -> Ras",
+      "RTK -> PI3K -> Akt -> Ras -> ERK",
+      "RTK -> Grb2/SOS -> Ras -> Raf -> MEK -> ERK",
+      "RTK -> PKA -> PKC -> Ras -> MAPK"
     ],
     "correct": 2,
-    "explanation": "Activated RTK recruits adaptor Grb2 and GEF SOS, which loads Ras with GTP. Ras-GTP recruits and activates MAPKKK Raf.",
+    "explanation": "Activated RTK recruits Grb2-SOS to activate Ras-GTP, which triggers the three-tier kinase cascade Raf -> MEK -> ERK.",
     "topic": "Cell Signaling",
     "difficulty": "Easy"
   },
   {
     "id": "CB-099",
-    "question": "The PI3K/Akt signaling pathway promotes cell survival and growth by phosphorylating PIP2 to generate which lipid second messenger that recruits Akt via its PH domain?",
+    "question": "In the PI3K/Akt survival pathway, PI3K phosphorylates PIP2 to form which second messenger?",
     "options": [
-      "Phosphatidylinositol (3,4,5)-trisphosphate (PIP3)",
-      "Diacylglycerol (DAG) lipid secondary messenger",
-      "Inositol 1,4,5-trisphosphate (IP3) calcium agonist",
-      "Sphingosine-1-phosphate (S1P) bioactive lipid"
+      "PIP3 (phosphatidylinositol 3,4,5-trisphosphate)",
+      "Diacylglycerol (DAG)",
+      "IP3",
+      "Sphingosine-1-phosphate (S1P)"
     ],
     "correct": 0,
-    "explanation": "Class I Phosphoinositide 3-kinase (PI3K) phosphorylates PIP2 to generate PIP3. The pleckstrin homology (PH) domains of Akt (PKB) and PDK1 bind PIP3 at the plasma membrane, leading to PDK1/mTORC2 phosphorylation and activation of Akt.",
+    "explanation": "PIP3 in the inner leaflet recruits Akt (and PDK1) via their PH domains, promoting cell survival and growth.",
     "topic": "Cell Signaling",
     "difficulty": "Easy"
   },
   {
     "id": "CB-100",
-    "question": "The tumor suppressor PTEN acts as an essential antagonist of the PI3K/Akt pathway by functioning as a:",
+    "question": "How does the tumor suppressor PTEN antagonize the PI3K/Akt signaling pathway?",
     "options": [
-      "Tyrosine kinase that phosphorylates EGFR catalytic enzyme",
-      "Serine/threonine kinase that phosphorylates p53",
-      "GTPase-activating protein for Ras",
-      "Lipid phosphatase that dephosphorylates PIP3 back into PIP2"
+      "It acts as a tyrosine kinase on EGFR",
+      "It phosphorylates p53",
+      "It acts as a GAP for Ras",
+      "It is a lipid phosphatase that dephosphorylates PIP3 back to PIP2"
     ],
     "correct": 3,
-    "explanation": "PTEN (Phosphatase and Tensin Homolog) is a lipid 3-phosphatase that directly dephosphorylates PIP3 back into PIP2, terminating Akt survival signaling. Loss-of-function PTEN mutations cause constitutive Akt hyperactivation in diverse human cancers.",
+    "explanation": "PTEN removes the 3'-phosphate from PIP3 to regenerate PIP2, shutting down Akt-driven survival and proliferation.",
     "topic": "Cell Signaling",
     "difficulty": "Easy"
   }

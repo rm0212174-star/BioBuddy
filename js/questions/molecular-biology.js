@@ -63,7 +63,7 @@ window.BIOBUDDY_QUESTION_BANK["molecular-biology"] = {
       "Optical absorbance at 260 nm"
     ],
     "correct": 3,
-    "explanation": "In duplex DNA, electronic resonance of aromatic rings is shielded by base stacking. heat melting (denaturation) into disordered single strands disrupts stacking, increasing UV absorbance at 260 nm by 30-40%.",
+    "explanation": "In duplex DNA, electronic resonance of aromatic rings is shielded by base stacking. Heat melting (denaturation) into disordered single strands disrupts stacking, increasing UV absorbance at 260 nm by 30-40%.",
     "topic": "DNA Structure",
     "difficulty": "Easy"
   },
@@ -72,7 +72,7 @@ window.BIOBUDDY_QUESTION_BANK["molecular-biology"] = {
     "question": "How many hydrogen bonds stabilize an A-T base pair versus a G-C base pair in Watson-Crick DNA?",
     "options": [
       "2 in A-T; 3 in G-C",
-      "2 in A-T; 2 in G-C functional complex",
+      "2 in A-T; 2 in G-C",
       "1 in A-T; 3 in G-C",
       "3 in A-T; 2 in G-C"
     ],
@@ -114,7 +114,7 @@ window.BIOBUDDY_QUESTION_BANK["molecular-biology"] = {
     "question": "What is the pitch and axial rise per base pair of canonical B-DNA?",
     "options": [
       "Pitch: 2.8 nm (28 Å); Rise: 0.26 nm (2.6 Å)",
-      "Pitch: 1.0 nm (10 Å); Rise: 0.10 nm (1.0 Å) functional complex",
+      "Pitch: 1.0 nm (10 Å); Rise: 0.10 nm (1.0 Å)",
       "Pitch: 3.4 nm (34 Å); Rise: 0.34 nm (3.4 Å)",
       "Pitch: 4.5 nm (45 Å); Rise: 0.45 nm (4.5 Å)"
     ],
@@ -156,7 +156,7 @@ window.BIOBUDDY_QUESTION_BANK["molecular-biology"] = {
     "question": "What secondary structure forms in guanine-rich telomeric sequences stabilized by Hoogsteen base pairing and potassium ions?",
     "options": [
       "Holliday junction",
-      "H-DNA triplex functional complex",
+      "H-DNA triplex",
       "Stem-loop hairpin",
       "G-quadruplex (G4)"
     ],
@@ -167,12 +167,12 @@ window.BIOBUDDY_QUESTION_BANK["molecular-biology"] = {
   },
   {
     "id": "MB-012",
-    "question": "chemical modifications represents the primary epigenetic mark associated with transcriptional gene silencing in eukaryotic promoters?",
+    "question": "Which chemical modification is the primary epigenetic mark for gene silencing in eukaryotic promoters?",
     "options": [
       "5-hydroxymethyluracil",
       "5-methylcytosine in CpG islands",
       "N6-methyladenine (6mA)",
-      "7-methylguanosine (m7G) functional complex"
+      "7-methylguanosine (m7G)"
     ],
     "correct": 1,
     "explanation": "DNA methyltransferases transfer a methyl group from SAM to the 5-position of cytosine within CpG dinucleotides. Hypermethylation of promoter CpG islands recruits methyl-CpG-binding domain proteins and histone deacetylases, inducing transcriptional silencing.",
@@ -326,7 +326,7 @@ window.BIOBUDDY_QUESTION_BANK["molecular-biology"] = {
       "S phase",
       "G1 phase",
       "G2 phase",
-      "M phase functional complex"
+      "M phase"
     ],
     "correct": 1,
     "explanation": "Licensing occurs exclusively in G1 when CDK activity is low, enabling loading of the Mcm2-7 replicative helicase by ORC, Cdc6, and Cdt1. High CDK activity during S/G2/M prevents relicensing, ensuring genomes replicate once per cycle.",
@@ -441,7 +441,7 @@ window.BIOBUDDY_QUESTION_BANK["molecular-biology"] = {
       "Bacterial core RNA polymerase"
     ],
     "correct": 2,
-    "explanation": "Α-Amanitin binds to the bridge helix of RNA Polymerase II with extreme affinity (Kd ~10 nM), blocking the translocation step during mRNA elongation. Pol III is inhibited only at high concentrations, and Pol I is insensitive.",
+    "explanation": "Alpha-amanitin binds to the bridge helix of RNA Polymerase II with extreme affinity (Kd ~10 nM), blocking the translocation step during mRNA elongation. Pol III is inhibited only at high concentrations, and Pol I is insensitive.",
     "topic": "Transcription",
     "difficulty": "Easy"
   },
@@ -451,7 +451,7 @@ window.BIOBUDDY_QUESTION_BANK["molecular-biology"] = {
     "options": [
       "TFIID",
       "TFIIH",
-      "TFIIB functional complex",
+      "TFIIB",
       "TFIIA"
     ],
     "correct": 0,
@@ -461,12 +461,12 @@ window.BIOBUDDY_QUESTION_BANK["molecular-biology"] = {
   },
   {
     "id": "MB-033",
-    "question": "Which general transcription factor possesses both DNA helicase activity and kinase activity that phosphorylates the RNA Pol II C-Terminal Domain (CTD)?",
+    "question": "Which general transcription factor has both DNA helicase activity and kinase activity for the RNA Pol II CTD?",
     "options": [
       "TFIIE",
       "TFIIH",
       "TFIIB",
-      "TFIIS functional complex"
+      "TFIIS"
     ],
     "correct": 1,
     "explanation": "TFIIH contains XPB/XPD helicase subunits that unwind DNA around the start site to form the open complex, and a CDK7 kinase subunit that phosphorylates Ser5 of the Pol II CTD heptapeptide repeat to initiate promoter clearance.",
@@ -507,7 +507,7 @@ window.BIOBUDDY_QUESTION_BANK["molecular-biology"] = {
     "options": [
       "Met-Ala-Gly-Lys-Leu-Pro-Arg",
       "His-Asp-Glu-Leu-Lys-Arg-Trp",
-      "Val-Ile-Phe-Trp-Cys-Tyr-Met functional complex",
+      "Val-Ile-Phe-Trp-Cys-Tyr-Met",
       "Tyr-Ser-Pro-Thr-Ser-Pro-Ser (YSPTSPS)"
     ],
     "correct": 3,
@@ -592,7 +592,7 @@ window.BIOBUDDY_QUESTION_BANK["molecular-biology"] = {
       "5' GU and 3' AG",
       "5' AU and 3' UA",
       "5' CA and 3' TG",
-      "5' GC and 3' GC functional complex"
+      "5' GC and 3' GC"
     ],
     "correct": 0,
     "explanation": "Almost all eukaryotic pre-mRNA introns follow the GU-AG consensus rule: an invariant GU dinucleotide at the 5' splice site and an invariant AG at the 3' splice site.",
@@ -619,7 +619,7 @@ window.BIOBUDDY_QUESTION_BANK["molecular-biology"] = {
     "options": [
       "Holliday intermediate",
       "Lariat intron structure",
-      "Cloverleaf intermediate functional complex",
+      "Cloverleaf intermediate",
       "Cruciform loop"
     ],
     "correct": 1,
@@ -632,7 +632,7 @@ window.BIOBUDDY_QUESTION_BANK["molecular-biology"] = {
     "question": "Which small nuclear ribonucleoprotein (snRNP) base-pairs with the 5' splice donor site at the start of spliceosome assembly?",
     "options": [
       "U2 snRNP",
-      "U4 snRNP functional complex",
+      "U4 snRNP",
       "U5 snRNP",
       "U1 snRNP"
     ],
@@ -660,7 +660,7 @@ window.BIOBUDDY_QUESTION_BANK["molecular-biology"] = {
     "question": "Polyadenylation of eukaryotic pre-mRNA requires endonucleolytic cleavage downstream of which consensus polyadenylation signal?",
     "options": [
       "CCUCCC",
-      "UAAUAA functional complex",
+      "UAAUAA",
       "AAUAAA",
       "AUGGGG"
     ],
@@ -699,10 +699,10 @@ window.BIOBUDDY_QUESTION_BANK["molecular-biology"] = {
   },
   {
     "id": "MB-050",
-    "question": "ADAR (Adenosine Deaminase Acting on RNA) enzymes convert adenosine into inosine (A-to-I editing), which is interpreted by the translational ribosome as:",
+    "question": "ADAR enzymes convert adenosine to inosine (A-to-I editing), which the ribosome reads as:",
     "options": [
       "Uridine (U)",
-      "Cytidine (C) functional complex",
+      "Cytidine (C)",
       "Guanosine (G)",
       "Thymidine (T)"
     ],
@@ -745,7 +745,7 @@ window.BIOBUDDY_QUESTION_BANK["molecular-biology"] = {
     "options": [
       "UAA, UAG, UGA",
       "AAA, UUU, CCC",
-      "UAA, UGG, UGC functional complex",
+      "UAA, UGG, UGC",
       "AUG, GUG, UUG"
     ],
     "correct": 0,
@@ -785,7 +785,7 @@ window.BIOBUDDY_QUESTION_BANK["molecular-biology"] = {
     "id": "MB-056",
     "question": "According to Crick's Wobble Hypothesis, non-canonical base pairing occurs primarily between:",
     "options": [
-      "5' base of the codon and the 3' base of the anticodon functional complex",
+      "5' base of the codon and the 3' base of the anticodon",
       "CCA 3' terminus and the ribosome",
       "3' base of the codon and the 5' base of the anticodon",
       "Middle second position of codon and anticodon"
@@ -828,7 +828,7 @@ window.BIOBUDDY_QUESTION_BANK["molecular-biology"] = {
     "question": "Which elongation factor delivers aminoacyl-tRNA to the ribosomal A site in a GTP-dependent manner in E. coli?",
     "options": [
       "EF-G",
-      "IF-2 functional complex",
+      "IF-2",
       "EF-Ts",
       "EF-Tu"
     ],
@@ -869,10 +869,10 @@ window.BIOBUDDY_QUESTION_BANK["molecular-biology"] = {
     "id": "MB-062",
     "question": "Puromycin antibiotic terminates translation prematurely because it structurally mimics:",
     "options": [
-      "5' cap structure associated biological component",
-      "3' tyrosyl-adenosine terminus of an aminoacyl-tRNA",
-      "Stop codon molecular component functional complex in macromolecular assemblies",
-      "Methionine associated biological component"
+      "5' mRNA cap structure",
+      "3' tyrosyl-adenosine end of an aminoacyl-tRNA",
+      "Stop codon in mRNA",
+      "Free methionine"
     ],
     "correct": 1,
     "explanation": "Puromycin is a structural analog of aminoacyl-tRNA (tyrosyl-tRNA). It enters the ribosomal A site, accepts the nascent polypeptide chain forming a peptidyl-puromycin adduct, and dissociates, causing premature termination.",
@@ -885,7 +885,7 @@ window.BIOBUDDY_QUESTION_BANK["molecular-biology"] = {
     "options": [
       "RF1 recognizes AUG; RF2 recognizes UAA",
       "ERF1 recognizes all codons",
-      "RF1 recognizes UAA/UAG",
+      "RF1 recognizes UAA/UAG; RF2 recognizes UAA/UGA",
       "RF3 recognizes all three stop codons"
     ],
     "correct": 2,
@@ -895,7 +895,7 @@ window.BIOBUDDY_QUESTION_BANK["molecular-biology"] = {
   },
   {
     "id": "MB-064",
-    "question": "What is the 21st genetically encoded amino acid, incorporated at specific UGA codons via a specialized insertion sequence (SECIS)?",
+    "question": "What is the 21st genetically encoded amino acid, inserted at specific UGA codons via a SECIS element?",
     "options": [
       "Selenocysteine",
       "Pyrrolysine",
@@ -1105,7 +1105,7 @@ window.BIOBUDDY_QUESTION_BANK["molecular-biology"] = {
   },
   {
     "id": "MB-079",
-    "question": "In the lambda phage lysis-lysogeny genetic switch, high levels of which repressor protein maintain lysogeny by binding operator sites OL and OR?",
+    "question": "In the lambda phage genetic switch, which repressor maintains lysogeny by binding operators OL and OR?",
     "options": [
       "Cro protein",
       "CII activator",
@@ -1147,7 +1147,7 @@ window.BIOBUDDY_QUESTION_BANK["molecular-biology"] = {
   },
   {
     "id": "MB-082",
-    "question": "What type of mutation results when a point mutation changes a codon specifying an amino acid into a premature translation termination codon?",
+    "question": "Which point mutation converts an amino acid codon into a premature stop codon?",
     "options": [
       "Missense mutation",
       "Silent mutation",
@@ -1189,7 +1189,7 @@ window.BIOBUDDY_QUESTION_BANK["molecular-biology"] = {
   },
   {
     "id": "MB-085",
-    "question": "Base Excision Repair (BER) is initiated by which class of enzymes that cleaves the N-glycosidic bond of damaged bases to generate an AP site?",
+    "question": "Base Excision Repair (BER) is initiated by which enzymes that cleave damaged bases to form an AP site?",
     "options": [
       "DNA Glycosylases",
       "DNA Ligases",
@@ -1206,7 +1206,7 @@ window.BIOBUDDY_QUESTION_BANK["molecular-biology"] = {
     "question": "Which repair pathway recognizes and excises bulky, helix-distorting DNA lesions such as UV-induced thymine dimers in humans?",
     "options": [
       "Base Excision Repair (BER)",
-      "Photoreactivation alone functional complex",
+      "Photoreactivation",
       "Mismatch Repair (MMR)",
       "Nucleotide Excision Repair (NER)"
     ],
@@ -1217,7 +1217,7 @@ window.BIOBUDDY_QUESTION_BANK["molecular-biology"] = {
   },
   {
     "id": "MB-087",
-    "question": "Inherited defects in human Nucleotide Excision Repair (NER) genes (e.g., XPA through XPG) cause which severe genetic disease characterized by extreme UV sensitivity and skin cancer?",
+    "question": "Inherited defects in human Nucleotide Excision Repair (NER) genes cause which disorder with extreme UV sensitivity?",
     "options": [
       "Lynch syndrome (HNPCC)",
       "Xeroderma Pigmentosum",
@@ -1259,12 +1259,12 @@ window.BIOBUDDY_QUESTION_BANK["molecular-biology"] = {
   },
   {
     "id": "MB-090",
-    "question": "Which DNA double-strand break repair pathway is error-prone, operates throughout all cell cycle phases, and directly religates blunt or micro-homology ends without an intact sister chromatid?",
+    "question": "Which DNA double-strand break repair pathway is error-prone and directly religates ends without a sister chromatid?",
     "options": [
       "Non-Homologous End Joining (NHEJ)",
       "Base Excision Repair (BER)",
       "Nucleotide Excision Repair (NER)",
-      "Homologous Recombination (HR) functional complex"
+      "Homologous Recombination (HR)"
     ],
     "correct": 0,
     "explanation": "NHEJ uses the Ku70/80 heterodimer and DNA-PKcs to capture broken DNA ends, followed by minimal processing by Artemis and ligation by DNA Ligase IV/XRCC4. It does not require a template and frequently introduces small insertions or deletions (indels).",
@@ -1287,7 +1287,7 @@ window.BIOBUDDY_QUESTION_BANK["molecular-biology"] = {
   },
   {
     "id": "MB-092",
-    "question": "During homologous recombination in E. coli, which protein forms a helical nucleoprotein filament on single-stranded DNA and catalyzes strand invasion and D-loop formation?",
+    "question": "In E. coli homologous recombination, which protein coats ssDNA and catalyzes strand invasion and D-loop formation?",
     "options": [
       "RuvC",
       "RecA",
@@ -1343,12 +1343,12 @@ window.BIOBUDDY_QUESTION_BANK["molecular-biology"] = {
   },
   {
     "id": "MB-096",
-    "question": "Which blotting technique transfers electrophoretically separated RNA molecules from an agarose gel to a nylon membrane for hybridization probing?",
+    "question": "Which blotting technique transfers separated RNA from a gel to a membrane for hybridization probing?",
     "options": [
       "Northern Blot",
       "Western Blot",
       "Southern Blot",
-      "Eastern Blot functional complex"
+      "Eastern Blot"
     ],
     "correct": 0,
     "explanation": "Northern blotting separates RNA molecules to evaluate gene transcript size and expression abundance. Southern blot analyzes DNA; Western blot detects proteins with antibodies.",

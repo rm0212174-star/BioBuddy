@@ -13,217 +13,217 @@ window.BIOBUDDY_QUESTION_BANK["biostatistics"] = {
   "questions": [
   {
     "id": "STAT-001",
-    "question": "In hypothesis testing, what does committing a Type I error (alpha) specifically represent?",
+    "question": "In hypothesis testing, what does a Type I error (alpha) represent?",
     "options": [
-      "Failing to reject the null hypothesis when it is actually false (false negative)",
-      "Rejecting the null hypothesis when it is actually true (false positive)",
-      "Calculating an incorrect sample variance due to rounding error",
-      "Selecting an unrepresentative non-random experimental cohort"
+      "Failing to reject a false null hypothesis (false negative)",
+      "Rejecting a true null hypothesis (false positive)",
+      "Calculating an incorrect sample variance",
+      "Selecting a non-random experimental sample"
     ],
     "correct": 1,
-    "explanation": "A Type I error occurs when researchers reject a true null hypothesis (H0), concluding there is a statistically significant treatment effect when in reality none exists (false positive rate, denoted by significance level alpha, commonly 0.05).",
+    "explanation": "A Type I error occurs when you reject a true null hypothesis (false positive), with probability controlled by significance level alpha.",
     "topic": "Hypothesis Testing Principles",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-002",
-    "question": "How does the Standard Error of the Mean (SEM) relate mathematically to the Sample Standard Deviation (SD)?",
+    "question": "How does Standard Error of the Mean (SEM) relate to Standard Deviation (SD)?",
     "options": [
       "SEM = SD^2 / n",
       "SEM = SD * sqrt(n)",
-      "SEM = SD / sqrt",
+      "SEM = SD / sqrt(n)",
       "SEM = SD + 1.96"
     ],
     "correct": 2,
-    "explanation": "The standard deviation (SD) describes the variability of individual observations within a single sample, whereas the standard error of the mean (SEM = SD / sqrt(n)) estimates the precision with which the sample mean estimates the true population mean across repeated samplings.",
+    "explanation": "SEM = SD / sqrt(n) estimates the precision of the sample mean and decreases as sample size n increases.",
     "topic": "Descriptive Statistics & Sampling",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-003",
-    "question": "Which statistical hypothesis test is most appropriate to evaluate differences in mean enzyme activity across FOUR distinct fermentation media formulations under normal distribution assumptions?",
+    "question": "Which test compares mean enzyme activity across four independent media formulations?",
     "options": [
       "One-Way Analysis of Variance (ANOVA)",
-      "Student's two-sample independent t-test",
+      "Independent two-sample t-test",
       "Chi-square test of independence",
-      "Mann-Whitney U non-parametric test"
+      "Mann-Whitney U test"
     ],
     "correct": 0,
-    "explanation": "One-way ANOVA assesses whether at least one group mean differs significantly when comparing three or more independent groups under normal distribution and homoscedasticity assumptions, controlling the family-wise Type I error rate that would inflate with multiple t-tests.",
+    "explanation": "One-Way ANOVA compares means across three or more independent groups simultaneously while controlling Type I error.",
     "topic": "Parametric Inferential Statistics",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-004",
-    "question": "When data violate normal distribution assumptions (e.g., highly skewed gene expression fold-changes), which non-parametric test serves as the non-parametric analog to the independent two-sample t-test?",
+    "question": "Which non-parametric test is the analog of the independent two-sample t-test?",
     "options": [
-      "Pearson product-moment correlation",
-      "Kruskal-Wallis one-way test",
+      "Pearson correlation",
+      "Kruskal-Wallis test",
       "Paired Student's t-test",
       "Mann-Whitney U test"
     ],
     "correct": 3,
-    "explanation": "The Mann-Whitney U test (Wilcoxon rank-sum test) compares the ranks of continuous or ordinal observations between two independent groups without requiring normality or equal variances, making it the standard non-parametric alternative to the unpaired t-test.",
+    "explanation": "The Mann-Whitney U test (Wilcoxon rank-sum test) compares two independent groups using ranks when normality is violated.",
     "topic": "Non-Parametric Methods",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-005",
-    "question": "In high-throughput RNA-Seq differential expression analysis testing 20,000 genes simultaneously, why is the Benjamini-Hochberg procedure preferred over the standard Bonferroni correction?",
+    "question": "In RNA-Seq testing 20,000 genes, why is Benjamini-Hochberg preferred over Bonferroni?",
     "options": [
-      "It controls the False Discovery Rate instead of the Family-Wise Error Rate",
-      "It eliminates the need for calculating raw p-values",
-      "It forces all negative fold changes to become positive molecular component functional complex",
-      "It is valid only when sample size n < 3"
+      "It controls False Discovery Rate with higher statistical power",
+      "It eliminates the need to calculate p-values",
+      "It forces all fold changes to be positive",
+      "It works only when sample size n < 3"
     ],
     "correct": 0,
-    "explanation": "The Bonferroni correction (alpha / m) controls the family-wise error rate so conservatively that it produces unacceptable false negative rates in genome-wide omics experiments. The Benjamini-Hochberg procedure controls the expected proportion of false positives among all declared discoveries (FDR / q-value).",
+    "explanation": "Benjamini-Hochberg controls the expected proportion of false discoveries (FDR), avoiding the overly conservative loss of power in Bonferroni.",
     "topic": "Multiple Testing Correction",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-006",
-    "question": "In a clinical diagnostic validation study for an antigen rapid test, 'Specificity' is formally defined as:",
+    "question": "In diagnostic testing, how is 'Specificity' formally defined?",
     "options": [
-      "True Negatives / (True Negatives + False Negatives) functional complex",
+      "True Negatives / (True Negatives + False Negatives)",
       "True Positives / (True Positives + False Negatives)",
       "True Positives / (True Positives + False Positives)",
       "True Negatives / (True Negatives + False Positives)"
     ],
     "correct": 3,
-    "explanation": "Specificity measures the proportion of actual negative (healthy) individuals who are correctly identified as negative by the test: TN / (TN + FP). In contrast, Sensitivity measures TP / (TP + FN).",
+    "explanation": "Specificity = TN / (TN + FP) measures the proportion of truly healthy individuals who correctly test negative.",
     "topic": "Diagnostic Epidemiology & Screening",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-007",
-    "question": "In a linear regression analysis relating absorbance (y) to protein concentration (x), a coefficient of determination R² = 0.96 indicates that:",
+    "question": "In linear regression, what does a coefficient of determination R^2 = 0.96 mean?",
     "options": [
-      "The slope of the standard curve equals 0.96 associated biological component associated biological component",
-      "96% of the total variance in absorbance is explained by the linear relationship with protein concentration",
-      "The p-value of the regression model is 0.04 associated biological component associated biological component",
-      "The Pearson correlation coefficient r must be 0.48 associated biological component associated biological component"
+      "The slope of the regression line equals 0.96",
+      "96% of the variance in y is explained by x",
+      "The p-value of the regression is 0.04",
+      "The Pearson correlation r equals 0.48"
     ],
     "correct": 1,
-    "explanation": "The coefficient of determination (R²) quantifies the proportion of the total variation in the dependent response variable (y) that is explained by the linear regression model with the independent predictor variable (x).",
+    "explanation": "R^2 represents the proportion of total variance in the dependent variable explained by the linear regression model.",
     "topic": "Regression & Correlation Analysis",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-008",
-    "question": "Which discrete probability distribution appropriately models the random occurrence of rare independent events occurring at a known constant average rate per unit space or time, such as bacterial colonies on an agar plate?",
+    "question": "Which discrete distribution models rare independent events like colonies on an agar plate?",
     "options": [
-      "Uniform rectangular distribution",
-      "Continuous Normal Gaussian distribution",
+      "Uniform distribution",
+      "Normal distribution",
       "Poisson distribution",
       "Student's t distribution"
     ],
     "correct": 2,
-    "explanation": "The Poisson distribution models the number of times an event occurs in an interval of time or space when events occur independently at a constant mean rate lambda. A key property is that the variance equals the mean (sigma^2 = lambda).",
+    "explanation": "The Poisson distribution models counts of independent events occurring at a constant average rate lambda in fixed space or time.",
     "topic": "Probability Distributions",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-009",
-    "question": "What is statistical 'Power' (1 - beta) in the context of designing an MSc biotechnology experimental cohort?",
+    "question": "What does statistical 'Power' (1 - beta) measure in an experimental study?",
     "options": [
-      "The numerical value of the experimental test statistic divided by degrees of freedom",
-      "The probability of making a Type I false positive error",
+      "The test statistic divided by degrees of freedom",
+      "The probability of a Type I false positive error",
       "The probability of correctly rejecting a false null hypothesis",
-      "The total financial budget allocated for laboratory reagents"
+      "The total budget allocated for laboratory reagents"
     ],
     "correct": 2,
-    "explanation": "Statistical power (1 - beta) is the probability of correctly detecting a statistically significant difference when a real difference actually exists. Pre-experimental power analyses typically target >=80% power (beta = 0.20) to determine adequate sample size n.",
+    "explanation": "Power (1 - beta) is the probability of detecting a true effect when one exists; typical target power is 80% or higher.",
     "topic": "Experimental Design & Power Analysis",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-010",
-    "question": "When comparing observed phenotypic counts in a Mendelian dihybrid cross (e.g., 9:3:3:1) against theoretical expectations, how many degrees of freedom (df) are used for the Pearson Chi-Square Goodness-of-Fit test?",
+    "question": "For a Chi-square goodness-of-fit test on a 9:3:3:1 dihybrid cross, what is df?",
     "options": [
       "3",
-      "16 (Total number of Punnett square boxes)",
-      "4 (Total number of observed categories)",
-      "9 (Number of dominant homozygous combinations)"
+      "16",
+      "4",
+      "9"
     ],
     "correct": 0,
-    "explanation": "For a Chi-square goodness-of-fit test, degrees of freedom df = k - 1, where k is the number of mutually exclusive categories. With 4 phenotypic classes (9:3:3:1), df = 4 - 1 = 3.",
+    "explanation": "For k = 4 phenotypic classes with no estimated parameters, degrees of freedom df = k - 1 = 4 - 1 = 3.",
     "topic": "Chi-Square Contingency Tests",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-011",
-    "question": "In survival analysis (e.g., tracking disease-free survival in animal models of gene therapy), what method generates non-parametric step-function survival curves with right-censored data?",
+    "question": "Which method estimates survival curves when some subjects are right-censored?",
     "options": [
-      "Principal component analysis (PCA)",
-      "Linear discriminant analysis",
-      "Euclidean distance hierarchical clustering",
-      "Kaplan-Meier product limit estimator"
+      "Principal Component Analysis (PCA)",
+      "Linear Discriminant Analysis (LDA)",
+      "Hierarchical clustering",
+      "Kaplan-Meier estimator"
     ],
     "correct": 3,
-    "explanation": "The Kaplan-Meier estimator calculates the cumulative probability of surviving beyond specific time points while accommodating 'censored' subjects (e.g., animals surviving past the study termination or lost to follow-up), producing standard stepped survival curves compared via the log-rank test.",
+    "explanation": "The Kaplan-Meier product-limit estimator constructs non-parametric step-function survival curves while handling censored data.",
     "topic": "Survival Analysis",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-012",
-    "question": "What does a 95% Confidence Interval (CI) for a difference in mean microbial growth rate [0.15 h^-1, 0.45 h^-1] communicate?",
+    "question": "What does a 95% Confidence Interval for a mean difference [0.15, 0.45] indicate?",
     "options": [
-      "There is exactly a 95% chance that any single individual bacterium grows at 0.15 h^-1",
-      "If the experiment were repeated independently many times",
-      "The null hypothesis has been proven 95% false",
-      "The sample standard deviation is 0.30 h^-1"
+      "95% of individual data points lie between 0.15 and 0.45",
+      "95% of intervals from repeated samples will contain the true mean",
+      "The null hypothesis is 95% proven false",
+      "The sample standard deviation is 0.30"
     ],
     "correct": 1,
-    "explanation": "Under classical frequentist interpretation, a 95% CI means that under repeated hypothetical sampling from the same population, 95% of identically computed intervals would encompass the true, fixed population parameter.",
+    "explanation": "If the sampling procedure were repeated many times, 95% of the calculated confidence intervals would capture the true population parameter.",
     "topic": "Confidence Intervals & Parameter Estimation",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-013",
-    "question": "In high-throughput screening data visualization, a Volcano Plot combines which two metrics on its Cartesian axes?",
+    "question": "In omics data visualization, which two metrics are plotted on a Volcano Plot?",
     "options": [
-      "X-axis: Absorbance at 260 nm; Y-axis: Absorbance at 280 nm",
-      "X-axis: Molecular weight; Y-axis: Isoelectric point (pI)",
-      "X-axis: Time in hours; Y-axis: Dissolved oxygen percentage",
-      "X-axis: Magnitude of fold change ; Y-axis: Statistical significance"
+      "Absorbance at 260 nm vs 280 nm",
+      "Molecular weight vs isoelectric point",
+      "Time in hours vs dissolved oxygen",
+      "Log2 fold change (x-axis) vs -log10 p-value (y-axis)"
     ],
     "correct": 3,
-    "explanation": "Volcano plots plot log2(Fold Change) on the horizontal axis and -log10(p-value) on the vertical axis, allowing rapid visual identification of biological molecules that exhibit both large effect sizes and high statistical significance (top left and top right corners).",
+    "explanation": "A Volcano Plot displays biological effect size (log2 fold change) against statistical significance (-log10 p-value).",
     "topic": "Data Visualization & Omics Plots",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-014",
-    "question": "What is the key assumption of 'Homoscedasticity' required for ordinary least squares linear regression and standard ANOVA models?",
+    "question": "What does the 'Homoscedasticity' assumption mean in linear regression and ANOVA?",
     "options": [
-      "All data points must be integer whole numbers associated biological component",
-      "The variance of the residual errors remains constant across all levels of the independent predictor variable",
-      "The mean of the dependent variable must equal exactly zero associated biological component functional complex",
-      "The correlation coefficient r must be strictly positive associated biological component"
+      "All data points must be whole integers",
+      "Residual variance is constant across all predictor levels",
+      "The dependent variable mean equals zero",
+      "The correlation coefficient must be positive"
     ],
     "correct": 1,
-    "explanation": "Homoscedasticity (homogeneity of variances) assumes that the spread of error terms is uniform across all values of the independent variable. Significant heteroscedasticity can distort p-values and confidence intervals, requiring weighted regression or data transformations (e.g., log10).",
+    "explanation": "Homoscedasticity requires that the spread (variance) of residuals remains roughly equal across all values of the predictor.",
     "topic": "Regression Assumptions",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-015",
-    "question": "In a Receiver Operating Characteristic (ROC) curve evaluating a newly engineered biosensor, what coordinates define the axes?",
+    "question": "What are the axes of a Receiver Operating Characteristic (ROC) curve?",
     "options": [
       "Y-axis: Odds ratio; X-axis: Relative risk",
       "Y-axis: Precision; X-axis: Recall",
-      "Y-axis: True Positive Rate",
-      "Y-axis: Optical density; X-axis: Substrate concentration"
+      "Y-axis: True Positive Rate; X-axis: False Positive Rate",
+      "Y-axis: Optical density; X-axis: Concentration"
     ],
     "correct": 2,
-    "explanation": "The ROC curve plots Sensitivity (True Positive Rate) against (1 - Specificity, False Positive Rate) across all potential discrimination classification thresholds. The Area Under the Curve (AUC-ROC) serves as an aggregate measure of diagnostic accuracy (1.0 = perfect; 0.5 = random chance).",
+    "explanation": "An ROC curve plots Sensitivity (True Positive Rate) against 1 - Specificity (False Positive Rate) across decision thresholds.",
     "topic": "Diagnostic Test Performance",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-016",
-    "question": "When analyzing bacterial titer concentrations across serial dilution series exhibiting log-normal distributions, which measure of central tendency provides the most representative summary statistic?",
+    "question": "Which measure of central tendency best summarizes log-normal serial dilution titers?",
     "options": [
       "Geometric mean",
       "Arithmetic mean",
@@ -231,125 +231,125 @@ window.BIOBUDDY_QUESTION_BANK["biostatistics"] = {
       "Harmonic mean"
     ],
     "correct": 0,
-    "explanation": "Serial dilution titers grow exponentially and follow log-normal distributions. The geometric mean (nth root of the product of n values, or exponentiated mean of log-transformed values) is the standard and mathematically appropriate central measure.",
+    "explanation": "For right-skewed, multiplicative data like serial dilutions or fold-changes, the geometric mean is less distorted by outliers.",
     "topic": "Measures of Central Tendency",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-017",
-    "question": "What metric expresses sample dispersion as a percentage relative to the sample mean, enabling direct comparison of variability between different assay methods with different units?",
+    "question": "Which unitless metric expresses standard deviation as a percentage of the mean?",
     "options": [
       "Standard Error of the Mean (SEM)",
-      "Coefficient of Variation * 100%)",
-      "Interquartile Range (IQR) functional complex",
+      "Coefficient of Variation (CV = SD / Mean * 100%)",
+      "Interquartile Range (IQR)",
       "Sample Variance (s^2)"
     ],
     "correct": 1,
-    "explanation": "The Coefficient of Variation (%CV = (s / x_bar) * 100%) is a dimensionless relative standard deviation, widely used in biotech assay validation (e.g., intra-assay and inter-assay precision).",
+    "explanation": "The Coefficient of Variation (CV) normalizes spread relative to the mean, allowing comparison across assays with different units.",
     "topic": "Measures of Dispersion",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-018",
-    "question": "When analyzing microbial colony count data that follow a Poisson distribution (where variance equals the mean), which variance-stabilizing transformation is recommended before parametric analysis?",
+    "question": "Which data transformation stabilizes variance for Poisson-distributed colony counts?",
     "options": [
-      "Logarithmic transformation (y = ln(x))",
-      "Arcsine square root transformation (y = arcsin(sqrt(x)))",
-      "Square root transformation or sqrt )",
-      "Reciprocal transformation (y = 1/x)"
+      "Logarithmic transformation (ln x)",
+      "Arcsine square root transformation",
+      "Square root transformation (sqrt(x))",
+      "Reciprocal transformation (1/x)"
     ],
     "correct": 2,
-    "explanation": "The square root transformation stabilizes variance for Poisson count data. For binomial proportions/percentages, the arcsine square root transformation is used, and for log-normal data, log transformation is applied.",
+    "explanation": "Because Poisson variance equals its mean, taking the square root stabilizes variance across groups before parametric ANOVA.",
     "topic": "Data Transformations",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-019",
-    "question": "In agricultural biotechnology field trials, when percentage data (e.g., seed germination rates ranging from 0% to 100%) violate normality assumptions, what transformation is traditionally applied?",
+    "question": "Which transformation is traditionally used for percentage or proportion data (0 to 100%)?",
     "options": [
       "Arcsine square root transformation",
       "Log10 transformation",
-      "Z-score normalization",
+      "Z-score standardization",
       "Cubic polynomial transformation"
     ],
     "correct": 0,
-    "explanation": "The arcsine square root transformation (y = arcsin(sqrt(p))) stretches the tails near 0 and 1, stabilizing the binomial variance of proportions.",
+    "explanation": "The arcsine square root transformation (arcsin(sqrt(p))) stretches the tails near 0% and 100% to stabilize binomial variance.",
     "topic": "Data Transformations",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-020",
-    "question": "If a molecular diagnostic PCR test has a false positive rate of 2%, what probability distribution models the number of false positives detected in a batch of 50 independent healthy control samples?",
+    "question": "Which distribution models the number of false positives in 50 independent tests at 2% error?",
     "options": [
-      "Standard normal distribution with mu = 0 and sigma = 1",
-      "Continuous uniform distribution between 0 and 50",
-      "Chi-square distribution with 49 degrees of freedom",
-      "Binomial distribution with n = 50 and p = 0.02"
+      "Standard normal distribution",
+      "Continuous uniform distribution",
+      "Chi-square distribution (df = 49)",
+      "Binomial distribution (n = 50, p = 0.02)"
     ],
     "correct": 3,
-    "explanation": "The scenario involves a fixed number of independent Bernoulli trials (n = 50) with two mutually exclusive outcomes and constant success/event probability (p = 0.02), which strictly defines a Binomial distribution.",
+    "explanation": "Counting successes/failures across a fixed number n of independent Bernoulli trials with constant probability p follows a Binomial distribution.",
     "topic": "Probability Distributions",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-021",
-    "question": "Why is the Negative Binomial distribution preferred over the Poisson distribution for modeling RNA-Seq read counts in differential expression tools like DESeq2 and edgeR?",
+    "question": "Why do RNA-Seq tools like DESeq2 use the Negative Binomial instead of Poisson distribution?",
     "options": [
-      "It incorporates an additional dispersion parameter to accommodate biological overdispersion where variance exceeds the mean",
-      "It is continuous rather than discrete, allowing fractional read counts associated biological component",
-      "It eliminates the requirement for biological replicates associated biological component",
-      "It forces the data to follow a strictly symmetric bell-shaped curve associated biological component functional complex in macromolecular assemblies"
+      "It includes a dispersion parameter for overdispersion (variance > mean)",
+      "It allows fractional read counts",
+      "It removes the need for biological replicates",
+      "It forces read counts into a symmetric bell curve"
     ],
     "correct": 0,
-    "explanation": "In biological experiments, true biological variation between replicates causes read count variance to exceed the mean (overdispersion: Var > Mean). The Poisson distribution strictly enforces Var = Mean; the Negative Binomial model includes a dispersion parameter (Var = mu + alpha * mu^2).",
+    "explanation": "Biological replicates exhibit extra variability beyond Poisson noise (variance > mean), which the Negative Binomial dispersion parameter models.",
     "topic": "Probability Distributions",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-022",
-    "question": "According to the Central Limit Theorem (CLT), as sample size n becomes sufficiently large (typically n >= 30), what happens to the sampling distribution of the sample mean?",
+    "question": "What does the Central Limit Theorem (CLT) state for large sample sizes (n >= 30)?",
     "options": [
-      "It converges to a uniform distribution associated biological component",
-      "The variance of the sampling distribution increases proportionally with n associated biological component",
-      "It becomes identical to a Student's t distribution with 1 degree of freedom associated biological component",
-      "It approaches a normal distribution regardless of the underlying population distribution shape"
+      "The sample mean follows a uniform distribution",
+      "Sample mean variance increases with n",
+      "The sample mean follows a t-distribution with df = 1",
+      "The sampling distribution of the mean approaches normality"
     ],
     "correct": 3,
-    "explanation": "The Central Limit Theorem proves that the distribution of sample means approaches normality as n increases, with mean mu and standard error sigma / sqrt(n), even if the original population distribution is skewed or non-normal.",
+    "explanation": "Regardless of the population shape, the distribution of sample means approaches a normal distribution as sample size n grows large.",
     "topic": "Sampling & Estimation",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-023",
-    "question": "When comparing the mean optical density of a single bacterial culture measured before and 2 hours after adding an inducer (same flasks sampled twice), which statistical test is most appropriate?",
+    "question": "Which test compares culture optical density in the same flasks before and after induction?",
     "options": [
-      "Unpaired independent two-sample t-test",
+      "Unpaired two-sample t-test",
       "Paired Student's t-test",
-      "One-way ANOVA for independent samples",
+      "One-way ANOVA",
       "Chi-square test of independence"
     ],
     "correct": 1,
-    "explanation": "A paired t-test analyzes differences between matched pairs of observations (repeated measures on the same experimental units before and after treatment), controlling for flask-to-flask baseline variation.",
+    "explanation": "Because measurements are taken on the exact same flasks before and after treatment, a paired t-test accounts for within-flask correlation.",
     "topic": "Parametric Inferential Statistics",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-024",
-    "question": "When comparing two independent treatment groups that exhibit unequal sample variances (heteroscedasticity), which modification of Student's t-test should be used?",
+    "question": "Which t-test variant should be used when two independent groups have unequal variances?",
     "options": [
-      "Mann-Whitney U test with tied ranks",
-      "Standard pooled-variance two-sample t-test",
-      "Welch's t-test (unequal variances t-test)",
-      "Paired difference test"
+      "Mann-Whitney U test",
+      "Pooled-variance Student's t-test",
+      "Welch's t-test",
+      "Paired difference t-test"
     ],
     "correct": 2,
-    "explanation": "Welch's t-test does not assume equal population variances and calculates adjusted degrees of freedom using the Welch-Satterthwaite equation, maintaining robust Type I error rates when homoscedasticity is violated.",
+    "explanation": "Welch's t-test does not assume equal population variances and adjusts degrees of freedom using the Satterthwaite approximation.",
     "topic": "Parametric Inferential Statistics",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-025",
-    "question": "In a One-Way ANOVA table, how is the F-test statistic calculated from the Mean Square Between groups (MSB) and Mean Square Within groups (MSW)?",
+    "question": "In One-Way ANOVA, how is the F-statistic calculated from Mean Squares?",
     "options": [
       "F = MSB * MSW",
       "F = MSW / MSB",
@@ -357,27 +357,27 @@ window.BIOBUDDY_QUESTION_BANK["biostatistics"] = {
       "F = (MSB - MSW) / df_total"
     ],
     "correct": 2,
-    "explanation": "The F-ratio is the ratio of between-group variance (treatment effect + error) to within-group variance (pure random error): F = MSB / MSW. If treatment has an effect, MSB significantly exceeds MSW (F >> 1).",
+    "explanation": "F = Mean Square Between groups (MSB) / Mean Square Within groups (MSW), comparing between-group signal to within-group noise.",
     "topic": "Analysis of Variance (ANOVA)",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-026",
-    "question": "After a statistically significant One-Way ANOVA comparing four recombinant yeast strains, which post-hoc test performs all pairwise comparisons while rigorously controlling the family-wise error rate?",
+    "question": "After a significant ANOVA, which post-hoc test compares all pairs while controlling FWER?",
     "options": [
-      "Tukey's Honestly Significant Difference test",
+      "Tukey's Honestly Significant Difference (HSD) test",
       "Dunnett's test",
-      "Multiple unadjusted Student's t-tests",
-      "Mann-Whitney U test without Bonferroni correction"
+      "Unadjusted multiple t-tests",
+      "Unadjusted Mann-Whitney U tests"
     ],
     "correct": 0,
-    "explanation": "Tukey's HSD test tests all possible pairwise group comparisons while strictly controlling the family-wise Type I error rate using the Studentized range distribution (q).",
+    "explanation": "Tukey's HSD performs all pairwise comparisons among group means while keeping the overall family-wise Type I error rate at alpha.",
     "topic": "Analysis of Variance (ANOVA)",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-027",
-    "question": "Which post-hoc multiple comparison procedure is specifically designed to compare several experimental treatment groups against a single untreated control group?",
+    "question": "Which post-hoc test specifically compares several treatments against a single control group?",
     "options": [
       "Tukey's HSD test",
       "Scheffe's test",
@@ -385,55 +385,55 @@ window.BIOBUDDY_QUESTION_BANK["biostatistics"] = {
       "Dunnett's test"
     ],
     "correct": 3,
-    "explanation": "Dunnett's test is specifically optimized for comparing multiple active treatment groups against a single control, providing greater statistical power than all-pairwise tests like Tukey's HSD.",
+    "explanation": "Dunnett's test is tailored for many-to-one comparisons against a single control, providing higher power than all-pairwise Tukey.",
     "topic": "Analysis of Variance (ANOVA)",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-028",
-    "question": "In a 2x3 factorial experiment evaluating the effects of Temperature (2 levels) and pH (3 levels) on enzyme yield, what does a statistically significant interaction term (Temperature * pH) mean?",
+    "question": "In a 2x3 factorial ANOVA (Temperature x pH), what does a significant interaction mean?",
     "options": [
-      "Temperature and pH have identical main effect sizes associated biological component",
-      "The effect of temperature on enzyme yield depends on the specific pH level",
-      "Neither temperature nor pH influences enzyme yield catalytic macromolecular complex",
-      "The residual error variance is zero associated biological component"
+      "Temperature and pH have equal main effects",
+      "The effect of temperature depends on the pH level",
+      "Neither temperature nor pH affects enzyme yield",
+      "Residual error variance equals zero"
     ],
     "correct": 1,
-    "explanation": "A significant interaction effect indicates non-additivity: the response to changes in one independent variable depends on the specific setting of the other variable.",
+    "explanation": "A significant interaction indicates that the two factors do not act independently; the effect of one factor changes across levels of the other.",
     "topic": "Analysis of Variance (ANOVA)",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-029",
-    "question": "What is the non-parametric counterpart to the paired Student's t-test for comparing two related or paired non-normal continuous samples?",
+    "question": "Which non-parametric test is the counterpart to the paired Student's t-test?",
     "options": [
       "Mann-Whitney U test",
-      "Friedman test functional complex",
+      "Friedman test",
       "Kruskal-Wallis test",
       "Wilcoxon signed-rank test"
     ],
     "correct": 3,
-    "explanation": "The Wilcoxon signed-rank test ranks the absolute differences between paired observations and assigns the original signs to ranks, testing whether median differences differ from zero without assuming normality.",
+    "explanation": "The Wilcoxon signed-rank test evaluates whether the median difference between paired observations differs from zero.",
     "topic": "Non-Parametric Methods",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-030",
-    "question": "When comparing enzyme activities across five independent buffer formulations where data are non-normally distributed, which non-parametric test is the direct alternative to One-Way ANOVA?",
+    "question": "Which non-parametric test replaces One-Way ANOVA for comparing three or more independent groups?",
     "options": [
-      "Friedman test associated biological component",
-      "Kruskal-Wallis one-way analysis of variance by ranks",
-      "Wilcoxon signed-rank test associated biological component",
-      "Fisher's exact test associated biological component"
+      "Friedman test",
+      "Kruskal-Wallis test",
+      "Wilcoxon signed-rank test",
+      "Fisher's exact test"
     ],
     "correct": 1,
-    "explanation": "The Kruskal-Wallis test ranks all pooled observations across k independent groups (k >= 3) to test the null hypothesis that all group medians originate from the same population distribution.",
+    "explanation": "The Kruskal-Wallis test extends the Mann-Whitney U test to three or more independent groups using rank sums.",
     "topic": "Non-Parametric Methods",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-031",
-    "question": "What non-parametric test is used for analyzing randomized complete block designs or repeated measures across three or more conditions with non-normal data?",
+    "question": "Which non-parametric test analyzes three or more repeated measures on the same subjects?",
     "options": [
       "Kruskal-Wallis test",
       "Mann-Whitney U test",
@@ -441,41 +441,41 @@ window.BIOBUDDY_QUESTION_BANK["biostatistics"] = {
       "Two-way factorial ANOVA"
     ],
     "correct": 2,
-    "explanation": "The Friedman test is the non-parametric counterpart to repeated measures ANOVA and randomized block designs, ranking observations within each block/subject across treatments.",
+    "explanation": "The Friedman test is the non-parametric equivalent of repeated-measures ANOVA for three or more matched groups.",
     "topic": "Non-Parametric Methods",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-032",
-    "question": "Which statistical test is widely considered the most powerful test for evaluating whether a sample of continuous observations comes from a normally distributed population?",
+    "question": "Which statistical test is widely used to check if a continuous sample is normally distributed?",
     "options": [
       "Shapiro-Wilk test",
       "Chi-square goodness-of-fit test",
       "Student's t-test",
-      "F-test of equality of variances"
+      "F-test of variances"
     ],
     "correct": 0,
-    "explanation": "The Shapiro-Wilk test evaluates the correlation between observed data order statistics and expected normal order statistics, exhibiting superior power over Kolmogorov-Smirnov and Anderson-Darling across diverse sample sizes.",
+    "explanation": "The Shapiro-Wilk test has high statistical power for detecting departures from normality in small to moderate sample sizes.",
     "topic": "Normality Testing",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-033",
-    "question": "In a 2x2 contingency table evaluating antibiotic resistance in clinical isolates, what is the formula for calculating expected cell frequencies under the null hypothesis of independence?",
+    "question": "In a contingency table under independence, how is an expected cell frequency calculated?",
     "options": [
       "Expected = (Row Total + Column Total) / 2",
       "Expected = (Row Total * Column Total) / Grand Total",
-      "Expected = (Row Total * Grand Total) / Column Total functional complex",
+      "Expected = (Row Total * Grand Total) / Column Total",
       "Expected = (Observed - Mean)^2 / Variance"
     ],
     "correct": 1,
-    "explanation": "Under independence, P(Row i and Col j) = P(Row i) * P(Col j). Multiplying by total sample size N yields E_ij = (R_i * C_j) / N.",
+    "explanation": "Under the null hypothesis of independence, Expected = (Row Total * Column Total) / Grand Total.",
     "topic": "Categorical Data Analysis",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-034",
-    "question": "When analyzing a 2x2 contingency table with very small sample sizes (where one or more expected cell counts are less than 5), which exact test must be used instead of Pearson's Chi-square test?",
+    "question": "Which test should replace Pearson's Chi-square when a 2x2 table has expected counts < 5?",
     "options": [
       "Student's t-test",
       "Yates' continuity correction",
@@ -483,111 +483,111 @@ window.BIOBUDDY_QUESTION_BANK["biostatistics"] = {
       "Bartlett's test"
     ],
     "correct": 2,
-    "explanation": "When expected frequencies are small (E < 5), Chi-square asymptotic approximations break down. Fisher's exact test calculates the exact hypergeometric probability of observing the table given fixed marginal totals.",
+    "explanation": "Fisher's exact test computes exact hypergeometric probabilities without relying on large-sample Chi-square approximations.",
     "topic": "Categorical Data Analysis",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-035",
-    "question": "In a matched-pair case-control study (e.g., testing diagnostic discordance between two PCR primer sets on the same 100 patient samples), which statistical test analyzes paired binary data?",
+    "question": "Which test compares two diagnostic assays run on the same 100 patients (paired binary data)?",
     "options": [
       "McNemar's test",
       "Fisher's exact test",
-      "Pearson's chi-square test of independence",
+      "Pearson's chi-square test",
       "Mantel-Haenszel test"
     ],
     "correct": 0,
-    "explanation": "McNemar's test is specifically designed for paired categorical (binary) data, evaluating discordant pairs (b and c) in a 2x2 table via the statistic (b - c)^2 / (b + c) with 1 degree of freedom.",
+    "explanation": "McNemar's test evaluates discordant pairs in a 2x2 table of paired nominal (yes/no) measurements.",
     "topic": "Categorical Data Analysis",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-036",
-    "question": "In an epidemiological cohort study investigating environmental toxin exposure and cancer incidence, the Relative Risk (Risk Ratio, RR) is calculated as:",
+    "question": "In a cohort study, how is Relative Risk (Risk Ratio, RR) calculated?",
     "options": [
-      "Odds of disease in cases / Odds of disease in controls associated biological component",
-      "Prevalence in unexposed / Prevalence in exposed associated biological component",
-      "Number of true positives / Total population associated biological component",
-      "Incidence risk in exposed group / Incidence risk in unexposed group"
+      "Odds in cases / Odds in controls",
+      "Prevalence in unexposed / Prevalence in exposed",
+      "True positives / Total population",
+      "Incidence in exposed group / Incidence in unexposed group"
     ],
     "correct": 3,
-    "explanation": "Relative Risk (RR) compares the cumulative incidence of disease among exposed individuals (a / (a + b)) to that among unexposed individuals (c / (c + d)).",
+    "explanation": "Relative Risk = Risk(exposed) / Risk(unexposed), measuring how many times more likely an event is in the exposed cohort.",
     "topic": "Epidemiological Statistics",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-037",
-    "question": "In a retrospective case-control study where disease prevalence cannot be calculated directly, which measure of association is appropriate to quantify disease risk?",
+    "question": "In a retrospective case-control study, which metric is used to measure disease association?",
     "options": [
-      "Odds Ratio / )",
+      "Odds Ratio (OR)",
       "Attributable Risk Fraction",
       "Relative Risk (RR)",
       "Standardized Mortality Ratio"
     ],
     "correct": 0,
-    "explanation": "Case-control studies sample subjects based on disease status, so true disease incidence cannot be determined. The exposure odds ratio (OR = (a/b) / (c/d) = ad / bc) estimates relative risk when the disease is rare.",
+    "explanation": "Because case-control studies fix the number of cases and controls, incidence cannot be computed directly, so Odds Ratio is used.",
     "topic": "Epidemiological Statistics",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-038",
-    "question": "What does a Pearson product-moment correlation coefficient of r = -0.88 indicate about the relationship between two continuous biological variables?",
+    "question": "What does a Pearson correlation coefficient of r = -0.88 indicate?",
     "options": [
-      "A weak positive non-linear association associated biological component",
-      "That the independent variable causes 88% of the change in the dependent variable molecular component functional complex",
-      "That 88% of the data points fall outside the confidence ellipse associated biological component",
-      "A strong negative linear association where increases in one variable correspond to proportional decreases in the other"
+      "A weak positive non-linear relationship",
+      "One variable causes 88% of the change in the other",
+      "88% of points fall outside the confidence ellipse",
+      "A strong negative linear relationship between the two variables"
     ],
     "correct": 3,
-    "explanation": "Pearson's r ranges from -1.0 to +1.0. A value of -0.88 indicates a strong inverse linear relationship. Correlation does not imply causation.",
+    "explanation": "Correlation r ranges from -1 to +1; r = -0.88 indicates a strong inverse linear association (correlation does not imply causation).",
     "topic": "Correlation Analysis",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-039",
-    "question": "When biological data are ranked, ordinal, or contain extreme outliers that distort Pearson's r, which non-parametric correlation coefficient evaluates monotonic relationships?",
+    "question": "Which non-parametric correlation coefficient measures monotonic relationships for ordinal data?",
     "options": [
-      "Pearson's r associated biological component",
-      "Spearman's rank correlation coefficient",
-      "Cohen's kappa associated biological component",
-      "Cronbach's alpha associated biological component"
+      "Pearson's r",
+      "Spearman's rank correlation (rho)",
+      "Cohen's kappa",
+      "Cronbach's alpha"
     ],
     "correct": 1,
-    "explanation": "Spearman's rho calculates the Pearson correlation between the ranks of the data, assessing how well the relationship can be described using a monotonic function without assuming linearity or normality.",
+    "explanation": "Spearman's rho computes Pearson correlation on ranked values, making it robust to outliers and non-linear monotonic trends.",
     "topic": "Correlation Analysis",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-040",
-    "question": "In ordinary least squares (OLS) linear regression (y = beta0 + beta1 * x + epsilon), the regression slope beta1 is mathematically equal to:",
+    "question": "In simple linear regression (y = b0 + b1*x), what does the slope b1 equal?",
     "options": [
       "Variance(y) / Variance(x)",
-      "Covariance(x, y) / (Standard Deviation(x) * Standard Deviation(y))",
+      "Covariance(x, y) / (SD(x) * SD(y))",
       "Covariance(x, y) / Variance(x)",
       "Variance(x) / Covariance(x, y)"
     ],
     "correct": 2,
-    "explanation": "The OLS slope estimator minimizes residual sum of squares: beta1 = sum((x_i - x_bar)(y_i - y_bar)) / sum((x_i - x_bar)^2) = Cov(x, y) / Var(x).",
+    "explanation": "The OLS slope b1 = Cov(x, y) / Var(x), representing the expected change in y per one-unit increase in x.",
     "topic": "Linear Regression",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-041",
-    "question": "Which of the following is NOT a fundamental assumption of ordinary least squares (OLS) linear regression?",
+    "question": "Which of the following is NOT an assumption of ordinary least squares linear regression?",
     "options": [
-      "Linearity of the relationship between x and the expected value of y",
-      "Independence of residual errors across observations functional complex in macromolecular assemblies",
-      "The independent predictor variable (x) must follow a normal Gaussian distribution",
-      "Homoscedasticity (constant variance of residuals across all levels of x)"
+      "Linearity between x and expected y",
+      "Independence of residual errors",
+      "The predictor variable x must be normally distributed",
+      "Constant variance of residuals (homoscedasticity)"
     ],
     "correct": 2,
-    "explanation": "OLS regression requires that the residual errors (epsilon) are normally distributed with mean 0 and constant variance (sigma^2). The predictor variable (x) is considered fixed or known and does NOT need to be normally distributed.",
+    "explanation": "OLS assumes normality and constant variance of the residuals, not that the independent predictor x itself is normally distributed.",
     "topic": "Linear Regression",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-042",
-    "question": "In multiple linear regression, what diagnostic metric assesses severe multicollinearity among predictor variables, with values exceeding 5 or 10 indicating problematic correlation?",
+    "question": "In multiple regression, which metric detects multicollinearity among predictor variables?",
     "options": [
       "Variance Inflation Factor (VIF)",
       "Durbin-Watson statistic",
@@ -595,69 +595,69 @@ window.BIOBUDDY_QUESTION_BANK["biostatistics"] = {
       "Cook's distance"
     ],
     "correct": 0,
-    "explanation": "The Variance Inflation Factor VIF = 1 / (1 - R_j^2) quantifies how much the variance of an estimated regression coefficient is inflated due to collinearity with other predictors. VIF > 5 or 10 indicates severe multicollinearity.",
+    "explanation": "VIF quantifies how much a coefficient's variance is inflated by collinearity with other predictors; VIF > 5 or 10 signals concern.",
     "topic": "Linear Regression",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-043",
-    "question": "When modeling a binary outcome variable (e.g., cell death vs survival, coded as 0 and 1), which regression model is standardly employed?",
+    "question": "Which regression model is used when the outcome variable is binary (e.g., dead vs alive)?",
     "options": [
-      "Poisson log-linear regression without offset",
-      "Simple linear regression with ordinary least squares",
+      "Poisson regression",
+      "Simple linear regression",
       "Polynomial spline regression",
-      "Logistic regression with a logit link function ln )"
+      "Logistic regression"
     ],
     "correct": 3,
-    "explanation": "Logistic regression models log-odds (logit(p) = ln(p/(1-p)) = beta0 + beta1*x) using maximum likelihood estimation, constraining predicted probabilities strictly between 0 and 1.",
+    "explanation": "Logistic regression models the log-odds (logit) of a binary outcome so predicted probabilities stay bounded between 0 and 1.",
     "topic": "Regression Modeling",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-044",
-    "question": "Why is non-linear regression preferred over the historical Lineweaver-Burk double reciprocal plot (1/v vs 1/[S]) for determining Km and Vmax in enzyme kinetics?",
+    "question": "Why is non-linear regression preferred over Lineweaver-Burk plots for enzyme kinetics?",
     "options": [
-      "Lineweaver-Burk cannot calculate Km",
-      "Lineweaver-Burk distorts experimental error structures",
-      "Non-linear regression cannot calculate Vmax",
-      "Lineweaver-Burk requires substrate concentrations to be negative"
+      "Lineweaver-Burk cannot estimate Km",
+      "Taking reciprocals (1/v) distorts experimental error structure",
+      "Non-linear regression cannot estimate Vmax",
+      "Lineweaver-Burk requires negative substrate values"
     ],
     "correct": 1,
-    "explanation": "Inverting reaction rates (1/v) dramatically compresses high-v points and inflates low-v points, violating homoscedasticity. Non-linear least-squares fitting of the un-transformed Michaelis-Menten equation provides unbiased parameter estimates.",
+    "explanation": "Inverting velocity (1/v) magnifies small measurement errors at low substrate concentrations, biasing Km and Vmax estimates.",
     "topic": "Enzyme Kinetics Modeling",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-045",
-    "question": "In a clinical ELISA screening assay, what does the Positive Predictive Value (PPV) represent?",
+    "question": "In a clinical screening test, what does Positive Predictive Value (PPV) represent?",
     "options": [
-      "The overall proportion of correct test results: (TP + TN) / Total functional complex",
-      "The probability that a diseased patient tests positive: TP / (TP + FN)",
-      "The probability that a healthy individual tests negative: TN / (TN + FP)",
-      "The probability that a patient who tests positive truly has the disease: TP /"
+      "Overall accuracy: (TP + TN) / Total",
+      "Sensitivity: TP / (TP + FN)",
+      "Specificity: TN / (TN + FP)",
+      "Probability a positive test is a true case: TP / (TP + FP)"
     ],
     "correct": 3,
-    "explanation": "PPV = TP / (TP + FP) measures the probability of disease given a positive test result. Unlike sensitivity and specificity, PPV depends heavily on disease prevalence in the population tested.",
+    "explanation": "PPV = TP / (TP + FP) is the probability that a person who tests positive actually has the condition.",
     "topic": "Diagnostic Screening",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-046",
-    "question": "If the prevalence of a rare genetic mutation drops from 10% to 0.1% in a screened cohort, how do the sensitivity, specificity, and Positive Predictive Value (PPV) of a diagnostic assay respond?",
+    "question": "If disease prevalence drops from 10% to 0.1%, how do sensitivity, specificity, and PPV change?",
     "options": [
-      "Sensitivity increases while PPV remains constant",
-      "Sensitivity and specificity remain largely unchanged",
-      "Specificity drops to zero while PPV increases",
-      "All three metrics decrease proportionally"
+      "Sensitivity rises while PPV stays constant",
+      "Sensitivity and specificity stay similar, but PPV drops sharply",
+      "Specificity drops to zero while PPV rises",
+      "All three metrics decrease equally"
     ],
     "correct": 1,
-    "explanation": "Sensitivity and specificity are inherent test characteristics independent of prevalence. PPV = (Sensitivity * Prevalence) / [(Sensitivity * Prevalence) + ((1 - Specificity) * (1 - Prevalence))]. When prevalence drops, false positives rapidly outnumber true positives, slashing PPV.",
+    "explanation": "Sensitivity and specificity are intrinsic to the assay, whereas PPV depends strongly on prevalence and falls when the disease is rare.",
     "topic": "Diagnostic Screening",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-047",
-    "question": "What is the formal definition of the Positive Likelihood Ratio (LR+) of a diagnostic test?",
+    "question": "How is the Positive Likelihood Ratio (LR+) of a diagnostic test defined?",
     "options": [
       "Specificity / (1 - Sensitivity)",
       "(1 - Sensitivity) / Specificity",
@@ -665,27 +665,27 @@ window.BIOBUDDY_QUESTION_BANK["biostatistics"] = {
       "True Positives / False Negatives"
     ],
     "correct": 2,
-    "explanation": "LR+ = Sensitivity / (1 - Specificity) = TPR / FPR. It quantifies how much more likely a positive test result is in individuals with the disease compared to those without the disease.",
+    "explanation": "LR+ = True Positive Rate / False Positive Rate = Sensitivity / (1 - Specificity).",
     "topic": "Diagnostic Screening",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-048",
-    "question": "An Area Under the ROC Curve (AUC-ROC) of 0.50 indicates that the diagnostic classifier:",
+    "question": "What does an Area Under the ROC Curve (AUC-ROC) of 0.50 indicate?",
     "options": [
-      "Has diagnostic accuracy equivalent to random chance",
-      "Has perfect diagnostic discrimination with zero false positives",
-      "Correctly identifies 50% of healthy patients",
-      "Has an error rate of 100%"
+      "Performance no better than random guessing",
+      "Perfect classification with zero errors",
+      "50% of healthy patients are misclassified",
+      "A 100% error rate"
     ],
     "correct": 0,
-    "explanation": "An AUC-ROC of 1.0 represents a perfect test; an AUC-ROC of 0.50 corresponds to the diagonal line of chance, meaning the test cannot discriminate between diseased and non-diseased individuals.",
+    "explanation": "An AUC of 0.50 lies on the diagonal chance line, meaning the classifier cannot distinguish cases from controls better than a coin flip.",
     "topic": "ROC Analysis",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-049",
-    "question": "In genome-wide association studies (GWAS) testing 1,000,000 independent SNPs, what is the standard Bonferroni-corrected genome-wide significance threshold for alpha = 0.05?",
+    "question": "In GWAS testing 1,000,000 SNPs at alpha = 0.05, what is the Bonferroni threshold?",
     "options": [
       "p < 0.05",
       "p < 5 x 10^-8",
@@ -693,83 +693,83 @@ window.BIOBUDDY_QUESTION_BANK["biostatistics"] = {
       "p < 5 x 10^-5"
     ],
     "correct": 1,
-    "explanation": "The Bonferroni correction sets alpha_adjusted = alpha / m. For m = 1,000,000 tests and alpha = 0.05, alpha_adjusted = 0.05 / 10^6 = 5 x 10^-8, which is the international standard GWAS significance threshold.",
+    "explanation": "Bonferroni divides alpha by the number of tests: 0.05 / 1,000,000 = 5 x 10^-8, the standard genome-wide significance threshold.",
     "topic": "Multiple Hypothesis Testing",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-050",
-    "question": "In the Benjamini-Hochberg FDR control procedure, how are raw p-values evaluated after being sorted in ascending order (p_(1) <= p_(2) <= ... <= p_(m))?",
+    "question": "In the Benjamini-Hochberg procedure, how are sorted p-values (p_(k)) compared to alpha?",
     "options": [
-      "Declare significant any test where p_(k) < alpha / m",
-      "Multiply each p-value by k and declare significant if product > 0.05",
-      "Find the largest rank k such that p_ <= * alpha",
-      "Reject all hypotheses whose p-values exceed alpha / 2"
+      "Reject if p_(k) < alpha / m",
+      "Multiply p_(k) by k and reject if > 0.05",
+      "Find the largest k where p_(k) <= (k / m) * alpha",
+      "Reject all p-values above alpha / 2"
     ],
     "correct": 2,
-    "explanation": "The Benjamini-Hochberg procedure ranks p-values from smallest to largest and identifies the largest index k where p_(k) <= (k/m) * Q. Hypotheses with rank 1 to k are rejected, bounding FDR at Q.",
+    "explanation": "Benjamini-Hochberg ranks m p-values in ascending order and finds the largest rank k satisfying p_(k) <= (k/m)*alpha, rejecting ranks 1..k.",
     "topic": "Multiple Hypothesis Testing",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-051",
-    "question": "Which statistical hypothesis test is standardly used to compare two Kaplan-Meier survival curves to determine if survival times differ significantly between treatment cohorts?",
+    "question": "Which test is standard for comparing two Kaplan-Meier survival curves?",
     "options": [
       "Log-rank test (Mantel-Cox test)",
-      "Pearson's chi-square test with 2 degrees of freedom",
+      "Pearson's chi-square test",
       "Paired Wilcoxon test",
-      "Student's two-sample t-test"
+      "Independent two-sample t-test"
     ],
     "correct": 0,
-    "explanation": "The log-rank test is a non-parametric test that compares observed deaths at each unique failure event time point against expected deaths under the null hypothesis of equal hazard rates across groups.",
+    "explanation": "The log-rank test compares observed vs expected events at each failure time across the entire follow-up period between two survival curves.",
     "topic": "Survival Analysis",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-052",
-    "question": "In survival analysis, what is the key defining feature of Cox proportional hazards regression?",
+    "question": "What is the key feature of Cox proportional hazards regression?",
     "options": [
-      "It assumes survival times strictly follow a Weibull distribution associated biological component associated biological component",
-      "It requires complete follow-up without any censored observations associated biological component associated biological component",
-      "It cannot accommodate continuous clinical covariates associated biological component associated biological component",
-      "It is a semi-parametric model that estimates covariate hazard ratios without requiring any parametric assumption about the baseline hazard function"
+      "It assumes survival times follow a Weibull distribution",
+      "It cannot include censored observations",
+      "It cannot handle continuous covariates",
+      "It estimates hazard ratios without assuming a baseline hazard shape"
     ],
     "correct": 3,
-    "explanation": "Cox regression models hazard as h(t) = h_0(t) * exp(beta * x). It leaves the baseline hazard h_0(t) unspecified (non-parametric) while estimating covariate effect sizes beta via partial likelihood (parametric), making it semi-parametric.",
+    "explanation": "Cox regression is semi-parametric: it leaves the baseline hazard unspecified while modeling multiplicative covariate effects (hazard ratios).",
     "topic": "Survival Analysis",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-053",
-    "question": "In a preclinical animal survival study, what does 'right-censoring' mean?",
+    "question": "In a survival study, what does 'right-censoring' mean?",
     "options": [
-      "The exact event time is unknown because the animal was still alive when the study ended or was lost to follow-up",
-      "The animal died immediately upon treatment injection associated biological component",
-      "Data were recorded in the right-hand column of the spreadsheet associated biological component functional complex",
-      "The event occurred prior to the animal being enrolled in the study associated biological component"
+      "The subject did not experience the event before study end or follow-up loss",
+      "The subject died immediately upon injection",
+      "Data were entered in the rightmost spreadsheet column",
+      "The event occurred before the subject entered the study"
     ],
     "correct": 0,
-    "explanation": "Right-censoring occurs when an individual's follow-up ends before the event occurs (e.g., study terminates, subject withdraws). The true survival time is only known to be at least as long as the observed follow-up time.",
+    "explanation": "Right-censored subjects are known to have survived at least up to their last observation time, after which their event time is unknown.",
     "topic": "Survival Analysis",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-054",
-    "question": "What are the three foundational principles of scientific experimental design established by Sir Ronald Fisher?",
+    "question": "What are Fisher's three foundational principles of experimental design?",
     "options": [
       "Sample size, Effect size, and P-value",
-      "Hypothesis, Theory, and Law associated biological component",
+      "Hypothesis, Theory, and Law",
       "Precision, Accuracy, and Linearity",
-      "Replication, Randomization, and Local Control"
+      "Replication, Randomization, and Local Control (Blocking)"
     ],
     "correct": 3,
-    "explanation": "Fisher established that valid experimental design requires replication (estimating experimental error), randomization (eliminating systematic bias/confounding), and local control/blocking (reducing extraneous variation).",
+    "explanation": "Ronald Fisher established replication (estimate error), randomization (remove bias), and local control/blocking (reduce nuisance variance).",
     "topic": "Experimental Design",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-055",
-    "question": "Which experimental design arranges treatments in a square grid of rows and columns to simultaneously block two separate sources of nuisance variation (e.g., operator and day)?",
+    "question": "Which experimental design blocks two separate nuisance factors (e.g., operator and day)?",
     "options": [
       "Completely Randomized Design (CRD)",
       "Latin Square Design",
@@ -777,27 +777,27 @@ window.BIOBUDDY_QUESTION_BANK["biostatistics"] = {
       "Split-Plot Design"
     ],
     "correct": 1,
-    "explanation": "A Latin Square design controls for two independent gradient sources of nuisance heterogeneity (represented as rows and columns) by ensuring each treatment appears exactly once in each row and once in each column.",
+    "explanation": "A Latin Square arranges treatments in a p x p grid so each treatment appears once per row and once per column, blocking two nuisance factors.",
     "topic": "Experimental Design",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-056",
-    "question": "In experimental power analysis, what is Cohen's d used to quantify?",
+    "question": "In power analysis, what does Cohen's d measure?",
     "options": [
-      "The p-value of an ANOVA test",
-      "The degrees of freedom in a contingency table",
-      "Standardized effect size",
-      "The ratio of false positives to false negatives"
+      "The p-value of an ANOVA",
+      "Degrees of freedom in a table",
+      "Standardized effect size between two means",
+      "Ratio of false positives to false negatives"
     ],
     "correct": 2,
-    "explanation": "Cohen's d = (mu1 - mu2) / s_pooled expresses the magnitude of experimental difference in units of standard deviations: d = 0.2 (small), 0.5 (medium), and 0.8 (large).",
+    "explanation": "Cohen's d = (Mean1 - Mean2) / SD_pooled expresses the difference between two group means in standard deviation units.",
     "topic": "Power & Sample Size",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-057",
-    "question": "To double the statistical precision (i.e., cut the standard error of the mean SEM in half), by what factor must the experimental sample size n be increased?",
+    "question": "To cut the Standard Error of the Mean (SEM) in half, how must sample size n change?",
     "options": [
       "2-fold increase",
       "8-fold increase",
@@ -805,97 +805,97 @@ window.BIOBUDDY_QUESTION_BANK["biostatistics"] = {
       "16-fold increase"
     ],
     "correct": 2,
-    "explanation": "SEM = s / sqrt(n). Because sample size enters the denominator as a square root, cutting SEM in half requires quadrupling n (sqrt(4) = 2).",
+    "explanation": "Since SEM = SD / sqrt(n), halving SEM requires increasing n by a factor of 2^2 = 4.",
     "topic": "Power & Sample Size",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-058",
-    "question": "According to Bayes' Theorem, what does the 'Posterior Probability' P(A|B) represent?",
+    "question": "In Bayes' Theorem, what does the posterior probability P(A|B) represent?",
     "options": [
-      "The updated probability of event A occurring given that event B has been observed",
-      "The probability of observing evidence B regardless of event A associated biological component",
-      "The likelihood of B given A divided by sample variance associated biological component",
-      "The unconditional baseline probability of event A before new evidence"
+      "Updated probability of A given that evidence B occurred",
+      "Unconditional probability of observing B",
+      "Likelihood of B divided by sample variance",
+      "Prior probability of A before seeing any data"
     ],
     "correct": 0,
-    "explanation": "Bayes' theorem P(A|B) = [P(B|A) * P(A)] / P(B) calculates the posterior probability of hypothesis A after observing evidence B by multiplying prior probability P(A) by likelihood P(B|A), normalized by evidence probability P(B).",
+    "explanation": "Posterior probability P(A|B) updates the prior belief P(A) after incorporating observed evidence B.",
     "topic": "Probability Theory",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-059",
-    "question": "For a perfectly standard normal Gaussian distribution (Z ~ N(0, 1)), what percentage of the total area under the curve lies between Z = -1.96 and Z = +1.96?",
+    "question": "For a standard normal distribution N(0, 1), what percentage lies between Z = -1.96 and +1.96?",
     "options": [
       "99.7%",
       "68.3%",
       "90.0%",
-      "Exactly 95.0%"
+      "95.0%"
     ],
     "correct": 3,
-    "explanation": "In standard normal distribution tables, the central area bounded by Z = +/-1.96 corresponds to exactly 95.0% of the distribution (2.5% in each tail), forming the foundation of 95% confidence intervals.",
+    "explanation": "95% of the area under a standard normal curve falls within +/- 1.96 standard deviations of the mean.",
     "topic": "Continuous Distributions",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-060",
-    "question": "How does Student's t-distribution compare geometrically to the standard normal Z distribution for small sample sizes?",
+    "question": "How does Student's t-distribution differ from the normal Z-distribution for small n?",
     "options": [
-      "It is skewed to the right with zero variance associated biological component associated biological component",
-      "It has heavier, fatter tails and lower peak, reflecting added uncertainty from estimating the population standard deviation from a small sample",
-      "It is identical to the normal distribution regardless of sample size associated biological component associated biological component",
-      "It is strictly bounded between -1.0 and +1.0 molecular component functional complex associated biological component associated biological component"
+      "It is skewed right with zero variance",
+      "It has heavier tails to account for estimating SD from a small sample",
+      "It is identical to the normal distribution for all n",
+      "It is strictly bounded between -1 and +1"
     ],
     "correct": 1,
-    "explanation": "Because sample variance s^2 is an estimate of sigma^2, Student's t-distribution exhibits greater dispersion (heavier tails) at small degrees of freedom. As df -> infinity, Student's t converges to the standard normal Z distribution.",
+    "explanation": "With small sample sizes, estimating the population SD adds uncertainty, giving the t-distribution wider, heavier tails than N(0,1).",
     "topic": "Continuous Distributions",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-061",
-    "question": "If a 95% confidence interval for the difference between a novel recombinant drug mean yield and standard mean yield is [-1.2 g/L, +4.8 g/L], what conclusion should be drawn at alpha = 0.05?",
+    "question": "If a 95% CI for a mean difference is [-1.2, +4.8], what is concluded at alpha = 0.05?",
     "options": [
-      "The novel drug produces a statistically significant superior yield (p < 0.05)",
-      "The experiment has committed a Type II error of 95%",
-      "The null hypothesis must be definitively accepted as proven true",
-      "The difference is NOT statistically significant because the interval includes zero"
+      "The difference is statistically significant (p < 0.05)",
+      "A Type II error of 95% occurred",
+      "The null hypothesis is proven true",
+      "The difference is not statistically significant because 0 is inside the CI"
     ],
     "correct": 3,
-    "explanation": "When a 95% confidence interval for a difference between two means includes zero (the null value), the corresponding two-tailed hypothesis test fails to reject the null hypothesis at alpha = 0.05.",
+    "explanation": "Because zero (no difference) lies within the 95% confidence interval [-1.2, +4.8], we fail to reject the null hypothesis at alpha = 0.05.",
     "topic": "Confidence Intervals",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-062",
-    "question": "In analytical laboratory quality control, which Westgard rule is triggered when two consecutive control measurements exceed the mean by more than 2 standard deviations on the same side (+2s or -2s)?",
+    "question": "Which Westgard QC rule triggers when two consecutive controls exceed +2s or -2s on the same side?",
     "options": [
-      "1_3s rule (indicates random error)",
+      "1_3s rule",
       "2_2s rule",
       "R_4s rule",
       "4_1s rule"
     ],
     "correct": 1,
-    "explanation": "The 2_2s Westgard rule rejects an analytical run when two consecutive QC runs exceed +2s or -2s, specifically signaling systematic error (bias or calibration drift).",
+    "explanation": "The 2_2s rule detects systematic analytical bias when two consecutive control measurements exceed +/- 2 SD in the same direction.",
     "topic": "Quality Control & Validation",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-063",
-    "question": "What visual chart plots daily clinical laboratory quality control values over time against target mean and +/-1s, +/-2s, and +/-3s warning/action limits?",
+    "question": "Which chart plots daily lab QC values over time against +/-1s, +/-2s, and +/-3s limits?",
     "options": [
       "Ramachandran plot",
       "Volcano plot",
       "Levey-Jennings chart",
-      "Manhattan plot functional complex"
+      "Manhattan plot"
     ],
     "correct": 2,
-    "explanation": "Levey-Jennings control charts plot daily or batch control run values chronologically against mean and standard deviation limits to detect instrument drift, trends, and precision shifts in biotech labs.",
+    "explanation": "A Levey-Jennings control chart tracks daily QC measurements against the target mean and standard deviation control limits.",
     "topic": "Quality Control & Validation",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-064",
-    "question": "In a genome-wide association study (GWAS), what type of graphical plot displays chromosomal genomic coordinates on the x-axis and -log10(p-value) on the y-axis?",
+    "question": "In GWAS, which plot shows chromosomal position on the x-axis and -log10(p) on the y-axis?",
     "options": [
       "Manhattan plot",
       "Scree plot",
@@ -903,27 +903,27 @@ window.BIOBUDDY_QUESTION_BANK["biostatistics"] = {
       "Volcano plot"
     ],
     "correct": 0,
-    "explanation": "A Manhattan plot plots physical chromosomal positions along the horizontal axis against association significance (-log10 p-value) on the vertical axis, where significant peaks resemble city skyscrapers.",
+    "explanation": "A Manhattan plot displays genomic coordinates along chromosomes on the x-axis and -log10(p-value) on the y-axis, highlighting significant peaks.",
     "topic": "High-Throughput Omics",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-065",
-    "question": "In a meta-analysis combining effect sizes from multiple independent clinical trials, which graphical display shows individual study effect sizes with confidence intervals alongside the pooled summary estimate?",
+    "question": "In a meta-analysis, which plot displays each study's effect size, CI, and pooled estimate?",
     "options": [
       "Funnel plot",
       "Forest plot",
       "Bland-Altman plot",
-      "Quantile-Quantile (Q-Q) plot"
+      "Q-Q plot"
     ],
     "correct": 1,
-    "explanation": "A forest plot displays point estimates (squares with area proportional to study weight) and confidence intervals (horizontal whiskers) for each trial, ending with a pooled diamond reflecting the meta-analytic weighted average.",
+    "explanation": "A Forest plot summarizes individual study effect sizes with their confidence intervals alongside the combined meta-analytic estimate.",
     "topic": "Meta-Analysis",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-066",
-    "question": "What diagnostic scatter plot is evaluated in systematic reviews and meta-analyses to detect potential publication bias?",
+    "question": "Which plot is used in meta-analyses to check for publication bias?",
     "options": [
       "Forest plot",
       "ROC curve",
@@ -931,111 +931,111 @@ window.BIOBUDDY_QUESTION_BANK["biostatistics"] = {
       "Box-and-whisker plot"
     ],
     "correct": 2,
-    "explanation": "A funnel plot plots study effect size against a measure of precision (e.g., standard error or sample size). In the absence of publication bias, points form a symmetrical inverted funnel; asymmetry suggests selective non-publication of small studies with non-significant results.",
+    "explanation": "A Funnel plot graphs study effect size against precision (or sample size); asymmetry suggests possible publication bias.",
     "topic": "Meta-Analysis",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-067",
-    "question": "When comparing a newly developed rapid antigen biosensor against an established gold-standard clinical assay using continuous concentration measurements, which graphical method plots the difference between the two methods against their mean?",
+    "question": "Which plot compares two measurement methods by plotting their difference against their mean?",
     "options": [
-      "Bland-Altman plot (difference plot)",
-      "Receiver Operating Characteristic curve",
-      "Pearson correlation scatter plot",
-      "Normal quantile plot"
+      "Bland-Altman plot",
+      "ROC curve",
+      "Scatter plot",
+      "Normal Q-Q plot"
     ],
     "correct": 0,
-    "explanation": "Bland-Altman plots (difference vs mean) quantify agreement between two clinical measurement methods, evaluating systematic bias (mean difference) and 95% Limits of Agreement (mean +/- 1.96 * SD_diff) without confusing correlation with agreement.",
+    "explanation": "A Bland-Altman plot assesses agreement between two assays by plotting (Method A - Method B) against their average.",
     "topic": "Assay Agreement",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-068",
-    "question": "In Principal Component Analysis (PCA), what does a 'Scree Plot' visually depict to assist the analyst in choosing how many principal components to retain?",
+    "question": "In Principal Component Analysis (PCA), what does a 'Scree Plot' display?",
     "options": [
-      "The survival probability over time for each cluster",
-      "The pairwise correlations between all original biological variables functional complex",
-      "The distribution of residual errors across experimental replicates",
-      "The eigenvalues plotted in descending order against component number"
+      "Survival probability over time",
+      "Pairwise correlations between variables",
+      "Residual error distribution",
+      "Eigenvalues (variance explained) vs principal component number"
     ],
     "correct": 3,
-    "explanation": "A scree plot displays eigenvalues associated with each principal component in decreasing order. The 'elbow' or inflection point indicates where adding further components yields diminishing explanatory returns.",
+    "explanation": "A Scree plot orders eigenvalues from largest to smallest to help identify the 'elbow' for choosing how many principal components to retain.",
     "topic": "Multivariate Statistics",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-069",
-    "question": "According to Kaiser's criterion, how many principal components should be retained in a PCA conducted on a standardized correlation matrix?",
+    "question": "According to Kaiser's criterion in PCA on standardized data, which components are retained?",
     "options": [
-      "Only components with eigenvalues greater than 1.0",
-      "Exactly 2 components regardless of eigenvalues",
-      "All components whose cumulative variance is under 50%",
-      "Only components whose eigenvalues equal zero"
+      "Components with eigenvalues greater than 1.0",
+      "Exactly 2 components always",
+      "Components with cumulative variance under 50%",
+      "Components with eigenvalues equal to 0"
     ],
     "correct": 0,
-    "explanation": "Kaiser's rule retains principal components with eigenvalues greater than 1.0, meaning the component accounts for at least as much variance as a single standardized original variable.",
+    "explanation": "In standardized PCA, each original variable has variance 1, so Kaiser's rule keeps components with eigenvalue > 1.0.",
     "topic": "Multivariate Statistics",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-070",
-    "question": "Which hierarchical clustering linkage criterion defines the distance between two clusters as the maximum distance between any single point in cluster A and any single point in cluster B?",
+    "question": "Which hierarchical clustering linkage uses the maximum distance between two clusters?",
     "options": [
-      "Single linkage (minimum linkage)",
+      "Single linkage",
       "Average linkage (UPGMA)",
       "Centroid linkage",
       "Complete linkage"
     ],
     "correct": 3,
-    "explanation": "Complete linkage defines cluster distance as the greatest dissimilarity between any member of cluster A and any member of cluster B, producing compact, tightly bound, spherical clusters.",
+    "explanation": "Complete linkage defines inter-cluster distance as the farthest distance between any member of cluster A and any member of cluster B.",
     "topic": "Multivariate Clustering",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-071",
-    "question": "In computational biostatistics, what is the core procedure of the 'Bootstrap' method for estimating standard errors and confidence intervals?",
+    "question": "How does the Bootstrap method estimate standard errors and confidence intervals?",
     "options": [
-      "Randomly reassigning group labels without replacement (permutation test) associated biological component",
-      "Drawing repeated random pseudo-samples of size n WITH replacement from the original dataset",
-      "Dividing the dataset into exactly two equal halves associated biological component",
-      "Generating purely synthetic numbers from a theoretical Poisson distribution associated biological component"
+      "Shuffling group labels without replacement",
+      "Drawing repeated random samples of size n WITH replacement",
+      "Splitting the dataset into two equal halves",
+      "Generating synthetic data from a Poisson formula"
     ],
     "correct": 1,
-    "explanation": "Efron's non-parametric bootstrap resamples the observed sample of size n with replacement thousands of times, computing the statistic of interest on each pseudo-sample to construct empirical sampling distributions.",
+    "explanation": "Bootstrapping resamples the observed dataset of size n with replacement thousands of times to build an empirical sampling distribution.",
     "topic": "Statistical Resampling",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-072",
-    "question": "What is the primary difference between a Permutation Test and a Bootstrap test?",
+    "question": "What is the main difference between a Permutation Test and a Bootstrap test?",
     "options": [
-      "Permutation tests require data normality whereas bootstrap does not",
-      "Bootstrap tests calculate exact p-values while permutation tests calculate confidence intervals only",
-      "Permutation tests resample WITHOUT replacement by shuffling group labels to test null hypotheses",
-      "Permutation tests can only be applied to sample sizes larger than 10,000"
+      "Permutation requires normality; bootstrap does not",
+      "Bootstrap calculates p-values; permutation calculates only CIs",
+      "Permutation resamples WITHOUT replacement to test the null hypothesis",
+      "Permutation requires sample sizes above 10,000"
     ],
     "correct": 2,
-    "explanation": "Permutation tests shuffle condition labels across pooled observations without replacement under the null hypothesis of exchangeability to obtain exact null distributions. Bootstrap samples with replacement to estimate standard errors and confidence intervals.",
+    "explanation": "Permutation tests shuffle group labels without replacement to simulate the null distribution, whereas bootstrap resamples with replacement.",
     "topic": "Statistical Resampling",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-073",
-    "question": "In a Quantile-Quantile (Q-Q) plot used to check normality assumptions, what visual pattern indicates that the observed biological sample conforms closely to a normal distribution?",
+    "question": "In a Normal Q-Q plot, what pattern indicates that sample data are approximately normal?",
     "options": [
-      "The points form a horizontal line parallel to the x-axis associated biological component",
-      "The points display an inverted U-shaped parabola associated biological component",
-      "The plotted data points fall along a straight diagonal 45-degree reference line",
-      "The points cluster tightly at the origin (0,0) associated biological component"
+      "Points form a flat horizontal line",
+      "Points form an inverted U-shaped curve",
+      "Points fall closely along a straight 45-degree diagonal line",
+      "Points cluster tightly at (0, 0)"
     ],
     "correct": 2,
-    "explanation": "A normal Q-Q plot compares observed sample quantiles against theoretical standard normal quantiles. If the sample is normally distributed, the points align linearly along the diagonal reference line.",
+    "explanation": "When sample quantiles match theoretical normal quantiles, points lie along the straight diagonal reference line.",
     "topic": "Goodness of Fit",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-074",
-    "question": "If two biological mutational events A and B are mutually exclusive (disjoint), what is the joint probability of both events occurring simultaneously, P(A and B)?",
+    "question": "If events A and B are mutually exclusive, what is their joint probability P(A and B)?",
     "options": [
       "0.0",
       "P(A) * P(B)",
@@ -1043,27 +1043,27 @@ window.BIOBUDDY_QUESTION_BANK["biostatistics"] = {
       "1.0"
     ],
     "correct": 0,
-    "explanation": "Mutually exclusive events cannot happen at the same time. Therefore, their intersection is empty and P(A and B) = 0. In contrast, if they are independent, P(A and B) = P(A) * P(B).",
+    "explanation": "Mutually exclusive (disjoint) events cannot happen at the same time, so P(A and B) = 0.",
     "topic": "Probability Theory",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-075",
-    "question": "What continuous probability distribution models the elapsed time between consecutive independent Poisson events occurring at constant average rate lambda?",
+    "question": "Which continuous distribution models the waiting time between consecutive Poisson events?",
     "options": [
       "Weibull distribution",
       "Binomial distribution",
-      "Student's t distribution functional complex",
+      "Student's t distribution",
       "Exponential distribution"
     ],
     "correct": 3,
-    "explanation": "The exponential distribution with parameter lambda models waiting times between independent Poisson events. It possesses the unique 'memoryless' property: P(X > s + t | X > s) = P(X > t).",
+    "explanation": "If events occur as a Poisson process with rate lambda, the inter-arrival time between events follows an Exponential distribution.",
     "topic": "Probability Distributions",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-076",
-    "question": "If an experiment consists of sampling without replacement from a finite batch of recombinant plasmids containing known numbers of successful constructs and empty vectors, what discrete distribution calculates exact probabilities?",
+    "question": "Which discrete distribution models sampling WITHOUT replacement from a finite population?",
     "options": [
       "Binomial distribution",
       "Hypergeometric distribution",
@@ -1071,97 +1071,97 @@ window.BIOBUDDY_QUESTION_BANK["biostatistics"] = {
       "Poisson distribution"
     ],
     "correct": 1,
-    "explanation": "The Hypergeometric distribution models successes in draws from a finite population without replacement (where trials are dependent and probability changes after each draw), unlike the Binomial distribution which assumes constant probability (with replacement).",
+    "explanation": "The Hypergeometric distribution calculates exact probabilities when drawing without replacement from a finite batch of successes and failures.",
     "topic": "Discrete Distributions",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-077",
-    "question": "A p-value obtained from a hypothesis test is formally defined as:",
+    "question": "How is a p-value formally defined in hypothesis testing?",
     "options": [
       "The probability that the null hypothesis is true",
       "The probability that the alternative hypothesis is false",
-      "The probability that the experiment was affected by pipetting error",
-      "The probability of observing a test statistic as extreme as"
+      "The probability of experimental pipetting error",
+      "The probability of data as extreme as observed, assuming H0 is true"
     ],
     "correct": 3,
-    "explanation": "Under frequentist statistics, a p-value is P(Data >= observed | H0 is true). It does NOT represent the probability that H0 is true (which would require Bayesian posterior probability).",
+    "explanation": "A p-value is P(data >= observed | H0 is true); it is not the probability that the null hypothesis itself is true.",
     "topic": "Hypothesis Testing Principles",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-078",
-    "question": "In a positively (right-) skewed distribution of viral loads, what is the typical relative ordering of the three common measures of central tendency?",
+    "question": "In a right-skewed distribution, what is the typical order of Mode, Median, and Mean?",
     "options": [
       "Mean < Median < Mode",
       "Mode < Median < Mean",
-      "Mean = Median = Mode functional complex",
+      "Mean = Median = Mode",
       "Median < Mode < Mean"
     ],
     "correct": 1,
-    "explanation": "In right-skewed distributions, extreme large values pull the arithmetic mean toward the long right tail, while the median is less affected and the mode remains at the peak: Mode < Median < Mean.",
+    "explanation": "A long right tail pulls the arithmetic mean upward more than the median, while the mode remains at the peak: Mode < Median < Mean.",
     "topic": "Descriptive Statistics",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-079",
-    "question": "What robust measure of statistical dispersion is defined as the difference between the 75th percentile (Q3) and 25th percentile (Q1) of a dataset?",
+    "question": "Which robust measure of spread equals the 75th percentile minus the 25th percentile (Q3 - Q1)?",
     "options": [
-      "Range (Maximum - Minimum)",
+      "Range (Max - Min)",
       "Standard deviation",
       "Interquartile Range (IQR)",
       "Mean Absolute Deviation"
     ],
     "correct": 2,
-    "explanation": "The Interquartile Range (IQR = Q3 - Q1) encompasses the middle 50% of ranked observations and is highly resistant to extreme outliers, making it ideal for non-normal distributions.",
+    "explanation": "The Interquartile Range (IQR = Q3 - Q1) spans the middle 50% of observations and is resistant to extreme outliers.",
     "topic": "Descriptive Statistics",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-080",
-    "question": "When testing whether two independent biological populations have equal variances (homogeneity of variances), which statistical test is most robust to departures from normality?",
+    "question": "Which test for equality of variances is most robust against non-normal data?",
     "options": [
       "Levene's test",
-      "Standard F-test of two variances",
+      "Standard F-test",
       "Bartlett's test",
       "Student's t-test"
     ],
     "correct": 0,
-    "explanation": "Bartlett's test is notoriously sensitive to violations of normality. Levene's test (especially using deviations from the group median, known as the Brown-Forsythe test) is robust against non-normal distributions.",
+    "explanation": "Levene's test evaluates absolute deviations from group means (or medians) and is far less sensitive to non-normality than Bartlett's or F-tests.",
     "topic": "Parametric Inferential Statistics",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-081",
-    "question": "In an analysis of variance (ANOVA), what does the coefficient of partial eta-squared (partial eta^2) quantify?",
+    "question": "In ANOVA, what does partial eta-squared (eta_p^2) quantify?",
     "options": [
-      "The exact p-value of the F-test associated biological component",
-      "The proportion of variance explained by a specific factor after excluding other model effects",
-      "The degrees of freedom of the error term associated biological component",
-      "The probability of a Type I error in post-hoc tests associated biological component functional complex"
+      "The exact p-value of the F-test",
+      "Proportion of variance explained by a factor excluding other effects",
+      "Error degrees of freedom",
+      "Type I error rate in post-hoc tests"
     ],
     "correct": 1,
-    "explanation": "Partial eta-squared (SS_effect / (SS_effect + SS_error)) is a widely used effect size metric in ANOVA models that measures the proportion of total variance attributable to a specific treatment effect.",
+    "explanation": "Partial eta-squared is an effect size metric measuring the share of remaining variance explained by a specific ANOVA factor.",
     "topic": "Parametric Inferential Statistics",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-082",
-    "question": "What diagnostic measure identifies individual regression data points that exert disproportionate leverage and influence over estimated regression coefficients?",
+    "question": "Which regression diagnostic identifies individual points with high influence on fitted coefficients?",
     "options": [
       "Akaike Information Criterion (AIC)",
       "Durbin-Watson statistic",
       "Cook's distance",
-      "Pearson correlation coefficient"
+      "Pearson correlation r"
     ],
     "correct": 2,
-    "explanation": "Cook's distance combines leverage (distance of x from mean) and residual size to quantify how much all fitted values would change if a specific observation were omitted from the regression model.",
+    "explanation": "Cook's distance combines a point's residual size and leverage to measure how much deleting that point changes all regression coefficients.",
     "topic": "Regression Analysis",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-083",
-    "question": "In continuous bioreactor monitoring time-series data, which statistical test detects first-order autocorrelation among regression residual errors?",
+    "question": "Which test detects first-order autocorrelation in regression residuals over time?",
     "options": [
       "Durbin-Watson test",
       "Shapiro-Wilk test",
@@ -1169,111 +1169,111 @@ window.BIOBUDDY_QUESTION_BANK["biostatistics"] = {
       "Kruskal-Wallis test"
     ],
     "correct": 0,
-    "explanation": "The Durbin-Watson statistic d tests whether consecutive regression residuals exhibit serial correlation (d ~ 2 indicates no autocorrelation; d < 2 indicates positive serial correlation).",
+    "explanation": "The Durbin-Watson statistic tests whether consecutive residuals in a time series are correlated (values near 2 indicate no autocorrelation).",
     "topic": "Time-Series & Autocorrelation",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-084",
-    "question": "When comparing multiple competing non-linear kinetic models of differing parameter complexity, why is the Akaike Information Criterion (AIC) preferred over raw R^2?",
+    "question": "Why is Akaike Information Criterion (AIC) preferred over R^2 when comparing models of different sizes?",
     "options": [
-      "AIC requires models to have equal numbers of parameters associated biological component",
-      "AIC is only applicable to linear models with R^2 > 0.99 associated biological component",
-      "AIC completely ignores residual sum of squares molecular component functional complex in macromolecular assemblies",
-      "AIC balances goodness-of-fit against a penalty for each additional estimated model parameter"
+      "AIC requires equal parameter counts",
+      "AIC only works when R^2 > 0.99",
+      "AIC ignores residual sum of squares",
+      "AIC balances goodness-of-fit against a penalty for extra parameters"
     ],
     "correct": 3,
-    "explanation": "AIC = 2k - 2*ln(L), where k is the number of estimated parameters and L is model likelihood. It rewards goodness of fit while explicitly penalizing over-parameterization, guarding against overfitted models.",
+    "explanation": "Adding parameters always raises R^2; AIC penalizes extra parameters to prevent overfitting and select the most parsimonious model.",
     "topic": "Model Selection",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-085",
-    "question": "In a 2x2 contingency table test of independence, how many degrees of freedom (df) are available?",
+    "question": "How many degrees of freedom (df) does a 2x2 Chi-square test of independence have?",
     "options": [
-      "1 degree of freedom (df)",
-      "2 degrees of freedom (df)",
-      "3 degrees of freedom (df)",
-      "4 degrees of freedom (df)"
+      "1",
+      "2",
+      "3",
+      "4"
     ],
     "correct": 0,
-    "explanation": "For an r x c contingency table, degrees of freedom df = (r - 1) * (c - 1). For a 2x2 table, df = (2 - 1) * (2 - 1) = 1.",
+    "explanation": "For an r x c contingency table, df = (r - 1)(c - 1) = (2 - 1)(2 - 1) = 1.",
     "topic": "Categorical Data Analysis",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-086",
-    "question": "When calculating Pearson's Chi-square statistic for a 2x2 table with small-to-moderate expected counts, Yates' continuity correction adjusts the formula by:",
+    "question": "How does Yates' continuity correction modify the Chi-square formula for a 2x2 table?",
     "options": [
-      "Dividing all observed counts by 2 associated biological component",
-      "Adding 1 to every empty cell associated biological component functional complex in macromolecular assemblies",
-      "Multiplying the expected frequencies by the total sample size associated biological component",
-      "Subtracting 0.5 from the absolute difference between observed and expected frequencies |O - E|"
+      "Divides all observed counts by 2",
+      "Adds 1 to every empty cell",
+      "Multiplies expected counts by grand total",
+      "Subtracts 0.5 from |Observed - Expected| before squaring"
     ],
     "correct": 3,
-    "explanation": "Because the continuous Chi-square distribution approximates a discrete binomial distribution, Yates' correction subtracts 0.5 from |O - E| before squaring, preventing overestimation of significance in 2x2 tables.",
+    "explanation": "Yates' correction subtracts 0.5 from |O - E| to reduce the upward bias of the continuous Chi-square approximation for 2x2 tables.",
     "topic": "Categorical Data Analysis",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-087",
-    "question": "What is the Negative Predictive Value (NPV) of a diagnostic assay formally defined as?",
+    "question": "What is the Negative Predictive Value (NPV) of a diagnostic test?",
     "options": [
-      "The probability that a diseased patient tests negative: FN / (TP + FN)",
-      "The probability that a patient who tests negative is truly disease-free",
-      "The ratio of false negatives to true negatives",
-      "True Negatives / Total diseased patients molecular component functional complex"
+      "Probability a diseased patient tests negative: FN / (TP + FN)",
+      "Probability a negative test is truly disease-free: TN / (TN + FN)",
+      "Ratio of false negatives to true negatives",
+      "True Negatives / Total diseased patients"
     ],
     "correct": 1,
-    "explanation": "NPV = TN / (TN + FN) represents the probability that an individual with a negative test result is truly healthy.",
+    "explanation": "NPV = TN / (TN + FN) measures how likely a person with a negative test result is genuinely free of the disease.",
     "topic": "Diagnostic Screening",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-088",
-    "question": "In clinical trial reporting, the Number Needed to Treat (NNT) is mathematically defined as the reciprocal of:",
+    "question": "In clinical trials, Number Needed to Treat (NNT) is the reciprocal of which metric?",
     "options": [
       "Odds Ratio (OR)",
       "Relative Risk Reduction (RRR)",
-      "Absolute Risk Reduction",
+      "Absolute Risk Reduction (ARR)",
       "Hazard Ratio (HR)"
     ],
     "correct": 2,
-    "explanation": "The Number Needed to Treat (NNT = 1 / |Risk_control - Risk_treated|) indicates the average number of patients who must receive a treatment to prevent one additional adverse outcome.",
+    "explanation": "NNT = 1 / ARR, indicating how many patients must receive the treatment to prevent one additional adverse outcome.",
     "topic": "Epidemiological Statistics",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-089",
-    "question": "In bioprocess optimization experiments, what statistical methodology uses fractional factorial designs and polynomial surface fitting to discover optimal operating conditions (e.g., pH, temperature, agitation)?",
+    "question": "Which statistical method uses polynomial models and factorial designs to optimize bioprocesses?",
     "options": [
-      "One-factor-at-a-time (OFAT) testing",
+      "One-Factor-At-A-Time (OFAT)",
       "Simple linear regression",
-      "Response Surface Methodology",
+      "Response Surface Methodology (RSM)",
       "Student's t-testing"
     ],
     "correct": 2,
-    "explanation": "Response Surface Methodology (RSM) combines mathematical design matrices (Central Composite Design, Box-Behnken) and second-order polynomial modeling to efficiently map multi-variable response topographies and identify global optima with minimal experimental runs.",
+    "explanation": "Response Surface Methodology (RSM) fits second-order polynomial surfaces to find optimal combinations of factors like pH and temperature.",
     "topic": "Experimental Design",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-090",
-    "question": "What is the main statistical hazard of using the traditional 'One-Factor-At-A-Time' (OFAT) experimental approach compared to a factorial experimental design?",
+    "question": "What is the main drawback of One-Factor-At-A-Time (OFAT) vs factorial experiments?",
     "options": [
-      "OFAT cannot detect interaction effects between independent experimental factors",
-      "OFAT always produces negative p-values associated biological component",
-      "OFAT requires too many experimental replicates associated biological component",
-      "OFAT cannot calculate standard deviations associated biological component functional complex"
+      "OFAT cannot detect interaction effects between factors",
+      "OFAT always produces negative p-values",
+      "OFAT cannot compute standard deviations",
+      "OFAT requires infinite replicates"
     ],
     "correct": 0,
-    "explanation": "By varying only one factor while holding all others constant, OFAT fails to explore the multi-dimensional parameter space and is completely blind to interactions where the optimal setting of factor A depends on factor B.",
+    "explanation": "Varying one factor while holding others fixed misses factor interactions and may fail to find the true optimum.",
     "topic": "Experimental Design",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-091",
-    "question": "Which supervised statistical learning algorithm identifies linear combinations of continuous biological features that maximize the separation between two or more pre-defined experimental classes?",
+    "question": "Which supervised method finds linear combinations of features that best separate known classes?",
     "options": [
       "Principal Component Analysis (PCA)",
       "K-means clustering",
@@ -1281,69 +1281,69 @@ window.BIOBUDDY_QUESTION_BANK["biostatistics"] = {
       "Linear Discriminant Analysis (LDA)"
     ],
     "correct": 3,
-    "explanation": "Unlike PCA (unsupervised), Linear Discriminant Analysis (LDA) is a supervised method that finds projection axes maximizing between-class scatter relative to within-class scatter (Fisher's criterion).",
+    "explanation": "LDA is supervised and maximizes between-class variance relative to within-class variance to separate labeled groups.",
     "topic": "Multivariate Classification",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-092",
-    "question": "In machine learning validation of biotechnology diagnostic models, what cross-validation strategy partitions data into k equal folds, training on k-1 folds and testing on the remaining fold iteratively?",
+    "question": "Which validation method splits data into k folds, training on k-1 and testing on 1 iteratively?",
     "options": [
       "Leave-one-out bootstrap",
       "k-fold cross-validation",
-      "Monte Carlo permutation functional complex",
+      "Monte Carlo permutation",
       "Poisson thinning"
     ],
     "correct": 1,
-    "explanation": "k-fold cross-validation divides the sample into k subsets. In each iteration, k-1 folds train the model and the held-out fold evaluates out-of-sample performance, reducing optimistic bias from training on the test set.",
+    "explanation": "k-fold cross-validation rotates each of the k subsets as the validation set so every observation is tested out-of-sample once.",
     "topic": "Resampling Statistics",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-093",
-    "question": "In survival analysis, what does a Hazard Ratio (HR) of 0.40 for a novel cancer biologic compared to placebo indicate?",
+    "question": "In survival analysis, what does a Hazard Ratio (HR) of 0.40 for a treatment vs placebo mean?",
     "options": [
-      "Patients receiving the biologic live exactly 40 months longer",
-      "The biologic is 40% ineffective",
-      "The overall survival probability at year 5 is exactly 40%",
-      "At any given point in time"
+      "Treated patients live exactly 40 months longer",
+      "The treatment is 40% ineffective",
+      "5-year survival is exactly 40%",
+      "The instantaneous event rate is 60% lower in the treated group"
     ],
     "correct": 3,
-    "explanation": "A Hazard Ratio HR = 0.40 means the treated cohort experiences 40% of the hazard (rate of event occurrence per unit time) of the control cohort, representing a (1 - 0.40) = 60% relative reduction in hazard rate.",
+    "explanation": "HR = 0.40 means the hazard (instantaneous event rate) in the treatment group is 0.40 times that of placebo, a 60% reduction.",
     "topic": "Survival Analysis",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-094",
-    "question": "What is the key distinction between Family-Wise Error Rate (FWER) and False Discovery Rate (FDR)?",
+    "question": "How does Family-Wise Error Rate (FWER) differ from False Discovery Rate (FDR)?",
     "options": [
-      "FWER applies only to RNA-Seq data whereas FDR applies only to clinical trials",
-      "FWER controls the probability of making at least ONE false positive across all tests",
-      "FWER allows more false positives than FDR associated biological component",
-      "FDR cannot adjust p-values associated biological component"
+      "FWER applies only to RNA-Seq; FDR applies only to trials",
+      "FWER limits the chance of >=1 false positive; FDR limits false discovery share",
+      "FWER allows more false positives than FDR",
+      "FDR cannot adjust p-values"
     ],
     "correct": 1,
-    "explanation": "Controlling FWER (e.g. Bonferroni: P(V >= 1) <= alpha) is very strict, often sacrificing statistical power. Controlling FDR (e.g. Benjamini-Hochberg: E[V / R] <= Q) tolerates a small fraction of false positives among discoveries, dramatically increasing power for omics experiments.",
+    "explanation": "FWER controls P(at least one false positive across all tests), whereas FDR controls the expected proportion of false positives among rejections.",
     "topic": "Multiple Testing Correction",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-095",
-    "question": "In John Storey's q-value framework for genome-wide discoveries, what does a q-value of 0.02 assigned to a differentially expressed gene indicate?",
+    "question": "In multiple testing, what does a q-value of 0.02 for a significant gene indicate?",
     "options": [
-      "The probability that the gene is not expressed in any tissue is 2%",
-      "There is a 98% chance that the gene is a false discovery",
-      "If this gene is declared significant",
-      "The raw p-value is guaranteed to equal 0.02"
+      "There is a 2% chance the gene is not expressed",
+      "There is a 98% chance the gene is a false discovery",
+      "About 2% of genes called significant up to this threshold are false positives",
+      "The raw p-value equals 0.02"
     ],
     "correct": 2,
-    "explanation": "The q-value is the FDR analog of the p-value. A q-value of 0.02 means that among all genes with q-values <= 0.02, approximately 2% are expected to be false positives.",
+    "explanation": "The q-value is the minimum False Discovery Rate incurred when calling that test and all more extreme tests significant.",
     "topic": "Multiple Testing Correction",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-096",
-    "question": "In statistics, what distribution arises from summing the squares of k independent standard normal random variables (Z_1^2 + Z_2^2 + ... + Z_k^2)?",
+    "question": "Which distribution is formed by summing the squares of k independent standard normal variables?",
     "options": [
       "Chi-square distribution with k degrees of freedom",
       "F-distribution with k and 1 degrees of freedom",
@@ -1351,13 +1351,13 @@ window.BIOBUDDY_QUESTION_BANK["biostatistics"] = {
       "Student's t distribution with k degrees of freedom"
     ],
     "correct": 0,
-    "explanation": "By mathematical definition, the sum of k squared independent standard normal variables Z_i ~ N(0, 1) follows a Chi-square distribution with k degrees of freedom.",
+    "explanation": "The sum of k squared independent N(0,1) random variables follows a Chi-square distribution with k degrees of freedom.",
     "topic": "Continuous Distributions",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-097",
-    "question": "In statistics, what probability distribution is defined as the ratio of two independent Chi-square random variables, each divided by its respective degrees of freedom?",
+    "question": "Which distribution is defined as the ratio of two independent Chi-square variables divided by their df?",
     "options": [
       "Student's t distribution",
       "Snedecor's F-distribution",
@@ -1365,49 +1365,49 @@ window.BIOBUDDY_QUESTION_BANK["biostatistics"] = {
       "Beta distribution"
     ],
     "correct": 1,
-    "explanation": "An F-distribution variable F = (chi_1^2 / d1) / (chi_2^2 / d2) is the ratio of two scaled independent Chi-square variables, serving as the basis for variance ratio tests and ANOVA F-tests.",
+    "explanation": "The F-distribution arises as (Chi2_1 / df1) / (Chi2_2 / df2) and is used in ANOVA and variance-ratio tests.",
     "topic": "Continuous Distributions",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-098",
-    "question": "What parameter estimation method identifies parameter values that maximize the joint probability density function of observing the collected experimental sample data?",
+    "question": "Which estimation method finds parameter values that maximize the probability of the observed data?",
     "options": [
       "Ordinary least squares (OLS)",
-      "Method of percentiles functional complex",
-      "Maximum Likelihood Estimation",
+      "Method of percentiles",
+      "Maximum Likelihood Estimation (MLE)",
       "Jackknife estimation"
     ],
     "correct": 2,
-    "explanation": "Maximum Likelihood Estimation constructs the likelihood function L(theta | x) = prod(f(x_i | theta)) and determines parameter values theta_hat that maximize L (or log-likelihood ln L), yielding asymptotically efficient and consistent estimators.",
+    "explanation": "Maximum Likelihood Estimation (MLE) chooses parameter values that maximize the likelihood function of the observed sample.",
     "topic": "Point Estimation",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-099",
-    "question": "In bioanalytical assay validation according to ICH Q2 guidelines, what is the 'Limit of Detection' (LOD) traditionally defined as?",
+    "question": "In assay validation, what is the Limit of Detection (LOD)?",
     "options": [
-      "The lowest concentration of analyte that can be reliably distinguished from analytical background noise",
-      "The concentration where sensitivity equals 100% associated biological component",
-      "The highest concentration that maintains linear optical absorbance associated biological component",
-      "The concentration calculated as 10 * (SD_blank / Slope) molecular component functional complex in macromolecular assemblies"
+      "Lowest analyte concentration distinguishable from background noise",
+      "Concentration where sensitivity equals 100%",
+      "Highest concentration in the linear absorbance range",
+      "Concentration equal to 10 * (SD_blank / Slope)"
     ],
     "correct": 0,
-    "explanation": "ICH guidelines define LOD as 3.3 * sigma / S (signal-to-noise ratio ~ 3:1), whereas the Limit of Quantitation (LOQ), where precision and accuracy are validated, is defined as 10 * sigma / S (signal-to-noise ratio ~ 10:1).",
+    "explanation": "LOD (typically ~3.3 * SD_blank / Slope) is the lowest analyte level reliably detected above blank noise, though not necessarily quantified.",
     "topic": "Assay Validation",
     "difficulty": "Easy"
   },
   {
     "id": "STAT-100",
-    "question": "In bioanalytical method validation, what is the fundamental distinction between 'Accuracy' and 'Precision'?",
+    "question": "In analytical validation, how do 'Accuracy' and 'Precision' differ?",
     "options": [
-      "Accuracy refers to reproducibility, while Precision refers to truth",
-      "Accuracy is measured by coefficient of variation, while Precision is measured by percent recovery",
-      "There is no scientific difference; the terms are exact synonyms",
-      "Accuracy reflects proximity of test results to the true reference value"
+      "Accuracy means reproducibility; Precision means closeness to truth",
+      "Accuracy is measured by CV; Precision is measured by percent recovery",
+      "They are exact synonyms in analytical chemistry",
+      "Accuracy is closeness to the true value; Precision is agreement among replicates"
     ],
     "correct": 3,
-    "explanation": "Accuracy describes closeness of agreement between observed mean and true/nominal parameter (quantified by % recovery or bias). Precision describes closeness of agreement between repeated independent measurements under stipulated conditions (quantified by SD or %CV).",
+    "explanation": "Accuracy reflects closeness of measurements to the true reference value, whereas precision reflects repeatability among replicate measurements.",
     "topic": "Assay Validation",
     "difficulty": "Easy"
   }

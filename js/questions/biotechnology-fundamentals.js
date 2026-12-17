@@ -13,105 +13,105 @@ window.BIOBUDDY_QUESTION_BANK["biotechnology-fundamentals"] = {
   "questions": [
   {
     "id": "BTF-001",
-    "question": "The term 'Biotechnology' was first coined in 1919 by which Hungarian agricultural engineer?",
+    "question": "Who first coined the term 'Biotechnology' in 1919?",
     "options": [
       "Alexander Fleming",
-      "Károly Ereky",
+      "Karoly Ereky",
       "Louis Pasteur",
       "Paul Berg"
     ],
     "correct": 1,
-    "explanation": "Károly Ereky coined the word 'biotechnology' in 1919 to describe the technology of converting raw materials into useful societal products using biological organisms (pig farming).",
+    "explanation": "Hungarian agricultural engineer Karoly Ereky coined the term 'biotechnology' in 1919 to describe producing useful products from raw materials using living organisms.",
     "topic": "History and Milestones",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-002",
-    "question": "Which historic breakthrough achieved by Stanley Cohen and Herbert Boyer in 1973 launched modern recombinant DNA technology?",
+    "question": "What 1973 breakthrough by Cohen and Boyer launched recombinant DNA technology?",
     "options": [
-      "Sequencing the complete genomic nucleotide sequence of bacteriophage phiX",
-      "Elucidating the antiparallel double-helix crystal structure of native DNA",
-      "Constructing the first replicating recombinant plasmid in vitro with ligase",
-      "Somatic nuclear transfer cloning of Dolly the sheep from adult mammary cells"
+      "Sequencing bacteriophage phiX174",
+      "Solving the DNA double-helix structure",
+      "Constructing the first replicating recombinant plasmid in E. coli",
+      "Cloning Dolly the sheep by nuclear transfer"
     ],
     "correct": 2,
-    "explanation": "Cohen and Boyer cleaved two antibiotic-resistant plasmids with EcoRI, ligated the fragments with T4 ligase, and transformed E. coli, producing the world's first genetically engineered recombinant organism.",
+    "explanation": "Stanley Cohen and Herbert Boyer ligated foreign DNA into a plasmid vector and transformed E. coli, demonstrating functional recombinant DNA cloning.",
     "topic": "History and Milestones",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-003",
-    "question": "What was the first genetically engineered pharmaceutical drug approved for human clinical use by the US FDA in 1982?",
+    "question": "What was the first recombinant pharmaceutical approved by the US FDA in 1982?",
     "options": [
-      "Recombinant human insulin",
+      "Recombinant human insulin (Humulin)",
       "Human growth hormone",
       "Erythropoietin (EPO)",
       "Tissue plasminogen activator (tPA)"
     ],
     "correct": 0,
-    "explanation": "Humulin, synthesized by Genentech and licensed to Eli Lilly, was produced in recombinant E. coli using synthetic A and B chain genes, becoming the first recombinant medicine approved by the FDA in 1982.",
+    "explanation": "Humulin, human insulin produced in E. coli, became the first FDA-approved recombinant biopharmaceutical in 1982.",
     "topic": "History and Milestones",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-004",
-    "question": "Dolly the sheep, the first mammal cloned from an adult differentiated somatic cell in 1996 by Ian Wilmut and colleagues, was created using:",
+    "question": "Which technique was used in 1996 to clone Dolly the sheep from an adult somatic cell?",
     "options": [
       "Embryo splitting",
       "In vitro fertilization",
       "Parthenogenesis",
-      "Somatic Cell Nuclear Transfer"
+      "Somatic Cell Nuclear Transfer (SCNT)"
     ],
     "correct": 3,
-    "explanation": "Dolly was produced by transferring the diploid nucleus of an adult mammary gland epithelial cell into an enucleated oocyte, followed by electrical pulse activation and surrogate uterine implantation.",
+    "explanation": "Ian Wilmut and colleagues transferred the nucleus of an adult mammary gland cell into an enucleated oocyte via SCNT.",
     "topic": "History and Milestones",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-005",
-    "question": "Paul Berg received the 1980 Nobel Prize in Chemistry for synthesizing the first recombinant DNA molecule in vitro by joining genes from:",
+    "question": "Paul Berg won the 1980 Nobel Prize for creating the first recombinant DNA by joining DNA from:",
     "options": [
-      "1973: Stanley Cohen and Herbert Boyer constructed first recombinant DNA",
-      "1953: James Watson and Francis Crick solved the DNA double helix model",
-      "1983: Kary Mullis invented the Polymerase Chain Reaction technique",
-      "1996: Ian Wilmut and colleagues cloned Dolly the sheep from somatic cells"
+      "SV40 virus and bacteriophage lambda",
+      "Human insulin and E. coli",
+      "Yeast and mouse mitochondria",
+      "Tobacco mosaic virus and wheat"
     ],
     "correct": 0,
-    "explanation": "In 1972, Paul Berg spliced DNA from the oncogenic SV40 monkey virus into bacteriophage lambda using terminal transferase homopolymer tailing and lambda exonuclease.",
+    "explanation": "In 1972, Paul Berg joined DNA from the monkey virus SV40 with lambda phage DNA, creating the first recombinant DNA molecule in vitro.",
     "topic": "History and Milestones",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-006",
-    "question": "The landmark 1975 Asilomar Conference was convened by molecular biologists to establish guidelines regarding:",
+    "question": "What was the main purpose of the 1975 Asilomar Conference?",
     "options": [
-      "Banning all animal experimentation associated biological component",
-      "Patent rights for genetically modified seeds associated biological component",
-      "Commercial pricing of monoclonal antibodies associated biological component functional complex in macromolecular assemblies",
-      "Voluntary biosafety containment standards and ethical risk assessment for recombinant DNA research"
+      "Banning all animal research worldwide",
+      "Setting patent rules for GM crops",
+      "Regulating monoclonal antibody pricing",
+      "Establishing biosafety guidelines for recombinant DNA research"
     ],
     "correct": 3,
-    "explanation": "Organized by Paul Berg, David Baltimore, and colleagues, the Asilomar Conference established self-imposed biosafety protocols and physical/biological containment tiers that became NIH Guidelines.",
+    "explanation": "Scientists met at Asilomar in 1975 to establish voluntary containment and biosafety standards for early recombinant DNA experiments.",
     "topic": "History and Milestones",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-007",
-    "question": "The Human Genome Project (HGP), officially declared completed in 2003, achieved which monumental milestone?",
+    "question": "What major milestone did the Human Genome Project achieve in 2003?",
     "options": [
-      "Identifying only 5,000 human genes associated biological component",
-      "Sequencing over 99% of the human euchromatic genome with 99.99% accuracy",
-      "Eliminating all genetic diseases associated biological component",
-      "Cloning a human being associated biological component"
+      "Identifying only 5,000 human genes",
+      "Sequencing over 99% of the human euchromatic genome",
+      "Eliminating all inherited human diseases",
+      "Cloning the first human embryo"
     ],
     "correct": 1,
-    "explanation": "The international public consortium led by Francis Collins completed the high-quality reference human genome sequence in April 2003, revealing approximately 20,000-25,000 protein-coding genes.",
+    "explanation": "Completed in 2003, the Human Genome Project mapped and sequenced the euchromatic regions of the human genome with high accuracy.",
     "topic": "History and Milestones",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-008",
-    "question": "Who invented the Polymerase Chain Reaction (PCR) technique in 1983 while working at Cetus Corporation, for which he was awarded the Nobel Prize?",
+    "question": "Who invented the Polymerase Chain Reaction (PCR) in 1983?",
     "options": [
       "Frederick Sanger",
       "Arthur Kornberg",
@@ -119,69 +119,69 @@ window.BIOBUDDY_QUESTION_BANK["biotechnology-fundamentals"] = {
       "Craig Venter"
     ],
     "correct": 2,
-    "explanation": "Kary Mullis conceived the concept of using flanking oligonucleotide primers and thermal cycling to exponentially amplify specific DNA segments in 1983, earning the 1993 Nobel Prize in Chemistry.",
+    "explanation": "Kary Mullis invented PCR in 1983 at Cetus Corporation and received the 1993 Nobel Prize in Chemistry.",
     "topic": "History and Milestones",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-009",
-    "question": "Flavr Savr, approved in 1994 as the first commercially grown genetically engineered food crop, was a tomato engineered to delay ripening by:",
+    "question": "How was the Flavr Savr tomato (1994) engineered to delay fruit softening?",
     "options": [
-      "Overexpressing ACC oxidase associated biological component",
-      "Inactivating ethylene receptors within cellular metabolic pathways",
-      "Expressing antisense RNA against the polygalacturonase gene to suppress fruit softening",
-      "Introducing the Bt endotoxin associated biological component functional complex in macromolecular assemblies"
+      "Overexpressing ACC oxidase",
+      "Deleting all ethylene receptors",
+      "Expressing antisense RNA against polygalacturonase",
+      "Inserting the Bt toxin gene"
     ],
     "correct": 2,
-    "explanation": "Calgene created the Flavr Savr tomato by inserting an antisense copy of the polygalacturonase gene, inhibiting pectin breakdown and fruit softening while prolonging vine storage life.",
+    "explanation": "Antisense RNA suppressed polygalacturonase, an enzyme that breaks down pectin in ripening tomato cell walls.",
     "topic": "History and Milestones",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-010",
-    "question": "Golden Rice was biofortified by Ingo Potrykus and Peter Beyer to synthesize which nutrient in the edible endosperm?",
+    "question": "Golden Rice was engineered to produce which precursor nutrient in rice endosperm?",
     "options": [
-      "Good Laboratory Practice (GLP): quality framework ensuring integrity of non-clinical safety studies",
-      "Good Manufacturing Practice (GMP): regulatory standards for pharmaceutical production",
-      "Standard Operating Procedure (SOP): step-by-step instructions for specific laboratory tasks",
-      "Biosafety Level (BSL): containment protocols for handling infectious biological agents"
+      "Beta-carotene (provitamin A)",
+      "Vitamin C (ascorbic acid)",
+      "Iron-binding ferritin",
+      "Vitamin D3"
     ],
     "correct": 0,
-    "explanation": "Golden Rice was engineered with phytoene synthase (psy) from daffodil/maize and phytoene desaturase (crtl) from Erwinia to complete the beta-carotene biosynthetic pathway in rice endosperm, combating childhood blindness.",
+    "explanation": "Ingo Potrykus and Peter Beyer engineered rice endosperm to synthesize beta-carotene, a precursor of vitamin A, to combat deficiency.",
     "topic": "History and Milestones",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-011",
-    "question": "The first synthetic bacterial cell ('Synthia' or JCVI-syn1.0) was created in 2010 by J. Craig Venter and team by:",
+    "question": "How did J. Craig Venter's team create the first synthetic bacterial cell (JCVI-syn1.0) in 2010?",
     "options": [
-      "Deleting half of the yeast genome associated biological component associated biological component",
-      "Mutating E. coli with chemical mutagens molecular component functional complex associated biological component associated biological component",
-      "Fusing two bacterial protoplasts associated biological component associated biological component",
-      "Synthesizing a complete 1.08-Mb Mycoplasma mycoides genome from chemical oligonucleotides and transplanting it into a recipient cell"
+      "Deleting half of the yeast genome",
+      "Mutating E. coli with UV light",
+      "Fusing two bacterial protoplasts",
+      "Synthesizing a Mycoplasma genome and transplanting it into a recipient cell"
     ],
     "correct": 3,
-    "explanation": "Venter's team assembled a synthetic 1,077,947-bp genome in yeast, extracted it, and transplanted it into an enucleated Mycoplasma capricolum recipient, which booted up expressing strictly synthetic genome characteristics.",
+    "explanation": "They chemically synthesized a 1.08-Mb Mycoplasma mycoides genome and transplanted it into a Mycoplasma capricolum recipient cell.",
     "topic": "History and Milestones",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-012",
-    "question": "Who was awarded the 2020 Nobel Prize in Chemistry for the development of a method for genome editing using the CRISPR-Cas9 genetic scissors?",
+    "question": "Who won the 2020 Nobel Prize in Chemistry for developing CRISPR-Cas9 genome editing?",
     "options": [
       "David Liu and Virginijus Siksnys",
-      "Emmanuelle Charpentier and Jennifer A. Doudna",
+      "Emmanuelle Charpentier and Jennifer Doudna",
       "Feng Zhang and George Church",
-      "Francisco Mojica and Rodolphe Barrangou functional complex"
+      "Francisco Mojica and Rodolphe Barrangou"
     ],
     "correct": 1,
-    "explanation": "Emmanuelle Charpentier and Jennifer A. Doudna were awarded the 2020 Nobel Prize in Chemistry for discovering and biochemically reconstructing the CRISPR-Cas9 tool for precise programmable genome editing.",
+    "explanation": "Emmanuelle Charpentier and Jennifer Doudna demonstrated that CRISPR-Cas9 can be programmed with guide RNA to cut specific DNA sites.",
     "topic": "History and Milestones",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-013",
-    "question": "How many grams of sodium hydroxide (NaOH, MW = 40.00 g/mol) are required to prepare 500 mL of a 2.0 M aqueous solution?",
+    "question": "How many grams of NaOH (MW = 40 g/mol) are needed to make 500 mL of a 2.0 M solution?",
     "options": [
       "80.0 g",
       "20.0 g",
@@ -189,13 +189,13 @@ window.BIOBUDDY_QUESTION_BANK["biotechnology-fundamentals"] = {
       "40.0 g"
     ],
     "correct": 3,
-    "explanation": "Mass = Molarity * Volume (L) * Molecular Weight = 2.0 mol/L * 0.500 L * 40.0 g/mol = 40.0 grams.",
+    "explanation": "Mass = Molarity * Volume (L) * MW = 2.0 mol/L * 0.5 L * 40 g/mol = 40.0 g.",
     "topic": "Laboratory Calculations",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-014",
-    "question": "To prepare 250 mL of a 1X TAE electrophoresis running buffer from a 50X stock solution, what volume of the stock solution must be measured?",
+    "question": "What volume of 50X TAE stock is needed to prepare 250 mL of 1X TAE buffer?",
     "options": [
       "2.5 mL",
       "5.0 mL",
@@ -203,97 +203,97 @@ window.BIOBUDDY_QUESTION_BANK["biotechnology-fundamentals"] = {
       "25.0 mL"
     ],
     "correct": 1,
-    "explanation": "Using C1V1 = C2V2: (50X)(V1) = (1X)(250 mL) -> V1 = 250 / 50 = 5.0 mL of stock buffer, diluted with 245.0 mL of deionized water.",
+    "explanation": "Using C1*V1 = C2*V2: 50 * V1 = 1 * 250, so V1 = 250 / 50 = 5.0 mL.",
     "topic": "Laboratory Calculations",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-015",
-    "question": "According to the Henderson-Hasselbalch equation (pH = pKa + log([A-]/[HA])), what is the pH of a buffer solution when the molar concentration of conjugate base equals the weak acid concentration?",
+    "question": "According to the Henderson-Hasselbalch equation, what is pH when [A-] equals [HA]?",
     "options": [
-      "Michaelis-Menten equation: v = (Vmax * [S]) / (Km + [S]) (enzyme kinetics)",
-      "Beer-Lambert Law equation: A = epsilon * b * c (absorbance and path length)",
-      "Henderson-Hasselbalch equation: pH = pKa + log([conjugate base]/[weak acid])",
-      "Nernst equation: E = E0 - (RT/nF) * ln(Q) (electrochemical cell potentials)"
+      "pH = 7.0",
+      "pH = 2 * pKa",
+      "pH = pKa",
+      "pH = pKa + 1.0"
     ],
     "correct": 2,
-    "explanation": "When [A-] = [HA], the ratio [A-]/[HA] = 1. Since log(1) = 0, the equation simplifies directly to pH = pKa + 0 = pKa, representing maximum buffer capacity.",
+    "explanation": "Since log10(1) = 0, pH = pKa + log([A-]/[HA]) simplifies to pH = pKa when conjugate base and acid concentrations are equal.",
     "topic": "Buffer Chemistry",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-016",
-    "question": "A standard laboratory buffer displays its maximum buffering capacity within what range of its pKa value?",
+    "question": "Within what pH range around its pKa does a buffer show its best buffering capacity?",
     "options": [
-      "PKa ± 1.0 pH unit",
-      "Only at exact pH 7.0",
-      "PKa ± 0.1 pH unit",
-      "PKa ± 2.5 pH units"
+      "pKa +/- 1.0 pH unit",
+      "Only at pH 7.0",
+      "pKa +/- 0.1 pH unit",
+      "pKa +/- 2.5 pH units"
     ],
     "correct": 0,
-    "explanation": "Effective buffer capacity operates across pKa ± 1.0 pH unit (where ratio [A-]/[HA] ranges between 0.1 and 10), beyond which resistance to pH change diminishes sharply.",
+    "explanation": "A weak acid/base buffer resists pH changes effectively within roughly +/- 1.0 pH unit of its pKa.",
     "topic": "Buffer Chemistry",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-017",
-    "question": "What is the concentration of a standard 1X TE (Tris-EDTA) storage buffer for DNA, and what is the functional role of EDTA?",
+    "question": "What is the composition of 1X TE buffer, and what is the role of EDTA?",
     "options": [
-      "50 mM Tris and 10 mM EDTA; EDTA stains DNA",
-      "10 mM Tris-HCl (pH 8.0) and 1 mM EDTA",
-      "1 M Tris and 100 mM EDTA; EDTA denatures proteins",
-      "100 mM Tris and 1 mM EDTA; EDTA acts as an antibiotic"
+      "50 mM Tris, 10 mM EDTA; EDTA stains DNA",
+      "10 mM Tris-HCl, 1 mM EDTA; EDTA chelates Mg2+ to inhibit DNases",
+      "1 M Tris, 100 mM EDTA; EDTA denatures proteins",
+      "100 mM Tris, 1 mM EDTA; EDTA acts as an antibiotic"
     ],
     "correct": 1,
-    "explanation": "1X TE contains 10 mM Tris (pH 7.5-8.0) to maintain stable pH and 1 mM EDTA, which sequesters trace divalent Mg2+ and Ca2+ cations required as essential cofactors by contaminating DNases.",
+    "explanation": "Standard 1X TE (10 mM Tris, 1 mM EDTA, pH 8.0) protects DNA because EDTA chelates divalent Mg2+ ions required by nucleases.",
     "topic": "Buffer Chemistry",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-018",
-    "question": "Why is TBE buffer preferred over TAE buffer when performing long-duration, high-voltage agarose gel electrophoresis or resolving small (<500 bp) DNA fragments?",
+    "question": "Why is TBE buffer often preferred over TAE for long, high-voltage runs of small DNA?",
     "options": [
-      "Borate stains DNA bands fluorescently associated biological component",
-      "TAE cannot resolve double-stranded DNA associated biological component",
-      "Borate provides higher buffering capacity and lower electrical conductivity",
-      "TAE degrades agarose polymers molecular component functional complex in macromolecular assemblies"
+      "Borate stains DNA fluorescently",
+      "TAE cannot resolve double-stranded DNA",
+      "TBE has higher buffering capacity and lower conductivity (less heat)",
+      "TAE dissolves agarose gels during runs"
     ],
     "correct": 2,
-    "explanation": "TBE (Tris-Borate-EDTA) has significantly higher buffering capacity than TAE (Tris-Acetate-EDTA) and does not deplete during extended electrophoresis runs, though borate inhibits subsequent DNA recovery by ligases.",
+    "explanation": "Borate provides stronger buffering and lower current/heating than acetate, keeping small DNA bands sharp during long runs.",
     "topic": "Buffer Chemistry",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-019",
-    "question": "How many microliters (μL) are in 0.045 milliliters (mL)?",
+    "question": "How many microliters (uL) are in 0.045 milliliters (mL)?",
     "options": [
-      "45 μL",
-      "0.45 μL",
-      "450 μL",
-      "4.5 μL"
+      "45 uL",
+      "0.45 uL",
+      "450 uL",
+      "4.5 uL"
     ],
     "correct": 0,
-    "explanation": "1 mL = 1,000 μL. Therefore, 0.045 mL * 1,000 μL/mL = 45 μL.",
+    "explanation": "1 mL = 1,000 uL, so 0.045 mL * 1,000 = 45 uL.",
     "topic": "Laboratory Calculations",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-020",
-    "question": "In a serial dilution where 1.0 mL of bacterial culture is transferred into 9.0 mL of sterile saline across 4 consecutive test tubes, what is the final dilution factor in the fourth tube?",
+    "question": "If 1.0 mL is transferred into 9.0 mL diluent across 4 serial tubes, what is the final dilution?",
     "options": [
-      "Buffer capacity is independent of the total concentration of buffer species",
-      "Buffer capacity is maximal when solution pH is below 2.0 or above 12.0",
-      "Buffer capacity depends strictly on ambient temperature and ionic strength",
-      "Buffer capacity is maximal when pH equals pKa ([conjugate base] = [weak acid])"
+      "1:40",
+      "1:1,000 (10^-3)",
+      "1:400",
+      "1:10,000 (10^-4)"
     ],
     "correct": 3,
-    "explanation": "Each tube performs a 1/10 (10^-1) dilution. Over 4 consecutive dilution steps, the cumulative dilution factor is (1/10)^4 = 1/10,000 or 10^-4.",
+    "explanation": "Each 1 mL into 9 mL (10 mL total) step is a 1:10 dilution; four consecutive steps give (1/10)^4 = 1:10,000.",
     "topic": "Laboratory Calculations",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-021",
-    "question": "What is the molarity of pure water at standard room temperature (25°C, density = 1.00 g/mL, MW = 18.015 g/mol)?",
+    "question": "What is the approximate molarity of pure water at 25°C (density = 1 g/mL, MW = 18 g/mol)?",
     "options": [
       "55.5 M",
       "1.0 M",
@@ -301,83 +301,83 @@ window.BIOBUDDY_QUESTION_BANK["biotechnology-fundamentals"] = {
       "100 M"
     ],
     "correct": 0,
-    "explanation": "1 liter of water has a mass of 1,000 g. Molarity = moles / liter = (1,000 g / 18.015 g/mol) / 1 L = 55.5 mol/L = 55.5 M.",
+    "explanation": "One liter of water weighs 1,000 g; dividing 1,000 g/L by 18.015 g/mol gives ~55.5 M.",
     "topic": "Laboratory Calculations",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-022",
-    "question": "How much agarose powder must be dissolved in 120 mL of 1X TAE buffer to prepare a 1.5% (w/v) agarose gel?",
+    "question": "How much agarose is needed to make 120 mL of a 1.5% (w/v) agarose gel?",
     "options": [
-      "1.5 grams",
-      "0.18 grams",
-      "3.0 grams",
-      "1.8 grams"
+      "1.5 g",
+      "0.18 g",
+      "3.0 g",
+      "1.8 g"
     ],
     "correct": 3,
-    "explanation": "1.5% (weight/volume) means 1.5 grams per 100 mL. For 120 mL: Mass = (1.5 g / 100 mL) * 120 mL = 1.8 grams.",
+    "explanation": "1.5% (w/v) means 1.5 g per 100 mL; for 120 mL, (1.5 / 100) * 120 = 1.8 g.",
     "topic": "Laboratory Calculations",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-023",
-    "question": "According to the Beer-Lambert Law (A = ε * c * l), if a protein solution with molar absorptivity ε = 50,000 M^-1 cm^-1 produces an absorbance of 0.75 in a 1.0-cm cuvette, what is its concentration?",
+    "question": "Using Beer-Lambert Law (A = e*c*l), if A = 0.75, e = 50,000 M^-1 cm^-1, and l = 1 cm, what is c?",
     "options": [
-      "75 μM",
-      "15 μM (1.5 x 10^-5 M)",
-      "0.5 μM",
+      "75 uM",
+      "15 uM",
+      "0.5 uM",
       "3.75 mM"
     ],
     "correct": 1,
-    "explanation": "C = A / (ε * l) = 0.75 / (50,000 M^-1 cm^-1 * 1.0 cm) = 1.5 x 10^-5 M = 15 μM.",
+    "explanation": "c = A / (e * l) = 0.75 / 50,000 = 1.5 x 10^-5 M = 15 uM.",
     "topic": "Laboratory Calculations",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-024",
-    "question": "What optical density (OD260) reading corresponds to a concentration of 50 μg/mL for double-stranded DNA in a standard 1-cm pathlength cuvette?",
+    "question": "What A260 reading corresponds to 50 ug/mL of pure double-stranded DNA (1 cm pathlength)?",
     "options": [
       "A260 = 0.1",
       "A260 = 2.0",
       "A260 = 1.0",
-      "A260 = 0.5 functional complex"
+      "A260 = 0.5"
     ],
     "correct": 2,
-    "explanation": "By international convention, 1.0 A260 unit (1 OD) in a 1-cm pathlength corresponds to approximately 50 μg/mL of double-stranded DNA (40 μg/mL for single-stranded RNA, 33 μg/mL for ssDNA).",
+    "explanation": "By standard spectrophotometric conversion, an A260 of 1.0 equals ~50 ug/mL for dsDNA (~40 ug/mL for RNA).",
     "topic": "Spectrophotometry",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-025",
-    "question": "An A260 / A280 absorbance ratio of 1.80 for an extracted DNA sample indicates:",
+    "question": "What does an A260 / A280 absorbance ratio of ~1.80 indicate for an extracted DNA sample?",
     "options": [
-      "Stokes-Einstein Law: D = (k * T) / (6 * pi * eta * r) (diffusion coefficients)",
-      "Bragg's Law: n * lambda = 2 * d * sin(theta) (X-ray diffraction reflections)",
-      "Beer-Lambert Law: A = epsilon * b * c (absorbance proportional to concentration)",
-      "Van 't Hoff equation: ln(K) = -(delta H / RT) + (delta S / R) (equilibrium)"
+      "Heavy protein contamination",
+      "Heavy phenol contamination",
+      "Pure DNA with minimal protein contamination",
+      "Complete DNA degradation"
     ],
     "correct": 2,
-    "explanation": "Pure double-stranded DNA exhibits an A260/A280 ratio of ~1.80. A ratio significantly lower (<1.6) indicates residual protein contamination (aromatic residues absorb at 280 nm); a ratio of ~2.0 indicates pure RNA.",
+    "explanation": "Pure dsDNA typically has an A260/A280 ratio around 1.8 (and pure RNA around 2.0); lower values indicate protein or phenol contamination.",
     "topic": "Spectrophotometry",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-026",
-    "question": "The Bradford protein assay quantifies soluble protein concentration based on the spectral absorbance shift of which dye from 465 nm (red/cationic) to 595 nm (blue/unprotonated) upon binding basic amino acids?",
+    "question": "Which dye shifts from 465 nm to 595 nm upon binding protein in the Bradford assay?",
     "options": [
       "Coomassie Brilliant Blue G-250",
-      "Methylene blue associated biological component",
-      "Bromophenol blue associated biological component",
-      "Sypro Orange associated biological component"
+      "Methylene blue",
+      "Bromophenol blue",
+      "SYPRO Orange"
     ],
     "correct": 0,
-    "explanation": "The Bradford assay uses Coomassie Brilliant Blue G-250. Under acidic conditions, binding to basic residues (principally arginine, lysine, histidine) stabilizes the anionic blue unprotonated form, shifting absorbance to 595 nm.",
+    "explanation": "In acidic solution, Coomassie Brilliant Blue G-250 binds basic and aromatic residues, shifting its absorbance peak from 465 nm to 595 nm.",
     "topic": "Protein Quantitation",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-027",
-    "question": "In the BCA (Bicinchoninic Acid) protein assay, protein backbone peptide bonds reduce Cu2+ to Cu1+, which is detected by bicinchoninic acid forming a purple chelate complex absorbing strongly at:",
+    "question": "In the BCA protein assay, at what wavelength is the purple Cu1+-BCA complex measured?",
     "options": [
       "280 nm",
       "660 nm",
@@ -385,125 +385,125 @@ window.BIOBUDDY_QUESTION_BANK["biotechnology-fundamentals"] = {
       "562 nm"
     ],
     "correct": 3,
-    "explanation": "The BCA assay is a two-step biuret reaction: peptide bonds reduce alkaline Cu2+ to Cu+; two molecules of BCA chelate each Cu+ ion to form an intense water-soluble purple chromophore absorbing at 562 nm.",
+    "explanation": "Proteins reduce Cu2+ to Cu1+ in alkaline medium, and bicinchoninic acid chelates Cu1+ to form a purple complex absorbing at 562 nm.",
     "topic": "Protein Quantitation",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-028",
-    "question": "Which protein quantitation method is completely incompatible with samples containing reducing agents such as DTT or 2-mercaptoethanol?",
+    "question": "Which protein assays are incompatible with reducing agents like DTT or beta-mercaptoethanol?",
     "options": [
       "Refractive index",
-      "BCA Assay and Lowry Assay",
-      "Bradford Assay",
+      "BCA and Lowry assays",
+      "Bradford assay",
       "Absorbance at 205 nm"
     ],
     "correct": 1,
-    "explanation": "Copper-based assays (Lowry and BCA) rely on reduction of Cu2+ to Cu+ by protein functional groups. Exogenous chemical reducing agents (DTT, β-ME) directly reduce copper ions independently, causing intense false-positive background.",
+    "explanation": "Both BCA and Lowry rely on copper reduction by proteins, so reducing agents like DTT cause false-high background color.",
     "topic": "Protein Quantitation",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-029",
-    "question": "Relative Centrifugal Force (RCF in x g) is calculated from rotational speed (RPM) and rotor radius (r in cm) using which mathematical formula?",
+    "question": "Which formula calculates Relative Centrifugal Force (RCF in x g) from radius r (cm) and RPM?",
     "options": [
       "RCF = 9.81 * r * RPM",
-      "RCF = r * RPM functional complex",
+      "RCF = r * RPM",
       "RCF = (RPM)^2 / r",
-      "RCF = 1.118 x 10^-5 * r * ^2"
+      "RCF = 1.118 x 10^-5 * r * (RPM)^2"
     ],
     "correct": 3,
-    "explanation": "RCF (in multiples of gravitational acceleration g) = (ω^2 * r) / 980 cm/s^2 = 1.118 x 10^-5 * r(cm) * (RPM)^2.",
+    "explanation": "RCF scales with radius and the square of rotational speed: RCF = 1.118 x 10^-5 * r(cm) * RPM^2.",
     "topic": "Centrifugation",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-030",
-    "question": "When balancing tubes in a laboratory centrifuge before operation, tubes must be balanced by:",
+    "question": "When loading a laboratory centrifuge, how must opposite tubes be balanced?",
     "options": [
-      "A260/A280 ratio ~1.0 for pure DNA (~1.2 for pure RNA preparations)",
-      "A260/A280 ratio ~1.8 for pure DNA (~2.0 for pure RNA preparations)",
-      "A260/A280 ratio ~2.5 for pure DNA (~3.0 for pure RNA preparations)",
-      "A260/A280 ratio ~0.5 for pure DNA (~0.8 for pure RNA preparations)"
+      "By equal volume only, ignoring density",
+      "By equal mass (weight) placed symmetrically across the rotor",
+      "By matching tube cap color",
+      "Only high-speed ultracentrifuges need balancing"
     ],
     "correct": 1,
-    "explanation": "Centrifuge tubes must be paired symmetrically diametrically opposite each other with equal mass and liquid density to prevent rotor unbalance, which produces lethal bearing vibrations and high-speed rotor failure.",
+    "explanation": "Centrifuge tubes must be balanced by mass (including caps and adapters) directly opposite each other to prevent rotor wobble and failure.",
     "topic": "Laboratory Safety",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-031",
-    "question": "Which Biosafety Level (BSL) is appropriate for working with well-characterized, non-pathogenic laboratory strains like E. coli K-12 or Saccharomyces cerevisiae?",
+    "question": "Which Biosafety Level (BSL) is standard for non-pathogenic E. coli K-12 or baker's yeast?",
     "options": [
-      "Biosafety Level 2 (BSL-2)",
-      "Biosafety Level 3 (BSL-3)",
-      "Biosafety Level 1 (BSL-1)",
-      "Biosafety Level 4 (BSL-4)"
+      "BSL-2",
+      "BSL-3",
+      "BSL-1",
+      "BSL-4"
     ],
     "correct": 2,
-    "explanation": "BSL-1 applies to agents not consistently known to cause disease in immunocompetent adult humans (e.g., standard cloning E. coli, Bacillus subtilis).",
+    "explanation": "BSL-1 applies to well-characterized agents not known to consistently cause disease in healthy adult humans.",
     "topic": "Biosafety and Guidelines",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-032",
-    "question": "Human bloodborne pathogens such as Hepatitis B virus (HBV) and human cell lines (e.g., HeLa, HEK-293) must be handled in facilities meeting which minimum biosafety containment?",
+    "question": "Which minimum biosafety level is required for human cell lines (e.g., HeLa, HEK-293) and HBV?",
     "options": [
-      "Biosafety Level 2 (BSL-2)",
-      "Standard chemical fume hoods",
-      "Biosafety Level 1 (BSL-1)",
-      "Biosafety Level 4 (BSL-4)"
+      "BSL-2",
+      "Standard chemical fume hood",
+      "BSL-1",
+      "BSL-4"
     ],
     "correct": 0,
-    "explanation": "BSL-2 is required for moderate-risk human agents and human-derived cell cultures, requiring restricted access, biohazard warning signs, Class II biosafety cabinets for aerosol generation, and autoclave waste decontamination.",
+    "explanation": "Human cell lines and bloodborne pathogens pose moderate risk and require BSL-2 containment, including biosafety cabinets for aerosols.",
     "topic": "Biosafety and Guidelines",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-033",
-    "question": "Ethidium bromide (EtBr) used to visualize nucleic acids under UV light is classified as hazardous primarily because it is a:",
+    "question": "Why is ethidium bromide (EtBr) treated as a hazardous chemical in molecular biology labs?",
     "options": [
-      "Flammable solvent associated biological component associated biological component",
-      "Potent mutagen and intercalating agent that unwinds and distorts the DNA helix",
-      "Strong oxidizer associated biological component associated biological component",
-      "Radioactive alpha emitter associated biological component functional complex"
+      "It is a highly flammable solvent",
+      "It is a potent mutagen that intercalates between DNA base pairs",
+      "It is a strong oxidizing acid",
+      "It is a radioactive alpha emitter"
     ],
     "correct": 1,
-    "explanation": "EtBr is a planar polycyclic aromatic dye that intercalates between stacked base pairs of double-stranded DNA, causing frameshift mutations during DNA replication and posing carcinogenic hazards.",
+    "explanation": "EtBr intercalates into double-stranded DNA and can cause frameshift mutations, requiring gloves and dedicated hazardous waste disposal.",
     "topic": "Laboratory Safety",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-034",
-    "question": "Why must ethidium bromide gel waste NEVER be disposed of directly down ordinary laboratory sinks?",
+    "question": "Why must ethidium bromide gel waste never be poured down ordinary lab sinks?",
     "options": [
-      "It reacts with chlorine to produce mustard gas associated biological component associated biological component",
-      "It corrodes PVC pipes associated biological component associated biological component",
-      "It is an environmental pollutant and mutagen that resists water treatment degradation and bioaccumulates",
-      "It neutralizes wastewater pH associated biological component associated biological component"
+      "It reacts with tap water to make chlorine gas",
+      "It dissolves PVC drain pipes",
+      "It is a persistent environmental mutagen that must be deactivated or incinerated",
+      "It raises wastewater pH above 14"
     ],
     "correct": 2,
-    "explanation": "EtBr is toxic to aquatic life and mutagenic. It must be filtered through activated charcoal beds or collected in labeled hazardous chemical waste carboys for commercial incineration.",
+    "explanation": "EtBr is a toxic mutagen that resists standard wastewater treatment and must be collected as hazardous chemical waste.",
     "topic": "Laboratory Safety",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-035",
-    "question": "What is the primary difference between a Class II Biosafety Cabinet (BSC) and a standard Chemical Fume Hood?",
+    "question": "How does a Class II Biosafety Cabinet (BSC) differ from a standard Chemical Fume Hood?",
     "options": [
-      "Bradford assay: Coomassie G-250 shifts absorbance from 465 nm to 595 nm",
-      "Lowry assay: Folin-Ciocalteu reagent reduced by copper-protein complexes",
-      "BCA assay: cuprous ions chelated by bicinchoninic acid yielding purple color",
-      "Biuret assay: cupric ions form violet complexes with peptide bonds"
+      "A Class II BSC uses HEPA filters to protect user, product, and environment",
+      "A Class II BSC vents volatile toxic solvents directly into the room",
+      "A Chemical Fume Hood keeps cell cultures sterile with laminar air",
+      "There is no difference between them"
     ],
     "correct": 0,
-    "explanation": "BSCs recirculate HEPA-filtered laminar air to protect biological samples from contamination while protecting users from infectious aerosols. Chemical fume hoods protect users from volatile chemicals by venting directly outside without HEPA filters.",
+    "explanation": "A Class II BSC recirculates HEPA-filtered laminar air to keep cultures sterile while protecting the operator; fume hoods exhaust chemical vapors.",
     "topic": "Laboratory Safety",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-036",
-    "question": "HEPA (High-Efficiency Particulate Air) filters are certified to remove at least what percentage of airborne particles down to 0.3 micrometers in diameter?",
+    "question": "HEPA filters are certified to remove at least what percentage of 0.3-micrometer particles?",
     "options": [
       "90.00%",
       "99.00%",
@@ -511,903 +511,903 @@ window.BIOBUDDY_QUESTION_BANK["biotechnology-fundamentals"] = {
       "99.97%"
     ],
     "correct": 3,
-    "explanation": "By military and industrial standards, a true HEPA filter must capture at least 99.97% of particulate matter measuring 0.3 μm (the most penetrating particle size) through interception, impaction, and diffusion.",
+    "explanation": "By standard definition, HEPA filters capture at least 99.97% of airborne particles 0.3 um in diameter.",
     "topic": "Biosafety and Guidelines",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-037",
-    "question": "In a biological emergency where concentrated acid or base splashes into a student's eyes, the eyewash station must be flushed continuously for at least:",
+    "question": "If acid or base splashes into the eyes, how long should the eyewash station be used?",
     "options": [
-      "15 minutes with eyelids held wide open",
-      "2 minutes associated biological component",
-      "30 seconds associated biological component",
-      "1 hour associated biological component"
+      "At least 15 minutes with eyelids held open",
+      "2 minutes",
+      "30 seconds",
+      "1 hour without blinking"
     ],
     "correct": 0,
-    "explanation": "OSHA and ANSI Z358.1 standards mandate continuous irrigation of the ocular surface with tepid potable water for a minimum of 15 minutes, holding eyelids retracted, followed by emergency medical evaluation.",
+    "explanation": "Emergency eyewash protocols require continuous flushing for at least 15 minutes while holding eyelids open before seeking medical care.",
     "topic": "Laboratory Safety",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-038",
-    "question": "A Material Safety Data Sheet (MSDS / SDS) provides essential hazard information organized into standardized sections according to which international system?",
+    "question": "Which international system standardizes the 16-section format of Safety Data Sheets (SDS)?",
     "options": [
-      "NIH recombinant guidelines",
+      "NIH Guidelines",
       "ISO 9001",
       "EPA Clean Water Act",
-      "GHS"
+      "GHS (Globally Harmonized System)"
     ],
     "correct": 3,
-    "explanation": "The UN Globally Harmonized System (GHS) standardizes SDS documents into 16 consistent numbered sections covering chemical identity, hazards, first aid, firefighting, toxicology, and spill response.",
+    "explanation": "The UN Globally Harmonized System (GHS) standardizes hazard pictograms and the 16-section Safety Data Sheet (SDS) layout.",
     "topic": "Laboratory Safety",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-039",
-    "question": "Why should volatile, flammable organic solvents such as ether, acetone, or chloroform NEVER be heated with an open Bunsen burner flame?",
+    "question": "Why must volatile flammable solvents (e.g., ether, acetone) never be heated near an open flame?",
     "options": [
       "They corrode the burner nozzle",
-      "Their vapors are heavier than air",
-      "They quench the burner flame",
-      "They decompose into hazardous carbon monoxide at room temperature"
+      "Their heavy vapors can travel to the flame and flash back explosively",
+      "They extinguish the flame immediately",
+      "They turn into carbon monoxide at room temperature"
     ],
     "correct": 1,
-    "explanation": "Volatile solvents have low flash points and heavy vapors that sink to tabletop level and migrate towards ignition sources. They must be heated exclusively using water baths or heating mantles inside chemical fume hoods.",
+    "explanation": "Dense flammable vapors sink and spread along benchtops, allowing an open flame to ignite a flashback fire or explosion.",
     "topic": "Laboratory Safety",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-040",
-    "question": "What is the primary role of an Institutional Biosafety Committee (IBC) in academic and industrial biotechnology institutes?",
+    "question": "What is the primary role of an Institutional Biosafety Committee (IBC)?",
     "options": [
-      "Isoelectric focusing separates proteins along a pH gradient by isoelectric point",
-      "Native PAGE separates proteins based on mass, intrinsic charge, and shape",
-      "SDS-PAGE separates proteins based on molecular mass using anionic detergent",
-      "2D gel electrophoresis separates by isoelectric point then by molecular mass"
+      "Managing lab reagent budgets",
+      "Approving clinical drug pricing",
+      "Reviewing and overseeing recombinant/synthetic nucleic acid and biohazard research",
+      "Grading undergraduate lab notebooks"
     ],
     "correct": 2,
-    "explanation": "Under NIH guidelines, an IBC provides independent institutional oversight, evaluating recombinant DNA projects, biosafety levels, risk containment, and worker training to ensure biological safety compliance.",
+    "explanation": "Under NIH Guidelines, the IBC reviews protocols involving recombinant DNA, viral vectors, and infectious agents to ensure safe containment.",
     "topic": "Biosafety and Guidelines",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-041",
-    "question": "Good Laboratory Practice (GLP) regulations established by the FDA and OECD apply specifically to:",
+    "question": "To what type of work do Good Laboratory Practice (GLP) regulations specifically apply?",
     "options": [
-      "Software coding alone associated biological component",
-      "Writing theoretical review papers molecular component functional complex associated biological component",
-      "Non-clinical laboratory safety studies that generate data submitted to regulatory authorities for drug",
-      "Every undergraduate classroom homework assignment associated biological component"
+      "Software development only",
+      "Writing academic review articles",
+      "Non-clinical safety studies submitted to regulatory agencies",
+      "Undergraduate teaching lab exercises"
     ],
     "correct": 2,
-    "explanation": "GLP establishes formal quality systems for the organizational process and conditions under which non-clinical health and environmental safety studies are planned, performed, monitored, recorded, archived, and reported.",
+    "explanation": "GLP (FDA/OECD) governs non-clinical health and environmental safety studies to ensure data integrity and traceability for regulators.",
     "topic": "GLP Regulations",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-042",
-    "question": "In a GLP-compliant laboratory environment, what document provides written, detailed, step-by-step instructions for performing routine laboratory procedures?",
+    "question": "In a GLP laboratory, which document gives step-by-step instructions for routine procedures?",
     "options": [
       "Standard Operating Procedure (SOP)",
-      "Informal laboratory notebook scratch",
+      "Informal notebook scratch",
       "Published review article",
-      "Manufacturer sales brochure"
+      "Vendor catalog brochure"
     ],
     "correct": 0,
-    "explanation": "An SOP is a controlled, authorized document describing operational tasks in detail to ensure reproducibility, quality, and uniformity across all personnel and experiments.",
+    "explanation": "SOPs are controlled, authorized written procedures that ensure every operator performs routine tasks consistently.",
     "topic": "GLP Regulations",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-043",
-    "question": "Sodium dodecyl sulfate (SDS) powder should be weighed inside a fume hood or with a protective particulate mask because:",
+    "question": "Why should dry SDS powder be weighed in a fume hood or with a dust mask?",
     "options": [
-      "It undergoes violent exothermic combustion when exposed to room air moisture",
-      "Its dry crystals emit high-energy ionizing radiation upon manipulation",
-      "It rapidly generates hazardous carbon monoxide gas under laboratory air",
-      "Its fine aerosol dust causes severe respiratory and mucous irritation"
+      "It explodes when exposed to air",
+      "It emits ionizing radiation",
+      "It releases carbon monoxide gas",
+      "Its fine dust severely irritates the respiratory tract and eyes"
     ],
     "correct": 3,
-    "explanation": "SDS is an anionic detergent powder that easily aerosolizes into electrostatic dust. Inhalation irritates nasal and pulmonary mucosa, requiring weighing inside a hood or using pre-dissolved liquid stocks.",
+    "explanation": "Sodium dodecyl sulfate is a strong detergent whose airborne dust causes coughing, sneezing, and mucous membrane irritation.",
     "topic": "Laboratory Safety",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-044",
-    "question": "Acrylamide powder used in SDS-PAGE gel casting requires stringent personal protective equipment (PPE) because unpolymerized acrylamide monomer is a:",
+    "question": "Why does unpolymerized acrylamide monomer require strict PPE when casting PAGE gels?",
     "options": [
-      "Non-toxic food additive associated biological component associated biological component",
-      "Potent neurotoxin and suspected human carcinogen that readily penetrates intact skin",
-      "Biological antibiotic associated biological component functional complex",
-      "Weak acid associated biological component associated biological component"
+      "It is a harmless food additive",
+      "It is a potent neurotoxin and suspected carcinogen absorbed through skin",
+      "It is a strong antibiotic",
+      "It is a weak volatile acid"
     ],
     "correct": 1,
-    "explanation": "Monomeric acrylamide damages peripheral nervous systems, inducing distal sensory loss and ataxia, and is a cumulative carcinogen. Once polymerized into polyacrylamide gel, it becomes non-toxic, though unreacted monomer traces remain.",
+    "explanation": "Unlike polymerized polyacrylamide gel, liquid/powder acrylamide monomer is neurotoxic and readily penetrates intact skin.",
     "topic": "Laboratory Safety",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-045",
-    "question": "Which personal protective equipment (PPE) is mandatory before handling liquid nitrogen (-196°C) cryo-storage containers?",
+    "question": "Which PPE is required when handling liquid nitrogen (-196°C) cryo-tanks?",
     "options": [
-      "Glycerol increases sample density to ensure settled loading into wells",
-      "Sodium dodecyl sulfate (SDS) denatures secondary and tertiary structures",
-      "Bromophenol blue tracks the migration front during electrophoretic runs",
-      "2-mercaptoethanol or DTT reduces covalent disulfide bonds between cysteines"
+      "Thin latex gloves only",
+      "Shorts and open-toed shoes",
+      "Cryogenic insulated gloves, face shield, and lab coat",
+      "Surgical earloop mask only"
     ],
-    "correct": 3,
-    "explanation": "Liquid nitrogen boils at -196°C. Splashes cause instant cryo-burns and severe eye damage. Heavy insulated cryo-gloves, full face shields, lab coats, and closed shoes are mandatory.",
+    "correct": 2,
+    "explanation": "Cryogenic gloves, eye/face protection, and closed shoes protect against severe frostbite and boiling liquid splashes.",
     "topic": "Laboratory Safety",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-046",
-    "question": "What standard operating parameters of saturated steam autoclaving ensure destruction of highly resistant bacterial endospores (such as Geobacillus stearothermophilus)?",
+    "question": "What standard steam autoclave conditions destroy resistant bacterial endospores?",
     "options": [
-      "100°C at atmospheric pressure for 5 minutes associated biological component",
-      "121°C at 15 psi above atmospheric pressure for at least 15-20 minutes",
-      "160°C dry heat for 10 minutes associated biological component",
-      "80°C for 1 hour associated biological component"
+      "100°C at 0 psi for 5 minutes",
+      "121°C at 15 psi for 15-20 minutes",
+      "160°C dry heat for 10 minutes",
+      "80°C for 1 hour"
     ],
     "correct": 1,
-    "explanation": "Autoclaving uses moist heat under 15 psi gauge pressure to reach 121°C. Saturated steam coagulates and denatures essential proteins and breaks membranes, destroying even bacterial endospores within 15-20 minutes.",
+    "explanation": "Saturated steam at 121°C and 15 psi above atmospheric pressure for 15-20 minutes reliably kills heat-resistant endospores.",
     "topic": "Sterilization Protocols",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-047",
-    "question": "Which sterilization protocol is standardly used for dry glassware, glass pipettes, and metal forceps that are ruined by moisture?",
+    "question": "Which method sterilizes dry glassware and metal forceps that would be damaged by steam?",
     "options": [
-      "Autoclave steam at 121°C associated biological component",
-      "UV irradiation for 5 minutes associated biological component",
-      "Hot-Air Oven baking at 160°C-180°C for 2 hours",
-      "70% ethanol spray for 10 seconds associated biological component"
+      "Autoclave steam at 121°C",
+      "UV light for 5 minutes",
+      "Hot-air oven at 160°C-180°C for 2 hours",
+      "70% ethanol spray for 10 seconds"
     ],
     "correct": 2,
-    "explanation": "Hot-air ovens utilize dry heat convection to oxidize cellular components. Because dry heat penetrates less effectively than steam, higher temperatures (160-180°C) and longer holding times (1.5-2 hours) are required.",
+    "explanation": "Dry-heat ovens at 160-180°C for ~2 hours sterilize glassware, oils, and metal tools without moisture condensation.",
     "topic": "Sterilization Protocols",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-048",
-    "question": "Heat-labile biological solutions (such as antibiotic stocks, vitamins, and protein media) are sterilized by:",
+    "question": "How are heat-sensitive solutions like antibiotics and vitamins sterilized?",
     "options": [
-      "Membrane filtration using sterile 0.22-micrometer pore-size filters",
-      "Adding 10% bleach associated biological component",
-      "Microwave heating associated biological component",
-      "Boiling for 10 minutes molecular component functional complex in macromolecular assemblies"
+      "Membrane filtration through a 0.22-micrometer filter",
+      "Adding 10% household bleach",
+      "Microwaving for 2 minutes",
+      "Boiling for 10 minutes"
     ],
     "correct": 0,
-    "explanation": "Antibiotics and vitamins denature at high temperatures. Passing solutions through membrane filters with 0.22 μm pores mechanically retains bacteria and fungi without degrading chemical activity.",
+    "explanation": "Sterile filtration through 0.22 um membranes physically removes bacteria without thermally degrading antibiotics or vitamins.",
     "topic": "Sterilization Protocols",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-049",
-    "question": "Why is 70% (v/v) aqueous ethanol significantly more effective as a surface disinfectant than 95% or 100% absolute ethanol?",
+    "question": "Why is 70% ethanol a better surface disinfectant than 100% absolute ethanol?",
     "options": [
-      "100% ethanol is not flammable associated biological component associated biological component",
-      "Water slows evaporation and permits ethanol to penetrate microbial cell walls to denature intracellular proteins",
-      "Water dissolves peptidoglycan directly associated biological component associated biological component",
-      "70% ethanol acts as an oxidizing agent associated biological component associated biological component"
+      "100% ethanol is not flammable",
+      "Water slows evaporation and helps ethanol denature proteins",
+      "Water dissolves peptidoglycan directly",
+      "70% ethanol is a strong oxidizer"
     ],
     "correct": 1,
-    "explanation": "Pure ethanol rapidly denatures outer surface proteins, forming a protective crust that prevents alcohol from penetrating the bacterial interior. 30% water slows evaporation and facilitates osmotic entry into the cytoplasm.",
+    "explanation": "Pure ethanol coagulates surface proteins instantly and evaporates too fast; 70% aqueous ethanol penetrates cells and denatures proteins effectively.",
     "topic": "Sterilization Protocols",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-050",
-    "question": "Ultraviolet (UV) radiation at 254 nm germicidal wavelengths inactivates microorganisms primarily by inducing:",
+    "question": "How does 254 nm germicidal UV light inactivate microorganisms?",
     "options": [
-      "Biosafety Level 3 (BSL-3): indigenous or exotic agents causing serious disease",
-      "Biosafety Level 1 (BSL-1): well-characterized agents not causing human disease",
-      "Biosafety Level 2 (BSL-2): moderate-risk agents causing mild human disease",
-      "Biosafety Level 4 (BSL-4): dangerous exotic agents causing lethal human disease"
+      "By boiling intracellular water",
+      "By dissolving the plasma membrane",
+      "By inducing pyrimidine dimers in DNA that block replication",
+      "By oxidizing peptidoglycan"
     ],
     "correct": 2,
-    "explanation": "UV-C light (254 nm) is absorbed by purines and pyrimidines, creating covalent bonds between adjacent pyrimidines (thymine dimers). These dimers distort the DNA helix and arrest DNA and RNA polymerases.",
+    "explanation": "UV-C (254 nm) cross-links adjacent thymine/cytosine bases into pyrimidine dimers, halting DNA replication and transcription.",
     "topic": "Sterilization Protocols",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-051",
-    "question": "To render lab equipment completely RNase-free for RNA isolation, glassware and metalware are typically:",
+    "question": "How is glassware rendered RNase-free for RNA extraction?",
     "options": [
-      "Baked in a hot-air oven at 200-240°C for at least 4 hours or treated with Diethylpyrocarbonate -treated water",
-      "Autoclaved at 121°C for 5 minutes associated biological component associated biological component",
-      "Washed with standard dish soap associated biological component associated biological component",
-      "Frozen at -20°C molecular component functional complex associated biological component associated biological component"
+      "Baking at 200-240°C for 4+ hours or treating with DEPC water",
+      "Autoclaving at 121°C for 5 minutes",
+      "Washing with regular dish soap",
+      "Freezing at -20°C overnight"
     ],
     "correct": 0,
-    "explanation": "RNases are extraordinarily stable enzymes with four disulfide bonds that refold following autoclaving. Inactivating them requires prolonged dry baking at >=200°C or chemical modification with DEPC.",
+    "explanation": "RNases survive standard autoclaving; dry baking at 200-240°C destroys them, and DEPC inactivates RNases in water.",
     "topic": "Sterilization Protocols",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-052",
-    "question": "How does Diethylpyrocarbonate (DEPC) inactivate contaminating ribonucleases in water and buffers?",
+    "question": "How does diethylpyrocarbonate (DEPC) inactivate RNases in water?",
     "options": [
-      "Cross-links RNA molecules associated biological component",
-      "Chelates zinc ions associated biological component",
-      "Oxidizes cysteine residues to disulfides associated biological component",
-      "Carbethoxylates active-site histidine residues on RNases"
+      "It cross-links RNA molecules",
+      "It chelates zinc ions",
+      "It oxidizes cysteine to disulfides",
+      "It modifies active-site histidine residues on RNases"
     ],
     "correct": 3,
-    "explanation": "DEPC covalently modifies imidazole rings of histidine residues essential for RNase catalysis. Because unreacted DEPC inhibits downstream enzymes, treated solutions must be autoclaved to hydrolyze DEPC into CO2 and ethanol.",
+    "explanation": "DEPC covalently carbethoxylates histidine (and other nucleophilic residues) in the RNase active site, irreversibly inactivating the enzyme.",
     "topic": "Sterilization Protocols",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-053",
-    "question": "Why must amine-containing buffers like Tris-HCl NEVER be treated with DEPC?",
+    "question": "Why must amine buffers like Tris-HCl never be treated directly with DEPC?",
     "options": [
-      "DEPC reacts nucleophilically with primary amines in Tris",
-      "Tris explodes upon contact with DEPC associated biological component",
-      "Tris converts DEPC into cyanide associated biological component",
-      "Tris stabilizes RNases against DEPC associated biological component"
+      "DEPC reacts with primary amines in Tris and loses activity",
+      "Tris explodes when mixed with DEPC",
+      "Tris converts DEPC into cyanide",
+      "Tris stabilizes RNases against DEPC"
     ],
     "correct": 0,
-    "explanation": "Tris contains a primary aliphatic amine that rapidly consumes DEPC through carbethoxylation, exhausting DEPC before RNases are modified and altering the chemical properties of the buffer.",
+    "explanation": "Primary amines in Tris react with DEPC, decomposing it before it can inactivate RNases; use DEPC-treated water to dissolve Tris instead.",
     "topic": "Sterilization Protocols",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-054",
-    "question": "Tyndallization is a fractional sterilization method designed for heat-sensitive culture media that involves:",
+    "question": "What does Tyndallization (fractional sterilization) involve for heat-sensitive media?",
     "options": [
-      "Continuous heating at 121°C for 3 hours associated biological component",
-      "Gamma irradiation followed by freezing associated biological component",
-      "Flash boiling for 1 second associated biological component",
-      "Heating at 100°C for 30 minutes on three consecutive days"
+      "Continuous heating at 121°C for 3 hours",
+      "Gamma irradiation followed by freezing",
+      "Flash boiling for 1 second",
+      "Steaming at 100°C for 30 minutes on 3 consecutive days"
     ],
     "correct": 3,
-    "explanation": "Invented by John Tyndall, this technique boils media at 100°C on Day 1 to kill vegetative cells; incubated overnight, surviving spores germinate into vulnerable vegetative cells that are killed by boiling on Days 2 and 3.",
+    "explanation": "Repeated 100°C steaming kills vegetative cells each day while allowing surviving spores to germinate between cycles.",
     "topic": "Sterilization Protocols",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-055",
-    "question": "What biological indicator organism is standardly used to validate the operational efficacy of steam autoclave cycles?",
+    "question": "Which biological indicator organism is used to validate steam autoclaves?",
     "options": [
-      "Escherichia coli associated biological component",
+      "Escherichia coli",
       "Geobacillus stearothermophilus endospores",
-      "Candida albicans associated biological component",
-      "Bacillus atrophaeus associated biological component"
+      "Candida albicans",
+      "Bacillus atrophaeus"
     ],
     "correct": 1,
-    "explanation": "G. stearothermophilus endospores are thermophilic and exhibit extraordinary heat resistance.",
+    "explanation": "Geobacillus stearothermophilus produces highly heat-resistant spores; killing them confirms effective 121°C steam sterilization.",
     "topic": "Sterilization Protocols",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-056",
-    "question": "Which biological indicator organism is used to validate ethylene oxide (EtO) gas and dry-heat sterilization systems?",
+    "question": "Which biological indicator validates dry-heat and ethylene oxide (EtO) sterilization?",
     "options": [
       "Staphylococcus aureus",
-      "Pseudomonas aeruginosa functional complex",
+      "Pseudomonas aeruginosa",
       "Bacillus atrophaeus endospores",
       "Geobacillus stearothermophilus"
     ],
     "correct": 2,
-    "explanation": "Endospores of Bacillus atrophaeus possess extreme resistance to alkylating chemicals (EtO) and dry heat, making them standard biological indicators for dry-heat and gaseous sterilizers.",
+    "explanation": "Bacillus atrophaeus (formerly B. subtilis var. niger) spores are the standard biological indicator for dry heat and EtO gas sterilization.",
     "topic": "Sterilization Protocols",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-057",
-    "question": "Ionizing radiation (gamma rays from Cobalt-60 sources or electron beams) is industrial standard for sterilizing:",
+    "question": "What is gamma irradiation (Cobalt-60) industrially used to sterilize?",
     "options": [
-      "Glass test tubes in small labs",
-      "Living bacterial cultures associated biological component",
-      "Pre-packaged single-use plastic labware",
-      "Enzyme master mixes catalytic macromolecular complex"
+      "Glass test tubes in teaching labs",
+      "Living bacterial starter cultures",
+      "Pre-packaged single-use plastic labware and medical devices",
+      "Thermolabile enzyme master mixes"
     ],
     "correct": 2,
-    "explanation": "Gamma irradiation generates high-energy hydroxyl radicals that induce lethal double-strand DNA breaks throughout pre-sealed boxes of disposable heat-sensitive polypropylene labware.",
+    "explanation": "Ionizing gamma radiation penetrates sealed packages to sterilize disposable plastics, syringes, and culture bags at room temperature.",
     "topic": "Sterilization Protocols",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-058",
-    "question": "The thermal death time (TDT) in sterilization microbiology is defined as:",
+    "question": "How is Thermal Death Time (TDT) defined in microbiology?",
     "options": [
-      "Shortest time required to kill all microorganisms in a microbial suspension at a specific temperature",
-      "Decimal reduction time (D-value) associated biological component associated biological component",
-      "Temperature required to kill all cells in 1 minute associated biological component associated biological component",
-      "Time required to heat an autoclave associated biological component associated biological component"
+      "Shortest time to kill all microbes in a suspension at a given temperature",
+      "Time to reduce a population by 90% (D-value)",
+      "Temperature needed to kill all cells in 1 minute",
+      "Time required for an autoclave to reach 121°C"
     ],
     "correct": 0,
-    "explanation": "Thermal Death Time (TDT) is the minimum time needed to achieve complete lethality of all cells and spores at a stated constant temperature.",
+    "explanation": "TDT is the minimum exposure time required to achieve complete sterilization of a specific microbial suspension at a fixed temperature.",
     "topic": "Sterilization Protocols",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-059",
-    "question": "The decimal reduction time (D-value) of a microorganism represents:",
+    "question": "What does the Decimal Reduction Time (D-value) measure?",
     "options": [
-      "Increase in temperature needed to reduce D by 90% (Z-value) associated biological component",
-      "Number of autoclave cycles needed for sterility cellular biochemical pathway",
-      "Time required to kill 100% of cells associated biological component",
-      "Time required at a given temperature to reduce a microbial population by 90%"
+      "Temperature rise needed to cut D by 90% (Z-value)",
+      "Number of autoclave cycles needed",
+      "Time required to kill 100% of cells",
+      "Time at a set temperature to reduce viable cells by 90% (1 log)"
     ],
     "correct": 3,
-    "explanation": "The D-value is the exposure duration required at a specified temperature to decrease surviving viable microorganisms by a factor of 10 (from 100% to 10%, a 1-log reduction).",
+    "explanation": "The D-value is the time required at a specific temperature to kill 90% of the viable population (a 10-fold reduction).",
     "topic": "Sterilization Protocols",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-060",
-    "question": "What is the primary function of Phenol:Chloroform:Isoamyl alcohol (25:24:1, v/v) in classic nucleic acid extraction?",
+    "question": "What is the role of Phenol:Chloroform:Isoamyl alcohol in nucleic acid extraction?",
     "options": [
       "It hydrolyzes RNA",
-      "Phenol denatures proteins",
-      "It precipitates DNA into visible fibers",
+      "It denatures and partitions proteins into the organic phase",
+      "It precipitates DNA into visible strands",
       "It stains nucleic acids"
     ],
     "correct": 1,
-    "explanation": "Phenol efficiently denatures and partitions proteins into the lower organic phase/interphase. Chloroform increases density difference to sharpen phase boundaries, and isoamyl alcohol prevents foaming.",
+    "explanation": "Phenol/chloroform denatures cellular proteins and separates them into the lower organic phase and interphase while nucleic acids stay aqueous.",
     "topic": "Common Reagents",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-061",
-    "question": "During organic phenol:chloroform extraction, why does DNA partition into the upper aqueous phase at neutral-to-basic pH (8.0), whereas it partitions into the organic phase at acidic pH (4.5)?",
+    "question": "In phenol:chloroform extraction, why does DNA stay aqueous at pH 8.0 but enter the organic phase at pH 4.5?",
     "options": [
-      "Cellular proteins undergo complete solubilization into water at acidic pH",
-      "Basic pH induces rapid hydrolytic cleavage of DNA into soluble nucleotides",
-      "Organic chloroform undergoes spontaneous vaporization at lower acidic pH values",
-      "Acidic pH neutralizes DNA phosphates causing partitioning into organic phase"
+      "Proteins become water-soluble at acidic pH",
+      "Basic pH hydrolyzes DNA into nucleotides",
+      "Chloroform evaporates at acidic pH",
+      "Acidic pH neutralizes DNA phosphate charges while RNA remains aqueous"
     ],
     "correct": 3,
-    "explanation": "Under acidic pH (~4.5), the negative charges of DNA phosphates are neutralized by protonation, causing double-stranded DNA to dissolve in the organic phenol phase. RNA remains charged and stays in the aqueous layer, enabling selective RNA isolation.",
+    "explanation": "At acidic pH (~4.5), DNA phosphates are protonated and partition into the organic phase, allowing selective isolation of RNA in the aqueous layer.",
     "topic": "Common Reagents",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-062",
-    "question": "In ethanol precipitation of nucleic acids, what is the role of monovalent salts (such as sodium acetate or ammonium acetate)?",
+    "question": "Why is sodium acetate added before ethanol precipitation of DNA or RNA?",
     "options": [
-      "Salts denature contaminating proteins catalytic macromolecular complex",
-      "Cations shield the negative charges of the phosphodiester backbone",
-      "Salts act as cofactors for DNA ligase functional complex",
-      "Salts neutralize acidic phenol associated biological component"
+      "To denature contaminating proteins",
+      "To shield negative phosphate charges so nucleic acids aggregate",
+      "To act as a cofactor for DNA ligase",
+      "To neutralize acidic phenol"
     ],
     "correct": 1,
-    "explanation": "In aqueous solution, negative phosphate repulsion prevents DNA aggregation. Adding ethanol lowers the dielectric constant of water, allowing monovalent cations (Na+) to bind phosphates and precipitate the neutralized DNA.",
+    "explanation": "Monovalent cations (Na+) neutralize the negatively charged sugar-phosphate backbone, allowing ethanol to precipitate the nucleic acids.",
     "topic": "Common Reagents",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-063",
-    "question": "Why is 70% ice-cold ethanol used to wash the precipitated DNA pellet rather than 100% absolute ethanol?",
+    "question": "Why is a DNA pellet washed with 70% ethanol instead of 100% ethanol?",
     "options": [
-      "70% ethanol evaporates faster than absolute ethanol associated biological component associated biological component",
-      "70% ethanol sterilizes the tube associated biological component associated biological component",
-      "70% ethanol dissolves and removes coprecipitated residual salts while keeping the high molecular weight DNA insoluble",
-      "100% ethanol denatures DNA into single strands molecular component functional complex associated biological component in macromolecular assemblies"
+      "70% ethanol evaporates faster",
+      "70% ethanol sterilizes the microtube",
+      "70% ethanol dissolves residual salts while keeping DNA precipitated",
+      "100% ethanol denatures dsDNA"
     ],
     "correct": 2,
-    "explanation": "30% water in the 70% ethanol wash solubilizes excess sodium or ammonium acetate salts, carrying them away in the supernatant while preserving the dehydration of DNA so it remains pelleted.",
+    "explanation": "The 30% water in 70% ethanol dissolves coprecipitated salts (like NaOAc) without redissolving the DNA pellet.",
     "topic": "Common Reagents",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-064",
-    "question": "What is the function of Proteinase K in mammalian genomic DNA and RNA extraction protocols?",
+    "question": "What is the function of Proteinase K in genomic DNA isolation?",
     "options": [
-      "Broad-spectrum serine protease that rapidly digests native nucleases",
-      "It synthesizes cDNA associated biological component",
-      "It phosphorylates 5' ends of DNA associated biological component",
-      "It binds to silica membranes associated biological component"
+      "It digests cellular proteins and endogenous nucleases",
+      "It synthesizes cDNA from RNA",
+      "It phosphorylates 5' ends of DNA",
+      "It binds DNA to silica columns"
     ],
     "correct": 0,
-    "explanation": "Proteinase K from Tritirachium album retains high enzymatic activity in denaturing conditions (0.5% SDS, 1 mM EDTA, 55°C), digesting DNases, RNases, and chromatin proteins to release clean nucleic acids.",
+    "explanation": "Proteinase K is a broad-spectrum serine protease active even in SDS and EDTA, rapidly destroying DNases and histones.",
     "topic": "Common Reagents",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-065",
-    "question": "Guanidinium thiocyanate is widely utilized in TRIzol-based total RNA isolation protocols because it functions as a:",
+    "question": "Why is guanidinium thiocyanate included in TRIzol RNA extraction reagents?",
     "options": [
-      "Fluorescent dye associated biological component associated biological component",
-      "Powerful chaotropic denaturant that instantly inactivates endogenous ribonucleases while lysing cells",
-      "Buffering salt that maintains pH 7.0 molecular component functional complex associated biological component",
-      "Mild non-ionic detergent associated biological component associated biological component"
+      "It acts as a fluorescent stain",
+      "It is a strong chaotrope that lyses cells and inactivates RNases",
+      "It buffers the solution at pH 7.0",
+      "It acts as a mild non-ionic detergent"
     ],
     "correct": 1,
-    "explanation": "Guanidinium thiocyanate disrupts water structure and hydrogen bonds, denaturing proteins instantly to abolish ribonuclease activity before RNases can degrade fragile mRNA.",
+    "explanation": "Guanidinium thiocyanate disrupts hydrogen bonding and denatures proteins immediately, protecting RNA from ubiquitous RNases.",
     "topic": "Common Reagents",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-066",
-    "question": "In spin-column silica-membrane DNA purification kits, DNA binds to silica in the presence of:",
+    "question": "Under what conditions does DNA bind to silica spin columns during purification?",
     "options": [
-      "100% glycerol associated biological component",
-      "Low salt concentrations and high pH associated biological component",
-      "High concentrations of chaotropic salts and low pH",
-      "Pure deionized water molecular component functional complex"
+      "100% glycerol",
+      "Low salt and high pH",
+      "High chaotropic salt concentration and neutral-to-low pH",
+      "Pure deionized water"
     ],
     "correct": 2,
-    "explanation": "Chaotropic salts dehydrate silica surfaces and DNA phosphates, allowing salt-bridge formation between negative silica and negative DNA. Elution occurs under low-salt conditions (water or 10 mM Tris) where hydration re-establishes repulsion.",
+    "explanation": "Chaotropic salts dehydrate DNA and silica, promoting adsorption; DNA is later eluted in low-salt water or TE buffer.",
     "topic": "Common Reagents",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-067",
-    "question": "What is the active mechanism of β-mercaptoethanol or DTT (dithiothreitol) when added to SDS-PAGE sample loading buffers?",
+    "question": "What is the role of beta-mercaptoethanol or DTT in SDS-PAGE loading buffer?",
     "options": [
-      "Reducing covalent disulfide bonds between cysteine residues to break tertiary/four-part protein structures",
-      "Imparting negative charge to proteins catalytic macromolecular complex catalytic macromolecular complex",
-      "Stabilizing protein-protein interactions catalytic macromolecular complex catalytic macromolecular complex",
-      "Acting as a pH tracking dye associated biological component associated biological component"
+      "Reducing disulfide bonds between cysteine residues",
+      "Giving proteins a uniform negative charge",
+      "Stabilizing quaternary protein complexes",
+      "Acting as a visible tracking dye"
     ],
     "correct": 0,
-    "explanation": "DTT and β-mercaptoethanol are thiol reducing agents that break intra- and inter-chain disulfide bridges, converting them to free sulfhydryl (-SH) groups so proteins fully unfold into linear random-coil conformations in SDS.",
+    "explanation": "DTT and beta-mercaptoethanol cleave covalent S-S disulfide bridges so proteins unfold completely into linear polypeptides.",
     "topic": "Common Reagents",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-068",
-    "question": "What is the function of glycerol or sucrose in electrophoresis sample loading buffers?",
+    "question": "Why is glycerol or sucrose added to gel electrophoresis loading dye?",
     "options": [
-      "Cross-linking nucleic acids to the gel associated biological component associated biological component",
-      "Inactivating ethidium bromide within cellular metabolic pathways under physiological conditions under physiological conditions",
-      "Providing electrical conductivity associated biological component associated biological component",
-      "Increasing sample density so the mixture sinks cleanly to the bottom of the submerged agarose or polyacrylamide well"
+      "To cross-link DNA to the gel",
+      "To inactivate ethidium bromide",
+      "To increase electrical conductivity",
+      "To increase sample density so it sinks into the well"
     ],
     "correct": 3,
-    "explanation": "Loading dyes contain high-density agents (glycerol, sucrose, or Ficoll) that make the sample denser than the surrounding aqueous running buffer, ensuring it settles at the bottom of the well without diffusing away.",
+    "explanation": "Dense glycerol/sucrose makes the sample heavier than running buffer so it settles cleanly at the bottom of the gel well.",
     "topic": "Common Reagents",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-069",
-    "question": "Bromophenol blue and Xylene cyanol FF serve what specific function in DNA agarose gel electrophoresis?",
+    "question": "What is the function of bromophenol blue in agarose gel loading buffer?",
     "options": [
-      "Visible tracking dyes that migrate through the gel matrix at predictable rates correlating with DNA fragment sizes",
-      "Enzymatic cofactors that speed up migration associated biological component associated biological component",
-      "Bacterial growth inhibitors associated biological component associated biological component",
-      "Intercalating fluorescent markers that stain DNA bands associated biological component functional complex in macromolecular assemblies"
+      "A visible tracking dye to monitor electrophoresis progress",
+      "An enzyme cofactor that speeds up DNA migration",
+      "A preservative that prevents bacterial growth",
+      "A fluorescent stain that binds DNA bases"
     ],
     "correct": 0,
-    "explanation": "These small, colored tracking dyes migrate independently of DNA (in 1% agarose, xylene cyanol migrates ~4,000 bp and bromophenol blue ~300 bp), enabling researchers to monitor electrophoresis progress visually.",
+    "explanation": "Bromophenol blue migrates through the gel at a predictable rate (~300 bp in 1% agarose), letting you see when to stop the run.",
     "topic": "Common Reagents",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-070",
-    "question": "Why does circular plasmid DNA display three distinct electrophoretic bands on an agarose gel, and which topology migrates the fastest?",
+    "question": "Among uncut plasmid forms on an agarose gel, which topology typically migrates fastest?",
     "options": [
-      "Nicked circular migrates fastest",
-      "Linear migrates fastest, followed by supercoiled, then nicked",
-      "All three migrate at identical rates",
-      "Supercoiled DNA migrates fastest"
+      "Nicked circular (relaxed)",
+      "Linearized plasmid",
+      "All forms migrate at the same speed",
+      "Supercoiled (covalently closed circular)"
     ],
     "correct": 3,
-    "explanation": "Supercoiled plasmid is tightly compacted, encountering minimal friction and migrating fastest. Nicked circular DNA has an open floppy loop that experiences maximum steric drag and migrates slowest, while linear DNA migrates in between.",
+    "explanation": "Supercoiled plasmid DNA is the most compact topology, so it experiences less friction in the agarose matrix and migrates fastest.",
     "topic": "Electrophoresis",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-071",
-    "question": "In alkaline lysis plasmid minipreps (Birnboim and Doly method), what happens to chromosomal DNA versus plasmid DNA when Solution II (0.2 M NaOH, 1% SDS) is neutralized by Solution III (Potassium Acetate, pH 4.8)?",
+    "question": "In alkaline lysis minipreps, why does plasmid DNA stay soluble after neutralization while chromosomal DNA precipitates?",
     "options": [
-      "Chromosomal DNA precipitates into ethanol",
-      "Covalently closed circular plasmids reanneal rapidly",
-      "Both chromosomal and plasmid DNA remain single-stranded",
-      "Plasmid DNA degrades completely"
+      "Chromosomal DNA is digested by RNase",
+      "Small circular plasmids reanneal cleanly while large chromosomal DNA tangles and precipitates",
+      "Both plasmid and chromosomal DNA remain single-stranded",
+      "Plasmid DNA binds to SDS micelles"
     ],
     "correct": 1,
-    "explanation": "Alkaline Solution II denatures all DNA. Neutralization with acidic potassium acetate allows small topologically linked plasmid circles to reanneal quickly, while large chromosomal DNA strands cannot reanneal correctly and precipitate with potassium-dodecyl sulfate.",
+    "explanation": "Small, interlocked plasmid strands snap back into soluble duplexes upon neutralization, whereas huge genomic DNA tangles with SDS-protein complexes and precipitates.",
     "topic": "Common Reagents",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-072",
-    "question": "Lysozyme is added during bacterial cell lysis protocols because it specifically hydrolyzes:",
+    "question": "Which bacterial structure does lysozyme specifically cleave during cell lysis?",
     "options": [
-      "Peptide bonds in membrane proteins catalytic macromolecular complex catalytic macromolecular complex",
-      "Ribosomal RNA associated biological component associated biological component",
-      "Β glycosidic bonds between N-acetylglucosamine and N-acetylmuramic acid in peptidoglycan cell walls",
-      "Lipid bilayer ester bonds molecular component functional complex associated biological component"
+      "Peptide bonds in membrane proteins",
+      "Ribosomal RNA",
+      "Beta-1,4 glycosidic bonds in cell wall peptidoglycan",
+      "Phospholipid ester bonds"
     ],
     "correct": 2,
-    "explanation": "Lysozyme hydrolyzes the β(1->4) glycosidic linkages connecting alternating NAG and NAM sugar residues in bacterial peptidoglycan, weakening the cell wall so cells lyse via osmotic shock.",
+    "explanation": "Lysozyme hydrolyzes the beta-1,4 linkage between N-acetylmuramic acid and N-acetylglucosamine in bacterial peptidoglycan.",
     "topic": "Common Reagents",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-073",
-    "question": "Why is Triton X-100 or NP-40 considered a 'mild non-ionic detergent' compared to SDS?",
+    "question": "Why are Triton X-100 and NP-40 classified as mild non-ionic detergents compared to SDS?",
     "options": [
-      "Imparts uniform negative charges along extended denatured protein backbones",
-      "Cleaves covalent peptide backbone linkages within polypeptide chains",
-      "Solubilizes membranes without denaturing native protein tertiary folds",
-      "Forms insoluble precipitates with cellular high-molecular-weight DNA"
+      "They coat proteins with negative charges",
+      "They cleave peptide bonds",
+      "They solubilize membranes without denaturing native protein folds",
+      "They precipitate genomic DNA"
     ],
     "correct": 2,
-    "explanation": "Non-ionic detergents lack charged headgroups, gently lysing lipid membranes and solubilizing membrane proteins while preserving enzymatic activity and native protein-protein interactions.",
+    "explanation": "Non-ionic detergents disrupt lipid bilayers while preserving most protein-protein interactions and native enzyme activity.",
     "topic": "Common Reagents",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-074",
-    "question": "In Southern blotting, why is the agarose gel soaked in 0.25 M HCl (depurination) before alkaline transfer?",
+    "question": "In Southern blotting, why is the agarose gel soaked in dilute HCl before transfer?",
     "options": [
-      "To partially depurinate large genomic DNA fragments",
-      "To stain the DNA bands associated biological component",
-      "To prevent membrane binding within cellular metabolic pathways",
-      "To neutralize the running buffer associated biological component"
+      "To partially depurinate and fragment large DNA for better transfer",
+      "To stain DNA bands blue",
+      "To block nylon membrane binding",
+      "To neutralize the running buffer"
     ],
     "correct": 0,
-    "explanation": "Large DNA fragments (>10 kb) transfer very slowly out of agarose gels. Brief acid treatment depurinates purine bases, and subsequent alkaline treatment nicks the backbone at these apurinic sites, facilitating capillary transfer.",
+    "explanation": "Brief acid treatment depurinates large DNA fragments so subsequent alkaline treatment nicks them into smaller pieces that transfer efficiently.",
     "topic": "Analytical Instrumentation",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-075",
-    "question": "What is the primary difference between Southern blotting, Northern blotting, and Western blotting?",
+    "question": "What molecules are detected by Southern, Northern, and Western blotting, respectively?",
     "options": [
-      "Southern detects proteins, Northern detects DNA, Western detects RNA",
-      "Southern detects lipids, Northern detects carbohydrates, Western detects DNA",
-      "All three detect identical molecules using different enzymes",
-      "Southern detects DNA, Northern detects RNA, and Western detects Proteins"
+      "Proteins, DNA, RNA",
+      "Lipids, Carbohydrates, DNA",
+      "All three detect DNA with different probes",
+      "DNA, RNA, and Proteins"
     ],
     "correct": 3,
-    "explanation": "Southern blotting (named after Edwin Southern) detects DNA using DNA/RNA probes; Northern blotting analyzes RNA transcripts; Western blotting analyzes proteins using specific antibody probes.",
+    "explanation": "Southern blot detects DNA, Northern blot detects RNA, and Western blot detects proteins using specific antibodies.",
     "topic": "Analytical Instrumentation",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-076",
-    "question": "Under international intellectual property law, what three fundamental statutory criteria must an invention meet to be granted a utility patent?",
+    "question": "What three core criteria must an invention satisfy to qualify for a utility patent?",
     "options": [
-      "Simplicity, academic citation, and open access",
-      "Novelty, Non-obviousness , and Industrial applicability",
-      "Commercial profitability, trademark registration, and copyright",
-      "Scientific elegance, peer review, and public funding"
+      "Simplicity, citations, and open access",
+      "Novelty, non-obviousness (inventive step), and industrial utility",
+      "Profitability, trademark, and copyright",
+      "Elegance, peer review, and public funding"
     ],
     "correct": 1,
-    "explanation": "To qualify for a patent, an invention must be: (1) Novel (never disclosed previously); (2) Non-obvious to a person having ordinary skill in the art; and (3) Industrially applicable (useful for practical application).",
+    "explanation": "Patent law requires an invention to be new (novel), non-obvious to a skilled practitioner, and useful (industrially applicable).",
     "topic": "Intellectual Property and Bioethics",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-077",
-    "question": "In the landmark 1980 US Supreme Court case Diamond v. Chakrabarty, the court established that:",
+    "question": "What did the 1980 US Supreme Court ruling in Diamond v. Chakrabarty establish?",
     "options": [
-      "Living organisms can never be patented associated biological component",
-      "Patents cannot be issued for recombinant drugs associated biological component",
-      "Human genes are patentable without modification molecular component functional complex",
-      "Genetically engineered living microorganisms are patentable subject matter"
+      "Living organisms can never be patented",
+      "Recombinant drugs cannot be patented",
+      "Unmodified human genes are patentable",
+      "Genetically engineered microorganisms are patent-eligible"
     ],
     "correct": 3,
-    "explanation": "Ananda Chakrabarty engineered a Pseudomonas bacterium carrying multiple plasmids capable of degrading crude oil. The Supreme Court ruled 5-4 that human-made live microorganisms are patentable subject matter under 35 U.S.C.",
+    "explanation": "The Court ruled that a human-made, oil-eating genetically engineered bacterium was a patentable 'manufacture or composition of matter.'",
     "topic": "Intellectual Property and Bioethics",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-078",
-    "question": "In the 2013 Association for Molecular Pathology v. Myriad Genetics ruling, the US Supreme Court held that:",
+    "question": "What did the 2013 Myriad Genetics US Supreme Court ruling decide about human genes?",
     "options": [
-      "Mutated genes cannot be patented associated biological component",
-      "Naturally occurring isolated genomic human DNA is a product of nature and NOT patent-eligible",
-      "Every gene patent previously granted is permanently void associated biological component",
-      "All cDNA is unpatentable molecular component functional complex associated biological component"
+      "Mutated genes cannot be patented",
+      "Naturally occurring isolated genomic DNA is not patent-eligible",
+      "All past biotechnology patents are void",
+      "Synthesized cDNA is unpatentable"
     ],
     "correct": 1,
-    "explanation": "The Supreme Court ruled unanimously that merely isolating genomic DNA from chromosomes does not create patentable subject matter because its nucleotide sequence is a product of nature, whereas cDNA lacks introns and is created artificially in the lab.",
+    "explanation": "The Court held that isolated natural genomic DNA is a product of nature and unpatentable, whereas synthetic cDNA is patent-eligible.",
     "topic": "Intellectual Property and Bioethics",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-079",
-    "question": "The Budapest Treaty on the International Recognition of the Deposit of Microorganisms facilitates biotechnology patenting by:",
+    "question": "How does the Budapest Treaty simplify international biotechnology patenting?",
     "options": [
-      "Completely abolishing intellectual property and plant variety protection",
-      "Strictly banning military biotechnology and pathogenic biological weapons",
-      "Recognizing a single biological deposit across all treaty contracting states",
-      "Standardizing governmental patent application filing fees across all nations"
+      "It abolishes plant variety protection",
+      "It bans military biotechnology",
+      "It recognizes a single microbial deposit across all member countries",
+      "It standardizes patent filing fees worldwide"
     ],
     "correct": 2,
-    "explanation": "The Budapest Treaty (1977) eliminates the requirement to deposit a physical microbial strain in every separate national patent office, allowing a single deposit with an IDA (e.g., ATCC) to fulfill patent disclosure requirements globally.",
+    "explanation": "Depositing a strain at one International Depositary Authority satisfies biological deposit requirements in all Budapest Treaty nations.",
     "topic": "Intellectual Property and Bioethics",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-080",
-    "question": "The Cartagena Protocol on Biosafety to the Convention on Biological Diversity establishes international rules governing:",
+    "question": "What does the Cartagena Protocol on Biosafety regulate internationally?",
     "options": [
-      "Safe transfer",
-      "Containment of BSL-4 viruses",
+      "Safe transboundary movement and handling of Living Modified Organisms (LMOs)",
+      "Containment of BSL-4 human viruses",
       "Pricing of orphan drugs",
-      "Global intellectual property licensing"
+      "Global software copyright"
     ],
     "correct": 0,
-    "explanation": "Adopted in 2000, the Cartagena Protocol protects biological diversity from potential risks posed by living modified organisms (LMOs/GMOs) moving across international borders through Advance Informed Agreement (AIA) procedures.",
+    "explanation": "Adopted under the Convention on Biological Diversity, the Cartagena Protocol governs safe cross-border transport and use of LMOs.",
     "topic": "Intellectual Property and Bioethics",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-081",
-    "question": "The Precautionary Principle in environmental biotechnology mandates that:",
+    "question": "What does the Precautionary Principle in environmental biosafety state?",
     "options": [
       "Scientists cannot publish controversial data",
-      "Where there are threats of serious or irreversible damage",
-      "No new technology may be implemented without 100-year trials",
-      "All transgenic crops must be grown in greenhouses"
+      "Lack of full scientific certainty should not delay measures against serious harm",
+      "Every technology needs 100-year clinical trials",
+      "All transgenic crops must stay in greenhouses forever"
     ],
     "correct": 1,
-    "explanation": "Principle 15 of the Rio Declaration states that when activities raise potential threats of harm to human health or the environment, precautionary measures should be taken even if some cause-and-effect relationships are not fully established scientifically.",
+    "explanation": "When an activity poses plausible threats of serious or irreversible environmental harm, precautionary safeguards should be taken.",
     "topic": "Intellectual Property and Bioethics",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-082",
-    "question": "Biopiracy refers to the unethical practice where corporations or researchers:",
+    "question": "What does the term 'biopiracy' refer to?",
     "options": [
-      "Unintentionally disperse uncertified transgenic organisms into ecosystems",
-      "Duplicate protected academic biotechnology textbooks without authorization",
-      "Patent indigenous biological genetic resources without fair benefit-sharing",
-      "Steal laboratory instruments and high-precision micropipettes from benches"
+      "Accidental release of GMOs into the wild",
+      "Copying biotechnology textbooks illegally",
+      "Commercializing indigenous genetic resources or knowledge without fair benefit-sharing",
+      "Stealing micropipettes from a laboratory"
     ],
     "correct": 2,
-    "explanation": "Biopiracy involves unauthorized patenting or commercial exploitation of indigenous biological resources (e.g., patents on neem, turmeric, or basmati rice) without compensation or fair benefit-sharing with native communities.",
+    "explanation": "Biopiracy is the uncompensated appropriation or patenting of biodiversity and traditional knowledge belonging to indigenous communities.",
     "topic": "Intellectual Property and Bioethics",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-083",
-    "question": "The Nagoya Protocol on Access and Benefit-sharing (ABS) provides a legal framework for:",
+    "question": "What is the main goal of the Nagoya Protocol?",
     "options": [
-      "Fair and equitable sharing of benefits arising out of the utilization of genetic resources and traditional knowledge",
-      "Banning embryonic stem cell culture associated biological component associated biological component",
-      "Monitoring laboratory animal welfare molecular component functional complex associated biological component",
-      "Regulating international airline transport of enzymes catalytic macromolecular complex catalytic macromolecular complex"
+      "Fair and equitable sharing of benefits from genetic resources",
+      "Banning embryonic stem cell research",
+      "Monitoring lab animal welfare",
+      "Regulating air freight of enzymes"
     ],
     "correct": 0,
-    "explanation": "The Nagoya Protocol (2010) enforces Access and Benefit-Sharing (ABS) obligations under the CBD, ensuring that providers of genetic resources receive equitable financial or technological returns from commercial biotechnology developments.",
+    "explanation": "The Nagoya Protocol provides a legal framework for Access and Benefit-Sharing (ABS) when utilizing genetic resources and traditional knowledge.",
     "topic": "Intellectual Property and Bioethics",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-084",
-    "question": "What is the primary bioethical concern raised by germline genome editing in human embryos compared to somatic cell gene editing?",
+    "question": "Why is human germline gene editing more ethically controversial than somatic gene therapy?",
     "options": [
-      "Germline editing is cheaper than somatic therapy associated biological component",
-      "Germline editing cannot cure monogenic disorders associated biological component",
-      "Somatic cells never replicate associated biological component",
-      "Germline edits alter the DNA of all future generations and gametes"
+      "Germline editing is cheaper",
+      "Germline editing cannot fix single-gene disorders",
+      "Somatic cells never divide",
+      "Germline edits are heritable and passed to future generations"
     ],
     "correct": 3,
-    "explanation": "While somatic gene editing affects only the treated patient, germline modifications are heritable across all subsequent generations, raising profound ethical questions regarding non-consenting descendants, off-target mutations, and eugenics.",
+    "explanation": "Unlike somatic edits (confined to one patient), germline edits alter eggs, sperm, or embryos and are inherited by all descendants.",
     "topic": "Intellectual Property and Bioethics",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-085",
-    "question": "In transgenic agriculture, what is the role of mandatory 'insect refuges' (planting non-Bt crops alongside Bt transgenic crops)?",
+    "question": "Why are non-Bt 'insect refuges' planted near Bt transgenic crops?",
     "options": [
-      "Maintains susceptible alleles to delay Bt toxin resistance",
-      "Increases crop yield by attracting beneficial insect pollinators",
-      "Prevents gene flow of transgenic pollen into wild relatives",
-      "Stimulates soil mycorrhizal fungi to enhance nutrient uptake"
+      "To preserve Bt-susceptible insects and delay pest resistance",
+      "To attract honeybee pollinators",
+      "To block transgenic pollen drift",
+      "To stimulate soil mycorrhizal fungi"
     ],
     "correct": 0,
-    "explanation": "Refuges preserve non-resistant homozygous susceptible insects that mate with rare homozygous resistant survivors emerging from Bt fields, producing heterozygous offspring that remain vulnerable to high-dose Bt toxin.",
+    "explanation": "Susceptible pests surviving in refuges mate with rare resistant pests, diluting resistance alleles and keeping Bt crops effective.",
     "topic": "Intellectual Property and Bioethics",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-086",
-    "question": "What is the primary functional role of an analytical balance equipped with a draft shield in a modern biotechnology laboratory?",
+    "question": "What is an analytical balance with a draft shield used for in a lab?",
     "options": [
-      "Centrifugal pelleting of microcentrifuge tube suspensions",
-      "Coarse mass determination of large volume carboys up to 50 kg functional complex",
-      "Measurement of liquid sample density using oscillating U-tubes",
-      "Precision weighing of reagents down to 0.1 mg with air draft shields"
+      "Pelleting microcentrifuge tubes",
+      "Weighing heavy 50 kg carboys",
+      "Measuring liquid density with U-tubes",
+      "Precision weighing of milligram reagents (down to 0.1 mg)"
     ],
     "correct": 3,
-    "explanation": "Analytical balances measure microgram or sub-milligram masses using electromagnetic force restoration. Draft glass shields isolate the weighing pan from ambient air currents that would cause significant measurement drift.",
+    "explanation": "Analytical balances measure small masses with 0.1 mg readability; glass draft shields block air currents that would disturb readings.",
     "topic": "Analytical Instrumentation",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-087",
-    "question": "In a pH meter, the combined glass electrode measures hydrogen ion activity by detecting the electrical potential difference between:",
+    "question": "How does a pH meter's glass electrode measure solution pH?",
     "options": [
-      "Electrical conductance through an open platinum reference wire",
-      "Potential difference across a pH-sensitive thin glass membrane",
-      "Optical absorbance of phenol red indicator at 560 nm wavelength",
-      "Refractive index variation of the aqueous buffer solution"
+      "By measuring conductance across a platinum wire",
+      "By detecting voltage across a thin H+-sensitive glass membrane",
+      "By measuring phenol red color at 560 nm",
+      "By measuring refractive index of the buffer"
     ],
     "correct": 1,
-    "explanation": "Hydrogen ions exchange with alkali cations within the hydrated outer gel layer of the glass bulb, creating a millivolt potential proportional to pH (-59.16 mV per pH unit at 25°C according to the Nernst equation).",
+    "explanation": "Hydrogen ions exchange at the hydrated glass bulb surface, creating an electrical potential proportional to pH relative to a reference electrode.",
     "topic": "Analytical Instrumentation",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-088",
-    "question": "Why must a pH meter be calibrated with two or three standard calibration buffer solutions (e.g., pH 4.01, 7.00, and 10.01) before each use?",
+    "question": "Why must a pH meter be calibrated with standard buffers (e.g., pH 4, 7, 10) before use?",
     "options": [
-      "To clean dirt off the glass bulb",
-      "To adjust buffer temperature to boiling",
-      "To correct for electrode aging",
+      "To wash dirt off the glass bulb",
+      "To heat buffers to boiling",
+      "To correct for electrode slope drift and aging",
       "To recharge the internal battery"
     ],
     "correct": 2,
-    "explanation": "Glass electrode sensitivity deteriorates over time and varies with ambient temperature. Multi-point calibration establishes the electrode's zero-point (isopotential pH) and verifies slope percentage (ideally 95-102%).",
+    "explanation": "Two- or three-point calibration adjusts offset and Nernstian slope to compensate for gradual electrode aging and temperature shifts.",
     "topic": "Analytical Instrumentation",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-089",
-    "question": "In microvolume spectrophotometers (e.g., NanoDrop), how is a 1-2 μL liquid sample retained between optical pedestals without using a cuvette?",
+    "question": "How does a microvolume spectrophotometer (e.g., NanoDrop) hold a 1-2 uL drop without a cuvette?",
     "options": [
-      "Capillary action draws liquid into thin glass microhematocrit tubes",
-      "Disposable quartz cuvettes hold 3 mL of sample in light paths functional complex",
-      "Surface tension creates a liquid column between fiber optic pedestals",
-      "Vacuum aspiration pulls samples into a flow-through detector cell"
+      "Capillary action in glass tubes",
+      "Quartz cuvettes holding 3 mL",
+      "Surface tension forming a liquid column between optical pedestals",
+      "Vacuum aspiration into a flow cell"
     ],
     "correct": 2,
-    "explanation": "Surface tension holds a 1-2 μL droplet between two stainless steel pedestals. The instrument automatically adjusts the pathlength (from 1 mm down to 0.05 mm), enabling quantitation across wide dynamic ranges without dilution.",
+    "explanation": "Surface tension bridges the 1-2 uL droplet between two opposing fiber-optic pedestals, creating a precise short optical pathlength.",
     "topic": "Analytical Instrumentation",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-090",
-    "question": "A vortex mixer is primarily utilized in wet laboratories to:",
+    "question": "What is a vortex mixer primarily used for in a molecular biology lab?",
     "options": [
-      "Rapidly mix and resuspend liquid samples in tubes using oscillation",
-      "Centrifuge cellular debris into compact pellets at high speeds",
-      "Maintain bacterial cultures at regulated incubation temperatures",
-      "Measure optical density of microbial cultures at 600 nm functional complex"
+      "Rapidly mixing and resuspending liquids in tubes",
+      "Pelleting cell debris at high speed",
+      "Incubating bacteria at 37°C",
+      "Measuring optical density at 600 nm"
     ],
     "correct": 0,
-    "explanation": "Vortex mixers feature an electric motor with an eccentric drive shaft that imparts circular oscillating motions to a rubber cup, generating a vortex in the tube that thoroughly mixes reagents or resuspends pellets.",
+    "explanation": "A vortex mixer oscillates a rubber cup rapidly to create a swirling vortex that homogenizes small tube contents in seconds.",
     "topic": "Analytical Instrumentation",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-091",
-    "question": "When adjusting the volume on an air-displacement micropipette, why is it critical never to rotate the volume adjustment knob past the upper or lower stated volume limits?",
+    "question": "Why should you never dial a micropipette past its stated minimum or maximum volume?",
     "options": [
-      "It alters the buffer molarity associated biological component",
-      "It will cause the tip to explode associated biological component",
-      "It permanently seals the plunger associated biological component",
-      "It forces and misaligns the internal calibrated micrometer piston assembly"
+      "It changes the buffer molarity",
+      "It makes the plastic tip explode",
+      "It permanently glues the plunger",
+      "It damages and misaligns the internal micrometer calibration"
     ],
     "correct": 3,
-    "explanation": "Turning volume dials beyond rated limits jams the internal lead screw or uncouples the piston from the calibration counter, permanently ruining delivery accuracy and requiring factory recalibration.",
+    "explanation": "Forcing the dial beyond its mechanical stops strips threads or misaligns the piston spring, ruining pipetting accuracy.",
     "topic": "Analytical Instrumentation",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-092",
-    "question": "When aspirating liquids using an air-displacement micropipette, the plunger must be depressed to which stop before inserting the tip into the liquid?",
+    "question": "When aspirating liquid with an air-displacement micropipette, which stop do you press first?",
     "options": [
       "All the way to the bottom",
       "First stop (measuring stop)",
       "No stop is needed",
-      "Second stop (blowout stop) functional complex"
+      "Second stop (blowout stop)"
     ],
     "correct": 1,
-    "explanation": "Depressing to the first stop displaces the exact calibrated volume of air. Immersing the tip and releasing the plunger smoothly draws in the correct sample volume.",
+    "explanation": "Press to the first stop before immersing the tip to aspirate the exact set volume; use the second stop only when dispensing/blowing out.",
     "topic": "Analytical Instrumentation",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-093",
-    "question": "'Reverse pipetting' mode is specifically recommended when dispensing:",
+    "question": "When is 'reverse pipetting' recommended over standard forward pipetting?",
     "options": [
       "Pure water",
-      "Dilute salt solutions",
-      "Volatile ether",
-      "Viscous liquids"
+      "Dilute salt buffers",
+      "Volatile ether only",
+      "Viscous or foaming liquids (e.g., glycerol, Tween)"
     ],
     "correct": 3,
-    "explanation": "In reverse pipetting, the plunger is depressed past the first stop to the second stop during aspiration, and dispensed only to the first stop. The excess liquid remains in the tip, ensuring accurate delivery of viscous or foaming solutions.",
+    "explanation": "Reverse pipetting aspirates extra liquid (to the second stop) and dispenses to the first stop, avoiding errors from film retention in viscous solutions.",
     "topic": "Analytical Instrumentation",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-094",
-    "question": "In microplate ELISA readers, absorbance across a 96-well plate is measured vertically through the bottom of the wells, which means pathlength depends directly on:",
+    "question": "In a vertical-beam 96-well plate reader, what determines the optical pathlength?",
     "options": [
-      "Thickness of the plastic plate lid",
-      "Liquid volume in each well",
-      "Temperature of the room",
-      "Diameter of the laser beam"
+      "Thickness of the plastic lid",
+      "Liquid volume (height) inside each well",
+      "Room temperature",
+      "Diameter of the light beam"
     ],
     "correct": 1,
-    "explanation": "Because microplate readers pass light vertically through the well rather than horizontally through a fixed cuvette, pathlength varies with liquid meniscus height and volume, requiring uniform pipetting across all wells.",
+    "explanation": "Because light travels vertically through the well, pathlength equals the liquid column height, which depends directly on sample volume.",
     "topic": "Analytical Instrumentation",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-095",
-    "question": "What is the primary function of a CO2 incubator in mammalian cell culture laboratories?",
+    "question": "What is the primary role of a CO2 incubator in mammalian cell culture?",
     "options": [
-      "Sterilizing contaminated cultures",
+      "Sterilizing contaminated flasks",
       "Cooling cell pellets to 4°C",
-      "Maintaining 37°C temperature",
+      "Maintaining 37°C, humidity, and 5% CO2 to buffer media pH",
       "Accelerating viral mutation rates"
     ],
     "correct": 2,
-    "explanation": "Mammalian media rely on dissolved CO2/bicarbonate equilibrium to maintain physiological pH. A 5% CO2 atmosphere prevents outgassing of CO2 that would cause lethal media alkalinization.",
+    "explanation": "5% CO2 equilibrates with sodium bicarbonate in the culture medium to maintain physiological pH (~7.2-7.4) at 37°C and high humidity.",
     "topic": "Analytical Instrumentation",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-096",
-    "question": "In High-Performance Liquid Chromatography (HPLC), the retention time (tR) of an analyte represents:",
+    "question": "In HPLC, what does the retention time (tR) of an analyte represent?",
     "options": [
-      "Retention time (elapsed time between injection and peak maximum)",
-      "Void volume (volume required to elute an unretained analyte)",
-      "Capacity factor (ratio of analyte mass in stationary vs mobile phase)",
-      "Theoretical plate count (measure of peak chromatographic efficiency)"
+      "Elapsed time from sample injection to peak maximum detection",
+      "Volume needed to elute an unretained solvent",
+      "Ratio of mass in stationary vs mobile phase",
+      "Number of theoretical plates in the column"
     ],
     "correct": 0,
-    "explanation": "Retention time is the characteristic time an analyte takes to travel through the stationary phase column to the detector, governed by its partition coefficient between mobile and stationary phases.",
+    "explanation": "Retention time tR is characteristic of each analyte under fixed column and mobile-phase conditions and is used for compound identification.",
     "topic": "Analytical Instrumentation",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-097",
-    "question": "In a stirred-tank bioreactor, what is the role of baffles installed vertically along the interior vessel wall?",
+    "question": "What is the function of vertical wall baffles in a stirred-tank bioreactor?",
     "options": [
-      "Deliver sterile sparged air bubbles into the liquid culture",
-      "Break up central vortex formation and promote turbulent mixing",
-      "Monitor dissolved oxygen and pH continuously during runs",
-      "Cool the vessel wall through circulating chilling jackets"
+      "Deliver sterile air bubbles",
+      "Break up swirling vortexes and improve vertical mixing",
+      "Measure dissolved oxygen and pH",
+      "Cool the tank via chilling jackets"
     ],
     "correct": 1,
-    "explanation": "Without baffles, impeller rotation creates a deep central vortex that traps gas at the surface and rotates the liquid without mixing. Baffles disrupt this laminar swirl, driving axial and radial turbulence that enhances oxygen transfer.",
+    "explanation": "Baffles disrupt circular fluid swirl, preventing central vortex formation and converting rotational flow into effective top-to-bottom mixing.",
     "topic": "Analytical Instrumentation",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-098",
-    "question": "In an SDS-PAGE vertical electrophoresis apparatus, why is a discontinuous buffer system (stacking gel at pH 6.8 and resolving gel at pH 8.8) employed?",
+    "question": "Why does SDS-PAGE use a pH 6.8 stacking gel above a pH 8.8 resolving gel?",
     "options": [
-      "Denature protein tertiary structures using anionic detergents",
-      "Separate polypeptides based on differences in molecular weight functional complex",
-      "Concentrate proteins into a sharp starting band before separation",
-      "Stain protein bands with Coomassie brilliant blue G-250 dye"
+      "To denature proteins with SDS",
+      "To separate proteins by molecular weight in the stacking gel",
+      "To concentrate proteins into a thin starting band before separation",
+      "To stain protein bands blue"
     ],
     "correct": 2,
-    "explanation": "Laemmli discontinuous electrophoresis uses isotachophoresis in the stacking gel (pH 6.8): glycine zwitterions move slowly behind chloride ions, trapping proteins between them into a concentrated thin zone before size separation in the resolving gel (pH 8.8).",
+    "explanation": "The discontinuous buffer system compresses all proteins into a razor-thin zone at the stacking/resolving boundary, yielding sharp bands.",
     "topic": "Analytical Instrumentation",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-099",
-    "question": "What is the critical distinction between a Laminar Flow Clean Bench and a Class II Biosafety Cabinet in terms of personnel protection?",
+    "question": "How does a horizontal Laminar Flow Clean Bench differ from a Class II Biosafety Cabinet?",
     "options": [
-      "Clean bench blows air directly toward the user",
-      "Clean bench protects the user but contaminates the sample",
-      "Both provide identical user protection",
-      "Clean bench exhausts through charcoal filters"
+      "A clean bench blows air toward the user, offering no operator protection",
+      "A clean bench protects the user but contaminates the sample",
+      "Both provide identical operator protection",
+      "A clean bench uses charcoal filters instead of HEPA"
     ],
     "correct": 0,
-    "explanation": "A laminar flow clean bench discharges HEPA-filtered air horizontally or vertically outward into the room and directly toward the operator, making it strictly forbidden for handling human pathogens, cell lines, or biohazards.",
+    "explanation": "A laminar flow clean bench protects only the product (media/plates) by blowing filtered air outward toward the operator; never use it for biohazards.",
     "topic": "Analytical Instrumentation",
     "difficulty": "Easy"
   },
   {
     "id": "BTF-100",
-    "question": "In a laboratory water bath, why must users never operate the heating element when the water level falls below the minimum fill line?",
+    "question": "Why must a lab water bath never be turned on when water is below the minimum fill line?",
     "options": [
-      "It lowers water bath pH associated biological component",
-      "It causes water to freeze associated biological component",
-      "It causes the digital timer to fail associated biological component",
-      "Exposed heating elements overheat rapidly and burn out or fracture"
+      "It lowers the water pH",
+      "It causes the water to freeze",
+      "It breaks the digital timer",
+      "Exposed heating elements overheat rapidly and can burn out or crack"
     ],
     "correct": 3,
-    "explanation": "Submersible heating elements depend on liquid water for convective heat dissipation. Running dry causes rapid thermal runaway, destroying the element and risking bench fires or structural vessel damage.",
+    "explanation": "Without water to absorb heat, exposed elements overheat, risking element burnout, cracked tanks, or fire hazards.",
     "topic": "Analytical Instrumentation",
     "difficulty": "Easy"
   }
