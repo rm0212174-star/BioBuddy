@@ -2463,7 +2463,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <span style="display:flex; justify-content:center; margin-bottom:0.75rem;"><i data-lucide="microscope" style="width:36px; height:36px; color:var(--text-muted);"></i></span>
         <p style="font-size:1.15rem; font-weight:700; color:var(--text-main);">No equipment matched your criteria</p>
         <p style="font-size:0.88rem; margin:0.35rem 0 1.25rem; color:var(--text-secondary);">Try a different search keyword (e.g. “Peltier”, “SYBR”, “HEPA”, “RCF”) or clear category filters.</p>
-        <button type="button" class="btn-full-grid-view" id="emptyResetFiltersBtn">Reset Search &amp; Show All 22 Items</button>
+        <button type="button" class="btn-full-grid-view" id="emptyResetFiltersBtn">Reset Search &amp; Show All ${equipmentData.length} Items</button>
       `;
       gridContainer.appendChild(emptyCard);
       const resetBtn = emptyCard.querySelector('#emptyResetFiltersBtn');
@@ -2499,7 +2499,7 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
         <div class="equipment-card-meta">
           <span class="catalog-cat-badge">${item.category}</span>
-          <span class="equipment-item-num">Item ${item.number || (idx + 1)} of 22</span>
+          <span class="equipment-item-num">Item ${item.number || (idx + 1)} of ${equipmentData.length}</span>
         </div>
         <h3 class="equipment-card-title">${item.name}</h3>
         <p class="equipment-card-desc">${item.shortDesc || item.description}</p>
@@ -2573,7 +2573,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.4rem; flex-wrap:wrap;">
           <span class="catalog-cat-badge">${item.category}</span>
           <span class="badge-verified"><i data-lucide="check-circle-2" class="btn-icon"></i> Verified Master Schematic</span>
-          <span style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">Instrument ${item.number || (currentIndex + 1)} of 22</span>
+          <span style="font-size:0.75rem; color:var(--text-muted); font-weight:700;">Instrument ${item.number || (currentIndex + 1)} of ${equipmentData.length}</span>
         </div>
         <h1 class="eq-detail-title">${item.name}</h1>
         <p class="eq-detail-subtitle">${item.shortDesc || item.description}</p>
@@ -2833,7 +2833,32 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnOpenFullGrid = document.getElementById('btnOpenFullGridModal');
 
   function openFullGridModal() {
-    if (fullGridModal) fullGridModal.classList.add('open');
+    if (!fullGridModal) return;
+    const body = fullGridModal.querySelector('.image-modal-body');
+    if (body && Array.isArray(equipmentData) && equipmentData.length > 0) {
+      body.innerHTML = `
+        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:0.85rem; width:100%; padding:0.25rem;">
+          ${equipmentData.map((item, i) => `
+            <div class="full-board-card" data-eq-id="${escapeHtml(item.id)}" style="background:var(--bg-surface, #fff); border:1px solid var(--border-color, #e2e8f0); border-radius:10px; overflow:hidden; cursor:pointer;">
+              <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" style="width:100%; aspect-ratio:4/3; object-fit:contain; background:#fff; display:block;">
+              <div style="padding:0.45rem 0.65rem; font-size:0.8rem; font-weight:600; color:var(--text-main, #0f172a); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                ${item.number || (i + 1)}. ${escapeHtml(item.name)}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      body.querySelectorAll('.full-board-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const eqId = card.getAttribute('data-eq-id');
+          closeFullGridModal();
+          if (eqId && typeof showEquipmentDetail === 'function') {
+            showEquipmentDetail(eqId);
+          }
+        });
+      });
+    }
+    fullGridModal.classList.add('open');
   }
 
   function closeFullGridModal() {
