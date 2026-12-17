@@ -342,9 +342,60 @@
       }
 
       if (!this.parsedTree) {
-        this.loadExample(this.currentExample.id);
+        this.renderEmptyState();
       } else {
         this.render();
+      }
+    }
+
+    clearTree() {
+      this.parsedTree = null;
+      this.selectedNode = null;
+      const exSelect = document.getElementById('phyloExampleSelect');
+      if (exSelect) exSelect.value = '';
+      this.renderEmptyState();
+    }
+
+    renderEmptyState() {
+      const canvasGroup = document.getElementById('phyloTreeCanvasGroup');
+      if (canvasGroup) canvasGroup.innerHTML = '';
+
+      const viewport = document.getElementById('phyloSvgViewport');
+      if (viewport) {
+        let emptyEl = document.getElementById('phyloEmptyState');
+        if (!emptyEl) {
+          emptyEl = document.createElement('div');
+          emptyEl.id = 'phyloEmptyState';
+          emptyEl.style.cssText = 'position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:1.5rem; gap:0.75rem; z-index:2;';
+          emptyEl.innerHTML = `
+            <div style="font-size:1.05rem; font-weight:700;">No Phylogenetic Tree Loaded</div>
+            <p style="max-width:420px; margin:0; font-size:0.88rem; opacity:0.8; line-height:1.5;">
+              Upload a Newick tree file (<code>.nwk</code>, <code>.tree</code>, <code>.txt</code>) or drag and drop it below to visualize your phylogenetic tree.
+            </p>
+            <button type="button" class="btn btn-primary btn-sm" id="phyloEmptyUploadBtn">Upload Newick File</button>
+          `;
+          if (getComputedStyle(viewport).position === 'static') {
+            viewport.style.position = 'relative';
+          }
+          viewport.appendChild(emptyEl);
+          const upBtn = emptyEl.querySelector('#phyloEmptyUploadBtn');
+          if (upBtn) {
+            upBtn.addEventListener('click', () => {
+              const fileInput = document.getElementById('phyloFileInput');
+              if (fileInput) fileInput.click();
+            });
+          }
+        }
+        emptyEl.style.display = 'flex';
+      }
+
+      const nodePanel = document.getElementById('phyloSelectedNodePanel');
+      if (nodePanel) {
+        nodePanel.innerHTML = '<p style="margin:0; font-size:0.85rem; opacity:0.75;">Upload a Newick tree file to inspect nodes and branch lengths.</p>';
+      }
+      const metaPanel = document.getElementById('phyloMetadataPanel');
+      if (metaPanel) {
+        metaPanel.innerHTML = '<p style="margin:0; font-size:0.85rem; opacity:0.75;">No tree loaded. Upload a <code>.nwk</code>, <code>.tree</code>, or <code>.txt</code> file to view topology metrics.</p>';
       }
     }
 
@@ -352,7 +403,7 @@
       const exampleSelect = document.getElementById('phyloExampleSelect');
       if (exampleSelect) {
         exampleSelect.addEventListener('change', (e) => {
-          this.loadExample(e.target.value);
+          if (e.target.value) this.loadExample(e.target.value);
         });
       }
 
@@ -389,7 +440,7 @@
       const resetTreeBtn = document.getElementById('phyloResetTree');
       if (resetTreeBtn) {
         resetTreeBtn.addEventListener('click', () => {
-          this.loadExample('primate_globin');
+          this.clearTree();
         });
       }
 
@@ -735,6 +786,8 @@
     render() {
       const svg = document.getElementById('phyloTreeSvg');
       if (!svg || !this.parsedTree) return;
+      const emptyEl = document.getElementById('phyloEmptyState');
+      if (emptyEl) emptyEl.style.display = 'none';
 
       // 1. Calculate positions
       const root = this.parsedTree.root;

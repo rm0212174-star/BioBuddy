@@ -2284,8 +2284,8 @@
                 </p>
               </div>
               <div class="phylo-header-actions">
-                <button type="button" class="btn btn-sm btn-outline" id="phyloResetTree" title="Reset to default globin phylogeny">
-                  <i data-lucide="rotate-ccw" class="btn-icon"></i> <span>Reset Tree</span>
+                <button type="button" class="btn btn-sm btn-outline" id="phyloResetTree" title="Clear current phylogenetic tree">
+                  <i data-lucide="rotate-ccw" class="btn-icon"></i> <span>Clear Tree</span>
                 </button>
                 <button type="button" class="btn btn-sm btn-primary" id="phyloExportSvg" title="Download sanitized SVG file">
                   <i data-lucide="download" class="btn-icon"></i> <span>Export SVG</span>
@@ -2314,6 +2314,7 @@
                   Educational Example:
                 </label>
                 <select id="phyloExampleSelect" class="phylo-select">
+                  <option value="" selected>Choose an example (optional)...</option>
                   <option value="primate_globin">Primate Beta-Globin (Hominoidea)</option>
                   <option value="three_domains">Three Domains of Life (Woese)</option>
                   <option value="cytochrome_c">Cytochrome c Molecular Clock</option>
@@ -4234,7 +4235,7 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
   <script src="js/career-data.js?v=2.3.0"></script>
   <script src="js/career-engine.js?v=2.3.0"></script>
   <script src="js/sequence-lab.js?v=2.6.0"></script>
-  <script src="js/phylogeny-viewer.js?v=1.1.0"></script>
+  <script src="js/phylogeny-viewer.js?v=1.1.1"></script>
   <script src="js/graph-studio.js?v=2.5.0"></script>
   <script src="js/bio-excel.js?v=2.5.0"></script>
   <script src="js/ai-history.js?v=2.6.0"></script>
