@@ -563,7 +563,12 @@
         }
       }
 
+      if (cleanSeq.length > 25000) {
+        throw new Error(`Sequence is ${cleanSeq.length.toLocaleString()} bp/aa, which exceeds NCBI QBlast's web query limit (max 25,000 residues). Please paste a single gene, amplicon, or ORF (15–25,000 residues) for live BLAST.`);
+      }
+
       // First attempt backend proxy route if server is running
+      const isBrowserHttp = (typeof window !== 'undefined' && window.location && typeof window.location.protocol === 'string' && window.location.protocol.startsWith('http'));
       try {
         const authHeaders = { 'Content-Type': 'application/json' };
         if (typeof window !== 'undefined' && window.BioBuddyAuth && typeof window.BioBuddyAuth.getToken === 'function') {
@@ -575,15 +580,20 @@
           headers: authHeaders,
           body: JSON.stringify({ sequence: cleanSeq, program: effectiveProgram, database: effectiveDb })
         });
-        if (res.ok) {
-          const data = await res.json();
-          if (data && data.rid) {
-            this.blastActiveRID = data.rid;
-            return { ok: true, rid: data.rid, rtoe: data.rtoe || 30, program: effectiveProgram, database: effectiveDb };
-          }
+        const data = await res.json().catch(() => null);
+        if (res.ok && data && data.rid) {
+          this.blastActiveRID = data.rid;
+          return { ok: true, rid: data.rid, rtoe: data.rtoe || 30, program: effectiveProgram, database: effectiveDb };
         }
-      } catch (_) {
-        // Fallback to direct NCBI QBlast URL
+        if (isBrowserHttp) {
+          const msg = (data && (data.error || data.message)) || `BLAST proxy failed (HTTP ${res.status}).`;
+          throw new Error(msg);
+        }
+      } catch (proxyErr) {
+        if (isBrowserHttp) {
+          throw proxyErr;
+        }
+        // Fallback to direct NCBI QBlast URL only in non-browser/Node environments
       }
 
       // Direct NCBI QBlast Submission

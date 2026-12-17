@@ -6810,6 +6810,9 @@ async function handleBlastSubmit(req, res) {
   if (!seq || seq.length < 15) {
     return sendJson(req, res, 400, { ok: false, error: 'Sequence must be at least 15 characters long.' });
   }
+  if (seq.length > 25000) {
+    return sendJson(req, res, 400, { ok: false, error: 'Sequence exceeds NCBI QBlast web query limit (max 25,000 residues). Please submit a gene, amplicon, or ORF (15–25,000 residues).' });
+  }
 
   const postData = new URLSearchParams({
     CMD: 'Put',
