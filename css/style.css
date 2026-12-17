@@ -23919,6 +23919,12 @@ textarea:focus {
     border-bottom: 1px solid var(--border-color) !important;
   }
 
+  body.ai-tutor-active #view-ask-ai .ai-header-info {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.75rem !important;
+  }
+
   body.ai-tutor-active #view-ask-ai .ai-header-back-btn {
     display: inline-flex !important;
     align-items: center !important;
