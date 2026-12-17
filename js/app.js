@@ -3107,8 +3107,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const keywordsSlice = (item.keywords || []).slice(0, 3);
 
       card.innerHTML = `
-        <div class="diagram-card-preview" title="Click to inspect vector diagram">
-          ${item.svg || '<div style="color:var(--text-muted);">Preview</div>'}
+        <div class="diagram-card-preview" title="Click to inspect diagram">
+          ${item.image ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" loading="lazy" style="width:100%; height:100%; object-fit:contain; background:#ffffff; border-radius:8px;">` : (item.svg || '<div style="color:var(--text-muted);">Preview</div>')}
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem; gap:0.5rem;">
           <div style="display:flex; align-items:center; gap:0.4rem;">
@@ -3279,11 +3279,11 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
         <div class="diagram-viewport" id="diagViewport">
           <div class="diagram-svg-stage" id="diagSvgStage">
-            ${item.svg}
+            ${item.image ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.title)}" style="max-width:100%; max-height:100%; object-fit:contain; background:#ffffff; border-radius:10px; padding:0.5rem;">` : item.svg}
           </div>
         </div>
         <div class="diagram-caption-hint" style="padding:0.75rem 1.25rem; font-size:0.8rem; color:var(--text-muted); background:var(--bg-subtle); border-top:1px solid var(--border-color);">
-          <i data-lucide="lightbulb" class="btn-icon"></i> Tip: Use the zoom controls above or scroll within the viewport to inspect fine molecular labels, reaction arrows, and chemical groups.
+          <i data-lucide="lightbulb" class="btn-icon"></i> Tip: Use the zoom controls above or scroll within the viewport to inspect fine molecular labels, reaction arrows, and chemical groups.${item.attribution ? ` <span style="display:block; margin-top:0.35rem; font-weight:600;">${escapeHtml(item.attribution)}</span>` : ''}
         </div>
       </section>
 

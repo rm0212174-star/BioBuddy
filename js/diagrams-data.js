@@ -23,6 +23,8 @@
   const DIAGRAMS = [
   {
     "id": "dna-structure",
+    "image": "assets/diagrams/dna-structure.png",
+    "attribution": "Source: Madprime, Wikimedia Commons (CC BY-SA 3.0)",
     "title": "DNA structure and complementary base pairing",
     "category": "Molecular Biology and Genetics",
     "categoryIcon": "🧬",
@@ -175,6 +177,8 @@
   },
   {
     "id": "dna-replication-fork",
+    "image": "assets/diagrams/dna-replication-fork.png",
+    "attribution": "Source: Mariana Ruiz Villarreal / LadyofHats, Wikimedia Commons (Public Domain)",
     "title": "DNA replication fork, including leading and lagging strands",
     "category": "Molecular Biology and Genetics",
     "categoryIcon": "🧬",
@@ -332,6 +336,8 @@
   },
   {
     "id": "transcription-rna-processing",
+    "image": "assets/diagrams/transcription-rna-processing.png",
+    "attribution": "Source: Edk006, Wikimedia Commons (CC BY-SA 3.0)",
     "title": "Transcription and RNA processing",
     "category": "Molecular Biology and Genetics",
     "categoryIcon": "🧬",
@@ -484,6 +490,8 @@
   },
   {
     "id": "translation",
+    "image": "assets/diagrams/translation.png",
+    "attribution": "Source: LadyofHats, Wikimedia Commons (Public Domain)",
     "title": "Translation, including ribosome, mRNA, tRNA, codons, and peptide formation",
     "category": "Molecular Biology and Genetics",
     "categoryIcon": "🧬",
@@ -642,6 +650,8 @@
   },
   {
     "id": "lac-operon",
+    "image": "assets/diagrams/lac-operon.png",
+    "attribution": "Source: G3pro / Tereseik, Wikimedia Commons (CC BY 2.0)",
     "title": "Lac operon regulation",
     "category": "Molecular Biology and Genetics",
     "categoryIcon": "🧬",
@@ -799,6 +809,8 @@
   },
   {
     "id": "crispr-cas9",
+    "image": "assets/diagrams/crispr-cas9.png",
+    "attribution": "Source: Elena I Leonova, Wikimedia Commons (CC BY 4.0)",
     "title": "CRISPR-Cas9 mechanism",
     "category": "Molecular Biology and Genetics",
     "categoryIcon": "🧬",
