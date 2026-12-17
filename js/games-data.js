@@ -167,6 +167,154 @@ window.BIOBUDDY_GAMES_DATA = {
         { id: "c4", text: "RuvC and HNH catalytic domains induce a double-strand break 3 bp upstream of PAM", correctOrder: 4 },
         { id: "c5", text: "Error-prone Non-Homologous End Joining (NHEJ) repair introduces frameshift indels", correctOrder: 5 }
       ]
+    },
+    {
+      id: "pathway_4",
+      title: "Glycolysis (Embden-Meyerhof-Parnas Pathway)",
+      description: "Arrange the key enzymatic stages converting glucose to pyruvate in the cytosol:",
+      steps: [
+        { id: "g1", text: "Hexokinase phosphorylates glucose to glucose-6-phosphate (consumes 1 ATP)", correctOrder: 1 },
+        { id: "g2", text: "Phosphoglucose isomerase converts G6P to fructose-6-phosphate", correctOrder: 2 },
+        { id: "g3", text: "PFK-1 catalyzes committed phosphorylation to fructose-1,6-bisphosphate", correctOrder: 3 },
+        { id: "g4", text: "Aldolase cleaves F1,6BP into DHAP and glyceraldehyde-3-phosphate", correctOrder: 4 },
+        { id: "g5", text: "GAPDH & PGK oxidize G3P, generating NADH and substrate-level ATP", correctOrder: 5 },
+        { id: "g6", text: "Pyruvate kinase transfers phosphate from PEP to ADP, yielding pyruvate + ATP", correctOrder: 6 }
+      ]
+    },
+    {
+      id: "pathway_5",
+      title: "Citric Acid (Krebs / TCA) Cycle",
+      description: "Order the mitochondrial matrix reactions of the tricarboxylic acid cycle:",
+      steps: [
+        { id: "t1", text: "Citrate synthase condenses acetyl-CoA with oxaloacetate to form citrate", correctOrder: 1 },
+        { id: "t2", text: "Aconitase isomerizes citrate to isocitrate via cis-aconitate", correctOrder: 2 },
+        { id: "t3", text: "Isocitrate dehydrogenase oxidatively decarboxylates isocitrate to alpha-ketoglutarate", correctOrder: 3 },
+        { id: "t4", text: "Alpha-ketoglutarate dehydrogenase forms succinyl-CoA, NADH, and CO2", correctOrder: 4 },
+        { id: "t5", text: "Succinyl-CoA synthetase generates GTP/ATP via substrate-level phosphorylation", correctOrder: 5 },
+        { id: "t6", text: "Succinate dehydrogenase, fumarase, and malate dehydrogenase regenerate oxaloacetate", correctOrder: 6 }
+      ]
+    },
+    {
+      id: "pathway_6",
+      title: "Mitochondrial Electron Transport & Oxidative Phosphorylation",
+      description: "Order the flow of electrons and protons across the inner mitochondrial membrane:",
+      steps: [
+        { id: "e1", text: "Complexes I & II oxidize NADH and FADH2, transferring electrons to ubiquinone (CoQ)", correctOrder: 1 },
+        { id: "e2", text: "Ubiquinol (CoQH2) shuttles electrons to Complex III (cytochrome bc1)", correctOrder: 2 },
+        { id: "e3", text: "Cytochrome c carries single electrons from Complex III to Complex IV", correctOrder: 3 },
+        { id: "e4", text: "Complex IV reduces molecular O2 to H2O while pumping protons into intermembrane space", correctOrder: 4 },
+        { id: "e5", text: "Proton-motive force drives F0F1-ATP synthase rotation to phosphorylate ADP", correctOrder: 5 }
+      ]
+    },
+    {
+      id: "pathway_7",
+      title: "Urea Cycle (Ornithine Cycle)",
+      description: "Arrange the hepatic nitrogen-detoxification steps converting toxic ammonia into urea:",
+      steps: [
+        { id: "u1", text: "Carbamoyl phosphate synthetase I combines NH4+ and HCO3- in mitochondria", correctOrder: 1 },
+        { id: "u2", text: "Ornithine transcarbamylase condenses carbamoyl phosphate with ornithine to citrulline", correctOrder: 2 },
+        { id: "u3", text: "Argininosuccinate synthetase ligates citrulline with aspartate using ATP", correctOrder: 3 },
+        { id: "u4", text: "Argininosuccinate lyase cleaves argininosuccinate into arginine and fumarate", correctOrder: 4 },
+        { id: "u5", text: "Arginase hydrolyzes arginine to excrete urea and regenerate ornithine", correctOrder: 5 }
+      ]
+    },
+    {
+      id: "pathway_8",
+      title: "Calvin-Benson Cycle (C3 Carbon Fixation)",
+      description: "Order the chloroplast stroma reactions fixing atmospheric CO2 into triose phosphates:",
+      steps: [
+        { id: "cb1", text: "RuBisCO carboxylates ribulose-1,5-bisphosphate (RuBP) yielding two 3-PGA molecules", correctOrder: 1 },
+        { id: "cb2", text: "Phosphoglycerate kinase phosphorylates 3-PGA to 1,3-bisphosphoglycerate using ATP", correctOrder: 2 },
+        { id: "cb3", text: "GAPDH reduces 1,3-BPG to glyceraldehyde-3-phosphate (G3P) using NADPH", correctOrder: 3 },
+        { id: "cb4", text: "One net G3P exits the cycle for sucrose or starch biosynthesis", correctOrder: 4 },
+        { id: "cb5", text: "Transketolase and phosphoribulokinase regenerate RuBP from remaining trioses", correctOrder: 5 }
+      ]
+    },
+    {
+      id: "pathway_9",
+      title: "Fatty Acid Beta-Oxidation (Mitochondrial Matrix)",
+      description: "Arrange the steps breaking down long-chain fatty acids into acetyl-CoA:",
+      steps: [
+        { id: "fa1", text: "Acyl-CoA synthetase activates cytosolic fatty acid to fatty acyl-CoA", correctOrder: 1 },
+        { id: "fa2", text: "Carnitine shuttle (CPT-I & CPT-II) transports acyl group into mitochondrial matrix", correctOrder: 2 },
+        { id: "fa3", text: "Acyl-CoA dehydrogenase introduces a trans-double bond, generating FADH2", correctOrder: 3 },
+        { id: "fa4", text: "Enoyl-CoA hydratase & L-3-hydroxyacyl-CoA dehydrogenase produce NADH", correctOrder: 4 },
+        { id: "fa5", text: "Beta-ketothiolase cleaves 3-ketoacyl-CoA, releasing acetyl-CoA + shortened acyl-CoA", correctOrder: 5 }
+      ]
+    },
+    {
+      id: "pathway_10",
+      title: "Pentose Phosphate Pathway (PPP)",
+      description: "Order the cytosolic reactions generating NADPH and ribose-5-phosphate:",
+      steps: [
+        { id: "pp1", text: "Glucose-6-phosphate dehydrogenase (G6PD) oxidizes G6P, generating the first NADPH", correctOrder: 1 },
+        { id: "pp2", text: "6-Phosphogluconolactonase hydrolyzes the lactone ring to 6-phosphogluconate", correctOrder: 2 },
+        { id: "pp3", text: "6-Phosphogluconate dehydrogenase releases CO2 and second NADPH, forming ribulose-5-P", correctOrder: 3 },
+        { id: "pp4", text: "Ribose-5-phosphate isomerase converts ribulose-5-P into ribose-5-P for nucleotides", correctOrder: 4 },
+        { id: "pp5", text: "Transketolase and transaldolase convert excess pentoses back to F6P and G3P", correctOrder: 5 }
+      ]
+    },
+    {
+      id: "pathway_11",
+      title: "Prokaryotic DNA Replication Fork Progression",
+      description: "Arrange the enzymatic events at a bacterial chromosomal replication fork:",
+      steps: [
+        { id: "dr1", text: "DnaA initiator proteins bind oriC AT-rich 9-mer/13-mer repeats to melt duplex", correctOrder: 1 },
+        { id: "dr2", text: "DnaB helicase unwinds parental dsDNA while SSB stabilizes single strands", correctOrder: 2 },
+        { id: "dr3", text: "DnaG primase synthesizes short RNA primers with free 3'-OH ends", correctOrder: 3 },
+        { id: "dr4", text: "DNA Polymerase III holoenzyme extends leading strand and Okazaki fragments", correctOrder: 4 },
+        { id: "dr5", text: "DNA Polymerase I removes RNA primers via 5'->3' exonuclease and fills gaps", correctOrder: 5 },
+        { id: "dr6", text: "DNA Ligase seals phosphodiester nicks between adjacent Okazaki fragments", correctOrder: 6 }
+      ]
+    },
+    {
+      id: "pathway_12",
+      title: "Lac Operon Induction in E. coli",
+      description: "Order the dual positive and negative regulatory events activating lac transcription:",
+      steps: [
+        { id: "lo1", text: "Glucose depletion activates adenylate cyclase, elevating intracellular cAMP", correctOrder: 1 },
+        { id: "lo2", text: "cAMP binds catabolite activator protein (CAP/CRP), inducing conformational change", correctOrder: 2 },
+        { id: "lo3", text: "Intracellular allolactose binds the LacI tetrameric repressor protein", correctOrder: 3 },
+        { id: "lo4", text: "LacI repressor dissociates from the operator (lacO) site", correctOrder: 4 },
+        { id: "lo5", text: "CAP-cAMP recruits RNA Polymerase to transcribe polycistronic lacZYA mRNA", correctOrder: 5 }
+      ]
+    },
+    {
+      id: "pathway_13",
+      title: "Western Blot (Immunoblotting) Workflow",
+      description: "Arrange the laboratory steps for specific protein detection by immunoblotting:",
+      steps: [
+        { id: "wb1", text: "Lyse cells in RIPA buffer with protease inhibitors and quantify protein (BCA)", correctOrder: 1 },
+        { id: "wb2", text: "Separate denatured proteins by molecular weight using SDS-PAGE", correctOrder: 2 },
+        { id: "wb3", text: "Electrotransfer resolved protein bands onto PVDF or nitrocellulose membrane", correctOrder: 3 },
+        { id: "wb4", text: "Block non-specific binding sites on membrane using 5% BSA or non-fat milk", correctOrder: 4 },
+        { id: "wb5", text: "Probe with target-specific primary antibody followed by HRP-secondary antibody", correctOrder: 5 },
+        { id: "wb6", text: "Add ECL substrate and image chemiluminescent protein bands", correctOrder: 6 }
+      ]
+    },
+    {
+      id: "pathway_14",
+      title: "Sanger (Dideoxy) DNA Sequencing",
+      description: "Order the chain-termination sequencing workflow from template to chromatogram:",
+      steps: [
+        { id: "ss1", text: "Denature dsDNA template and anneal a single sequence-specific primer", correctOrder: 1 },
+        { id: "ss2", text: "DNA polymerase extends primer using dNTPs mixed with fluorescent ddNTPs", correctOrder: 2 },
+        { id: "ss3", text: "Random ddNTP incorporation (lacking 3'-OH) terminates strand elongation", correctOrder: 3 },
+        { id: "ss4", text: "Capillary electrophoresis resolves fluorescent fragments at 1-nt resolution", correctOrder: 4 },
+        { id: "ss5", text: "Laser detector reads dye peaks in order to call the 5'->3' base sequence", correctOrder: 5 }
+      ]
+    },
+    {
+      id: "pathway_15",
+      title: "Gluconeogenesis Bypass Reactions",
+      description: "Order the irreversible bypass steps synthesizing glucose from pyruvate:",
+      steps: [
+        { id: "gn1", text: "Pyruvate carboxylase converts mitochondrial pyruvate into oxaloacetate (OAA)", correctOrder: 1 },
+        { id: "gn2", text: "PEPCK decarboxylates and phosphorylates oxaloacetate into PEP using GTP", correctOrder: 2 },
+        { id: "gn3", text: "Fructose-1,6-bisphosphatase hydrolyzes F1,6BP to F6P (bypassing PFK-1)", correctOrder: 3 },
+        { id: "gn4", text: "Glucose-6-phosphatase in the ER lumen cleaves G6P into free glucose", correctOrder: 4 },
+        { id: "gn5", text: "Free glucose is exported from hepatocytes into bloodstream via GLUT2", correctOrder: 5 }
+      ]
     }
   ],
 
