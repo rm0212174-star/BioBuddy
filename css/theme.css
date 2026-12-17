@@ -1105,3 +1105,41 @@ p, span, li, dt, dd {
   border-color: #2DD4BF !important;
   color: #2DD4BF !important;
 }
+
+/* Practice Question Count Selector Pills (CSIR-NET & GATE XL Modal) */
+.subject-count-pill {
+  padding: 0.7rem 0.4rem;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-color, rgba(148, 163, 184, 0.35));
+  background: transparent;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: inherit;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.subject-count-pill:hover:not(:disabled) {
+  border-color: var(--color-primary, #0F9F91);
+  background: var(--color-primary-light, #E6F6F4);
+}
+
+.subject-count-pill.active {
+  border: 2px solid var(--color-primary, #0F9F91);
+  background: var(--color-primary-light, #E6F6F4);
+  color: var(--color-primary, #0F9F91);
+  box-shadow: 0 0 0 2px var(--color-primary-subtle, rgba(15, 159, 145, 0.18));
+}
+
+[data-theme="night"] .subject-count-pill:hover:not(:disabled),
+[data-theme="dark"] .subject-count-pill:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="night"] .subject-count-pill.active,
+[data-theme="dark"] .subject-count-pill.active {
+  border: 1.5px solid #e2e8f0;
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  box-shadow: none;
+}

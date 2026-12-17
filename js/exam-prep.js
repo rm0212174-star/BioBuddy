@@ -1368,8 +1368,7 @@
               const active = c === selectedCount;
               return `
                 <button type="button" class="subject-count-pill ${active ? 'active' : ''}" data-qcount="${c}" ${disabled ? 'disabled' : ''}
-                  style="padding:0.7rem 0.4rem; border-radius:10px; border:1.5px solid ${active ? 'var(--accent-primary, #e2e8f0)' : 'var(--border-color, rgba(148,163,184,0.3))'};
-                  background:${active ? 'var(--accent-soft, rgba(255,255,255,0.12))' : 'transparent'}; font-weight:700; font-size:0.95rem; cursor:${disabled ? 'not-allowed' : 'pointer'}; color:inherit;">
+                  style="cursor:${disabled ? 'not-allowed' : 'pointer'};">
                   ${c}<span style="display:block; font-size:0.72rem; font-weight:500; opacity:0.8;">Qs</span>
                 </button>
               `;
@@ -1399,8 +1398,6 @@
           overlay.querySelectorAll('.subject-count-pill').forEach(p => {
             const isSel = Number(p.getAttribute('data-qcount')) === selectedCount;
             p.classList.toggle('active', isSel);
-            p.style.borderColor = isSel ? 'var(--accent-primary, #e2e8f0)' : 'var(--border-color, rgba(148,163,184,0.3))';
-            p.style.background = isSel ? 'var(--accent-soft, rgba(255,255,255,0.12))' : 'transparent';
           });
           startBtn.textContent = `Start ${selectedCount}-Question Practice \u2192`;
         });
