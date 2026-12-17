@@ -165,7 +165,7 @@
   <script src="js/theme-engine.js?v=4.2.1"></script>
 
   <!-- BioBuddy Standard Theme & Global Stylesheets (Theme stylesheet loaded last for highest cascade precedence) -->
-  <link rel="stylesheet" href="css/style.css?v=4.3.9">
+  <link rel="stylesheet" href="css/style.css?v=4.4.0">
   <link rel="stylesheet" href="css/study-material.css?v=4.1.2">
   <link rel="stylesheet" href="css/theme.css?v=4.3.0">
 
@@ -742,7 +742,7 @@
                   <span class="chip-icon" data-lucide="microscope" aria-hidden="true"></span> 30 Lab Instruments
                 </span>
                 <span class="hero-chip" style="cursor:pointer;" data-nav="diagrams">
-                  <span class="chip-icon" data-lucide="layers" aria-hidden="true"></span> 30 Scientific Diagrams
+                  <span class="chip-icon" data-lucide="layers" aria-hidden="true"></span> 56 Scientific Diagrams
                 </span>
                 <span class="hero-chip" style="cursor:pointer;" data-nav="question-bank">
                   <span class="chip-icon" data-lucide="book-open" aria-hidden="true"></span> 24 Subject Modules
@@ -801,6 +801,39 @@
 
           <!-- Quick Access Dock -->
           <div class="quick-access-grid">
+            <!-- Row 1: Learning -->
+            <button class="quick-hub-btn" id="dockStudyMaterialBtn" type="button" data-nav="study-material" title="Postgraduate MSc Biotechnology Study Material Library">
+              <span class="quick-hub-icon" data-lucide="graduation-cap"></span>
+              <span class="quick-hub-name">Study Materials</span>
+              <span class="quick-hub-sub">24 Subjects</span>
+            </button>
+            <button class="quick-hub-btn" id="dockLibraryBtn" type="button" data-nav="library" title="Biotechnology Learning Library &amp; Technical Guides">
+              <span class="quick-hub-icon" data-lucide="book-open-check"></span>
+              <span class="quick-hub-name">Learning Library</span>
+              <span class="quick-hub-sub">6 Guides</span>
+            </button>
+            <button class="quick-hub-btn" id="dockAiBtn" type="button" data-nav="ask-ai">
+              <span class="quick-hub-icon" data-lucide="bot"></span>
+              <span class="quick-hub-name">AI Assistant</span>
+              <span class="quick-hub-sub">Academic AI Tutor</span>
+            </button>
+            <button class="quick-hub-btn" id="dockQuestionBankBtn" type="button" data-nav="question-bank">
+              <span class="quick-hub-icon" data-lucide="book-open"></span>
+              <span class="quick-hub-name">Question Bank</span>
+              <span class="quick-hub-sub">24 Subjects</span>
+            </button>
+
+            <!-- Row 2: Exam Preparation & Practical Learning -->
+            <button class="quick-hub-btn" id="dockExamPrepBtn" type="button" data-nav="exam-prep" title="GATE XL &amp; CSIR NET — PYQs, custom tests, mock exams &amp; progress">
+              <span class="quick-hub-icon" data-lucide="graduation-cap"></span>
+              <span class="quick-hub-name">Exam Preparation</span>
+              <span class="quick-hub-sub">GATE XL &amp; CSIR NET</span>
+            </button>
+            <button class="quick-hub-btn" id="dockArcadeBtn" type="button" data-nav="arcade">
+              <span class="quick-hub-icon" data-lucide="gamepad-2"></span>
+              <span class="quick-hub-name">Puzzle Arcade</span>
+              <span class="quick-hub-sub">4 Science Games</span>
+            </button>
             <button class="quick-hub-btn" id="dockEquipmentBtn" type="button" data-nav="equipment">
               <span class="quick-hub-icon" data-lucide="flask-conical"></span>
               <span class="quick-hub-name">Lab Equipment</span>
@@ -811,31 +844,8 @@
               <span class="quick-hub-name">Scientific Diagrams</span>
               <span class="quick-hub-sub">56 Diagrams</span>
             </button>
-            <button class="quick-hub-btn" id="dockQuestionBankBtn" type="button" data-nav="question-bank">
-              <span class="quick-hub-icon" data-lucide="book-open"></span>
-              <span class="quick-hub-name">Question Bank</span>
-              <span class="quick-hub-sub">24 Subjects</span>
-            </button>
-            <button class="quick-hub-btn" id="dockExamPrepBtn" type="button" data-nav="exam-prep" title="GATE XL &amp; CSIR NET — PYQs, custom tests, mock exams &amp; progress">
-              <span class="quick-hub-icon" data-lucide="graduation-cap"></span>
-              <span class="quick-hub-name">Exam Preparation</span>
-              <span class="quick-hub-sub">GATE XL &amp; CSIR NET</span>
-            </button>
-            <button class="quick-hub-btn" id="dockResearchBtn" type="button" data-nav="research-finder">
-              <span class="quick-hub-icon" data-lucide="search"></span>
-              <span class="quick-hub-name">Research Finder</span>
-              <span class="quick-hub-sub">Europe PMC &amp; Crossref</span>
-            </button>
-            <button class="quick-hub-btn" id="dockArcadeBtn" type="button" data-nav="arcade">
-              <span class="quick-hub-icon" data-lucide="gamepad-2"></span>
-              <span class="quick-hub-name">Puzzle Arcade</span>
-              <span class="quick-hub-sub">4 Science Games</span>
-            </button>
-            <button class="quick-hub-btn" id="dockCareerBtn" type="button" data-nav="career">
-              <span class="quick-hub-icon" data-lucide="briefcase"></span>
-              <span class="quick-hub-name">Career Hub</span>
-              <span class="quick-hub-sub">Jobs &amp; PhD</span>
-            </button>
+
+            <!-- Row 3: Bioinformatics & Research -->
             <button class="quick-hub-btn" id="dockBioinformaticsBtn" type="button" data-nav="bioinformatics" title="Bioinformatics Hub: BLAST, NCBI &amp; Phylogenetic Tree">
               <span class="quick-hub-icon" data-lucide="git-branch"></span>
               <span class="quick-hub-name">Bioinformatics</span>
@@ -846,6 +856,18 @@
               <span class="quick-hub-name">Sequence Lab</span>
               <span class="quick-hub-sub">FASTA &amp; BLAST</span>
             </button>
+            <button class="quick-hub-btn" id="dockResearchBtn" type="button" data-nav="research-finder">
+              <span class="quick-hub-icon" data-lucide="search"></span>
+              <span class="quick-hub-name">Research Finder</span>
+              <span class="quick-hub-sub">Europe PMC &amp; Crossref</span>
+            </button>
+            <button class="quick-hub-btn" id="dockMultiomicsBtn" type="button" data-nav="multiomics">
+              <span class="quick-hub-icon" data-lucide="activity"></span>
+              <span class="quick-hub-name">Multiomics Studio</span>
+              <span class="quick-hub-sub">RNA-seq &amp; Systems</span>
+            </button>
+
+            <!-- Row 4: Scientific & Productivity Tools -->
             <button class="quick-hub-btn" id="dockGraphStudioBtn" type="button" data-nav="graph-studio">
               <span class="quick-hub-icon" data-lucide="line-chart"></span>
               <span class="quick-hub-name">Graph Studio</span>
@@ -856,25 +878,22 @@
               <span class="quick-hub-name">BioExcel</span>
               <span class="quick-hub-sub">Dilutions &amp; Molarity</span>
             </button>
-            <button class="quick-hub-btn" id="dockAiBtn" type="button" data-nav="ask-ai">
-              <span class="quick-hub-icon" data-lucide="bot"></span>
-              <span class="quick-hub-name">AI Assistant</span>
-              <span class="quick-hub-sub">Academic AI Tutor</span>
-            </button>
-            <button class="quick-hub-btn" id="dockLeaderboardBtn" type="button" data-nav="leaderboard">
-              <span class="quick-hub-icon" data-lucide="trophy"></span>
-              <span class="quick-hub-name">Leaderboard</span>
-              <span class="quick-hub-sub">Top Scholars</span>
-            </button>
-            <button class="quick-hub-btn" id="dockMultiomicsBtn" type="button" data-nav="multiomics">
-              <span class="quick-hub-icon" data-lucide="activity"></span>
-              <span class="quick-hub-name">Multiomics Studio</span>
-              <span class="quick-hub-sub">RNA-seq &amp; Systems</span>
-            </button>
             <button class="quick-hub-btn" id="dockElnBtn" type="button" data-nav="eln">
               <span class="quick-hub-icon" data-lucide="clipboard-list"></span>
               <span class="quick-hub-name">Lab Notebook</span>
               <span class="quick-hub-sub">Electronic Records</span>
+            </button>
+            <button class="quick-hub-btn" id="dockCareerBtn" type="button" data-nav="career">
+              <span class="quick-hub-icon" data-lucide="briefcase"></span>
+              <span class="quick-hub-name">Career Hub</span>
+              <span class="quick-hub-sub">Jobs &amp; PhD</span>
+            </button>
+
+            <!-- Row 5: Community -->
+            <button class="quick-hub-btn" id="dockLeaderboardBtn" type="button" data-nav="leaderboard">
+              <span class="quick-hub-icon" data-lucide="trophy"></span>
+              <span class="quick-hub-name">Leaderboard</span>
+              <span class="quick-hub-sub">Top Scholars</span>
             </button>
           </div>
 
