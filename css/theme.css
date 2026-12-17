@@ -1143,3 +1143,137 @@ p, span, li, dt, dd {
   color: #ffffff;
   box-shadow: none;
 }
+
+/* AI Assistant Image & Document Upload UI */
+.ai-attach-btn {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--bg-app);
+  color: var(--text-main);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.ai-attach-btn:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.ai-attach-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ai-attachment-preview-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.6rem 1.5rem 0.25rem 1.5rem;
+  border-top: 1px solid var(--border-color);
+  background: var(--bg-surface);
+}
+
+.ai-attach-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.55rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-app);
+  color: var(--text-main);
+  font-size: 0.78rem;
+  max-width: 240px;
+}
+
+.ai-attach-chip img {
+  width: 28px;
+  height: 28px;
+  object-fit: cover;
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+
+.ai-attach-chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.ai-attach-chip-remove {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0 0.15rem;
+}
+
+.ai-attach-chip-remove:hover {
+  color: #ef4444;
+}
+
+.ai-msg-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 0.5rem;
+}
+
+.ai-msg-attach-img {
+  max-width: 180px;
+  max-height: 140px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  object-fit: cover;
+  display: block;
+}
+
+.ai-msg-attach-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+#view-ask-ai.ai-drag-over .ai-chat-input-bar {
+  outline: 2px dashed var(--color-primary);
+  outline-offset: -4px;
+}
+
+[data-theme="night"] .ai-attach-btn,
+[data-theme="dark"] .ai-attach-btn {
+  background: #141414;
+  border-color: #292929;
+  color: #e5e7eb;
+}
+
+[data-theme="night"] .ai-attach-btn:hover:not(:disabled),
+[data-theme="dark"] .ai-attach-btn:hover:not(:disabled) {
+  background: #1f1f1f;
+  border-color: #525252;
+  color: #ffffff;
+}
+
+@media (max-width: 640px) {
+  .ai-attachment-preview-bar {
+    padding: 0.5rem 0.75rem 0.25rem 0.75rem;
+  }
+  .ai-attach-btn {
+    width: 44px;
+    height: 44px;
+  }
+}

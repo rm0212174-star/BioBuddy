@@ -1581,6 +1581,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnClearAiChat = document.getElementById('btnClearAiChat');
   const aiStopBtn = document.getElementById('aiStopBtn');
   const aiSendBtn = document.getElementById('aiSendBtn');
+  const aiAttachBtn = document.getElementById('aiAttachBtn');
+  const aiFileInput = document.getElementById('aiFileInput');
+  const aiAttachmentPreviewBar = document.getElementById('aiAttachmentPreviewBar');
+  const viewAskAi = document.getElementById('view-ask-ai');
+  let pendingAiAttachments = [];
   const aiConfigModal = document.getElementById('aiConfigModal');
   const closeAiConfigBtn = document.getElementById('closeAiConfigBtn');
   const cfgModelSelect = document.getElementById('cfgModelSelect');
@@ -2034,15 +2039,201 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  function renderAiAttachmentPreviews() {
+    if (!aiAttachmentPreviewBar) return;
+    if (!pendingAiAttachments.length) {
+      aiAttachmentPreviewBar.innerHTML = '';
+      aiAttachmentPreviewBar.style.display = 'none';
+      return;
+    }
+    aiAttachmentPreviewBar.style.display = 'flex';
+    aiAttachmentPreviewBar.innerHTML = '';
+    pendingAiAttachments.forEach((att, idx) => {
+      const chip = document.createElement('div');
+      chip.className = 'ai-attach-chip';
+      if (att.previewUrl) {
+        const img = document.createElement('img');
+        img.src = att.previewUrl;
+        img.alt = att.name;
+        chip.appendChild(img);
+      } else {
+        const badge = document.createElement('span');
+        badge.textContent = att.mimeType === 'application/pdf' ? '📄' : '📎';
+        chip.appendChild(badge);
+      }
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'ai-attach-chip-name';
+      nameSpan.textContent = att.name;
+      nameSpan.title = att.name;
+      chip.appendChild(nameSpan);
+
+      const rmBtn = document.createElement('button');
+      rmBtn.type = 'button';
+      rmBtn.className = 'ai-attach-chip-remove';
+      rmBtn.setAttribute('aria-label', `Remove ${att.name}`);
+      rmBtn.innerHTML = '&times;';
+      rmBtn.addEventListener('click', () => {
+        pendingAiAttachments.splice(idx, 1);
+        renderAiAttachmentPreviews();
+      });
+      chip.appendChild(rmBtn);
+      aiAttachmentPreviewBar.appendChild(chip);
+    });
+  }
+
+  function compressImageFileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error(`Could not read ${file.name}`));
+      reader.onload = () => {
+        const dataUrl = String(reader.result || '');
+        const isGif = file.type === 'image/gif';
+        if (isGif || file.size <= 1.2 * 1024 * 1024) {
+          const base64 = dataUrl.split(',')[1] || '';
+          return resolve({ mimeType: file.type || 'image/png', data: base64, previewUrl: dataUrl });
+        }
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1600;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            const ratio = Math.min(maxDim / width, maxDim / height);
+            width = Math.round(width * ratio);
+            height = Math.round(height * ratio);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          const outMime = 'image/jpeg';
+          const compressedUrl = canvas.toDataURL(outMime, 0.85);
+          resolve({ mimeType: outMime, data: compressedUrl.split(',')[1] || '', previewUrl: compressedUrl });
+        };
+        img.onerror = () => {
+          const base64 = dataUrl.split(',')[1] || '';
+          resolve({ mimeType: file.type || 'image/png', data: base64, previewUrl: dataUrl });
+        };
+        img.src = dataUrl;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function processAiFiles(fileList) {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+
+    const textExts = ['.txt', '.md', '.csv', '.tsv', '.json', '.fasta', '.fa', '.fna', '.faa', '.gb', '.gbk', '.nwk', '.tree', '.py', '.r', '.xml'];
+
+    for (const file of files) {
+      if (pendingAiAttachments.length >= 3) {
+        showToast('You can attach up to 3 files per message.', 'ℹ️');
+        break;
+      }
+      const lowerName = (file.name || '').toLowerCase();
+      const isImage = file.type.startsWith('image/');
+      const isPdf = file.type === 'application/pdf' || lowerName.endsWith('.pdf');
+      const isText = file.type.startsWith('text/') || textExts.some(ext => lowerName.endsWith(ext));
+
+      if (!isImage && !isPdf && !isText) {
+        showToast(`Unsupported file "${file.name}". Use images, PDF, FASTA, CSV, TXT, or JSON.`, '⚠️');
+        continue;
+      }
+
+      if (isPdf && file.size > 4 * 1024 * 1024) {
+        showToast(`PDF "${file.name}" is larger than 4 MB. Please use a smaller PDF.`, '⚠️');
+        continue;
+      }
+      if (isImage && file.size > 15 * 1024 * 1024) {
+        showToast(`Image "${file.name}" is larger than 15 MB.`, '⚠️');
+        continue;
+      }
+
+      try {
+        if (isImage) {
+          const processed = await compressImageFileToBase64(file);
+          pendingAiAttachments.push({
+            name: file.name || 'image.png',
+            mimeType: processed.mimeType,
+            data: processed.data,
+            previewUrl: processed.previewUrl
+          });
+        } else if (isPdf) {
+          const base64 = await new Promise((resolve, reject) => {
+            const r = new FileReader();
+            r.onerror = () => reject(new Error(`Failed to read ${file.name}`));
+            r.onload = () => resolve(String(r.result || '').split(',')[1] || '');
+            r.readAsDataURL(file);
+          });
+          pendingAiAttachments.push({
+            name: file.name,
+            mimeType: 'application/pdf',
+            data: base64
+          });
+        } else {
+          const textContent = await new Promise((resolve, reject) => {
+            const r = new FileReader();
+            r.onerror = () => reject(new Error(`Failed to read ${file.name}`));
+            r.onload = () => resolve(String(r.result || '').slice(0, 25000));
+            r.readAsText(file);
+          });
+          if (!textContent.trim()) {
+            showToast(`File "${file.name}" is empty.`, 'ℹ️');
+            continue;
+          }
+          pendingAiAttachments.push({
+            name: file.name,
+            mimeType: file.type || 'text/plain',
+            textContent
+          });
+        }
+      } catch (err) {
+        showToast(err.message || `Could not attach ${file.name}`, '⚠️');
+      }
+    }
+    renderAiAttachmentPreviews();
+  }
+
+  if (aiAttachBtn && aiFileInput) {
+    aiAttachBtn.addEventListener('click', () => {
+      if (isAiGenerating) return;
+      aiFileInput.click();
+    });
+    aiFileInput.addEventListener('change', async (e) => {
+      await processAiFiles(e.target.files);
+      aiFileInput.value = '';
+    });
+  }
+
+  if (viewAskAi) {
+    viewAskAi.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      viewAskAi.classList.add('ai-drag-over');
+    });
+    viewAskAi.addEventListener('dragleave', (e) => {
+      if (!viewAskAi.contains(e.relatedTarget)) {
+        viewAskAi.classList.remove('ai-drag-over');
+      }
+    });
+    viewAskAi.addEventListener('drop', async (e) => {
+      e.preventDefault();
+      viewAskAi.classList.remove('ai-drag-over');
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        await processAiFiles(e.dataTransfer.files);
+      }
+    });
+  }
+
   if (aiChatForm) {
     aiChatForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const prompt = (aiInputText ? aiInputText.value : '').trim();
-      if (prompt) {
+      if (prompt || pendingAiAttachments.length > 0) {
         submitAiQuestion(prompt);
       } else {
         if (aiInputText) aiInputText.focus();
-        showToast('Please type a scientific question.', 'ℹ️');
+        showToast('Please type a scientific question or attach a file.', 'ℹ️');
       }
     });
   }
@@ -2062,14 +2253,26 @@ document.addEventListener('DOMContentLoaded', () => {
       aiInputText.style.height = Math.min(aiInputText.scrollHeight, 140) + 'px';
     });
 
+    aiInputText.addEventListener('paste', async (e) => {
+      const items = e.clipboardData && e.clipboardData.items ? Array.from(e.clipboardData.items) : [];
+      const pastedFiles = items
+        .filter(item => item.kind === 'file')
+        .map(item => item.getAsFile())
+        .filter(Boolean);
+      if (pastedFiles.length > 0) {
+        e.preventDefault();
+        await processAiFiles(pastedFiles);
+      }
+    });
+
     aiInputText.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
         const prompt = aiInputText.value.trim();
-        if (prompt) {
+        if (prompt || pendingAiAttachments.length > 0) {
           submitAiQuestion(prompt);
         } else {
-          showToast('Please type a scientific question.', 'ℹ️');
+          showToast('Please type a scientific question or attach a file.', 'ℹ️');
         }
       }
     });
@@ -2083,6 +2286,11 @@ document.addEventListener('DOMContentLoaded', () => {
   async function submitAiQuestion(prompt, options = {}) {
     const isRetry = Boolean(options.isRetry);
     const errorBubbleEl = options.errorBubbleEl || null;
+    const attachmentsToSend = Array.isArray(options.attachments)
+      ? options.attachments
+      : (!isRetry ? pendingAiAttachments.slice() : []);
+    const trimmedPrompt = typeof prompt === 'string' ? prompt.trim() : '';
+    const displayPrompt = trimmedPrompt || (attachmentsToSend.length > 0 ? `Analyze attached file${attachmentsToSend.length > 1 ? 's' : ''}` : '');
 
     if (!window.BioBuddyAuth || !window.BioBuddyAuth.isAuthenticated()) {
       promptProtectedFeatureVerification('askAi');
@@ -2095,7 +2303,7 @@ document.addEventListener('DOMContentLoaded', () => {
         isAiGenerating = false;
       }
     }
-    if (!aiAssistant || !prompt || isAiGenerating || aiAssistant.isRequestInProgress) return;
+    if (!aiAssistant || (!trimmedPrompt && attachmentsToSend.length === 0) || isAiGenerating || aiAssistant.isRequestInProgress) return;
     window._isAiGeneratingSince = Date.now();
 
     const curAllowance = (typeof aiAssistant.getAllowance === 'function') ? aiAssistant.getAllowance() : null;
@@ -2106,6 +2314,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     
     isAiGenerating = true;
+    if (!isRetry) {
+      pendingAiAttachments = [];
+      renderAiAttachmentPreviews();
+    }
     if (aiInputText) {
       if (!isRetry) {
         aiInputText.value = '';
@@ -2113,6 +2325,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       aiInputText.disabled = true;
     }
+    if (aiAttachBtn) aiAttachBtn.disabled = true;
 
     // Immediately disable submit controls to prevent duplicate parallel clicks
     if (aiSendBtn) {
@@ -2129,18 +2342,40 @@ document.addEventListener('DOMContentLoaded', () => {
     // Only append user bubble and save to history on new inquiries, never on retries
     let convId = null;
     if (!isRetry) {
-      appendAiMessage('user', prompt);
+      const userBubbleEl = appendAiMessage('user', displayPrompt);
+      if (userBubbleEl && attachmentsToSend.length > 0) {
+        const attachWrap = document.createElement('div');
+        attachWrap.className = 'ai-msg-attachments';
+        attachmentsToSend.forEach(att => {
+          if (att.previewUrl) {
+            const img = document.createElement('img');
+            img.src = att.previewUrl;
+            img.alt = att.name;
+            img.className = 'ai-msg-attach-img';
+            attachWrap.appendChild(img);
+          } else {
+            const fileBadge = document.createElement('span');
+            fileBadge.className = 'ai-msg-attach-file';
+            fileBadge.textContent = `${att.mimeType === 'application/pdf' ? '📄' : '📎'} ${att.name}`;
+            attachWrap.appendChild(fileBadge);
+          }
+        });
+        userBubbleEl.prepend(attachWrap);
+      }
 
       convId = window.BioBuddyAiHistory ? window.BioBuddyAiHistory.getActiveConversationId() : null;
       if (!convId && window.BioBuddyAiHistory) {
         try {
-          const newConv = await window.BioBuddyAiHistory.createConversation(prompt);
+          const newConv = await window.BioBuddyAiHistory.createConversation(displayPrompt);
           if (newConv) convId = newConv.id;
         } catch (_) {}
       }
 
       if (window.BioBuddyAiHistory && convId) {
-        window.BioBuddyAiHistory.saveMessage(convId, 'user', prompt).catch(() => {});
+        const historyLabel = attachmentsToSend.length > 0
+          ? `${displayPrompt} [${attachmentsToSend.map(a => a.name).join(', ')}]`
+          : displayPrompt;
+        window.BioBuddyAiHistory.saveMessage(convId, 'user', historyLabel).catch(() => {});
       }
     } else {
       convId = window.BioBuddyAiHistory ? window.BioBuddyAiHistory.getActiveConversationId() : null;
@@ -2170,7 +2405,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let rawStreamedText = '';
 
     try {
-      const res = await aiAssistant.ask(prompt, {
+      const res = await aiAssistant.ask(trimmedPrompt, {
+        attachments: attachmentsToSend,
         onChunk: (chunk, accumulated) => {
           if (aiTypingIndicator) aiTypingIndicator.style.display = 'none';
           if (!assistantBubble) {
@@ -2335,7 +2571,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const curAllowance = aiAssistant && typeof aiAssistant.getAllowance === 'function' ? aiAssistant.getAllowance() : null;
         if (!curAllowance || curAllowance.remaining > 0 || curAllowance.allowed !== false) {
           aiInputText.disabled = false;
+          if (aiAttachBtn) aiAttachBtn.disabled = false;
         }
+      } else if (aiAttachBtn) {
+        aiAttachBtn.disabled = false;
       }
       if (aiAssistant && typeof aiAssistant.getAllowance === 'function') {
         updateAiAllowanceUI(aiAssistant.getAllowance());

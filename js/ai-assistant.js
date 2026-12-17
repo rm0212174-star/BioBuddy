@@ -560,10 +560,12 @@ Final answer: **0.50 M NaCl**
      * @returns {Promise<{text: string, isLive: boolean, isDailyQuota?: boolean, retryable?: boolean, offlineGuide?: boolean, requiresSetup?: boolean}>}
      */
     async ask(prompt, options = {}) {
-      const trimmed = prompt.trim();
-      if (!trimmed) {
-        throw new Error('Please enter a scientific question.');
+      const attachments = Array.isArray(options?.attachments) ? options.attachments : [];
+      const rawText = typeof prompt === 'string' ? prompt.trim() : '';
+      if (!rawText && attachments.length === 0) {
+        throw new Error('Please enter a scientific question or attach a file.');
       }
+      const trimmed = rawText || 'Please analyze the attached file(s) and explain the scientific details clearly.';
 
       const onChunk = typeof options?.onChunk === 'function' ? options.onChunk : null;
 
@@ -599,7 +601,7 @@ Final answer: **0.50 M NaCl**
 
         // Short-circuit if daily quota was already confirmed exhausted
         if (this.isDailyQuotaExhausted()) {
-          const curated = this.findOfflineTopic(trimmed);
+          const curated = attachments.length === 0 ? this.findOfflineTopic(trimmed) : null;
           if (curated) {
             const responseText = `${curated.content}\n\n---\n*💡 **Curated Biotechnology Library:** This answer is served from BioBuddy's offline educational repository while daily Gemini API quota is paused.*`;
             this.history.push({ role: 'model', parts: [{ text: responseText }] });
@@ -624,7 +626,8 @@ Final answer: **0.50 M NaCl**
         if (this.serverStatus.online && this.serverStatus.configured) {
           const controller = new AbortController();
           this.activeAbortController = controller;
-          const timeoutId = setTimeout(() => controller.abort(), 28000); // 28s client timeout
+          const timeoutMs = attachments.length > 0 ? 55000 : 28000;
+          const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
           try {
             const headers = {
@@ -657,6 +660,13 @@ Final answer: **0.50 M NaCl**
               return m;
             });
 
+            const payloadAttachments = attachments.slice(0, 3).map(att => ({
+              name: att.name,
+              mimeType: att.mimeType,
+              ...(att.data ? { data: att.data } : {}),
+              ...(att.textContent ? { textContent: att.textContent } : {})
+            }));
+
             const response = await fetch(`${this.apiBaseUrl}/api/ai/chat`, {
               method: 'POST',
               headers,
@@ -666,7 +676,8 @@ Final answer: **0.50 M NaCl**
                 userId: userId,
                 sessionId: getClientSessionId(),
                 stream: Boolean(onChunk),
-                history: safeHistory
+                history: safeHistory,
+                ...(payloadAttachments.length > 0 ? { attachments: payloadAttachments } : {})
               }),
               signal: controller.signal
             });

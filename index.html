@@ -167,7 +167,7 @@
   <!-- BioBuddy Standard Theme & Global Stylesheets (Theme stylesheet loaded last for highest cascade precedence) -->
   <link rel="stylesheet" href="css/style.css?v=4.4.2">
   <link rel="stylesheet" href="css/study-material.css?v=4.1.2">
-  <link rel="stylesheet" href="css/theme.css?v=4.3.1">
+  <link rel="stylesheet" href="css/theme.css?v=4.3.2">
 
   <!-- KaTeX for Scientific Formula and Equation Rendering (non-render-blocking) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" media="print" onload="this.media='all'">
@@ -3182,7 +3182,24 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
                   <span id="aiAllowanceResetTime" style="display:block; font-size:0.8rem; color:var(--text-muted); margin-top:0.25rem;">Next reset: Midnight IST (Asia/Kolkata)</span>
                 </div>
               </div>
+              <div id="aiAttachmentPreviewBar" class="ai-attachment-preview-bar" style="display:none;" aria-live="polite"></div>
               <form class="ai-chat-input-bar" id="aiChatForm">
+                <input
+                  type="file"
+                  id="aiFileInput"
+                  multiple
+                  accept="image/png,image/jpeg,image/webp,image/gif,application/pdf,.txt,.md,.csv,.tsv,.json,.fasta,.fa,.fna,.faa,.gb,.gbk,.nwk,.tree,.py,.r,.xml"
+                  style="display:none;"
+                />
+                <button
+                  type="button"
+                  class="ai-attach-btn"
+                  id="aiAttachBtn"
+                  title="Attach image, PDF, or document (max 3 files)"
+                  aria-label="Attach image or document"
+                >
+                  <i data-lucide="paperclip" class="btn-icon"></i>
+                </button>
                 <div class="ai-input-wrap">
                   <textarea 
                     id="aiInputText" 
@@ -4258,7 +4275,7 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
   <script src="js/graph-studio.js?v=2.5.0"></script>
   <script src="js/bio-excel.js?v=2.5.0"></script>
   <script src="js/ai-history.js?v=2.6.0"></script>
-  <script src="js/ai-assistant.js?v=3.2.0"></script>
+  <script src="js/ai-assistant.js?v=3.2.1"></script>
   <script src="js/multiomics-studio.js?v=2.7.0"></script>
   <script src="js/lab-notebook.js?v=2.7.0"></script>
   <script src="js/exam-data.js?v=3.0.0"></script>
@@ -4275,7 +4292,7 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
   <script src="js/study-material/chapters-pack-med-imm.js?v=2.1.0"></script>
   <script src="js/study-material/chapters-pack-app-agri.js?v=2.1.0"></script>
   <script src="js/study-material/study-material-engine.js?v=2.0.0"></script>
-  <script src="js/app.js?v=3.9.15"></script>
+  <script src="js/app.js?v=3.9.16"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {

@@ -69,6 +69,15 @@ const PUBLIC_DIR = __dirname;
 const RATE_LIMIT_PER_MINUTE = parseInt(process.env.RATE_LIMIT_PER_MINUTE, 10) || 15;
 const MAX_PROMPT_LENGTH = parseInt(process.env.MAX_PROMPT_LENGTH, 10) || 3000;
 const MAX_PAYLOAD_BYTES = 100 * 1024; // 100 KB max request body
+const MAX_AI_UPLOAD_PAYLOAD_BYTES = 8 * 1024 * 1024; // 8 MB max request body for AI image/PDF/document uploads
+const ALLOWED_AI_INLINE_MIME_TYPES = new Set([
+  'image/png',
+  'image/jpeg',
+  'image/jpg',
+  'image/webp',
+  'image/gif',
+  'application/pdf'
+]);
 
 const ALLOWED_MODELS = [
   'gemini-2.5-flash-lite',
@@ -806,17 +815,18 @@ function getClientIp(req) {
 }
 
 // --- 4. Request Body Parser ---
-function parseJsonBody(req) {
+function parseJsonBody(req, maxBytes = MAX_PAYLOAD_BYTES) {
   if (req && req.body && typeof req.body === 'object') {
     return Promise.resolve(req.body);
   }
+  const limit = Number.isFinite(maxBytes) && maxBytes > 0 ? maxBytes : MAX_PAYLOAD_BYTES;
   return new Promise((resolve, reject) => {
     let raw = '';
     let bytesReceived = 0;
 
     req.on('data', chunk => {
       bytesReceived += chunk.length;
-      if (bytesReceived > MAX_PAYLOAD_BYTES) {
+      if (bytesReceived > limit) {
         req.destroy();
         const err = new Error('PAYLOAD_TOO_LARGE');
         err.statusCode = 413;
@@ -1591,7 +1601,7 @@ async function handleChat(req, res) {
 
   let body;
   try {
-    body = await parseJsonBody(req);
+    body = await parseJsonBody(req, MAX_AI_UPLOAD_PAYLOAD_BYTES);
   } catch (err) {
     if (err.statusCode === 413) {
       return sendJson(req, res, 413, {
@@ -1680,31 +1690,82 @@ async function handleChat(req, res) {
   res.on('error', releaseLock);
 
   try {
-    // Validate prompt
+    // Validate optional multimodal attachments (images, PDFs, text/bioinformatics files)
+    const rawAttachments = Array.isArray(body.attachments) ? body.attachments : [];
+    if (rawAttachments.length > 3) {
+      return sendJson(req, res, 400, {
+        ok: false,
+        error: 'TOO_MANY_ATTACHMENTS',
+        message: 'You can attach up to 3 files per message.'
+      });
+    }
+
+    const attachmentParts = [];
+    for (const att of rawAttachments) {
+      if (!att || typeof att !== 'object') continue;
+      const safeName = String(att.name || 'attachment').replace(/[\r\n<>]/g, '').slice(0, 120);
+      let mime = String(att.mimeType || '').toLowerCase().trim();
+      if (mime === 'image/jpg') mime = 'image/jpeg';
+
+      if (typeof att.data === 'string' && att.data.length > 0) {
+        if (!ALLOWED_AI_INLINE_MIME_TYPES.has(mime)) {
+          return sendJson(req, res, 400, {
+            ok: false,
+            error: 'UNSUPPORTED_FILE_TYPE',
+            message: `Unsupported binary file type "${mime || 'unknown'}". Supported types: PNG, JPEG, WEBP, GIF, PDF, and text/FASTA/CSV/JSON documents.`
+          });
+        }
+        const cleanBase64 = att.data.replace(/^data:[^;]+;base64,/i, '').replace(/\s+/g, '');
+        if (cleanBase64.length > 5.8 * 1024 * 1024) {
+          return sendJson(req, res, 413, {
+            ok: false,
+            error: 'ATTACHMENT_TOO_LARGE',
+            message: `File "${safeName}" exceeds the maximum size limit (~4 MB).`
+          });
+        }
+        attachmentParts.push({
+          inlineData: {
+            mimeType: mime,
+            data: cleanBase64
+          }
+        });
+      } else if (typeof att.textContent === 'string' && att.textContent.length > 0) {
+        const clippedText = att.textContent.slice(0, 25000);
+        attachmentParts.push({
+          text: `\n\n[Attached Document: ${safeName}]\n\`\`\`\n${clippedText}\n\`\`\``
+        });
+      }
+    }
+
+    // Validate prompt (may be empty only when at least one attachment is provided)
     const rawPrompt = typeof body.prompt === 'string'
       ? body.prompt.trim()
       : (typeof body.message === 'string' ? body.message.trim() : '');
-    if (!rawPrompt) {
+    if (!rawPrompt && attachmentParts.length === 0) {
       return sendJson(req, res, 400, {
         ok: false,
         error: 'EMPTY_PROMPT',
-        message: 'Please provide a non-empty question.'
+        message: 'Please provide a non-empty question or attach an image/document.'
       });
     }
 
-    if (rawPrompt.length > MAX_PROMPT_LENGTH) {
+    const effectivePrompt = rawPrompt || 'Please analyze the attached file(s) and explain the scientific details clearly.';
+
+    if (effectivePrompt.length > MAX_PROMPT_LENGTH) {
       return sendJson(req, res, 400, {
         ok: false,
         error: 'PROMPT_TOO_LONG',
-        message: `Question length (${rawPrompt.length} chars) exceeds the maximum limit of ${MAX_PROMPT_LENGTH} characters.`
+        message: `Question length (${effectivePrompt.length} chars) exceeds the maximum limit of ${MAX_PROMPT_LENGTH} characters.`
       });
     }
 
-    // Check Educational Q&A In-Memory Cache for repeated questions
+    // Check Educational Q&A In-Memory Cache for repeated text-only questions
     const isSingleTurn = !body.history || !Array.isArray(body.history) || body.history.length <= 1;
-    const cachedEntry = isSingleTurn && !body.skipCache ? getCachedAiAnswer(rawPrompt) : null;
+    const cachedEntry = (isSingleTurn && !body.skipCache && attachmentParts.length === 0)
+      ? getCachedAiAnswer(effectivePrompt)
+      : null;
     if (cachedEntry) {
-      const updatedUsage = recordUserQuestionSuccess(userKey, rawPrompt);
+      const updatedUsage = recordUserQuestionSuccess(userKey, effectivePrompt);
       const wantsStream = body.stream === true || (req.headers.accept && req.headers.accept.includes('text/event-stream'));
       if (wantsStream) {
         const clientOrigin = req.headers.origin;
@@ -1786,13 +1847,16 @@ async function handleChat(req, res) {
       }
     }
 
-    // Ensure prompt is the final user message without duplicating identical prior user message
+    // Ensure prompt (+ attachments) is the final user message without duplicating identical prior user message
+    const userParts = [{ text: effectivePrompt }, ...attachmentParts];
     const lastMsg = safeContents[safeContents.length - 1];
-    if (!lastMsg || lastMsg.role !== 'user' || lastMsg.parts[0]?.text !== rawPrompt) {
+    if (!lastMsg || lastMsg.role !== 'user' || lastMsg.parts[0]?.text !== effectivePrompt) {
       safeContents.push({
         role: 'user',
-        parts: [{ text: rawPrompt }]
+        parts: userParts
       });
+    } else if (attachmentParts.length > 0) {
+      lastMsg.parts = userParts;
     }
 
     // Check server API key configuration
@@ -1888,10 +1952,10 @@ async function handleChat(req, res) {
             lastConnectivityError = null;
 
             const normalizedFullText = normalizeDnaBaseNotation(accumulated);
-            if (isSingleTurn && normalizedFullText) {
-              setCachedAiAnswer(rawPrompt, normalizedFullText, currentStreamModel);
+            if (isSingleTurn && normalizedFullText && attachmentParts.length === 0) {
+              setCachedAiAnswer(effectivePrompt, normalizedFullText, currentStreamModel);
             }
-            const updatedUsage = recordUserQuestionSuccess(userKey, rawPrompt);
+            const updatedUsage = recordUserQuestionSuccess(userKey, effectivePrompt);
             res.write(`data: ${JSON.stringify({
               done: true,
               text: normalizedFullText,
@@ -2079,11 +2143,11 @@ async function handleChat(req, res) {
         });
       }
 
-      if (isSingleTurn && responseText) {
-        setCachedAiAnswer(rawPrompt, responseText, targetModel);
+      if (isSingleTurn && responseText && attachmentParts.length === 0) {
+        setCachedAiAnswer(effectivePrompt, responseText, targetModel);
       }
       // Deduct user daily allowance ONLY upon successful question answer generation
-      const updatedUsage = recordUserQuestionSuccess(userKey, rawPrompt);
+      const updatedUsage = recordUserQuestionSuccess(userKey, effectivePrompt);
 
       return sendJson(req, res, 200, {
         ok: true,
@@ -6795,7 +6859,7 @@ async function handleBlastSubmit(req, res) {
 
   let body;
   try {
-    body = await parseJsonBody(req);
+    body = await parseJsonBody(req, MAX_AI_UPLOAD_PAYLOAD_BYTES);
   } catch (err) {
     return sendJson(req, res, 400, { ok: false, error: 'Invalid JSON request body.' });
   }
