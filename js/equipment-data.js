@@ -3476,7 +3476,7 @@ window.BIOBUDDY_EQUIPMENT = [
     "name": "Confocal Laser Scanning Microscope",
     "category": "Microscopy & Imaging",
     "icon": "🔬",
-    "image": "assets/equipment/confocal_microscope.svg",
+    "image": "assets/equipment/confocal_microscope.png",
     "shortDesc": "High-resolution fluorescence imaging system utilizing laser excitation and a spatial pinhole aperture to eliminate out-of-focus blur and capture 3D optical sections.",
     "principle": "Operates on point-by-point laser illumination and spatial filtering. A coherent laser beam reflects off a dichroic mirror and is scanned across a single focal plane in the fluorophore-labeled specimen. Emitted fluorescence passes back through the objective and dichroic mirror toward a confocal pinhole placed at the conjugate focal plane, blocking out-of-focus light from above and below the focal plane before reaching the photomultiplier tube (PMT) detector.",
     "labeledParts": [
@@ -3559,7 +3559,7 @@ window.BIOBUDDY_EQUIPMENT = [
     "name": "Mass Spectrometer (MALDI-TOF & LC-MS/MS)",
     "category": "Analytical & Measurement",
     "icon": "⚛️",
-    "image": "assets/equipment/mass_spectrometer.svg",
+    "image": "assets/equipment/mass_spectrometer.png",
     "shortDesc": "High-precision analytical instrument that ionizes biomolecules and separates gas-phase ions by mass-to-charge ratio (m/z) for proteomics, metabolomics, and sequencing.",
     "principle": "Converts analytes into gas-phase ions via soft ionization (MALDI laser desorption from a crystalline matrix, or Electrospray Ionization [ESI] from liquid LC eluent). Ions are accelerated by an electric field into a high-vacuum mass analyzer (such as a Time-of-Flight [TOF] drift tube, Quadrupole, or Orbitrap), where lighter m/z ions travel faster or oscillate at distinct frequencies, generating a high-resolution m/z spectrum and MS/MS fragmentation ladder.",
     "labeledParts": [
@@ -3637,7 +3637,7 @@ window.BIOBUDDY_EQUIPMENT = [
     "name": "FPLC System (Fast Protein Liquid Chromatography)",
     "category": "Chromatography",
     "icon": "🧪",
-    "image": "assets/equipment/fplc_system.svg",
+    "image": "assets/equipment/fplc_system.png",
     "shortDesc": "Biocompatible medium-pressure liquid chromatography system optimized for purifying native, biologically active proteins, antibodies, and nucleic acids using aqueous buffers.",
     "principle": "Uses inert, metal-free biocompatible flow paths (PEEK/titanium) and gentle operating pressures (< 5 MPa) to pump aqueous buffer gradients through porous resin columns. Proteins separate by specific affinity (His-tag Ni-NTA, Protein A), net surface charge (Ion-Exchange), hydrophobicity (HIC), or hydrodynamic molecular size (Size-Exclusion / Gel Filtration) while monitored inline by UV280 and conductivity sensors.",
     "labeledParts": [
@@ -3716,7 +3716,7 @@ window.BIOBUDDY_EQUIPMENT = [
     "name": "Next-Generation Sequencer (NGS)",
     "category": "Molecular Amplification",
     "icon": "🧬",
-    "image": "assets/equipment/ngs_sequencer.svg",
+    "image": "assets/equipment/ngs_sequencer.png",
     "shortDesc": "High-throughput sequencing instrument performing massively parallel Sequencing-by-Synthesis (Illumina) or real-time single-molecule long-read sequencing (Nanopore/PacBio).",
     "principle": "Reads millions to billions of DNA/cDNA fragments simultaneously. In Illumina SBS, adapter-ligated libraries undergo bridge amplification into clonal clusters on a flow cell, followed by cyclic incorporation of reversible fluorescent dye-terminators imaged per cycle. In Oxford Nanopore sequencing, a motor protein ratchets single native DNA/RNA strands through protein nanopores while measuring characteristic k-mer ionic current disruptions in real time.",
     "labeledParts": [
@@ -3794,7 +3794,7 @@ window.BIOBUDDY_EQUIPMENT = [
     "name": "Western Blot Electrotransfer Apparatus",
     "category": "Electrophoresis",
     "icon": "🧪",
-    "image": "assets/equipment/western_blot_apparatus.svg",
+    "image": "assets/equipment/western_blot_apparatus.png",
     "shortDesc": "Electroblotting tank and cassette system used to transfer size-separated proteins from an SDS-PAGE gel onto a solid PVDF or nitrocellulose membrane for antibody immunodetection.",
     "principle": "Applies an electric field perpendicular to the SDS-PAGE gel plane inside a chilled transfer buffer (Tris-glycine with methanol). Negatively charged SDS-coated polypeptides migrate out of the polyacrylamide matrix toward the positive anode (+) and bind tightly via hydrophobic and electrostatic interactions to the adjacent nitrocellulose or methanol-activated PVDF membrane.",
     "labeledParts": [
@@ -3873,7 +3873,7 @@ window.BIOBUDDY_EQUIPMENT = [
     "name": "Lyophilizer (Freeze Dryer)",
     "category": "Thermal & Drying",
     "icon": "❄️",
-    "image": "assets/equipment/lyophilizer.svg",
+    "image": "assets/equipment/lyophilizer.png",
     "shortDesc": "Sublimation-based dehydration instrument that preserves heat-labile proteins, vaccines, enzymes, and microbial cultures by removing frozen water directly under deep vacuum.",
     "principle": "Operates below the triple point of water (0.01 C, 6.11 mbar). Samples are first frozen solid (-40 to -80 C) and then placed under deep vacuum (< 0.1 mbar), causing ice to sublimate directly from solid to vapor without passing through a damaging liquid phase. Water vapor travels to an ultra-cold condenser coil (-50 to -85 C) where it refreezes, leaving a stable, porous dry cake.",
     "labeledParts": [
@@ -3952,7 +3952,7 @@ window.BIOBUDDY_EQUIPMENT = [
     "name": "Ultrasonic Cell Disruptor (Sonicator)",
     "category": "Bioprocessing & Mixing",
     "icon": "🔊",
-    "image": "assets/equipment/sonicator.svg",
+    "image": "assets/equipment/sonicator.png",
     "shortDesc": "High-frequency (20 kHz) ultrasonic probe instrument that disrupts bacterial/mammalian cells, shears genomic DNA/chromatin, and prepares nanoemulsions via acoustic cavitation.",
     "principle": "Converts electrical line power into 20 kHz mechanical vibrations via a piezoelectric transducer coupled to a tapered titanium horn (probe). Rapid longitudinal oscillation of the probe tip generates alternating high- and low-pressure waves in the liquid sample, forming microscopic vacuum bubbles that violently collapse (acoustic cavitation), producing intense localized shear forces that rupture cell membranes and shear DNA.",
     "labeledParts": [
@@ -4031,7 +4031,7 @@ window.BIOBUDDY_EQUIPMENT = [
     "name": "Electroporator (High-Voltage Pulse)",
     "category": "Molecular Amplification",
     "icon": "⚡",
-    "image": "assets/equipment/electroporator.svg",
+    "image": "assets/equipment/electroporator.png",
     "shortDesc": "High-voltage capacitive-discharge instrument that delivers millisecond electrical pulses to create transient membrane nanopores for high-efficiency DNA, RNA, and CRISPR RNP transformation.",
     "principle": "Discharges a charged capacitor bank across a low-conductivity cell suspension inside a narrow-gap aluminum-electrode cuvette (1 mm, 2 mm, or 4 mm gap). When the transmembrane voltage exceeds a critical threshold (~0.5-1.0 V), transient hydrophilic nanopores open in the lipid bilayer, allowing negatively charged plasmid DNA or Cas9 ribonucleoproteins (RNPs) to enter via electrophoresis before the membrane reseals.",
     "labeledParts": [
