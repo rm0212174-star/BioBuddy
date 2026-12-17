@@ -5882,7 +5882,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
           let isReady = false;
           let attempts = 0;
-          const maxAttempts = 25;
+          const maxAttempts = 45;
           const pollFn = typeof engine.pollBlastStatus === 'function' ? engine.pollBlastStatus : engine.checkBlastStatus;
           if (typeof pollFn !== 'function') {
             throw new Error('NCBI BLAST status polling method is not available on SequenceLabEngine.');
@@ -5890,7 +5890,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
           while (!isReady && attempts < maxAttempts) {
             attempts++;
-            await new Promise(r => setTimeout(r, 3500));
+            await new Promise(r => setTimeout(r, 4500));
             if (blastStatusText) blastStatusText.textContent = `Checking NCBI RID ${rid} status (attempt ${attempts}/${maxAttempts})...`;
             const pollRes = await pollFn.call(engine, rid);
             if (pollRes.status === 'READY') {
@@ -5957,7 +5957,10 @@ Sbjct  ${String(h.sbjctStart || 1).padEnd(4)}  ${h.sbjctSeq}  ${h.sbjctEnd || ''
             if (blastHitsContainer) blastHitsContainer.style.display = 'block';
             if (blastStatusText) blastStatusText.textContent = `BLAST completed successfully. Top ${hits ? hits.length : 0} NCBI GenBank matches shown.`;
           } else {
-            if (blastStatusText) blastStatusText.textContent = `Search is taking longer on NCBI servers. Your RID is ${rid}. You can check status directly at blast.ncbi.nlm.nih.gov.`;
+            if (blastStatusText) {
+              const safeRid = String(rid).replace(/[^A-Za-z0-9_-]/g, '');
+              blastStatusText.innerHTML = `Search is still queued on NCBI servers. Your RID is <strong>${safeRid}</strong> — <a href="https://blast.ncbi.nlm.nih.gov/Blast.cgi?CMD=Get&RID=${encodeURIComponent(safeRid)}" target="_blank" rel="noopener noreferrer" style="color:var(--color-primary); text-decoration:underline;">View results on NCBI ↗</a>`;
+            }
           }
         } catch (err) {
           if (blastStatusText) blastStatusText.textContent = `NCBI Error: ${err.message}`;
