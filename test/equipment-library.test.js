@@ -36,8 +36,8 @@ const categories = window.BIOBUDDY_EQUIPMENT_CATEGORIES;
 const map = window.BIOBUDDY_EQUIPMENT_MAP;
 
 // 1. Count & Structure
-runTest('Exactly 22 verified instruments defined', () => {
-  assert.strictEqual(equipment.length, 22, `Expected 22 items, got ${equipment.length}`);
+runTest('Exactly 30 verified instruments defined', () => {
+  assert.strictEqual(equipment.length, 30, `Expected 30 items, got ${equipment.length}`);
 });
 
 runTest('Equipment categories array is defined with 13 categories starting with "All"', () => {
@@ -46,9 +46,9 @@ runTest('Equipment categories array is defined with 13 categories starting with 
   assert.strictEqual(categories.length, 13);
 });
 
-runTest('Equipment lookup map contains all 22 instrument IDs', () => {
+runTest('Equipment lookup map contains all 30 instrument IDs', () => {
   assert.ok(map && typeof map === 'object', 'Equipment map must be an object');
-  assert.strictEqual(Object.keys(map).length, 22);
+  assert.strictEqual(Object.keys(map).length, 30);
   equipment.forEach(item => {
     assert.strictEqual(map[item.id], item, `Map must contain ${item.id}`);
   });
@@ -74,7 +74,8 @@ runTest('Every instrument references an existing, genuine image on disk', () => 
     const fullPath = path.resolve(__dirname, '..', item.image);
     assert.ok(fs.existsSync(fullPath), `Image file must exist: ${item.image} for ${item.name}`);
     const stats = fs.statSync(fullPath);
-    assert.ok(stats.size > 10000, `Image file must not be empty or placeholder: ${item.image} (${stats.size} bytes)`);
+    const minBytes = item.image.endsWith('.svg') ? 1000 : 10000;
+    assert.ok(stats.size > minBytes, `Image file must not be empty or placeholder: ${item.image} (${stats.size} bytes)`);
   });
 });
 

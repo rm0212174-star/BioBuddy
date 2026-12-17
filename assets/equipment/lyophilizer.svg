@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280">
+  <rect width="400" height="280" rx="14" fill="#0f172a"/>
+  <rect x="18" y="18" width="364" height="244" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="200" y="42" text-anchor="middle" fill="#e2e8f0" font-family="Inter,sans-serif" font-size="14" font-weight="700">Lyophilizer (Freeze Dryer)</text>
+  <rect x="46" y="76" width="110" height="122" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="101" y="100" text-anchor="middle" fill="#38bdf8" font-family="Inter,sans-serif" font-size="11" font-weight="700">Sample Chamber</text>
+  <rect x="70" y="122" width="62" height="16" rx="3" fill="#334155"/>
+  <rect x="70" y="152" width="62" height="16" rx="3" fill="#334155"/>
+  <rect x="186" y="76" width="90" height="122" rx="8" fill="#0c4a6e" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="231" y="130" text-anchor="middle" fill="#e0f2fe" font-family="Inter,sans-serif" font-size="11" font-weight="700">Condenser</text>
+  <text x="231" y="148" text-anchor="middle" fill="#bae6fd" font-family="Inter,sans-serif" font-size="10">-50 to -85 C</text>
+  <rect x="298" y="102" width="64" height="72" rx="8" fill="#0f766e" stroke="#2dd4bf" stroke-width="1.5"/>
+  <text x="330" y="134" text-anchor="middle" fill="#fff" font-family="Inter,sans-serif" font-size="10" font-weight="700">Vacuum</text>
+  <text x="330" y="150" text-anchor="middle" fill="#ccfbf1" font-family="Inter,sans-serif" font-size="9">Pump</text>
+  <line x1="156" y1="138" x2="186" y2="138" stroke="#38bdf8" stroke-width="2.5"/>
+  <line x1="276" y1="138" x2="298" y2="138" stroke="#2dd4bf" stroke-width="2.5"/>
+  <text x="200" y="232" text-anchor="middle" fill="#94a3b8" font-family="Inter,sans-serif" font-size="10">Direct Sublimation of Ice Under Deep Vacuum (&lt; 0.1 mbar)</text>
+</svg>

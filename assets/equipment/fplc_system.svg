@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280">
+  <rect width="400" height="280" rx="14" fill="#0f172a"/>
+  <rect x="18" y="18" width="364" height="244" rx="10" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="200" y="42" text-anchor="middle" fill="#e2e8f0" font-family="Inter,sans-serif" font-size="14" font-weight="700">FPLC Protein Purification System</text>
+  <rect x="38" y="76" width="52" height="58" rx="6" fill="#0284c7" stroke="#38bdf8"/>
+  <text x="64" y="108" text-anchor="middle" fill="#fff" font-family="Inter,sans-serif" font-size="10" font-weight="600">Buffer A/B</text>
+  <circle cx="132" cy="105" r="22" fill="#0f766e" stroke="#2dd4bf" stroke-width="1.5"/>
+  <text x="132" y="109" text-anchor="middle" fill="#fff" font-family="Inter,sans-serif" font-size="10" font-weight="700">Pumps</text>
+  <rect x="184" y="66" width="34" height="92" rx="6" fill="#334155" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="201" y="114" text-anchor="middle" fill="#fef3c7" font-family="Inter,sans-serif" font-size="9" font-weight="700">Column</text>
+  <rect x="248" y="84" width="52" height="44" rx="6" fill="#1d4ed8" stroke="#60a5fa"/>
+  <text x="274" y="110" text-anchor="middle" fill="#fff" font-family="Inter,sans-serif" font-size="10" font-weight="600">UV 280</text>
+  <rect x="240" y="166" width="120" height="54" rx="6" fill="#0f172a" stroke="#94a3b8"/>
+  <text x="300" y="192" text-anchor="middle" fill="#e2e8f0" font-family="Inter,sans-serif" font-size="10" font-weight="600">Fraction Collector</text>
+  <text x="300" y="208" text-anchor="middle" fill="#94a3b8" font-family="Inter,sans-serif" font-size="9">Aqueous Bio-Buffers</text>
+  <line x1="90" y1="105" x2="110" y2="105" stroke="#38bdf8" stroke-width="2"/>
+  <line x1="154" y1="105" x2="184" y2="105" stroke="#2dd4bf" stroke-width="2"/>
+  <line x1="218" y1="105" x2="248" y2="105" stroke="#fbbf24" stroke-width="2"/>
+  <line x1="274" y1="128" x2="274" y2="166" stroke="#60a5fa" stroke-width="2"/>
+  <text x="120" y="205" text-anchor="middle" fill="#94a3b8" font-family="Inter,sans-serif" font-size="10">Affinity / IEX / SEC</text>
+</svg>

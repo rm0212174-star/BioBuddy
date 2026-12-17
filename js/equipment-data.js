@@ -1,6 +1,6 @@
 /**
  * BioBuddy - Laboratory Equipment Database
- * Exactly 22 Instruments matching the verified laboratory equipment grid diagram.
+ * 30 Verified Instruments spanning core wet-lab, molecular biology, microscopy, and analytical instrumentation.
  * Viva questions and answers simplified for student clarity and practical understanding.
  */
 
@@ -3469,6 +3469,636 @@ window.BIOBUDDY_EQUIPMENT = [
       "Ensure all paper wrapping remains below 180°C to avoid charring or spontaneous combustion."
     ],
     "technique": "Dry heat sterilization of laboratory glassware (petri dishes, pipettes, beakers, Erlenmeyer flasks)"
+  },
+  {
+    "id": "confocal-microscope",
+    "number": 23,
+    "name": "Confocal Laser Scanning Microscope",
+    "category": "Microscopy & Imaging",
+    "icon": "🔬",
+    "image": "assets/equipment/confocal_microscope.svg",
+    "shortDesc": "High-resolution fluorescence imaging system utilizing laser excitation and a spatial pinhole aperture to eliminate out-of-focus blur and capture 3D optical sections.",
+    "principle": "Operates on point-by-point laser illumination and spatial filtering. A coherent laser beam reflects off a dichroic mirror and is scanned across a single focal plane in the fluorophore-labeled specimen. Emitted fluorescence passes back through the objective and dichroic mirror toward a confocal pinhole placed at the conjugate focal plane, blocking out-of-focus light from above and below the focal plane before reaching the photomultiplier tube (PMT) detector.",
+    "labeledParts": [
+      {
+        "part": "Laser Light Sources",
+        "function": "Coherent multi-wavelength lasers (e.g., 405 nm, 488 nm, 561 nm, 633 nm) for selective excitation of specific fluorophores such as DAPI, GFP, and Alexa dyes."
+      },
+      {
+        "part": "Galvanometer Scan Mirrors",
+        "function": "High-speed X-Y oscillating mirrors that raster-scan the focused laser spot across the specimen plane."
+      },
+      {
+        "part": "Dichroic Beam Splitter",
+        "function": "Reflects shorter-wavelength excitation laser light onto the specimen while transmitting longer-wavelength Stokes-shifted fluorescence to the detector."
+      },
+      {
+        "part": "Confocal Pinhole Aperture",
+        "function": "Adjustable spatial filter (set around 1 Airy Unit) at the conjugate image plane that rejects out-of-focus fluorescence, enabling sharp optical sectioning."
+      },
+      {
+        "part": "Photomultiplier Tube (PMT) / HyD Detector",
+        "function": "Ultra-sensitive photon detector converting optical signals from each scanned pixel into digital intensity values for 3D Z-stack reconstruction."
+      },
+      {
+        "part": "Motorized Z-Stage",
+        "function": "Precision piezoelectric or stepper stage that steps the sample vertically in sub-micron increments to acquire 3D Z-stacks."
+      }
+    ],
+    "applications": [
+      "3D Z-stack reconstruction of subcellular organelles, cytoskeleton, and organoids",
+      "Co-localization analysis of dual- or triple-labeled proteins in fixed and live cells",
+      "FRAP (Fluorescence Recovery After Photobleaching) for measuring membrane protein lateral mobility",
+      "FRET (Forster Resonance Energy Transfer) imaging of nanometer-scale protein-protein interactions",
+      "Optical sectioning of thick tissues and microbial biofilms without physical microtome slicing"
+    ],
+    "sop": [
+      "1. Power on the microscope controller, laser units, and imaging workstation; allow gas/diode lasers to stabilize.",
+      "2. Mount the coverslip-bottom dish or glass slide with anti-fade mounting medium and select a high-NA oil/water immersion objective.",
+      "3. Locate the region of interest using widefield epifluorescence before switching to laser scanning mode.",
+      "4. Select excitation laser lines, emission filter windows, and set the confocal pinhole to 1.0 Airy Unit (AU).",
+      "5. Adjust laser power (lowest possible to prevent photobleaching) and detector gain/offset to avoid pixel saturation.",
+      "6. Define top and bottom Z-limits and step size, acquire the Z-stack or time-lapse series, save lossless raw files (.czi/.lif), and clean immersion oil."
+    ],
+    "precautions": [
+      "Never look directly into laser beams or open interlock-protected scan heads while lasers are active.",
+      "Minimize laser power and dwell time during live-cell imaging to prevent phototoxicity and irreversible fluorophore photobleaching.",
+      "Always match coverslip thickness (#1.5 = 0.17 mm) to objective correction collar settings to avoid spherical aberration."
+    ],
+    "maintenance": [
+      "After use: Clean immersion oil gently from objective front lenses using lens tissue and manufacturer-approved cleaner.",
+      "Weekly: Check laser power output stability and stage calibration.",
+      "Annually: Schedule professional optical alignment and pinhole/galvo calibration."
+    ],
+    "vivaQuestions": [
+      {
+        "question": "How does a confocal microscope achieve superior axial resolution and optical sectioning compared to widefield fluorescence?",
+        "answer": "A confocal pinhole positioned at the conjugate focal plane physically blocks out-of-focus light emitted above and below the focal plane, allowing only light from the exact focal spot to reach the detector."
+      },
+      {
+        "question": "What does setting the pinhole to 1 Airy Unit (1 AU) represent?",
+        "answer": "1 Airy Unit equals the diameter of the central Airy disk diffraction pattern at the pinhole plane, providing the optimal balance between maximum axial resolution (optical sectioning) and signal-to-noise ratio."
+      },
+      {
+        "question": "What is the difference between FRAP and FRET in confocal microscopy?",
+        "answer": "FRAP bleaches fluorophores in a small ROI and tracks fluorescence recovery to measure lateral diffusion and mobile fraction, whereas FRET measures non-radiative energy transfer between donor and acceptor fluorophores separated by 1-10 nm."
+      },
+      {
+        "question": "Why should you use the lowest effective laser power when imaging live cells?",
+        "answer": "Excessive excitation light generates reactive oxygen species (phototoxicity) that damage live cells and causes rapid irreversible photobleaching of fluorophores."
+      },
+      {
+        "question": "Why are #1.5 coverslips (0.17 mm) standard for high-NA confocal objectives?",
+        "answer": "High numerical aperture objectives are optically corrected for light passing through exactly 0.17 mm of borosilicate glass; thicker or thinner coverslips introduce spherical aberration and loss of Z-resolution."
+      }
+    ]
+  },
+  {
+    "id": "mass-spectrometer",
+    "number": 24,
+    "name": "Mass Spectrometer (MALDI-TOF & LC-MS/MS)",
+    "category": "Analytical & Measurement",
+    "icon": "⚛️",
+    "image": "assets/equipment/mass_spectrometer.svg",
+    "shortDesc": "High-precision analytical instrument that ionizes biomolecules and separates gas-phase ions by mass-to-charge ratio (m/z) for proteomics, metabolomics, and sequencing.",
+    "principle": "Converts analytes into gas-phase ions via soft ionization (MALDI laser desorption from a crystalline matrix, or Electrospray Ionization [ESI] from liquid LC eluent). Ions are accelerated by an electric field into a high-vacuum mass analyzer (such as a Time-of-Flight [TOF] drift tube, Quadrupole, or Orbitrap), where lighter m/z ions travel faster or oscillate at distinct frequencies, generating a high-resolution m/z spectrum and MS/MS fragmentation ladder.",
+    "labeledParts": [
+      {
+        "part": "Ionization Source (MALDI / ESI)",
+        "function": "Converts solid matrix-co-crystallized samples (MALDI) or liquid chromatographic effluents (ESI) into intact gas-phase molecular ions without excessive fragmentation."
+      },
+      {
+        "part": "High-Vacuum Turbo Pump System",
+        "function": "Maintains ultra-high vacuum (10^-6 to 10^-9 torr) inside the analyzer so ions travel without colliding with air molecules."
+      },
+      {
+        "part": "Mass Analyzer (TOF / Quadrupole / Orbitrap)",
+        "function": "Separates ions strictly according to their mass-to-charge ratio (m/z) using flight-time differences or radio-frequency electric fields."
+      },
+      {
+        "part": "Collision Cell (CID / HCD)",
+        "function": "Fragments selected precursor peptide ions with inert gas (N2 or Ar) in MS/MS mode to generate b- and y-ion ladders for de novo sequencing."
+      },
+      {
+        "part": "Ion Detector (MCP / Electron Multiplier)",
+        "function": "Amplifies arriving ion impacts into electrical currents proportional to ion abundance at each m/z."
+      }
+    ],
+    "applications": [
+      "Peptide mass fingerprinting (PMF) and bottom-up shotgun proteomics via tryptic digestion",
+      "De novo peptide sequencing and mapping of post-translational modifications (phosphorylation, glycosylation, acetylation)",
+      "Intact protein molecular weight verification and monoclonal antibody quality control",
+      "Rapid clinical microbiology species identification (MALDI Biotyper)",
+      "Targeted metabolomics, drug pharmacokinetics, and lipidomics profiling"
+    ],
+    "sop": [
+      "1. Verify high-vacuum gauges and calibration standards (e.g., bradykinin, angiotensin, or BSA digest) are within mass accuracy tolerance (< 5 ppm).",
+      "2. For MALDI-TOF: Desalt tryptic peptides (C18 ZipTip), co-crystallize 1 uL sample with 1 uL CHCA/sinapinic acid matrix on the target plate, and air-dry.",
+      "3. For LC-ESI-MS/MS: Degas LC-MS grade mobile phases (water/acetonitrile with 0.1% formic acid) and inject sample into the nano-LC column.",
+      "4. Select polarity (positive/negative ion mode), m/z scan range, and MS/MS collision energy parameters.",
+      "5. Acquire spectra and search raw MS/MS files against UniProt/NCBI protein databases using Mascot, MaxQuant, or Sequest."
+    ],
+    "precautions": [
+      "Never introduce non-volatile salts (e.g., NaCl, phosphate buffers, SDS, or PEG) directly into ESI-MS; they suppress ionization and contaminate the source.",
+      "Use only LC-MS grade solvents and ultra-clean glassware free of detergents or plasticizers.",
+      "Never vent the vacuum chamber abruptly while turbo pumps are spinning at full speed."
+    ],
+    "maintenance": [
+      "Daily: Run mass calibration check and clean the ESI spray cone/sample plate.",
+      "Weekly: Inspect roughing pump oil level and replace inline solvent filters.",
+      "Periodically: Clean ion optics/quadrupole rods and bake out source components per service schedule."
+    ],
+    "vivaQuestions": [
+      {
+        "question": "In MALDI-TOF mass spectrometry, why do smaller m/z ions reach the detector before larger m/z ions?",
+        "answer": "All ions receive the same kinetic energy (zV = 0.5*m*v^2) in the acceleration region, so velocity v is inversely proportional to sqrt(m/z); lighter ions fly faster down the field-free drift tube."
+      },
+      {
+        "question": "What is the role of the chemical matrix (e.g., CHCA or DHB) in MALDI?",
+        "answer": "The matrix co-crystallizes with the analyte, absorbs UV laser energy to desorb intact biomolecules into the gas phase, and transfers protons to ionize the sample without thermal degradation."
+      },
+      {
+        "question": "How do b-ions and y-ions arise in tandem mass spectrometry (MS/MS)?",
+        "answer": "During Collision-Induced Dissociation (CID), peptides fragment predominantly along the amide C-N peptide bonds; N-terminal fragments are designated b-ions and C-terminal fragments are designated y-ions."
+      },
+      {
+        "question": "Why must SDS and non-volatile salts be removed prior to ESI-MS?",
+        "answer": "Non-volatile salts and ionic detergents like SDS cause severe ion suppression, adduct peak formation, and fouling of the ESI capillary and ion optics."
+      },
+      {
+        "question": "What is the difference between MALDI and ESI regarding charge states of proteins?",
+        "answer": "MALDI predominantly produces singly charged ions ([M+H]+), whereas ESI produces multiply charged ion envelopes ([M+nH]^n+), allowing large proteins to fall within standard m/z analyzer ranges."
+      }
+    ]
+  },
+  {
+    "id": "fplc-system",
+    "number": 25,
+    "name": "FPLC System (Fast Protein Liquid Chromatography)",
+    "category": "Chromatography",
+    "icon": "🧪",
+    "image": "assets/equipment/fplc_system.svg",
+    "shortDesc": "Biocompatible medium-pressure liquid chromatography system optimized for purifying native, biologically active proteins, antibodies, and nucleic acids using aqueous buffers.",
+    "principle": "Uses inert, metal-free biocompatible flow paths (PEEK/titanium) and gentle operating pressures (< 5 MPa) to pump aqueous buffer gradients through porous resin columns. Proteins separate by specific affinity (His-tag Ni-NTA, Protein A), net surface charge (Ion-Exchange), hydrophobicity (HIC), or hydrodynamic molecular size (Size-Exclusion / Gel Filtration) while monitored inline by UV280 and conductivity sensors.",
+    "labeledParts": [
+      {
+        "part": "Binary Gradient System Pumps (A & B)",
+        "function": "Delivers precise, pulse-free flow rates and linear or step elution gradients (e.g., increasing imidazole or NaCl concentration)."
+      },
+      {
+        "part": "Sample Injection Valve & Loop",
+        "function": "Loads clarified lysate or protein sample into a fixed-volume loop and injects it smoothly onto the column head without introducing air."
+      },
+      {
+        "part": "Chromatography Column (Affinity / IEX / SEC)",
+        "function": "Packed stationary phase resin (agarose/sepharose beads) that selectively binds or resolves target proteins while preserving native folding."
+      },
+      {
+        "part": "UV (280 nm) & Conductivity Monitors",
+        "function": "Tracks eluting protein peaks in real time (A280) alongside salt/buffer gradient conductivity (mS/cm) and pH."
+      },
+      {
+        "part": "Automated Fraction Collector",
+        "function": "Collects eluent into numbered tubes or 96-well plates triggered by peak detection or fixed volume."
+      }
+    ],
+    "applications": [
+      "Affinity capture of His6-tagged recombinant proteins (Ni-NTA IMAC) and GST-tagged fusions",
+      "Monoclonal antibody purification using Protein A / Protein G affinity columns",
+      "High-resolution Ion-Exchange Chromatography (IEX) exploiting protein pI differences",
+      "Size-Exclusion Chromatography (SEC) for aggregate removal, oligomer sizing, and buffer exchange",
+      "Multi-step automated protein purification workflows (Capture -> Intermediate -> Polishing)"
+    ],
+    "sop": [
+      "1. Filter (0.22 um) and degas all aqueous buffers (binding buffer, elution buffer, Milli-Q water, 20% ethanol).",
+      "2. Purge pumps A and B to remove all air bubbles before connecting the chromatography column.",
+      "3. Connect the column drop-to-drop while flowing slowly to avoid trapping air at the top frit; respect column max pressure limits.",
+      "4. Equilibrate the column with 3-5 column volumes (CV) of binding buffer until UV280 and conductivity baselines flatten.",
+      "5. Inject clarified, 0.22 um-filtered protein sample, wash unbound proteins, and run the elution gradient while collecting fractions.",
+      "6. Verify eluted peak fractions by SDS-PAGE, then wash the column with water and store in 20% ethanol."
+    ],
+    "precautions": [
+      "NEVER exceed the maximum backpressure rating of soft agarose/sepharose columns (commonly 0.3 to 0.5 MPa for glass/SEC columns) or the resin bed will crush.",
+      "Always filter samples through 0.22 um or 0.45 um membranes before injection to prevent frit clogging.",
+      "Never leave high-salt buffers or protein solutions sitting inside pumps/columns; flush thoroughly to prevent salt crystallization and microbial growth."
+    ],
+    "maintenance": [
+      "After each run: Flush lines and columns with filtered water and store in 20% ethanol.",
+      "Weekly: Inspect pump seals and check valves for salt build-up.",
+      "Periodically: Clean-in-place (CIP) fouled columns with 0.5 M NaOH per resin guidelines and recalibrate UV lamp."
+    ],
+    "vivaQuestions": [
+      {
+        "question": "How does FPLC differ from analytical HPLC?",
+        "answer": "FPLC uses biocompatible metal-free flow paths, aqueous non-denaturing buffers, and lower pressures (< 5 MPa) to preserve native 3D protein structure and enzymatic activity, whereas HPLC uses high pressure (up to 40-100 MPa) and often denaturing organic solvents."
+      },
+      {
+        "question": "For a protein with pI = 5.5 in a pH 7.5 buffer, which ion-exchange resin should you choose?",
+        "answer": "At pH 7.5 (above its pI of 5.5), the protein carries a net negative charge and will bind to a positively charged anion-exchange resin (e.g., Q-Sepharose or DEAE)."
+      },
+      {
+        "question": "How does imidazole elute a His6-tagged protein from a Ni-NTA column?",
+        "answer": "Imidazole has the same ring structure as the histidine side chain; at high concentration (250-500 mM), it competes with the His6-tag for coordination sites on immobilized Ni2+, displacing the bound protein."
+      },
+      {
+        "question": "In Size-Exclusion Chromatography (SEC), do larger or smaller proteins elute first?",
+        "answer": "Larger proteins elute FIRST (near the void volume V0) because they are excluded from entering the porous bead interior, whereas smaller proteins explore the pore volume and travel a longer, slower path."
+      },
+      {
+        "question": "Why is 'drop-to-drop' connection essential when attaching a column to an FPLC?",
+        "answer": "Connecting while buffer drips from both the tubing and column inlet prevents air bubbles from entering the resin bed, which would cause channeling, pressure spikes, and poor peak resolution."
+      }
+    ]
+  },
+  {
+    "id": "ngs-sequencer",
+    "number": 26,
+    "name": "Next-Generation Sequencer (NGS)",
+    "category": "Molecular Amplification",
+    "icon": "🧬",
+    "image": "assets/equipment/ngs_sequencer.svg",
+    "shortDesc": "High-throughput sequencing instrument performing massively parallel Sequencing-by-Synthesis (Illumina) or real-time single-molecule long-read sequencing (Nanopore/PacBio).",
+    "principle": "Reads millions to billions of DNA/cDNA fragments simultaneously. In Illumina SBS, adapter-ligated libraries undergo bridge amplification into clonal clusters on a flow cell, followed by cyclic incorporation of reversible fluorescent dye-terminators imaged per cycle. In Oxford Nanopore sequencing, a motor protein ratchets single native DNA/RNA strands through protein nanopores while measuring characteristic k-mer ionic current disruptions in real time.",
+    "labeledParts": [
+      {
+        "part": "Flow Cell / Nanopore Sensor Array",
+        "function": "Microfluidic glass slide with lawn-bound oligos for clonal cluster generation (Illumina) or polymer membrane housing thousands of protein nanopores (ONT)."
+      },
+      {
+        "part": "Fluidics & Reagent Cartridge Bay",
+        "function": "Automated micro-pumps delivering dNTPs, DNA polymerase, cleavage buffers, and wash solutions across reaction cycles."
+      },
+      {
+        "part": "Optical CMOS/TIRF Camera or ASIC Current Chip",
+        "function": "Captures multi-channel fluorescence images per base cycle (SBS) or picoampere ionic current traces (Nanopore)."
+      },
+      {
+        "part": "Thermal Control Stage",
+        "function": "Maintains precise reaction temperature inside the flow cell during bridge amplification and sequencing chemistry."
+      },
+      {
+        "part": "Onboard Basecaller & Compute Unit",
+        "function": "Converts raw optical intensities or electrical squiggles into nucleotide sequences with Phred quality scores (FASTQ format)."
+      }
+    ],
+    "applications": [
+      "Whole-genome sequencing (WGS) and de novo genome assembly",
+      "Bulk RNA-seq and single-cell transcriptomics (scRNA-seq) differential expression",
+      "16S rRNA amplicon and shotgun metagenomics of complex microbiomes",
+      "ChIP-seq and ATAC-seq epigenomic chromatin accessibility profiling",
+      "Clinical oncology variant panels, liquid biopsy ctDNA, and viral outbreak surveillance"
+    ],
+    "sop": [
+      "1. Quantify prepared sequencing library using Qubit fluorometry and verify fragment size distribution on a Bioanalyzer/TapeStation (not NanoDrop alone).",
+      "2. Normalize and pool barcoded libraries at equimolar ratios; denature/dilute to target loading concentration (e.g., 10 pM or 1-50 fmol) and spike in PhiX control if required.",
+      "3. Thaw reagent cartridge completely, invert gently to mix, and load library into the sample reservoir.",
+      "4. Clean and inspect the flow cell, insert cartridge and flow cell into the instrument, and configure read length (e.g., 2 x 150 bp paired-end) and index cycles.",
+      "5. Start the run, monitor Cluster Density / %Q30 / pore occupancy metrics, and export demultiplexed FASTQ files for QC (FastQC) and alignment."
+    ],
+    "precautions": [
+      "Never overload the flow cell; over-clustering causes overlapping signals and steep drops in Q30 base quality.",
+      "Handle flow cells strictly by the plastic housing; fingerprints or dust on the glass surface ruin optical imaging.",
+      "Always include unique dual indexes (UDIs) when multiplexing to prevent index-hopping cross-contamination."
+    ],
+    "maintenance": [
+      "After each run: Execute the automated post-run instrument wash (Tween/bleach/water maintenance wash) to prevent fluidics salt clogging.",
+      "Weekly: Perform optical focus and fluidics leak checks if idle.",
+      "Store unopened reagent cartridges and flow cells strictly at their specified -20 C or +4 C temperatures."
+    ],
+    "vivaQuestions": [
+      {
+        "question": "Why must NGS libraries be quantified with Qubit (fluorometry) and Bioanalyzer rather than NanoDrop before loading?",
+        "answer": "NanoDrop cannot distinguish intact adapter-ligated dsDNA from free nucleotides, primers, or RNA, whereas Qubit specifically measures dsDNA concentration and Bioanalyzer gives exact fragment length (bp) needed to calculate molarity (nM)."
+      },
+      {
+        "question": "What does a Phred quality score of Q30 indicate?",
+        "answer": "Q = -10 * log10(P_error). A Q30 score means a base-call error probability of 1 in 1,000 (99.9% base-call accuracy)."
+      },
+      {
+        "question": "What is the purpose of reversible terminators in Illumina Sequencing-by-Synthesis?",
+        "answer": "A blocked 3-prime-OH group ensures only ONE fluorescently labeled nucleotide is incorporated per cycle; after imaging, both the fluorophore and 3-prime blocker are chemically cleaved so the next cycle can proceed."
+      },
+      {
+        "question": "How does Oxford Nanopore sequencing detect DNA methylation (5mC) directly without bisulfite treatment?",
+        "answer": "Native unamplified DNA passes directly through the nanopore; methylated cytosines alter the ionic current signature slightly compared to unmodified C, which trained neural-network basecallers detect directly."
+      },
+      {
+        "question": "Why is PhiX control library often spiked into low-diversity amplicon runs (like 16S rRNA)?",
+        "answer": "Low-diversity libraries have identical bases at early cycles, causing camera color-calibration failure; spiking in balanced-base PhiX (5-20%) provides nucleotide diversity for accurate cluster registration and base calling."
+      }
+    ]
+  },
+  {
+    "id": "western-blot-apparatus",
+    "number": 27,
+    "name": "Western Blot Electrotransfer Apparatus",
+    "category": "Electrophoresis",
+    "icon": "🧪",
+    "image": "assets/equipment/western_blot_apparatus.svg",
+    "shortDesc": "Electroblotting tank and cassette system used to transfer size-separated proteins from an SDS-PAGE gel onto a solid PVDF or nitrocellulose membrane for antibody immunodetection.",
+    "principle": "Applies an electric field perpendicular to the SDS-PAGE gel plane inside a chilled transfer buffer (Tris-glycine with methanol). Negatively charged SDS-coated polypeptides migrate out of the polyacrylamide matrix toward the positive anode (+) and bind tightly via hydrophobic and electrostatic interactions to the adjacent nitrocellulose or methanol-activated PVDF membrane.",
+    "labeledParts": [
+      {
+        "part": "Transfer Cassette (Black/Clear Hinged Frame)",
+        "function": "Clamps the sponge-filter paper-gel-membrane sandwich tightly together to ensure uniform contact without air gaps."
+      },
+      {
+        "part": "PVDF or Nitrocellulose Membrane",
+        "function": "Microporous solid support (0.2 or 0.45 um pore size) that immobilizes transferred proteins on its surface for antibody probing."
+      },
+      {
+        "part": "Platinum Wire Electrodes (Cathode - / Anode +)",
+        "function": "Generates a uniform vertical electric field driving anionic SDS-protein complexes from cathode (-) gel side toward anode (+) membrane side."
+      },
+      {
+        "part": "Cooling Ice Pack / Heat Exchanger",
+        "function": "Absorbs Joule heating generated during high-current wet transfer to prevent buffer overheating, gel warping, and protein precipitation."
+      },
+      {
+        "part": "Foam Fiber Pads & Whatman Filter Paper",
+        "function": "Maintains gentle compression and uniform buffer ion conductivity across the entire gel surface."
+      }
+    ],
+    "applications": [
+      "Confirming expression and molecular weight of specific target proteins in cell/tissue lysates",
+      "Detecting post-translational modifications (e.g., phospho-AKT, cleaved caspase-3, ubiquitination)",
+      "Validating gene knockdown (siRNA/shRNA) or CRISPR-Cas9 protein knockout efficiency",
+      "Co-immunoprecipitation (Co-IP) verification of protein-protein binding partners",
+      "Diagnostic confirmatory testing for viral antigens and autoantibodies"
+    ],
+    "sop": [
+      "1. If using PVDF membrane, pre-wet it in 100% methanol for 30-60 seconds, rinse in water, and equilibrate in cold transfer buffer (nitrocellulose equilibrates directly in buffer).",
+      "2. Pre-soak sponges, filter paper, and the completed SDS-PAGE gel in cold Towbin transfer buffer (25 mM Tris, 192 mM glycine, 20% methanol).",
+      "3. Assemble the sandwich underwater in a tray from cathode (black) to anode (clear/red): Sponge -> Filter Paper -> Gel -> Membrane -> Filter Paper -> Sponge.",
+      "4. Roll a glass tube gently over the sandwich to expel every air bubble before locking the cassette.",
+      "5. Insert cassette with black side facing the black cathode (-) and clear side facing the red anode (+), add ice pack and stir bar, and run (e.g., 100 V for 60-90 min at 4 C).",
+      "6. Verify transfer efficiency using Ponceau S reversible staining and pre-stained ladder before blocking (5% non-fat milk or BSA)."
+    ],
+    "precautions": [
+      "CRITICAL: Always orient the gel toward the black cathode (-) and membrane toward the red anode (+); reversing polarity drives proteins into the buffer instead of the membrane.",
+      "Never allow a PVDF membrane to dry out before transfer or antibody incubation, or it becomes hydrophobic and blocks antibody binding.",
+      "Handle membranes only with clean blunt forceps at the corners; bare fingers leave keratin smears that cause high background."
+    ],
+    "maintenance": [
+      "After each run: Rinse cassettes, sponges, and tank thoroughly with deionized water (never use harsh soap on sponges) and air-dry.",
+      "Inspect platinum wire electrodes regularly for breaks or salt corrosion.",
+      "Prepare fresh chilled transfer buffer for optimal pH and conductivity; avoid reusing old heated buffer."
+    ],
+    "vivaQuestions": [
+      {
+        "question": "Why must the gel face the cathode (-) and the membrane face the anode (+) during Western blot transfer?",
+        "answer": "SDS coats proteins with negative charges, so they migrate toward the positively charged anode (+); placing the membrane on the anode side captures them as they exit the gel."
+      },
+      {
+        "question": "What are the two roles of methanol (20%) in Towbin transfer buffer?",
+        "answer": "Methanol strips SDS away from proteins so they can bind hydrophobically to the membrane, and prevents the polyacrylamide gel from swelling during transfer (note: high-MW proteins >150 kDa transfer better with lower methanol + 0.02% SDS)."
+      },
+      {
+        "question": "Why is BSA preferred over 5% non-fat dry milk as a blocking buffer when probing with phospho-specific antibodies?",
+        "answer": "Non-fat dry milk contains casein (a phosphoprotein) and endogenous phosphatases that can cross-react with phospho-antibodies or dephosphorylate target bands, causing high background or lost signal."
+      },
+      {
+        "question": "Why must PVDF membranes be pre-activated in 100% methanol before use, whereas nitrocellulose does not?",
+        "answer": "PVDF is strongly hydrophobic and repels aqueous buffers; methanol wets the pores so aqueous transfer buffer can penetrate and allow protein binding."
+      },
+      {
+        "question": "What does an empty white spot on a blot after transfer usually indicate?",
+        "answer": "A trapped air bubble between the gel and membrane blocked ionic current and protein migration locally at that spot."
+      }
+    ]
+  },
+  {
+    "id": "lyophilizer",
+    "number": 28,
+    "name": "Lyophilizer (Freeze Dryer)",
+    "category": "Thermal & Drying",
+    "icon": "❄️",
+    "image": "assets/equipment/lyophilizer.svg",
+    "shortDesc": "Sublimation-based dehydration instrument that preserves heat-labile proteins, vaccines, enzymes, and microbial cultures by removing frozen water directly under deep vacuum.",
+    "principle": "Operates below the triple point of water (0.01 C, 6.11 mbar). Samples are first frozen solid (-40 to -80 C) and then placed under deep vacuum (< 0.1 mbar), causing ice to sublimate directly from solid to vapor without passing through a damaging liquid phase. Water vapor travels to an ultra-cold condenser coil (-50 to -85 C) where it refreezes, leaving a stable, porous dry cake.",
+    "labeledParts": [
+      {
+        "part": "Sample Manifold / Heated Shelf Chamber",
+        "function": "Holds frozen flasks or vials under vacuum and supplies controlled gentle heat of sublimation during primary and secondary drying."
+      },
+      {
+        "part": "Refrigerated Condenser Coil (-50 to -85 C)",
+        "function": "Acts as a cryogenic cold trap capturing sublimated water vapor as ice before it can enter and ruin the vacuum pump."
+      },
+      {
+        "part": "Two-Stage Rotary Vane Vacuum Pump",
+        "function": "Evacuates air from the system down to < 0.1 mbar (100 mTorr) to drive rapid ice sublimation."
+      },
+      {
+        "part": "Pirani Vacuum & Temperature Sensors",
+        "function": "Continuously monitors chamber pressure (mbar/mTorr) and condenser temperature to verify drying endpoints."
+      },
+      {
+        "part": "Rubber Manifold Valves & Drain Port",
+        "function": "Allows individual flasks to be attached/vented under vacuum and drains melted condenser ice after defrosting."
+      }
+    ],
+    "applications": [
+      "Long-term room-temperature stabilization of enzymes, antibodies, mRNA-LNPs, and vaccines",
+      "Preservation of bacterial and fungal reference strains (e.g., ATCC/MTCC culture stocks) with lyoprotectants",
+      "Concentration of dilute protein, peptide, and polysaccharide extracts without thermal denaturation",
+      "Preparation of porous biomaterial scaffolds (collagen/chitosan) for tissue engineering",
+      "Moisture removal from food, probiotic, and pharmaceutical formulations"
+    ],
+    "sop": [
+      "1. Pre-cool the lyophilizer condenser until it reaches -50 C (or -80 C for organic/high-salt samples) before turning on the vacuum pump.",
+      "2. Pre-freeze liquid samples completely at -80 C (shell-freezing tilted flasks maximizes surface area; never fill flasks > 1/3 full).",
+      "3. Turn on the vacuum pump and wait until system pressure drops below 0.1-0.2 mbar.",
+      "4. Attach frozen sample flasks to rubber manifold valves (or place vials on pre-cooled shelves) and open the valve slowly.",
+      "5. Allow primary drying (ice sublimation) and secondary drying (bound water desorption) to complete until flasks reach ambient temperature with no cold spots.",
+      "6. Slowly vent the flask valve before disconnecting, shut down vacuum before condenser, and defrost/drain the condenser."
+    ],
+    "precautions": [
+      "CRITICAL: Never start lyophilization with liquid (unfrozen) samples; vacuum will cause violent bumping/boiling ('melt-back') and contaminate the condenser.",
+      "Never load volatile organic solvents (acetonitrile, TFA, methanol) unless using a solvent-resistant trap, as vapors destroy standard pump oil and seals.",
+      "Always release vacuum at the valve BEFORE pulling a flask off the manifold to prevent glass implosion."
+    ],
+    "maintenance": [
+      "After every run: Defrost the condenser, drain meltwater, and wipe chamber seals clean.",
+      "Monthly: Check vacuum pump oil color; cloudy/milky oil indicates water contamination and must be replaced immediately.",
+      "Periodically: Inspect rubber manifold valves and door O-rings for cracks and apply minimal vacuum grease if specified."
+    ],
+    "vivaQuestions": [
+      {
+        "question": "Why must samples be frozen solid below the triple point of water before applying vacuum in a lyophilizer?",
+        "answer": "Below the triple point (6.11 mbar, 0.01 C), water transitions directly from solid ice to vapor (sublimation) without melting into liquid, preserving native 3D protein structure and porous cake morphology."
+      },
+      {
+        "question": "Why do we add trehalose, sucrose, or skim milk (lyoprotectants) before freeze-drying bacteria or proteins?",
+        "answer": "Non-reducing disaccharides like trehalose replace water hydrogen bonds around proteins and lipid bilayers (water replacement hypothesis) and form a protective glassy matrix preventing aggregation during drying."
+      },
+      {
+        "question": "What is the purpose of the -50 C to -85 C condenser inside a freeze dryer?",
+        "answer": "It provides a colder vapor-pressure sink than the sample so sublimated water vapor freezes onto the coils instead of entering and emulsifying the vacuum pump oil."
+      },
+      {
+        "question": "What is the difference between primary drying and secondary drying?",
+        "answer": "Primary drying sublimates free frozen bulk ice at low temperature and pressure; secondary drying raises shelf temperature slightly under deep vacuum to desorb unfrozen bound water molecules."
+      },
+      {
+        "question": "Why should sample flasks be shell-frozen on a slant at -80 C and filled to less than one-third capacity?",
+        "answer": "Shell-freezing creates a thin frozen layer with high surface area and short vapor escape paths, speeding sublimation and preventing glass cracking from ice expansion."
+      }
+    ]
+  },
+  {
+    "id": "sonicator",
+    "number": 29,
+    "name": "Ultrasonic Cell Disruptor (Sonicator)",
+    "category": "Bioprocessing & Mixing",
+    "icon": "🔊",
+    "image": "assets/equipment/sonicator.svg",
+    "shortDesc": "High-frequency (20 kHz) ultrasonic probe instrument that disrupts bacterial/mammalian cells, shears genomic DNA/chromatin, and prepares nanoemulsions via acoustic cavitation.",
+    "principle": "Converts electrical line power into 20 kHz mechanical vibrations via a piezoelectric transducer coupled to a tapered titanium horn (probe). Rapid longitudinal oscillation of the probe tip generates alternating high- and low-pressure waves in the liquid sample, forming microscopic vacuum bubbles that violently collapse (acoustic cavitation), producing intense localized shear forces that rupture cell membranes and shear DNA.",
+    "labeledParts": [
+      {
+        "part": "Ultrasonic Generator (20 kHz Power Supply)",
+        "function": "Converts AC mains power into a high-frequency 20 kHz electrical signal with programmable amplitude (%) and pulse on/off duty cycle."
+      },
+      {
+        "part": "Piezoelectric Converter (Transducer)",
+        "function": "Contains PZT ceramic discs that expand and contract at 20 kHz, converting electrical oscillations into mechanical vibration."
+      },
+      {
+        "part": "Titanium Horn / Microtip Probe",
+        "function": "Amplifies longitudinal vibration amplitude and transmits acoustic energy directly into the liquid sample."
+      },
+      {
+        "part": "Acoustic Sound-Proof Enclosure",
+        "function": "Insulated cabinet that dampens high-decibel ultrasonic noise to protect operator hearing."
+      },
+      {
+        "part": "Ice-Water Cooling Bath",
+        "function": "Surrounds the sample tube during pulsed sonication to dissipate heat and prevent protein denaturation."
+      }
+    ],
+    "applications": [
+      "Mechanical lysis of E. coli, yeast, and mammalian cells for recombinant protein extraction",
+      "Chromatin shearing (200-500 bp fragments) for ChIP-seq and ChIP-qPCR assays",
+      "Genomic DNA fragmentation prior to NGS library preparation",
+      "Preparation of liposomes, nanoparticles, and oil-in-water emulsions",
+      "Degassing HPLC buffers and resuspending stubborn bacterial pellets"
+    ],
+    "sop": [
+      "1. Inspect the titanium probe tip for pitting or erosion and select the matching microtip (for < 10 mL) or standard horn (for larger volumes).",
+      "2. Place the sample tube firmly in an ice-water slush bath; submerge the probe tip halfway into the liquid without touching tube walls or bottom.",
+      "3. Close the acoustic enclosure door and wear ear protection.",
+      "4. Program pulsed mode (e.g., 10 s ON / 20 s OFF, 30-40% amplitude) to prevent overheating and foaming.",
+      "5. Run until lysate turns translucent (for E. coli lysis) or reaches target cycle count (for ChIP chromatin shearing), then centrifuge to clarify.",
+      "6. Wipe the probe with 70% ethanol and deionized water after use."
+    ],
+    "precautions": [
+      "CRITICAL: Never run the probe in air ('dry firing') or let the vibrating tip touch the glass/plastic tube wall — this cracks tubes and permanently damages the transducer.",
+      "Always wear hearing protection when operating outside a closed sound enclosure.",
+      "Avoid frothing/foaming (caused by probe tip too close to the liquid surface); foaming denatures proteins and ruins cavitation efficiency."
+    ],
+    "maintenance": [
+      "After each sample: Sonicate briefly in water/70% ethanol and wipe dry to prevent cross-contamination.",
+      "Monthly: Inspect microtip surface for cavitation pitting; pitted tips reduce energy transfer and must be resurfaced or replaced.",
+      "Keep horn threads clean and tightened with the manufacturer wrench."
+    ],
+    "vivaQuestions": [
+      {
+        "question": "What physical phenomenon actually breaks open cells during sonication?",
+        "answer": "Acoustic cavitation — the rapid formation and violent implosion of microscopic vapor bubbles during alternating pressure cycles creates intense localized hydrodynamic shear forces that rupture cell walls and membranes."
+      },
+      {
+        "question": "Why must sonication be performed in short ON/OFF pulses on an ice-water bath?",
+        "answer": "Cavitation releases substantial heat; without pulsed cooling intervals on ice, sample temperature rapidly exceeds 40-50 C, denaturing target proteins and causing aggregation."
+      },
+      {
+        "question": "Why is sonication preferred over enzymatic lysis alone for ChIP-seq?",
+        "answer": "Fixed crosslinked chromatin is sheared mechanically by sonication into random, unbiased 200-500 bp fragments suitable for immunoprecipitation and sequencing."
+      },
+      {
+        "question": "What happens if the sonicator probe tip touches the wall of a polypropylene microcentrifuge tube?",
+        "answer": "High-frequency vibration against plastic melts or punctures the tube wall, leaking biohazardous lysate and damping acoustic power."
+      },
+      {
+        "question": "Why does foaming ruin a protein sonication prep?",
+        "answer": "Air bubbles trapped at the air-water interface expose hydrophobic protein cores, causing surface denaturation, and cushion cavitation waves so cells fail to lyse."
+      }
+    ]
+  },
+  {
+    "id": "electroporator",
+    "number": 30,
+    "name": "Electroporator (High-Voltage Pulse)",
+    "category": "Molecular Amplification",
+    "icon": "⚡",
+    "image": "assets/equipment/electroporator.svg",
+    "shortDesc": "High-voltage capacitive-discharge instrument that delivers millisecond electrical pulses to create transient membrane nanopores for high-efficiency DNA, RNA, and CRISPR RNP transformation.",
+    "principle": "Discharges a charged capacitor bank across a low-conductivity cell suspension inside a narrow-gap aluminum-electrode cuvette (1 mm, 2 mm, or 4 mm gap). When the transmembrane voltage exceeds a critical threshold (~0.5-1.0 V), transient hydrophilic nanopores open in the lipid bilayer, allowing negatively charged plasmid DNA or Cas9 ribonucleoproteins (RNPs) to enter via electrophoresis before the membrane reseals.",
+    "labeledParts": [
+      {
+        "part": "High-Voltage Capacitor Bank & Pulse Controller",
+        "function": "Charges and discharges exponential-decay or square-wave pulses (100 V to 3,000 V) with defined capacitance (uF) and resistance (ohm)."
+      },
+      {
+        "part": "Safety ShockPod / Cuvette Chamber",
+        "function": "Insulated interlock chamber holding the cuvette during high-voltage pulse delivery to protect the user from electrical shock."
+      },
+      {
+        "part": "Electroporation Cuvette (1 mm / 2 mm / 4 mm gap)",
+        "function": "Sterile plastic cuvette with parallel aluminum plate electrodes separated by a calibrated gap defining electric field strength (E = V / d)."
+      },
+      {
+        "part": "Time Constant (tau = RC) Readout",
+        "function": "Displays actual pulse duration in milliseconds (ideally ~4-5 ms for E. coli); sharp drops or 'Arc' warnings indicate excess salt in sample."
+      }
+    ],
+    "applications": [
+      "Ultra-high-efficiency E. coli transformation (10^9-10^10 CFU/ug) for cDNA and CRISPR libraries",
+      "Transformation of Gram-positive bacteria, Agrobacterium, and yeast (Pichia / Saccharomyces)",
+      "Electroporation/nucleofection of mammalian primary cells, stem cells, and T cells (CAR-T engineering)",
+      "Delivery of pre-assembled CRISPR-Cas9 ribonucleoprotein (RNP) complexes for DNA-free genome editing",
+      "Introduction of siRNA or mRNA into hard-to-transfect suspension cell lines"
+    ],
+    "sop": [
+      "1. Prepare electrocompetent cells washed thoroughly in ice-cold 10% glycerol or pure water to remove all ionic salts.",
+      "2. Pre-chill sterile 1 mm (for bacteria) or 2 mm/4 mm (for yeast/mammalian cells) cuvettes on ice; keep plasmid DNA in low-salt TE/water (< 1-2 uL).",
+      "3. Mix chilled electrocompetent cells with DNA gently (no air bubbles) and transfer to the bottom between the cuvette electrodes.",
+      "4. Wipe condensation dry from the outer aluminum sides of the cuvette, place in the ShockPod, and close the lid.",
+      "5. Select preset program (e.g., 1.8 kV for 1 mm E. coli cuvette; 25 uF, 200 ohm), press Pulse, and verify time constant tau (~4.5-5.0 ms) with no arcing.",
+      "6. IMMEDIATELY add 1 mL pre-warmed SOC recovery medium (within seconds), transfer to a tube, and incubate at 37 C for 60 min before plating."
+    ],
+    "precautions": [
+      "CRITICAL: Never electroporate samples containing high salt (NaCl, Mg2+, or ligation buffer); high conductivity causes electrical arcing ('bang'), killing cells and damaging the cuvette.",
+      "Always wipe moisture/ice off the outside of the cuvette before pulsing to prevent external short-circuiting.",
+      "Never open the ShockPod lid while charging or pulsing; outputs reach up to 2,500-3,000 V."
+    ],
+    "maintenance": [
+      "After each session: Inspect the ShockPod brass/gold contact pins and wipe any spilled medium with 70% ethanol and let dry completely.",
+      "Use sterile single-use cuvettes for sensitive mammalian/CRISPR work to avoid cross-contamination and aluminum oxide build-up.",
+      "Periodically verify pulse calibration with a dummy load resistor per lab safety guidelines."
+    ],
+    "vivaQuestions": [
+      {
+        "question": "What causes 'arcing' during bacterial electroporation, and how do you prevent it?",
+        "answer": "Arcing occurs when residual salts/ions in the cell suspension or DNA ligation mix make conductivity too high, causing a spark discharge. Prevent it by washing cells thoroughly in ice-cold 10% glycerol/water and desalting/diluting DNA before pulsing."
+      },
+      {
+        "question": "For a 1 mm gap cuvette pulsed at 1.8 kV, what is the applied electric field strength?",
+        "answer": "Electric field strength E = Voltage / distance = 1,800 V / 0.1 cm = 18,000 V/cm (18 kV/cm)."
+      },
+      {
+        "question": "Why must SOC recovery medium be added within seconds after the electrical pulse?",
+        "answer": "Cells suffer severe membrane stress and osmotic vulnerability immediately after pore formation; rapid addition of warm nutrient-rich SOC medium supports membrane resealing and dramatically increases survival and transformation efficiency."
+      },
+      {
+        "question": "Why are square-wave pulses typically preferred for mammalian cells while exponential-decay pulses are used for E. coli?",
+        "answer": "Bacteria require high field strength (~15-18 kV/cm) with short exponential decay (~4-5 ms) to cross their cell wall, whereas fragile mammalian cells survive much better with lower-voltage, precisely timed square-wave pulses."
+      },
+      {
+        "question": "What does a very short time constant (e.g., tau = 1.2 ms instead of 4.8 ms) indicate?",
+        "answer": "Since tau = R * C, an abnormally short time constant indicates low sample resistance (R) due to excessive salt contamination or a short-circuited cuvette."
+      }
+    ]
   }
 ];
 
