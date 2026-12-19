@@ -6764,7 +6764,43 @@ Please provide a rigorous biological interpretation of this experimental dataset
 
     function renderExcelGrid() {
       if (!excelGridHead || !excelGridBody) return;
-      excelGridHead.innerHTML = `<tr>${currentExcelEngine.columns.map((c, idx) => `<th>${String.fromCharCode(65 + idx)} (${c})</th>`).join('')}</tr>`;
+      excelGridHead.innerHTML = '';
+      const headTr = document.createElement('tr');
+      currentExcelEngine.columns.forEach((colName, idx) => {
+        const colLetter = String.fromCharCode(65 + idx);
+        const th = document.createElement('th');
+        th.className = 'excel-col-header-cell';
+
+        const letterSpan = document.createElement('span');
+        letterSpan.className = 'excel-col-letter';
+        letterSpan.textContent = colLetter;
+
+        const hdrInput = document.createElement('input');
+        hdrInput.type = 'text';
+        hdrInput.className = 'excel-col-header-input';
+        hdrInput.value = colName || '';
+        hdrInput.placeholder = `Heading ${colLetter}`;
+        hdrInput.setAttribute('aria-label', `Column ${colLetter} heading`);
+        hdrInput.addEventListener('input', () => {
+          currentExcelEngine.columns[idx] = hdrInput.value;
+        });
+        hdrInput.addEventListener('blur', () => {
+          currentExcelEngine.columns[idx] = hdrInput.value.trim();
+          hdrInput.value = currentExcelEngine.columns[idx];
+        });
+        hdrInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            currentExcelEngine.columns[idx] = hdrInput.value.trim();
+            focusCell(0, idx, false);
+          }
+        });
+
+        th.appendChild(letterSpan);
+        th.appendChild(hdrInput);
+        headTr.appendChild(th);
+      });
+      excelGridHead.appendChild(headTr);
       excelGridBody.innerHTML = '';
 
       currentExcelEngine.rows.forEach((row, rIdx) => {
@@ -6961,7 +6997,8 @@ Please provide a rigorous biological interpretation of this experimental dataset
     const excelClearBtn = document.getElementById('excelClearBtn');
     if (excelClearBtn) {
       excelClearBtn.addEventListener('click', () => {
-        if (confirm('Clear spreadsheet data and reset to 100 blank rows?')) {
+        if (confirm('Clear spreadsheet data and headings, and reset to 100 blank rows?')) {
+          currentExcelEngine.columns = Array.from({ length: currentExcelEngine.columns.length }, () => '');
           currentExcelEngine.initGrid(currentExcelEngine.columns.length, 100);
           renderExcelGrid();
           const badge = document.getElementById('excelDataStatusBadge');

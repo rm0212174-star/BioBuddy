@@ -37,7 +37,7 @@
 
   class BioExcelEngine {
     constructor(numCols = 6, numRows = 100) {
-      this.columns = ['Sample', 'Replicate 1', 'Replicate 2', 'Replicate 3', 'Mean', 'Notes'];
+      this.columns = Array.from({ length: numCols }, () => '');
       this.rows = [];
       this.initGrid(numCols, numRows);
     }
@@ -339,7 +339,7 @@
     toCsv() {
       const activeRows = this.rows.filter(r => r.some(c => c && String(c).trim()));
       const rowsToExport = activeRows.length > 0 ? activeRows : this.rows.slice(0, 5);
-      let out = this.columns.map(c => `"${c}"`).join(',') + '\n';
+      let out = this.columns.map((c, idx) => `"${(c || '').trim() || String.fromCharCode(65 + idx)}"`).join(',') + '\n';
       for (const row of rowsToExport) {
         out += row.map(cell => `"${(cell || '').replace(/"/g, '""')}"`).join(',') + '\n';
       }
@@ -366,7 +366,7 @@
 <h3>${title}</h3>
 <table border="1" style="border-collapse: collapse;">
 <thead>
-<tr>${this.columns.map(c => `<th>${c}</th>`).join('')}</tr>
+<tr>${this.columns.map((c, idx) => `<th>${(c || '').trim() || String.fromCharCode(65 + idx)}</th>`).join('')}</tr>
 </thead>
 <tbody>`;
 
@@ -421,7 +421,7 @@
   <h2>1. Primary Experimental Data Grid</h2>
   <table>
     <thead>
-      <tr>${this.columns.map(c => `<th>${c}</th>`).join('')}</tr>
+      <tr>${this.columns.map((c, idx) => `<th>${(c || '').trim() || String.fromCharCode(65 + idx)}</th>`).join('')}</tr>
     </thead>
     <tbody>
       ${this.rows.filter(r => r.some(c => c && c.trim())).map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}
