@@ -167,7 +167,7 @@
   <!-- BioBuddy Standard Theme & Global Stylesheets (Theme stylesheet loaded last for highest cascade precedence) -->
   <link rel="stylesheet" href="css/style.css?v=4.4.2">
   <link rel="stylesheet" href="css/study-material.css?v=4.1.2">
-  <link rel="stylesheet" href="css/theme.css?v=4.3.4">
+  <link rel="stylesheet" href="css/theme.css?v=4.3.5">
 
   <!-- KaTeX for Scientific Formula and Equation Rendering (non-render-blocking) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" media="print" onload="this.media='all'">
@@ -388,6 +388,13 @@
                 <span class="nav-icon" data-lucide="dna" aria-hidden="true"></span>
                 <span class="nav-label">Sequence Lab</span>
                 <span class="nav-badge">FASTA &amp; BLAST</span>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="#alphafold" class="nav-link" data-nav="alphafold" id="sidebarAlphaFoldLink">
+                <span class="nav-icon" data-lucide="box" aria-hidden="true"></span>
+                <span class="nav-label">AlphaFold Studio</span>
+                <span class="nav-badge">3D DB</span>
               </a>
             </li>
             <li class="nav-item">
@@ -2288,6 +2295,24 @@
                 </button>
               </div>
             </div>
+
+            <!-- Card 4: AlphaFold Studio -->
+            <div class="bio-hub-card" id="hubCardAlphaFold">
+              <div class="bio-hub-card-header">
+                <div class="bio-hub-icon-wrap icon-cyan">
+                  <i data-lucide="box"></i>
+                </div>
+                <span class="bio-hub-badge badge-cyan">3D Structures</span>
+              </div>
+              <h3 class="bio-hub-card-title">AlphaFold Studio</h3>
+              <p class="bio-hub-card-desc">Query the official AlphaFold Protein Structure Database (EMBL-EBI / DeepMind), inspect interactive 3D models coloured by pLDDT, analyze PAE heatmaps, and download PDB/mmCIF files.</p>
+              <div class="bio-hub-card-footer">
+                <button type="button" class="bio-hub-action-btn primary" id="btnHubOpenAlphaFold">
+                  <span>Open AlphaFold Studio</span>
+                  <i data-lucide="arrow-right"></i>
+                </button>
+              </div>
+            </div>
           </div>
 
           <!-- Interactive Phylogenetic Tree Viewer Section -->
@@ -2495,6 +2520,156 @@
         </div> <!-- /#view-bioinformatics -->
 
         <!-- ===================================================================
+             VIEW: ALPHAFOLD STUDIO (PROTEIN STRUCTURE ANALYSIS)
+             =================================================================== -->
+        <div id="view-alphafold" class="app-view" style="display: none;">
+          <div class="view-header-back-bar">
+            <button type="button" class="back-btn view-back-btn" data-action="back-parent" aria-label="Back">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+              </svg>
+              <span>Back</span>
+            </button>
+            <div class="view-header-title-wrap">
+              <span class="view-icon-badge" data-lucide="box"></span>
+              <div>
+                <h1 class="view-main-title">AlphaFold Studio &ndash; Protein Structure Analysis</h1>
+                <p class="view-main-subtitle">Live integration with the official AlphaFold Protein Structure Database (EMBL-EBI &amp; Google DeepMind).</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="af-studio-container">
+            <!-- Search Panel -->
+            <div class="af-card af-search-card">
+              <form id="afSearchForm" class="af-search-bar">
+                <input type="text" id="afSearchInput" class="af-search-input" placeholder="Search by UniProt accession (P04637), gene (TP53), protein name (insulin), organism, or amino acid sequence..." autocomplete="off" />
+                <button type="submit" class="btn btn-primary" id="afSearchBtn">
+                  <i data-lucide="search" class="btn-icon"></i> Search AlphaFold DB
+                </button>
+              </form>
+              <div class="af-examples-row">
+                <span class="af-examples-label">Try real structures:</span>
+                <button type="button" class="af-example-chip" data-af-acc="P04637">TP53 (P04637)</button>
+                <button type="button" class="af-example-chip" data-af-acc="P01308">Human Insulin (P01308)</button>
+                <button type="button" class="af-example-chip" data-af-acc="P69905">Hemoglobin &alpha; (P69905)</button>
+                <button type="button" class="af-example-chip" data-af-acc="P00698">Lysozyme (P00698)</button>
+              </div>
+              <div id="afStatusBanner" class="af-status-banner" style="display:none;" role="status"></div>
+            </div>
+
+            <!-- Search Results List -->
+            <div id="afSearchResultsWrap" class="af-card" style="display:none;">
+              <h3 class="af-section-title">UniProt &amp; AlphaFold Database Matches</h3>
+              <div id="afSearchResultsList" class="af-results-list"></div>
+            </div>
+
+            <!-- Active Structure Workspace -->
+            <div id="afWorkspace" style="display:none;">
+              <!-- Protein Metadata + Downloads -->
+              <div class="af-card">
+                <div class="af-meta-header">
+                  <div>
+                    <div class="af-meta-badges">
+                      <span class="af-acc-badge" id="afMetaEntryId">AF-P04637-F1</span>
+                      <span class="af-avail-badge available">Pre-computed AlphaFold DB Entry</span>
+                    </div>
+                    <h2 class="af-protein-title" id="afMetaTitle">Protein Name</h2>
+                  </div>
+                  <div class="af-external-links">
+                    <a id="afOfficialEntryLink" href="https://alphafold.ebi.ac.uk/" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">AlphaFold DB Page &nearr;</a>
+                    <a id="afUniprotEntryLink" href="https://www.uniprot.org/" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">UniProtKB &nearr;</a>
+                  </div>
+                </div>
+
+                <div class="af-meta-grid">
+                  <div class="af-meta-item"><span>UniProt Accession</span><strong id="afMetaAccession">&mdash;</strong></div>
+                  <div class="af-meta-item"><span>Gene</span><strong id="afMetaGene">&mdash;</strong></div>
+                  <div class="af-meta-item"><span>Organism</span><strong id="afMetaOrganism">&mdash;</strong></div>
+                  <div class="af-meta-item"><span>Sequence Length</span><strong id="afMetaLength">&mdash;</strong></div>
+                  <div class="af-meta-item"><span>Global Mean pLDDT</span><strong id="afMetaGlobalPlddt">&mdash;</strong></div>
+                  <div class="af-meta-item"><span>Model Created</span><strong id="afMetaDate">&mdash;</strong></div>
+                </div>
+
+                <div class="af-download-row">
+                  <span class="af-dl-label">Download Official Files:</span>
+                  <div id="afDownloadControls" class="af-download-controls"></div>
+                </div>
+                <p class="af-attribution" id="afMetaAttribution">AlphaFold Protein Structure Database (EMBL-EBI &amp; Google DeepMind) &middot; CC-BY-4.0</p>
+              </div>
+
+              <!-- Interactive 3D Viewer + Sequence Inspector -->
+              <div class="af-card">
+                <div class="af-viewer-toolbar">
+                  <div class="af-toolbar-group">
+                    <button type="button" class="btn btn-sm btn-outline" id="afReprCartoonBtn">Cartoon / Ribbon</button>
+                    <button type="button" class="btn btn-sm btn-outline" id="afReprStickBtn">Stick</button>
+                    <button type="button" class="btn btn-sm btn-outline" id="afSurfaceToggleBtn">Surface</button>
+                    <button type="button" class="btn btn-sm btn-outline" id="afSpinToggleBtn">Spin</button>
+                    <button type="button" class="btn btn-sm btn-outline" id="afResetViewBtn">Reset View</button>
+                  </div>
+                  <div class="af-toolbar-group">
+                    <input type="number" id="afResidueInput" class="af-residue-input" min="1" placeholder="Residue #" aria-label="Jump to residue number" />
+                    <button type="button" class="btn btn-sm btn-primary" id="afResidueGoBtn">Highlight AA</button>
+                  </div>
+                </div>
+
+                <div id="af3dViewport" class="af-3d-viewport" aria-label="Interactive 3D AlphaFold protein structure viewer"></div>
+
+                <div class="af-viewer-footer">
+                  <div class="af-plddt-legend">
+                    <span><i class="af-dot" style="background:#0053d6;"></i> Very High (&gt;90)</span>
+                    <span><i class="af-dot" style="background:#65cbf3;"></i> Confident (70&ndash;90)</span>
+                    <span><i class="af-dot" style="background:#ffdb13;"></i> Low (50&ndash;70)</span>
+                    <span><i class="af-dot" style="background:#ff7d45;"></i> Very Low (&lt;50)</span>
+                  </div>
+                  <div id="afResidueInspectorText" class="af-residue-inspector">Click any residue in 3D or below to inspect pLDDT score.</div>
+                </div>
+
+                <div class="af-sequence-wrap">
+                  <div class="af-sequence-label">Protein Sequence (click an amino acid to highlight in 3D):</div>
+                  <div id="afSequenceStrip" class="af-sequence-strip"></div>
+                </div>
+              </div>
+
+              <!-- Confidence Analysis: pLDDT + PAE -->
+              <div class="af-confidence-grid">
+                <div class="af-card">
+                  <h3 class="af-section-title">Per-Residue Confidence (pLDDT)</h3>
+                  <p class="af-edu-note"><strong>What pLDDT means:</strong> Predicted Local Distance Difference Test (0&ndash;100) estimates local backbone accuracy per residue. Regions below 50 often correspond to intrinsically disordered loops rather than rigid folds.</p>
+                  <div id="afPlddtSummary" class="af-plddt-summary"></div>
+                  <canvas id="afPlddtCanvas" class="af-plddt-canvas"></canvas>
+                  <div id="afLowConfidenceRegions" class="af-low-regions"></div>
+                </div>
+
+                <div class="af-card">
+                  <h3 class="af-section-title">Predicted Aligned Error (PAE) Heatmap</h3>
+                  <p class="af-edu-note"><strong>What PAE means:</strong> Expected distance error (in &Aring;ngstr&ouml;ms) at residue X when aligned on residue Y. Dark green blocks indicate well-packed domains; pale off-diagonal blocks show flexible inter-domain linkers.</p>
+                  <div class="af-pae-wrap">
+                    <canvas id="afPaeCanvas" class="af-pae-canvas"></canvas>
+                  </div>
+                  <p id="afPaeNote" class="af-pae-note"></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- AlphaFold Server Restriction & Custom Prediction Notice -->
+            <div class="af-card af-server-notice">
+              <div>
+                <h3 class="af-section-title">Need a New Custom Prediction (De Novo Sequence or Complex)?</h3>
+                <p class="af-edu-note">
+                  <strong>AlphaFold DB vs. AlphaFold Server:</strong> Entries shown above are <strong>pre-computed predictions</strong> from the EMBL-EBI / DeepMind AlphaFold Database. For novel sequences, mutations, or multi-chain complexes not in AlphaFold DB, use the official <strong>AlphaFold Server</strong> directly. Per Google DeepMind's AlphaFold Server Terms of Service (non-commercial research use &amp; no automated scraping), BioBuddy links externally rather than automating submissions.
+                </p>
+              </div>
+              <a href="https://alphafoldserver.com/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+                Open Official AlphaFold Server &nearr;
+              </a>
+            </div>
+          </div>
+        </div> <!-- /#view-alphafold -->
+
+        <!-- ===================================================================
              VIEW: SEQUENCE LAB (BIOINFORMATICS & BLAST)
              =================================================================== -->
         <div id="view-sequence-lab" class="app-view" style="display: none;">
@@ -2549,6 +2724,7 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
                 <button type="button" class="btn-seq-op" id="seqTranslateBtn"><i data-lucide="binary" class="btn-icon"></i> Translate (6 Frames)</button>
                 <button type="button" class="btn-seq-op" id="seqOrfBtn"><i data-lucide="target" class="btn-icon"></i> Find ORFs</button>
                 <button type="button" class="btn-seq-op accent" id="seqBlastBtn"><i data-lucide="globe" class="btn-icon"></i> NCBI BLAST</button>
+                <button type="button" class="btn-seq-op" id="seqAlphaFoldBtn"><i data-lucide="box" class="btn-icon"></i> Send to AlphaFold Studio</button>
                 <button type="button" class="btn-seq-op" id="seqAlignToggleBtn"><i data-lucide="git-merge" class="btn-icon"></i> Pairwise Alignment</button>
               </div>
             </div>
@@ -4292,7 +4468,9 @@ ATGCGTAGTCTAGCTAGCTAGCTA..."></textarea>
   <script src="js/study-material/chapters-pack-med-imm.js?v=2.1.0"></script>
   <script src="js/study-material/chapters-pack-app-agri.js?v=2.1.0"></script>
   <script src="js/study-material/study-material-engine.js?v=2.0.0"></script>
-  <script src="js/app.js?v=3.9.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/3dmol@2.4.2/build/3Dmol-min.js"></script>
+  <script src="js/alphafold-studio.js?v=1.0.0"></script>
+  <script src="js/app.js?v=3.9.18"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {

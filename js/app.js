@@ -76,6 +76,7 @@ document.addEventListener('DOMContentLoaded', () => {
     eln: document.getElementById('view-eln'),
     examPrep: document.getElementById('view-exam-prep'),
     bioinformatics: document.getElementById('view-bioinformatics'),
+    alphafold: document.getElementById('view-alphafold'),
     studyMaterial: document.getElementById('view-study-material'),
     admin: document.getElementById('view-admin')
   };
@@ -111,6 +112,9 @@ document.addEventListener('DOMContentLoaded', () => {
   views['phylogeny'] = views.bioinformatics;
   views['phylogenetic-tree'] = views.bioinformatics;
   views['tree-viewer'] = views.bioinformatics;
+  views['alphafold'] = views.alphafold;
+  views['alphafold-studio'] = views.alphafold;
+  views['alphafoldStudio'] = views.alphafold;
   views['graph-studio'] = views.graphStudio;
   views['graphstudio'] = views.graphStudio;
   views['graphs'] = views.graphStudio;
@@ -155,6 +159,7 @@ document.addEventListener('DOMContentLoaded', () => {
     'arcade',
     'career',
     'bioinformatics',
+    'alphafold',
     'sequenceLab',
     'graphStudio',
     'bioExcel',
@@ -185,6 +190,7 @@ document.addEventListener('DOMContentLoaded', () => {
     arcade: 'Scientific Puzzle Arcade',
     career: 'Biotechnology Career & Opportunities Hub',
     bioinformatics: 'Bioinformatics & Molecular Hub',
+    alphafold: 'AlphaFold Studio – Protein Structure Analysis',
     leaderboard: 'Live Scholar Leaderboard',
     profile: 'Student Profile & Cloud Progress',
     multiomics: 'Multiomics & Systems Biology Studio',
@@ -479,6 +485,8 @@ document.addEventListener('DOMContentLoaded', () => {
       viewName === 'tree-viewer'
     ) {
       viewName = 'bioinformatics';
+    } else if (viewName === 'alphafold' || viewName === 'alphafold-studio' || viewName === 'alphafoldStudio') {
+      viewName = 'alphafold';
     } else if (viewName === 'study-material' || viewName === 'studyMaterial' || viewName === 'study-notes' || viewName === 'msc-notes') {
       viewName = 'studyMaterial';
     } else if (viewName === 'admin-dashboard' || viewName === 'adminDashboard' || viewName === 'analytics') {
@@ -863,6 +871,19 @@ document.addEventListener('DOMContentLoaded', () => {
         if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'Bioinformatics Hub';
         if (window.BioBuddyPhylogeny) {
           window.BioBuddyPhylogeny.initOrResume();
+        }
+        break;
+
+      case 'alphafold':
+      case 'alphafold-studio':
+      case 'alphafoldStudio':
+        if (views.alphafold) views.alphafold.style.display = 'block';
+        if (breadcrumbCurrent) breadcrumbCurrent.textContent = 'AlphaFold Studio';
+        if (window.BioBuddyAlphaFold) {
+          window.BioBuddyAlphaFold.init();
+          if (typeof payload === 'string' && payload.trim()) {
+            window.BioBuddyAlphaFold.receiveFromSequenceLab(payload);
+          }
         }
         break;
 
@@ -6063,6 +6084,24 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
+    const seqAlphaFoldBtn = document.getElementById('seqAlphaFoldBtn');
+    if (seqAlphaFoldBtn) {
+      seqAlphaFoldBtn.addEventListener('click', () => {
+        const raw = (seqInputText ? seqInputText.value : '').trim();
+        if (!raw) {
+          return showToast('Please enter or load a protein amino acid sequence first.', 'info');
+        }
+        const engine = getSequenceLabEngine();
+        if (engine) {
+          const parsed = engine.parseFasta(raw);
+          if (parsed && (parsed.type === 'DNA' || parsed.type === 'RNA')) {
+            return showToast('DNA/RNA detected. AlphaFold models protein amino acid sequences — use Translate first!', 'warning', 4500);
+          }
+        }
+        switchView('alphafold', raw);
+      });
+    }
+
     if (blastSubmitBtn) {
       blastSubmitBtn.addEventListener('click', async () => {
         const engine = getSequenceLabEngine();
@@ -8207,6 +8246,13 @@ Please provide a rigorous biological interpretation of this experimental dataset
       if (window.BioBuddyPhylogeny) {
         window.BioBuddyPhylogeny.initOrResume();
       }
+    });
+  }
+
+  const btnHubOpenAlphaFold = document.getElementById('btnHubOpenAlphaFold');
+  if (btnHubOpenAlphaFold) {
+    btnHubOpenAlphaFold.addEventListener('click', () => {
+      switchView('alphafold');
     });
   }
 

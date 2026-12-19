@@ -28,6 +28,8 @@ const { BioBuddyAchievementsService } = require('./js/achievements-service.js');
 const serverAchievementsService = new BioBuddyAchievementsService({ rootDir: __dirname });
 const arcadeDailyRotation = require('./js/arcade-daily/daily-rotation.js');
 const { BioBuddyPaymentService, normalizeExamType } = require('./js/payment-service.js');
+const BioBuddyAlphaFoldService = require('./js/alphafold-service.js');
+const serverAlphaFoldService = new BioBuddyAlphaFoldService();
 const serverPaymentService = new BioBuddyPaymentService({
   rootDir: __dirname,
   getSupabaseConfig: () => getSupabaseConfig()
@@ -6989,6 +6991,74 @@ async function handleBlastResults(req, res, parsedUrl) {
   });
 }
 
+// --- 5B. AlphaFold Protein Structure Database Endpoints ---
+async function handleAlphaFoldSearch(req, res, parsedUrl) {
+  const auth = await authenticateUserRequest(req, res);
+  if (!auth) return;
+
+  const query = (parsedUrl.searchParams.get('q') || '').trim();
+  try {
+    const result = await serverAlphaFoldService.search(query);
+    return sendJson(req, res, result.statusCode || (result.ok ? 200 : 400), result);
+  } catch (err) {
+    return sendJson(req, res, 502, {
+      ok: false,
+      error: 'ALPHAFOLD_UPSTREAM_ERROR',
+      message: 'Failed querying AlphaFold / UniProt services. Please try again shortly.'
+    });
+  }
+}
+
+async function handleAlphaFoldEntry(req, res, parsedUrl) {
+  const auth = await authenticateUserRequest(req, res);
+  if (!auth) return;
+
+  const match = parsedUrl.pathname.match(/^\/api\/alphafold\/entry\/([^/]+)\/?$/);
+  const accession = match ? decodeURIComponent(match[1]) : (parsedUrl.searchParams.get('accession') || '');
+  try {
+    const result = await serverAlphaFoldService.getEntry(accession);
+    return sendJson(req, res, result.statusCode || (result.ok ? 200 : 400), result);
+  } catch (err) {
+    return sendJson(req, res, 502, {
+      ok: false,
+      error: 'ALPHAFOLD_UPSTREAM_ERROR',
+      message: 'Failed retrieving AlphaFold structure metadata.'
+    });
+  }
+}
+
+async function handleAlphaFoldFile(req, res, parsedUrl) {
+  const auth = await authenticateUserRequest(req, res);
+  if (!auth) return;
+
+  const targetUrl = (parsedUrl.searchParams.get('url') || '').trim();
+  const forceDownload = parsedUrl.searchParams.get('download') === '1';
+  try {
+    const result = await serverAlphaFoldService.proxyFile(targetUrl);
+    if (!result.ok) {
+      return sendJson(req, res, result.statusCode || 400, result);
+    }
+    const headers = {
+      'Content-Type': result.contentType || 'application/octet-stream',
+      'Cache-Control': 'public, max-age=3600',
+      'X-Content-Type-Options': 'nosniff',
+      'Access-Control-Allow-Origin': req.headers.origin || '*'
+    };
+    if (forceDownload) {
+      const safeName = String(result.filename || 'alphafold_model').replace(/[^A-Za-z0-9._-]/g, '_');
+      headers['Content-Disposition'] = `attachment; filename="${safeName}"`;
+    }
+    res.writeHead(200, headers);
+    res.end(result.buffer);
+  } catch (err) {
+    return sendJson(req, res, 502, {
+      ok: false,
+      error: 'ALPHAFOLD_FILE_ERROR',
+      message: 'Failed downloading structure file from EMBL-EBI AlphaFold DB.'
+    });
+  }
+}
+
 // --- 6. Static File Server & Strict Access Control ---
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -7565,6 +7635,19 @@ const server = http.createServer((req, res) => {
 
   if (pathname === '/api/blast/results' && method === 'GET') {
     return handleBlastResults(req, res, parsedUrl);
+  }
+
+  // AlphaFold Protein Structure Database Routes
+  if (pathname === '/api/alphafold/search' && method === 'GET') {
+    return handleAlphaFoldSearch(req, res, parsedUrl);
+  }
+
+  if ((pathname.startsWith('/api/alphafold/entry/') || pathname === '/api/alphafold/entry') && method === 'GET') {
+    return handleAlphaFoldEntry(req, res, parsedUrl);
+  }
+
+  if (pathname === '/api/alphafold/file' && method === 'GET') {
+    return handleAlphaFoldFile(req, res, parsedUrl);
   }
 
   // Exam Preparation Center (GATE XL & CSIR NET) Routes
