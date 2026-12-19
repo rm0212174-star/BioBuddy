@@ -28,6 +28,9 @@ class BioBuddyExamServer {
     this.csirQuestions = [];
     this.attempts = new Map(); // attemptId -> attempt object
     this.userHistory = new Map(); // userId -> array of attempt summaries
+    this.userProgress = new Map(); // userId -> { solvedIds: Set, completedMocks: { 'gate-xl': [], 'csir-net': [] }, cycles: {} }
+    this.progressFile = options.progressFile || path.join(this.rootDir, 'data', 'exam-user-progress.json');
+    this.ephemeral = Boolean(options.ephemeral) || process.env.NODE_ENV === 'test';
     this.ipRateLimits = new Map();
 
     this.config = {
@@ -39,6 +42,7 @@ class BioBuddyExamServer {
     };
 
     this.loadQuestionBanks();
+    this.loadUserProgress();
 
     if (!options.disableAutoCleanup) {
       this.cleanupInterval = setInterval(() => this.cleanupStaleAttempts(), 15 * 60 * 1000);
@@ -69,6 +73,171 @@ class BioBuddyExamServer {
     } catch (err) {
       console.warn('[ExamServer] Warning loading exam question banks:', err.message);
     }
+  }
+
+  // ----------------------------------------------------------------------------
+  // 1B. PERSISTENT PER-STUDENT SOLVED QUESTION & 10-MOCK PROGRESS TRACKING
+  // ----------------------------------------------------------------------------
+  loadUserProgress() {
+    if (this.ephemeral) return;
+    try {
+      if (!fs.existsSync(this.progressFile)) return;
+      const raw = fs.readFileSync(this.progressFile, 'utf8');
+      if (!raw.trim()) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        Object.entries(parsed).forEach(([uid, rec]) => {
+          if (!rec || typeof rec !== 'object') return;
+          this.userProgress.set(uid, {
+            solvedIds: new Set(Array.isArray(rec.solvedIds) ? rec.solvedIds : []),
+            completedMocks: {
+              'gate-xl': Array.isArray(rec.completedMocks?.['gate-xl']) ? rec.completedMocks['gate-xl'] : [],
+              'csir-net': Array.isArray(rec.completedMocks?.['csir-net']) ? rec.completedMocks['csir-net'] : []
+            },
+            cycles: (rec.cycles && typeof rec.cycles === 'object') ? rec.cycles : {}
+          });
+        });
+      }
+    } catch (err) {
+      console.warn('[ExamServer] Could not load exam user progress:', err.message);
+    }
+  }
+
+  saveUserProgress() {
+    if (this.ephemeral) return;
+    try {
+      const dir = path.dirname(this.progressFile);
+      if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+      const serializable = {};
+      for (const [uid, rec] of this.userProgress.entries()) {
+        serializable[uid] = {
+          solvedIds: Array.from(rec.solvedIds),
+          completedMocks: rec.completedMocks,
+          cycles: rec.cycles
+        };
+      }
+      fs.writeFileSync(this.progressFile, JSON.stringify(serializable), 'utf8');
+    } catch (err) {
+      console.warn('[ExamServer] Could not save exam user progress:', err.message);
+    }
+  }
+
+  getOrCreateUserProgress(userId) {
+    const key = String(userId || 'guest');
+    let rec = this.userProgress.get(key);
+    if (!rec) {
+      rec = {
+        solvedIds: new Set(),
+        completedMocks: { 'gate-xl': [], 'csir-net': [] },
+        cycles: {}
+      };
+      this.userProgress.set(key, rec);
+    }
+    return rec;
+  }
+
+  recordSolvedQuestions(userId, questionIds = [], mockMeta = null) {
+    if (!userId || userId === 'guest') return;
+    const rec = this.getOrCreateUserProgress(userId);
+    let changed = false;
+    for (const qid of questionIds) {
+      if (qid && !rec.solvedIds.has(qid)) {
+        rec.solvedIds.add(qid);
+        changed = true;
+      }
+    }
+    if (mockMeta && mockMeta.examKey && mockMeta.mockNumber) {
+      const list = rec.completedMocks[mockMeta.examKey] || [];
+      if (!list.includes(mockMeta.mockNumber)) {
+        list.push(mockMeta.mockNumber);
+        list.sort((a, b) => a - b);
+        rec.completedMocks[mockMeta.examKey] = list;
+        changed = true;
+      }
+    }
+    if (changed) this.saveUserProgress();
+  }
+
+  selectUnseenFirst(pool, count, userId, scopeKey) {
+    if (!Array.isArray(pool) || pool.length === 0) {
+      return { selected: [], unseenBefore: 0, cycleUnlocked: false, cycleNumber: 1, notice: null };
+    }
+    const rec = this.getOrCreateUserProgress(userId);
+    const unseen = pool.filter(q => !rec.solvedIds.has(q.id));
+
+    if (unseen.length > 0) {
+      const selected = this.shuffleArray(unseen).slice(0, Math.min(count, unseen.length));
+      const remainingAfter = Math.max(0, unseen.length - selected.length);
+      let notice = null;
+      if (unseen.length < count) {
+        notice = `Showing the remaining ${unseen.length} unsolved question(s) in this section — solve all to unlock a fresh replacement cycle!`;
+      }
+      return {
+        selected,
+        unseenBefore: unseen.length,
+        remainingAfter,
+        cycleUnlocked: false,
+        cycleNumber: (rec.cycles[scopeKey] || 0) + 1,
+        notice
+      };
+    }
+
+    // Condition satisfied: student has solved/ticked ALL questions in this scope -> reset scope & serve fresh cycle
+    pool.forEach(q => rec.solvedIds.delete(q.id));
+    rec.cycles[scopeKey] = (rec.cycles[scopeKey] || 0) + 1;
+    this.saveUserProgress();
+
+    const selected = this.shuffleArray(pool).slice(0, Math.min(count, pool.length));
+    return {
+      selected,
+      unseenBefore: pool.length,
+      remainingAfter: Math.max(0, pool.length - selected.length),
+      cycleUnlocked: true,
+      cycleNumber: rec.cycles[scopeKey] + 1,
+      notice: `All ${pool.length} questions solved! Fresh replacement cycle #${rec.cycles[scopeKey] + 1} unlocked.`
+    };
+  }
+
+  getUserProgressSummary(userId, exam = 'gate-xl') {
+    const isGate = String(exam).toLowerCase().includes('gate');
+    const examKey = isGate ? 'gate-xl' : 'csir-net';
+    const pool = isGate ? this.gateQuestions : this.csirQuestions;
+    const rec = this.getOrCreateUserProgress(userId);
+
+    const bySubject = {};
+    const byUnit = {};
+    let totalSolved = 0;
+
+    pool.forEach(q => {
+      const solved = rec.solvedIds.has(q.id);
+      if (solved) totalSolved++;
+      const subj = q.subjectCode || q.unitCode || q.part || 'General';
+      if (!bySubject[subj]) bySubject[subj] = { total: 0, solved: 0, remaining: 0 };
+      bySubject[subj].total++;
+      if (solved) bySubject[subj].solved++;
+
+      if (q.unitId) {
+        if (!byUnit[q.unitId]) byUnit[q.unitId] = { total: 0, solved: 0, remaining: 0 };
+        byUnit[q.unitId].total++;
+        if (solved) byUnit[q.unitId].solved++;
+      }
+    });
+
+    Object.values(bySubject).forEach(s => { s.remaining = Math.max(0, s.total - s.solved); });
+    Object.values(byUnit).forEach(u => { u.remaining = Math.max(0, u.total - u.solved); });
+
+    const completedMocks = (rec.completedMocks[examKey] || []).slice();
+    return {
+      exam: examKey,
+      totalQuestions: pool.length,
+      solvedQuestions: totalSolved,
+      remainingQuestions: Math.max(0, pool.length - totalSolved),
+      completedMocks,
+      totalStandardMocks: 10,
+      unlockedExtraMocks: completedMocks.filter(n => n >= 1 && n <= 10).length >= 10,
+      bySubject,
+      byUnit
+    };
   }
 
   // ----------------------------------------------------------------------------
@@ -363,7 +532,8 @@ class BioBuddyExamServer {
     yearStart = 2020,
     yearEnd = 2026,
     difficulty = 'All',
-    sourceMode = 'all'
+    sourceMode = 'all',
+    mockNumber = null
   }) {
     // 1. Rate Limiting Check
     const rateCheck = this.checkRateLimit(`test_gen:${clientIp}`, this.config.maxTestGenerationsPerMinute);
@@ -445,8 +615,11 @@ class BioBuddyExamServer {
       };
     }
 
-    // 4. Randomize Selection and Snapshot (with Official Pattern Partitioning for Full Mocks)
+    // 4. Unseen-First Selection (never repeat solved questions until all in scope are solved!)
     let selected = [];
+    let selectionNotice = null;
+    let cycleUnlocked = false;
+
     if (mode === 'full_mock' && isGate) {
       // GATE XL Official 3-Hour Mock: 10 GA + 15 Chemistry (XL-P) + 20 Opt1 + 20 Opt2 = 65 Questions
       const opt1 = normSubjCodes[0] || 'XL-Q';
@@ -456,26 +629,38 @@ class BioBuddyExamServer {
       const opt1Pool = pool.filter(q => (q.subjectCode || '').toUpperCase() === opt1);
       const opt2Pool = pool.filter(q => (q.subjectCode || '').toUpperCase() === opt2);
 
-      const gaQs = this.shuffleArray(gaPool).slice(0, 10);
-      const chemQs = this.shuffleArray(chemPool).slice(0, 15);
-      const opt1Qs = this.shuffleArray(opt1Pool).slice(0, 20);
-      const opt2Qs = this.shuffleArray(opt2Pool).slice(0, 20);
+      const gaPick = this.selectUnseenFirst(gaPool, 10, userId, 'gate_GA');
+      const chemPick = this.selectUnseenFirst(chemPool, 15, userId, 'gate_XL-P');
+      const opt1Pick = this.selectUnseenFirst(opt1Pool, 20, userId, `gate_${opt1}`);
+      const opt2Pick = this.selectUnseenFirst(opt2Pool, 20, userId, `gate_${opt2}`);
 
-      selected = [...gaQs, ...chemQs, ...opt1Qs, ...opt2Qs];
+      selected = [...gaPick.selected, ...chemPick.selected, ...opt1Pick.selected, ...opt2Pick.selected];
+      cycleUnlocked = gaPick.cycleUnlocked || chemPick.cycleUnlocked || opt1Pick.cycleUnlocked || opt2Pick.cycleUnlocked;
+      selectionNotice = opt1Pick.notice || opt2Pick.notice || gaPick.notice || chemPick.notice || null;
     } else if (mode === 'full_mock' && !isGate) {
       // CSIR NET Official 3-Hour Mock: Part A (20 Qs) + Part B (35 Qs) + Part C (25 Qs)
       const partAPool = pool.filter(q => q.part === 'Part A');
       const partBPool = pool.filter(q => q.part === 'Part B');
       const partCPool = pool.filter(q => q.part === 'Part C');
 
-      const aQs = this.shuffleArray(partAPool).slice(0, 20);
-      const bQs = this.shuffleArray(partBPool).slice(0, 35);
-      const cQs = this.shuffleArray(partCPool).slice(0, 25);
+      const aPick = this.selectUnseenFirst(partAPool, 20, userId, 'csir_PartA');
+      const bPick = this.selectUnseenFirst(partBPool, 35, userId, 'csir_PartB');
+      const cPick = this.selectUnseenFirst(partCPool, 25, userId, 'csir_PartC');
 
-      selected = [...aQs, ...bQs, ...cQs];
+      selected = [...aPick.selected, ...bPick.selected, ...cPick.selected];
+      cycleUnlocked = aPick.cycleUnlocked || bPick.cycleUnlocked || cPick.cycleUnlocked;
+      selectionNotice = aPick.notice || bPick.notice || cPick.notice || null;
     } else {
-      const shuffled = this.shuffleArray(eligible);
-      selected = shuffled.slice(0, Math.min(requested, shuffled.length));
+      const scopeParts = [
+        isGate ? 'gate' : 'csir',
+        mode,
+        normSubjCodes.join('+') || normUnits.join('+') || 'all',
+        sourceMode || 'all'
+      ];
+      const pick = this.selectUnseenFirst(eligible, requested, userId, scopeParts.join(':'));
+      selected = pick.selected;
+      cycleUnlocked = pick.cycleUnlocked;
+      selectionNotice = pick.notice;
     }
 
     // Mandatory uniqueness enforcement: no question ID or duplicate question text may appear twice in any test attempt
@@ -626,6 +811,7 @@ class BioBuddyExamServer {
     const attemptId = crypto.randomUUID ? crypto.randomUUID() : `exam_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
     const sessionToken = crypto.randomBytes(16).toString('hex');
 
+    const parsedMockNumber = mockNumber ? parseInt(mockNumber, 10) : null;
     const attempt = {
       id: attemptId,
       sessionToken,
@@ -633,6 +819,7 @@ class BioBuddyExamServer {
       clientIp,
       exam,
       mode,
+      mockNumber: Number.isFinite(parsedMockNumber) && parsedMockNumber > 0 ? parsedMockNumber : null,
       subjectCodes: normSubjCodes,
       startedAt: now,
       timeLimitSeconds,
@@ -654,12 +841,14 @@ class BioBuddyExamServer {
       sessionToken,
       exam,
       mode,
+      mockNumber: attempt.mockNumber,
       questionCount: clientQuestions.length,
       requestedCount: requested,
       actualCount: clientQuestions.length,
-      inventoryNotice: clientQuestions.length < requested
+      cycleUnlocked,
+      inventoryNotice: selectionNotice || (clientQuestions.length < requested
         ? `Session started with all ${clientQuestions.length} available matching questions (requested: ${requested}).`
-        : null,
+        : null),
       timeLimitSeconds,
       expiresAt,
       calculatorPermitted: isGate, // GATE permits virtual scientific calculator, CSIR does not
@@ -694,11 +883,15 @@ class BioBuddyExamServer {
       return { ok: false, statusCode: 400, error: 'INVALID_QUESTION_INDEX', message: 'Question index out of range.' };
     }
 
-    // Save answer
+    // Save answer & track ticked question so future sessions serve unseen questions
     if (answer === null || answer === undefined) {
       attempt.answers.delete(qIdx);
     } else {
       attempt.answers.set(qIdx, answer);
+      const qObj = attempt.questions[qIdx];
+      if (qObj && qObj.id && String(answer).trim() !== '') {
+        this.recordSolvedQuestions(attempt.userId, [qObj.id]);
+      }
     }
 
     if (markForReview) {
@@ -915,6 +1108,18 @@ class BioBuddyExamServer {
     attempt.status = 'completed';
     attempt.completedAt = now;
     attempt.scoreResult = scoreResult;
+
+    // Persist all answered question IDs & completed mock number for unseen-first progression
+    const answeredIds = [];
+    attempt.questions.forEach((q, idx) => {
+      const ans = attempt.answers.get(idx);
+      const hasAns = ans !== undefined && ans !== null && !(typeof ans === 'string' && ans.trim() === '') && !(Array.isArray(ans) && ans.length === 0);
+      if (hasAns && q.id) answeredIds.push(q.id);
+    });
+    const mockMeta = (attempt.mode === 'full_mock' && attempt.mockNumber)
+      ? { examKey: isGate ? 'gate-xl' : 'csir-net', mockNumber: attempt.mockNumber }
+      : null;
+    this.recordSolvedQuestions(attempt.userId, answeredIds, mockMeta);
 
     // Save to user history in memory
     const userSummary = {

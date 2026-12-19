@@ -314,6 +314,7 @@
         yearEnd: params.yearEnd || 2026,
         difficulty: params.difficulty || 'All',
         sourceMode: params.sourceMode || 'all',
+        mockNumber: params.mockNumber || null,
         isCustomPractice: Boolean(params.isCustomPractice),
         userId: (root.BioBuddyAuth && root.BioBuddyAuth.user) ? root.BioBuddyAuth.user.id : 'student_user'
       };
@@ -477,6 +478,9 @@
           <!-- Subjects / Units Direct Practice Section -->
           ${isGate ? this.renderGateSubjectCards() : this.renderCsirUnitCards()}
 
+          <!-- 10 Official-Pattern Mock Exams Series -->
+          ${this.renderMockSeriesSection()}
+
           <!-- Preparation Modes & Simulators Grid -->
           <section class="exam-modes-section" aria-labelledby="examModesTitle">
             <div class="section-title-row">
@@ -552,9 +556,57 @@
       }
     }
 
+    renderMockSeriesSection() {
+      const isGate = this.activeExam === 'gate-xl';
+      const inv = this.inventoryData || {};
+      const up = inv.userProgress || {};
+      const completedMocks = Array.isArray(up.completedMocks) ? up.completedMocks : [];
+      const solvedCount = completedMocks.filter(n => n >= 1 && n <= 10).length;
+      const unlockedExtra = Boolean(up.unlockedExtraMocks) || solvedCount >= 10;
+
+      const mocks = Array.from({ length: 10 }, (_, idx) => {
+        const num = idx + 1;
+        const done = completedMocks.includes(num);
+        return `
+          <div class="exam-mock-tile ${done ? 'is-completed' : ''}">
+            <div class="exam-mock-tile-top">
+              <span class="exam-mock-num">Mock Exam ${num}</span>
+              <span class="exam-mock-status ${done ? 'done' : ''}">${done ? 'Solved ✓' : 'New Qs'}</span>
+            </div>
+            <div class="exam-mock-meta">${isGate ? '65 Qs · 100 Marks · 3h' : '80 Qs · 200 Marks · 3h'}</div>
+            <button type="button" class="btn ${done ? 'btn-outline' : 'btn-primary'} btn-sm btn-block btn-launch-mock-num" data-mock-num="${num}">
+              ${done ? `Retake Mock ${num}` : `Start Mock ${num} →`}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <section class="exam-mocks-section" aria-labelledby="examMocksTitle">
+          <div class="section-title-row">
+            <div>
+              <h2 class="exam-section-heading" id="examMocksTitle">${isGate ? 'GATE XL' : 'CSIR-UGC NET'} Full Mock Exam Series (10 Unique Mocks)</h2>
+              <p class="exam-section-sub">Every mock serves unseen questions until you solve them all (${solvedCount}/10 Mocks Solved). Completing all 10 unlocks unlimited fresh mock cycles.</p>
+            </div>
+            <div class="exam-mock-progress-summary">
+              <span class="exam-progress-pill">${solvedCount} / 10 Solved</span>
+              ${unlockedExtra
+                ? `<button type="button" class="btn btn-primary btn-sm btn-launch-mock-num" data-mock-num="${completedMocks.length + 1}">Start Extra Mock #${completedMocks.length + 1} →</button>`
+                : `<span class="exam-mock-lock-note">Solve all 10 mocks to unlock Extra Mocks</span>`
+              }
+            </div>
+          </div>
+          <div class="exam-mocks-grid">
+            ${mocks}
+          </div>
+        </section>
+      `;
+    }
+
     renderGateSubjectCards() {
       const inv = this.inventoryData || {};
       const bySub = inv.bySubject || {};
+      const upBySub = (inv.userProgress && inv.userProgress.bySubject) ? inv.userProgress.bySubject : {};
 
       // 1. Compulsory Sections
       const compulsory = [
@@ -627,7 +679,7 @@
                 <div class="gate-subject-header">
                   <div class="gate-badge-wrap">
                     <span class="gate-code-badge badge-compulsory">${s.code}</span>
-                    <span class="gate-verified-count-tag">${s.count} Questions Live</span>
+                    <span class="gate-verified-count-tag">${s.count} Questions Live${upBySub[s.code] ? ` · ${upBySub[s.code].solved}/${upBySub[s.code].total} Solved` : ''}</span>
                   </div>
                   <span class="gate-compulsory-tag">Mandatory</span>
                 </div>
@@ -673,7 +725,7 @@
                   <div class="gate-subject-header">
                     <div class="gate-badge-wrap">
                       <span class="gate-code-badge">${s.code}</span>
-                      <span class="gate-verified-count-tag">${s.count} Questions Live</span>
+                      <span class="gate-verified-count-tag">${s.count} Questions Live${upBySub[s.code] ? ` · ${upBySub[s.code].solved}/${upBySub[s.code].total} Solved` : ''}</span>
                     </div>
                     <label class="gate-select-checkbox-label" title="Toggle selection to combine sections">
                       <input type="checkbox" class="gate-card-check" data-subject-code="${s.code}" ${isSelected ? 'checked' : ''} aria-label="Select ${s.code}">
@@ -705,6 +757,8 @@
       const inv = this.inventoryData || {};
       const bySub = inv.bySubject || {};
       const byUnit = inv.byUnit || {};
+      const upBySub = (inv.userProgress && inv.userProgress.bySubject) ? inv.userProgress.bySubject : {};
+      const upByUnit = (inv.userProgress && inv.userProgress.byUnit) ? inv.userProgress.byUnit : {};
       const partACount = bySub['Part A'] !== undefined ? bySub['Part A'] : 47;
 
       const units = [
@@ -736,7 +790,7 @@
           <div class="csir-part-a-card">
             <div class="part-a-meta">
               <span class="gate-code-badge badge-part-a">Part A</span>
-              <span class="gate-verified-count-tag">${partACount} Questions Live</span>
+              <span class="gate-verified-count-tag">${partACount} Questions Live${upBySub['Part A'] ? ` · ${upBySub['Part A'].solved}/${upBySub['Part A'].total} Solved` : ''}</span>
               <span class="gate-compulsory-tag">Compulsory Section</span>
             </div>
             <h3 class="part-a-title">General Science, Quantitative Aptitude &amp; Research Reasoning</h3>
@@ -765,7 +819,7 @@
                 <div class="csir-unit-card" data-csir-unit="${u.code}">
                   <div class="csir-unit-header">
                     <span class="csir-unit-badge">${u.code}</span>
-                    <span class="csir-unit-count-tag">${count} Qs</span>
+                    <span class="csir-unit-count-tag">${count} Qs${upByUnit['unit-' + u.code.replace(/[^0-9]/g, '')] ? ` · ${upByUnit['unit-' + u.code.replace(/[^0-9]/g, '')].solved} Solved` : ''}</span>
                   </div>
                   <h3 class="csir-unit-title">${u.title}</h3>
                   <span class="csir-unit-short">${u.shortTitle}</span>
@@ -1198,6 +1252,13 @@
       // Modes Grid buttons
       container.querySelectorAll('.btn-direct-mock').forEach(btn => {
         btn.addEventListener('click', () => this.launchDirectTest({ mode: 'full_mock' }));
+      });
+
+      container.querySelectorAll('.btn-launch-mock-num').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mockNum = Number(btn.getAttribute('data-mock-num')) || 1;
+          this.launchDirectTest({ mode: 'full_mock', mockNumber: mockNum });
+        });
       });
 
       container.querySelectorAll('.btn-direct-pyq').forEach(btn => {
@@ -2989,6 +3050,7 @@
         this.currentMode = 'results';
         this.activeAttempt = null;
         this.isSubmitting = false;
+        this.fetchAvailability(this.activeExam);
         this.render();
       } catch (err) {
         alert('Network failure submitting exam: ' + err.message);

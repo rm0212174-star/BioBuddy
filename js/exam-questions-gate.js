@@ -2257,5 +2257,8 @@
   const extraGate = (typeof require === 'function') ? require('./exam-questions-gate-extra.js') : [];
   const extraGate50 = (typeof require === 'function') ? require('./exam-questions-gate-extra-50.js') : [];
   const upgradeGate = (typeof require === 'function') ? require('./exam-questions-gate-upgrade.js') : [];
-  return GATE_XL_QUESTIONS.concat(extraGate, extraGate50, upgradeGate);
+  const mocksGate1 = (typeof require === 'function') ? require('./exam-questions-gate-mocks-1.js') : [];
+  const mocksGate2 = (typeof require === 'function') ? require('./exam-questions-gate-mocks-2.js') : [];
+  const mocksGate3 = (typeof require === 'function') ? require('./exam-questions-gate-mocks-3.js') : [];
+  return GATE_XL_QUESTIONS.concat(extraGate, extraGate50, upgradeGate, mocksGate1, mocksGate2, mocksGate3);
 });

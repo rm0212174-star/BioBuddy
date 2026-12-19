@@ -6449,6 +6449,10 @@ async function handleExamAvailability(req, res, parsedUrl) {
     difficulty,
     sourceMode
   });
+  const authUserId = auth && auth.user ? (auth.user.sub || auth.user.id) : null;
+  if (authUserId) {
+    result.userProgress = serverExamService.getUserProgressSummary(authUserId, examId);
+  }
   return sendJson(req, res, 200, result);
 }
 

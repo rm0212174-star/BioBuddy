@@ -1210,5 +1210,7 @@
   const extraCsir50B = (typeof require === 'function') ? require('./exam-questions-csir-50-b.js') : [];
   const extraCsir50C = (typeof require === 'function') ? require('./exam-questions-csir-50-c.js') : [];
   const upgradeCsirPA = (typeof require === 'function') ? require('./exam-questions-csir-parta-upgrade.js') : [];
-  return CSIR_NET_QUESTIONS.concat(extraCsir, extraCsir50A, extraCsir50B, extraCsir50C, upgradeCsirPA);
+  const mocksCsir1 = (typeof require === 'function') ? require('./exam-questions-csir-mocks-1.js') : [];
+  const mocksCsir2 = (typeof require === 'function') ? require('./exam-questions-csir-mocks-2.js') : [];
+  return CSIR_NET_QUESTIONS.concat(extraCsir, extraCsir50A, extraCsir50B, extraCsir50C, upgradeCsirPA, mocksCsir1, mocksCsir2);
 });
