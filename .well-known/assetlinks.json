@@ -5,7 +5,8 @@
       "namespace": "android_app",
       "package_name": "com.biobuddy.app",
       "sha256_cert_fingerprints": [
-        "REPLACE_WITH_PLAY_CONSOLE_APP_SIGNING_SHA256_FINGERPRINT"
+        "AD:78:7A:5D:19:B5:97:F0:62:B4:D4:95:CF:F5:8D:3E:66:8E:A7:F9:B4:35:5C:83:38:8D:21:AC:E1:8C:BC:96",
+        "7E:BB:6B:5F:21:B4:8D:40:49:8E:3D:E9:08:ED:4B:DF:C0:00:50:03:8D:4E:6C:3D:A6:B1:C8:CA:EB:89:2A:5D"
       ]
     }
   }
